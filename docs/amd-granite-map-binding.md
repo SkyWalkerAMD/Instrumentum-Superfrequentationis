@@ -9,7 +9,8 @@ open.
 The reference firmware reads the disabled-fuse byte and the enabled-core
 register independently, then records a three-state result for each local core.
 This supplies a concrete producer and consumer for a **core-status GUID HOB**.
-It does not supply a PM-to-APOB, physical CCD, APIC or OS-CPU binding.
+An explicit PM version allows a projection into the reference storage layout.
+PM-to-APOB, physical CCD, APIC and OS-CPU binding remain unverified.
 
 The source remains ASUS ProArt X870E-CREATOR WIFI BIOS 2503. The user's
 9950X3D is unavailable and its installed BIOS is unknown. Register values,
@@ -145,6 +146,97 @@ positions. A set bit in both masks yields state zero, retaining fuse priority.
 Synthetic overlap cases establish branch behavior, not a claim that a target
 machine actually has contradictory register contents.
 
+## Reference PM storage projection
+
+Choose the corresponding PM version next to **Open firmware core status** in
+the GUI, or run the CLI with an explicit version.
+
+```sh
+octool-cli amd-core-status-decode --file capture.hob --pm-version 0x620105
+```
+
+`0x620105` requires one present target and `0x620205` requires two. In a
+single-target HOB where only firmware target 1 is present, that target
+occupies reference PM CCD slot 0 and its eight local core bits occupy PM core
+slots 0–7. With both targets present, target 0 occupies slots 0–7 and target 1
+occupies slots 8–15. Disabled or inactive core bits retain their storage
+positions. An incompatible version or presence count returns an error.
+
+The composed replay feeds common synthetic register inputs into the actual PEI
+HOB producer, SMU fuse extraction and initializer, and startup packet slice.
+Across 400 cases and 400 packets, storage rank followed the presence bits.
+The MP5 scatter also placed all eight local core positions at each of the
+four tested target/slot pairs across the single- and dual-target layouts.
+Two counterexamples hold the entire HOB and PM storage layout constant while
+changing command ranks via a mask bit above bit 7 or changing SMT via bit 10.
+The projection uses the imported HOB. Capture origin, same-boot applicability,
+current enablement and physical identities remain unverified.
+
+### Compare a HOB with a raw PM file
+
+In the firmware core-status panel, select a PM version and a core row, then open
+the HOB and its comparison PM file. The equivalent CLI command accepts a raw
+PM table. Rows are numbered 0 through 17 and row 0 is the default.
+
+```sh
+octool-cli amd-core-status-decode --file analysis/fixtures/granite-hob-pm-target1.hob \
+  --pm-version 0x620105 --pm-file analysis/fixtures/granite-hob-pm-target1.pm --pm-row 2
+```
+
+The HOB supplies the firmware target, local-core state and presence mask.
+The PEI consumer at RVA `0x2100` skips an absent target. For a present target
+it prints `CCD%d :` with the original target index. Its cell tokens for states
+0, 1 and 2 are respectively `" x "`, `" 1 "` and `" 0 "`. The increment at
+`0x2151` includes both states 1 and 2. RVA `0x21b4` stores their sum across
+the displayed targets. Each target's contribution can be reconstructed from
+its visible states. A present target containing eight state-2 cells therefore
+contributes eight with a runtime-enabled mask of zero.
+
+The independent PM input supplies a raw little-endian 32-bit word. For the
+selected row its byte offset is `0x4b4 + 4 * (row * 8 * width + storage_slot)`.
+Version `0x620105` uses 1,828 bytes and one target. Version `0x620205` uses
+2,452 bytes and two targets. Every present target occupies eight slots in
+ascending local-core order, including cells with state 0 or 2. A missing HOB
+target has no projected slot. Zero, negative zero, NaN bit patterns and
+duplicate words are retained at their respective offsets. The two files
+cannot establish capture identity, same-boot provenance or a physical core.
+
+| Synthetic original-instruction fixture, PM row 2 | PEI state | Consumer sum | PM core slot | Byte offset | Raw word |
+|---|---:|---:|---:|---:|---:|
+| Single-target table, target 1 / local 7 | 1 | 7 | 7 | `0x510` | `0x425b8000` |
+| Dual-target table, target 0 / local 7 | 2 | 12 | 7 | `0x550` | `0x41b70000` |
+| Dual-target table, target 1 / local 7 | 0 | 12 | 15 | `0x570` | `0x425b8000` |
+
+An explicit HOB list can supply the same comparison. The reference consumer
+looks up the first matching GUID through RVA `0x434a`. The example below
+selects the single-target record at byte `0x250` ahead of a second matching
+GUID containing both targets. The importer bounds its scan to 1 MiB, checks
+each traversed record length and validates the complete first matching
+record. A malformed first match fails. A valid end marker before any match
+reports a missing record. Data following a selected record plays no part in
+the lookup. The UI and CLI keep the 528-byte single-record format available.
+
+```sh
+octool-cli amd-core-status-decode --hob-list analysis/fixtures/granite-hob-pm-target1.hoblist \
+  --pm-version 0x620105 --pm-file analysis/fixtures/granite-hob-pm-target1.pm --pm-row 2
+```
+
+The fixtures use synthetic register and telemetry values. The original PEI,
+SMU and MP5 instructions act on modeled memory. Their sample hashes and
+per-cell reference results come from the [consumer and PM replay](../analysis/tools/firmware-granite-hob-pm-r3-consumer.py).
+
+```sh
+PYTHONPATH=build/firmware-tools/python python3 analysis/tools/firmware-granite-hob-pm-slots.py \
+  --producer build/firmware-input/uefi-granite-core-status-producer.bin \
+  --consumer build/firmware-input/uefi-granite-core-status-consumer.bin \
+  --allocator build/firmware-input/uefi-granite-core-status-allocator.bin \
+  --smu build/firmware-input/smu-62-54-body.bin \
+  --smu-study build/firmware-evidence/smu/smu-study.json \
+  --mp5 build/firmware-input/mp5-62-54-body.bin \
+  --mp5-study build/firmware-evidence/mp5/smu-study.json \
+  --output build/firmware-evidence/granite-hob-pm-slots.json
+```
+
 ## GMB-03: a separate consumer uses this exact HOB
 
 Consumer `0x1f7b` locates the same GUID through `0x434a`. The experiment
@@ -189,7 +281,7 @@ is added by this study.
 
 ## Strict offline import contract
 
-The shared decoder accepts only a complete 528-byte GUID HOB. It checks
+The single-record decoder accepts only a complete 528-byte GUID HOB. It checks
 type 4, declared length 528, the exact GUID, target/core counts 2/8,
 presence bits 0/1 only, low-byte masks, flags 0/1, exact three-state
 consistency and zero unused target storage inside the 500-byte payload.

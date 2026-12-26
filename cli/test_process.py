@@ -25,6 +25,11 @@ def run(*args, code=0, preexec_fn=None):
     return result
 
 
+def granite_shared_request(pm):
+    request, = (row for row in pm['fields'] if row['group'] == 'granite_shared_request')
+    return request
+
+
 data = run("diagnose")["data"]
 assert data["allowed_cpus"] and not data["display_required"] and not data["register_access_tested"]
 cpu = sorted(os.sched_getaffinity(0))[-1]
@@ -58,12 +63,13 @@ for r in query_results:
         assert d['ln2_enabled'] is None and d['command'] == '0x0000005c'
         assert d['firmware_index'] in (0,1,7,127)
 assert sum(r['error'] == -22 for r in queries) == 20
-assert len(reports) == 1755, len(reports)
+assert len(reports) == 1780, len(reports)
 previews = [r for r in reports if r['command'] == 'amd-curve-shaper-preview']
-assert [r['ok'] for r in previews] == [True, False, False, True, True] + [False] * 8
+assert [r['ok'] for r in previews] == [True, False, False, True, True] + [False] * 8 + [True, True] + [False] * 5
 for r in previews:
     d = r['data']
     assert d['offline'] and d['expected_bytes'] == 1428 and d['unit'] == 'count'
+    assert 'callback_gate_byte' not in d and 'rebuild_if_feature_8_callback_runs' not in d
     assert not any(d[key] for key in ('origin_verified', 'hardware_accessed', 'device_application_verified'))
     if not r['ok']:
         assert d['points'] == []
@@ -73,7 +79,7 @@ fields = ('baseline_count', 'saved_count', 'normalized_count', 'forwarded_count'
 assert [tuple(points[i][f] for f in fields) for i in (0, 1, 13, 14)] == [
     (127, 31, 30, -99, True), (-128, -51, -50, 78, True), (0, -4, -4, -4, False), (0, 0, 0, 0, False)]
 assert 'mp5_file' not in previews[0]['data']
-for index, report in enumerate(previews[3:]):
+for index, report in enumerate(previews[3:13]):
     data = report['data']
     assert data['mp5_file'] and not data['mp5_capture_identity_verified'] and not data['mp5_commit_verified']
     assert data['mp5_matched_points'] == (15 - index if index < 2 else None)
@@ -82,10 +88,60 @@ for index, report in enumerate(previews[3:]):
         assert [data['points'][i]['mp5_count'] for i in (0, 1, 13)] == [-99, 78, -4]
         assert [i for i, point in enumerate(data['points']) if not point['mp5_matches']] == ([5] if index else [])
         assert data['points'][5]['mp5_count'] == (-128 if index else 0)
+for i, report in enumerate(previews[13:]):
+    data = report['data']
+    assert data['save_area_slot'] == 5
+    assert data['save_area_offset'] == (0x82345 if i < 2 else None)
+    if i < 2:
+        assert [{key: row[key] for key in points[0]} for row in data['points']] == points
+    if i == 1:
+        assert data['mp5_matched_points'] == 15 and all(row['mp5_matches'] for row in data['points'])
+
+with tempfile.TemporaryDirectory() as temp:
+    image_path = Path(temp) / 'smu-local.bin'
+    mp5_path = Path(temp) / 'mp5.bin'
+    image = bytearray(0x13a58)
+    config = bytearray(1428)
+    config[0x4c0:0x4c2] = bytes((127, 128))
+    config[0x4cf:0x4d1] = bytes((31, 205))
+    config[0x4dc] = 252
+    image[0x134c4:] = config
+    mp5 = [0] * 15
+    mp5[0], mp5[5], mp5[9] = -99, 78, -4
+    mp5_path.write_bytes(struct.pack('<15f', *mp5))
+    cmd = ('amd-curve-shaper-preview', '--smu-local', image_path)
+    for gate in (0, 1, 255):
+        image[0x82fd] = gate
+        image_path.write_bytes(image)
+        result = run(*cmd, '--mp5-file', mp5_path)['data']
+        assert result['captured_bytes'] == result['minimum_image_bytes'] == 0x13a58 and 'expected_bytes' not in result
+        assert result['callback_gate_byte'] == gate
+        assert result['rebuild_if_feature_8_callback_runs'] is (gate == 0)
+        assert result['offline'] and not result['hardware_accessed']
+        assert not result['origin_verified'] and not result['device_application_verified']
+        assert result['points'] == previews[3]['data']['points'] and result['mp5_matched_points'] == 15
+        assert 'save_area_slot' not in result and not result['mp5_commit_verified']
+    image_path.write_bytes(image + bytes(1024 * 1024 - len(image)))
+    result = run(*cmd)['data']
+    assert result['callback_gate_byte'] == 255 and result['points'] == points
+    assert 'mp5_file' not in result
+
+    # A bad receiver table or an incomplete local capture invalidates the result.
+    mp5_path.write_bytes(b'')
+    invalid = [run(*cmd, '--mp5-file', mp5_path, code=3)]
+    for bad_image in (image[:-1], bytes(1024 * 1024 + 1)):
+        image_path.write_bytes(bad_image)
+        invalid.append(run(*cmd, code=3))
+    for result in invalid:
+        data = result['data']
+        assert data['callback_gate_byte'] is None and data['rebuild_if_feature_8_callback_runs'] is None
+        assert data['points'] == [] and not data['hardware_accessed']
+
 core_status = [r for r in reports if r['command'] == 'amd-core-status-decode']
-assert len(core_status) == 19 and [r['ok'] for r in core_status] == [True]*4+[False]*15
-for i,r in enumerate(core_status):
+assert len(core_status) == 26 and [r['ok'] for r in core_status] == [True]*4+[False]*15+[True]*2+[False]*5
+for i,r in enumerate(core_status[:19]):
     d=r['data']
+    assert 'pm_storage_projection' not in d
     assert d['offline'] and d['valid']==r['ok'] and d['expected_bytes']==528
     assert (d['payload_bytes'],d['allocation_request_bytes'],d['alignment_padding_bytes'])==(500,524,4)
     assert d['stored_mask_bits']==8
@@ -113,22 +169,38 @@ for i,r in enumerate(core_status):
     else:
         assert d['targets']==[] and d['presence_mask'] is None
         assert d['fuse_flag'] is None and d['inverse_control_flag'] is None
+assert [r['error'] for r in core_status[19:]] == [0,0,-22,-95,-22,-22,-95]
+for i,r in enumerate(core_status[19:]):
+    d=r['data']
+    assert d['offline'] and d['valid']==r['ok'] and d['expected_bytes']==528
+    assert not any(d[k] for k in ('hardware_accessed','origin_verified','flags_are_smt',
+        'mapper_upper_bits_available','smu_enabled_mask_equivalence_verified',
+        'pm_slot_mapping_verified','apob_binding_verified','physical_ccd_mapping_verified','os_cpu_mapping_verified'))
+    if i < 2:
+        assert d['pm_storage_projection']==dict(table_version=('0x00620105','0x00620205')[i],
+            pm_ccd_slots=i+1,same_boot_verified=False,target_slots=[
+                dict(firmware_target_index=target,pm_ccd_slot=slot,first_pm_core_slot=8*slot)
+                for slot,target in enumerate(((1,),(0,1))[i])])
+    else:
+        assert d['pm_storage_projection'] is None and d['targets']==[] and d['presence_mask'] is None
+        assert d['fuse_flag'] is None and d['inverse_control_flag'] is None
 run('amd-core-status-decode',code=2)
 comparisons=[r for r in reports if 'apob_comparison' in r['data']]
-assert len(comparisons)==12 and [r['ok'] for r in comparisons]==[True]*3+[False]*9
+assert [r['ok'] for r in comparisons]==[True]*3+[False]*9+[True]+[False]*4
 for i,r in enumerate(comparisons):
     c=r['data']['apob_comparison']
     assert c['error']==r['error'] and not r['data']['register_accessed']
     assert not any(c[k] for k in ('runtime_provider_verified','record_origin_verified','record_hmac_verified',
         'physical_mapping_verified','pm_slot_mapping_verified','runtime_write_enabled','complete_reference_match'))
-    if i<3:
+    if i in (0,1,2,12):
+        partial=i==2
         assert c['inputs_rechecked'] and c['topology_catalog']['rechecked']
         assert c['topology_catalog']['requested_cpus']==[cpu]
-        assert c['matched']==(1 if i<2 else 0) and c['missing_apics']==(31 if i<2 else 16)
-        assert c['unmatched_os_cpus']==([] if i<2 else [cpu])
+        assert c['matched']==(0 if partial else 1) and c['missing_apics']==(16 if partial else 31)
+        assert c['unmatched_os_cpus']==([cpu] if partial else [])
         candidates=c['candidates']
-        assert [x['reference_apic_id'] for x in candidates]==(list(range(16,32))+list(range(16)) if i<2 else list(range(16)))
-        assert [x['os_cpu'] for x in candidates if x['os_cpu'] is not None]==([cpu] if i<2 else [])
+        assert [x['reference_apic_id'] for x in candidates]==(list(range(16)) if partial else list(range(16,32))+list(range(16)))
+        assert [x['os_cpu'] for x in candidates if x['os_cpu'] is not None]==([] if partial else [cpu])
         assert all(x['stored_core_id']==15-x['core_ordinal'] for x in candidates)
         assert c['cpuid_inputs'][0]['fn80000001'][0]==0xb40f40
         assert c['cpuid_inputs'][0]['fn0000000b_0']==[1,2,0x100,31]
@@ -136,8 +208,12 @@ for i,r in enumerate(comparisons):
     else:
         assert c['candidates']==c['cpuid_inputs']==c['unmatched_os_cpus']==c['topology_catalog']['cpus']==[]
         assert not c['inputs_rechecked'] and c['matched'] is None and c['missing_apics'] is None
+assert [r['error'] for r in comparisons[12:]]==[0,-95,-2,-17,-17]
+assert [r['data'].get('requested_apob_instance') for r in comparisons[12:]]==[0,1,2,None,0]
 apob=[r for r in reports if r['command']=='amd-topology-decode']
-assert len(apob)==12 and sum(r['ok'] for r in apob)==2
+assert len(apob)==18 and sum(r['ok'] for r in apob)==4
+assert [r['error'] for r in apob[12:]]==[0,-2,-17,0,-2,-22]
+assert [r['data']['requested_apob_instance'] for r in apob[12:]]==[258,0,258,0xffffffff,1,258]
 for r in apob:
     if 'topology_record' not in r['data']:
         assert not r['ok']
@@ -148,6 +224,7 @@ for r in apob:
         'physical_mapping_verified','os_cpu_mapping_verified','pm_slot_mapping_verified','record_hmac_verified'))
     assert t['record_header_bytes']==48
     if r['ok']:
+        assert t['instance']==r['data'].get('requested_apob_instance',258)
         assert [g['stored_id'] for g in t['groups']]==[8,4]
         routes=t['reference_register_routes']
         assert routes['evidence']=='asus-creator-2503-d20482f8-static'
@@ -163,8 +240,9 @@ for r in apob:
         c=t['groups'][0]['subgroups'][0]['cores'][1]
         assert c['stored_id']==2 and c['thread_flags']==[0,1] and c['thread_prefix_count']==0
         if t['source']=='offline-apob-container':
-            assert t['container']==dict(version=5,record_count=3,selected_record_offset=80)
-            assert t['input_bytes']==584 and t['bytes']==456
+            second=t['instance']==0xffffffff
+            assert t['container']==dict(version=5,record_count=4 if second else 3,selected_record_offset=536 if second else 80)
+            assert t['input_bytes']==(1040 if second else 584) and t['bytes']==456
         else:
             assert t['container'] is None and t['input_bytes']==456
     else:
@@ -302,7 +380,9 @@ for i, r in enumerate(granite_pm):
         assert len(pm['firmware_ccd_arrays']) == 12*slots
         assert len(pm['granite_stored_words']) == length//4
         assert pm['granite_stored_words'][-1]['raw'] == ('0x7f800001' if i == 2 else '0x42c80000')
-        assert len(pm['fields'])==41
+        appended = pm['fields'][41:]
+        assert all(f['group'] == 'granite_policy_publication' for f in appended)
+        assert [int(f['offset'], 16) // 4 for f in appended] == [*range(2, 12), 63, 64, 270, 271, 272]
         assert all(f['unit'] == 'unverified' for f in pm['fields'][4:7])
         assert [f['unit'] for f in pm['fields'][7:22]]==['V','V','A','W','deg C']*3
         assert [f['stored_value'] for f in pm['fields'][7:22]]==[1.125,1.25,12.5,15.625,60.5,.875,1.5,20,30,65.25,.625,1,2,2,70]
@@ -311,7 +391,8 @@ for i, r in enumerate(granite_pm):
             assert f['group']==('granite_command_mirror' if j%5==0 else 'granite_svi')
             if j%5==0: assert f['software_command_mirror'] and not f['measurement']
             assert not any(f[k] for k in ('capture_firmware_verified','physical_rail_verified','freshness_verified','setting_readback_verified'))
-        request = pm['fields'][-1]
+        request = granite_shared_request(pm)
+        assert request is pm['fields'][40]
         assert request['group'] == 'granite_shared_request' and request['unit'] == 'V'
         assert request['stored_value'] == 1.5 and request['offset'] == '0x0000004c'
         assert request['software_request_mirror'] and request['firmware_consumer_channel'] == 0
@@ -339,7 +420,7 @@ with tempfile.TemporaryDirectory(prefix='octool-granite-') as directory:
         forged = json.loads(json.dumps(r))
         forged['data']['pm']['core_command_mapping'] = dict(smt_target_stride=16,
             runtime_mapping_verified=True, command_indexes_are_pm_slots=True, runtime_masks_required=False)
-        forged['data']['pm']['fields'][-1].update(software_request_mirror=False,
+        granite_shared_request(forged['data']['pm']).update(software_request_mirror=False,
             firmware_consumer_channel=1, measurement=True, physical_rail_verified=True,
             setting_readback_verified=True, independent_rail_addressing=True,
             runtime_write_enabled=True, producer_source_address='0xffffffff')
@@ -383,7 +464,7 @@ with tempfile.TemporaryDirectory(prefix='octool-granite-') as directory:
             changed = bytearray(original); struct.pack_into('<I',changed,76,bits); raw.write_bytes(changed)
             invalid = bits & 0x7f800000 == 0x7f800000
             decoded = run('amd-pm-decode','--file',str(raw),'--version',version,code=3 if invalid else 0)['data']['pm']
-            f = decoded['fields'][-1]
+            f = granite_shared_request(decoded)
             assert int(f['raw'],16) == bits and f['unit'] == 'V' and f['group'] == 'granite_shared_request'
             assert f['stored_value'] == (None if invalid else struct.unpack_from('<f',changed,76)[0])
             assert decoded['fields'][7]['stored_value'] == 1.125 and decoded['fields'][8]['stored_value'] == 1.25
@@ -399,7 +480,7 @@ with tempfile.TemporaryDirectory(prefix='octool-granite-') as directory:
             for f in policy:
                 assert int(f['raw'],16) == bits and bool(f['error']) == invalid
                 assert f['stored_value'] == (None if invalid else struct.unpack('<f',struct.pack('<I',bits))[0])
-            assert decoded['fields'][7]['stored_value'] == 1.125 and decoded['fields'][-1]['stored_value'] == 1.5
+            assert decoded['fields'][7]['stored_value'] == 1.125 and granite_shared_request(decoded)['stored_value'] == 1.5
     for width, version in ((1,'0x620105'),(2,'0x620205')):
         original=bytes.fromhex(granite_pm[width-1]['data']['pm']['raw_hex'])
         for bits in (0x80000000,1,0xbf800000,0x43160000,0x7f800000,0x7f800001,0xffc12345):
@@ -413,7 +494,7 @@ with tempfile.TemporaryDirectory(prefix='octool-granite-') as directory:
                 assert int(f['raw'],16)==bits and bool(f['error'])==invalid
                 assert f['unit']=='unverified' and 'unit_evidence' not in f
                 assert not f['physical_unit_verified'] and not f['setting_readback_verified']
-            assert decoded['fields'][7]['stored_value']==1.125 and decoded['fields'][-1]['stored_value']==1.5
+            assert decoded['fields'][7]['stored_value']==1.125 and granite_shared_request(decoded)['stored_value']==1.5
 oc_modes = [r for r in reports if r['command'] == 'amd-oc-mode-set' and 'requested_enabled' in r['data'] and r['data'].get('platform') != 'granite-ridge']
 assert len(oc_modes) == 9 and [r['ok'] for r in oc_modes] == [True]*3 + [False]*6
 for r in oc_modes:
@@ -1193,7 +1274,7 @@ for report in reports:
         first_core, ccd_rows = 0x4b4, 12
         start = first_core+18*8*n*4
         assert pm['firmware_arrays_layout'] == 'granite-ridge-18-core-12-ccd-rows'
-        assert len(pm['fields'])==41
+        assert len(pm['fields'])==56
         assert all(f['producer_kind']=='configuration' and f['unit'] == 'unverified' for f in pm['fields'][4:7])
         mapping=pm['core_command_mapping']
         assert mapping['smt_target_stride']==32 and mapping['non_smt_target_stride']==16

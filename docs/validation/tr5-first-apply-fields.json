@@ -1,0 +1,3992 @@
+{
+  "schema": 1,
+  "module": "OCPak_1506/octool-linux/octool",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "fixture_sha256": "06265001c3dd22b34ea40049b92d0c62e9ae6d090e0aa7715d166320da20b50d",
+  "handler": "tr5_mb2::on_pushButton_clicked at 0x9ce3e0",
+  "button_binding": {
+    "object_name": "pushButton",
+    "ui_member": "0x170",
+    "setup_store": "0x9cb82f",
+    "caption": "Apply",
+    "translation_load": "0x9c9755",
+    "qt_metacall_slot": 1,
+    "jump": "0xa79968"
+  },
+  "refresh": "tr5_mb2::refresh at 0x9cd670, called at 0x9cf06d after Write / Applied!",
+  "rea_evidence": "tr5-first-apply-rea.json",
+  "scope": "Original first Apply and refresh instructions with simulated EC, SMB and Qt calls. The model echoes accepted register writes and supplies old register bytes on refusal. Supplying the original ELF also runs both original Qt integer conversions and verifies extracted bytes.",
+  "controls": [
+    {
+      "control": "lineEdit",
+      "caption": "Vcore0",
+      "ui_member": "0xf8",
+      "setup_store": "0x9cafd6",
+      "caption_literal_reference": "0x9c8f60"
+    },
+    {
+      "control": "lineEdit_2",
+      "caption": "VSOC",
+      "ui_member": "0x100",
+      "setup_store": "0x9cb061",
+      "caption_literal_reference": "0x9c8faf"
+    },
+    {
+      "control": "lineEdit_3",
+      "caption": "VDDIO",
+      "ui_member": "0x108",
+      "setup_store": "0x9cb0ec",
+      "caption_literal_reference": "0x9c93ba"
+    },
+    {
+      "control": "lineEdit_4",
+      "caption": "1.8VPLL",
+      "ui_member": "0x110",
+      "setup_store": "0x9cb177",
+      "caption_literal_reference": "0x9c9409"
+    },
+    {
+      "control": "lineEdit_5",
+      "caption": "Vcore1",
+      "ui_member": "0x118",
+      "setup_store": "0x9cb202",
+      "caption_literal_reference": "0x9c9458"
+    },
+    {
+      "control": "lineEdit_7",
+      "caption": "MC Volt",
+      "ui_member": "0x120",
+      "setup_store": "0x9cb28d",
+      "caption_literal_reference": "0x9c94a7"
+    },
+    {
+      "control": "lineEdit_12",
+      "caption": "C1V0",
+      "ui_member": "0x128",
+      "setup_store": "0x9cb318",
+      "caption_literal_reference": "0x9c94f6"
+    },
+    {
+      "control": "lineEdit_17",
+      "caption": "TMC",
+      "ui_member": "0x130",
+      "setup_store": "0x9cb3a3",
+      "caption_literal_reference": "0x9c917a"
+    },
+    {
+      "control": "lineEdit_20",
+      "caption": "Core0 Offset",
+      "ui_member": "0x138",
+      "setup_store": "0x9cb42e",
+      "caption_literal_reference": "0x9c9590"
+    },
+    {
+      "control": "lineEdit_21",
+      "caption": "Soc Offset",
+      "ui_member": "0x140",
+      "setup_store": "0x9cb4b9",
+      "caption_literal_reference": "0x9c95df"
+    },
+    {
+      "control": "lineEdit_22",
+      "caption": "Misc Offset",
+      "ui_member": "0x148",
+      "setup_store": "0x9cb544",
+      "caption_literal_reference": "0x9c962e"
+    },
+    {
+      "control": "lineEdit_23",
+      "caption": "Core1 Offset",
+      "ui_member": "0x150",
+      "setup_store": "0x9cb5cf",
+      "caption_literal_reference": "0x9c967d"
+    }
+  ],
+  "cases_passed": 52,
+  "selector0_cases": [
+    {
+      "case": "empty",
+      "edits": {},
+      "checked": false,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          160
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "empty",
+      "edits": {},
+      "checked": false,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          160
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "new voltage",
+      "edits": {
+        "lineEdit": "1540"
+      },
+      "checked": true,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          1
+        ],
+        [
+          "EC",
+          8,
+          4,
+          3
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          3
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          168
+        ]
+      ],
+      "displays": [
+        1540,
+        35,
+        true
+      ]
+    },
+    {
+      "case": "new voltage",
+      "edits": {
+        "lineEdit": "1540"
+      },
+      "checked": true,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          1
+        ],
+        [
+          "EC",
+          8,
+          4,
+          3
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "quantized voltage",
+      "edits": {
+        "lineEdit": "1536"
+      },
+      "checked": true,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          1
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          168
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        true
+      ]
+    },
+    {
+      "case": "quantized voltage",
+      "edits": {
+        "lineEdit": "1536"
+      },
+      "checked": true,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          1
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "voltage suppresses offset",
+      "edits": {
+        "lineEdit": "1540",
+        "lineEdit_20": "-35"
+      },
+      "checked": true,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          1
+        ],
+        [
+          "EC",
+          8,
+          4,
+          3
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          3
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          168
+        ]
+      ],
+      "displays": [
+        1540,
+        35,
+        true
+      ]
+    },
+    {
+      "case": "voltage suppresses offset",
+      "edits": {
+        "lineEdit": "1540",
+        "lineEdit_20": "-35"
+      },
+      "checked": true,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          1
+        ],
+        [
+          "EC",
+          8,
+          4,
+          3
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "space still suppresses offset",
+      "edits": {
+        "lineEdit": " ",
+        "lineEdit_20": "-35"
+      },
+      "checked": false,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          51
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          160
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          51
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        65535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "space still suppresses offset",
+      "edits": {
+        "lineEdit": " ",
+        "lineEdit_20": "-35"
+      },
+      "checked": false,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          51
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          160
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "signed offset",
+      "edits": {
+        "lineEdit_20": "-35"
+      },
+      "checked": true,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          9,
+          4,
+          255
+        ],
+        [
+          "EC",
+          10,
+          4,
+          249
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          255
+        ],
+        [
+          10,
+          4,
+          249
+        ],
+        [
+          93,
+          2,
+          168
+        ]
+      ],
+      "displays": [
+        1535,
+        327645,
+        true
+      ]
+    },
+    {
+      "case": "signed offset",
+      "edits": {
+        "lineEdit_20": "-35"
+      },
+      "checked": true,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          9,
+          4,
+          255
+        ],
+        [
+          "EC",
+          10,
+          4,
+          249
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "Unicode minus and truncation",
+      "edits": {
+        "lineEdit_20": "\u221236"
+      },
+      "checked": true,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          9,
+          4,
+          255
+        ],
+        [
+          "EC",
+          10,
+          4,
+          249
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          255
+        ],
+        [
+          10,
+          4,
+          249
+        ],
+        [
+          93,
+          2,
+          168
+        ]
+      ],
+      "displays": [
+        1535,
+        327645,
+        true
+      ]
+    },
+    {
+      "case": "Unicode minus and truncation",
+      "edits": {
+        "lineEdit_20": "\u221236"
+      },
+      "checked": true,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          9,
+          4,
+          255
+        ],
+        [
+          "EC",
+          10,
+          4,
+          249
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "signed minimum",
+      "edits": {
+        "lineEdit_20": "-2147483648"
+      },
+      "checked": true,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          9,
+          4,
+          102
+        ],
+        [
+          "EC",
+          10,
+          4,
+          103
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          102
+        ],
+        [
+          10,
+          4,
+          103
+        ],
+        [
+          93,
+          2,
+          168
+        ]
+      ],
+      "displays": [
+        1535,
+        131075,
+        true
+      ]
+    },
+    {
+      "case": "signed minimum",
+      "edits": {
+        "lineEdit_20": "-2147483648"
+      },
+      "checked": true,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          9,
+          4,
+          102
+        ],
+        [
+          "EC",
+          10,
+          4,
+          103
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "signed overflow",
+      "edits": {
+        "lineEdit_20": "2147483648"
+      },
+      "checked": false,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          9,
+          4,
+          0
+        ],
+        [
+          "EC",
+          10,
+          4,
+          0
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          160
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          0
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        0,
+        false
+      ]
+    },
+    {
+      "case": "signed overflow",
+      "edits": {
+        "lineEdit_20": "2147483648"
+      },
+      "checked": false,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          9,
+          4,
+          0
+        ],
+        [
+          "EC",
+          10,
+          4,
+          0
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          160
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "Unicode spaces",
+      "edits": {
+        "lineEdit": "\u00a0+1535\u3000"
+      },
+      "checked": true,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          1
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          168
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        true
+      ]
+    },
+    {
+      "case": "Unicode spaces",
+      "edits": {
+        "lineEdit": "\u00a0+1535\u3000"
+      },
+      "checked": true,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          1
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "embedded NUL",
+      "edits": {
+        "lineEdit": "7\u0000x"
+      },
+      "checked": true,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          51
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          51
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          168
+        ]
+      ],
+      "displays": [
+        65535,
+        35,
+        true
+      ]
+    },
+    {
+      "case": "embedded NUL",
+      "edits": {
+        "lineEdit": "7\u0000x"
+      },
+      "checked": true,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          51
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "negative unsigned",
+      "edits": {
+        "lineEdit": "-1"
+      },
+      "checked": false,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          51
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          160
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          51
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        65535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "negative unsigned",
+      "edits": {
+        "lineEdit": "-1"
+      },
+      "checked": false,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          51
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          160
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "unsigned overflow",
+      "edits": {
+        "lineEdit": "4294967296"
+      },
+      "checked": true,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          51
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          51
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          168
+        ]
+      ],
+      "displays": [
+        65535,
+        35,
+        true
+      ]
+    },
+    {
+      "case": "unsigned overflow",
+      "edits": {
+        "lineEdit": "4294967296"
+      },
+      "checked": true,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          51
+        ],
+        [
+          "EC",
+          8,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "subtract operand underflow",
+      "edits": {
+        "lineEdit": "244"
+      },
+      "checked": false,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          51
+        ],
+        [
+          "EC",
+          8,
+          4,
+          51
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          160
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          51
+        ],
+        [
+          8,
+          4,
+          51
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        65780,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "subtract operand underflow",
+      "edits": {
+        "lineEdit": "244"
+      },
+      "checked": false,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          51
+        ],
+        [
+          "EC",
+          8,
+          4,
+          51
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          160
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    },
+    {
+      "case": "zero raw voltage",
+      "edits": {
+        "lineEdit": "245"
+      },
+      "checked": true,
+      "accept": true,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          0
+        ],
+        [
+          "EC",
+          8,
+          4,
+          0
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          0
+        ],
+        [
+          8,
+          4,
+          0
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          168
+        ]
+      ],
+      "displays": [
+        0,
+        35,
+        true
+      ]
+    },
+    {
+      "case": "zero raw voltage",
+      "edits": {
+        "lineEdit": "245"
+      },
+      "checked": true,
+      "accept": false,
+      "writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          0
+        ],
+        [
+          "EC",
+          8,
+          4,
+          0
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          88,
+          2,
+          2
+        ],
+        [
+          "EC",
+          92,
+          2,
+          253
+        ],
+        [
+          "EC",
+          89,
+          2,
+          8
+        ],
+        [
+          "EC",
+          93,
+          2,
+          168
+        ]
+      ],
+      "notice": [
+        "Write",
+        "Applied!"
+      ],
+      "readback": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          4,
+          2
+        ],
+        [
+          5,
+          4,
+          1
+        ],
+        [
+          9,
+          4,
+          0
+        ],
+        [
+          10,
+          4,
+          7
+        ],
+        [
+          93,
+          2,
+          160
+        ]
+      ],
+      "displays": [
+        1535,
+        35,
+        false
+      ]
+    }
+  ],
+  "multiple_selector_cases": [
+    {
+      "edits": {
+        "lineEdit": "1250",
+        "lineEdit_2": "1250",
+        "lineEdit_3": "1250",
+        "lineEdit_4": "1250",
+        "lineEdit_5": "1250",
+        "lineEdit_7": "1250",
+        "lineEdit_12": "1250",
+        "lineEdit_17": "1250"
+      },
+      "field_writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          7,
+          4,
+          0
+        ],
+        [
+          "EC",
+          8,
+          4,
+          201
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          2,
+          4,
+          1
+        ],
+        [
+          "EC",
+          7,
+          4,
+          0
+        ],
+        [
+          "EC",
+          8,
+          4,
+          201
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          2,
+          4,
+          3
+        ],
+        [
+          "EC",
+          7,
+          4,
+          0
+        ],
+        [
+          "EC",
+          8,
+          4,
+          201
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          2,
+          4,
+          2
+        ],
+        [
+          "EC",
+          7,
+          4,
+          0
+        ],
+        [
+          "EC",
+          8,
+          4,
+          201
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          2,
+          4,
+          4
+        ],
+        [
+          "EC",
+          7,
+          4,
+          1
+        ],
+        [
+          "EC",
+          8,
+          4,
+          64
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          40,
+          0,
+          0
+        ],
+        [
+          "SMB",
+          34,
+          2,
+          183
+        ],
+        [
+          "SMB",
+          34,
+          1,
+          50
+        ],
+        [
+          "EC",
+          110,
+          3,
+          0
+        ],
+        [
+          "EC",
+          111,
+          3,
+          200
+        ]
+      ],
+      "selector_order": [
+        0,
+        1,
+        3,
+        2,
+        4
+      ],
+      "displays": [
+        1250,
+        1250,
+        1250,
+        1250,
+        1250,
+        1250,
+        1250,
+        2400,
+        35,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "edits": {
+        "lineEdit_20": "10",
+        "lineEdit_21": "10",
+        "lineEdit_22": "10",
+        "lineEdit_23": "10"
+      },
+      "field_writes": [
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          9,
+          4,
+          0
+        ],
+        [
+          "EC",
+          10,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          2,
+          4,
+          1
+        ],
+        [
+          "EC",
+          9,
+          4,
+          0
+        ],
+        [
+          "EC",
+          10,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          2,
+          4,
+          3
+        ],
+        [
+          "EC",
+          9,
+          4,
+          0
+        ],
+        [
+          "EC",
+          10,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          2,
+          4,
+          2
+        ],
+        [
+          "EC",
+          9,
+          4,
+          0
+        ],
+        [
+          "EC",
+          10,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ]
+      ],
+      "selector_order": [
+        0,
+        1,
+        3,
+        2
+      ],
+      "displays": [
+        1535,
+        0,
+        0,
+        1800,
+        0,
+        0,
+        1000,
+        2400,
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "edits": {
+        "lineEdit_2": "1250",
+        "lineEdit_20": "10",
+        "lineEdit_21": "10",
+        "lineEdit_22": "10",
+        "lineEdit_23": "10"
+      },
+      "field_writes": [
+        [
+          "EC",
+          2,
+          4,
+          1
+        ],
+        [
+          "EC",
+          7,
+          4,
+          0
+        ],
+        [
+          "EC",
+          8,
+          4,
+          201
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          9,
+          4,
+          0
+        ],
+        [
+          "EC",
+          10,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ]
+      ],
+      "selector_order": [
+        1,
+        0
+      ],
+      "displays": [
+        1535,
+        1250,
+        0,
+        1800,
+        0,
+        0,
+        1000,
+        2400,
+        10,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "edits": {
+        "lineEdit_3": "1250",
+        "lineEdit_20": "10",
+        "lineEdit_21": "10",
+        "lineEdit_22": "10",
+        "lineEdit_23": "10"
+      },
+      "field_writes": [
+        [
+          "EC",
+          2,
+          4,
+          3
+        ],
+        [
+          "EC",
+          7,
+          4,
+          0
+        ],
+        [
+          "EC",
+          8,
+          4,
+          201
+        ],
+        [
+          "EC",
+          3,
+          4,
+          1
+        ],
+        [
+          "EC",
+          2,
+          4,
+          0
+        ],
+        [
+          "EC",
+          9,
+          4,
+          0
+        ],
+        [
+          "EC",
+          10,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          2,
+          4,
+          1
+        ],
+        [
+          "EC",
+          9,
+          4,
+          0
+        ],
+        [
+          "EC",
+          10,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          2,
+          4,
+          3
+        ],
+        [
+          "EC",
+          9,
+          4,
+          0
+        ],
+        [
+          "EC",
+          10,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ],
+        [
+          "EC",
+          2,
+          4,
+          2
+        ],
+        [
+          "EC",
+          9,
+          4,
+          0
+        ],
+        [
+          "EC",
+          10,
+          4,
+          2
+        ],
+        [
+          "EC",
+          3,
+          4,
+          2
+        ]
+      ],
+      "selector_order": [
+        3,
+        0,
+        1,
+        3,
+        2
+      ],
+      "displays": [
+        1535,
+        0,
+        1250,
+        1800,
+        0,
+        0,
+        1000,
+        2400,
+        10,
+        10,
+        10,
+        10
+      ]
+    }
+  ],
+  "special_uint32_cases": [
+    {
+      "input_uint32": 0,
+      "mc_word": 0,
+      "pll_byte": 180,
+      "c1v0_byte": 200,
+      "tmc_word": 0,
+      "displays_pll_mc_c1v0_tmc": [
+        1280,
+        0,
+        640,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 1,
+      "mc_word": 0,
+      "pll_byte": 179,
+      "c1v0_byte": 199,
+      "tmc_word": 0,
+      "displays_pll_mc_c1v0_tmc": [
+        1290,
+        0,
+        645,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 999,
+      "mc_word": 255,
+      "pll_byte": 208,
+      "c1v0_byte": 128,
+      "tmc_word": 159,
+      "displays_pll_mc_c1v0_tmc": [
+        1000,
+        996,
+        1000,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 1000,
+      "mc_word": 256,
+      "pll_byte": 208,
+      "c1v0_byte": 0,
+      "tmc_word": 160,
+      "displays_pll_mc_c1v0_tmc": [
+        1000,
+        1000,
+        1000,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 1005,
+      "mc_word": 257,
+      "pll_byte": 207,
+      "c1v0_byte": 1,
+      "tmc_word": 160,
+      "displays_pll_mc_c1v0_tmc": [
+        1010,
+        1003,
+        1005,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 1635,
+      "mc_word": 418,
+      "pll_byte": 144,
+      "c1v0_byte": 127,
+      "tmc_word": 261,
+      "displays_pll_mc_c1v0_tmc": [
+        1640,
+        1632,
+        1635,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 1640,
+      "mc_word": 419,
+      "pll_byte": 144,
+      "c1v0_byte": 128,
+      "tmc_word": 262,
+      "displays_pll_mc_c1v0_tmc": [
+        1640,
+        1636,
+        1000,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 1799,
+      "mc_word": 460,
+      "pll_byte": 128,
+      "c1v0_byte": 159,
+      "tmc_word": 287,
+      "displays_pll_mc_c1v0_tmc": [
+        1800,
+        1796,
+        845,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 1800,
+      "mc_word": 460,
+      "pll_byte": 0,
+      "c1v0_byte": 160,
+      "tmc_word": 288,
+      "displays_pll_mc_c1v0_tmc": [
+        1800,
+        1796,
+        840,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 1809,
+      "mc_word": 463,
+      "pll_byte": 0,
+      "c1v0_byte": 161,
+      "tmc_word": 289,
+      "displays_pll_mc_c1v0_tmc": [
+        1800,
+        1808,
+        835,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 1810,
+      "mc_word": 463,
+      "pll_byte": 1,
+      "c1v0_byte": 162,
+      "tmc_word": 289,
+      "displays_pll_mc_c1v0_tmc": [
+        1810,
+        1808,
+        830,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 3070,
+      "mc_word": 785,
+      "pll_byte": 127,
+      "c1v0_byte": 158,
+      "tmc_word": 491,
+      "displays_pll_mc_c1v0_tmc": [
+        3070,
+        3066,
+        850,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 3080,
+      "mc_word": 788,
+      "pll_byte": 128,
+      "c1v0_byte": 160,
+      "tmc_word": 492,
+      "displays_pll_mc_c1v0_tmc": [
+        1800,
+        3078,
+        840,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 409600,
+      "mc_word": 39321,
+      "pll_byte": 76,
+      "c1v0_byte": 56,
+      "tmc_word": 0,
+      "displays_pll_mc_c1v0_tmc": [
+        2560,
+        153597,
+        1280,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 2147483647,
+      "mc_word": 39845,
+      "pll_byte": 24,
+      "c1v0_byte": 209,
+      "tmc_word": 57671,
+      "displays_pll_mc_c1v0_tmc": [
+        2040,
+        155644,
+        595,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 2147483648,
+      "mc_word": 25691,
+      "pll_byte": 128,
+      "c1v0_byte": 225,
+      "tmc_word": 57671,
+      "displays_pll_mc_c1v0_tmc": [
+        1800,
+        100355,
+        515,
+        2400
+      ]
+    },
+    {
+      "input_uint32": 4294967295,
+      "mc_word": 0,
+      "pll_byte": 180,
+      "c1v0_byte": 200,
+      "tmc_word": 49807,
+      "displays_pll_mc_c1v0_tmc": [
+        1280,
+        0,
+        640,
+        2400
+      ]
+    }
+  ],
+  "independent_refresh": {
+    "initial": {
+      "selector0": [
+        1,
+        2,
+        1,
+        0,
+        7
+      ],
+      "bank2": [
+        49,
+        255,
+        68,
+        160
+      ],
+      "selector1": [
+        0,
+        1,
+        3,
+        1,
+        0
+      ],
+      "selector2": [
+        0,
+        3,
+        0,
+        0,
+        8
+      ],
+      "selector3": [
+        2,
+        0,
+        1,
+        0,
+        9
+      ],
+      "selector4": [
+        0,
+        4,
+        2
+      ],
+      "smb22": [
+        129,
+        128
+      ]
+    },
+    "reads": [
+      [
+        "EC",
+        0,
+        7,
+        4,
+        1
+      ],
+      [
+        "EC",
+        0,
+        8,
+        4,
+        2
+      ],
+      [
+        "EC",
+        0,
+        5,
+        4,
+        1
+      ],
+      [
+        "EC",
+        0,
+        9,
+        4,
+        0
+      ],
+      [
+        "EC",
+        0,
+        10,
+        4,
+        7
+      ],
+      [
+        "EC",
+        1,
+        7,
+        4,
+        0
+      ],
+      [
+        "EC",
+        1,
+        8,
+        4,
+        1
+      ],
+      [
+        "EC",
+        1,
+        5,
+        4,
+        3
+      ],
+      [
+        "EC",
+        1,
+        9,
+        4,
+        1
+      ],
+      [
+        "EC",
+        1,
+        10,
+        4,
+        0
+      ],
+      [
+        "EC",
+        2,
+        7,
+        4,
+        0
+      ],
+      [
+        "EC",
+        2,
+        8,
+        4,
+        3
+      ],
+      [
+        "EC",
+        2,
+        5,
+        4,
+        0
+      ],
+      [
+        "EC",
+        2,
+        9,
+        4,
+        0
+      ],
+      [
+        "EC",
+        2,
+        10,
+        4,
+        8
+      ],
+      [
+        "EC",
+        3,
+        7,
+        4,
+        2
+      ],
+      [
+        "EC",
+        3,
+        8,
+        4,
+        0
+      ],
+      [
+        "EC",
+        3,
+        5,
+        4,
+        1
+      ],
+      [
+        "EC",
+        3,
+        9,
+        4,
+        0
+      ],
+      [
+        "EC",
+        3,
+        10,
+        4,
+        9
+      ],
+      [
+        "EC",
+        4,
+        7,
+        4,
+        0
+      ],
+      [
+        "EC",
+        4,
+        8,
+        4,
+        4
+      ],
+      [
+        "EC",
+        4,
+        5,
+        4,
+        2
+      ],
+      [
+        "SMB",
+        34,
+        1,
+        129
+      ],
+      [
+        "SMB",
+        34,
+        2,
+        128
+      ]
+    ],
+    "displays": [
+      1535,
+      0,
+      2805,
+      1800,
+      260,
+      1100,
+      995,
+      2400,
+      35,
+      1280,
+      45,
+      40
+    ]
+  },
+  "qt_conversion_pairs": [
+    {
+      "text": "",
+      "unsigned": 0,
+      "signed": 0
+    },
+    {
+      "text": "-1",
+      "unsigned": 0,
+      "signed": -1
+    },
+    {
+      "text": "4294967295",
+      "unsigned": 4294967295,
+      "signed": 0
+    },
+    {
+      "text": "4294967296",
+      "unsigned": 0,
+      "signed": 0
+    },
+    {
+      "text": "2147483648",
+      "unsigned": 2147483648,
+      "signed": 0
+    },
+    {
+      "text": "-2147483648",
+      "unsigned": 0,
+      "signed": -2147483648
+    },
+    {
+      "text": "-2147483649",
+      "unsigned": 0,
+      "signed": 0
+    },
+    {
+      "text": "7\u0000",
+      "unsigned": 0,
+      "signed": 0
+    },
+    {
+      "text": "7\u0000x",
+      "unsigned": 0,
+      "signed": 0
+    },
+    {
+      "text": "\u221235",
+      "unsigned": 0,
+      "signed": -35
+    },
+    {
+      "text": "\u00a0+1535\u3000",
+      "unsigned": 1535,
+      "signed": 1535
+    },
+    {
+      "text": "\uff0b8",
+      "unsigned": 0,
+      "signed": 0
+    },
+    {
+      "text": "\uff18",
+      "unsigned": 0,
+      "signed": 0
+    }
+  ],
+  "extended_qt_check": {
+    "flag": "--verify-qt-bmp --elf <original>",
+    "unicode_bmp_scalars": 63488,
+    "input_forms": [
+      "X7",
+      "7X",
+      "1X7"
+    ],
+    "conversions": [
+      "QString::toUInt",
+      "QString::toInt"
+    ],
+    "comparisons_per_run": 380928
+  }
+}

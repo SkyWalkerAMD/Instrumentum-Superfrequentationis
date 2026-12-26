@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "mc-vccd-refresh",
+  "inputs": {
+    "source_build": "linux-1506",
+    "prior_label": "old MC_VCCD",
+    "device": {
+      "address": 196,
+      "initial_page": 47,
+      "page_words": [
+        [
+          4369,
+          5120,
+          4660
+        ],
+        [
+          21845,
+          5248,
+          43981
+        ]
+      ]
+    }
+  }
+}

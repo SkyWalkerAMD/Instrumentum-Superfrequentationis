@@ -1,0 +1,552 @@
+{
+  "schema": "octool.r7.wrx90.edition.v1",
+  "round": "R7",
+  "platform": "Pro WS WRX90E-SAGE SE",
+  "track": "edition differential",
+  "baseline": "ef08469",
+  "hardware_accessed": false,
+  "actions": [
+    "ecram-bank-view",
+    "ecram-viewer-lifecycle",
+    "mb2-named-refresh",
+    "tmc-slot5-apply-1405",
+    "tmc-slot5-service-1405",
+    "tmc-startup-1405"
+  ],
+  "sources": {
+    "linux_elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "windows_pe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "qt_core": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+    "capsule_1405": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+    "embedded_mbec": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6"
+  },
+  "source_coordinates": {
+    "A": "ELF RVA 0x9ceb5c and PE RVA 0xce6241 to their two writer ABI boundaries. MBEC CODE 0x2030 to mode stop, 0x800b and 0xb0b8 to 0xdf3f.",
+    "B": "ELF grid 0x698c20, method 0 at 0xa77f50. PE grid 0xcb44d0, complete worker 0xcb4f90.",
+    "C": "PE ctor 0xce5520, method 0 at 0xd9dcc0, refresh 0xce67a0, publication 0xce70ca. ELF ctor 0x9ce260, method 0 at 0xa79950, refresh 0x9cd670.",
+    "D": "Menus ELF 0x8e6ee0 and PE 0xbe1720. Timers ELF 0x153a500 and bundled Qt5Core RVA 0x1f69a0. PE reader 0xcb4f90 and deleting destructor 0xcb4160."
+  },
+  "method": "Original expectations are collected from freshly executed, SHA-pinned application/Qt instruction windows with fixed successful input callbacks or from the isolated 1405 interpreter. The C++ probe consumes complete serialized captures and reports BoardPanelResult from the ordinary capture and edit APIs. Groups marked bounded-model-only send short, held or denied inputs solely to the capture product. Per-group receipts hash the ordered case names, assertion counts and checked projections.",
+  "original_runs_and_instructions": {
+    "A_1405_apply_sessions": 12,
+    "A_1405_fallback_sessions": 4,
+    "A_1405_instruction_executions": 716526,
+    "A_1405_service_sessions": 10,
+    "A_1405_startup_sessions": 6,
+    "A_linux_host_packing_instructions": 132,
+    "A_linux_host_packings": 12,
+    "A_windows_host_packing_instructions": 132,
+    "A_windows_host_packings": 12,
+    "B_digit_formatter_invocations": 512,
+    "B_linux_complete_grid_refreshes": 4,
+    "B_row_formatter_invocations": 32,
+    "B_windows_complete_grid_refreshes": 4,
+    "B_windows_complete_worker_sweeps": 4,
+    "C_linux_complete_reference_refreshes": 10,
+    "C_linux_refresh_instructions": 5482,
+    "C_setup_translation_bodies_replayed": 2,
+    "C_windows_complete_refreshes": 10,
+    "C_windows_refresh_instructions": 5287,
+    "D_linux_executable_instruction_executions": 2136,
+    "D_linux_healthy_process_sessions": 1,
+    "D_linux_refresh_callbacks": 5,
+    "D_linux_viewer_destructions": 3,
+    "D_linux_viewer_opens": 3,
+    "D_windows_bundled_qt_instruction_executions": 273,
+    "D_windows_executable_instruction_executions": 1824,
+    "D_windows_healthy_process_sessions": 1,
+    "D_windows_refresh_callbacks": 5,
+    "D_windows_viewer_destructions": 3,
+    "D_windows_viewer_opens": 3
+  },
+  "source_only_anchors": {
+    "C_windows_menu_call": {
+      "rva": "0xbdc660",
+      "bytes": "e8bb8e1000",
+      "target_rva": "0xce5520"
+    },
+    "C_linux_menu_call": {
+      "rva": "0x8ee65e",
+      "bytes": "e8fdfb0d00",
+      "target_rva": "0x9ce260"
+    }
+  },
+  "source_only_anchor_count": 2,
+  "original_run_accounting": {
+    "primary_behavior_runs": 90,
+    "supporting_formatter_runs": 544,
+    "supporting_form_translation_runs": 2,
+    "included_primary_counters": [
+      "A_linux_host_packings",
+      "A_windows_host_packings",
+      "A_1405_apply_sessions",
+      "A_1405_startup_sessions",
+      "A_1405_fallback_sessions",
+      "A_1405_service_sessions",
+      "B_linux_complete_grid_refreshes",
+      "B_windows_complete_grid_refreshes",
+      "B_windows_complete_worker_sweeps",
+      "C_linux_complete_reference_refreshes",
+      "C_windows_complete_refreshes",
+      "D_linux_healthy_process_sessions",
+      "D_windows_healthy_process_sessions"
+    ],
+    "units": "One source execution for each completed host packing, firmware path, grid refresh, worker sweep, named-board refresh, or lifecycle process sequence. The two hosts share one 1405 replay per edit. Open/close counts, nested callbacks and instructions are separate measurements."
+  },
+  "published_examples": {
+    "A_2150_one_service": {
+      "tmc_boot_active": "0x0150",
+      "tmc_readback": "0x0158",
+      "tmc_slot_active": "0x0158",
+      "tmc_slot_target": "0x0158",
+      "tmc_request_word": "0x0158",
+      "tmc_host_high": "0x01",
+      "tmc_host_low": "0x58",
+      "tmc_pending_mask": "0x00",
+      "tmc_service_flags": "0x00"
+    },
+    "B_complete_grids": {
+      "initial": "c7b1799b6e1452911fe8f7d26908d8f8e867a2737a0878550fa8ad5461123160",
+      "board-control": "3ab629bfb7745e418dc74b2f250624bd70fd00257a61a23a532102a930e75a59",
+      "tmc-storage": "01446e1760aaacb97565837c9835b77ba548a38b78257a4ef60956db4a570e0b"
+    },
+    "C_empty_second_d2_false": {
+      "windows_model_and_original_vcore0": "1045",
+      "linux_original_vcore0": "1110",
+      "windows_tmc": "2400",
+      "linux_tmc": "2400"
+    },
+    "C_empty_second_d2_true": {
+      "windows_model_and_original_vcore0": "1045",
+      "linux_original_vcore0": "1110",
+      "windows_tmc": "2400",
+      "linux_tmc": "2400"
+    },
+    "D_linux_reopen": {
+      "windowTitle": "RW IOPort",
+      "timer_callbacks": "1",
+      "last_timeout_ms": "8750",
+      "reader_state": "absent",
+      "lineEdit_3": "0",
+      "lineEdit_2": ""
+    },
+    "D_windows_reopen": {
+      "windowTitle": "RW ECRAM",
+      "timer_callbacks": "1",
+      "last_timeout_ms": "8750",
+      "reader_state": "returned-without-sweep",
+      "lineEdit_3": "0",
+      "lineEdit_2": ""
+    }
+  },
+  "counts": {
+    "accepted": 894,
+    "additional_cross_edition_assertions": 19,
+    "model_assertions": 11099,
+    "model_only_runs": 829,
+    "model_runs": 911,
+    "original_compared_model_runs": 82,
+    "refused": 17
+  },
+  "groups": [
+    {
+      "track": "A",
+      "group": "boot fallback selector byte and neighboring registers",
+      "evidence": "healthy-original",
+      "model_runs": 4,
+      "assertions": 64,
+      "case_projection_sha256": "7dbd1874575f63b6f95d87a1c50adb39ddaa7ff98c4198661b704583607dc660"
+    },
+    {
+      "track": "A",
+      "group": "host pair, independent EC readback and delivered timer",
+      "evidence": "healthy-original",
+      "model_runs": 24,
+      "assertions": 336,
+      "case_projection_sha256": "50ae578e7deb19f1196b9c6225c4153102381723d6657e2945b413b58cda9709"
+    },
+    {
+      "track": "A",
+      "group": "public TMC edit of an existing capture",
+      "evidence": "healthy-original",
+      "model_runs": 4,
+      "assertions": 52,
+      "case_projection_sha256": "75bf483af50d742705290ab4548a49d50a0fde872632d51fd17b246f05a6f3d7"
+    },
+    {
+      "track": "A",
+      "group": "read-only 1405 observations refuse edits",
+      "evidence": "bounded-model-only",
+      "model_runs": 1,
+      "assertions": 3,
+      "case_projection_sha256": "4708832ab89bcd63ad4ae6e514b2a9288c60b722a289cf9deb3f1ae680cf3945"
+    },
+    {
+      "track": "A",
+      "group": "reject incomplete envelope or wrong board and decode the next complete capture",
+      "evidence": "bounded-model-only",
+      "model_runs": 9,
+      "assertions": 64,
+      "case_projection_sha256": "0520a2c75c78cdefa429b52accadb7d4271a80f64472ec5f4000edfe52d850d8"
+    },
+    {
+      "track": "A",
+      "group": "settled and pending service order",
+      "evidence": "healthy-original",
+      "model_runs": 10,
+      "assertions": 80,
+      "case_projection_sha256": "450b81079585c822733f7397cc407f0ee2645c4822e56603bf517f046a7bece2"
+    },
+    {
+      "track": "A",
+      "group": "two startup tables and timer registers",
+      "evidence": "healthy-original",
+      "model_runs": 6,
+      "assertions": 150,
+      "case_projection_sha256": "f13d6db7f6202f59f6c764ac15520de06829247242abaae3f8dcfb76a1e4dc5f"
+    },
+    {
+      "track": "B",
+      "group": "all Linux short page lengths with both edit gates",
+      "evidence": "bounded-model-only",
+      "model_runs": 512,
+      "assertions": 5632,
+      "case_projection_sha256": "121bd647a56d9a11b137fcf45fec781e9682d62813098b11abd27bdcc2c30977"
+    },
+    {
+      "track": "B",
+      "group": "all bounded Windows producer prefixes",
+      "evidence": "bounded-model-only",
+      "model_runs": 257,
+      "assertions": 2827,
+      "case_projection_sha256": "4325f4e861aed6850ba4ccd7ce489efcc0efa1216e1f14adc3a339ef38944bd3"
+    },
+    {
+      "track": "B",
+      "group": "complete grids and a previous completed PE buffer",
+      "evidence": "healthy-original",
+      "model_runs": 8,
+      "assertions": 100,
+      "case_projection_sha256": "ce792e3448e80e4887495bb21caa9f729370e280302515084a4fabd6dad4876e"
+    },
+    {
+      "track": "B",
+      "group": "public bank edit on a complete page",
+      "evidence": "healthy-original",
+      "model_runs": 2,
+      "assertions": 25,
+      "case_projection_sha256": "b086d0557c6d99da345f1e5606758645ceabd7369d45d643ad4d52808a41784b"
+    },
+    {
+      "track": "B",
+      "group": "reject incomplete envelope or wrong board and decode the next complete capture",
+      "evidence": "bounded-model-only",
+      "model_runs": 3,
+      "assertions": 17,
+      "case_projection_sha256": "40f0efa1394374ee6c06628baa8654eaf5f4c7d5d9e7ab7aa2a6c250a608b93d"
+    },
+    {
+      "track": "B",
+      "group": "reject incomplete previous Windows front buffer",
+      "evidence": "bounded-model-only",
+      "model_runs": 1,
+      "assertions": 3,
+      "case_projection_sha256": "56a08c7f3398c52de1c3aab275744d3736f2a017e3e58b9fb3eacc34f2f7abb1"
+    },
+    {
+      "track": "C",
+      "group": "complete same-instance edit-gated refreshes",
+      "evidence": "healthy-original",
+      "model_runs": 10,
+      "assertions": 300,
+      "case_projection_sha256": "780d66cacfd01f9b828c8216434a2842589d1a0d8c31c4d35ef0c0862adb86f3"
+    },
+    {
+      "track": "C",
+      "group": "model timeout at each setter or Enable boundary",
+      "evidence": "bounded-model-only",
+      "model_runs": 32,
+      "assertions": 704,
+      "case_projection_sha256": "336ad57192a7e055219de0f2680d567016ebfd542f2c799fc048a2211cec6788"
+    },
+    {
+      "track": "C",
+      "group": "model timeout before MC mode reply",
+      "evidence": "bounded-model-only",
+      "model_runs": 2,
+      "assertions": 40,
+      "case_projection_sha256": "0ad06df0b48069bc49ab386ae0efa229712b56b9018f684eae69483cf67cbc20"
+    },
+    {
+      "track": "C",
+      "group": "public sparse edits over the original same-instance history",
+      "evidence": "healthy-original",
+      "model_runs": 2,
+      "assertions": 60,
+      "case_projection_sha256": "00162314cb8354c4999c26e01bb8c081a88db76f5685932823eed0c93cd8aad4"
+    },
+    {
+      "track": "C",
+      "group": "reject an absent callback after constructing fields",
+      "evidence": "bounded-model-only",
+      "model_runs": 1,
+      "assertions": 3,
+      "case_projection_sha256": "d5976e33f987b4f2e7f13652f1e64d9611e86d0b9183e701a31a684b3eca751b"
+    },
+    {
+      "track": "C",
+      "group": "reject incomplete envelope or wrong board and decode the next complete capture",
+      "evidence": "bounded-model-only",
+      "model_runs": 3,
+      "assertions": 32,
+      "case_projection_sha256": "7e52249c1ba8b5b0bfc2977153c9a00fa7f37e1465cb998db1f95292cb93802b"
+    },
+    {
+      "track": "C",
+      "group": "unsupported edition for the Windows acquisition action",
+      "evidence": "bounded-model-only",
+      "model_runs": 1,
+      "assertions": 3,
+      "case_projection_sha256": "24a767b58b251bf4e0c9389d1393d0fc69fdfba74193dbe794f690ea871f89b3"
+    },
+    {
+      "track": "D",
+      "group": "fresh windows, overlapping timers, close and reopen",
+      "evidence": "healthy-original",
+      "model_runs": 12,
+      "assertions": 552,
+      "case_projection_sha256": "a4e23104fa80179e2b6f73a1367412cfed4a4dfa5bb8c8af4dbb8f93bb2e019e"
+    },
+    {
+      "track": "D",
+      "group": "hold or refuse operations while deletion is pending",
+      "evidence": "bounded-model-only",
+      "model_runs": 4,
+      "assertions": 21,
+      "case_projection_sha256": "1f0086dfcc2424f73195bd9c8df75fea9715f508ab5a3eb7c6a766c019a5fd84"
+    },
+    {
+      "track": "D",
+      "group": "reject incomplete envelope or wrong board and decode the next complete capture",
+      "evidence": "bounded-model-only",
+      "model_runs": 3,
+      "assertions": 31,
+      "case_projection_sha256": "2701cdb7ab4330d29ba22069397ccdf51ebb88d84c3bfc46efd419488ba730a6"
+    }
+  ],
+  "between_editions": [
+    {
+      "left": "A/linux/2099",
+      "right": "A/windows/2099",
+      "fields": [
+        "tmc_boot_active",
+        "tmc_readback",
+        "tmc_slot_active",
+        "tmc_slot_target",
+        "tmc_request_word",
+        "tmc_host_high",
+        "tmc_host_low",
+        "tmc_pending_mask",
+        "tmc_service_flags"
+      ],
+      "equal": true
+    },
+    {
+      "left": "A/linux/2100",
+      "right": "A/windows/2100",
+      "fields": [
+        "tmc_boot_active",
+        "tmc_readback",
+        "tmc_slot_active",
+        "tmc_slot_target",
+        "tmc_request_word",
+        "tmc_host_high",
+        "tmc_host_low",
+        "tmc_pending_mask",
+        "tmc_service_flags"
+      ],
+      "equal": true
+    },
+    {
+      "left": "A/linux/2107",
+      "right": "A/windows/2107",
+      "fields": [
+        "tmc_boot_active",
+        "tmc_readback",
+        "tmc_slot_active",
+        "tmc_slot_target",
+        "tmc_request_word",
+        "tmc_host_high",
+        "tmc_host_low",
+        "tmc_pending_mask",
+        "tmc_service_flags"
+      ],
+      "equal": true
+    },
+    {
+      "left": "A/linux/2150",
+      "right": "A/windows/2150",
+      "fields": [
+        "tmc_boot_active",
+        "tmc_readback",
+        "tmc_slot_active",
+        "tmc_slot_target",
+        "tmc_request_word",
+        "tmc_host_high",
+        "tmc_host_low",
+        "tmc_pending_mask",
+        "tmc_service_flags"
+      ],
+      "equal": true
+    },
+    {
+      "left": "B/linux/0",
+      "right": "B/windows/0",
+      "fields": [
+        "textBrowser"
+      ],
+      "equal": true
+    },
+    {
+      "left": "B/linux/1",
+      "right": "B/windows/1",
+      "fields": [
+        "textBrowser"
+      ],
+      "equal": false
+    },
+    {
+      "left": "B/linux/2",
+      "right": "B/windows/2",
+      "fields": [
+        "textBrowser"
+      ],
+      "equal": true
+    },
+    {
+      "left": "B/linux/3",
+      "right": "B/windows/3",
+      "fields": [
+        "textBrowser"
+      ],
+      "equal": true
+    },
+    {
+      "left": "D/linux/opening",
+      "right": "D/windows/opening",
+      "fields": [
+        "timer_callbacks",
+        "lineEdit_3",
+        "lineEdit",
+        "lineEdit_2",
+        "last_timeout_ms"
+      ],
+      "equal": true
+    },
+    {
+      "left": "D/linux/before-tick",
+      "right": "D/windows/before-tick",
+      "fields": [
+        "timer_callbacks",
+        "lineEdit_3",
+        "lineEdit",
+        "lineEdit_2",
+        "last_timeout_ms"
+      ],
+      "equal": true
+    },
+    {
+      "left": "D/linux/edited-at-tick",
+      "right": "D/windows/edited-at-tick",
+      "fields": [
+        "timer_callbacks",
+        "lineEdit_3",
+        "lineEdit",
+        "lineEdit_2",
+        "last_timeout_ms"
+      ],
+      "equal": true
+    },
+    {
+      "left": "D/linux/overlap",
+      "right": "D/windows/overlap",
+      "fields": [
+        "timer_callbacks",
+        "lineEdit_3",
+        "lineEdit",
+        "lineEdit_2",
+        "last_timeout_ms"
+      ],
+      "equal": true
+    },
+    {
+      "left": "D/linux/survivor",
+      "right": "D/windows/survivor",
+      "fields": [
+        "timer_callbacks",
+        "lineEdit_3",
+        "lineEdit",
+        "lineEdit_2",
+        "last_timeout_ms"
+      ],
+      "equal": true
+    },
+    {
+      "left": "D/linux/reopened",
+      "right": "D/windows/reopened",
+      "fields": [
+        "timer_callbacks",
+        "lineEdit_3",
+        "lineEdit",
+        "lineEdit_2",
+        "last_timeout_ms"
+      ],
+      "equal": true
+    },
+    {
+      "left": "D/linux/reopened",
+      "right": "D/windows/reopened",
+      "fields": [
+        "windowTitle"
+      ],
+      "equal": false
+    },
+    {
+      "left": "D/linux/reopened",
+      "right": "D/windows/reopened",
+      "fields": [
+        "browser_font"
+      ],
+      "equal": false
+    },
+    {
+      "left": "D/linux/reopened",
+      "right": "D/windows/reopened",
+      "fields": [
+        "font_points"
+      ],
+      "equal": false
+    },
+    {
+      "left": "D/linux/reopened",
+      "right": "D/windows/reopened",
+      "fields": [
+        "timer_parent"
+      ],
+      "equal": false
+    },
+    {
+      "left": "D/linux/reopened",
+      "right": "D/windows/reopened",
+      "fields": [
+        "reader_state"
+      ],
+      "equal": false
+    }
+  ],
+  "limits": [
+    "The archived run used the existing public APIs in a private ef08469 dispatcher with six WRX90E rows; system GUI and CLI registration acceptance is measured by integration.",
+    "C's Windows edit-gated acquisition has a complete Linux original reference. Its Linux observations are comparison-only because this action accepts Windows captures. The Linux second empty edit refresh sampled a new Vcore0 value while the Windows UI retained the earlier value.",
+    "Simulated Qt text, object storage, scrollbar positions, clock advancement and complete worker delivery do not measure live scheduling. Source and negative model counts are separate. Electrical transfers, physical voltage, real transport error propagation and oscillator rate were not measured."
+  ]
+}

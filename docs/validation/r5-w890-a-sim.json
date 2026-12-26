@@ -1,0 +1,62 @@
+{
+  "platform": "W890",
+  "track": "A",
+  "simulation_only": true,
+  "hardware_accessed": false,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "original_instruction_report": "docs/validation/r5-w890-a-rea.json",
+  "address_basis": "OCTool 1.5.06 Linux ELF RVA",
+  "function_rvas": {
+    "mc_vdd0_pushButton_6": "0xa4bb00",
+    "mc_vdd1_pushButton_5": "0xa4c3a0",
+    "mc0_vmin_vmax": ["0x3adc90", "0x3add20"],
+    "mc1_vmin_vmax": ["0x3addb0", "0x3ade40"],
+    "mc0_loadline_iout_temp_dvid": ["0x3c73c0", "0x3c6eb0", "0x3c6c50", "0x3c7120"],
+    "mc1_loadline_iout_temp_dvid": ["0x3c7250", "0x3c6b20", "0x3c6d80", "0x3c6fe0"],
+    "hold_restore": ["0x3acd20", "0x3acd70"],
+    "refresh": "0xa479d0",
+    "mc_reader": "0x3d4070"
+  },
+  "entry": {
+    "panel": "w890_vrm_module",
+    "action": "vrm-mc-apply",
+    "cli": "board-panel-decode --file CAPTURE [--panel-edit CONTROL=VALUE]",
+    "gui": "Board panel capture file, row-specific VMin, VMax, load-line and four combo controls",
+    "capture_row": [0, 1],
+    "row_0_controls": ["lineEdit_13", "lineEdit_14", "lineEdit_15", "comboBox_17", "comboBox_18", "comboBox_19", "comboBox_20"],
+    "row_1_controls": ["lineEdit_16", "lineEdit_17", "lineEdit_18", "comboBox_21", "comboBox_22", "comboBox_23", "comboBox_24"]
+  },
+  "fixtures": {
+    "analysis/fixtures/board-w890-vrm-mc-apply.json": "a13cbf51b70dbb0b680903aadb3948ca64a7229acec78cdd6d4dec5252e153d8",
+    "analysis/fixtures/board-w890-vrm-mc-apply-short.json": "4a8602db7d830445f7dec2a07b808b8ecc1a16ca813d8ba533d96902d63075f5"
+  },
+  "device": {
+    "selector": "0x78f",
+    "base": "0x80 at object+8, shared writer VOUT exponent at +0x1d4",
+    "derived": "0xac at object+0x20a, reader has separate page exponents",
+    "page_layout": ["vmin_word_0x2b", "vmax_word_0x24", "cd07_loadline", "cd01_iout", "cd02_temp", "cd05_dvid"],
+    "refusal_policy": "Independent returning simulated stop, select, data, clear or restore writes can be refused per field. A refused select retains the prior write-device page. A clear command is an observable frame; unknown silicon latch behavior is outside the model.",
+    "readback": "The complete EC trace must match all 24 original transactions. A returned 0..3-byte block stops before either MC row and skips restore, even after Applied!. A missing capture transaction is incomplete evidence and is rejected. Vector-only captures supply independent return values without an observed EC gate.",
+    "scope": "Replays this button and the MC portion of the subsequent full-window refresh. Other controllers' widgets and later window activity are outside the capture."
+  },
+  "legacy_quirk": [
+    "w890_mc_apply_writes_base_0x80_refreshes_0xac",
+    "w890_mc_apply_negative_combo_serializes_ffff",
+    "w890_mc_apply_notice_precedes_unconfirmed_refresh"
+  ],
+  "test": {
+    "source": "gui/tests/r5_w890_a_core_test.cpp",
+    "unique_simulated_cases": 796,
+    "cases_by_group": {"two_fixtures": 2, "numeric_edits_masks_and_indices": 638, "transfer_refusals": 58, "ec_complete_short_truncated_and_invalid": 98},
+    "windows_msvc": {"compiler": "MSVC 19.44.35230 x64", "flags": ["/W4", "/WX", "/UNDEBUG"], "passed": 796},
+    "windows_clang": {"compiler": "LLVM-MinGW Clang 23.1.7 x64", "flags": ["-std=c++11", "-Wall", "-Wextra", "-Werror", "-Wpedantic"], "passed": 796}
+  },
+  "original_to_core": {
+    "paired_cases": 214,
+    "normal_refresh": 150,
+    "short_block_exception": 64,
+    "method": "Re-executed both button bodies, captured the ELF's emitted words and blocks, then compared with the C++ decoder through an isolated Windows result adapter. The 214 inputs are the same ones in the original-instruction report.",
+    "cli_reproducer": "analysis/tools/check-r5-w890-mc-apply.py"
+  },
+  "r6": "Trace the other four independent VRM buttons for base versus derived addresses and exponents; observe the MC form when an earlier non-MC controller aborts the same complete-window refresh."
+}

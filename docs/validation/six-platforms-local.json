@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "local_date": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "implementation_commit": "269cc5fce1c451a6e83f724c4b7f68d5abb0756a",
+  "simulation_only": true,
+  "physical_hardware_acceptance": "pending on all six platforms",
+  "first_wave_agents": {
+    "rea": 6,
+    "implementation_and_mock_tests": 6,
+    "cross_platform": 1,
+    "integration": 1
+  },
+  "original_inputs": {
+    "octool_linux_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "octool_windows_pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "x870e_bios_2503_capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "smu_98_84_0_body_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596"
+  },
+  "windows_portable_core": {
+    "configuration": "CMake 4.2.3 Release, assertions enabled for tests, Ninja and Zig 0.15.2 / Clang 20.1.2",
+    "compiler_note": "Two pre-existing test sources (amd_pm_core_test.cpp and amd_granite_pm_core_test.cpp) displayed Clang 20 misleading-indentation warnings without promoting that warning to an error. New code retained -Wall -Wextra -Werror.",
+    "tests": 47,
+    "failures": 0,
+    "skipped": 0,
+    "elapsed_seconds": 716,
+    "coverage": "Full suite during integration. All six affected targets were rebuilt and rerun after the final load-line editor and W890 EC trace changes.",
+    "rebuilt_targets": [
+      "board_w790",
+      "board_w890",
+      "board_wrx90e",
+      "board_trx50",
+      "intel_memory",
+      "amd_granite_shaper"
+    ],
+    "targeted_failures": 0,
+    "intel_memory_groups": 37,
+    "amd_granite_shaper_groups": 23
+  },
+  "independent_replay_checks": {
+    "compared_reports": [
+      "six-w790.json",
+      "six-w890.json",
+      "six-wrx90e.json",
+      "six-trx50.json",
+      "six-z790.json",
+      "six-trx50-qt-input.json",
+      "six-board-boundaries.json"
+    ],
+    "comparison": "JSON values reproduced from the original inputs. Static REA annotations come from the recorded provider responses or the research report; native simulations were rerun.",
+    "cross_board_original_cases": 28,
+    "real_decoder_capture_cases": 122,
+    "z790_linux_cli_comparison": {
+      "original_mailbox_cases": 10,
+      "linux_cli_mismatches": 0,
+      "cli_binary_sha256": "af1073870bbce2e7fa5324ad1c81cc44bd23a54a28e8023f66e9a94ec2b040f7",
+      "method": "The pinned x86-64 ELF produced ten mailbox traces on the host. The unchanged check_cli_case comparator from replay-board-z790.py submitted all ten to the built octool-cli in a network-isolated Ubuntu guest. Presence, target, raw reply, display and confirmation status matched."
+    },
+    "x870e_feature_mask": {
+      "roundtrips": 134,
+      "independent_gate_probes": 3,
+      "matches_packaged_simulated_images": 2
+    },
+    "x870e_host_counts": {
+      "setup_encodings": 1056,
+      "setup_failures": 4,
+      "host_initializations": 16,
+      "platform_overrides": 48,
+      "ids_dispatch": 7
+    },
+    "x870e_uploads": {
+      "success": 12,
+      "disabled": 1,
+      "registration_incomplete": 3
+    }
+  },
+  "archive": {
+    "stage": "Implementation snapshot before the final two integration reports",
+    "entries": 1220,
+    "bytes": 10346742,
+    "fixtures": [
+      "w790-rails-refresh.json",
+      "board-w890-vrm-ec-refresh.json",
+      "board-wrx90e-clocks-refresh.json",
+      "board-trx50-loadline-apply.json",
+      "z790-adl-timings-simulated.json",
+      "granite-shaper-feature-mask-fresh.qz"
+    ],
+    "nested_cache_pruned": true,
+    "vm_extensions_pruned": true
+  },
+  "workflow_syntax": {
+    "yaml_files": 3,
+    "shell_steps_parsed_without_execution": 25
+  },
+  "delivered_artifacts": {
+    "local_directory": "dist/six-platform-panel-recovery-269cc5f",
+    "elf_format": "64-bit little-endian x86-64",
+    "desktop_sha256": "5e2ed79f5abce5c29b61fe5b10dc30ff2e1f8a42aaca120b2713fd716e3bb050",
+    "cli_sha256": "af1073870bbce2e7fa5324ad1c81cc44bd23a54a28e8023f66e9a94ec2b040f7",
+    "verified_on_host": "Both exported ELF headers and hashes matched. All five distributed JSON inputs matched the source fixtures byte for byte. The sixth input matched the decompressed, length-checked SMU save area in granite-shaper-feature-mask-fresh.qz."
+  },
+  "linux_gui_cli_evidence": "six-platforms-integration.json"
+}

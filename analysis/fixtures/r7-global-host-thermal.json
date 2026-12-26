@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "default-tcc-target",
+  "inputs": {
+    "edition": "elf",
+    "default_tcc": {"status": "ok", "captured_le": "000064", "native_length": 8}
+  }
+}

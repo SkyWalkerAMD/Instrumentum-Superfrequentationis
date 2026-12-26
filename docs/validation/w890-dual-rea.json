@@ -1,0 +1,107 @@
+{
+  "module": "original Linux x86-64 octool",
+  "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "derived_static_view": {
+    "sha256": "0c7bcd27e1c49c578d432ed1f1380c251018c519a22a712145d96f51c3eaccfb",
+    "format": "pe",
+    "architecture": "x86_64",
+    "creation": "replay-board-w890-dual.py --rea-view"
+  },
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.1.4"
+  },
+  "rea_version": "6.7.0",
+  "operations": [
+    "open_binary",
+    "binary_session",
+    "read_function_instructions",
+    "close_binary"
+  ],
+  "run_id": "bf233f8f-7fa3-4ce3-8a33-b6dae025df75",
+  "scope": "Selected Ghidra instruction lines in ELF pages mapped at their original virtual addresses. The static PE view supplies no imports or symbol bounds. ELF symbols were independently read from the original, whose executable was not launched.",
+  "functions": [
+    {
+      "role": "derived",
+      "entry": "0x3ba1f0",
+      "evidence_id": "ev_c50387df06f37d6610fbda6936257ebdf327a495d6a8a9ba303807d5025716af",
+      "instructions": [
+        "0x3ba1fe: CALL 0x003b3dc0",
+        "0x3ba22b: MOV word ptr [RBP + 0x209], AX",
+        "0x3ba294: CALL 0x003a4770",
+        "0x3ba2a7: CALL 0x003a4180",
+        "0x3ba2ba: OR EDX, 0xffffffe0",
+        "0x3ba2c0: MOV dword ptr [RBP + 0x238], EDX",
+        "0x3ba2d1: CALL 0x003a4770",
+        "0x3ba2e4: CALL 0x003a4180",
+        "0x3ba304: MOV dword ptr [RBP + 0x244], EDX"
+      ]
+    },
+    {
+      "role": "dispatch",
+      "entry": "0x3d55a0",
+      "evidence_id": "ev_cc621542530028a78f051bfac6d0cec6c58085dc632643fa18f13c834f735d5a",
+      "instructions": [
+        "0x3d55bb: MOV EAX, dword ptr [RSI + 0x4]",
+        "0x3d55d7: CMP EAX, 0x789",
+        "0x3d55dc: JZ 0x003d5660",
+        "0x3d5664: CALL 0x003d4070"
+      ]
+    },
+    {
+      "role": "reader",
+      "entry": "0x3d4070",
+      "evidence_id": "ev_8e0cfdf20abba9a0c3d8551d1761f0a8c88ed54e14600055c637c27a9fdff175",
+      "instructions": [
+        "0x3d4165: CALL 0x004b2950",
+        "0x3d416a: MOV EAX, dword ptr [RBP + 0x238]",
+        "0x3d4188: CALL 0x003a4770",
+        "0x3d4199: CALL 0x003a4250",
+        "0x3d4249: CALL 0x003a4250",
+        "0x3d4301: MOV dword ptr [RAX], 0x700",
+        "0x3d440d: MOVZX EAX, word ptr [RAX + 0x2]",
+        "0x3d444f: MINSD XMM1, XMM0",
+        "0x3d4496: MOV dword ptr [RSP + 0x134], 0x100",
+        "0x3d45f4: MOV dword ptr [RSP + 0x134], 0x200",
+        "0x3d4747: MOV dword ptr [RSP + 0x134], 0x500",
+        "0x3d48a3: CMP R13, 0x1",
+        "0x3d48dc: CALL 0x004b2950",
+        "0x3d4945: MOV EAX, dword ptr [RBP + 0x244]"
+      ]
+    },
+    {
+      "role": "refresh",
+      "entry": "0xa479d0",
+      "evidence_id": "ev_94e04b1ee21b7a90b063cf1e3f07a642042aab0d111bd8cf07b6a543b5c088f9",
+      "instructions": [
+        "0xa47bb7: MOV RSI, qword ptr [RBX + 0x38]",
+        "0xa47bc0: CALL 0x003d55a0",
+        "0xa47c8b: CVTTSD2SI R13D, qword ptr [RSI + 0x20]",
+        "0xa47c9b: CVTTSD2SI ECX, qword ptr [RDX + 0x20]",
+        "0xa47cc5: CVTTSD2SI EBP, qword ptr [RDX + 0x28]",
+        "0xa47cfc: CALL 0x00dc8db0",
+        "0xa47d0d: CALL 0x00dc8db0",
+        "0xa47d20: CALL 0x00dc8db0",
+        "0xa47d34: CALL 0x00dc8db0",
+        "0xa47d48: CALL 0x00dc8db0",
+        "0xa47d5a: CALL 0x00dc8db0",
+        "0xa47d6e: CALL 0x00dc8db0",
+        "0xa47d81: CALL 0x00dc8db0",
+        "0xa47da8: CALL 0x00ddc840",
+        "0xa47ee8: CALL 0x00ddc840",
+        "0xa47f3c: CALL 0x00ddc840"
+      ]
+    },
+    {
+      "role": "panel-ctor",
+      "entry": "0xa48bf0",
+      "evidence_id": "ev_e809e91d480f44355fb4b2cb0229c9c5d655af40c797365d97558f801d55387f",
+      "instructions": [
+        "0xa4a5cb: MOV ESI, 0x78d",
+        "0xa4a5d6: CALL 0x003becb0",
+        "0xa4a5db: MOV qword ptr [R14 + 0x38], R12"
+      ]
+    }
+  ]
+}

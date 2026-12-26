@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "mb2-named-refresh",
+  "inputs": {
+    "original_os": "windows",
+    "responds_at_d2": true,
+    "responds_at_6c": false,
+    "refreshes": [
+      {
+        "edits": {},
+        "selectors": [[160,3,0],[154,2,0],[169,4,1],[176,5,0],[278,0,1]],
+        "smb": [3,130],
+        "loadline": [2,4,3,5],
+        "clocks": [100.5,100,101],
+        "enable": 16
+      },
+      {
+        "edits": {},
+        "selectors": [[173,6,1],[162,8,2],[180,2,3],[169,7,1],[286,0,0]],
+        "smb": [132,3],
+        "loadline": [4,6,5,7],
+        "clocks": [101.5,102,103],
+        "enable": 24
+      },
+      {
+        "edits": {"lineEdit_20":"10","lineEdit_2":"1005","lineEdit_8":"4"},
+        "selectors": [[173,6,1],[162,8,2],[180,2,3],[169,7,1],[286,0,0]],
+        "smb": [132,3],
+        "loadline": [4,6,5,7],
+        "clocks": [101.5,102,103],
+        "enable": 24
+      }
+    ]
+  }
+}

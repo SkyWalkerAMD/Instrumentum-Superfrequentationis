@@ -1,0 +1,617 @@
+{
+  "schema": "octool.r7.z790.edition.v1",
+  "baseline": "ef08469",
+  "status": "passed",
+  "hardware_accessed": false,
+  "source_images": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "regions": {
+        "A": {
+          "timings_adl": {
+            "rva": "0x8aa9e0",
+            "size": 25054,
+            "sha256": "f317c6e07132c7212172f27ee6f8cf94df21d725b8aa9d4385d1fb86242599e8"
+          },
+          "refresh2": {
+            "rva": "0x263ea0",
+            "size": 18023,
+            "sha256": "dd6ccc85971b9e60591fe91636d9e44312e98b3b2e3e06b21d51869575a8b7b5"
+          },
+          "refresh": {
+            "rva": "0x325150",
+            "size": 23565,
+            "sha256": "12917cbf102fb9711aff3d75e8ee567755dad3c65899ec9b7c117a67663168e7"
+          },
+          "granular_correction": {
+            "rva": "0x381e80",
+            "size": 711,
+            "sha256": "67fca62ea70181bb834b65bc0ee701fe1c9a2dec742864e3c329443f8661651a"
+          }
+        },
+        "B": {
+          "ring_get": {
+            "rva": "0x375860",
+            "size": 415,
+            "sha256": "75041e7d67413ada0bc1e43c3959e64cf0f64314c84561130ebdb94ec5afdc0b"
+          },
+          "atom_get": {
+            "rva": "0x375a00",
+            "size": 128,
+            "sha256": "889002f3b244ff251a85160e7f850086bc7c52fe318d22d472033e60bae09a18"
+          },
+          "ring_atom_report": {
+            "rva": "0x264b78",
+            "size": 138,
+            "sha256": "ebbd0178bcb497900f5be8d69726b9e8d010e7c8363f2e85c985a62de9e69461"
+          },
+          "atom_panel": {
+            "rva": "0x848c50",
+            "size": 13,
+            "sha256": "2d6496f5004381f3b154f368aaf7348787ccd99e72639a1a7122fe5d03e8ce14"
+          },
+          "ratio_cache": {
+            "rva": "0x39e970",
+            "size": 214,
+            "sha256": "0c33e51145e7a4913f9a47c823ac3bf102d8e4ef342edc284e3048ec92c94370"
+          },
+          "limit_candidate": {
+            "rva": "0x326c2d",
+            "size": 16,
+            "sha256": "f82e5d41f8db072aa405c075f5ab5c5f45bd9cca90436414d977d9855e5d6c9e"
+          },
+          "limit_report": {
+            "rva": "0x326d27",
+            "size": 64,
+            "sha256": "4adfc680a01b0d13d174dc832505aa36b5d778c38445831a363999d4c76cc932"
+          }
+        },
+        "D": {
+          "menu": {
+            "rva": "0x8ea930",
+            "size": 1593,
+            "sha256": "9f31ba991596fa44a3539fa9654ce38fc7c5d06ed358a446abd3764f538a3339"
+          },
+          "core_enum": {
+            "rva": "0x393be0",
+            "size": 761,
+            "sha256": "d3baa1abc65a00ffd315bbb341914a4e5448d6ff471a593f22305b97e6da8043"
+          },
+          "ring_enum": {
+            "rva": "0x393ee0",
+            "size": 854,
+            "sha256": "4480156b757dde2bcf2f363a6b640c2454f6fde7e899600a24e1894a2156eefb"
+          },
+          "core_ctor": {
+            "rva": "0xa02c80",
+            "size": 238,
+            "sha256": "719c1ea993e8cd18eb212e336bba8a87fb7e543184c05322d73f72afc0b2074f"
+          },
+          "ring_ctor": {
+            "rva": "0xa04ba0",
+            "size": 254,
+            "sha256": "523c8de3bfa7979559bc7454996b2af42dfc0b2fcf5c3d47827ff88cb3c65e03"
+          },
+          "core_show": {
+            "rva": "0xa023f0",
+            "size": 2188,
+            "sha256": "72966ebc7e95c932612c10bd2ebbf3cea6d715aeda8cdcb027edcc932235c648"
+          },
+          "ring_show": {
+            "rva": "0xa03b80",
+            "size": 4113,
+            "sha256": "74314d21026890cc155b846fc1fdbf2b3c390b2ee239ab548da79ddd660dc0c0"
+          },
+          "core_refresh": {
+            "rva": "0xa02e30",
+            "size": 22,
+            "sha256": "bf55e74eec6482c85821b0cffe856f97abd150b5f6d94e5351bbbcfe8cf1bbae"
+          },
+          "ring_refresh": {
+            "rva": "0xa04ff0",
+            "size": 22,
+            "sha256": "e7ac4285a9802fafc1bda3c2717c286fab4c1340e7d1029b3f7c952e4efb017e"
+          }
+        }
+      }
+    },
+    "pe": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "regions": {
+        "B": {
+          "ring_get": {
+            "rva": "0x260900",
+            "size": 354,
+            "sha256": "6263caabd658d4c70951692b908c41b39e961c55893580d93eb8ae8b8a3d4246"
+          },
+          "atom_get": {
+            "rva": "0x260570",
+            "size": 140,
+            "sha256": "bc45843f78728bcd0f210a1f41e0616e08604db6784cb43fe782b27961e0bf40"
+          },
+          "ring_atom_report": {
+            "rva": "0x2309a1",
+            "size": 132,
+            "sha256": "3e1438f180328bee4f53fff63d751521c0d1a384c4aab8df6e7aa1265a2a521c"
+          },
+          "atom_panel": {
+            "rva": "0x7f6e28",
+            "size": 8,
+            "sha256": "0e1dfd9a36cb10eb448110c73c8b71f7faf8a31fd7b32925184a200196a7a5eb"
+          },
+          "ratio_cache": {
+            "rva": "0x263b10",
+            "size": 156,
+            "sha256": "8b58f28d3fe0e8c9b9fd4d3f471891e65b960e339417ea5afa8769af7b6457d2"
+          },
+          "limit_candidate": {
+            "rva": "0x2361bd",
+            "size": 12,
+            "sha256": "f8bf9f0fc190c1193b4c6fba8a7c343991513c76138157bdbb1c13142cc63b6b"
+          },
+          "limit_report": {
+            "rva": "0x23636b",
+            "size": 59,
+            "sha256": "cb788c04745e5c4861b96596af7bc7568b7de7f5d8fee113bcf9e3b611225362"
+          }
+        },
+        "D": {
+          "menu": {
+            "rva": "0xbe2200",
+            "size": 1474,
+            "sha256": "62e11ea288f2517f4247fc9fbc5405ef0f5a54527d180a0a761b6a46b2b695e2"
+          },
+          "core_enum": {
+            "rva": "0x26de80",
+            "size": 732,
+            "sha256": "5049c194c7eba64463a091995d0dd8c5f9a2b9e57f81da7c3962c04ba4e9f87a"
+          },
+          "ring_enum": {
+            "rva": "0x26edc0",
+            "size": 732,
+            "sha256": "2aba3ddca56fe31e186d174a4a444282044ea98468101695574883f1ee1efa10"
+          },
+          "core_ctor": {
+            "rva": "0xd344f0",
+            "size": 797,
+            "sha256": "fb1c53e30d3e785e6b3c3a9a73f92001217c6ecc0c97aa9576f6a0a7c91ad4f8"
+          },
+          "ring_ctor": {
+            "rva": "0xd368b0",
+            "size": 156,
+            "sha256": "6e4daa5a28530f96862b90337fc00a67cdb219106a479dd335bb77472122f2fe"
+          },
+          "core_show": {
+            "rva": "0xd34fb0",
+            "size": 1413,
+            "sha256": "fe9a93baa7be491212424c0a30356439532dc650725a1ead85eb26a4379247e2"
+          },
+          "ring_show": {
+            "rva": "0xd373c0",
+            "size": 2487,
+            "sha256": "995a655ade84660fa74c75f317af8023748dd7156c290c4793150e1d3faa2fb1"
+          },
+          "core_refresh": {
+            "rva": "0xd34890",
+            "size": 27,
+            "sha256": "97682485531314dc41078c2bb650710cde77d04083c777ba91adcca28d9d820e"
+          },
+          "ring_refresh": {
+            "rva": "0xd36be0",
+            "size": 27,
+            "sha256": "ea955530d372e35988876804e7b5080d8fc0c09cc85be5428ff89a1be8b56d7f"
+          }
+        }
+      }
+    }
+  },
+  "original_C_reference": {
+    "file": "docs/validation/r6-z790-a-rea.json",
+    "sha256_lf": "557899eb53cf91a0c23de11320e5249d00fa29e102f1ca8443721ddab61ce81f",
+    "linux_pages": 4,
+    "numeric_rows": 176,
+    "new_original_executions": 0
+  },
+  "counts": {
+    "checked_file_backed_regions": 36,
+    "cpp_captures": 120,
+    "different_cpp_inputs": 112,
+    "fresh_original_scenarios": 116,
+    "ordered_fields": 1082,
+    "reused_original_scenarios": 4,
+    "scalar_comparisons": 5068,
+    "separate_changed_input_checks": 10
+  },
+  "by_edition_and_view": {
+    "elf": {
+      "A core frequency": {
+        "cpp_captures": 8,
+        "fresh_original_scenarios": 8,
+        "ordered_fields": 88,
+        "scalar_comparisons": 288
+      },
+      "A core ratio": {
+        "cpp_captures": 8,
+        "fresh_original_scenarios": 8,
+        "ordered_fields": 80,
+        "scalar_comparisons": 312
+      },
+      "A timing rows": {
+        "cpp_captures": 6,
+        "fresh_original_scenarios": 6,
+        "ordered_fields": 156,
+        "scalar_comparisons": 1434
+      },
+      "B atom-panel": {
+        "cpp_captures": 12,
+        "fresh_original_scenarios": 12,
+        "ordered_fields": 36,
+        "scalar_comparisons": 156
+      },
+      "B report": {
+        "cpp_captures": 12,
+        "fresh_original_scenarios": 12,
+        "ordered_fields": 60,
+        "scalar_comparisons": 264
+      },
+      "B ring-report": {
+        "cpp_captures": 12,
+        "fresh_original_scenarios": 12,
+        "ordered_fields": 72,
+        "scalar_comparisons": 264
+      },
+      "B ring-vector": {
+        "cpp_captures": 8,
+        "fresh_original_scenarios": 8,
+        "ordered_fields": 24,
+        "scalar_comparisons": 96
+      },
+      "C archived channels": {
+        "cpp_captures": 4,
+        "ordered_fields": 188,
+        "reused_original_scenarios": 4,
+        "scalar_comparisons": 752
+      },
+      "D VF Refresh": {
+        "cpp_captures": 2,
+        "fresh_original_scenarios": 2,
+        "ordered_fields": 44,
+        "scalar_comparisons": 174
+      },
+      "D VF menu": {
+        "cpp_captures": 1,
+        "fresh_original_scenarios": 1,
+        "ordered_fields": 48,
+        "scalar_comparisons": 183
+      }
+    },
+    "pe": {
+      "B atom-panel": {
+        "cpp_captures": 12,
+        "fresh_original_scenarios": 12,
+        "ordered_fields": 36,
+        "scalar_comparisons": 156
+      },
+      "B report": {
+        "cpp_captures": 12,
+        "fresh_original_scenarios": 12,
+        "ordered_fields": 60,
+        "scalar_comparisons": 264
+      },
+      "B ring-report": {
+        "cpp_captures": 12,
+        "fresh_original_scenarios": 12,
+        "ordered_fields": 72,
+        "scalar_comparisons": 264
+      },
+      "B ring-vector": {
+        "cpp_captures": 8,
+        "fresh_original_scenarios": 8,
+        "ordered_fields": 24,
+        "scalar_comparisons": 96
+      },
+      "D VF Refresh": {
+        "cpp_captures": 2,
+        "fresh_original_scenarios": 2,
+        "ordered_fields": 44,
+        "scalar_comparisons": 174
+      },
+      "D VF menu": {
+        "cpp_captures": 1,
+        "fresh_original_scenarios": 1,
+        "ordered_fields": 50,
+        "scalar_comparisons": 191
+      }
+    }
+  },
+  "D_original_subcounts": {
+    "elf": {
+      "menu_entries": 1,
+      "refresh_entries": 2,
+      "enumerations": 6,
+      "point_requests": 90,
+      "captured_reply_reads": 225,
+      "list_publications": 4,
+      "list_insertions": 60,
+      "detach_first": 30,
+      "delete_first": 30
+    },
+    "pe": {
+      "menu_entries": 1,
+      "refresh_entries": 2,
+      "enumerations": 7,
+      "point_requests": 105,
+      "captured_reply_reads": 315,
+      "list_publications": 4,
+      "list_insertions": 60,
+      "detach_first": 30,
+      "delete_first": 30
+    }
+  },
+  "edition_pairs": {
+    "complete_capture_pairs": {
+      "B atom-panel": {
+        "different_visible_displays": 10,
+        "equal_visible_displays": 2,
+        "identical_capture_except_source_build": 12
+      },
+      "B report": {
+        "different_visible_displays": 10,
+        "equal_visible_displays": 2,
+        "identical_capture_except_source_build": 12
+      },
+      "B ring-report": {
+        "different_visible_displays": 10,
+        "equal_visible_displays": 2,
+        "identical_capture_except_source_build": 12
+      },
+      "B ring-vector": {
+        "equal_visible_displays": 8,
+        "identical_capture_except_source_build": 8
+      },
+      "D VF Refresh": {
+        "edition_specific_capture_inputs": 1,
+        "equal_visible_displays": 1,
+        "identical_capture_except_source_build": 1
+      },
+      "D VF menu": {
+        "edition_specific_capture_inputs": 1
+      }
+    },
+    "VF_row_pairs_including_edition_specific_scans": {
+      "D VF menu/core": {
+        "ordered_rows": 15,
+        "equal_consumed_raw_words": 0,
+        "equal_display_texts": 0
+      },
+      "D VF menu/ring": {
+        "ordered_rows": 15,
+        "equal_consumed_raw_words": 15,
+        "equal_display_texts": 15
+      },
+      "D VF Refresh/core": {
+        "ordered_rows": 15,
+        "equal_consumed_raw_words": 0,
+        "equal_display_texts": 0
+      },
+      "D VF Refresh/ring": {
+        "ordered_rows": 15,
+        "equal_consumed_raw_words": 15,
+        "equal_display_texts": 15
+      }
+    }
+  },
+  "changed_input_checks": [
+    {
+      "edition": "elf",
+      "group": "A timing rows",
+      "before": "mapped-mc0",
+      "after": "mapped-mc0-change-tZQOPER",
+      "changed_displays": [
+        "tZQOPER"
+      ]
+    },
+    {
+      "edition": "elf",
+      "group": "A timing rows",
+      "before": "kmod-mc1",
+      "after": "kmod-mc1-change-tZQOPER",
+      "changed_displays": [
+        "tZQOPER"
+      ]
+    },
+    {
+      "edition": "elf",
+      "group": "B report",
+      "before": "sample-0",
+      "after": "only-ring-ready",
+      "changed_displays": [
+        "Rd_150max_ring_ratio"
+      ]
+    },
+    {
+      "edition": "elf",
+      "group": "B report",
+      "before": "sample-0",
+      "after": "only-ring-after",
+      "changed_displays": []
+    },
+    {
+      "edition": "elf",
+      "group": "B report",
+      "before": "sample-0",
+      "after": "only-atom-ready",
+      "changed_displays": [
+        "Rd_150max_atom_ratio"
+      ]
+    },
+    {
+      "edition": "elf",
+      "group": "B report",
+      "before": "sample-0",
+      "after": "only-atom-after",
+      "changed_displays": []
+    },
+    {
+      "edition": "pe",
+      "group": "B report",
+      "before": "sample-0",
+      "after": "only-ring-ready",
+      "changed_displays": []
+    },
+    {
+      "edition": "pe",
+      "group": "B report",
+      "before": "sample-0",
+      "after": "only-ring-after",
+      "changed_displays": [
+        "Rd_150max_ring_ratio"
+      ]
+    },
+    {
+      "edition": "pe",
+      "group": "B report",
+      "before": "sample-0",
+      "after": "only-atom-ready",
+      "changed_displays": []
+    },
+    {
+      "edition": "pe",
+      "group": "B report",
+      "before": "sample-0",
+      "after": "only-atom-after",
+      "changed_displays": [
+        "Rd_150max_atom_ratio"
+      ]
+    }
+  ],
+  "display_examples": {
+    "A_same_inputs_with_P_E_exchanged": {
+      "mixed": [
+        "60.5",
+        "59.5"
+      ],
+      "classes-swapped": [
+        "59.5",
+        "60.5"
+      ]
+    },
+    "C_archived_pages": {
+      "MC0 CH0": {
+        "target": "1",
+        "first_TCL": "20",
+        "last": [
+          "Round Trip Latency MC0 CH0 R7",
+          "4"
+        ]
+      },
+      "MC1 CH0": {
+        "target": "2",
+        "first_TCL": "21",
+        "last": [
+          "Round Trip Latency MC1 CH0 R7",
+          "5"
+        ]
+      },
+      "MC0 CH1": {
+        "target": "3",
+        "first_TCL": "22",
+        "last": [
+          "Round Trip Latency MC0 CH1 R7",
+          "6"
+        ]
+      },
+      "MC1 CH1": {
+        "target": "4",
+        "first_TCL": "23",
+        "last": [
+          "Round Trip Latency MC1 CH1 R7",
+          "7"
+        ]
+      }
+    },
+    "B_ring_atom": {
+      "elf": {
+        "Rd_150max_ring_ratio": "38",
+        "Rd_150max_atom_ratio": "31",
+        "ring_reads_used": "1",
+        "atom_reads_used": "1"
+      },
+      "pe": {
+        "Rd_150max_ring_ratio": "46",
+        "Rd_150max_atom_ratio": "36",
+        "ring_reads_used": "2",
+        "atom_reads_used": "2"
+      }
+    },
+    "D_point_3": {
+      "elf": {
+        "core": {
+          "menu": [
+            "0xffe02a11",
+            "VF Point 3 : 1700MHz : 0mv"
+          ],
+          "refresh": [
+            "0xffe02a12",
+            "VF Point 3 : 1800MHz : 0mv"
+          ]
+        },
+        "ring": {
+          "menu": [
+            "0xffe03510",
+            "VF Point 3 : 1600MHz : 1mv"
+          ],
+          "refresh": [
+            "0xffe03511",
+            "VF Point 3 : 1700MHz : 1mv"
+          ]
+        }
+      },
+      "pe": {
+        "core": {
+          "menu": [
+            "0xffe03513",
+            "VF Point 3 : 1900MHz : 1mv"
+          ],
+          "refresh": [
+            "0xffe03514",
+            "VF Point 3 : 2000MHz : 1mv"
+          ]
+        },
+        "ring": {
+          "menu": [
+            "0xffe03510",
+            "VF Point 3 : 1600MHz : 1mv"
+          ],
+          "refresh": [
+            "0xffe03511",
+            "VF Point 3 : 1700MHz : 1mv"
+          ]
+        }
+      }
+    }
+  },
+  "compared_inputs_sha256": "4a05a4cab4c824e5cad493e6447872f5f14237cd6bb5efe71a22af14794d4034",
+  "ordered_cpp_fields_sha256": "6adfe5d9d1cc470b87a9b60f75ff361c20ec919d7a5ec7aaf49fc5b11bd40820",
+  "method": [
+    "Fresh read-only ELF observations for A and ELF/PE observations for B and D run in Unicorn. Normal synthetic returned words, Qt/stream calls and OS boundaries are in memory. Every case invokes a separate C++ public memory or board importer process.",
+    "A observes original field labels, bounds, input offsets, displayed numbers, fixed-width lines and final setText on six complete timing pages. Ratio and frequency captures link individual report GETs to ordinal and target. Granular and ratio columns use the observed stream operands at six significant digits. The frequency text comes from the original formatter.",
+    "B compares the two-row report, the Atom panel member, the maximum/minimum vector and the independently clamped ring report candidate. Every source scenario is counted once, including the linked native instruction windows for the ring candidate. The member comparison ends at the captured stored value.",
+    "C uses the complete successful R6 Linux results. Each of four raw-reply inputs goes through the current C++ channel decoder, with all 44 original label/value pairs and their order compared. This track performs no further native C investigation.",
+    "D executes the menu once and then the two populated-domain Refresh slots for each edition. Product inputs keep each menu, constructor and list scan separate. The comparisons cover native returned row counts, consumed replies, original list insertion text, initial selection, clearing and both Refresh calls.",
+    "Fresh original scenarios count completed invocations. Changing a reply outside the selected view can repeat a getter's inputs. Different C++ inputs count distinct complete documents. Scalar comparisons count individual field attributes, ordered identities, counts and decoder status. The separate changed-input checks compare sets of changed displayed fields. Source regions and VF subcounts are supplemental."
+  ],
+  "outstanding": [
+    "A timing rows and per-core report arithmetic have Linux fixed-source evidence. Equivalent Windows numeric fields and report formatting remain unverified.",
+    "C Windows numeric-row parity and the numeric editor remain unresolved. All C numeric evidence is from the four prior Linux displays.",
+    "The synthetic ARL/CCP gates, hardware capabilities, electrical behavior and live board acceptance remain unverified."
+  ],
+  "reproduce": {
+    "probe": "analysis/tools/r3-boundary-probe.cpp linked to the current octool_core",
+    "command": "python -B analysis/tools/check-r7-z790-edition.py --probe <probe> --check docs/validation/r7-z790-edition.json",
+    "inputs": [
+      "dist/octool-linux.zip!octool-linux/octool",
+      "../octool-windows/Tool.exe"
+    ]
+  }
+}

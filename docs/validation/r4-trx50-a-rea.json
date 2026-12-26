@@ -1,0 +1,3228 @@
+{
+  "schema": 1,
+  "source": "OCPak_1506/octool-linux/octool",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "entry": "Original AMD board menu, tr5_mb2 constructor/FD step helper/clock readers and both Apply methods.",
+  "simulated_boundaries": "Synthetic devices and Qt objects, SMBus writes may persist independently. The real C0 word reader and clock byte readers run through the original EC wrappers with intercepted port instructions. Previous text is synthetic UI state.",
+  "static_evidence": {
+    "elf_type": "ET_DYN",
+    "lowest_PT_LOAD": "0x0",
+    "code": {
+      "routed_menu": {
+        "elf_rva": "0x8ee5f0",
+        "bytes": 1044,
+        "sha256": "51850a05bdca333b84ca8e4dbcb6ee7442c513ecabbbde034267e858a155026c"
+      },
+      "routed_constructor": {
+        "elf_rva": "0x9ce260",
+        "bytes": 381,
+        "sha256": "64f6f9d58cbc263f4f6ecda89d6447a84b8535302f132a236f9bb065bec4aa9f"
+      },
+      "routed_metacall": {
+        "elf_rva": "0xa79950",
+        "bytes": 86,
+        "sha256": "8ffb2125b0c1eefed478ac313383a5a036254312bc2326984832622cfc18977c"
+      },
+      "routed_refresh": {
+        "elf_rva": "0x9cd670",
+        "bytes": 3049,
+        "sha256": "4a2a25a3cebcf7c2eb91bf801493cbb4b6dd5f1f4877fa11e89b37ba714e64d0"
+      },
+      "routed_apply1": {
+        "elf_rva": "0x9ce3e0",
+        "bytes": 4841,
+        "sha256": "01b30a5d1ff3770f7b1b8855e3b575a574e233c811587ccd7d879d4f2775fae3"
+      },
+      "routed_apply2": {
+        "elf_rva": "0x9cf6d0",
+        "bytes": 907,
+        "sha256": "753abb74dff3e4ab471ca55a835cc7e8e0df679d358abc8679c27d072721b85b"
+      },
+      "set_cg_fd1_stepsize": {
+        "elf_rva": "0x3a50a0",
+        "bytes": 89,
+        "sha256": "e50d3a209ec61f95c0367351d1e3ba5576addc57d4ef297dae3d416257431230"
+      },
+      "rd_cg_bclk_fd1": {
+        "elf_rva": "0x3a52b0",
+        "bytes": 200,
+        "sha256": "a9963f5a9f3a01e650e1a1fd48d5c0af90381ce63d4b2592c5e912c29e17a3f4"
+      },
+      "rd_cg_bclk_fd0": {
+        "elf_rva": "0x3a51e0",
+        "bytes": 200,
+        "sha256": "030caff01df19a21041ce3c0c9db3a43ed2d2bf3c695bd16bc330b4c60cf78a8"
+      },
+      "fallback_button7": {
+        "elf_rva": "0x9c6140",
+        "bytes": 632,
+        "sha256": "bb6e44dfe3eec942a8cbb8fd76c329cc47794ffca568d5afe6cf617a3d779eb5"
+      },
+      "wr_cg_bclk_fd1": {
+        "elf_rva": "0x3a5a40",
+        "bytes": 803,
+        "sha256": "258204eedd05b72cd3630583f8a6405756f82c03e7541c37bb483fac9966a35a"
+      },
+      "wr_cg_bclk_fd0": {
+        "elf_rva": "0x3a5d70",
+        "bytes": 803,
+        "sha256": "ee6fe1461b5d74c13b2a15e8ec33e0c5f4f9c5fa31839a9f8c4d17ed3c4d61c8"
+      }
+    },
+    "anchors": {
+      "0x8ee65e": {
+        "bytes": "e8fdfb0d00",
+        "instruction": "call 0x9ce260"
+      },
+      "0x8ee71b": {
+        "bytes": "e8e0890d00",
+        "instruction": "call 0x9c7100"
+      },
+      "0x9ce31d": {
+        "bytes": "e88e599dff",
+        "instruction": "call 0x3a3cb0"
+      },
+      "0x9ce324": {
+        "bytes": "743a",
+        "instruction": "je 0x9ce360"
+      },
+      "0x9ce326": {
+        "bytes": "e8756d9dff",
+        "instruction": "call 0x3a50a0"
+      },
+      "0x9ce330": {
+        "bytes": "e87b599dff",
+        "instruction": "call 0x3a3cb0"
+      },
+      "0x9ce37a": {
+        "bytes": "e851d53500",
+        "instruction": "call 0xd2b8d0"
+      },
+      "0x9ce392": {
+        "bytes": "e839d53500",
+        "instruction": "call 0xd2b8d0"
+      },
+      "0x3a50b7": {
+        "bytes": "e8b4f6ffff",
+        "instruction": "call 0x3a4770"
+      },
+      "0x3a50c6": {
+        "bytes": "e885f1ffff",
+        "instruction": "call 0x3a4250"
+      },
+      "0x3a50d5": {
+        "bytes": "660d8002",
+        "instruction": "or ax, 0x280"
+      },
+      "0x3a50dc": {
+        "bytes": "e81ff8ffff",
+        "instruction": "call 0x3a4900"
+      },
+      "0x3a50f4": {
+        "bytes": "e907f8ffff",
+        "instruction": "jmp 0x3a4900"
+      },
+      "0x9ce340": {
+        "bytes": "e82bf3ffff",
+        "instruction": "call 0x9cd670"
+      },
+      "0x9cd6a3": {
+        "bytes": "e8087c9dff",
+        "instruction": "call 0x3a52b0"
+      },
+      "0x9cd6ce": {
+        "bytes": "e86df14000",
+        "instruction": "call 0xddc840"
+      },
+      "0x9cd6fc": {
+        "bytes": "e8df7a9dff",
+        "instruction": "call 0x3a51e0"
+      },
+      "0x9cd727": {
+        "bytes": "e814f14000",
+        "instruction": "call 0xddc840"
+      },
+      "0x9cf914": {
+        "bytes": "e857ddffff",
+        "instruction": "call 0x9cd670"
+      },
+      "0x9c61f0": {
+        "bytes": "e8bbf09dff",
+        "instruction": "call 0x3a52b0"
+      },
+      "0x9c61fa": {
+        "bytes": "e841f89dff",
+        "instruction": "call 0x3a5a40"
+      },
+      "0x9c62b9": {
+        "bytes": "e8b2fa9dff",
+        "instruction": "call 0x3a5d70"
+      },
+      "0x3a5c10": {
+        "bytes": "e8fbe1ffff",
+        "instruction": "call 0x3a3e10"
+      },
+      "0x3a5f40": {
+        "bytes": "e8cbdeffff",
+        "instruction": "call 0x3a3e10"
+      },
+      "0x9cc2b1": {
+        "bytes": "e85a79b600",
+        "instruction": "call 0x1533c10"
+      },
+      "0x9cae1c": {
+        "bytes": "4c89bde0000000",
+        "instruction": "mov qword ptr [rbp + 0xe0], r15"
+      },
+      "0x9cae3d": {
+        "bytes": "e87e7db600",
+        "instruction": "call 0x1532bc0"
+      },
+      "0x9cb6f3": {
+        "bytes": "4c89bd60010000",
+        "instruction": "mov qword ptr [rbp + 0x160], r15"
+      },
+      "0x9cb714": {
+        "bytes": "e8a774b600",
+        "instruction": "call 0x1532bc0"
+      },
+      "0xa79968": {
+        "bytes": "e9734af5ff",
+        "instruction": "jmp 0x9ce3e0"
+      },
+      "0xa79990": {
+        "bytes": "e93b5df5ff",
+        "instruction": "jmp 0x9cf6d0"
+      },
+      "0xa799a0": {
+        "bytes": "e9cb3cf5ff",
+        "instruction": "jmp 0x9cd670"
+      }
+    },
+    "qt_method_strings_rva": "0x168a3e8",
+    "qt_method_strings": [
+      "tr5_mb2",
+      "refresh",
+      "",
+      "on_pushButton_clicked",
+      "on_pushButton_2_clicked",
+      "closeEvent",
+      "QCloseEvent*"
+    ]
+  },
+  "initial_pages": {
+    "0x0": {
+      "0xc0": 4388,
+      "0xc2": 61166,
+      "0xe7": 0,
+      "0xe6": 0,
+      "0xe5": 0,
+      "0xe4": 0,
+      "0xf0": 20,
+      "0xe0": 40
+    },
+    "0x1": {
+      "0xc0": 40960,
+      "0xc2": 21064,
+      "0xe7": 16,
+      "0xe6": 0,
+      "0xe5": 0,
+      "0xe4": 0,
+      "0xf0": 99,
+      "0xe0": 49
+    },
+    "0x2": {
+      "0xc0": 4097,
+      "0xc2": 17185,
+      "0xe7": 0,
+      "0xe6": 0,
+      "0xe5": 0,
+      "0xe4": 0,
+      "0xf0": 25,
+      "0xe0": 125
+    }
+  },
+  "initial_page": 0,
+  "menu_cases": [
+    {
+      "inputs": {
+        "vendor": 4130,
+        "board": "Pro WS TRX50-SAGE WIFI",
+        "tr5_bdf": -1,
+        "shimada": false
+      },
+      "panels": [
+        "tr5_mb2"
+      ],
+      "ctor_call_rvas": [
+        "0x8ee65e"
+      ]
+    },
+    {
+      "inputs": {
+        "vendor": 4130,
+        "board": "Pro WS TRX50-SAGE WIFI",
+        "tr5_bdf": 256,
+        "shimada": true
+      },
+      "panels": [
+        "tr5_mb2"
+      ],
+      "ctor_call_rvas": [
+        "0x8ee65e"
+      ]
+    },
+    {
+      "inputs": {
+        "vendor": 4130,
+        "board": "WRX90E TRX50",
+        "tr5_bdf": 0,
+        "shimada": true
+      },
+      "panels": [
+        "tr5_mb2"
+      ],
+      "ctor_call_rvas": [
+        "0x8ee65e"
+      ]
+    },
+    {
+      "inputs": {
+        "vendor": 4130,
+        "board": "trx50",
+        "tr5_bdf": 256,
+        "shimada": false
+      },
+      "panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "ctor_call_rvas": [
+        "0x8ee71b",
+        "0x8ee75e",
+        "0x8ee7d3"
+      ]
+    },
+    {
+      "inputs": {
+        "vendor": 4130,
+        "board": "generic",
+        "tr5_bdf": -1,
+        "shimada": true
+      },
+      "panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "ctor_call_rvas": [
+        "0x8ee71b",
+        "0x8ee75e",
+        "0x8ee7d3"
+      ]
+    }
+  ],
+  "clock_cases": [
+    {
+      "case": "constructor accepts all",
+      "inputs": {},
+      "qt_method": null,
+      "outcome": "refresh_returned_to_constructor",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          true
+        ],
+        [
+          "read16",
+          2,
+          "c0"
+        ],
+        [
+          "write16",
+          2,
+          "c0",
+          4737,
+          true
+        ],
+        [
+          "write16",
+          2,
+          "c2",
+          96,
+          true
+        ],
+        [
+          "select",
+          "fd1",
+          2,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "200"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "step selector ignored by device",
+      "inputs": {
+        "reject_clock": [
+          "init_page"
+        ]
+      },
+      "qt_method": null,
+      "outcome": "refresh_returned_to_constructor",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          5028,
+          96
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4097,
+          17185
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        36,
+        17
+      ],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          false
+        ],
+        [
+          "read16",
+          0,
+          "c0"
+        ],
+        [
+          "write16",
+          0,
+          "c0",
+          5028,
+          true
+        ],
+        [
+          "write16",
+          0,
+          "c2",
+          96,
+          true
+        ],
+        [
+          "select",
+          "fd1",
+          0,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "200"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "first write refused",
+      "inputs": {
+        "reject_clock": [
+          "c0"
+        ]
+      },
+      "qt_method": null,
+      "outcome": "refresh_returned_to_constructor",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4097,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          true
+        ],
+        [
+          "read16",
+          2,
+          "c0"
+        ],
+        [
+          "write16",
+          2,
+          "c0",
+          4737,
+          false
+        ],
+        [
+          "write16",
+          2,
+          "c2",
+          96,
+          true
+        ],
+        [
+          "select",
+          "fd1",
+          2,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "200"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "last write refused",
+      "inputs": {
+        "reject_clock": [
+          "c2"
+        ]
+      },
+      "qt_method": null,
+      "outcome": "refresh_returned_to_constructor",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          17185
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          true
+        ],
+        [
+          "read16",
+          2,
+          "c0"
+        ],
+        [
+          "write16",
+          2,
+          "c0",
+          4737,
+          true
+        ],
+        [
+          "write16",
+          2,
+          "c2",
+          96,
+          false
+        ],
+        [
+          "select",
+          "fd1",
+          2,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "200"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "both writes refused",
+      "inputs": {
+        "reject_clock": [
+          "c0",
+          "c2"
+        ]
+      },
+      "qt_method": null,
+      "outcome": "refresh_returned_to_constructor",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4097,
+          17185
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          true
+        ],
+        [
+          "read16",
+          2,
+          "c0"
+        ],
+        [
+          "write16",
+          2,
+          "c0",
+          4737,
+          false
+        ],
+        [
+          "write16",
+          2,
+          "c2",
+          96,
+          false
+        ],
+        [
+          "select",
+          "fd1",
+          2,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "200"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "FD1 selector refused",
+      "inputs": {
+        "reject_clock": [
+          "fd1_page"
+        ]
+      },
+      "qt_method": null,
+      "outcome": "refresh_returned_to_constructor",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          true
+        ],
+        [
+          "read16",
+          2,
+          "c0"
+        ],
+        [
+          "write16",
+          2,
+          "c0",
+          4737,
+          true
+        ],
+        [
+          "write16",
+          2,
+          "c2",
+          96,
+          true
+        ],
+        [
+          "select",
+          "fd1",
+          2,
+          1,
+          false
+        ],
+        [
+          "read8",
+          2,
+          "e7"
+        ],
+        [
+          "read8",
+          2,
+          "e6"
+        ],
+        [
+          "read8",
+          2,
+          "e5"
+        ],
+        [
+          "read8",
+          2,
+          "e4"
+        ],
+        [
+          "read8",
+          2,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          2,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "400",
+        "200"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "400"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "FD0 selector refused on already selected page",
+      "inputs": {
+        "reject_clock": [
+          "fd0_page"
+        ]
+      },
+      "qt_method": null,
+      "outcome": "refresh_returned_to_constructor",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          true
+        ],
+        [
+          "read16",
+          2,
+          "c0"
+        ],
+        [
+          "write16",
+          2,
+          "c0",
+          4737,
+          true
+        ],
+        [
+          "write16",
+          2,
+          "c2",
+          96,
+          true
+        ],
+        [
+          "select",
+          "fd1",
+          2,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          false
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "200"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "both refresh selectors refused",
+      "inputs": {
+        "reject_clock": [
+          "fd1_page",
+          "fd0_page"
+        ]
+      },
+      "qt_method": null,
+      "outcome": "refresh_returned_to_constructor",
+      "wait": null,
+      "selector_page": 2,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          true
+        ],
+        [
+          "read16",
+          2,
+          "c0"
+        ],
+        [
+          "write16",
+          2,
+          "c0",
+          4737,
+          true
+        ],
+        [
+          "write16",
+          2,
+          "c2",
+          96,
+          true
+        ],
+        [
+          "select",
+          "fd1",
+          2,
+          1,
+          false
+        ],
+        [
+          "read8",
+          2,
+          "e7"
+        ],
+        [
+          "read8",
+          2,
+          "e6"
+        ],
+        [
+          "read8",
+          2,
+          "e5"
+        ],
+        [
+          "read8",
+          2,
+          "e4"
+        ],
+        [
+          "read8",
+          2,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          2,
+          1,
+          false
+        ],
+        [
+          "read8",
+          2,
+          "e7"
+        ],
+        [
+          "read8",
+          2,
+          "e6"
+        ],
+        [
+          "read8",
+          2,
+          "e5"
+        ],
+        [
+          "read8",
+          2,
+          "e4"
+        ],
+        [
+          "read8",
+          2,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "400",
+        "80"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "400"
+        ],
+        [
+          "d1_6",
+          "80"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "all writes refused",
+      "inputs": {
+        "reject_clock": [
+          "init_page",
+          "c0",
+          "c2",
+          "fd1_page",
+          "fd0_page"
+        ]
+      },
+      "qt_method": null,
+      "outcome": "refresh_returned_to_constructor",
+      "wait": null,
+      "selector_page": 0,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4097,
+          17185
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        36,
+        17
+      ],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          false
+        ],
+        [
+          "read16",
+          0,
+          "c0"
+        ],
+        [
+          "write16",
+          0,
+          "c0",
+          5028,
+          false
+        ],
+        [
+          "write16",
+          0,
+          "c2",
+          96,
+          false
+        ],
+        [
+          "select",
+          "fd1",
+          0,
+          1,
+          false
+        ],
+        [
+          "read8",
+          0,
+          "e7"
+        ],
+        [
+          "read8",
+          0,
+          "e6"
+        ],
+        [
+          "read8",
+          0,
+          "e5"
+        ],
+        [
+          "read8",
+          0,
+          "e4"
+        ],
+        [
+          "read8",
+          0,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          0,
+          1,
+          false
+        ],
+        [
+          "read8",
+          0,
+          "e7"
+        ],
+        [
+          "read8",
+          0,
+          "e6"
+        ],
+        [
+          "read8",
+          0,
+          "e5"
+        ],
+        [
+          "read8",
+          0,
+          "e4"
+        ],
+        [
+          "read8",
+          0,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "500",
+        "250"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "500"
+        ],
+        [
+          "d1_6",
+          "250"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "D2 probe failed, fresh bytes still delivered",
+      "inputs": {
+        "d2_present": false
+      },
+      "qt_method": null,
+      "outcome": "refresh_returned_to_constructor",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4097,
+          17185
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [],
+      "bus": [
+        [
+          "select",
+          "fd1",
+          0,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "200"
+      ],
+      "hidden": [
+        "label_45",
+        "d1_6"
+      ],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "D2 failed and hidden FD0 stalls",
+      "inputs": {
+        "d2_present": false,
+        "stalled": "FD0:e0"
+      },
+      "qt_method": null,
+      "outcome": "waiting for EC data",
+      "wait": "FD0:e0",
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4097,
+          17185
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [],
+      "bus": [
+        [
+          "select",
+          "fd1",
+          0,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "222.50"
+      ],
+      "hidden": [
+        "label_45",
+        "d1_6"
+      ],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "C0 stalls at data byte 0",
+      "inputs": {
+        "c0_wait_lane": 0
+      },
+      "qt_method": null,
+      "outcome": "waiting for EC data",
+      "wait": "C0:0",
+      "selector_page": 2,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4097,
+          17185
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          true
+        ],
+        [
+          "read16",
+          2,
+          "c0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "111.25",
+        "222.50"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "C0 stalls at data byte 1",
+      "inputs": {
+        "c0_wait_lane": 1
+      },
+      "qt_method": null,
+      "outcome": "waiting for EC data",
+      "wait": "C0:1",
+      "selector_page": 2,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4097,
+          17185
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1
+      ],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          true
+        ],
+        [
+          "read16",
+          2,
+          "c0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "111.25",
+        "222.50"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "C0 SMBus completion bit never set; data window returns",
+      "inputs": {
+        "c0_busy": true
+      },
+      "qt_method": null,
+      "outcome": "refresh_returned_to_constructor",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "init",
+          0,
+          2,
+          true
+        ],
+        [
+          "read16",
+          2,
+          "c0"
+        ],
+        [
+          "write16",
+          2,
+          "c0",
+          4737,
+          true
+        ],
+        [
+          "write16",
+          2,
+          "c2",
+          96,
+          true
+        ],
+        [
+          "select",
+          "fd1",
+          2,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "200"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 51
+    },
+    {
+      "case": "typed clock text; invoke method 0",
+      "inputs": {},
+      "qt_method": 0,
+      "outcome": "returned",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "fd1",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "200"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "method 0 with read wait at FD1:e7",
+      "inputs": {
+        "action_wait": "FD1:e7"
+      },
+      "qt_method": 0,
+      "outcome": "waiting for EC data",
+      "wait": "FD1:e7",
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "fd1",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "111.25",
+        "222.50"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "method 0 with read wait at FD0:e0",
+      "inputs": {
+        "action_wait": "FD0:e0"
+      },
+      "qt_method": 0,
+      "outcome": "waiting for EC data",
+      "wait": "FD0:e0",
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "fd1",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "222.50"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "typed clock text; invoke method 1",
+      "inputs": {},
+      "qt_method": 1,
+      "outcome": "returned",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "fd1",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "200"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [
+        [
+          "Write",
+          "Applied!"
+        ]
+      ],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "method 1 with read wait at FD1:e7",
+      "inputs": {
+        "action_wait": "FD1:e7"
+      },
+      "qt_method": 1,
+      "outcome": "waiting for EC data",
+      "wait": "FD1:e7",
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "fd1",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "111.25",
+        "222.50"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [],
+      "clock_text_reads_by_button": 0,
+      "message": [
+        [
+          "Write",
+          "Applied!"
+        ]
+      ],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "method 1 with read wait at FD0:e0",
+      "inputs": {
+        "action_wait": "FD0:e0"
+      },
+      "qt_method": 1,
+      "outcome": "waiting for EC data",
+      "wait": "FD0:e0",
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "fd1",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "222.50"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [
+        [
+          "Write",
+          "Applied!"
+        ]
+      ],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "typed clock text; invoke method 2",
+      "inputs": {},
+      "qt_method": 2,
+      "outcome": "returned",
+      "wait": null,
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "fd1",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "200"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ],
+        [
+          "d1_6",
+          "200"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [
+        [
+          "Write",
+          "Applied!"
+        ]
+      ],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "method 2 with read wait at FD1:e7",
+      "inputs": {
+        "action_wait": "FD1:e7"
+      },
+      "qt_method": 2,
+      "outcome": "waiting for EC data",
+      "wait": "FD1:e7",
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "fd1",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "111.25",
+        "222.50"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [],
+      "clock_text_reads_by_button": 0,
+      "message": [
+        [
+          "Write",
+          "Applied!"
+        ]
+      ],
+      "simulated_poll_delays": 0
+    },
+    {
+      "case": "method 2 with read wait at FD0:e0",
+      "inputs": {
+        "action_wait": "FD0:e0"
+      },
+      "qt_method": 2,
+      "outcome": "waiting for EC data",
+      "wait": "FD0:e0",
+      "selector_page": 1,
+      "C0_C2_by_page": [
+        [
+          4388,
+          61166
+        ],
+        [
+          40960,
+          21064
+        ],
+        [
+          4737,
+          96
+        ]
+      ],
+      "C0_bytes_delivered_low_first": [
+        1,
+        16
+      ],
+      "bus": [
+        [
+          "select",
+          "fd1",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "f0"
+        ],
+        [
+          "select",
+          "fd0",
+          1,
+          1,
+          true
+        ],
+        [
+          "read8",
+          1,
+          "e7"
+        ],
+        [
+          "read8",
+          1,
+          "e6"
+        ],
+        [
+          "read8",
+          1,
+          "e5"
+        ],
+        [
+          "read8",
+          1,
+          "e4"
+        ],
+        [
+          "read8",
+          1,
+          "e0"
+        ]
+      ],
+      "ui_CLK1_CLK0": [
+        "100",
+        "222.50"
+      ],
+      "hidden": [],
+      "qt_setters_CLK1_CLK0": [
+        [
+          "d1_5",
+          "100"
+        ]
+      ],
+      "clock_text_reads_by_button": 0,
+      "message": [
+        [
+          "Write",
+          "Applied!"
+        ]
+      ],
+      "simulated_poll_delays": 0
+    }
+  ],
+  "fallback_cases": [
+    {
+      "sibling": "tr5_mb, fallback menu only",
+      "fd1_input": "125",
+      "fd0_input": "160",
+      "mode_byte_49": 0,
+      "refused_at_device": [],
+      "slot_bus": [
+        [
+          "select",
+          1
+        ],
+        [
+          "read",
+          "0xe7",
+          16
+        ],
+        [
+          "read",
+          "0xe6",
+          0
+        ],
+        [
+          "read",
+          "0xe5",
+          0
+        ],
+        [
+          "read",
+          "0xe4",
+          0
+        ],
+        [
+          "read",
+          "0xf0",
+          99
+        ],
+        [
+          "select",
+          1
+        ],
+        [
+          "command",
+          "0xf0",
+          "5000000000000000",
+          true
+        ],
+        [
+          "select",
+          1
+        ],
+        [
+          "command",
+          "0xe0",
+          "3e00000000000008",
+          true
+        ]
+      ],
+      "post_write_ui_refresh_in_slot": false,
+      "later_independent_fd1_fd0_reads": [
+        124.22360248447205,
+        160.0
+      ],
+      "fallback_device_model": "Eight payload bytes persist at consecutive addresses on acceptance."
+    },
+    {
+      "sibling": "tr5_mb, fallback menu only",
+      "fd1_input": "125",
+      "fd0_input": "160",
+      "mode_byte_49": 0,
+      "refused_at_device": [
+        "fd1"
+      ],
+      "slot_bus": [
+        [
+          "select",
+          1
+        ],
+        [
+          "read",
+          "0xe7",
+          16
+        ],
+        [
+          "read",
+          "0xe6",
+          0
+        ],
+        [
+          "read",
+          "0xe5",
+          0
+        ],
+        [
+          "read",
+          "0xe4",
+          0
+        ],
+        [
+          "read",
+          "0xf0",
+          99
+        ],
+        [
+          "select",
+          1
+        ],
+        [
+          "command",
+          "0xf0",
+          "5000000000000000",
+          false
+        ],
+        [
+          "select",
+          1
+        ],
+        [
+          "command",
+          "0xe0",
+          "3e00000000000008",
+          true
+        ]
+      ],
+      "post_write_ui_refresh_in_slot": false,
+      "later_independent_fd1_fd0_reads": [
+        100.50251256281408,
+        160.0
+      ],
+      "fallback_device_model": "Eight payload bytes persist at consecutive addresses on acceptance."
+    },
+    {
+      "sibling": "tr5_mb, fallback menu only",
+      "fd1_input": "125",
+      "fd0_input": "160",
+      "mode_byte_49": 0,
+      "refused_at_device": [
+        "fd0"
+      ],
+      "slot_bus": [
+        [
+          "select",
+          1
+        ],
+        [
+          "read",
+          "0xe7",
+          16
+        ],
+        [
+          "read",
+          "0xe6",
+          0
+        ],
+        [
+          "read",
+          "0xe5",
+          0
+        ],
+        [
+          "read",
+          "0xe4",
+          0
+        ],
+        [
+          "read",
+          "0xf0",
+          99
+        ],
+        [
+          "select",
+          1
+        ],
+        [
+          "command",
+          "0xf0",
+          "5000000000000000",
+          true
+        ],
+        [
+          "select",
+          1
+        ],
+        [
+          "command",
+          "0xe0",
+          "3e00000000000008",
+          false
+        ]
+      ],
+      "post_write_ui_refresh_in_slot": false,
+      "later_independent_fd1_fd0_reads": [
+        123.45679012345678,
+        200.0
+      ],
+      "fallback_device_model": "Eight payload bytes persist at consecutive addresses on acceptance."
+    },
+    {
+      "sibling": "tr5_mb, fallback menu only",
+      "fd1_input": "125",
+      "fd0_input": "160",
+      "mode_byte_49": 0,
+      "refused_at_device": [
+        "fd1",
+        "fd0"
+      ],
+      "slot_bus": [
+        [
+          "select",
+          1
+        ],
+        [
+          "read",
+          "0xe7",
+          16
+        ],
+        [
+          "read",
+          "0xe6",
+          0
+        ],
+        [
+          "read",
+          "0xe5",
+          0
+        ],
+        [
+          "read",
+          "0xe4",
+          0
+        ],
+        [
+          "read",
+          "0xf0",
+          99
+        ],
+        [
+          "select",
+          1
+        ],
+        [
+          "command",
+          "0xf0",
+          "5000000000000000",
+          false
+        ],
+        [
+          "select",
+          1
+        ],
+        [
+          "command",
+          "0xe0",
+          "3e00000000000008",
+          false
+        ]
+      ],
+      "post_write_ui_refresh_in_slot": false,
+      "later_independent_fd1_fd0_reads": [
+        100.0,
+        200.0
+      ],
+      "fallback_device_model": "Eight payload bytes persist at consecutive addresses on acceptance."
+    },
+    {
+      "sibling": "tr5_mb, fallback menu only",
+      "fd1_input": "125",
+      "fd0_input": "",
+      "mode_byte_49": 0,
+      "refused_at_device": [],
+      "slot_bus": [
+        [
+          "select",
+          1
+        ],
+        [
+          "read",
+          "0xe7",
+          16
+        ],
+        [
+          "read",
+          "0xe6",
+          0
+        ],
+        [
+          "read",
+          "0xe5",
+          0
+        ],
+        [
+          "read",
+          "0xe4",
+          0
+        ],
+        [
+          "read",
+          "0xf0",
+          99
+        ],
+        [
+          "select",
+          1
+        ],
+        [
+          "command",
+          "0xf0",
+          "5000000000000000",
+          true
+        ]
+      ],
+      "post_write_ui_refresh_in_slot": false,
+      "later_independent_fd1_fd0_reads": [
+        123.45679012345678,
+        200.0
+      ],
+      "fallback_device_model": "Eight payload bytes persist at consecutive addresses on acceptance."
+    },
+    {
+      "sibling": "tr5_mb, fallback menu only",
+      "fd1_input": "125",
+      "fd0_input": "160",
+      "mode_byte_49": 1,
+      "refused_at_device": [],
+      "slot_bus": [
+        [
+          "internal_bclk"
+        ]
+      ],
+      "post_write_ui_refresh_in_slot": false,
+      "later_independent_fd1_fd0_reads": [
+        100.0,
+        200.0
+      ],
+      "fallback_device_model": "Eight payload bytes persist at consecutive addresses on acceptance."
+    }
+  ],
+  "legacy_quirk": [
+    "Selecting the FD step page and both word writes ignore write acceptance; there is no C0/C2 readback. A rejected selector can redirect both writes.",
+    "With a negative D2 probe the constructor hides CLK0 and its label; refresh still reads and updates the hidden CLK0.",
+    "The two Apply buttons ignore typed CLK1/CLK0. Their Applied! message precedes refresh and does not confirm a clock write.",
+    "The C0 reader still takes both data-window bytes after 51 unsuccessful SMBus completion polls. An EC data-port wait can instead block it before a complete word."
+  ],
+  "cases_passed": 34
+}

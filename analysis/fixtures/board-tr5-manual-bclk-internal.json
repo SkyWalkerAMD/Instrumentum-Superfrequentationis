@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "board": "tr5",
+  "pci_vendor": 4098,
+  "dmi_product": "TrX50",
+  "action": "manual-bclk-apply",
+  "inputs": {
+    "source": "linux",
+    "tr5_bdf": -1,
+    "shimada": true,
+    "d2_status": 1,
+    "edits": {"d1_5": "125.75", "d1_6": "old hidden value"},
+    "fch": {"08": "0x00000011", "10": "0xa4a50f0f", "40": "0x00001240"},
+    "refused_mmio_writes": [2, 4, 6],
+    "pages": [{"page": 1, "fd1": 99, "fd0": 49, "fraction": 268435456}],
+    "refresh_after_apply": true,
+    "wait": "refresh-fd0/e0"
+  }
+}

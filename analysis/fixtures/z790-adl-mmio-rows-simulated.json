@@ -1,0 +1,13 @@
+{
+  "format": "octool-intel-adl-mmio-rows-v1",
+  "cpu": "intel-06_b7",
+  "host_bridge": "8086:a700",
+  "rtl": ["0xffffffffffffffff", "0x1919191919191900", "0xffffffffffffffff", "0xffffffffffffffff"],
+  "mmio_reads": [
+    {"field":"tRPab_ext","offset":"0x0000e000","raw":"0x00001900"},
+    {"field":"tPPD","offset":"0x0000e000","kmod_result":{"completion_reads":["0x0000000100000001","0x0000000000000001"],"returned_word":"0x1234567800b00000"}},
+    {"field":"trefsbrd_A0","offset":"0x0000e008","raw":"0x80000000"},
+    {"field":"trefsbrd","offset":"0x0000e008","raw":"0x39000000"}
+  ],
+  "set_text_observed": false
+}

@@ -1,0 +1,51 @@
+{
+  "platform": "Z790",
+  "track": "B",
+  "hardware_accessed": false,
+  "source": {
+    "elf": "octool-linux/octool",
+    "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "function": "intel_adl_memtime::timings_adl3",
+    "rva": "0x3043b0",
+    "read_helper_rva": "0x23b000",
+    "original_instruction_report": "docs/validation/r4-z790-b-rea.json"
+  },
+  "entry": {
+    "gui": "Intel Controls > Memory timings > Open snapshot...",
+    "cli": "intel-memory-decode --file analysis/fixtures/z790-adl-primary-simulated.json",
+    "format": "octool-intel-adl-primary-v1",
+    "source_capture": "analysis/fixtures/z790-adl-primary-simulated.json",
+    "source_capture_sha256": "9dfba0844c20325e12815543e695f2eaea14006e1956b58a46e32a96d6b2b377",
+    "target_id": 3,
+    "fields": [
+      {"name":"TCL", "index":"0x11", "bits":"22:16", "returned_low32":"0x00350000", "display":53},
+      {"name":"tRCD", "index":"0x07", "bits":"26:19", "returned_low32":"0x02a80000", "display":85},
+      {"name":"tRP", "index":"0x06", "bits":"7:0", "returned_low32":"0x00000039", "display":57},
+      {"name":"tRAS", "index":"0x07", "bits":"18:10", "returned_low32":"0x00051800", "display":326}
+    ]
+  },
+  "legacy_quirk": [
+    {
+      "id": "z790_adl_mailbox_unconfirmed_value_printed",
+      "meaning": "The original row formatter appends the selected bits of the final low dword even if the 101st read remains busy or a completed reply carries a nonzero status code. The simulator retains that displayed number and marks it unconfirmed."
+    }
+  ],
+  "simulation": {
+    "source": "gui/tests/r4_z790_b_core_test.cpp",
+    "ctest": "r4_z790_b_core",
+    "host": "Windows x86_64",
+    "compiler": "LLVM-MinGW clang++ 23.1.7",
+    "options": ["-std=c++11", "-O1", "-Wall", "-Wextra", "-Werror", "-UNDEBUG", "-static"],
+    "entry_points_exercised": ["parseIntelMemoryCapture", "intelMemoryJson"],
+    "cases": {
+      "raw_fixture_saved_snapshot_cli_envelope": 3,
+      "all_field_encodings_with_adjacent_bits_set": 1152,
+      "rtl_presence_masks_and_selected_rows": 64,
+      "poll_limit_completion_code_read_error_and_partial": 44,
+      "wrong_order_target_duplicate_read_or_invalid_continuation": 29
+    },
+    "passed": 1292,
+    "failed": 0
+  },
+  "scope": "The capture represents an ordered prefix of four mailbox queries. An incomplete final poll may retain an encoded value without reaching the native row formatter. The display is the row appended to the original stream; final whole-window publication and physical timing units are outside this observation."
+}

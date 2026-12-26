@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "board": "tr5",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS trx50-SAGE WIFI",
+  "action": "fallback-rail-refresh",
+  "inputs": {
+    "source": "linux",
+    "tr5_bdf": 262,
+    "shimada": false,
+    "probe_6c": true,
+    "backend_selector": 1,
+    "clock_readbacks": [102, 100],
+    "standalone": {"soc_word": 257, "soc_offset_word": null},
+    "pending_read": "soc_offset",
+    "prior_display": {"label_9": "980", "label_10": "1270", "label_14": "1320", "label_42": "-3", "label_47": "7"}
+  }
+}

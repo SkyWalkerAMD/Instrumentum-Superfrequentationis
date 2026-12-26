@@ -1,0 +1,1784 @@
+{
+  "schema": "octool.r7.wrx90-b-original.v1",
+  "platform": "Pro WS WRX90E-SAGE SE",
+  "track": "B",
+  "panel": "CPU / RW ECRAM",
+  "baseline": "ef08469",
+  "hardware_accessed": false,
+  "compared_baseline": "R3 recovered the Linux bank scan, caching and two TMC cells. Its replay stopped at the grid setter and skipped the one-shot Value Hex assignment and scrollbar state. R6 WRX90E B covered the tr5_mb2 FCH clock panel.",
+  "originals": {
+    "elf": {
+      "file": "octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "functions": [
+        {
+          "function": "row string-to-two-digit formatter",
+          "rva": "0x36faa0",
+          "size": 368,
+          "sha256": "c63ddf93e593792f1cd984281c218dffa7f491172266fa80e175fb8883349c50"
+        },
+        {
+          "function": "cell integer-to-two-digit formatter",
+          "rva": "0x36fdd0",
+          "size": 1371,
+          "sha256": "69bce3ed9e5c273599856339604394869e8e246fb44c9a3c2a47cef5c88158ae"
+        },
+        {
+          "function": "Ui_rw_ecram::retranslateUi",
+          "rva": "0x697970",
+          "size": 610,
+          "sha256": "19b947deab2e2465ced9258bb67761c31c1ba320366f77220f63bd1cb21627a9"
+        },
+        {
+          "function": "Ui_rw_ecram::setupUi",
+          "rva": "0x697be0",
+          "size": 2173,
+          "sha256": "751a18c54a51864b226a45e445cb6f16d5e8be04fb950a069adcb805b39c443d"
+        },
+        {
+          "function": "rw_ecram::rw_ecram",
+          "rva": "0x698460",
+          "size": 481,
+          "sha256": "4f1d6733127c3b833ada50c95097365b107ea89e6bc47d6b31ff75911c30c7e3"
+        },
+        {
+          "function": "rw_ecram::refreshit",
+          "rva": "0x698c20",
+          "size": 4218,
+          "sha256": "dde4cf125aa9b8ac0fcac9b1735e2b82799a3fcbbf644d0036571b5f05cfe425"
+        },
+        {
+          "function": "MainWindow::on_actionRW_ECRAM_triggered",
+          "rva": "0x8e6ee0",
+          "size": 97,
+          "sha256": "f07c1692b7f7d3ad5c523d1de7d476149e0f3b7600571792e6dcb53a076c4b65"
+        },
+        {
+          "function": "rw_ecram::qt_static_metacall, index zero path",
+          "rva": "0xa77f50",
+          "size": 37,
+          "sha256": "bdb7830e5fded05b2beb37e3c7a9833ecbe86eef7ebddfd54237ee3409fea164"
+        }
+      ],
+      "instructions": [
+        {
+          "rva": "0x697983",
+          "bytes": "4c8d25fa80fa00",
+          "instruction": "lea r12, [rip + 0xfa80fa]",
+          "literal": "rw_ecram",
+          "literal_rva": "0x163fa84"
+        },
+        {
+          "rva": "0x6979f6",
+          "bytes": "488d159080fa00",
+          "instruction": "lea rdx, [rip + 0xfa8090]",
+          "literal": "Offset Hex",
+          "literal_rva": "0x163fa8d"
+        },
+        {
+          "rva": "0x697a40",
+          "bytes": "488d155180fa00",
+          "instruction": "lea rdx, [rip + 0xfa8051]",
+          "literal": "Value Hex",
+          "literal_rva": "0x163fa98"
+        },
+        {
+          "rva": "0x697ad4",
+          "bytes": "488d15c77ffa00",
+          "instruction": "lea rdx, [rip + 0xfa7fc7]",
+          "literal": "Bank Hex",
+          "literal_rva": "0x163faa2"
+        },
+        {
+          "rva": "0x697cba",
+          "bytes": "4d893424",
+          "instruction": "mov qword ptr [r12], r14"
+        },
+        {
+          "rva": "0x697cbe",
+          "bytes": "488d35365ff900",
+          "instruction": "lea rsi, [rip + 0xf95f36]",
+          "literal": "lineEdit_2",
+          "literal_rva": "0x162dbfb"
+        },
+        {
+          "rva": "0x697dff",
+          "bytes": "4d897c2410",
+          "instruction": "mov qword ptr [r12 + 0x10], r15"
+        },
+        {
+          "rva": "0x697e09",
+          "bytes": "488d3575faf900",
+          "instruction": "lea rsi, [rip + 0xf9fa75]",
+          "literal": "textBrowser",
+          "literal_rva": "0x1637885"
+        },
+        {
+          "rva": "0x697e83",
+          "bytes": "488d35217cfa00",
+          "instruction": "lea rsi, [rip + 0xfa7c21]",
+          "literal": "Courier 10 Pitch",
+          "literal_rva": "0x163faab"
+        },
+        {
+          "rva": "0x697ec0",
+          "bytes": "be08000000",
+          "instruction": "mov esi, 8"
+        },
+        {
+          "rva": "0x697edf",
+          "bytes": "be02000000",
+          "instruction": "mov esi, 2"
+        },
+        {
+          "rva": "0x697eee",
+          "bytes": "be02000000",
+          "instruction": "mov esi, 2"
+        },
+        {
+          "rva": "0x69817a",
+          "bytes": "488d35855af900",
+          "instruction": "lea rsi, [rip + 0xf95a85]",
+          "literal": "lineEdit_3",
+          "literal_rva": "0x162dc06"
+        },
+        {
+          "rva": "0x69848d",
+          "bytes": "41c6453001",
+          "instruction": "mov byte ptr [r13 + 0x30], 1"
+        },
+        {
+          "rva": "0x69849e",
+          "bytes": "41c7454400000000",
+          "instruction": "mov dword ptr [r13 + 0x44], 0"
+        },
+        {
+          "rva": "0x6984e4",
+          "bytes": "e8f7f6ffff",
+          "instruction": "call 0x697be0"
+        },
+        {
+          "rva": "0x6984ee",
+          "bytes": "488d3dc775fa00",
+          "instruction": "lea rdi, [rip + 0xfa75c7]",
+          "literal": "RW IOPort",
+          "literal_rva": "0x163fabc"
+        },
+        {
+          "rva": "0x698537",
+          "bytes": "488d3d7941fb00",
+          "instruction": "lea rdi, [rip + 0xfb4179]",
+          "literal": "0",
+          "literal_rva": "0x164c6b7"
+        },
+        {
+          "rva": "0x698551",
+          "bytes": "e8ea427400",
+          "instruction": "call 0xddc840"
+        },
+        {
+          "rva": "0x698582",
+          "bytes": "e879543e00",
+          "instruction": "call 0xa7da00"
+        },
+        {
+          "rva": "0x698595",
+          "bytes": "4c8d0501f3f900",
+          "instruction": "lea r8, [rip + 0xf9f301]",
+          "literal": "1refreshit()",
+          "literal_rva": "0x163789d"
+        },
+        {
+          "rva": "0x69859c",
+          "bytes": "488d152052f900",
+          "instruction": "lea rdx, [rip + 0xf95220]",
+          "literal": "2timeout()",
+          "literal_rva": "0x162d7c3"
+        },
+        {
+          "rva": "0x6985a6",
+          "bytes": "e805d6e900",
+          "instruction": "call 0x1535bb0"
+        },
+        {
+          "rva": "0x6985b7",
+          "bytes": "bed0070000",
+          "instruction": "mov esi, 0x7d0"
+        },
+        {
+          "rva": "0x6985bc",
+          "bytes": "e83f1fea00",
+          "instruction": "call 0x153a500"
+        },
+        {
+          "rva": "0x698c62",
+          "bytes": "488b7038",
+          "instruction": "mov rsi, qword ptr [rax + 0x38]"
+        },
+        {
+          "rva": "0x698c72",
+          "bytes": "ba10000000",
+          "instruction": "mov edx, 0x10"
+        },
+        {
+          "rva": "0x698cac",
+          "bytes": "45397744",
+          "instruction": "cmp dword ptr [r15 + 0x44], r14d"
+        },
+        {
+          "rva": "0x698cc3",
+          "bytes": "45897744",
+          "instruction": "mov dword ptr [r15 + 0x44], r14d"
+        },
+        {
+          "rva": "0x698f1a",
+          "bytes": "48c7421008000000",
+          "instruction": "mov qword ptr [rdx + 0x10], 8"
+        },
+        {
+          "rva": "0x698f7b",
+          "bytes": "48c78415d0fcffff0a000000",
+          "instruction": "mov qword ptr [rbp + rdx - 0x330], 0xa"
+        },
+        {
+          "rva": "0x698fc7",
+          "bytes": "83fb10",
+          "instruction": "cmp ebx, 0x10"
+        },
+        {
+          "rva": "0x699048",
+          "bytes": "448d68f0",
+          "instruction": "lea r13d, [rax - 0x10]"
+        },
+        {
+          "rva": "0x69922b",
+          "bytes": "83c808",
+          "instruction": "or eax, 8"
+        },
+        {
+          "rva": "0x699300",
+          "bytes": "e89b67cdff",
+          "instruction": "call 0x36faa0"
+        },
+        {
+          "rva": "0x6993d6",
+          "bytes": "48c7421008000000",
+          "instruction": "mov qword ptr [rdx + 0x10], 8"
+        },
+        {
+          "rva": "0x699416",
+          "bytes": "41c6473000",
+          "instruction": "mov byte ptr [r15 + 0x30], 0"
+        },
+        {
+          "rva": "0x699450",
+          "bytes": "4889d9",
+          "instruction": "mov rcx, rbx"
+        },
+        {
+          "rva": "0x699453",
+          "bytes": "e898443e00",
+          "instruction": "call 0xa7d8f0"
+        },
+        {
+          "rva": "0x699462",
+          "bytes": "e86969cdff",
+          "instruction": "call 0x36fdd0"
+        },
+        {
+          "rva": "0x699479",
+          "bytes": "48c78415d0fcffff0a000000",
+          "instruction": "mov qword ptr [rbp + rdx - 0x330], 0xa"
+        },
+        {
+          "rva": "0x6994a8",
+          "bytes": "244f",
+          "instruction": "and al, 0x4f"
+        },
+        {
+          "rva": "0x6994aa",
+          "bytes": "0c80",
+          "instruction": "or al, 0x80"
+        },
+        {
+          "rva": "0x6994e6",
+          "bytes": "488d35503dfb00",
+          "instruction": "lea rsi, [rip + 0xfb3d50]",
+          "literal": "0x",
+          "literal_rva": "0x164d23d"
+        },
+        {
+          "rva": "0x6994ed",
+          "bytes": "e88e45abff",
+          "instruction": "call 0x14da80"
+        },
+        {
+          "rva": "0x699507",
+          "bytes": "e87445abff",
+          "instruction": "call 0x14da80"
+        },
+        {
+          "rva": "0x69953e",
+          "bytes": "41807f3000",
+          "instruction": "cmp byte ptr [r15 + 0x30], 0"
+        },
+        {
+          "rva": "0x699554",
+          "bytes": "488b00",
+          "instruction": "mov rax, qword ptr [rax]"
+        },
+        {
+          "rva": "0x6995a3",
+          "bytes": "e898327400",
+          "instruction": "call 0xddc840"
+        },
+        {
+          "rva": "0x699734",
+          "bytes": "48838530fcffff10",
+          "instruction": "add qword ptr [rbp - 0x3d0], 0x10"
+        },
+        {
+          "rva": "0x699743",
+          "bytes": "483d10010000",
+          "instruction": "cmp rax, 0x110"
+        },
+        {
+          "rva": "0x6997f3",
+          "bytes": "e8a8fc7100",
+          "instruction": "call 0xdb94a0"
+        },
+        {
+          "rva": "0x6997fb",
+          "bytes": "e8e04e7200",
+          "instruction": "call 0xdbe6e0"
+        },
+        {
+          "rva": "0x699800",
+          "bytes": "41894738",
+          "instruction": "mov dword ptr [r15 + 0x38], eax"
+        },
+        {
+          "rva": "0x69980c",
+          "bytes": "e8affd7100",
+          "instruction": "call 0xdb95c0"
+        },
+        {
+          "rva": "0x699814",
+          "bytes": "e8c74e7200",
+          "instruction": "call 0xdbe6e0"
+        },
+        {
+          "rva": "0x699819",
+          "bytes": "4189473c",
+          "instruction": "mov dword ptr [r15 + 0x3c], eax"
+        },
+        {
+          "rva": "0x699828",
+          "bytes": "e843427a00",
+          "instruction": "call 0xe3da70"
+        },
+        {
+          "rva": "0x699841",
+          "bytes": "e8aa4e7200",
+          "instruction": "call 0xdbe6f0"
+        },
+        {
+          "rva": "0x69985a",
+          "bytes": "e8914e7200",
+          "instruction": "call 0xdbe6f0"
+        },
+        {
+          "rva": "0x69985f",
+          "bytes": "31ff",
+          "instruction": "xor edi, edi"
+        },
+        {
+          "rva": "0x699861",
+          "bytes": "e86a5be700",
+          "instruction": "call 0x150f3d0"
+        },
+        {
+          "rva": "0x8e6efd",
+          "bytes": "e85e15dbff",
+          "instruction": "call 0x698460"
+        },
+        {
+          "rva": "0xa77f70",
+          "bytes": "e9ab0cc2ff",
+          "instruction": "jmp 0x698c20"
+        }
+      ]
+    },
+    "windows": {
+      "file": "Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "functions": [
+        {
+          "function": "left format manipulator",
+          "rva": "0x217670",
+          "size": 15,
+          "sha256": "ad9560ae4bdd89ea0f284287b0ddffd08d6644264e91107155c83745819c4f12"
+        },
+        {
+          "function": "right format manipulator",
+          "rva": "0x238e60",
+          "size": 18,
+          "sha256": "c7647b3a252813b1bfd4c95a37d08dc61232e6a3ad6ad1e347c75bbda7b156f9"
+        },
+        {
+          "function": "row string-to-two-digit formatter",
+          "rva": "0x4e3720",
+          "size": 404,
+          "sha256": "d5daf4b19946ae3111874d790b39df445cfe59561bb74f99651e1828eb3cfab3"
+        },
+        {
+          "function": "cell integer-to-two-digit formatter",
+          "rva": "0x4e38c0",
+          "size": 680,
+          "sha256": "d7d45e40f2dc44e4b12c69828655f3a97e9aa94b9171e77cc2289a250dc4ebc0"
+        },
+        {
+          "function": "MainWindow RW ECRAM menu slot",
+          "rva": "0xbe1720",
+          "size": 83,
+          "sha256": "a85c9f966f755f537cc494ff005ea14a2666bbc48c5304382754e54eb6a8a3a5"
+        },
+        {
+          "function": "rw_ecram constructor",
+          "rva": "0xcb3fa0",
+          "size": 433,
+          "sha256": "4d082f92548e7d78cc20858931cd6d301d617b0b88e721ea1851eaee0f75bd3e"
+        },
+        {
+          "function": "rw_ecram GUI refresh",
+          "rva": "0xcb44d0",
+          "size": 2752,
+          "sha256": "2c54353e14051d2fba6381e49cd2f06be34a4f42c83df44707daedcd35a2e34b"
+        },
+        {
+          "function": "rw_ecram_Reader_Thread bounded sweep",
+          "rva": "0xcb4f90",
+          "size": 184,
+          "sha256": "3e5bd39f78742aad65ccfb1f06ea12017a8c01983099ed9255031e8d0081092a"
+        },
+        {
+          "function": "rw_ecram setup and translation",
+          "rva": "0xcb5050",
+          "size": 1746,
+          "sha256": "18bbb797967f9966063a16ba50970975e08ba68fb2d490b5bdfbbaa4c869daf5"
+        },
+        {
+          "function": "rw_ecram normal timer dispatch",
+          "rva": "0xd9c1e0",
+          "size": 49,
+          "sha256": "d8e93064e18a40b7fb6a9e3a21f0506b76e0203439254c52427027871441c45c"
+        }
+      ],
+      "instructions": [
+        {
+          "rva": "0xbe173a",
+          "bytes": "e861280d00",
+          "instruction": "call 0xcb3fa0"
+        },
+        {
+          "rva": "0xcb3fdc",
+          "bytes": "41c6473001",
+          "instruction": "mov byte ptr [r15 + 0x30], 1"
+        },
+        {
+          "rva": "0xcb400d",
+          "bytes": "488d058cce3c00",
+          "instruction": "lea rax, [rip + 0x3cce8c]"
+        },
+        {
+          "rva": "0xcb4017",
+          "bytes": "41c7461000008001",
+          "instruction": "mov dword ptr [r14 + 0x10], 0x1800000"
+        },
+        {
+          "rva": "0xcb4048",
+          "bytes": "e803100000",
+          "instruction": "call 0xcb5050"
+        },
+        {
+          "rva": "0xcb4079",
+          "bytes": "488d0db0343c00",
+          "instruction": "lea rcx, [rip + 0x3c34b0]",
+          "literal": "RW ECRAM",
+          "literal_rva": "0x1077530"
+        },
+        {
+          "rva": "0xcb4093",
+          "bytes": "ff158f612d00",
+          "instruction": "call qword ptr [rip + 0x2d618f]"
+        },
+        {
+          "rva": "0xcb40b0",
+          "bytes": "488d0db9733000",
+          "instruction": "lea rcx, [rip + 0x3073b9]",
+          "literal": "0",
+          "literal_rva": "0xfbb470"
+        },
+        {
+          "rva": "0xcb40ca",
+          "bytes": "ff15c0592d00",
+          "instruction": "call qword ptr [rip + 0x2d59c0]"
+        },
+        {
+          "rva": "0xcb40e5",
+          "bytes": "e8b64482ff",
+          "instruction": "call 0x4d85a0"
+        },
+        {
+          "rva": "0xcb40ee",
+          "bytes": "488d056b053800",
+          "instruction": "lea rax, [rip + 0x38056b]",
+          "literal": "1refreshit()",
+          "literal_rva": "0x1034660"
+        },
+        {
+          "rva": "0xcb40fd",
+          "bytes": "4c8d053c8a3400",
+          "instruction": "lea r8, [rip + 0x348a3c]",
+          "literal": "2timeout()",
+          "literal_rva": "0xffcb40"
+        },
+        {
+          "rva": "0xcb410d",
+          "bytes": "ff155d382d00",
+          "instruction": "call qword ptr [rip + 0x2d385d]"
+        },
+        {
+          "rva": "0xcb411e",
+          "bytes": "bad0070000",
+          "instruction": "mov edx, 0x7d0"
+        },
+        {
+          "rva": "0xcb4127",
+          "bytes": "ff15cb372d00",
+          "instruction": "call qword ptr [rip + 0x2d37cb]"
+        },
+        {
+          "rva": "0xcb4133",
+          "bytes": "ff151f352d00",
+          "instruction": "call qword ptr [rip + 0x2d351f]"
+        },
+        {
+          "rva": "0xcb419f",
+          "bytes": "c6057266840300",
+          "instruction": "mov byte ptr [rip + 0x3846672], 0"
+        },
+        {
+          "rva": "0xcb451e",
+          "bytes": "488b4838",
+          "instruction": "mov rcx, qword ptr [rax + 0x38]"
+        },
+        {
+          "rva": "0xcb4529",
+          "bytes": "458d442410",
+          "instruction": "lea r8d, [r12 + 0x10]"
+        },
+        {
+          "rva": "0xcb453c",
+          "bytes": "6689053d9f8903",
+          "instruction": "mov word ptr [rip + 0x3899f3d], ax"
+        },
+        {
+          "rva": "0xcb45ec",
+          "bytes": "8d5707",
+          "instruction": "lea edx, [rdi + 7]"
+        },
+        {
+          "rva": "0xcb4630",
+          "bytes": "ba0a000000",
+          "instruction": "mov edx, 0xa"
+        },
+        {
+          "rva": "0xcb46d5",
+          "bytes": "83fb0f",
+          "instruction": "cmp ebx, 0xf"
+        },
+        {
+          "rva": "0xcb48c4",
+          "bytes": "e857ee82ff",
+          "instruction": "call 0x4e3720"
+        },
+        {
+          "rva": "0xcb49b5",
+          "bytes": "ba08000000",
+          "instruction": "mov edx, 8"
+        },
+        {
+          "rva": "0xcb4a07",
+          "bytes": "430fb6942f90e45404",
+          "instruction": "movzx edx, byte ptr [r15 + r13 + 0x454e490]"
+        },
+        {
+          "rva": "0xcb4a17",
+          "bytes": "e8a4ee82ff",
+          "instruction": "call 0x4e38c0"
+        },
+        {
+          "rva": "0xcb4a1d",
+          "bytes": "ba0a000000",
+          "instruction": "mov edx, 0xa"
+        },
+        {
+          "rva": "0xcb4b44",
+          "bytes": "b830780000",
+          "instruction": "mov eax, 0x7830"
+        },
+        {
+          "rva": "0xcb4bd7",
+          "bytes": "41807e3000",
+          "instruction": "cmp byte ptr [r14 + 0x30], 0"
+        },
+        {
+          "rva": "0xcb4be2",
+          "bytes": "488b18",
+          "instruction": "mov rbx, qword ptr [rax]"
+        },
+        {
+          "rva": "0xcb4bfe",
+          "bytes": "ff158c4e2d00",
+          "instruction": "call qword ptr [rip + 0x2d4e8c]"
+        },
+        {
+          "rva": "0xcb4c10",
+          "bytes": "41c6463000",
+          "instruction": "mov byte ptr [r14 + 0x30], 0"
+        },
+        {
+          "rva": "0xcb4c66",
+          "bytes": "4183fc10",
+          "instruction": "cmp r12d, 0x10"
+        },
+        {
+          "rva": "0xcb4d36",
+          "bytes": "83c310",
+          "instruction": "add ebx, 0x10"
+        },
+        {
+          "rva": "0xcb4d3d",
+          "bytes": "81fbff000000",
+          "instruction": "cmp ebx, 0xff"
+        },
+        {
+          "rva": "0xcb4e26",
+          "bytes": "ff15444a2d00",
+          "instruction": "call qword ptr [rip + 0x2d4a44]"
+        },
+        {
+          "rva": "0xcb4e2f",
+          "bytes": "ff154b4a2d00",
+          "instruction": "call qword ptr [rip + 0x2d4a4b]"
+        },
+        {
+          "rva": "0xcb4e35",
+          "bytes": "41894638",
+          "instruction": "mov dword ptr [r14 + 0x38], eax"
+        },
+        {
+          "rva": "0xcb4e41",
+          "bytes": "ff15214a2d00",
+          "instruction": "call qword ptr [rip + 0x2d4a21]"
+        },
+        {
+          "rva": "0xcb4e4a",
+          "bytes": "ff15304a2d00",
+          "instruction": "call qword ptr [rip + 0x2d4a30]"
+        },
+        {
+          "rva": "0xcb4e50",
+          "bytes": "4189463c",
+          "instruction": "mov dword ptr [r14 + 0x3c], eax"
+        },
+        {
+          "rva": "0xcb4e61",
+          "bytes": "ff15b1492d00",
+          "instruction": "call qword ptr [rip + 0x2d49b1]"
+        },
+        {
+          "rva": "0xcb4e7c",
+          "bytes": "ff15f6492d00",
+          "instruction": "call qword ptr [rip + 0x2d49f6]"
+        },
+        {
+          "rva": "0xcb4e97",
+          "bytes": "ff15db492d00",
+          "instruction": "call qword ptr [rip + 0x2d49db]"
+        },
+        {
+          "rva": "0xcb4e9d",
+          "bytes": "418bcc",
+          "instruction": "mov ecx, r12d"
+        },
+        {
+          "rva": "0xcb4ea0",
+          "bytes": "ff15d2262d00",
+          "instruction": "call qword ptr [rip + 0x2d26d2]"
+        },
+        {
+          "rva": "0xcb4fc3",
+          "bytes": "4c8d35c6948903",
+          "instruction": "lea r14, [rip + 0x38994c6]"
+        },
+        {
+          "rva": "0xcb4fd0",
+          "bytes": "0fb705a9948903",
+          "instruction": "movzx eax, word ptr [rip + 0x38994a9]"
+        },
+        {
+          "rva": "0xcb4fd7",
+          "bytes": "663b4510",
+          "instruction": "cmp ax, word ptr [rbp + 0x10]"
+        },
+        {
+          "rva": "0xcb4feb",
+          "bytes": "e8b03582ff",
+          "instruction": "call 0x4d85a0"
+        },
+        {
+          "rva": "0xcb4ff7",
+          "bytes": "66894510",
+          "instruction": "mov word ptr [rbp + 0x10], ax"
+        },
+        {
+          "rva": "0xcb5000",
+          "bytes": "0fb6d3",
+          "instruction": "movzx edx, bl"
+        },
+        {
+          "rva": "0xcb5007",
+          "bytes": "e8e4ee81ff",
+          "instruction": "call 0x4d3ef0"
+        },
+        {
+          "rva": "0xcb500e",
+          "bytes": "8807",
+          "instruction": "mov byte ptr [rdi], al"
+        },
+        {
+          "rva": "0xcb5014",
+          "bytes": "81fb00010000",
+          "instruction": "cmp ebx, 0x100"
+        },
+        {
+          "rva": "0xcb501a",
+          "bytes": "7ce4",
+          "instruction": "jl 0xcb5000"
+        },
+        {
+          "rva": "0xcb5025",
+          "bytes": "75a9",
+          "instruction": "jne 0xcb4fd0"
+        },
+        {
+          "rva": "0xcb509b",
+          "bytes": "488d150ec03c00",
+          "instruction": "lea rdx, [rip + 0x3cc00e]",
+          "literal": "rw_ecram",
+          "literal_rva": "0x10810b0"
+        },
+        {
+          "rva": "0xcb510a",
+          "bytes": "48891e",
+          "instruction": "mov qword ptr [rsi], rbx"
+        },
+        {
+          "rva": "0xcb5113",
+          "bytes": "488d15ee8d3400",
+          "instruction": "lea rdx, [rip + 0x348dee]",
+          "literal": "lineEdit_2",
+          "literal_rva": "0xffdf08"
+        },
+        {
+          "rva": "0xcb5237",
+          "bytes": "48895e10",
+          "instruction": "mov qword ptr [rsi + 0x10], rbx"
+        },
+        {
+          "rva": "0xcb5241",
+          "bytes": "488d15d0913400",
+          "instruction": "lea rdx, [rip + 0x3491d0]",
+          "literal": "textBrowser",
+          "literal_rva": "0xffe418"
+        },
+        {
+          "rva": "0xcb52ac",
+          "bytes": "488d1575913400",
+          "instruction": "lea rdx, [rip + 0x349175]",
+          "literal": "Courier New",
+          "literal_rva": "0xffe428"
+        },
+        {
+          "rva": "0xcb52e4",
+          "bytes": "ba02000000",
+          "instruction": "mov edx, 2"
+        },
+        {
+          "rva": "0xcb52f3",
+          "bytes": "ba02000000",
+          "instruction": "mov edx, 2"
+        },
+        {
+          "rva": "0xcb5557",
+          "bytes": "48895e38",
+          "instruction": "mov qword ptr [rsi + 0x38], rbx"
+        },
+        {
+          "rva": "0xcb5561",
+          "bytes": "488d15b0893400",
+          "instruction": "lea rdx, [rip + 0x3489b0]",
+          "literal": "lineEdit_3",
+          "literal_rva": "0xffdf18"
+        },
+        {
+          "rva": "0xcb5603",
+          "bytes": "4c8d05b6ba3c00",
+          "instruction": "lea r8, [rip + 0x3cbab6]",
+          "literal": "Offset Hex",
+          "literal_rva": "0x10810c0"
+        },
+        {
+          "rva": "0xcb5642",
+          "bytes": "4c8d0587ba3c00",
+          "instruction": "lea r8, [rip + 0x3cba87]",
+          "literal": "Value Hex",
+          "literal_rva": "0x10810d0"
+        },
+        {
+          "rva": "0xcb56c0",
+          "bytes": "4c8d0519ba3c00",
+          "instruction": "lea r8, [rip + 0x3cba19]",
+          "literal": "Bank Hex",
+          "literal_rva": "0x10810e0"
+        },
+        {
+          "rva": "0xd9c19e",
+          "bytes": "4c8d0513957703",
+          "instruction": "lea r8, [rip + 0x3779513]",
+          "literal": "rw_ecram_Reader_Thread",
+          "literal_rva": "0x45156b8"
+        },
+        {
+          "rva": "0xd9c20b",
+          "bytes": "e9c082f1ff",
+          "instruction": "jmp 0xcb44d0"
+        }
+      ],
+      "data_windows": [
+        {
+          "rva": "0x1080ef8",
+          "bytes": "904fcb4001000000",
+          "role": "reader thread run slot"
+        },
+        {
+          "rva": "0x1080ea8",
+          "bytes": "90c1d94001000000",
+          "role": "reader Qt class identification slot"
+        },
+        {
+          "rva": "0x44fa818",
+          "bytes": "0101",
+          "role": "file-initialized reader run / stopped bytes"
+        }
+      ]
+    }
+  },
+  "capture_scope": {
+    "named_pages": {
+      "0": "initial",
+      "2": "board-control",
+      "3": "tmc-storage"
+    },
+    "bytes_per_page": 256,
+    "labels": "Project names for three permitted captures. Original Bank Hex is a line edit.",
+    "inputs": {
+      "initial": "2d90a1e62c68792ebe959115f2f229f70c2a2383f4751feee91790557479948f",
+      "board-control": "50b8110af8eb7f2c5cd8d1f1ecc95287f5dfa5f95c9a299eeed59df110390986",
+      "tmc-storage": "44949c4f75f89ecc519048c9e54d272a2714e0b748b59ad833d5db5b5c1df13b"
+    }
+  },
+  "original_behavior": {
+    "entry": "CPU / RW ECRAM opens a separate viewer. Linux title is RW IOPort. Windows title is RW ECRAM.",
+    "initial": "Both constructors arm the first-value flag and set lineEdit_3 (Bank Hex) to the literal 0. Both wire timeout() to refreshit() and start the timer at 2000 ms. PE also starts its reader.",
+    "linux": "The pass compares the parsed selector with the cached selector, then synchronously consumes the 256 bytes in order. A paused read leaves the previous complete textBrowser text visible.",
+    "windows": "The GUI submits the requested selector at RVA 0x454e480, then reads the existing 256-byte buffer at RVA 0x454e490. The worker checks for a bank change at the start of its sweep, stores each reply immediately and revisits the selector after 256 replies. A UI refresh between worker bytes can publish the new prefix and the previous suffix.",
+    "value": "The first byte of the first available scan sets Value Hex (lineEdit_2, UI +0) to two uppercase digits and clears the flag. Subsequent ordinary refreshes retain any existing edit, even on bank changes. This setter can precede the first completed Linux grid.",
+    "grid": "The header and each of 16 rows have 168 ASCII characters and a trailing LF. The row label is left aligned in eight columns and the sixteen entries are right aligned in ten. Header labels are 00..0F, row labels 00,10,..F0 and each cell uses 0x and two uppercase digits.",
+    "qt": "QTextBrowser at UI+0x10 saves vertical then horizontal slider values. QTextEdit::setText is followed by vertical then horizontal setValue and processEvents(0). Both scrollbar policies are 2 (AlwaysOn). Setup requests Courier 10 Pitch, 8 pt on ELF and Courier New on PE."
+  },
+  "example": {
+    "source_named_page": "tmc-storage",
+    "header": "                00        01        02        03        04        05        06        07        08        09        0A        0B        0C        0D        0E        0F",
+    "row_60": "60            0x07      0x08      0x09      0x0A      0x0B      0x0C      0x0D      0x0E      0x0F      0x10      0x11      0x12      0x13      0x14      0x15      0x16",
+    "trailing_lf": true,
+    "bytes": 2873,
+    "sha256": "01446e1760aaacb97565837c9835b77ba548a38b78257a4ef60956db4a570e0b"
+  },
+  "evidence_method": "Unicorn starts both original Qt routers at normal index zero and runs the native read loops, width/align instructions, cell prefix formation, one-shot edit and scrollbar calls. Original integer and row helpers replay digit padding and casing on each edition. C++ streams/short strings, toupper, canonical selection input, Qt widgets and the read-only named page provider are modeled boundaries. No original is run as a process. Windows worker prefixes execute its real scalar load/call/store/count loop in isolation.",
+  "scenarios": {
+    "linux": [
+      {
+        "case": "initial page has no available byte",
+        "selected": "initial",
+        "cells": 0,
+        "cell_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "grid_published": false,
+        "pending_offset": 0,
+        "first_value_after": "old value",
+        "first_value_armed": true,
+        "grid_bytes": 22,
+        "grid_sha256": "75868457545ea6600eebd170a3753b570eda204544672f5babb41555765a59a2",
+        "scroll_after": [
+          10,
+          2
+        ],
+        "events": [],
+        "selector_changes": []
+      },
+      {
+        "case": "one byte before first complete grid",
+        "selected": "initial",
+        "cells": 1,
+        "cell_sha256": "4a64a107f0cb32536e5bce6c98c393db21cca7f4ea187ba8c4dca8b51d4ea80a",
+        "grid_published": false,
+        "pending_offset": 1,
+        "first_value_after": "11",
+        "first_value_armed": false,
+        "grid_bytes": 22,
+        "grid_sha256": "75868457545ea6600eebd170a3753b570eda204544672f5babb41555765a59a2",
+        "scroll_after": [
+          13,
+          9
+        ],
+        "events": [
+          [
+            "lineEdit_2",
+            "11",
+            1
+          ]
+        ],
+        "selector_changes": []
+      },
+      {
+        "case": "complete after early Value Hex",
+        "selected": "initial",
+        "cells": 256,
+        "cell_sha256": "2d90a1e62c68792ebe959115f2f229f70c2a2383f4751feee91790557479948f",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "11",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "c7b1799b6e1452911fe8f7d26908d8f8e867a2737a0878550fa8ad5461123160",
+        "scroll_after": [
+          16,
+          16
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            16
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            16
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            16
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            16
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "selector_changes": []
+      },
+      {
+        "case": "new page still pending",
+        "selected": "board-control",
+        "cells": 110,
+        "cell_sha256": "f5f28a448e040f286af655051094b216de65429e965a3e8abeab53af0f5c4d4a",
+        "grid_published": false,
+        "pending_offset": 110,
+        "first_value_after": "7E",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "c7b1799b6e1452911fe8f7d26908d8f8e867a2737a0878550fa8ad5461123160",
+        "scroll_after": [
+          19,
+          23
+        ],
+        "events": [],
+        "selector_changes": [
+          2
+        ]
+      },
+      {
+        "case": "completed board-control page",
+        "selected": "board-control",
+        "cells": 256,
+        "cell_sha256": "50b8110af8eb7f2c5cd8d1f1ecc95287f5dfa5f95c9a299eeed59df110390986",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "7E",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "3ab629bfb7745e418dc74b2f250624bd70fd00257a61a23a532102a930e75a59",
+        "scroll_after": [
+          22,
+          30
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            22
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            30
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            22
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            30
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "selector_changes": []
+      },
+      {
+        "case": "last TMC page byte pending",
+        "selected": "tmc-storage",
+        "cells": 255,
+        "cell_sha256": "8dfd9ee48e7cc3fa59cb58c2a9a08a638a0584bdb9d4690b9b16f9aaba82a63b",
+        "grid_published": false,
+        "pending_offset": 255,
+        "first_value_after": "7E",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "3ab629bfb7745e418dc74b2f250624bd70fd00257a61a23a532102a930e75a59",
+        "scroll_after": [
+          25,
+          37
+        ],
+        "events": [],
+        "selector_changes": [
+          3
+        ]
+      },
+      {
+        "case": "completed TMC page",
+        "selected": "tmc-storage",
+        "cells": 256,
+        "cell_sha256": "44949c4f75f89ecc519048c9e54d272a2714e0b748b59ad833d5db5b5c1df13b",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "7E",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "01446e1760aaacb97565837c9835b77ba548a38b78257a4ef60956db4a570e0b",
+        "scroll_after": [
+          28,
+          44
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            28
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            44
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            28
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            44
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "selector_changes": []
+      },
+      {
+        "case": "return to the initial page",
+        "selected": "initial",
+        "cells": 256,
+        "cell_sha256": "2d90a1e62c68792ebe959115f2f229f70c2a2383f4751feee91790557479948f",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "7E",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "c7b1799b6e1452911fe8f7d26908d8f8e867a2737a0878550fa8ad5461123160",
+        "scroll_after": [
+          31,
+          51
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            31
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            51
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            31
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            51
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "selector_changes": [
+          0
+        ]
+      }
+    ],
+    "windows": [
+      {
+        "case": "initial to initial, 256 producer bytes",
+        "selected": "initial",
+        "cells": 256,
+        "cell_sha256": "2d90a1e62c68792ebe959115f2f229f70c2a2383f4751feee91790557479948f",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "11",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "c7b1799b6e1452911fe8f7d26908d8f8e867a2737a0878550fa8ad5461123160",
+        "scroll_after": [
+          70,
+          1
+        ],
+        "events": [
+          [
+            "lineEdit_2",
+            "11",
+            1
+          ],
+          "vertical",
+          [
+            "get",
+            "v",
+            70
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            1
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            70
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            1
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "worker_selections": [],
+        "previous": "initial",
+        "producer_bytes": 256,
+        "sample_6d_70": [
+          126,
+          127,
+          128,
+          129
+        ]
+      },
+      {
+        "case": "initial to board-control, 0 producer bytes",
+        "selected": "board-control",
+        "cells": 256,
+        "cell_sha256": "2d90a1e62c68792ebe959115f2f229f70c2a2383f4751feee91790557479948f",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "6A",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "c7b1799b6e1452911fe8f7d26908d8f8e867a2737a0878550fa8ad5461123160",
+        "scroll_after": [
+          67,
+          8
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            67
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            8
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            67
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            8
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "worker_selections": [
+          2
+        ],
+        "previous": "initial",
+        "producer_bytes": 0,
+        "sample_6d_70": [
+          126,
+          127,
+          128,
+          129
+        ]
+      },
+      {
+        "case": "initial to board-control, 1 producer bytes",
+        "selected": "board-control",
+        "cells": 256,
+        "cell_sha256": "703dabd5886164ad88a9196cd0e9c442daeede84beb781a80e51a9410b9cebd5",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "6A",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "e6340fb7cc4f5fc251718e65eccc1c49e1c4cf10bb27a95197f84de26f60a376",
+        "scroll_after": [
+          64,
+          15
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            64
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            15
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            64
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            15
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "worker_selections": [
+          2
+        ],
+        "previous": "initial",
+        "producer_bytes": 1,
+        "sample_6d_70": [
+          126,
+          127,
+          128,
+          129
+        ]
+      },
+      {
+        "case": "initial to board-control, 16 producer bytes",
+        "selected": "board-control",
+        "cells": 256,
+        "cell_sha256": "2aa3402ba93ff56d17a7dfa28b793f7cc911b604637a3de70675d10f95ddfa48",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "6A",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "ed4cf710677513b527e6a6eb28cdbfec3f636b951486dafb710fdef95c288905",
+        "scroll_after": [
+          61,
+          22
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            61
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            22
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            61
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            22
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "worker_selections": [
+          2
+        ],
+        "previous": "initial",
+        "producer_bytes": 16,
+        "sample_6d_70": [
+          126,
+          127,
+          128,
+          129
+        ]
+      },
+      {
+        "case": "board-control to tmc-storage, 110 producer bytes",
+        "selected": "tmc-storage",
+        "cells": 256,
+        "cell_sha256": "724aa00b618d913fda79fa2ba005c2dbde05843cb1fb592c2cefb1af52fd53fa",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "6A",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "3e17424b73c2ee159ed3082f8f7ce9a0241e9412e0cc46c82a51d720bbd053dd",
+        "scroll_after": [
+          58,
+          29
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            58
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            29
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            58
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            29
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "worker_selections": [
+          3
+        ],
+        "previous": "board-control",
+        "producer_bytes": 110,
+        "sample_6d_70": [
+          20,
+          196,
+          197,
+          198
+        ]
+      },
+      {
+        "case": "board-control to tmc-storage, 111 producer bytes",
+        "selected": "tmc-storage",
+        "cells": 256,
+        "cell_sha256": "f36a5a172c67687f8ae89a57ad0cd61745fb4e38e1a1125be0de1caab6f433fc",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "6A",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "1f64db9ac0f0f716a3182d93a93702daca814b43aa0a79d2e7eff588157b3c71",
+        "scroll_after": [
+          55,
+          36
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            55
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            36
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            55
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            36
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "worker_selections": [
+          3
+        ],
+        "previous": "board-control",
+        "producer_bytes": 111,
+        "sample_6d_70": [
+          20,
+          21,
+          197,
+          198
+        ]
+      },
+      {
+        "case": "board-control to tmc-storage, 255 producer bytes",
+        "selected": "tmc-storage",
+        "cells": 256,
+        "cell_sha256": "e3d3056658c320af9af186b521673341b0d6bd0c8ad65b7eb30d433d771977d6",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "6A",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "067aaeea8f78d032858eb4112e34065289f04df9f31055d2b54d358ace0c4350",
+        "scroll_after": [
+          52,
+          43
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            52
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            43
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            52
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            43
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "worker_selections": [
+          3
+        ],
+        "previous": "board-control",
+        "producer_bytes": 255,
+        "sample_6d_70": [
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      {
+        "case": "board-control to tmc-storage, 256 producer bytes",
+        "selected": "tmc-storage",
+        "cells": 256,
+        "cell_sha256": "44949c4f75f89ecc519048c9e54d272a2714e0b748b59ad833d5db5b5c1df13b",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "6A",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "01446e1760aaacb97565837c9835b77ba548a38b78257a4ef60956db4a570e0b",
+        "scroll_after": [
+          49,
+          50
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            49
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            50
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            49
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            50
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "worker_selections": [
+          3
+        ],
+        "previous": "board-control",
+        "producer_bytes": 256,
+        "sample_6d_70": [
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      {
+        "case": "tmc-storage to tmc-storage, 256 producer bytes",
+        "selected": "tmc-storage",
+        "cells": 256,
+        "cell_sha256": "44949c4f75f89ecc519048c9e54d272a2714e0b748b59ad833d5db5b5c1df13b",
+        "grid_published": true,
+        "pending_offset": null,
+        "first_value_after": "6A",
+        "first_value_armed": false,
+        "grid_bytes": 2873,
+        "grid_sha256": "01446e1760aaacb97565837c9835b77ba548a38b78257a4ef60956db4a570e0b",
+        "scroll_after": [
+          46,
+          57
+        ],
+        "events": [
+          "vertical",
+          [
+            "get",
+            "v",
+            46
+          ],
+          "horizontal",
+          [
+            "get",
+            "h",
+            57
+          ],
+          [
+            "textBrowser",
+            256
+          ],
+          "vertical",
+          [
+            "restore",
+            "v",
+            46
+          ],
+          "horizontal",
+          [
+            "restore",
+            "h",
+            57
+          ],
+          [
+            "processEvents",
+            0
+          ]
+        ],
+        "worker_selections": [],
+        "previous": "tmc-storage",
+        "producer_bytes": 256,
+        "sample_6d_70": [
+          20,
+          21,
+          22,
+          23
+        ]
+      }
+    ]
+  },
+  "counts": {
+    "elf_viewer_refreshes": 8,
+    "windows_viewer_refreshes": 9,
+    "windows_worker_sweeps_or_prefixes": 9,
+    "elf_cells_observed": 1390,
+    "windows_cells_observed": 2304,
+    "windows_worker_bytes_stored": 1261,
+    "complete_widget_publications": 13,
+    "original_integer_formatter_inputs_per_edition": 256,
+    "original_row_formatter_inputs_per_edition": 16,
+    "image_spans": 18,
+    "instruction_windows": 137,
+    "literal_references": 26
+  },
+  "outstanding": [
+    "Real board EC content and timing, GUI thread scheduling and hardware response latency.",
+    "The captured Windows prefix is one controlled worker/GUI interleaving. Actual scheduling can change bytes while a GUI sweep is already in progress.",
+    "Qt rendering metrics, scrolling clamp ranges and event-loop reentrancy are outside these widget-call boundaries. FCH clock callback provenance remains a separate R6 question."
+  ]
+}

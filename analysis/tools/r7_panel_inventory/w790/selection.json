@@ -1,0 +1,33 @@
+{
+  "platform": "w790",
+  "baseline": "ef08469",
+  "inventory": "02_inv_w790",
+  "assignments": {
+    "A": {
+      "panel": "w790_mb",
+      "scope": "First Apply, 0xbc FAON/EHV voltage row pair, plus their separate readbacks. Original slot calls vrm1528::wr_vcore at 0xa2d314 and wr_vcore2 at 0xa2d399. Bind the captions to individual edits from setup and refresh."
+    },
+    "B": {
+      "panel": "w790_mb",
+      "scope": "First Apply, 0xbe VCore/FIVRA voltage row pair, plus their individual readbacks. Original slot calls vrm152c::wr_vcore at 0xa2d20a and wr_vcore2 at 0xa2d28f. R6 MC_VCCD lineEdit_5 and R4 board EC rails belong to prior work."
+    },
+    "C": {
+      "panel": "w790_vrm_module",
+      "scope": "Independent dialog constructor VOUT calibration modes for vrm152c/vrm1528 and resulting normal Vmin/Vmax fields. Separate from A/B board rows. Trace 0xa35440 to vrm152c constructor 0x3b6da0, 0xa35454 to vrm1528 constructor 0x3b7e80 and 0xa3695a to first refresh. R6 supplies externally fixed exponents and four end-to-end LL/button action projections."
+    },
+    "D": {
+      "panel": "w790_mb",
+      "scope": "Separate clock Apply pushButton_7, ELF 0xa2ce90 size 0x2d9. Reads independent CLK1/CLK0 helpers at 0xa2cefa/0xa2cf05, calls FD1 writer in branches, FD0 writer at 0xa2d0e5. Compare ordinary complete updates, relative order, conversions and UI readback across builds using simulated helper interfaces. Earlier clocks-refresh alone does not implement this slot."
+    }
+  },
+  "confirmed_after_original_form_replay": {
+    "A": ["FAON_1.0v_In lineEdit_3 / label_10", "EHV_1.8v_In lineEdit_4 / label_11"],
+    "B": ["VCore_1.8V_In lineEdit / label_8", "FIVRA_1.8V_In lineEdit_2 / label_9"],
+    "C": "Independent W790 VRM Tuners. ELF constructor 0xa353f0; Windows 0xd5f260. VMin/VMax already use supplied exponents in R6.",
+    "D": "Apply BCLK is pushButton_7, CLK1 d1_5 then CLK0 d1_6. Windows slot 0xd5b2f0 size 0x193."
+  },
+  "source": {
+    "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+  }
+}

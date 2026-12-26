@@ -1,0 +1,3947 @@
+{
+  "schema": "octool.r7.global-init.v1",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "counts_by_edition": {
+    "elf": {
+      "original_scenarios": 8,
+      "form_setups": 2,
+      "application_lifetimes": 3,
+      "translated_actions": 87,
+      "common_hidden_actions": 32,
+      "static_instruction_anchors": 21
+    },
+    "windows": {
+      "original_scenarios": 27,
+      "form_setups": 4,
+      "application_lifetimes": 7,
+      "translated_actions": 91,
+      "common_hidden_actions": 29,
+      "static_instruction_anchors": 23
+    }
+  },
+  "original_scenarios": 35,
+  "source_instruction_steps": 18972,
+  "intercepted_calls_or_tail_jumps": 5757,
+  "count_scope": "Each complete form/title/common-filter scenario, application lifespan, SDK lookup, diagnostic or nested missing-method scenario, Linux QAction lifecycle or QWidget removal counts once. Source steps exclude intercepted callbacks. Static anchors, control counts and cross-edition comparisons are separate.",
+  "legacy_quirk": [
+    "startup_remove_action_targets_central_widget",
+    "startup_missing_sdk_files_skip_invalid_dll_diagnostic"
+  ],
+  "baseline_comparison": {
+    "r6": "docs/validation/r6-platform-summary.md and docs/legacy-menu-routing.md cover board dispatch and panel construction after a menu selection. This replay covers the form before those actions.",
+    "product_at_baseline": "gui/main.cpp creates a tabbed window titled OCTool — Platform controls and hardware information. The archive describes the original startup behavior."
+  },
+  "editions": {
+    "elf": {
+      "source_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "ranges": {
+        "setupUi": {
+          "rva": "0x8e09e0",
+          "size": 14219,
+          "sha256": "feef922a65a163059644c2f6cb83a760659af0b90a087f7d800b34f1656e92d1"
+        },
+        "retranslateUi": {
+          "rva": "0x8de4c0",
+          "size": 9491,
+          "sha256": "58b0882d4da386a261cba80b71c83b2b579fa7c855532f5d574b443dce3127f6"
+        },
+        "constructor_title": {
+          "rva": "0x8e4212",
+          "size": 85,
+          "sha256": "791b7fd070161ce451ffd955a5a4428cda35642c8e0d9c6b0a367eca740a9b3b"
+        },
+        "common_actions": {
+          "rva": "0x8e43a7",
+          "size": 1262,
+          "sha256": "a51491a1e98d92adb600bb1c7dbe09a4d80f0dee73927edf454c8bc1333b1f87"
+        },
+        "vendor_flag": {
+          "rva": "0x8e4390",
+          "size": 23,
+          "sha256": "63d96c917b5de0c0ab53c5f1bc688271d8d571c75fac36478cbfad53f3480f7c"
+        },
+        "other_vendor": {
+          "rva": "0x8e4ee0",
+          "size": 15,
+          "sha256": "9e371519821e656ef2cb4eb797cecdaf769dab507283824ea2aa3ff0dd21be98"
+        },
+        "application": {
+          "rva": "0x217ca0",
+          "size": 243,
+          "sha256": "ba30e69ef75896160339f0aa8602a7739802758ad07621b43d34440941feea14"
+        },
+        "initial_action_flags": {
+          "rva": "0xd051f9",
+          "size": 58,
+          "sha256": "536891397f12a46a1d2c245562ac8a62f9f6f63aa2a9d6a88b8f351842e443d8"
+        },
+        "isEnabled": {
+          "rva": "0xd05b10",
+          "size": 19,
+          "sha256": "85bf154ee74d33e61f80cb3b7d1c65b6fa56ac195f0d4795f5eb10bf01791101"
+        },
+        "isVisible": {
+          "rva": "0xd05b30",
+          "size": 22,
+          "sha256": "e56a28d59997a3c706a6e12b632a5ea85c66dfaf0de9f612d9445b06aa15afbe"
+        },
+        "hide_action": {
+          "rva": "0xd06dd0",
+          "size": 173,
+          "sha256": "1bf1612d3eb3a9da830f4ea5ba75d41b4ee1bd1210d1b953835b4cdc65809fa8"
+        },
+        "remove_from_widget": {
+          "rva": "0xd37d70",
+          "size": 172,
+          "sha256": "8f864c7b83b1f49f75d065eb22f64cfabc9323e47fa865444b5dda46ce292544"
+        },
+        "remove_widget_membership": {
+          "rva": "0xd262d0",
+          "size": 192,
+          "sha256": "506613f6251415bcb5552b3e19729635505ff27fde4043afd227f863248d761d"
+        },
+        "remove_action_membership": {
+          "rva": "0xd08100",
+          "size": 194,
+          "sha256": "43118062de1c92164b67e82dc1a4e02d16825675c58580a71cf62e1c42425006"
+        }
+      },
+      "anchors": [
+        {
+          "rva": "0x217d1b",
+          "bytes": "e890cceb00",
+          "instruction": "call 0x10d49b0",
+          "meaning": "QFont::setFamily",
+          "target_rva": "0x10d49b0"
+        },
+        {
+          "rva": "0x217d30",
+          "bytes": "e86bcdeb00",
+          "instruction": "call 0x10d4aa0",
+          "meaning": "QFont::setPointSize",
+          "target_rva": "0x10d4aa0"
+        },
+        {
+          "rva": "0x217d44",
+          "bytes": "e827c46c00",
+          "instruction": "call 0x8e4170",
+          "meaning": "MainWindow constructor",
+          "target_rva": "0x8e4170"
+        },
+        {
+          "rva": "0x217d4c",
+          "bytes": "e86f80b200",
+          "instruction": "call 0xd3fdc0",
+          "meaning": "QWidget::show",
+          "target_rva": "0xd3fdc0"
+        },
+        {
+          "rva": "0x217d51",
+          "bytes": "e8aa30af00",
+          "instruction": "call 0xd0ae00",
+          "meaning": "QApplication::exec",
+          "target_rva": "0xd0ae00"
+        },
+        {
+          "rva": "0x8e0a3f",
+          "bytes": "488d354a1fe700",
+          "instruction": "lea rsi, [rip + 0xe71f4a]",
+          "meaning": "MainWindow default object name",
+          "referenced_rva": "0x1752990"
+        },
+        {
+          "rva": "0x8e2d4f",
+          "bytes": "e8bc0ec500",
+          "instruction": "call 0x1533c10",
+          "meaning": "QMetaObject::connectSlotsByName",
+          "target_rva": "0x1533c10"
+        },
+        {
+          "rva": "0x8e421d",
+          "bytes": "e8bec7ffff",
+          "instruction": "call 0x8e09e0",
+          "meaning": "Ui_MainWindow::setupUi",
+          "target_rva": "0x8e09e0"
+        },
+        {
+          "rva": "0x8e4241",
+          "bytes": "e8baf54400",
+          "instruction": "call 0xd33800",
+          "meaning": "QWidget::setWindowTitle",
+          "target_rva": "0xd33800"
+        },
+        {
+          "rva": "0x8e4397",
+          "bytes": "0f84430b0000",
+          "instruction": "je 0x8e4ee0",
+          "meaning": "AMD predicate false path",
+          "target_rva": "0x8e4ee0"
+        },
+        {
+          "rva": "0x8e43b9",
+          "bytes": "e8b2394500",
+          "instruction": "call 0xd37d70",
+          "meaning": "QWidget::removeAction",
+          "target_rva": "0xd37d70"
+        },
+        {
+          "rva": "0x8e43cb",
+          "bytes": "e8002a4200",
+          "instruction": "call 0xd06dd0",
+          "meaning": "QAction::setVisible",
+          "target_rva": "0xd06dd0"
+        },
+        {
+          "rva": "0x8e4eea",
+          "bytes": "e9b8f4ffff",
+          "instruction": "jmp 0x8e43a7",
+          "meaning": "non-AMD join",
+          "target_rva": "0x8e43a7"
+        },
+        {
+          "rva": "0xd05228",
+          "bytes": "660d050f",
+          "instruction": "or ax, 0xf05",
+          "meaning": "QActionPrivate default flags"
+        },
+        {
+          "rva": "0xd05b18",
+          "bytes": "0fb680f0000000",
+          "instruction": "movzx eax, byte ptr [rax + 0xf0]",
+          "meaning": "QAction::isEnabled"
+        },
+        {
+          "rva": "0xd05b38",
+          "bytes": "0fb680f0000000",
+          "instruction": "movzx eax, byte ptr [rax + 0xf0]",
+          "meaning": "QAction::isVisible"
+        },
+        {
+          "rva": "0xd06e39",
+          "bytes": "8895f0000000",
+          "instruction": "mov byte ptr [rbp + 0xf0], dl",
+          "meaning": "QAction visible flag"
+        },
+        {
+          "rva": "0xd06e69",
+          "bytes": "4088b5f0000000",
+          "instruction": "mov byte ptr [rbp + 0xf0], sil",
+          "meaning": "QAction enabled flag"
+        },
+        {
+          "rva": "0xd37dba",
+          "bytes": "e811e5feff",
+          "instruction": "call 0xd262d0",
+          "meaning": "QList<QWidget*>::removeAll",
+          "target_rva": "0xd262d0"
+        },
+        {
+          "rva": "0xd37dcb",
+          "bytes": "e83003fdff",
+          "instruction": "call 0xd08100",
+          "meaning": "QList<QAction*>::removeAll",
+          "target_rva": "0xd08100"
+        },
+        {
+          "rva": "0xd37dd2",
+          "bytes": "751c",
+          "instruction": "jne 0xd37df0",
+          "meaning": "QEvent::ActionRemoved requires a removed entry",
+          "target_rva": "0xd37df0"
+        }
+      ],
+      "initial_setup": {
+        "prior_object_name": "",
+        "mock_amd": false,
+        "dependency_return": null,
+        "events": [
+          [
+            "resize",
+            400,
+            300
+          ],
+          [
+            "window-title",
+            "MainWindow"
+          ],
+          [
+            "connect",
+            "MainWindow"
+          ],
+          [
+            "window-title",
+            "Work Tool"
+          ]
+        ],
+        "actions": {
+          "AMDcpu": {
+            "text": "AMD",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x10",
+            "font_points": 9
+          },
+          "actionADL_MB": {
+            "text": "Intel Z MB",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x160"
+          },
+          "actionAM5_MB_2": {
+            "text": "AM5/TR5 MB",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1b8"
+          },
+          "actionAM5_VRM_Gamer": {
+            "text": "AM5 VRM Gamer",
+            "owners": [],
+            "ui_offset": "0x1e0"
+          },
+          "actionAMD_By_Core_Use": {
+            "text": "AMD By Core Use",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0xa8"
+          },
+          "actionAMD_Monitor": {
+            "text": "AMD Monitor",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0xa0"
+          },
+          "actionAMD_OC_Slipper": {
+            "text": "AMD OC Slipper",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0xb8"
+          },
+          "actionAMD_UMC": {
+            "text": "AMD UMC",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x1b0"
+          },
+          "actionAMD_V_F": {
+            "text": "AMD V/F",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0xc8"
+          },
+          "actionAMD_Vermeer_PM": {
+            "text": "AMD Vermeer PM",
+            "owners": [],
+            "ui_offset": "0xf8"
+          },
+          "actionAMD_XFR_Simulator": {
+            "text": "AMD XFR Simulator",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0xb0"
+          },
+          "actionARC_Monitor": {
+            "text": "ARC Monitor",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x200"
+          },
+          "actionARC_OC": {
+            "text": "ARC OC",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x1f8"
+          },
+          "actionASP1405_1400": {
+            "text": "ASUS VRM",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x30"
+          },
+          "actionASUS_ClockGen": {
+            "text": "ASUS ClockGen",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x40"
+          },
+          "actionBIOS": {
+            "text": "BIOS",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x68"
+          },
+          "actionBT_Control": {
+            "text": "BT Control",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x1d0"
+          },
+          "actionCPU_Report": {
+            "text": "CPU Report",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x268"
+          },
+          "actionClk_Stretch_Detect": {
+            "text": "Clk Stretch Detect",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x118"
+          },
+          "actionCommon_DRAM_Tuners": {
+            "text": "DRAM Tuners",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x148"
+          },
+          "actionControls": {
+            "text": "Controls",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x138"
+          },
+          "actionCryo_Cooler": {
+            "text": "Cryo Cooler",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x220"
+          },
+          "actionCustom_Harness": {
+            "text": "Custom Harness",
+            "owners": [
+              "menuOthers"
+            ],
+            "ui_offset": "0x2a8"
+          },
+          "actionDDR5_CKD": {
+            "text": "DDR5 CKD / RCD",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x290",
+            "font_points": 9
+          },
+          "actionDDR5_PMIC": {
+            "text": "DDR5 PMIC",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x158"
+          },
+          "actionDDR5_PMIC_2": {
+            "text": "DDR5 PMIC",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x1c0"
+          },
+          "actionDDR5_SPD": {
+            "text": "DDR5 SPD",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1a8"
+          },
+          "actionDIMM_Flex": {
+            "text": "DIMM Flex",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x250"
+          },
+          "actionDOS_Items": {
+            "text": "DOS Items",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x100"
+          },
+          "actionDRAM_RGB": {
+            "text": "DRAM RGB",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x210"
+          },
+          "actionDie_Sense_Predict": {
+            "text": "Die Sense Predict",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0xc0"
+          },
+          "actionECSMBUS": {
+            "text": "ECSMBUS",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x0",
+            "font_points": 9
+          },
+          "actionEZValues": {
+            "text": "EZValues",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x98"
+          },
+          "actionEff_Eval": {
+            "text": "Eff Eval",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0xd8"
+          },
+          "actionFCH_SMBUS": {
+            "text": "FCH SMBUS",
+            "owners": [],
+            "ui_offset": "0x88"
+          },
+          "actionFIVR_VTargets": {
+            "text": "FIVR VTargets",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x38"
+          },
+          "actionFan_Control": {
+            "text": "Fan Control",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x218"
+          },
+          "actionFlash_EC": {
+            "text": "Flash EC",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x260"
+          },
+          "actionFont_Size": {
+            "text": "Font Size",
+            "owners": [
+              "menuOthers"
+            ],
+            "ui_offset": "0x2b0"
+          },
+          "actionForce_Sensor": {
+            "text": "Force Sensor",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x2a0"
+          },
+          "actionFreq_Validation": {
+            "text": "Freq Validation",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x168"
+          },
+          "actionGet_AC_LL": {
+            "text": "Get AC LL",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1c8"
+          },
+          "actionHGS": {
+            "text": "HGS",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x198"
+          },
+          "actionHeavy_DOS": {
+            "text": "Heavy DOS",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x280"
+          },
+          "actionI3C_Master_Slave": {
+            "text": "I3C Master Slave",
+            "owners": [
+              "menuOthers"
+            ],
+            "ui_offset": "0x298"
+          },
+          "actionIR3520_on_PCH": {
+            "text": "IR3520 on PCH",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0xe8"
+          },
+          "actionIntel_Client": {
+            "text": "Intel Client",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0x150"
+          },
+          "actionIntel_HEDT": {
+            "text": "Intel HEDT",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x18"
+          },
+          "actionIntel_HEDT_2": {
+            "text": "Intel HEDT",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0x20",
+            "font_points": 9
+          },
+          "actionIntel_Mainstream": {
+            "text": "Intel Mainstream",
+            "owners": [],
+            "ui_offset": "0x28"
+          },
+          "actionIntel_Perf_Bais": {
+            "text": "Intel Perf Bais",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x120"
+          },
+          "actionIntel_VF": {
+            "text": "Intel VF",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0xe0"
+          },
+          "actionMPS_on_ECSMB": {
+            "text": "MPS on ECSMB",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0xf0"
+          },
+          "actionMemory_Timings": {
+            "text": "Memory Timings",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x128",
+            "font_points": 9
+          },
+          "actionMonitoring": {
+            "text": "Monitoring",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x130"
+          },
+          "actionNCT_SIO": {
+            "text": "NCT SIO",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x70"
+          },
+          "actionOCTVB": {
+            "text": "OCTVB",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x108"
+          },
+          "actionOSC_Clamp": {
+            "text": "OSC Clamp",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x188"
+          },
+          "actionPCH_SMBUS": {
+            "text": "PCH SMBUS",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x78"
+          },
+          "actionPECI": {
+            "text": "PECI",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x80"
+          },
+          "actionPerf_Metrics": {
+            "text": "Perf Metrics",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x1a0"
+          },
+          "actionPower_Freq_Chart": {
+            "text": "Power Freq Chart",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0xd0"
+          },
+          "actionRW_ECRAM": {
+            "text": "RW ECRAM",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x248"
+          },
+          "actionRW_IOPort": {
+            "text": "RW IOPort",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x230"
+          },
+          "actionRW_MSR": {
+            "text": "RW MSR",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x228"
+          },
+          "actionRW_Memory": {
+            "text": "RW Memory",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x240"
+          },
+          "actionRW_OCMB": {
+            "text": "RW OCMB",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x270"
+          },
+          "actionRW_PCI": {
+            "text": "RW PCI",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x238"
+          },
+          "actionRW_PCODE_MB": {
+            "text": "RW PCODE_MB",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x278"
+          },
+          "actionRaw_SA_VRM": {
+            "text": "Raw SA VRM",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x58"
+          },
+          "actionRing_DOS": {
+            "text": "Ring DOS",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1f0"
+          },
+          "actionSB_RMI": {
+            "text": "SB RMI",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x90"
+          },
+          "actionSerial_Mon": {
+            "text": "Serial Mon",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x208"
+          },
+          "actionSet_Affinity": {
+            "text": "Benching Affinity",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x60"
+          },
+          "actionSlip_Stream_EC": {
+            "text": "Slip Stream EC",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x288"
+          },
+          "actionStress_Mem": {
+            "text": "Stress Mem",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x258"
+          },
+          "actionUSB_OSC": {
+            "text": "USB OSC",
+            "owners": [],
+            "ui_offset": "0x180"
+          },
+          "actionUSB_OSC2": {
+            "text": "USB OSC",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x190"
+          },
+          "actionVF_Curve": {
+            "text": "VF Curve",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x140"
+          },
+          "actionVF_Points": {
+            "text": "VF Points",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x48"
+          },
+          "actionVRM": {
+            "text": "Raw VRM",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x8"
+          },
+          "actionV_Clamp": {
+            "text": "V_Clamp",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x170"
+          },
+          "actionV_LATCH": {
+            "text": "V_LATCH",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x110"
+          },
+          "actionVar_EDC": {
+            "text": "Customized Algos",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1d8"
+          },
+          "actionW790_MB": {
+            "text": "Intel W MB",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1e8"
+          },
+          "actionWHEA_Monitor": {
+            "text": "WHEA Monitor",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x178"
+          },
+          "actionZenith_SOC_VRM": {
+            "text": "Zenith SOC VRM",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x50"
+          }
+        },
+        "menus": {
+          "menuAMD": {
+            "title": "CPU",
+            "actions": [
+              "AMDcpu",
+              "actionIntel_HEDT",
+              "actionVF_Points",
+              "actionSet_Affinity",
+              "actionAMD_Monitor",
+              "actionAMD_By_Core_Use",
+              "actionAMD_XFR_Simulator",
+              "actionAMD_OC_Slipper",
+              "actionPower_Freq_Chart",
+              "actionOCTVB",
+              "actionClk_Stretch_Detect",
+              "actionIntel_Perf_Bais",
+              "actionWHEA_Monitor",
+              "actionAMD_UMC",
+              "actionDDR5_PMIC_2",
+              "actionBT_Control",
+              "actionRW_MSR",
+              "actionRW_IOPort",
+              "actionRW_PCI",
+              "actionRW_Memory",
+              "actionRW_ECRAM",
+              "actionRW_OCMB",
+              "actionRW_PCODE_MB",
+              "actionStress_Mem",
+              "actionDDR5_CKD"
+            ]
+          },
+          "menuDB_Query": {
+            "title": "DB Query",
+            "actions": [
+              "actionIntel_HEDT_2",
+              "actionDie_Sense_Predict",
+              "actionAMD_V_F",
+              "actionEff_Eval",
+              "actionIntel_VF",
+              "actionIntel_Client"
+            ]
+          },
+          "menuECMSBUS": {
+            "title": "Board Functions",
+            "actions": [
+              "actionECSMBUS",
+              "actionVRM",
+              "actionASP1405_1400",
+              "actionFIVR_VTargets",
+              "actionASUS_ClockGen",
+              "actionZenith_SOC_VRM",
+              "actionRaw_SA_VRM",
+              "actionBIOS",
+              "actionNCT_SIO",
+              "actionPCH_SMBUS",
+              "actionPECI",
+              "actionSB_RMI",
+              "actionEZValues",
+              "actionIR3520_on_PCH",
+              "actionMPS_on_ECSMB",
+              "actionDOS_Items",
+              "actionV_LATCH",
+              "actionADL_MB",
+              "actionV_Clamp",
+              "actionOSC_Clamp",
+              "actionUSB_OSC2",
+              "actionDDR5_SPD",
+              "actionAM5_MB_2",
+              "actionGet_AC_LL",
+              "actionVar_EDC",
+              "actionW790_MB",
+              "actionRing_DOS",
+              "actionSerial_Mon",
+              "actionDRAM_RGB",
+              "actionFan_Control",
+              "actionCryo_Cooler",
+              "actionFlash_EC",
+              "actionHeavy_DOS",
+              "actionSlip_Stream_EC",
+              "actionForce_Sensor"
+            ]
+          },
+          "menuIntel": {
+            "title": "Intel",
+            "actions": [
+              "actionMemory_Timings",
+              "actionMonitoring",
+              "actionControls",
+              "actionVF_Curve",
+              "actionCommon_DRAM_Tuners",
+              "actionDDR5_PMIC",
+              "actionFreq_Validation",
+              "actionHGS",
+              "actionPerf_Metrics",
+              "actionARC_OC",
+              "actionARC_Monitor",
+              "actionDIMM_Flex",
+              "actionCPU_Report"
+            ]
+          },
+          "menuOthers": {
+            "title": "Others",
+            "actions": [
+              "actionFont_Size",
+              "actionI3C_Master_Slave",
+              "actionCustom_Harness"
+            ]
+          }
+        },
+        "window_font_points_explicit": 8,
+        "common_filter": [
+          [
+            "0x8e43b9",
+            "remove-action",
+            "centralWidget",
+            "actionCPU_Report",
+            false
+          ],
+          [
+            "0x8e43cb",
+            "hide",
+            "actionCPU_Report"
+          ],
+          [
+            "0x8e43e2",
+            "remove-action",
+            "centralWidget",
+            "actionOSC_Clamp",
+            false
+          ],
+          [
+            "0x8e43f4",
+            "hide",
+            "actionOSC_Clamp"
+          ],
+          [
+            "0x8e440b",
+            "remove-action",
+            "centralWidget",
+            "actionUSB_OSC",
+            false
+          ],
+          [
+            "0x8e441d",
+            "hide",
+            "actionUSB_OSC"
+          ],
+          [
+            "0x8e4434",
+            "remove-action",
+            "centralWidget",
+            "actionGet_AC_LL",
+            false
+          ],
+          [
+            "0x8e4446",
+            "hide",
+            "actionGet_AC_LL"
+          ],
+          [
+            "0x8e445d",
+            "remove-action",
+            "centralWidget",
+            "actionCryo_Cooler",
+            false
+          ],
+          [
+            "0x8e446f",
+            "hide",
+            "actionCryo_Cooler"
+          ],
+          [
+            "0x8e4486",
+            "remove-action",
+            "centralWidget",
+            "actionARC_OC",
+            false
+          ],
+          [
+            "0x8e4498",
+            "hide",
+            "actionARC_OC"
+          ],
+          [
+            "0x8e44af",
+            "remove-action",
+            "centralWidget",
+            "actionAMD_By_Core_Use",
+            false
+          ],
+          [
+            "0x8e44c1",
+            "hide",
+            "actionAMD_By_Core_Use"
+          ],
+          [
+            "0x8e44d8",
+            "remove-action",
+            "centralWidget",
+            "actionAMD_XFR_Simulator",
+            false
+          ],
+          [
+            "0x8e44ea",
+            "hide",
+            "actionAMD_XFR_Simulator"
+          ],
+          [
+            "0x8e4501",
+            "remove-action",
+            "centralWidget",
+            "actionAMD_OC_Slipper",
+            false
+          ],
+          [
+            "0x8e4513",
+            "hide",
+            "actionAMD_OC_Slipper"
+          ],
+          [
+            "0x8e452a",
+            "remove-action",
+            "centralWidget",
+            "actionARC_Monitor",
+            false
+          ],
+          [
+            "0x8e453c",
+            "hide",
+            "actionARC_Monitor"
+          ],
+          [
+            "0x8e4553",
+            "remove-action",
+            "centralWidget",
+            "actionUSB_OSC2",
+            false
+          ],
+          [
+            "0x8e4565",
+            "hide",
+            "actionUSB_OSC2"
+          ],
+          [
+            "0x8e457c",
+            "remove-action",
+            "centralWidget",
+            "actionDie_Sense_Predict",
+            false
+          ],
+          [
+            "0x8e4593",
+            "remove-action",
+            "centralWidget",
+            "actionCommon_DRAM_Tuners",
+            false
+          ],
+          [
+            "0x8e45a5",
+            "hide",
+            "actionDie_Sense_Predict"
+          ],
+          [
+            "0x8e45b7",
+            "hide",
+            "actionCommon_DRAM_Tuners"
+          ],
+          [
+            "0x8e45ce",
+            "remove-action",
+            "centralWidget",
+            "actionFreq_Validation",
+            false
+          ],
+          [
+            "0x8e45e0",
+            "hide",
+            "actionFreq_Validation"
+          ],
+          [
+            "0x8e45f7",
+            "remove-action",
+            "centralWidget",
+            "actionSerial_Mon",
+            false
+          ],
+          [
+            "0x8e4609",
+            "hide",
+            "actionSerial_Mon"
+          ],
+          [
+            "0x8e461c",
+            "remove-action",
+            "centralWidget",
+            "actionECSMBUS",
+            false
+          ],
+          [
+            "0x8e462a",
+            "hide",
+            "actionECSMBUS"
+          ],
+          [
+            "0x8e463e",
+            "remove-action",
+            "centralWidget",
+            "actionFIVR_VTargets",
+            false
+          ],
+          [
+            "0x8e464d",
+            "hide",
+            "actionFIVR_VTargets"
+          ],
+          [
+            "0x8e4661",
+            "remove-action",
+            "centralWidget",
+            "actionASUS_ClockGen",
+            false
+          ],
+          [
+            "0x8e4670",
+            "hide",
+            "actionASUS_ClockGen"
+          ],
+          [
+            "0x8e4684",
+            "remove-action",
+            "centralWidget",
+            "actionZenith_SOC_VRM",
+            false
+          ],
+          [
+            "0x8e4693",
+            "hide",
+            "actionZenith_SOC_VRM"
+          ],
+          [
+            "0x8e46a7",
+            "remove-action",
+            "centralWidget",
+            "actionRaw_SA_VRM",
+            false
+          ],
+          [
+            "0x8e46b6",
+            "hide",
+            "actionRaw_SA_VRM"
+          ],
+          [
+            "0x8e46ca",
+            "remove-action",
+            "centralWidget",
+            "actionBIOS",
+            false
+          ],
+          [
+            "0x8e46d9",
+            "hide",
+            "actionBIOS"
+          ],
+          [
+            "0x8e46ed",
+            "remove-action",
+            "centralWidget",
+            "actionNCT_SIO",
+            false
+          ],
+          [
+            "0x8e46fc",
+            "hide",
+            "actionNCT_SIO"
+          ],
+          [
+            "0x8e4710",
+            "remove-action",
+            "centralWidget",
+            "actionPCH_SMBUS",
+            false
+          ],
+          [
+            "0x8e471f",
+            "hide",
+            "actionPCH_SMBUS"
+          ],
+          [
+            "0x8e4736",
+            "remove-action",
+            "centralWidget",
+            "actionPECI",
+            false
+          ],
+          [
+            "0x8e4748",
+            "hide",
+            "actionPECI"
+          ],
+          [
+            "0x8e475f",
+            "remove-action",
+            "centralWidget",
+            "actionSB_RMI",
+            false
+          ],
+          [
+            "0x8e4771",
+            "hide",
+            "actionSB_RMI"
+          ],
+          [
+            "0x8e4788",
+            "remove-action",
+            "centralWidget",
+            "actionEZValues",
+            false
+          ],
+          [
+            "0x8e479a",
+            "hide",
+            "actionEZValues"
+          ],
+          [
+            "0x8e47b1",
+            "remove-action",
+            "centralWidget",
+            "actionIR3520_on_PCH",
+            false
+          ],
+          [
+            "0x8e47c3",
+            "hide",
+            "actionIR3520_on_PCH"
+          ],
+          [
+            "0x8e47da",
+            "remove-action",
+            "centralWidget",
+            "actionMPS_on_ECSMB",
+            false
+          ],
+          [
+            "0x8e47ec",
+            "hide",
+            "actionMPS_on_ECSMB"
+          ],
+          [
+            "0x8e4803",
+            "remove-action",
+            "centralWidget",
+            "actionSlip_Stream_EC",
+            false
+          ],
+          [
+            "0x8e4815",
+            "hide",
+            "actionSlip_Stream_EC"
+          ],
+          [
+            "0x8e482c",
+            "remove-action",
+            "centralWidget",
+            "actionFlash_EC",
+            false
+          ],
+          [
+            "0x8e483e",
+            "hide",
+            "actionFlash_EC"
+          ],
+          [
+            "0x8e4855",
+            "remove-action",
+            "centralWidget",
+            "actionI3C_Master_Slave",
+            false
+          ],
+          [
+            "0x8e4867",
+            "hide",
+            "actionI3C_Master_Slave"
+          ],
+          [
+            "0x8e487e",
+            "remove-action",
+            "centralWidget",
+            "actionCustom_Harness",
+            false
+          ],
+          [
+            "0x8e4890",
+            "hide",
+            "actionCustom_Harness"
+          ]
+        ],
+        "original_parent_menus_of_hidden": {
+          "actionCPU_Report": [
+            "menuIntel"
+          ],
+          "actionOSC_Clamp": [
+            "menuECMSBUS"
+          ],
+          "actionUSB_OSC": [],
+          "actionGet_AC_LL": [
+            "menuECMSBUS"
+          ],
+          "actionCryo_Cooler": [
+            "menuECMSBUS"
+          ],
+          "actionARC_OC": [
+            "menuIntel"
+          ],
+          "actionAMD_By_Core_Use": [
+            "menuAMD"
+          ],
+          "actionAMD_XFR_Simulator": [
+            "menuAMD"
+          ],
+          "actionAMD_OC_Slipper": [
+            "menuAMD"
+          ],
+          "actionARC_Monitor": [
+            "menuIntel"
+          ],
+          "actionUSB_OSC2": [
+            "menuECMSBUS"
+          ],
+          "actionDie_Sense_Predict": [
+            "menuDB_Query"
+          ],
+          "actionCommon_DRAM_Tuners": [
+            "menuIntel"
+          ],
+          "actionFreq_Validation": [
+            "menuIntel"
+          ],
+          "actionSerial_Mon": [
+            "menuECMSBUS"
+          ],
+          "actionECSMBUS": [
+            "menuECMSBUS"
+          ],
+          "actionFIVR_VTargets": [
+            "menuECMSBUS"
+          ],
+          "actionASUS_ClockGen": [
+            "menuECMSBUS"
+          ],
+          "actionZenith_SOC_VRM": [
+            "menuECMSBUS"
+          ],
+          "actionRaw_SA_VRM": [
+            "menuECMSBUS"
+          ],
+          "actionBIOS": [
+            "menuECMSBUS"
+          ],
+          "actionNCT_SIO": [
+            "menuECMSBUS"
+          ],
+          "actionPCH_SMBUS": [
+            "menuECMSBUS"
+          ],
+          "actionPECI": [
+            "menuECMSBUS"
+          ],
+          "actionSB_RMI": [
+            "menuECMSBUS"
+          ],
+          "actionEZValues": [
+            "menuECMSBUS"
+          ],
+          "actionIR3520_on_PCH": [
+            "menuECMSBUS"
+          ],
+          "actionMPS_on_ECSMB": [
+            "menuECMSBUS"
+          ],
+          "actionSlip_Stream_EC": [
+            "menuECMSBUS"
+          ],
+          "actionFlash_EC": [
+            "menuECMSBUS"
+          ],
+          "actionI3C_Master_Slave": [
+            "menuOthers"
+          ],
+          "actionCustom_Harness": [
+            "menuOthers"
+          ]
+        },
+        "source_steps": {
+          "common_actions": 192,
+          "constructor_title": 16,
+          "other_vendor": 3,
+          "retranslateUi": 1255,
+          "setupUi": 1331,
+          "vendor_flag": 2
+        },
+        "mock_calls": {
+          "action-font": 5,
+          "action-text": 87,
+          "add-action": 87,
+          "add-toolbar": 1,
+          "allocate": 96,
+          "amd-predicate": 1,
+          "connect": 1,
+          "drop-font": 2,
+          "drop-string": 111,
+          "font-size": 2,
+          "from-ascii": 1,
+          "from-utf8": 97,
+          "geometry": 1,
+          "get-name": 1,
+          "hide": 32,
+          "make-font": 2,
+          "menu-action": 5,
+          "menu-title": 5,
+          "new-action": 87,
+          "new-menu": 5,
+          "new-menubar": 1,
+          "new-statusbar": 1,
+          "new-toolbar": 1,
+          "new-widget": 1,
+          "remove-action": 32,
+          "resize": 1,
+          "set-central": 1,
+          "set-menubar": 1,
+          "set-name": 97,
+          "set-statusbar": 1,
+          "translate": 93,
+          "widget-font": 1,
+          "window-title": 2
+        }
+      },
+      "setup_variants": [
+        {
+          "prior_object_name": "PresetName",
+          "service_return": null,
+          "mock_amd": true,
+          "events": [
+            [
+              "resize",
+              400,
+              300
+            ],
+            [
+              "window-title",
+              "MainWindow"
+            ],
+            [
+              "connect",
+              "PresetName"
+            ],
+            [
+              "window-title",
+              "Work Tool"
+            ]
+          ],
+          "source_steps": 2792,
+          "mock_calls": 859
+        }
+      ],
+      "application_runs": [
+        {
+          "event_loop_return": 0,
+          "events": [
+            [
+              "setuid-attribute",
+              1
+            ],
+            [
+              "application",
+              "0x50f02"
+            ],
+            [
+              "application-font"
+            ],
+            [
+              "font-family",
+              "Ubuntu"
+            ],
+            [
+              "font-size",
+              9
+            ],
+            [
+              "publish-font"
+            ],
+            [
+              "main-window"
+            ],
+            [
+              "show"
+            ],
+            [
+              "event-loop"
+            ],
+            [
+              "drop-window"
+            ],
+            [
+              "drop-font"
+            ],
+            [
+              "drop-application"
+            ]
+          ],
+          "source_steps": 47,
+          "mock_calls": 14
+        },
+        {
+          "event_loop_return": -1,
+          "events": [
+            [
+              "setuid-attribute",
+              1
+            ],
+            [
+              "application",
+              "0x50f02"
+            ],
+            [
+              "application-font"
+            ],
+            [
+              "font-family",
+              "Ubuntu"
+            ],
+            [
+              "font-size",
+              9
+            ],
+            [
+              "publish-font"
+            ],
+            [
+              "main-window"
+            ],
+            [
+              "show"
+            ],
+            [
+              "event-loop"
+            ],
+            [
+              "drop-window"
+            ],
+            [
+              "drop-font"
+            ],
+            [
+              "drop-application"
+            ]
+          ],
+          "source_steps": 47,
+          "mock_calls": 14
+        },
+        {
+          "event_loop_return": 37,
+          "events": [
+            [
+              "setuid-attribute",
+              1
+            ],
+            [
+              "application",
+              "0x50f02"
+            ],
+            [
+              "application-font"
+            ],
+            [
+              "font-family",
+              "Ubuntu"
+            ],
+            [
+              "font-size",
+              9
+            ],
+            [
+              "publish-font"
+            ],
+            [
+              "main-window"
+            ],
+            [
+              "show"
+            ],
+            [
+              "event-loop"
+            ],
+            [
+              "drop-window"
+            ],
+            [
+              "drop-font"
+            ],
+            [
+              "drop-application"
+            ]
+          ],
+          "source_steps": 47,
+          "mock_calls": 14
+        }
+      ],
+      "qaction_getters": {
+        "before": {
+          "isEnabled": true,
+          "isVisible": true
+        },
+        "after_setVisible_false": {
+          "isEnabled": false,
+          "isVisible": false
+        },
+        "source_steps": {
+          "hide_action": 42,
+          "initial_action_flags": 8,
+          "isEnabled": 10,
+          "isVisible": 12
+        },
+        "boundary": "setter stopped after both flag stores, before shortcut and signal notification"
+      },
+      "qwidget_remove_action": [
+        {
+          "action_was_attached_to_receiver": false,
+          "after": {
+            "associated_widgets": [
+              "menu"
+            ],
+            "menu_contains_action": true,
+            "central_widget_contains_action": false
+          },
+          "events": [],
+          "source_steps": 85,
+          "mock_calls": 0
+        },
+        {
+          "action_was_attached_to_receiver": true,
+          "after": {
+            "associated_widgets": [
+              "menu"
+            ],
+            "menu_contains_action": true,
+            "central_widget_contains_action": false
+          },
+          "events": [
+            [
+              "send-event",
+              "ActionRemoved"
+            ]
+          ],
+          "source_steps": 155,
+          "mock_calls": 3
+        }
+      ]
+    },
+    "windows": {
+      "source_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "ranges": {
+        "setupUi": {
+          "rva": "0xbe78d0",
+          "size": 11494,
+          "sha256": "6981662be396242606a5acfb2027021702e54a0905c41397c21ae08b86da4c4c"
+        },
+        "retranslateUi": {
+          "rva": "0xbe5c40",
+          "size": 6399,
+          "sha256": "a6fa18d347c7df29f437b31ba1486f2ebb632289a4f23cfc39b8174aeecde8c9"
+        },
+        "constructor_title": {
+          "rva": "0xbd9694",
+          "size": 61,
+          "sha256": "ba488889ddea333aa274aaabb55812550ac1f4b3e613b361cf9e6d18f58fed6c"
+        },
+        "common_actions": {
+          "rva": "0xbd975d",
+          "size": 1197,
+          "sha256": "6b44adad017f86de6f28cab0a3b5d33547d0c1ed721764c435285c9cbbef47eb"
+        },
+        "vendor_flag": {
+          "rva": "0xbd9745",
+          "size": 24,
+          "sha256": "ba85702d2fd97eae3eee6234b0e7aca8edca747e3419a9ca5b54d87bcc9a5095"
+        },
+        "application": {
+          "rva": "0xbd8975",
+          "size": 290,
+          "sha256": "8903c1fd25d762eed4905cb3bb750208f68cf096a83b19dcf23059b4d912fa00"
+        },
+        "application_return": {
+          "rva": "0xbd8adb",
+          "size": 2,
+          "sha256": "a877e825fd2694f4366f111f399f658ab47e47fcb1e179501160d0a4dc61c935"
+        },
+        "diagnostic": {
+          "rva": "0x69c4a",
+          "size": 172,
+          "sha256": "36f3e89cf58fedf674d73fda941f105aa30304edd2c229781aa45e0a7b4ed3b2"
+        },
+        "sdk_search": {
+          "rva": "0x69b82",
+          "size": 116,
+          "sha256": "5c9b4d58100e695b6672337595f7905c72f4fb69627296e1f0d0a3fd4f358dbf"
+        },
+        "sdk_call": {
+          "rva": "0x69c30",
+          "size": 26,
+          "sha256": "9e9bec7a7b8beb6f8a2d26c80e8f352fbaa64484861dcfaecae88707b9d50365"
+        },
+        "sdk_init_method": {
+          "rva": "0x25ba10",
+          "size": 26,
+          "sha256": "255bed60a3a29e65cee8c24a3cc05ca33da9301fa400dce26575e924e88851f2"
+        },
+        "printf": {
+          "rva": "0x62cb0",
+          "size": 82,
+          "sha256": "d37eecdcbfb46e9036c38dce5fe7d1f121f74483e169e02d60c270eee75c456e"
+        },
+        "stdio_options": {
+          "rva": "0x62ca0",
+          "size": 8,
+          "sha256": "a74b344e5d3e3d3353c3ed43919fe9b0a961ec29bfbdbcff55d96d460ea54e5a"
+        }
+      },
+      "anchors": [
+        {
+          "rva": "0x62cd4",
+          "bytes": "ff15ae7cf200",
+          "instruction": "call qword ptr [rip + 0xf27cae]",
+          "meaning": "__acrt_iob_func",
+          "referenced_rva": "0xf8a988",
+          "import": "__acrt_iob_func"
+        },
+        {
+          "rva": "0x62cf5",
+          "bytes": "ff15157cf200",
+          "instruction": "call qword ptr [rip + 0xf27c15]",
+          "meaning": "__stdio_common_vfprintf",
+          "referenced_rva": "0xf8a910",
+          "import": "__stdio_common_vfprintf"
+        },
+        {
+          "rva": "0x69ba8",
+          "bytes": "ff1572c6f100",
+          "instruction": "call qword ptr [rip + 0xf1c672]",
+          "meaning": "LoadLibraryW",
+          "referenced_rva": "0xf86220",
+          "import": "LoadLibraryW"
+        },
+        {
+          "rva": "0x69be0",
+          "bytes": "ff153ac6f100",
+          "instruction": "call qword ptr [rip + 0xf1c63a]",
+          "meaning": "LoadLibraryW",
+          "referenced_rva": "0xf86220",
+          "import": "LoadLibraryW"
+        },
+        {
+          "rva": "0x69bf0",
+          "bytes": "0f8422010000",
+          "instruction": "je 0x69d18",
+          "meaning": "both SDK files missing",
+          "target_rva": "0x69d18"
+        },
+        {
+          "rva": "0x69c83",
+          "bytes": "488d0d3691f200",
+          "instruction": "lea rcx, [rip + 0xf29136]",
+          "meaning": "Invalid DLL diagnostic literal",
+          "referenced_rva": "0xf92dc0"
+        },
+        {
+          "rva": "0x69cb5",
+          "bytes": "488d0d9c90f200",
+          "instruction": "lea rcx, [rip + 0xf2909c]",
+          "meaning": "driver error diagnostic literal",
+          "referenced_rva": "0xf92d58"
+        },
+        {
+          "rva": "0x25ba20",
+          "bytes": "41c70010000000",
+          "instruction": "mov dword ptr [r8], 0x10",
+          "meaning": "missing SDK initialization method"
+        },
+        {
+          "rva": "0xbd899b",
+          "bytes": "7838",
+          "instruction": "js 0xbd89d5",
+          "meaning": "monitor query failed",
+          "target_rva": "0xbd89d5"
+        },
+        {
+          "rva": "0xbd89b1",
+          "bytes": "660f2f0597dd4900",
+          "instruction": "comisd xmm0, xmmword ptr [rip + 0x49dd97]",
+          "meaning": "DPI threshold",
+          "referenced_rva": "0x1076750"
+        },
+        {
+          "rva": "0xbd89c2",
+          "bytes": "ff15d8e73a00",
+          "instruction": "call qword ptr [rip + 0x3ae7d8]",
+          "meaning": "setAttribute@QCoreApplication",
+          "referenced_rva": "0xf871a0",
+          "import": "?setAttribute@QCoreApplication@@SAXW4ApplicationAttribute@Qt@@_N@Z"
+        },
+        {
+          "rva": "0xbd89e7",
+          "bytes": "ff150bff3a00",
+          "instruction": "call qword ptr [rip + 0x3aff0b]",
+          "meaning": "QApplication constructor",
+          "referenced_rva": "0xf888f8",
+          "import": "??0QApplication@@QEAA@AEAHPEAPEADH@Z"
+        },
+        {
+          "rva": "0xbd8a2b",
+          "bytes": "ff1527f33a00",
+          "instruction": "call qword ptr [rip + 0x3af327]",
+          "meaning": "setPointSizeF@QFont",
+          "referenced_rva": "0xf87d58",
+          "import": "?setPointSizeF@QFont@@QEAAXN@Z"
+        },
+        {
+          "rva": "0xbd8a58",
+          "bytes": "e8d30b0000",
+          "instruction": "call 0xbd9630",
+          "meaning": "MainWindow constructor",
+          "target_rva": "0xbd9630"
+        },
+        {
+          "rva": "0xbd8a65",
+          "bytes": "ff15450c3b00",
+          "instruction": "call qword ptr [rip + 0x3b0c45]",
+          "meaning": "show@QWidget",
+          "referenced_rva": "0xf896b0",
+          "import": "?show@QWidget@@QEAAXXZ"
+        },
+        {
+          "rva": "0xbd8a6b",
+          "bytes": "ff1597fe3a00",
+          "instruction": "call qword ptr [rip + 0x3afe97]",
+          "meaning": "exec@QApplication",
+          "referenced_rva": "0xf88908",
+          "import": "?exec@QApplication@@SAHXZ"
+        },
+        {
+          "rva": "0xbd9694",
+          "bytes": "e8070249ff",
+          "instruction": "call 0x698a0",
+          "meaning": "startup dependency",
+          "target_rva": "0x698a0"
+        },
+        {
+          "rva": "0xbd96a0",
+          "bytes": "e82be20000",
+          "instruction": "call 0xbe78d0",
+          "meaning": "setupUi",
+          "target_rva": "0xbe78d0"
+        },
+        {
+          "rva": "0xbd96c0",
+          "bytes": "ff15620b3b00",
+          "instruction": "call qword ptr [rip + 0x3b0b62]",
+          "meaning": "setWindowTitle@QWidget",
+          "referenced_rva": "0xf8a228",
+          "import": "?setWindowTitle@QWidget@@QEAAXAEBVQString@@@Z"
+        },
+        {
+          "rva": "0xbd974c",
+          "bytes": "7508",
+          "instruction": "jne 0xbd9756",
+          "meaning": "AMD predicate true path",
+          "target_rva": "0xbd9756"
+        },
+        {
+          "rva": "0xbd976f",
+          "bytes": "ff15a3f13a00",
+          "instruction": "call qword ptr [rip + 0x3af1a3]",
+          "meaning": "removeAction@QWidget",
+          "referenced_rva": "0xf88918",
+          "import": "?removeAction@QWidget@@QEAAXPEAVQAction@@@Z"
+        },
+        {
+          "rva": "0xbd9782",
+          "bytes": "ff1598f13a00",
+          "instruction": "call qword ptr [rip + 0x3af198]",
+          "meaning": "setVisible@QAction",
+          "referenced_rva": "0xf88920",
+          "import": "?setVisible@QAction@@QEAAX_N@Z"
+        },
+        {
+          "rva": "0xbea5af",
+          "bytes": "48ff258ad43900",
+          "instruction": "jmp qword ptr [rip + 0x39d48a]",
+          "meaning": "connectSlotsByName@QMetaObject",
+          "referenced_rva": "0xf87a40",
+          "import": "?connectSlotsByName@QMetaObject@@SAXPEAVQObject@@@Z"
+        }
+      ],
+      "initial_setup": {
+        "prior_object_name": "",
+        "mock_amd": false,
+        "dependency_return": 0,
+        "events": [
+          [
+            "dependency-return",
+            0
+          ],
+          [
+            "resize",
+            400,
+            300
+          ],
+          [
+            "window-title",
+            "MainWindow"
+          ],
+          [
+            "connect",
+            "MainWindow"
+          ],
+          [
+            "window-title",
+            "Work Tool"
+          ]
+        ],
+        "actions": {
+          "AMDcpu": {
+            "text": "AMD",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x10"
+          },
+          "actionADL_MB": {
+            "text": "Intel Z MB",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x160"
+          },
+          "actionAM5_MB_2": {
+            "text": "AM5/TR5 MB",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1b8"
+          },
+          "actionAM5_VRM_Gamer": {
+            "text": "AM5 VRM Gamer",
+            "owners": [],
+            "ui_offset": "0x1e0"
+          },
+          "actionAMD_By_Core_Use": {
+            "text": "AMD By Core Use",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0xa8"
+          },
+          "actionAMD_Monitor": {
+            "text": "AMD Monitor",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0xa0"
+          },
+          "actionAMD_OC_Slipper": {
+            "text": "AMD OC Slipper",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0xb8"
+          },
+          "actionAMD_UMC": {
+            "text": "AMD UMC",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x1b0"
+          },
+          "actionAMD_V_F": {
+            "text": "AMD V/F",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0xc8"
+          },
+          "actionAMD_Vermeer_PM": {
+            "text": "AMD Vermeer PM",
+            "owners": [],
+            "ui_offset": "0xf8"
+          },
+          "actionAMD_XFR_Simulator": {
+            "text": "AMD XFR Simulator",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0xb0"
+          },
+          "actionARC_Monitor": {
+            "text": "ARC Monitor",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x200"
+          },
+          "actionARC_OC": {
+            "text": "ARC OC",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x1f8"
+          },
+          "actionASP1405_1400": {
+            "text": "ASUS VRM",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x30"
+          },
+          "actionASUS_ClockGen": {
+            "text": "ASUS ClockGen",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x40"
+          },
+          "actionAuto_Tuner": {
+            "text": "Auto Tuner",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x298"
+          },
+          "actionBIOS": {
+            "text": "BIOS",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x68"
+          },
+          "actionBIOS_Save": {
+            "text": "BIOS Save",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x290"
+          },
+          "actionBT_Control": {
+            "text": "BT Control",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x1d0"
+          },
+          "actionCKD": {
+            "text": "DDR5 CKD / RCD",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x2a0"
+          },
+          "actionCPU_Report": {
+            "text": "CPU Report",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x268"
+          },
+          "actionClk_Stretch_Detect": {
+            "text": "Clk Stretch Detect",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x118"
+          },
+          "actionCommon_DRAM_Tuners": {
+            "text": "DRAM Tuners",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x148"
+          },
+          "actionControls": {
+            "text": "Controls",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x138"
+          },
+          "actionCryo_Cooler": {
+            "text": "Cryo Cooler",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x220"
+          },
+          "actionCustom_Harness": {
+            "text": "Custom Harness",
+            "owners": [
+              "menuOthers"
+            ],
+            "ui_offset": "0x2c8"
+          },
+          "actionDDR5_PMIC": {
+            "text": "DDR5 PMIC",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x158"
+          },
+          "actionDDR5_PMIC_2": {
+            "text": "DDR5 PMIC",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x1c0"
+          },
+          "actionDDR5_SPD": {
+            "text": "DDR5 SPD",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1a8"
+          },
+          "actionDIMM_Flex": {
+            "text": "DIMM Flex",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x250"
+          },
+          "actionDOS_Items": {
+            "text": "DOS Items",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x100"
+          },
+          "actionDRAM_RGB": {
+            "text": "DRAM RGB",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x210"
+          },
+          "actionDie_Sense_Predict": {
+            "text": "Die Sense Predict",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0xc0"
+          },
+          "actionECSMBUS": {
+            "text": "ECSMBUS",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x0"
+          },
+          "actionEZValues": {
+            "text": "EZValues",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x98"
+          },
+          "actionEff_Eval": {
+            "text": "Eff Eval",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0xd8"
+          },
+          "actionFCH_SMBUS": {
+            "text": "FCH SMBUS",
+            "owners": [],
+            "ui_offset": "0x88"
+          },
+          "actionFIVR_VTargets": {
+            "text": "FIVR VTargets",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x38"
+          },
+          "actionFan_Control": {
+            "text": "Fan Control",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x218"
+          },
+          "actionFlash_EC": {
+            "text": "Flash EC",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x260"
+          },
+          "actionFont_Size": {
+            "text": "Font Size",
+            "owners": [
+              "menuOthers"
+            ],
+            "ui_offset": "0x2d0"
+          },
+          "actionForce_Sensor": {
+            "text": "Mount Compass",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x2c0"
+          },
+          "actionFreq_Validation": {
+            "text": "Freq Validation",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x168"
+          },
+          "actionGNR_ODT": {
+            "text": "GNR ODT",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0x2a8"
+          },
+          "actionGet_AC_LL": {
+            "text": "Get AC LL",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1c8"
+          },
+          "actionHGS": {
+            "text": "HGS",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x198"
+          },
+          "actionHeavy_DOS": {
+            "text": "Heavy DOS",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x280"
+          },
+          "actionI3C_Master_Slave": {
+            "text": "I3C Master Slave",
+            "owners": [
+              "menuOthers"
+            ],
+            "ui_offset": "0x2b0"
+          },
+          "actionIPF": {
+            "text": "IPF",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x2b8"
+          },
+          "actionIR3520_on_PCH": {
+            "text": "IR3520 on PCH",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0xe8"
+          },
+          "actionIntel_Client": {
+            "text": "Intel Client",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0x150"
+          },
+          "actionIntel_HEDT": {
+            "text": "Intel HEDT",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x18"
+          },
+          "actionIntel_HEDT_2": {
+            "text": "Intel HEDT",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0x20"
+          },
+          "actionIntel_Mainstream": {
+            "text": "Intel Mainstream",
+            "owners": [],
+            "ui_offset": "0x28"
+          },
+          "actionIntel_Perf_Bais": {
+            "text": "Intel Perf Bais",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x120"
+          },
+          "actionIntel_VF": {
+            "text": "Intel VF",
+            "owners": [
+              "menuDB_Query"
+            ],
+            "ui_offset": "0xe0"
+          },
+          "actionMPS_on_ECSMB": {
+            "text": "MPS on ECSMB",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0xf0"
+          },
+          "actionMemory_Timings": {
+            "text": "Memory Timings",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x128"
+          },
+          "actionMonitoring": {
+            "text": "Monitoring",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x130"
+          },
+          "actionNCT_SIO": {
+            "text": "NCT SIO",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x70"
+          },
+          "actionOCTVB": {
+            "text": "OCTVB",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x108"
+          },
+          "actionOSC_Clamp": {
+            "text": "OSC Clamp",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x188"
+          },
+          "actionPCH_SMBUS": {
+            "text": "PCH SMBUS",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x78"
+          },
+          "actionPECI": {
+            "text": "PECI",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x80"
+          },
+          "actionPerf_Metrics": {
+            "text": "Perf Metrics",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x1a0"
+          },
+          "actionPower_Freq_Chart": {
+            "text": "Power Freq Chart",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0xd0"
+          },
+          "actionRW_ECRAM": {
+            "text": "RW ECRAM",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x248"
+          },
+          "actionRW_IOPort": {
+            "text": "RW IOPort",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x230"
+          },
+          "actionRW_MSR": {
+            "text": "RW MSR",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x228"
+          },
+          "actionRW_Memory": {
+            "text": "RW Memory",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x240"
+          },
+          "actionRW_OCMB": {
+            "text": "RW OCMB",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x270"
+          },
+          "actionRW_PCI": {
+            "text": "RW PCI",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x238"
+          },
+          "actionRW_PCODE_MB": {
+            "text": "RW PCODE_MB",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x278"
+          },
+          "actionRaw_SA_VRM": {
+            "text": "Raw SA VRM",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x58"
+          },
+          "actionRing_DOS": {
+            "text": "Ring DOS",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1f0"
+          },
+          "actionSB_RMI": {
+            "text": "SB RMI",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x90"
+          },
+          "actionSerial_Mon": {
+            "text": "Serial Mon",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x208"
+          },
+          "actionSet_Affinity": {
+            "text": "Benching Affinity",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x60"
+          },
+          "actionSlip_Stream_EC": {
+            "text": "Slip Stream EC",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x288"
+          },
+          "actionStress_Mem": {
+            "text": "Stress Mem",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x258"
+          },
+          "actionUSB_OSC": {
+            "text": "USB OSC",
+            "owners": [],
+            "ui_offset": "0x180"
+          },
+          "actionUSB_OSC2": {
+            "text": "USB OSC",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x190"
+          },
+          "actionVF_Curve": {
+            "text": "VF Curve",
+            "owners": [
+              "menuIntel"
+            ],
+            "ui_offset": "0x140"
+          },
+          "actionVF_Points": {
+            "text": "VF Points",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x48"
+          },
+          "actionVRM": {
+            "text": "Raw VRM",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x8"
+          },
+          "actionV_Clamp": {
+            "text": "V_Clamp",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x170"
+          },
+          "actionV_LATCH": {
+            "text": "V_LATCH",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x110"
+          },
+          "actionVar_EDC": {
+            "text": "Customized Algos",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1d8"
+          },
+          "actionW790_MB": {
+            "text": "Intel W MB",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x1e8"
+          },
+          "actionWHEA_Monitor": {
+            "text": "WHEA Monitor",
+            "owners": [
+              "menuAMD"
+            ],
+            "ui_offset": "0x178"
+          },
+          "actionZenith_SOC_VRM": {
+            "text": "Zenith SOC VRM",
+            "owners": [
+              "menuECMSBUS"
+            ],
+            "ui_offset": "0x50"
+          }
+        },
+        "menus": {
+          "menuAMD": {
+            "title": "CPU",
+            "actions": [
+              "AMDcpu",
+              "actionIntel_HEDT",
+              "actionVF_Points",
+              "actionSet_Affinity",
+              "actionAMD_Monitor",
+              "actionAMD_By_Core_Use",
+              "actionAMD_XFR_Simulator",
+              "actionAMD_OC_Slipper",
+              "actionPower_Freq_Chart",
+              "actionOCTVB",
+              "actionClk_Stretch_Detect",
+              "actionIntel_Perf_Bais",
+              "actionWHEA_Monitor",
+              "actionAMD_UMC",
+              "actionDDR5_PMIC_2",
+              "actionBT_Control",
+              "actionRW_MSR",
+              "actionRW_IOPort",
+              "actionRW_PCI",
+              "actionRW_Memory",
+              "actionRW_ECRAM",
+              "actionRW_OCMB",
+              "actionRW_PCODE_MB",
+              "actionStress_Mem",
+              "actionCKD"
+            ]
+          },
+          "menuDB_Query": {
+            "title": "DB Query",
+            "actions": [
+              "actionIntel_HEDT_2",
+              "actionDie_Sense_Predict",
+              "actionAMD_V_F",
+              "actionEff_Eval",
+              "actionIntel_VF",
+              "actionIntel_Client",
+              "actionGNR_ODT"
+            ]
+          },
+          "menuECMSBUS": {
+            "title": "Board Functions",
+            "actions": [
+              "actionECSMBUS",
+              "actionVRM",
+              "actionASP1405_1400",
+              "actionFIVR_VTargets",
+              "actionASUS_ClockGen",
+              "actionZenith_SOC_VRM",
+              "actionRaw_SA_VRM",
+              "actionBIOS",
+              "actionNCT_SIO",
+              "actionPCH_SMBUS",
+              "actionPECI",
+              "actionSB_RMI",
+              "actionEZValues",
+              "actionIR3520_on_PCH",
+              "actionMPS_on_ECSMB",
+              "actionDOS_Items",
+              "actionV_LATCH",
+              "actionADL_MB",
+              "actionV_Clamp",
+              "actionOSC_Clamp",
+              "actionUSB_OSC2",
+              "actionDDR5_SPD",
+              "actionAM5_MB_2",
+              "actionGet_AC_LL",
+              "actionVar_EDC",
+              "actionW790_MB",
+              "actionRing_DOS",
+              "actionSerial_Mon",
+              "actionDRAM_RGB",
+              "actionFan_Control",
+              "actionCryo_Cooler",
+              "actionFlash_EC",
+              "actionHeavy_DOS",
+              "actionSlip_Stream_EC",
+              "actionBIOS_Save",
+              "actionAuto_Tuner",
+              "actionForce_Sensor"
+            ]
+          },
+          "menuIntel": {
+            "title": "Intel",
+            "actions": [
+              "actionMemory_Timings",
+              "actionMonitoring",
+              "actionControls",
+              "actionVF_Curve",
+              "actionCommon_DRAM_Tuners",
+              "actionDDR5_PMIC",
+              "actionFreq_Validation",
+              "actionHGS",
+              "actionPerf_Metrics",
+              "actionARC_OC",
+              "actionARC_Monitor",
+              "actionDIMM_Flex",
+              "actionCPU_Report",
+              "actionIPF"
+            ]
+          },
+          "menuOthers": {
+            "title": "Others",
+            "actions": [
+              "actionFont_Size",
+              "actionI3C_Master_Slave",
+              "actionCustom_Harness"
+            ]
+          }
+        },
+        "window_font_points_explicit": null,
+        "common_filter": [
+          [
+            "0xbd976f",
+            "remove-action",
+            "centralWidget",
+            "actionBIOS_Save",
+            false
+          ],
+          [
+            "0xbd9782",
+            "hide",
+            "actionBIOS_Save"
+          ],
+          [
+            "0xbd979a",
+            "remove-action",
+            "centralWidget",
+            "actionSlip_Stream_EC",
+            false
+          ],
+          [
+            "0xbd97ad",
+            "hide",
+            "actionSlip_Stream_EC"
+          ],
+          [
+            "0xbd97c5",
+            "remove-action",
+            "centralWidget",
+            "actionRW_OCMB",
+            false
+          ],
+          [
+            "0xbd97d8",
+            "hide",
+            "actionRW_OCMB"
+          ],
+          [
+            "0xbd97f0",
+            "remove-action",
+            "centralWidget",
+            "actionRW_PCODE_MB",
+            false
+          ],
+          [
+            "0xbd9803",
+            "hide",
+            "actionRW_PCODE_MB"
+          ],
+          [
+            "0xbd981b",
+            "remove-action",
+            "centralWidget",
+            "actionCPU_Report",
+            false
+          ],
+          [
+            "0xbd982e",
+            "hide",
+            "actionCPU_Report"
+          ],
+          [
+            "0xbd9846",
+            "remove-action",
+            "centralWidget",
+            "actionFlash_EC",
+            false
+          ],
+          [
+            "0xbd9859",
+            "hide",
+            "actionFlash_EC"
+          ],
+          [
+            "0xbd9871",
+            "remove-action",
+            "centralWidget",
+            "actionRW_MSR",
+            false
+          ],
+          [
+            "0xbd9884",
+            "hide",
+            "actionRW_MSR"
+          ],
+          [
+            "0xbd989c",
+            "remove-action",
+            "centralWidget",
+            "actionRW_PCI",
+            false
+          ],
+          [
+            "0xbd98af",
+            "hide",
+            "actionRW_PCI"
+          ],
+          [
+            "0xbd98c7",
+            "remove-action",
+            "centralWidget",
+            "actionRW_ECRAM",
+            false
+          ],
+          [
+            "0xbd98da",
+            "hide",
+            "actionRW_ECRAM"
+          ],
+          [
+            "0xbd98f2",
+            "remove-action",
+            "centralWidget",
+            "actionRW_IOPort",
+            false
+          ],
+          [
+            "0xbd9905",
+            "hide",
+            "actionRW_IOPort"
+          ],
+          [
+            "0xbd991d",
+            "remove-action",
+            "centralWidget",
+            "actionRW_Memory",
+            false
+          ],
+          [
+            "0xbd9930",
+            "hide",
+            "actionRW_Memory"
+          ],
+          [
+            "0xbd9948",
+            "remove-action",
+            "centralWidget",
+            "actionCommon_DRAM_Tuners",
+            false
+          ],
+          [
+            "0xbd995b",
+            "hide",
+            "actionCommon_DRAM_Tuners"
+          ],
+          [
+            "0xbd9973",
+            "remove-action",
+            "centralWidget",
+            "actionFreq_Validation",
+            false
+          ],
+          [
+            "0xbd9986",
+            "hide",
+            "actionFreq_Validation"
+          ],
+          [
+            "0xbd999e",
+            "remove-action",
+            "centralWidget",
+            "actionSerial_Mon",
+            false
+          ],
+          [
+            "0xbd99b1",
+            "hide",
+            "actionSerial_Mon"
+          ],
+          [
+            "0xbd99c5",
+            "remove-action",
+            "centralWidget",
+            "actionECSMBUS",
+            false
+          ],
+          [
+            "0xbd99d4",
+            "hide",
+            "actionECSMBUS"
+          ],
+          [
+            "0xbd99e9",
+            "remove-action",
+            "centralWidget",
+            "actionFIVR_VTargets",
+            false
+          ],
+          [
+            "0xbd99f9",
+            "hide",
+            "actionFIVR_VTargets"
+          ],
+          [
+            "0xbd9a0e",
+            "remove-action",
+            "centralWidget",
+            "actionASUS_ClockGen",
+            false
+          ],
+          [
+            "0xbd9a1e",
+            "hide",
+            "actionASUS_ClockGen"
+          ],
+          [
+            "0xbd9a33",
+            "remove-action",
+            "centralWidget",
+            "actionZenith_SOC_VRM",
+            false
+          ],
+          [
+            "0xbd9a43",
+            "hide",
+            "actionZenith_SOC_VRM"
+          ],
+          [
+            "0xbd9a58",
+            "remove-action",
+            "centralWidget",
+            "actionRaw_SA_VRM",
+            false
+          ],
+          [
+            "0xbd9a68",
+            "hide",
+            "actionRaw_SA_VRM"
+          ],
+          [
+            "0xbd9a7d",
+            "remove-action",
+            "centralWidget",
+            "actionBIOS",
+            false
+          ],
+          [
+            "0xbd9a8d",
+            "hide",
+            "actionBIOS"
+          ],
+          [
+            "0xbd9aa2",
+            "remove-action",
+            "centralWidget",
+            "actionNCT_SIO",
+            false
+          ],
+          [
+            "0xbd9ab2",
+            "hide",
+            "actionNCT_SIO"
+          ],
+          [
+            "0xbd9ac7",
+            "remove-action",
+            "centralWidget",
+            "actionPCH_SMBUS",
+            false
+          ],
+          [
+            "0xbd9ad7",
+            "hide",
+            "actionPCH_SMBUS"
+          ],
+          [
+            "0xbd9aef",
+            "remove-action",
+            "centralWidget",
+            "actionPECI",
+            false
+          ],
+          [
+            "0xbd9b02",
+            "hide",
+            "actionPECI"
+          ],
+          [
+            "0xbd9b1a",
+            "remove-action",
+            "centralWidget",
+            "actionSB_RMI",
+            false
+          ],
+          [
+            "0xbd9b2d",
+            "hide",
+            "actionSB_RMI"
+          ],
+          [
+            "0xbd9b45",
+            "remove-action",
+            "centralWidget",
+            "actionEZValues",
+            false
+          ],
+          [
+            "0xbd9b58",
+            "hide",
+            "actionEZValues"
+          ],
+          [
+            "0xbd9b70",
+            "remove-action",
+            "centralWidget",
+            "actionIR3520_on_PCH",
+            false
+          ],
+          [
+            "0xbd9b83",
+            "hide",
+            "actionIR3520_on_PCH"
+          ],
+          [
+            "0xbd9b9b",
+            "remove-action",
+            "centralWidget",
+            "actionMPS_on_ECSMB",
+            false
+          ],
+          [
+            "0xbd9bae",
+            "hide",
+            "actionMPS_on_ECSMB"
+          ],
+          [
+            "0xbd9bc6",
+            "remove-action",
+            "centralWidget",
+            "actionI3C_Master_Slave",
+            false
+          ],
+          [
+            "0xbd9bd9",
+            "hide",
+            "actionI3C_Master_Slave"
+          ],
+          [
+            "0xbd9bf1",
+            "remove-action",
+            "centralWidget",
+            "actionCustom_Harness",
+            false
+          ],
+          [
+            "0xbd9c04",
+            "hide",
+            "actionCustom_Harness"
+          ]
+        ],
+        "original_parent_menus_of_hidden": {
+          "actionBIOS_Save": [
+            "menuECMSBUS"
+          ],
+          "actionSlip_Stream_EC": [
+            "menuECMSBUS"
+          ],
+          "actionRW_OCMB": [
+            "menuAMD"
+          ],
+          "actionRW_PCODE_MB": [
+            "menuAMD"
+          ],
+          "actionCPU_Report": [
+            "menuIntel"
+          ],
+          "actionFlash_EC": [
+            "menuECMSBUS"
+          ],
+          "actionRW_MSR": [
+            "menuAMD"
+          ],
+          "actionRW_PCI": [
+            "menuAMD"
+          ],
+          "actionRW_ECRAM": [
+            "menuAMD"
+          ],
+          "actionRW_IOPort": [
+            "menuAMD"
+          ],
+          "actionRW_Memory": [
+            "menuAMD"
+          ],
+          "actionCommon_DRAM_Tuners": [
+            "menuIntel"
+          ],
+          "actionFreq_Validation": [
+            "menuIntel"
+          ],
+          "actionSerial_Mon": [
+            "menuECMSBUS"
+          ],
+          "actionECSMBUS": [
+            "menuECMSBUS"
+          ],
+          "actionFIVR_VTargets": [
+            "menuECMSBUS"
+          ],
+          "actionASUS_ClockGen": [
+            "menuECMSBUS"
+          ],
+          "actionZenith_SOC_VRM": [
+            "menuECMSBUS"
+          ],
+          "actionRaw_SA_VRM": [
+            "menuECMSBUS"
+          ],
+          "actionBIOS": [
+            "menuECMSBUS"
+          ],
+          "actionNCT_SIO": [
+            "menuECMSBUS"
+          ],
+          "actionPCH_SMBUS": [
+            "menuECMSBUS"
+          ],
+          "actionPECI": [
+            "menuECMSBUS"
+          ],
+          "actionSB_RMI": [
+            "menuECMSBUS"
+          ],
+          "actionEZValues": [
+            "menuECMSBUS"
+          ],
+          "actionIR3520_on_PCH": [
+            "menuECMSBUS"
+          ],
+          "actionMPS_on_ECSMB": [
+            "menuECMSBUS"
+          ],
+          "actionI3C_Master_Slave": [
+            "menuOthers"
+          ],
+          "actionCustom_Harness": [
+            "menuOthers"
+          ]
+        },
+        "source_steps": {
+          "common_actions": 174,
+          "constructor_title": 10,
+          "retranslateUi": 1078,
+          "setupUi": 1769,
+          "vendor_flag": 4
+        },
+        "mock_calls": {
+          "action-text": 91,
+          "add-action": 91,
+          "add-toolbar": 1,
+          "allocate": 100,
+          "amd-predicate": 1,
+          "connect": 1,
+          "dependency-return": 1,
+          "drop-string": 200,
+          "from-ascii": 1,
+          "from-utf8": 101,
+          "geometry": 1,
+          "get-name": 1,
+          "hide": 29,
+          "menu-action": 5,
+          "menu-title": 5,
+          "new-action": 91,
+          "new-menu": 5,
+          "new-menubar": 1,
+          "new-statusbar": 1,
+          "new-toolbar": 1,
+          "new-widget": 1,
+          "rect": 1,
+          "remove-action": 29,
+          "resize": 1,
+          "set-central": 1,
+          "set-menubar": 1,
+          "set-name": 101,
+          "set-statusbar": 1,
+          "translate": 97,
+          "window-title": 2
+        }
+      },
+      "setup_variants": [
+        {
+          "prior_object_name": "",
+          "service_return": 1,
+          "mock_amd": true,
+          "events": [
+            [
+              "dependency-return",
+              1
+            ],
+            [
+              "resize",
+              400,
+              300
+            ],
+            [
+              "window-title",
+              "MainWindow"
+            ],
+            [
+              "connect",
+              "MainWindow"
+            ],
+            [
+              "window-title",
+              "Work Tool"
+            ]
+          ],
+          "source_steps": 3034,
+          "mock_calls": 963
+        },
+        {
+          "prior_object_name": "PresetName",
+          "service_return": 0,
+          "mock_amd": true,
+          "events": [
+            [
+              "dependency-return",
+              0
+            ],
+            [
+              "resize",
+              400,
+              300
+            ],
+            [
+              "window-title",
+              "MainWindow"
+            ],
+            [
+              "connect",
+              "PresetName"
+            ],
+            [
+              "window-title",
+              "Work Tool"
+            ]
+          ],
+          "source_steps": 3026,
+          "mock_calls": 960
+        },
+        {
+          "prior_object_name": "PresetName",
+          "service_return": 1,
+          "mock_amd": false,
+          "events": [
+            [
+              "dependency-return",
+              1
+            ],
+            [
+              "resize",
+              400,
+              300
+            ],
+            [
+              "window-title",
+              "MainWindow"
+            ],
+            [
+              "connect",
+              "PresetName"
+            ],
+            [
+              "window-title",
+              "Work Tool"
+            ]
+          ],
+          "source_steps": 3027,
+          "mock_calls": 960
+        }
+      ],
+      "application_runs": [
+        {
+          "event_loop_return": 3,
+          "events": [
+            [
+              "application",
+              "0x50c0c"
+            ],
+            [
+              "screen"
+            ],
+            [
+              "logical-dpi"
+            ],
+            [
+              "application-font"
+            ],
+            [
+              "get-point-size"
+            ],
+            [
+              "adjust-font",
+              12.0
+            ],
+            [
+              "publish-font"
+            ],
+            [
+              "register-type",
+              "std::vector<std::vector<int>>"
+            ],
+            [
+              "main-window"
+            ],
+            [
+              "show"
+            ],
+            [
+              "event-loop"
+            ],
+            [
+              "drop-window"
+            ],
+            [
+              "drop-font"
+            ],
+            [
+              "drop-application"
+            ]
+          ],
+          "dpi_baseline": 96.0,
+          "attribute_threshold_ratio": 1.001,
+          "source_steps": 39,
+          "mock_calls": 15,
+          "monitor_query_result": -1,
+          "monitor_dpi": 192,
+          "logical_dpi": 96,
+          "original_font_points": 12
+        },
+        {
+          "event_loop_return": 3,
+          "events": [
+            [
+              "application",
+              "0x50c0c"
+            ],
+            [
+              "screen"
+            ],
+            [
+              "logical-dpi"
+            ],
+            [
+              "application-font"
+            ],
+            [
+              "get-point-size"
+            ],
+            [
+              "adjust-font",
+              12.0
+            ],
+            [
+              "publish-font"
+            ],
+            [
+              "register-type",
+              "std::vector<std::vector<int>>"
+            ],
+            [
+              "main-window"
+            ],
+            [
+              "show"
+            ],
+            [
+              "event-loop"
+            ],
+            [
+              "drop-window"
+            ],
+            [
+              "drop-font"
+            ],
+            [
+              "drop-application"
+            ]
+          ],
+          "dpi_baseline": 96.0,
+          "attribute_threshold_ratio": 1.001,
+          "source_steps": 45,
+          "mock_calls": 15,
+          "monitor_query_result": 0,
+          "monitor_dpi": 95,
+          "logical_dpi": 96,
+          "original_font_points": 12
+        },
+        {
+          "event_loop_return": 3,
+          "events": [
+            [
+              "application",
+              "0x50c0c"
+            ],
+            [
+              "screen"
+            ],
+            [
+              "logical-dpi"
+            ],
+            [
+              "application-font"
+            ],
+            [
+              "get-point-size"
+            ],
+            [
+              "adjust-font",
+              12.0
+            ],
+            [
+              "publish-font"
+            ],
+            [
+              "register-type",
+              "std::vector<std::vector<int>>"
+            ],
+            [
+              "main-window"
+            ],
+            [
+              "show"
+            ],
+            [
+              "event-loop"
+            ],
+            [
+              "drop-window"
+            ],
+            [
+              "drop-font"
+            ],
+            [
+              "drop-application"
+            ]
+          ],
+          "dpi_baseline": 96.0,
+          "attribute_threshold_ratio": 1.001,
+          "source_steps": 45,
+          "mock_calls": 15,
+          "monitor_query_result": 0,
+          "monitor_dpi": 96,
+          "logical_dpi": 96,
+          "original_font_points": 12
+        },
+        {
+          "event_loop_return": 3,
+          "events": [
+            [
+              "attribute",
+              20,
+              1
+            ],
+            [
+              "attribute",
+              13,
+              1
+            ],
+            [
+              "application",
+              "0x50c0c"
+            ],
+            [
+              "screen"
+            ],
+            [
+              "logical-dpi"
+            ],
+            [
+              "application-font"
+            ],
+            [
+              "get-point-size"
+            ],
+            [
+              "adjust-font",
+              12.0
+            ],
+            [
+              "publish-font"
+            ],
+            [
+              "register-type",
+              "std::vector<std::vector<int>>"
+            ],
+            [
+              "main-window"
+            ],
+            [
+              "show"
+            ],
+            [
+              "event-loop"
+            ],
+            [
+              "drop-window"
+            ],
+            [
+              "drop-font"
+            ],
+            [
+              "drop-application"
+            ]
+          ],
+          "dpi_baseline": 96.0,
+          "attribute_threshold_ratio": 1.001,
+          "source_steps": 49,
+          "mock_calls": 17,
+          "monitor_query_result": 0,
+          "monitor_dpi": 97,
+          "logical_dpi": 96,
+          "original_font_points": 12
+        },
+        {
+          "event_loop_return": 3,
+          "events": [
+            [
+              "attribute",
+              20,
+              1
+            ],
+            [
+              "attribute",
+              13,
+              1
+            ],
+            [
+              "application",
+              "0x50c0c"
+            ],
+            [
+              "screen"
+            ],
+            [
+              "logical-dpi"
+            ],
+            [
+              "application-font"
+            ],
+            [
+              "get-point-size"
+            ],
+            [
+              "adjust-font",
+              9.6
+            ],
+            [
+              "publish-font"
+            ],
+            [
+              "register-type",
+              "std::vector<std::vector<int>>"
+            ],
+            [
+              "main-window"
+            ],
+            [
+              "show"
+            ],
+            [
+              "event-loop"
+            ],
+            [
+              "drop-window"
+            ],
+            [
+              "drop-font"
+            ],
+            [
+              "drop-application"
+            ]
+          ],
+          "dpi_baseline": 96.0,
+          "attribute_threshold_ratio": 1.001,
+          "source_steps": 49,
+          "mock_calls": 17,
+          "monitor_query_result": 0,
+          "monitor_dpi": 120,
+          "logical_dpi": 120,
+          "original_font_points": 12
+        },
+        {
+          "event_loop_return": 3,
+          "events": [
+            [
+              "attribute",
+              20,
+              1
+            ],
+            [
+              "attribute",
+              13,
+              1
+            ],
+            [
+              "application",
+              "0x50c0c"
+            ],
+            [
+              "screen"
+            ],
+            [
+              "logical-dpi"
+            ],
+            [
+              "application-font"
+            ],
+            [
+              "get-point-size"
+            ],
+            [
+              "adjust-font",
+              8.0
+            ],
+            [
+              "publish-font"
+            ],
+            [
+              "register-type",
+              "std::vector<std::vector<int>>"
+            ],
+            [
+              "main-window"
+            ],
+            [
+              "show"
+            ],
+            [
+              "event-loop"
+            ],
+            [
+              "drop-window"
+            ],
+            [
+              "drop-font"
+            ],
+            [
+              "drop-application"
+            ]
+          ],
+          "dpi_baseline": 96.0,
+          "attribute_threshold_ratio": 1.001,
+          "source_steps": 49,
+          "mock_calls": 17,
+          "monitor_query_result": 0,
+          "monitor_dpi": 144,
+          "logical_dpi": 144,
+          "original_font_points": 12
+        },
+        {
+          "event_loop_return": 3,
+          "events": [
+            [
+              "attribute",
+              20,
+              1
+            ],
+            [
+              "attribute",
+              13,
+              1
+            ],
+            [
+              "application",
+              "0x50c0c"
+            ],
+            [
+              "screen"
+            ],
+            [
+              "logical-dpi"
+            ],
+            [
+              "application-font"
+            ],
+            [
+              "get-point-size"
+            ],
+            [
+              "adjust-font",
+              12.0
+            ],
+            [
+              "publish-font"
+            ],
+            [
+              "register-type",
+              "std::vector<std::vector<int>>"
+            ],
+            [
+              "main-window"
+            ],
+            [
+              "show"
+            ],
+            [
+              "event-loop"
+            ],
+            [
+              "drop-window"
+            ],
+            [
+              "drop-font"
+            ],
+            [
+              "drop-application"
+            ]
+          ],
+          "dpi_baseline": 96.0,
+          "attribute_threshold_ratio": 1.001,
+          "source_steps": 49,
+          "mock_calls": 17,
+          "monitor_query_result": 0,
+          "monitor_dpi": 192,
+          "logical_dpi": 96,
+          "original_font_points": 12
+        }
+      ],
+      "sdk_diagnostics": [
+        {
+          "status": 0,
+          "detail": 0,
+          "sdk_return": 1,
+          "stdout": [],
+          "source_steps": 4,
+          "mock_calls": 0
+        },
+        {
+          "status": 0,
+          "detail": 0,
+          "sdk_return": 0,
+          "stdout": [],
+          "source_steps": 4,
+          "mock_calls": 0
+        },
+        {
+          "status": 1,
+          "detail": 1,
+          "sdk_return": 0,
+          "stdout": [
+            "CPUIDSDK_EXT_ERROR_EVAL_1\n"
+          ],
+          "source_steps": 35,
+          "mock_calls": 2
+        },
+        {
+          "status": 1,
+          "detail": 2,
+          "sdk_return": 0,
+          "stdout": [
+            "CPUIDSDK_EXT_ERROR_EVAL_2\n"
+          ],
+          "source_steps": 38,
+          "mock_calls": 2
+        },
+        {
+          "status": 1,
+          "detail": 7,
+          "sdk_return": 0,
+          "stdout": [
+            "Eval version error 0x7\n"
+          ],
+          "source_steps": 38,
+          "mock_calls": 2
+        },
+        {
+          "status": 2,
+          "detail": 5,
+          "sdk_return": 0,
+          "stdout": [
+            "Driver error 0x5 5\n"
+          ],
+          "source_steps": 36,
+          "mock_calls": 2
+        },
+        {
+          "status": 2,
+          "detail": 4294967295,
+          "sdk_return": 0,
+          "stdout": [
+            "Driver error 0xFFFFFFFF -1\n"
+          ],
+          "source_steps": 36,
+          "mock_calls": 2
+        },
+        {
+          "status": 4,
+          "detail": 0,
+          "sdk_return": 0,
+          "stdout": [
+            "Virtual machine detected.\n"
+          ],
+          "source_steps": 36,
+          "mock_calls": 2
+        },
+        {
+          "status": 8,
+          "detail": 5,
+          "sdk_return": 0,
+          "stdout": [
+            "SDK mutex locked.\n"
+          ],
+          "source_steps": 41,
+          "mock_calls": 2
+        },
+        {
+          "status": 8,
+          "detail": 6,
+          "sdk_return": 0,
+          "stdout": [
+            "SDK mutex not created.\n"
+          ],
+          "source_steps": 41,
+          "mock_calls": 2
+        },
+        {
+          "status": 16,
+          "detail": 0,
+          "sdk_return": 0,
+          "stdout": [
+            "Invalid DLL\n"
+          ],
+          "source_steps": 40,
+          "mock_calls": 2
+        },
+        {
+          "status": 3,
+          "detail": 0,
+          "sdk_return": 0,
+          "stdout": [
+            "Error code 0x3 3"
+          ],
+          "source_steps": 41,
+          "mock_calls": 2
+        }
+      ],
+      "sdk_file_lookup": [
+        {
+          "mock_file_results": [
+            true
+          ],
+          "paths_relative_to_app": [
+            "resources\\cpuidsdk64.dll"
+          ],
+          "next_rva": "0x69bf6",
+          "stdout_before_join": [],
+          "source_steps": 8,
+          "mock_calls": 2
+        },
+        {
+          "mock_file_results": [
+            false,
+            true
+          ],
+          "paths_relative_to_app": [
+            "resources\\cpuidsdk64.dll",
+            "cpuidsdk64.dll"
+          ],
+          "next_rva": "0x69bf6",
+          "stdout_before_join": [],
+          "source_steps": 16,
+          "mock_calls": 4
+        },
+        {
+          "mock_file_results": [
+            false,
+            false
+          ],
+          "paths_relative_to_app": [
+            "resources\\cpuidsdk64.dll",
+            "cpuidsdk64.dll"
+          ],
+          "next_rva": "0x69d18",
+          "stdout_before_join": [],
+          "source_steps": 16,
+          "mock_calls": 4
+        }
+      ],
+      "missing_sdk_init_method": {
+        "sdk_method_present": false,
+        "returned_error_class": 16,
+        "returned_result": 0,
+        "stdout": [
+          "Invalid DLL\n"
+        ],
+        "source_steps": 51,
+        "mock_calls": 2
+      }
+    }
+  },
+  "scope": "Two original setupUi and retranslateUi functions run with identity translation and mock Qt objects. The action table describes form setup and the common filter before any vendor-specific menu filtering. Menu ownership comes from actual addAction arguments. Windows callbacks terminate at Qt DLL imports. Linux embedded QAction accessors independently check model flag semantics. The Windows SDK return and two diagnostic words are separate synthetic inputs. Diagnostics stop at the original join. The Windows constructor returns from an opaque dependency and enters real form setup. A nonreturning dependency, a specific missing service on a real machine or a later DMI/CPU branch remains unverified. On Windows, the missing SDK files and missing initialization method take distinct original paths. SDK printf output was observed at stream 1 with a mock CRT. Visible desktop presentation depends on whether stdout is attached."
+}

@@ -1,0 +1,8342 @@
+{
+  "schema": 1,
+  "platform": "TRX50",
+  "track": "A",
+  "hardware_accessed": false,
+  "sources": {
+    "linux": {
+      "module": "OCPak_1506/octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "image_base": "0x0",
+      "function_windows": {
+        "metacall": {
+          "rva": "0xa797a0",
+          "size": 93,
+          "sha256": "9c25ab0227cb49fe17dcaa3c692f9e5feff36c6f108ef79186712439664ac4b7"
+        },
+        "apply": {
+          "rva": "0x9c6140",
+          "size": 632,
+          "sha256": "bb6e44dfe3eec942a8cbb8fd76c329cc47794ffca568d5afe6cf617a3d779eb5"
+        },
+        "refresh_clocks": {
+          "rva": "0x9c63d0",
+          "size": 223,
+          "sha256": "18721e06b6d2f9431071a3c0630de43a41ceace54cb09fff5054f6821febaf99"
+        },
+        "read1": {
+          "rva": "0x3a52b0",
+          "size": 200,
+          "sha256": "a9963f5a9f3a01e650e1a1fd48d5c0af90381ce63d4b2592c5e912c29e17a3f4"
+        },
+        "read0": {
+          "rva": "0x3a51e0",
+          "size": 200,
+          "sha256": "030caff01df19a21041ce3c0c9db3a43ed2d2bf3c695bd16bc330b4c60cf78a8"
+        },
+        "write1": {
+          "rva": "0x3a5a40",
+          "size": 803,
+          "sha256": "258204eedd05b72cd3630583f8a6405756f82c03e7541c37bb483fac9966a35a"
+        },
+        "write0": {
+          "rva": "0x3a5d70",
+          "size": 803,
+          "sha256": "ee6fe1461b5d74c13b2a15e8ec33e0c5f4f9c5fa31839a9f8c4d17ed3c4d61c8"
+        },
+        "rs0": {
+          "rva": "0x225340",
+          "size": 61,
+          "sha256": "ced9f930774ac69d168da93ac6321e02cc2aa7a1270603f3d19e50d9e1a02b21"
+        },
+        "rs1": {
+          "rva": "0x225380",
+          "size": 61,
+          "sha256": "6da149b7b2a2fefa2513b5a3c72b48a5c52d02df549f3dd281fd6f292888d928"
+        },
+        "ws0": {
+          "rva": "0x2253c0",
+          "size": 86,
+          "sha256": "e200c5f8f930bda8d0afbbb9c9aaa2ce29bd464024daa2b7dbdd07bd130e8b99"
+        },
+        "ws1": {
+          "rva": "0x225420",
+          "size": 86,
+          "sha256": "d3e6ef7a935a7cb18f279589cca7d847ce5cbf535c3d476e55031bff55568689"
+        },
+        "set_internal": {
+          "rva": "0x233030",
+          "size": 50,
+          "sha256": "e1d1997ce766b0fab6a52a37479ce86c5d30130d7142f0603abb6cbd983a1d4c"
+        },
+        "disable_ssc": {
+          "rva": "0x232f60",
+          "size": 21,
+          "sha256": "8bfb94b2f055b772aa576aa409749983c173f05b523f20ea70b46c1ff38bc7d4"
+        },
+        "load_enable": {
+          "rva": "0x233010",
+          "size": 30,
+          "sha256": "af284b563ebb9058b93d31343cca1cefafc33b5332f547f598082d449b35858f"
+        },
+        "override": {
+          "rva": "0x232f80",
+          "size": 143,
+          "sha256": "67de12285c065de7b1ebd6a9262c35fab685aebca229666c5a7661a55f223f45"
+        },
+        "lookup": {
+          "rva": "0x232290",
+          "size": 78,
+          "sha256": "6216c6851cc34a720d428d7df9e3068f29540eebf628dc2dc1458b9a073deb03"
+        },
+        "fch_field_write": {
+          "rva": "0x232310",
+          "size": 114,
+          "sha256": "d37f1e998a0b252a603a201da3cda088cd6d5b1e4e88aa509acbe3379089292b"
+        },
+        "fch_update": {
+          "rva": "0x2322e0",
+          "size": 47,
+          "sha256": "b41741eebce836ae18953175738fed5f152e54b3b5a1ad8a36861997969e055f"
+        },
+        "lookup_initializer": {
+          "rva": "0x25d0ce",
+          "size": 244,
+          "sha256": "b79cc4c89798bb89ed93a722a63b77d75c1c7d181f7699c057b436bbb53e2350"
+        },
+        "constructor": {
+          "rva": "0x9c7100",
+          "size": 849,
+          "sha256": "417794e048620a826ecdd6ddf75aa20a72407d216a2ae7ed8fcd4a0200c7e26f"
+        },
+        "board_menu": {
+          "rva": "0x8ee5f0",
+          "size": 1044,
+          "sha256": "51850a05bdca333b84ca8e4dbcb6ee7442c513ecabbbde034267e858a155026c"
+        },
+        "QString_toDouble": {
+          "rva": "0x14318f0",
+          "size": 75,
+          "sha256": "7fa4f87edc92549d9e0fb6c5258b0bbac8824e5263475a4cabec9cdf6026e9c6"
+        }
+      },
+      "instruction_anchors": {
+        "0x8ee65e": {
+          "bytes": "e8fdfb0d00",
+          "instruction": "call 0x9ce260"
+        },
+        "0x8ee71b": {
+          "bytes": "e8e0890d00",
+          "instruction": "call 0x9c7100"
+        },
+        "0x9c7133": {
+          "bytes": "c6454900",
+          "instruction": "mov byte ptr [rbp + 0x49], 0"
+        },
+        "0x9c71c5": {
+          "bytes": "e8e6ca9dff",
+          "instruction": "call 0x3a3cb0"
+        },
+        "0x9c71cc": {
+          "bytes": "0f84ce010000",
+          "instruction": "je 0x9c73a0"
+        },
+        "0x9c73a7": {
+          "bytes": "c6454901",
+          "instruction": "mov byte ptr [rbp + 0x49], 1"
+        },
+        "0x9c73b4": {
+          "bytes": "e817453600",
+          "instruction": "call 0xd2b8d0"
+        },
+        "0x9c73c9": {
+          "bytes": "e802453600",
+          "instruction": "call 0xd2b8d0"
+        },
+        "0x9c1be1": {
+          "bytes": "488d3592c0c600",
+          "instruction": "lea rsi, [rip + 0xc6c092]"
+        },
+        "0x9c1f00": {
+          "bytes": "488d35b5bdc600",
+          "instruction": "lea rsi, [rip + 0xc6bdb5]"
+        },
+        "0x9c20be": {
+          "bytes": "488d3592bbc600",
+          "instruction": "lea rsi, [rip + 0xc6bb92]"
+        },
+        "0x9c0774": {
+          "bytes": "488d15c1d3c600",
+          "instruction": "lea rdx, [rip + 0xc6d3c1]"
+        },
+        "0xa797c8": {
+          "bytes": "e973c9f4ff",
+          "instruction": "jmp 0x9c6140"
+        },
+        "0xa797e8": {
+          "bytes": "e9e3cbf4ff",
+          "instruction": "jmp 0x9c63d0"
+        },
+        "0x9c6186": {
+          "bytes": "e865b7a600",
+          "instruction": "call 0x14318f0"
+        },
+        "0x9c61b3": {
+          "bytes": "807b4900",
+          "instruction": "cmp byte ptr [rbx + 0x49], 0"
+        },
+        "0x9c61e8": {
+          "bytes": "e943ce86ff",
+          "instruction": "jmp 0x233030"
+        },
+        "0x9c61f0": {
+          "bytes": "e8bbf09dff",
+          "instruction": "call 0x3a52b0"
+        },
+        "0x9c61fa": {
+          "bytes": "e841f89dff",
+          "instruction": "call 0x3a5a40"
+        },
+        "0x9c621e": {
+          "bytes": "4181fc434d0000",
+          "instruction": "cmp r12d, 0x4d43"
+        },
+        "0x9c6345": {
+          "bytes": "e876f085ff",
+          "instruction": "call 0x2253c0"
+        },
+        "0x9c6359": {
+          "bytes": "e8c2f085ff",
+          "instruction": "call 0x225420"
+        },
+        "0x9c626d": {
+          "bytes": "7468",
+          "instruction": "je 0x9c62d7"
+        },
+        "0x9c62b9": {
+          "bytes": "e8b2fa9dff",
+          "instruction": "call 0x3a5d70"
+        },
+        "0x9c62c6": {
+          "bytes": "3d43420000",
+          "instruction": "cmp eax, 0x4243"
+        },
+        "0x9c6385": {
+          "bytes": "e896f085ff",
+          "instruction": "call 0x225420"
+        },
+        "0x9c6403": {
+          "bytes": "e8a8ee9dff",
+          "instruction": "call 0x3a52b0"
+        },
+        "0x9c642b": {
+          "bytes": "e810644100",
+          "instruction": "call 0xddc840"
+        },
+        "0x9c6459": {
+          "bytes": "e882ed9dff",
+          "instruction": "call 0x3a51e0"
+        },
+        "0x9c6481": {
+          "bytes": "e8ba634100",
+          "instruction": "call 0xddc840"
+        },
+        "0x3a5c10": {
+          "bytes": "e8fbe1ffff",
+          "instruction": "call 0x3a3e10"
+        },
+        "0x225404": {
+          "bytes": "4181c80000434d",
+          "instruction": "or r8d, 0x4d430000"
+        },
+        "0x225464": {
+          "bytes": "4181c800004342",
+          "instruction": "or r8d, 0x42430000"
+        },
+        "0x2322a3": {
+          "bytes": "0f4ff0",
+          "instruction": "cmovg esi, eax"
+        },
+        "0x2322ad": {
+          "bytes": "0f4cf0",
+          "instruction": "cmovl esi, eax"
+        },
+        "0x233042": {
+          "bytes": "e819ffffff",
+          "instruction": "call 0x232f60"
+        },
+        "0x23304a": {
+          "bytes": "e8c1ffffff",
+          "instruction": "call 0x233010"
+        },
+        "0x23305d": {
+          "bytes": "e91effffff",
+          "instruction": "jmp 0x232f80"
+        },
+        "0x232fd2": {
+          "bytes": "762c",
+          "instruction": "jbe 0x233000"
+        },
+        "0x232336": {
+          "bytes": "e865ebffff",
+          "instruction": "call 0x230ea0"
+        },
+        "0x23236d": {
+          "bytes": "e8aeebffff",
+          "instruction": "call 0x230f20"
+        },
+        "0x23237d": {
+          "bytes": "e95effffff",
+          "instruction": "jmp 0x2322e0"
+        },
+        "0x2322f4": {
+          "bytes": "e8a7ebffff",
+          "instruction": "call 0x230ea0"
+        },
+        "0x232304": {
+          "bytes": "81ca00000040",
+          "instruction": "or edx, 0x40000000"
+        }
+      },
+      "clock_lookup_data_rvas_in_copy_order": [
+        "0x16218e0",
+        "0x16218f0",
+        "0x1621900",
+        "0x1621910",
+        "0x1621920",
+        "0x1621930",
+        "0x1621940",
+        "0x1621950",
+        "0x1621960",
+        "0x1621970",
+        "0x1621980",
+        "0x1621990",
+        "0x16219a0",
+        "0x16219b0"
+      ],
+      "qt_method_names": [
+        "tr5_mb",
+        "refresh",
+        "",
+        "on_pushButton_clicked",
+        "on_pushButton_2_clicked",
+        "on_pushButton_7_clicked",
+        "closeEvent",
+        "QCloseEvent*"
+      ],
+      "qt_strings_rva": "0x168a200",
+      "meta_dispatch": {
+        "0": "refresh",
+        "3": "on_pushButton_7_clicked"
+      }
+    },
+    "windows": {
+      "module": "OCPak_1506/Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "image_base": "0x140000000",
+      "function_windows": {
+        "metacall": {
+          "rva": "0xd9db40",
+          "size": 71,
+          "sha256": "1c383f4a717b736dd67ec862851ca6d805f85e861974abe43e46840543bd97a9"
+        },
+        "apply": {
+          "rva": "0xce09a0",
+          "size": 356,
+          "sha256": "984f8e16d33aa930db461a184f76bf99504051647ac0ca988d107cdee232d1b9"
+        },
+        "refresh_clocks": {
+          "rva": "0xce1390",
+          "size": 167,
+          "sha256": "3c854d8eb8e98299a3e5fb34ce269a5bb7744c89d711ef16a0c3ca021b8c6919"
+        },
+        "read1": {
+          "rva": "0x28f060",
+          "size": 238,
+          "sha256": "7aa2b256fb1dbde454687ce1c0d066c5e11c687a3b7c04b80bfe5aef53e70abe"
+        },
+        "read0": {
+          "rva": "0x28ee70",
+          "size": 238,
+          "sha256": "bae13af0084e7a991a51beb9a00960467c2ad8e701eb5eba8b09ff54129d030b"
+        },
+        "write1": {
+          "rva": "0x28f620",
+          "size": 579,
+          "sha256": "280316a34c5b333c7319d20dbdc54017e9b9dc1cd931dce8650669c00f1c56ab"
+        },
+        "write0": {
+          "rva": "0x28f3d0",
+          "size": 579,
+          "sha256": "7598aae7e6690f92e059814086b32b34f4c09c13b51f6f5d1d83d471dd18c753"
+        },
+        "rs0": {
+          "rva": "0x4da20",
+          "size": 42,
+          "sha256": "cdff177a0a9cd8fad04f3a04e8086aa8b4f764ea4066b09971cb01cc2b581988"
+        },
+        "rs1": {
+          "rva": "0x4da50",
+          "size": 42,
+          "sha256": "dd9e5ccf72a223071f11d3cf87b994d9d76ded939c8d4438bf1f2be2dd56fa85"
+        },
+        "ws0": {
+          "rva": "0x56c50",
+          "size": 75,
+          "sha256": "7ca71b3ca44b077fc7335bdd9317727b67e733e1ee167f6f451bdaf74de9b5c9"
+        },
+        "ws1": {
+          "rva": "0x56ca0",
+          "size": 75,
+          "sha256": "4281e09447f12f6e3ed41135d18f024c3adfd42069cab56f6e61887313ec5453"
+        },
+        "set_internal": {
+          "rva": "0x240f30",
+          "size": 279,
+          "sha256": "47ddfd343cf8c14ca2a77a4f1b95c16ac1cd790a53eed6c28dbbcc83a277d69e"
+        },
+        "fch_field_write": {
+          "rva": "0x1d9e40",
+          "size": 197,
+          "sha256": "ce13a65d15d6b1fe0f67b85f2e1c1d719b51fef3be76e2a7be4f6c9849065d90"
+        },
+        "lookup_initializer": {
+          "rva": "0x1cb950",
+          "size": 321,
+          "sha256": "8ff3d953a669102839599d16e1537060b1d7c1613408a5cc2f42ca188665da21"
+        },
+        "constructor": {
+          "rva": "0xce0000",
+          "size": 699,
+          "sha256": "123668c058baf83dbfdd13ec4e0afa7ba8db46283c7927c408813ce7ccfecae4"
+        },
+        "board_menu": {
+          "rva": "0xbdc3f0",
+          "size": 1089,
+          "sha256": "f7eb746317d2bf92a0a738e73f29b48fc670353654c239463a313e89f293d95d"
+        },
+        "root_vendor": {
+          "rva": "0x4d8d40",
+          "size": 34,
+          "sha256": "df04676295108dc10da2f353c792b519af0d15337c7099d4c673905303bddf2e"
+        },
+        "root_device": {
+          "rva": "0x60270",
+          "size": 66,
+          "sha256": "d08e834cf7573ea6d313ed7f517c79852bd714b6add94705004ef1f34a9bc71e"
+        }
+      },
+      "instruction_anchors": {
+        "0xbdc421": {
+          "bytes": "e81ac98fff",
+          "instruction": "call 0x1404d8d40"
+        },
+        "0xbdc515": {
+          "bytes": "4c8d25c0b24900",
+          "instruction": "lea r12, [rip + 0x49b2c0]"
+        },
+        "0xbdc5b2": {
+          "bytes": "488d352bb24900",
+          "instruction": "lea rsi, [rip + 0x49b22b]"
+        },
+        "0xbdc602": {
+          "bytes": "e8693c48ff",
+          "instruction": "call 0x140060270"
+        },
+        "0xbdc60f": {
+          "bytes": "833d82b8940300",
+          "instruction": "cmp dword ptr [rip + 0x394b882], 0"
+        },
+        "0xbdc660": {
+          "bytes": "e8bb8e1000",
+          "instruction": "call 0x140ce5520"
+        },
+        "0xbdc6a6": {
+          "bytes": "e855391000",
+          "instruction": "call 0x140ce0000"
+        },
+        "0x60278": {
+          "bytes": "e8938a0000",
+          "instruction": "call 0x140068d10"
+        },
+        "0x60295": {
+          "bytes": "e8768a0000",
+          "instruction": "call 0x140068d10"
+        },
+        "0x6029f": {
+          "bytes": "663bc1",
+          "instruction": "cmp ax, cx"
+        },
+        "0xd9db72": {
+          "bytes": "e9292ef4ff",
+          "instruction": "jmp 0x140ce09a0"
+        },
+        "0xd9db81": {
+          "bytes": "e90a38f4ff",
+          "instruction": "jmp 0x140ce1390"
+        },
+        "0xce0052": {
+          "bytes": "c6476400",
+          "instruction": "mov byte ptr [rdi + 0x64], 0"
+        },
+        "0xce00af": {
+          "bytes": "e81ced5aff",
+          "instruction": "call 0x14028edd0"
+        },
+        "0xce00b6": {
+          "bytes": "7407",
+          "instruction": "je 0x140ce00bf"
+        },
+        "0xce00b8": {
+          "bytes": "e8d3f25aff",
+          "instruction": "call 0x14028f390"
+        },
+        "0xce00bf": {
+          "bytes": "c6476401",
+          "instruction": "mov byte ptr [rdi + 0x64], 1"
+        },
+        "0xce00d0": {
+          "bytes": "ff15ba982a00",
+          "instruction": "call qword ptr [rip + 0x2a98ba]"
+        },
+        "0xce00e3": {
+          "bytes": "ff15a7982a00",
+          "instruction": "call qword ptr [rip + 0x2a98a7]"
+        },
+        "0xce02a7": {
+          "bytes": "e8e4100000",
+          "instruction": "call 0x140ce1390"
+        },
+        "0xce09ed": {
+          "bytes": "807f6400",
+          "instruction": "cmp byte ptr [rdi + 0x64], 0"
+        },
+        "0xce09fa": {
+          "bytes": "e8310556ff",
+          "instruction": "call 0x140240f30"
+        },
+        "0xce0a04": {
+          "bytes": "e857e65aff",
+          "instruction": "call 0x14028f060"
+        },
+        "0xce0a0c": {
+          "bytes": "e80fec5aff",
+          "instruction": "call 0x14028f620"
+        },
+        "0xce0a35": {
+          "bytes": "81fb0000434d",
+          "instruction": "cmp ebx, 0x4d430000"
+        },
+        "0xce0a40": {
+          "bytes": "e80b6237ff",
+          "instruction": "call 0x140056c50"
+        },
+        "0xce0a4d": {
+          "bytes": "e84e6237ff",
+          "instruction": "call 0x140056ca0"
+        },
+        "0xce0a81": {
+          "bytes": "745d",
+          "instruction": "je 0x140ce0ae0"
+        },
+        "0xce0abc": {
+          "bytes": "e80fe95aff",
+          "instruction": "call 0x14028f3d0"
+        },
+        "0xce0acb": {
+          "bytes": "3d00004342",
+          "instruction": "cmp eax, 0x42430000"
+        },
+        "0xce0ada": {
+          "bytes": "e8c16137ff",
+          "instruction": "call 0x140056ca0"
+        },
+        "0xce13af": {
+          "bytes": "e8acdc5aff",
+          "instruction": "call 0x14028f060"
+        },
+        "0xce13df": {
+          "bytes": "ff15ab862a00",
+          "instruction": "call qword ptr [rip + 0x2a86ab]"
+        },
+        "0xce13f3": {
+          "bytes": "e878da5aff",
+          "instruction": "call 0x14028ee70"
+        },
+        "0xce1423": {
+          "bytes": "ff1567862a00",
+          "instruction": "call qword ptr [rip + 0x2a8667]"
+        },
+        "0x28f64d": {
+          "bytes": "f2440f2cfe",
+          "instruction": "cvttsd2si r15d, xmm6"
+        },
+        "0x28f80e": {
+          "bytes": "e80df3ffff",
+          "instruction": "call 0x14028eb20"
+        },
+        "0x240f8d": {
+          "bytes": "448bce",
+          "instruction": "mov r9d, esi"
+        },
+        "0x240fe7": {
+          "bytes": "e8548ef9ff",
+          "instruction": "call 0x1401d9e40"
+        },
+        "0x241027": {
+          "bytes": "e8148ef9ff",
+          "instruction": "call 0x1401d9e40"
+        },
+        "0x56c86": {
+          "bytes": "4181c80000434d",
+          "instruction": "or r8d, 0x4d430000"
+        },
+        "0x56cd6": {
+          "bytes": "4181c800004342",
+          "instruction": "or r8d, 0x42430000"
+        },
+        "0x1d9eb7": {
+          "bytes": "ff5560",
+          "instruction": "call qword ptr [rbp + 0x60]"
+        },
+        "0x1d9ed6": {
+          "bytes": "ff5558",
+          "instruction": "call qword ptr [rbp + 0x58]"
+        },
+        "0x1d9ee5": {
+          "bytes": "480fbaea1e",
+          "instruction": "bts rdx, 0x1e"
+        }
+      },
+      "clock_lookup_data_rvas_in_copy_order": [
+        "0xfc9a80",
+        "0xfc9a70",
+        "0xfc9aa0",
+        "0xfc9a90",
+        "0xfc9ac0",
+        "0xfc9ab0",
+        "0xfc9ae0",
+        "0xfc9ad0",
+        "0xfc9b00",
+        "0xfc9af0",
+        "0xfc9b20",
+        "0xfc9b10",
+        "0xfc9b50",
+        "0xfc9b30"
+      ],
+      "qt_method_names": [
+        "tr5_mb",
+        "refresh",
+        "",
+        "on_pushButton_clicked",
+        "on_pushButton_2_clicked",
+        "on_pushButton_7_clicked",
+        "closeEvent",
+        "QCloseEvent*"
+      ],
+      "qt_strings_rva": "0x4517680",
+      "meta_dispatch": {
+        "0": "refresh",
+        "3": "on_pushButton_7_clicked"
+      }
+    }
+  },
+  "simulated_boundaries": "Original Qt method 3 runs until return or a specified generator boundary. A separate invocation of method 0 runs through the first two QLineEdit setters, before unrelated VRM rows. Qt widget IO, low-level SMBus, PCI scratch, local helper construction, the captured strap bit, FCH register reads/writes, Windows pow(2,28), memory allocation and delays are intercepted. The field read/modify/write and its following configuration update request execute original instructions. The Linux binary's real QString toDouble(nullptr) and number(g,6) supply text conversion for both ABIs. The device model stores an accepted eight-byte block at consecutive addresses of its actual selected page. No physical board, bus or driver.",
+  "panel_boundary": "These slots belong to tr5_mb. Uppercase TRX50 / WRX90E DMI takes tr5_mb2 in both menus. Windows tr5_mb2 also has a separate Apply BCLK slot. With no case-sensitive match Linux uses FindPciDeviceById2 or the Shimada flag; Windows checks 1022:14a4 at BDF zero or the raw global dword. The PE menu runs from entry to its first constructor, unsupported message branch, or other-AM5 predicate.",
+  "initial_FCH": {
+    "0x8": 17,
+    "0x10": 2762280719,
+    "0x40": 4672
+  },
+  "constructor_cases_both": [
+    {
+      "D2_probe": false,
+      "mode": 1,
+      "calls": [
+        "probe D2",
+        "hide label_45",
+        "hide d1_6"
+      ]
+    },
+    {
+      "D2_probe": true,
+      "mode": 0,
+      "calls": [
+        "probe D2",
+        "step size"
+      ]
+    }
+  ],
+  "menu_cases": [
+    {
+      "inputs": {
+        "board": "Pro WS TRX50-SAGE WIFI",
+        "vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": true
+      },
+      "opened": [
+        "tr5_mb2"
+      ],
+      "manual_button_reachable": false
+    },
+    {
+      "inputs": {
+        "board": "WRX90E/TRX50",
+        "vendor": 4098,
+        "tr5_bdf": 256,
+        "shimada": true
+      },
+      "opened": [
+        "tr5_mb2"
+      ],
+      "manual_button_reachable": false
+    },
+    {
+      "inputs": {
+        "board": "Pro WS trx50-SAGE WIFI",
+        "vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false
+      },
+      "opened": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "manual_button_reachable": true
+    },
+    {
+      "inputs": {
+        "board": "TrX50",
+        "vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": true
+      },
+      "opened": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "manual_button_reachable": true
+    },
+    {
+      "inputs": {
+        "board": "TRX 50",
+        "vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false
+      },
+      "opened": [
+        "am5_mb3"
+      ],
+      "manual_button_reachable": false
+    },
+    {
+      "inputs": {
+        "board": "Pro WS TRX50-SAGE WIFI",
+        "vendor": 32902,
+        "tr5_bdf": 256,
+        "shimada": true
+      },
+      "opened": [],
+      "manual_button_reachable": false
+    }
+  ],
+  "windows_menu": {
+    "global_rva": "0x4527e98",
+    "cases": [
+      {
+        "dmi": "Pro WS TRX50-SAGE WIFI",
+        "root_vendor": "0x1022",
+        "root_device": "0x0",
+        "raw_global_dword": 0,
+        "first_branch": "tr5_mb2",
+        "entry_rva": "0xce5520",
+        "pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "prefix-WRX90E",
+        "root_vendor": "0x1002",
+        "root_device": "0x0",
+        "raw_global_dword": 4294967295,
+        "first_branch": "tr5_mb2",
+        "entry_rva": "0xce5520",
+        "pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "fakeTxxxTRX50",
+        "root_vendor": "0x1022",
+        "root_device": "0x14a4",
+        "raw_global_dword": 0,
+        "first_branch": "tr5_mb2",
+        "entry_rva": "0xce5520",
+        "pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "WRX90E+TRX50",
+        "root_vendor": "0x1022",
+        "root_device": "0x14a4",
+        "raw_global_dword": 1,
+        "first_branch": "tr5_mb2",
+        "entry_rva": "0xce5520",
+        "pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS trx50-SAGE WIFI",
+        "root_vendor": "0x1022",
+        "root_device": "0x14a4",
+        "raw_global_dword": 0,
+        "first_branch": "tr5_mb",
+        "entry_rva": "0xce0000",
+        "pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "TrX50",
+        "root_vendor": "0x1022",
+        "root_device": "0x14a3",
+        "raw_global_dword": 0,
+        "first_branch": "other AM5",
+        "entry_rva": "0x434640",
+        "pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "TrX50",
+        "root_vendor": "0x1002",
+        "root_device": "0x14a4",
+        "raw_global_dword": 0,
+        "first_branch": "other AM5",
+        "entry_rva": "0x434640",
+        "pci_offsets": [
+          0,
+          0
+        ]
+      },
+      {
+        "dmi": "TrX50",
+        "root_vendor": "0x1002",
+        "root_device": "0x14a4",
+        "raw_global_dword": 256,
+        "first_branch": "tr5_mb",
+        "entry_rva": "0xce0000",
+        "pci_offsets": [
+          0,
+          0
+        ]
+      },
+      {
+        "dmi": "",
+        "root_vendor": "0x1022",
+        "root_device": "0x0",
+        "raw_global_dword": 1,
+        "first_branch": "tr5_mb",
+        "entry_rva": "0xce0000",
+        "pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "TRX50",
+        "root_vendor": "0x8086",
+        "root_device": "0x14a4",
+        "raw_global_dword": 1,
+        "first_branch": "unsupported",
+        "entry_rva": "0xbdc42e",
+        "pci_offsets": [
+          0
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "capture": {
+        "name": "independent device acceptance 0",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "refused": [],
+        "scratch": [
+          1296236545,
+          1111687170
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ],
+          [
+            1,
+            1111703168
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111703168
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "independent device acceptance 1",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "refused": [
+          "write-fd1/block"
+        ],
+        "scratch": [
+          1296236545,
+          1111687170
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            false
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ],
+          [
+            1,
+            1111703168
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111703168
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100.503"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "100.503",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "independent device acceptance 2",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "refused": [
+          "write-fd0/block"
+        ],
+        "scratch": [
+          1296236545,
+          1111687170
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            false
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ],
+          [
+            1,
+            1111703168
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111703168
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "123.457"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "123.457",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "independent device acceptance 3",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "refused": [
+          "write-fd1/block",
+          "write-fd0/block"
+        ],
+        "scratch": [
+          1296236545,
+          1111687170
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            false
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            false
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ],
+          [
+            1,
+            1111703168
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111703168
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 0 strap 0",
+        "edits": [
+          "125",
+          ""
+        ],
+        "scratch": [
+          1296171175,
+          1111621816
+        ],
+        "strap": 0
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          1296171175,
+          1111621816
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "123.457"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "123.457",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 0 strap 1",
+        "edits": [
+          "125",
+          ""
+        ],
+        "scratch": [
+          1296171175,
+          1111621816
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          1296171175,
+          1111621816
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "123.457"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "123.457",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 1 strap 0",
+        "edits": [
+          "125",
+          ""
+        ],
+        "scratch": [
+          1296236711,
+          1111621816
+        ],
+        "strap": 0
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ],
+          [
+            1,
+            1111699668
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111699668
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "123.457"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "123.457",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 1 strap 1",
+        "edits": [
+          "125",
+          ""
+        ],
+        "scratch": [
+          1296236711,
+          1111621816
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111621816
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "123.457"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "123.457",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 2 strap 0",
+        "edits": [
+          "125",
+          ""
+        ],
+        "scratch": [
+          1296171175,
+          1111687352
+        ],
+        "strap": 0
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          1296171175,
+          1111687352
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "123.457"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "123.457",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 2 strap 1",
+        "edits": [
+          "125",
+          ""
+        ],
+        "scratch": [
+          1296171175,
+          1111687352
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          1296171175,
+          1111687352
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "123.457"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "123.457",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 3 strap 0",
+        "edits": [
+          "125",
+          ""
+        ],
+        "scratch": [
+          1296236711,
+          1111687352
+        ],
+        "strap": 0
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ],
+          [
+            1,
+            1111699668
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111699668
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "123.457"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "123.457",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 3 strap 1",
+        "edits": [
+          "125",
+          ""
+        ],
+        "scratch": [
+          1296236711,
+          1111687352
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111687352
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "123.457"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "123.457",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 4 strap 0",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "scratch": [
+          1296171175,
+          1111621816
+        ],
+        "strap": 0
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          1296171175,
+          1111621816
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 4 strap 1",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "scratch": [
+          1296171175,
+          1111621816
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          1296171175,
+          1111621816
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 5 strap 0",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "scratch": [
+          1296236711,
+          1111621816
+        ],
+        "strap": 0
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ],
+          [
+            1,
+            1111699668
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111699668
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 5 strap 1",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "scratch": [
+          1296236711,
+          1111621816
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111621816
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 6 strap 0",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "scratch": [
+          1296171175,
+          1111687352
+        ],
+        "strap": 0
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          1296171175,
+          1111687352
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 6 strap 1",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "scratch": [
+          1296171175,
+          1111687352
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            1,
+            1111703168
+          ]
+        ],
+        "scratch_after": [
+          1296171175,
+          1111703168
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 7 strap 0",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "scratch": [
+          1296236711,
+          1111687352
+        ],
+        "strap": 0
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ],
+          [
+            1,
+            1111699668
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111699668
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "scratch signature matrix 7 strap 1",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "scratch": [
+          1296236711,
+          1111687352
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ],
+          [
+            1,
+            1111703168
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111703168
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "selector refusal mask 0",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "initial_page": 2,
+        "refused": []
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            2,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "selector refusal mask 1",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "initial_page": 2,
+        "refused": [
+          "pre-fd1/select"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            2,
+            false
+          ],
+          [
+            "write-fd1",
+            2,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "selector refusal mask 3",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "initial_page": 2,
+        "refused": [
+          "pre-fd1/select",
+          "write-fd1/select"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            2,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100.503"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "100.503",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            2,
+            false
+          ],
+          [
+            "write-fd1",
+            2,
+            false
+          ],
+          [
+            "write-fd0",
+            2,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "selector refusal mask 7",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "initial_page": 2,
+        "refused": [
+          "pre-fd1/select",
+          "write-fd1/select",
+          "write-fd0/select"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            2,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            2,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            2,
+            false
+          ],
+          [
+            "write-fd1",
+            2,
+            false
+          ],
+          [
+            "write-fd0",
+            2,
+            false
+          ],
+          [
+            "refresh-fd1",
+            2,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "selector refusal mask 15",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "initial_page": 2,
+        "refused": [
+          "pre-fd1/select",
+          "write-fd1/select",
+          "write-fd0/select",
+          "refresh-fd1/select"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            2,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            2,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            2,
+            false
+          ],
+          [
+            "write-fd1",
+            2,
+            false
+          ],
+          [
+            "write-fd0",
+            2,
+            false
+          ],
+          [
+            "refresh-fd1",
+            2,
+            false
+          ],
+          [
+            "refresh-fd0",
+            2,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "selector refusal mask 23",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "initial_page": 2,
+        "refused": [
+          "pre-fd1/select",
+          "write-fd1/select",
+          "write-fd0/select",
+          "refresh-fd0/select"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            2,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            2,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            2,
+            false
+          ],
+          [
+            "write-fd1",
+            2,
+            false
+          ],
+          [
+            "write-fd0",
+            2,
+            false
+          ],
+          [
+            "refresh-fd1",
+            2,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "selector refusal mask 24",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "initial_page": 2,
+        "refused": [
+          "refresh-fd1/select",
+          "refresh-fd0/select"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            2,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            false
+          ],
+          [
+            "refresh-fd0",
+            1,
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "selector refusal mask 31",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "initial_page": 2,
+        "refused": [
+          "pre-fd1/select",
+          "write-fd1/select",
+          "write-fd0/select",
+          "refresh-fd1/select",
+          "refresh-fd0/select"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            2,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            2,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ],
+          [
+            "d1_6",
+            "160"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": null,
+        "final_page": 2,
+        "page_selects": [
+          [
+            "pre-fd1",
+            2,
+            false
+          ],
+          [
+            "write-fd1",
+            2,
+            false
+          ],
+          [
+            "write-fd0",
+            2,
+            false
+          ],
+          [
+            "refresh-fd1",
+            2,
+            false
+          ],
+          [
+            "refresh-fd0",
+            2,
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "Qt decimal / generator packet",
+        "edits": [
+          "",
+          ""
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "0000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "10000"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "10000",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "Qt decimal / generator packet",
+        "edits": [
+          "bad",
+          " "
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "0000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "0000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "inf"
+          ],
+          [
+            "d1_6",
+            "inf"
+          ]
+        ],
+        "later_display": [
+          "inf",
+          "inf"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "Qt decimal / generator packet",
+        "edits": [
+          "  125.5 ",
+          "1.5625e2"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "4f0000008280e60a",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "4000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "126.582"
+          ],
+          [
+            "d1_6",
+            "156.25"
+          ]
+        ],
+        "later_display": [
+          "126.582",
+          "156.25"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "Qt decimal / generator packet",
+        "edits": [
+          "-125",
+          "125.25"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "b000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "4f000000b6f2710d",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "56.5482"
+          ],
+          [
+            "d1_6",
+            "125.25"
+          ]
+        ],
+        "later_display": [
+          "56.5482",
+          "125.25"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "Qt decimal / generator packet",
+        "edits": [
+          "125.25",
+          ""
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "4f000000b6f2710d",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "125"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "125",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "Qt decimal / generator packet",
+        "edits": [
+          "640",
+          "32"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "0f0000000000000a",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3800000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "645.161"
+          ],
+          [
+            "d1_6",
+            "176.991"
+          ]
+        ],
+        "later_display": [
+          "645.161",
+          "176.991"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "Qt decimal / generator packet",
+        "edits": [
+          "96.0625",
+          "151.9375"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "68000000d2119501",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "410000007a88100d",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "95.4048"
+          ],
+          [
+            "d1_6",
+            "151.938"
+          ]
+        ],
+        "later_display": [
+          "95.4048",
+          "151.938"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "Qt decimal / generator packet",
+        "edits": [
+          "100",
+          "-0"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "6400000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "0000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "inf"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "inf"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "Qt decimal / generator packet",
+        "edits": [
+          " 12 5",
+          "100,5"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "0000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "0000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "inf"
+          ],
+          [
+            "d1_6",
+            "inf"
+          ]
+        ],
+        "later_display": [
+          "inf",
+          "inf"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "Qt decimal / generator packet",
+        "edits": [
+          "inf",
+          "nan"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "0000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "0000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "inf"
+          ],
+          [
+            "d1_6",
+            "inf"
+          ]
+        ],
+        "later_display": [
+          "inf",
+          "inf"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "Qt decimal / generator packet",
+        "edits": [
+          "100.25",
+          "100.75"
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "63000000b98d020c",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "6300000055de1604",
+            true
+          ]
+        ],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100.75"
+          ],
+          [
+            "d1_6",
+            "100.75"
+          ]
+        ],
+        "later_display": [
+          "100.75",
+          "100.75"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "D2 absent / internal lookup",
+        "edits": [
+          "95.875",
+          "ignored"
+        ],
+        "internal": true
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            14
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762276943,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            3164930127,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 3164930127,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "D2 absent / internal lookup",
+        "edits": [
+          "96",
+          "ignored"
+        ],
+        "internal": true
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762276943,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2695168079,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 2695168079,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "D2 absent / internal lookup",
+        "edits": [
+          "99.0625",
+          "ignored"
+        ],
+        "internal": true
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            7
+          ],
+          [
+            16,
+            25,
+            28,
+            1
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762276991,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2728722559,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 2728722559,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "D2 absent / internal lookup",
+        "edits": [
+          "100",
+          "ignored"
+        ],
+        "internal": true
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            0
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762276879,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2695168015,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 2695168015,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "D2 absent / internal lookup",
+        "edits": [
+          "101.8125",
+          "ignored"
+        ],
+        "internal": true
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            1
+          ],
+          [
+            16,
+            25,
+            28,
+            13
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762276895,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            3131375647,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 3131375647,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "D2 absent / internal lookup",
+        "edits": [
+          "125.99",
+          "ignored"
+        ],
+        "internal": true
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            25
+          ],
+          [
+            16,
+            25,
+            28,
+            15
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762277279,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            3198484895,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 3198484895,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "D2 absent / internal lookup",
+        "edits": [
+          "151",
+          "ignored"
+        ],
+        "internal": true
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            51
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762277695,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2695168831,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 2695168831,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "D2 absent / internal lookup",
+        "edits": [
+          "152.5",
+          "ignored"
+        ],
+        "internal": true
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            51
+          ],
+          [
+            16,
+            25,
+            28,
+            8
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762277695,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2963604287,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 2963604287,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "D2 absent / internal lookup",
+        "edits": [
+          "-2.5",
+          "ignored"
+        ],
+        "internal": true
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762276943,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2695168079,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 2695168079,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "D2 absent / internal lookup",
+        "edits": [
+          "bad",
+          "ignored"
+        ],
+        "internal": true
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762276943,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2695168079,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 2695168079,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "internal MMIO refusal mask 01",
+        "edits": [
+          "125.75",
+          "unused"
+        ],
+        "internal": true,
+        "refused_mmio_writes": [
+          0
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            25
+          ],
+          [
+            16,
+            25,
+            28,
+            12
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            false
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762277279,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            3097821599,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 17,
+          "0x10": 3097821599,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "internal MMIO refusal mask 04",
+        "edits": [
+          "125.75",
+          "unused"
+        ],
+        "internal": true,
+        "refused_mmio_writes": [
+          2
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            25
+          ],
+          [
+            16,
+            25,
+            28,
+            12
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            false
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            16,
+            2762277279,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            16,
+            3097821599,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 3097821599,
+          "0x40": 1073746496
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "internal MMIO refusal mask 10",
+        "edits": [
+          "125.75",
+          "unused"
+        ],
+        "internal": true,
+        "refused_mmio_writes": [
+          4
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            25
+          ],
+          [
+            16,
+            25,
+            28,
+            12
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762277279,
+            false
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            3097825039,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 3097825039,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "internal MMIO refusal mask 40",
+        "edits": [
+          "125.75",
+          "unused"
+        ],
+        "internal": true,
+        "refused_mmio_writes": [
+          6
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            25
+          ],
+          [
+            16,
+            25,
+            28,
+            12
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762277279,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            3097821599,
+            false
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 2762277279,
+          "0x40": 1107300928
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "internal MMIO refusal mask 55",
+        "edits": [
+          "125.75",
+          "unused"
+        ],
+        "internal": true,
+        "refused_mmio_writes": [
+          0,
+          2,
+          4,
+          6
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            25
+          ],
+          [
+            16,
+            25,
+            28,
+            12
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            false
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            false
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            16,
+            2762277279,
+            false
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            16,
+            3097825039,
+            false
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 17,
+          "0x10": 2762280719,
+          "0x40": 1073746496
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "internal MMIO refusal mask aa",
+        "edits": [
+          "125.75",
+          "unused"
+        ],
+        "internal": true,
+        "refused_mmio_writes": [
+          1,
+          3,
+          5,
+          7
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            25
+          ],
+          [
+            16,
+            25,
+            28,
+            12
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            false
+          ],
+          [
+            64,
+            33559104,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            false
+          ],
+          [
+            16,
+            2762277279,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            false
+          ],
+          [
+            16,
+            3097821599,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            false
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 3097821599,
+          "0x40": 33559104
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "internal MMIO refusal mask ff",
+        "edits": [
+          "125.75",
+          "unused"
+        ],
+        "internal": true,
+        "refused_mmio_writes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            25
+          ],
+          [
+            16,
+            25,
+            28,
+            12
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ],
+          [
+            "d1_6",
+            "200"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "200"
+        ],
+        "wait": null,
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            false
+          ],
+          [
+            64,
+            1073746496,
+            false
+          ],
+          [
+            64,
+            33559104,
+            false
+          ],
+          [
+            64,
+            1073746496,
+            false
+          ],
+          [
+            16,
+            2762277279,
+            false
+          ],
+          [
+            64,
+            1073746496,
+            false
+          ],
+          [
+            16,
+            3097825039,
+            false
+          ],
+          [
+            64,
+            1073746496,
+            false
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 17,
+          "0x10": 2762280719,
+          "0x40": 4672
+        }
+      }
+    },
+    {
+      "capture": {
+        "name": "capture ends at simulated EC boundary",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "wait": "pre-fd1/select",
+        "scratch": [
+          1296236714,
+          1111687355
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          1296236714,
+          1111687355
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [],
+        "later_display": [
+          "125",
+          "160"
+        ],
+        "wait": "pre-fd1/select",
+        "final_page": 0,
+        "page_selects": []
+      }
+    },
+    {
+      "capture": {
+        "name": "capture ends at simulated EC boundary",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "wait": "pre-fd1/e4",
+        "scratch": [
+          1296236714,
+          1111687355
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          1296236714,
+          1111687355
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [],
+        "later_display": [
+          "125",
+          "160"
+        ],
+        "wait": "pre-fd1/e4",
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "capture ends at simulated EC boundary",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "wait": "write-fd1/select",
+        "scratch": [
+          1296236714,
+          1111687355
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          1296236714,
+          1111687355
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [],
+        "later_display": [
+          "125",
+          "160"
+        ],
+        "wait": "write-fd1/select",
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "capture ends at simulated EC boundary",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "wait": "write-fd1/block",
+        "scratch": [
+          1296236714,
+          1111687355
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          1296236714,
+          1111687355
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [],
+        "later_display": [
+          "125",
+          "160"
+        ],
+        "wait": "write-fd1/block",
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "capture ends at simulated EC boundary",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "wait": "write-fd0/select",
+        "scratch": [
+          1296236714,
+          1111687355
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111687355
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [],
+        "later_display": [
+          "125",
+          "160"
+        ],
+        "wait": "write-fd0/select",
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "capture ends at simulated EC boundary",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "wait": "write-fd0/block",
+        "scratch": [
+          1296236714,
+          1111687355
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111687355
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [],
+        "later_display": [
+          "125",
+          "160"
+        ],
+        "wait": "write-fd0/block",
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "capture ends at simulated EC boundary",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "wait": "refresh-fd1/e5",
+        "scratch": [
+          1296236714,
+          1111687355
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ],
+          [
+            1,
+            1111703168
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111703168
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [],
+        "later_display": [
+          "125",
+          "160"
+        ],
+        "wait": "refresh-fd1/e5",
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "capture ends at simulated EC boundary",
+        "edits": [
+          "125",
+          "160"
+        ],
+        "wait": "refresh-fd0/e0",
+        "scratch": [
+          1296236714,
+          1111687355
+        ],
+        "strap": 1
+      },
+      "both_native_results": {
+        "apply_requests": [
+          [
+            "block",
+            "write-fd1",
+            1,
+            "5000000000000000",
+            true
+          ],
+          [
+            "block",
+            "write-fd0",
+            1,
+            "3e00000000000008",
+            true
+          ]
+        ],
+        "scratch_writes": [
+          [
+            0,
+            1296249044
+          ],
+          [
+            1,
+            1111703168
+          ]
+        ],
+        "scratch_after": [
+          1296249044,
+          1111703168
+        ],
+        "fch_bit_field_requests": [],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "124.224"
+          ]
+        ],
+        "later_display": [
+          "124.224",
+          "160"
+        ],
+        "wait": "refresh-fd0/e0",
+        "final_page": 1,
+        "page_selects": [
+          [
+            "pre-fd1",
+            0,
+            true
+          ],
+          [
+            "write-fd1",
+            1,
+            true
+          ],
+          [
+            "write-fd0",
+            1,
+            true
+          ],
+          [
+            "refresh-fd1",
+            1,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "capture": {
+        "name": "internal write followed by hidden CLK0 read wait",
+        "edits": [
+          "125.5",
+          "edited hidden"
+        ],
+        "internal": true,
+        "wait": "refresh-fd0/e0"
+      },
+      "both_native_results": {
+        "apply_requests": [],
+        "scratch_writes": [],
+        "scratch_after": [
+          0,
+          0
+        ],
+        "fch_bit_field_requests": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            25
+          ],
+          [
+            16,
+            25,
+            28,
+            8
+          ]
+        ],
+        "apply_kept_typed_text": true,
+        "later_refresh_updates": [
+          [
+            "d1_5",
+            "100"
+          ]
+        ],
+        "later_display": [
+          "100",
+          "edited hidden"
+        ],
+        "wait": "refresh-fd0/e0",
+        "final_page": 1,
+        "page_selects": [
+          [
+            "refresh-fd1",
+            0,
+            true
+          ],
+          [
+            "refresh-fd0",
+            1,
+            true
+          ]
+        ],
+        "fch_register_writes": [
+          [
+            8,
+            16,
+            true
+          ],
+          [
+            64,
+            1073746496,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2762277279,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ],
+          [
+            16,
+            2963603871,
+            true
+          ],
+          [
+            64,
+            1107300928,
+            true
+          ]
+        ],
+        "fch_registers_after": {
+          "0x8": 16,
+          "0x10": 2963603871,
+          "0x40": 1107300928
+        }
+      }
+    }
+  ],
+  "extreme_input_cases": [
+    {
+      "edit1_and_edit0": "1e-20",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "1e-20",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "-1e-20",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "-1e-20",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "1e200",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "1e200",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            2147483648
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            2147483648
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "-1e200",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "-1e200",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "inf",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "inf",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            2147483648
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            2147483648
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "-inf",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "-inf",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "nan",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "nan",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "-0",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "-0",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "1e309",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "1e309",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            2147483648
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            2147483648
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "4.9e-324",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "4.9e-324",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "4.656612873077392578125e-6",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "4.656612873077392578125e-6",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "4.656612874e-6",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "ff000000403e3109",
+          "ff000000403e3109"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "39.1275",
+          "39.1275"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "ff000000403e3109",
+          "ff000000403e3109"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "39.1275",
+          "39.1275"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "4.656612874e-6",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "6.25e-7",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0000000000feffff",
+          "0000000000feffff"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "625",
+          "625"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        "scratch": [
+          "0x4d430000",
+          "0x42430000"
+        ],
+        "display": [
+          "inf",
+          "inf"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "6.25e-7",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "2622.5",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "0300000038af020d",
+          "0300000038af020d"
+        ],
+        "scratch": [
+          "0x4d47006a",
+          "0x4247006a"
+        ],
+        "display": [
+          "2622.5",
+          "2622.5"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "0300000038af020d",
+          "0300000038af020d"
+        ],
+        "scratch": [
+          "0x4d47006a",
+          "0x4247006a"
+        ],
+        "display": [
+          "2622.5",
+          "2622.5"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "2622.5",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            51
+          ],
+          [
+            16,
+            25,
+            28,
+            8
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            51
+          ],
+          [
+            16,
+            25,
+            28,
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "edit1_and_edit0": "-125.5",
+      "internal": false,
+      "linux": {
+        "packets": [
+          "b10000007e7f19f5",
+          "b10000007e7f19f5"
+        ],
+        "scratch": [
+          "0xffffcefa",
+          "0xffffcefa"
+        ],
+        "display": [
+          "51.997",
+          "51.997"
+        ],
+        "fch_fields": []
+      },
+      "windows": {
+        "packets": [
+          "b10000007e7f19f5",
+          "b10000007e7f19f5"
+        ],
+        "scratch": [
+          "0xffffcefa",
+          "0xffffcefa"
+        ],
+        "display": [
+          "51.997",
+          "51.997"
+        ],
+        "fch_fields": []
+      }
+    },
+    {
+      "edit1_and_edit0": "-125.5",
+      "internal": true,
+      "linux": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      },
+      "windows": {
+        "packets": [],
+        "scratch": [
+          "0x4d430001",
+          "0x42430002"
+        ],
+        "display": [
+          "100",
+          "200"
+        ],
+        "fch_fields": [
+          [
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            64,
+            25,
+            25,
+            1
+          ],
+          [
+            16,
+            4,
+            12,
+            4
+          ],
+          [
+            16,
+            25,
+            28,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "legacy_quirk": [
+    "tr5_manual_clock_scratch_ignores_fd_refusal",
+    "tr5_manual_internal_refresh_reads_external",
+    "tr5_manual_fd1_read_uses_fd0_fraction",
+    "tr5_manual_out_of_range_divider_abi_rounding",
+    "tr5_manual_scratch_value_overwrites_tag"
+  ],
+  "case_counts": {
+    "linux_manual": 65,
+    "windows_manual": 65,
+    "linux_menu": 6,
+    "windows_menu": 10,
+    "linux_ctor": 2,
+    "windows_ctor": 2,
+    "linux_extreme": 30,
+    "windows_extreme": 30
+  },
+  "original_instruction_cases": 210,
+  "r6": "Follow the fallback tr5_mb refresh past the first two clock setters to its first supply read, including the branch selecting between the two controller families. The generator readback and simulated FCH update request do not establish that a physical clock changed."
+}

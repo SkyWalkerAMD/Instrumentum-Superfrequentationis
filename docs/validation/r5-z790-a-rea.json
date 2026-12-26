@@ -1,0 +1,7329 @@
+{
+  "platform": "Z790",
+  "track": "A",
+  "hardware_accessed": false,
+  "source": "OCPak_1506/octool-linux/octool",
+  "source_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "address_space": "ELF ET_DYN RVA, image base 0",
+  "functions": {
+    "intel_memtime::timings_adl": {
+      "rva": "0x8aa9e0",
+      "size": 25054,
+      "sha256": "f317c6e07132c7212172f27ee6f8cf94df21d725b8aa9d4385d1fb86242599e8",
+      "instructions": [
+        {
+          "rva": "0x8ab151",
+          "bytes": "e84a5d98ff",
+          "instruction": "call 0x230ea0"
+        },
+        {
+          "rva": "0x8acb40",
+          "bytes": "e85b4398ff",
+          "instruction": "call 0x230ea0"
+        },
+        {
+          "rva": "0x8acbf7",
+          "bytes": "e834008aff",
+          "instruction": "call 0x14cc30"
+        },
+        {
+          "rva": "0x8acc83",
+          "bytes": "488d356948db00",
+          "instruction": "lea rsi, [rip + 0xdb4869]"
+        },
+        {
+          "rva": "0x8acc99",
+          "bytes": "488d356448db00",
+          "instruction": "lea rsi, [rip + 0xdb4864]"
+        },
+        {
+          "rva": "0x8accac",
+          "bytes": "488d355d48db00",
+          "instruction": "lea rsi, [rip + 0xdb485d]"
+        },
+        {
+          "rva": "0x8accc6",
+          "bytes": "488d35342bd300",
+          "instruction": "lea rsi, [rip + 0xd32b34]"
+        },
+        {
+          "rva": "0x8acccd",
+          "bytes": "c78530fcffff74585044",
+          "instruction": "mov dword ptr [rbp - 0x3d0], 0x44505874"
+        },
+        {
+          "rva": "0x8acce9",
+          "bytes": "b84c4c0000",
+          "instruction": "mov eax, 0x4c4c"
+        },
+        {
+          "rva": "0x8ad2b7",
+          "bytes": "ba1a000000",
+          "instruction": "mov edx, 0x1a"
+        },
+        {
+          "rva": "0x8ad309",
+          "bytes": "48b8bce00000bce00000",
+          "instruction": "movabs rax, 0xe0bc0000e0bc"
+        },
+        {
+          "rva": "0x8ad326",
+          "bytes": "48b888e0000050e00000",
+          "instruction": "movabs rax, 0xe0500000e088"
+        },
+        {
+          "rva": "0x8ad337",
+          "bytes": "48b850e0000074e00000",
+          "instruction": "movabs rax, 0xe0740000e050"
+        },
+        {
+          "rva": "0x8ad454",
+          "bytes": "48b80400000001000000",
+          "instruction": "movabs rax, 0x100000004"
+        },
+        {
+          "rva": "0x8ad4a2",
+          "bytes": "48b80700000005000000",
+          "instruction": "movabs rax, 0x500000007"
+        },
+        {
+          "rva": "0x8ad4d5",
+          "bytes": "48b81500000013000000",
+          "instruction": "movabs rax, 0x1300000015"
+        },
+        {
+          "rva": "0x8ad508",
+          "bytes": "48b8140000000e000000",
+          "instruction": "movabs rax, 0xe00000014"
+        },
+        {
+          "rva": "0x8ad54e",
+          "bytes": "48b80d00000007000000",
+          "instruction": "movabs rax, 0x70000000d"
+        },
+        {
+          "rva": "0x8ad928",
+          "bytes": "4983fc1a",
+          "instruction": "cmp r12, 0x1a"
+        },
+        {
+          "rva": "0x8ad946",
+          "bytes": "420334a0",
+          "instruction": "add esi, dword ptr [rax + r12*4]"
+        },
+        {
+          "rva": "0x8ad94a",
+          "bytes": "e8513598ff",
+          "instruction": "call 0x230ea0"
+        },
+        {
+          "rva": "0x8ad9b8",
+          "bytes": "448b02",
+          "instruction": "mov r8d, dword ptr [rdx]"
+        },
+        {
+          "rva": "0x8ad9c5",
+          "bytes": "8b7204",
+          "instruction": "mov esi, dword ptr [rdx + 4]"
+        },
+        {
+          "rva": "0x8ad9ce",
+          "bytes": "e8edc3c0ff",
+          "instruction": "call 0x4b9dc0"
+        },
+        {
+          "rva": "0x8ada44",
+          "bytes": "e807e589ff",
+          "instruction": "call 0x14bf50"
+        },
+        {
+          "rva": "0x8ada4f",
+          "bytes": "e8dcf189ff",
+          "instruction": "call 0x14cc30"
+        },
+        {
+          "rva": "0x8afb93",
+          "bytes": "e8c8d789ff",
+          "instruction": "call 0x14d360"
+        },
+        {
+          "rva": "0x8afc64",
+          "bytes": "e8e7f1b700",
+          "instruction": "call 0x142ee50"
+        },
+        {
+          "rva": "0x8afce4",
+          "bytes": "e887dd5800",
+          "instruction": "call 0xe3da70"
+        },
+        {
+          "rva": "0x8afcfb",
+          "bytes": "e8f0e95000",
+          "instruction": "call 0xdbe6f0"
+        }
+      ]
+    },
+    "intel_adl_memtime::timings_adl3": {
+      "rva": "0x3043b0",
+      "size": 13982,
+      "sha256": "3efb87880b9323a58f804b72159dac9b33605350d81da8ba0e5b19cdc536fe8d",
+      "instructions": [
+        {
+          "rva": "0x305c3a",
+          "bytes": "488d35f7ad2c01",
+          "instruction": "lea rsi, [rip + 0x12cadf7]"
+        },
+        {
+          "rva": "0x305c4e",
+          "bytes": "488d35edad2c01",
+          "instruction": "lea rsi, [rip + 0x12caded]"
+        },
+        {
+          "rva": "0x305c5f",
+          "bytes": "488d35e1ad2c01",
+          "instruction": "lea rsi, [rip + 0x12cade1]"
+        },
+        {
+          "rva": "0x305cc7",
+          "bytes": "c78424b803000008000000",
+          "instruction": "mov dword ptr [rsp + 0x3b8], 8"
+        },
+        {
+          "rva": "0x305cb5",
+          "bytes": "48b80600000006000000",
+          "instruction": "movabs rax, 0x600000006"
+        },
+        {
+          "rva": "0x305d20",
+          "bytes": "48b90c00000008000000",
+          "instruction": "movabs rcx, 0x80000000c"
+        },
+        {
+          "rva": "0x305d77",
+          "bytes": "48b91700000014000000",
+          "instruction": "movabs rcx, 0x1400000017"
+        },
+        {
+          "rva": "0x305d98",
+          "bytes": "48b81f00000018000000",
+          "instruction": "movabs rax, 0x180000001f"
+        },
+        {
+          "rva": "0x305ed2",
+          "bytes": "428b34a0",
+          "instruction": "mov esi, dword ptr [rax + r12*4]"
+        },
+        {
+          "rva": "0x305f15",
+          "bytes": "448b02",
+          "instruction": "mov r8d, dword ptr [rdx]"
+        },
+        {
+          "rva": "0x305f22",
+          "bytes": "8b4a04",
+          "instruction": "mov ecx, dword ptr [rdx + 4]"
+        },
+        {
+          "rva": "0x305f30",
+          "bytes": "e8cb50f3ff",
+          "instruction": "call 0x23b000"
+        },
+        {
+          "rva": "0x305fb9",
+          "bytes": "e8925fe4ff",
+          "instruction": "call 0x14bf50"
+        },
+        {
+          "rva": "0x305fc4",
+          "bytes": "e8676ce4ff",
+          "instruction": "call 0x14cc30"
+        }
+      ]
+    },
+    "intel_adl_memtime::getval_frommem2": {
+      "rva": "0x23b000",
+      "size": 218,
+      "sha256": "b8be0513e203258a024688f46e79add8f3ee76a234069b56c47d98bc0cdfa4fa",
+      "instructions": [
+        {
+          "rva": "0x23b072",
+          "bytes": "792b",
+          "instruction": "jns 0x23b09f"
+        },
+        {
+          "rva": "0x23b082",
+          "bytes": "741b",
+          "instruction": "je 0x23b09f"
+        },
+        {
+          "rva": "0x23b09d",
+          "bytes": "78e1",
+          "instruction": "js 0x23b080"
+        }
+      ]
+    },
+    "RW_MMIO::Rd_MMIO": {
+      "rva": "0x230ea0",
+      "size": 27,
+      "sha256": "cc19bc51cc75461e86523d026504a503dc9c7ccd920099777716f6aa0295b73a",
+      "instructions": [
+        {
+          "rva": "0x230ea0",
+          "bytes": "f30f1efa",
+          "instruction": "endbr64 "
+        }
+      ]
+    },
+    "Read_MMIO": {
+      "rva": "0x36ef70",
+      "size": 228,
+      "sha256": "ac6e5dfdc0c9b35d342d6dcfd836f5dbbd4153947513b9a64aeb2811c621179b",
+      "instructions": [
+        {
+          "rva": "0x36ef70",
+          "bytes": "f30f1efa",
+          "instruction": "endbr64 "
+        }
+      ]
+    }
+  },
+  "controls": [
+    {
+      "name": "reset_on_command",
+      "offset": "0xe0bc",
+      "high": 4,
+      "low": 1
+    },
+    {
+      "name": "reset_delay",
+      "offset": "0xe0bc",
+      "high": 7,
+      "low": 5
+    },
+    {
+      "name": "tCAL",
+      "offset": "0xe088",
+      "high": 21,
+      "low": 19
+    },
+    {
+      "name": "tXPDLL",
+      "offset": "0xe050",
+      "high": 20,
+      "low": 14
+    },
+    {
+      "name": "tXP",
+      "offset": "0xe050",
+      "high": 13,
+      "low": 7
+    }
+  ],
+  "counts": {
+    "standalone_full_page_or_interrupted": 89,
+    "dual_source_pairs": 8,
+    "native_executions": 105
+  },
+  "scope": {
+    "page": "Original prologue to 0x8aaed0, then continuous 0x8ab0bb through all printed groups, the native std::string extraction, QString conversion, the single setText and scroll restoration at 0x8afd00, or an earlier observed wait. The libstdc++ stream constructor interval is replaced by an in-memory stream. Its width, bytes and position are preserved through the original string and widget arguments. External containers, stream, Qt, MMIO, capability and optional supplementary summary calls use simulated storage; other MMIO payloads default to zero except the explicit RTL and comparison words. This is an original-call-boundary replay.",
+    "unknown_payload": "A supplied zero or all-ones witness permits observing control flow after a missing word. Its page hash belongs only to that witness. The field value in the capture stays unknown.",
+    "pair": "The common trefsbrd label binds to MMIO E008[31:24] on its fourth independent adjacent-row read and to independent mailbox index 8[31:24] on the third ADL Times group read. trefsbrd_A0 uses a different slice. The five new reset/power labels belong to the MMIO window. No equivalent ADL Times mailbox bindings for them were established. A mailbox formatted value is recorded at the integer insertion, independently of MMIO publication.",
+    "transport": "The native 64-bit completion predicate at 0x36e150 is run for every supplied kmod completion sample. An external trace timeout terminates observation."
+  },
+  "legacy_quirk": [
+    "null_mapping_streams_zero",
+    "unbounded_completion_poll",
+    "z790_adl_settext_restores_only_vertical_scroll",
+    "z790_adl_mailbox_unconfirmed_value_printed"
+  ],
+  "new_legacy_quirks": [],
+  "cases": [
+    {
+      "case": "five distinct read words",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "392bfce59286533b07666f3ab80d18cfeff8356440acff09c9bddb3b452539b6",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "five distinct read words",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "392bfce59286533b07666f3ab80d18cfeff8356440acff09c9bddb3b452539b6",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "later sixth read ends observation before page publication",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 5,
+      "reads_entered_in_group": 6,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "five distinct read words",
+      "bank": 1,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "392bfce59286533b07666f3ab80d18cfeff8356440acff09c9bddb3b452539b6",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "five distinct read words",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "392bfce59286533b07666f3ab80d18cfeff8356440acff09c9bddb3b452539b6",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "later sixth read ends observation before page publication",
+      "bank": 1,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 5,
+      "reads_entered_in_group": 6,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 0",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          1
+        ],
+        [
+          "mapped",
+          2
+        ],
+        [
+          "mapped",
+          4
+        ],
+        [
+          "mapped",
+          8
+        ],
+        [
+          "mapped",
+          16
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 1",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          2
+        ],
+        [
+          "mapped",
+          4
+        ],
+        [
+          "mapped",
+          8
+        ],
+        [
+          "mapped",
+          16
+        ],
+        [
+          "mapped",
+          32
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 1,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "73b57267f5630ed471b8080e601e86eaadfe87f638a124521c4b6785f5f584d1",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 2",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4
+        ],
+        [
+          "mapped",
+          8
+        ],
+        [
+          "mapped",
+          16
+        ],
+        [
+          "mapped",
+          32
+        ],
+        [
+          "mapped",
+          64
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "a6ffbfbc3a4097fcb2ded794d4dad5a788e142731c4be4900169c729bd5bacec",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 3",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          8
+        ],
+        [
+          "mapped",
+          16
+        ],
+        [
+          "mapped",
+          32
+        ],
+        [
+          "mapped",
+          64
+        ],
+        [
+          "mapped",
+          128
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 4,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 1,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "c9257ed5d4cc5c971c069eb712822c987cca44452d2b4051bf727ed79ec5f099",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 4",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          16
+        ],
+        [
+          "mapped",
+          32
+        ],
+        [
+          "mapped",
+          64
+        ],
+        [
+          "mapped",
+          128
+        ],
+        [
+          "mapped",
+          256
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 8,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 1,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "7f291527306f60d46b11be2875e066280e4dd8da9feb508d34e20275c46bec0e",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 5",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          32
+        ],
+        [
+          "mapped",
+          64
+        ],
+        [
+          "mapped",
+          128
+        ],
+        [
+          "mapped",
+          256
+        ],
+        [
+          "mapped",
+          512
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 4,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "ef66c597f1dc0bc99e0e2b881391bb90541acf045c9876a658741b3eff3b1e11",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 6",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          64
+        ],
+        [
+          "mapped",
+          128
+        ],
+        [
+          "mapped",
+          256
+        ],
+        [
+          "mapped",
+          512
+        ],
+        [
+          "mapped",
+          1024
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 4,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 8,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "d94981aef4c691ae7fbe3e11a33ae2c75d5f1d9a3c00eea6b06df89dcd6871c0",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 7",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          128
+        ],
+        [
+          "mapped",
+          256
+        ],
+        [
+          "mapped",
+          512
+        ],
+        [
+          "mapped",
+          1024
+        ],
+        [
+          "mapped",
+          2048
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 16,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "ad715fc529d6f0504ec5362f6c320b6329b50ab15ae7a8ccd54b7b9d511dace8",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 8",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          256
+        ],
+        [
+          "mapped",
+          512
+        ],
+        [
+          "mapped",
+          1024
+        ],
+        [
+          "mapped",
+          2048
+        ],
+        [
+          "mapped",
+          4096
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 32,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "22aca397ee4ab646a58874e3bf53bd2f90c6ddb80e347f409c811e353f48050f",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 9",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          512
+        ],
+        [
+          "mapped",
+          1024
+        ],
+        [
+          "mapped",
+          2048
+        ],
+        [
+          "mapped",
+          4096
+        ],
+        [
+          "mapped",
+          8192
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 64,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "fcb77f05711414ca4820f3f30515f8ded3a2597621f5f6b5bb8a49a467947e48",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 10",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          1024
+        ],
+        [
+          "mapped",
+          2048
+        ],
+        [
+          "mapped",
+          4096
+        ],
+        [
+          "mapped",
+          8192
+        ],
+        [
+          "mapped",
+          16384
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 11",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          2048
+        ],
+        [
+          "mapped",
+          4096
+        ],
+        [
+          "mapped",
+          8192
+        ],
+        [
+          "mapped",
+          16384
+        ],
+        [
+          "mapped",
+          32768
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 1,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "dda3ecafd9e1991569c7bee21f7fe9fcec02742fa4df68ab91b26198974f0e19",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 12",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4096
+        ],
+        [
+          "mapped",
+          8192
+        ],
+        [
+          "mapped",
+          16384
+        ],
+        [
+          "mapped",
+          32768
+        ],
+        [
+          "mapped",
+          65536
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "0473fa05992bdaf23fc5f1841d896f0d9e117f5747ff7a52af1ed68e66c7893c",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 13",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          8192
+        ],
+        [
+          "mapped",
+          16384
+        ],
+        [
+          "mapped",
+          32768
+        ],
+        [
+          "mapped",
+          65536
+        ],
+        [
+          "mapped",
+          131072
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 4,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "7ea1107fa2ec529887609e77a9b4e2dec61e350e674e3f8376eeb080bb2871d6",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 14",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          16384
+        ],
+        [
+          "mapped",
+          32768
+        ],
+        [
+          "mapped",
+          65536
+        ],
+        [
+          "mapped",
+          131072
+        ],
+        [
+          "mapped",
+          262144
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 8,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "aa15de0ff063b37412ffb6607709bc5fa7e05ed9578b3fcfc5b99bb9fec332de",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 15",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          32768
+        ],
+        [
+          "mapped",
+          65536
+        ],
+        [
+          "mapped",
+          131072
+        ],
+        [
+          "mapped",
+          262144
+        ],
+        [
+          "mapped",
+          524288
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 16,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "b212fc825cf19b05c0c5ef591e8c7ee819fb07aacbb9f78b8bebcc87086090ea",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 16",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          65536
+        ],
+        [
+          "mapped",
+          131072
+        ],
+        [
+          "mapped",
+          262144
+        ],
+        [
+          "mapped",
+          524288
+        ],
+        [
+          "mapped",
+          1048576
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 32,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "84cba016636e4d9dda4a8dc8df17a2632e93cda1a214ff7bb1fed1b66a5dff25",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 17",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          131072
+        ],
+        [
+          "mapped",
+          262144
+        ],
+        [
+          "mapped",
+          524288
+        ],
+        [
+          "mapped",
+          1048576
+        ],
+        [
+          "mapped",
+          2097152
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 1,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 64,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "8214520cf68f9ff94be8933c6eace24aa42bfb78b36ffe093d0f7bb75ba33730",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 18",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          262144
+        ],
+        [
+          "mapped",
+          524288
+        ],
+        [
+          "mapped",
+          1048576
+        ],
+        [
+          "mapped",
+          2097152
+        ],
+        [
+          "mapped",
+          4194304
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6efd89e9f87d13e5558912e0803a81e9ad8422b974a5fa64d8c54b0856382976",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 19",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          524288
+        ],
+        [
+          "mapped",
+          1048576
+        ],
+        [
+          "mapped",
+          2097152
+        ],
+        [
+          "mapped",
+          4194304
+        ],
+        [
+          "mapped",
+          8388608
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 4,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "718eee012dcdee7ab8d140e2cef6d21e53d525c6c42b2c5df98ae59b619eef0f",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 20",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          1048576
+        ],
+        [
+          "mapped",
+          2097152
+        ],
+        [
+          "mapped",
+          4194304
+        ],
+        [
+          "mapped",
+          8388608
+        ],
+        [
+          "mapped",
+          16777216
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 21",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          2097152
+        ],
+        [
+          "mapped",
+          4194304
+        ],
+        [
+          "mapped",
+          8388608
+        ],
+        [
+          "mapped",
+          16777216
+        ],
+        [
+          "mapped",
+          33554432
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 22",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4194304
+        ],
+        [
+          "mapped",
+          8388608
+        ],
+        [
+          "mapped",
+          16777216
+        ],
+        [
+          "mapped",
+          33554432
+        ],
+        [
+          "mapped",
+          67108864
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 23",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          8388608
+        ],
+        [
+          "mapped",
+          16777216
+        ],
+        [
+          "mapped",
+          33554432
+        ],
+        [
+          "mapped",
+          67108864
+        ],
+        [
+          "mapped",
+          134217728
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 24",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          16777216
+        ],
+        [
+          "mapped",
+          33554432
+        ],
+        [
+          "mapped",
+          67108864
+        ],
+        [
+          "mapped",
+          134217728
+        ],
+        [
+          "mapped",
+          268435456
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 25",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          33554432
+        ],
+        [
+          "mapped",
+          67108864
+        ],
+        [
+          "mapped",
+          134217728
+        ],
+        [
+          "mapped",
+          268435456
+        ],
+        [
+          "mapped",
+          536870912
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 26",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          67108864
+        ],
+        [
+          "mapped",
+          134217728
+        ],
+        [
+          "mapped",
+          268435456
+        ],
+        [
+          "mapped",
+          536870912
+        ],
+        [
+          "mapped",
+          1073741824
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 27",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          134217728
+        ],
+        [
+          "mapped",
+          268435456
+        ],
+        [
+          "mapped",
+          536870912
+        ],
+        [
+          "mapped",
+          1073741824
+        ],
+        [
+          "mapped",
+          2147483648
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 28",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          268435456
+        ],
+        [
+          "mapped",
+          536870912
+        ],
+        [
+          "mapped",
+          1073741824
+        ],
+        [
+          "mapped",
+          2147483648
+        ],
+        [
+          "mapped",
+          1
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 29",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          536870912
+        ],
+        [
+          "mapped",
+          1073741824
+        ],
+        [
+          "mapped",
+          2147483648
+        ],
+        [
+          "mapped",
+          1
+        ],
+        [
+          "mapped",
+          2
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 30",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          1073741824
+        ],
+        [
+          "mapped",
+          2147483648
+        ],
+        [
+          "mapped",
+          1
+        ],
+        [
+          "mapped",
+          2
+        ],
+        [
+          "mapped",
+          4
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "single bit rotation 31",
+      "bank": 1,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          2147483648
+        ],
+        [
+          "mapped",
+          1
+        ],
+        [
+          "mapped",
+          2
+        ],
+        [
+          "mapped",
+          4
+        ],
+        [
+          "mapped",
+          8
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0x1e0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0x1e088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0x1e050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "6f8fe415f71c9954001cadb83cdb4b030d307546aade56742a6a6d8c32a8ec37",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6246,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_on_command valid mapped zero",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          0
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "0b9ac112f0446dd87d6ab0f7f779c2a00b14150ee2f566994f2ec91fc2117f69",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_on_command null mapping",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "null_mapping",
+          null
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": false,
+          "state": "null_mapping"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "0b9ac112f0446dd87d6ab0f7f779c2a00b14150ee2f566994f2ec91fc2117f69",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_on_command mapping result unavailable",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapping_result_missing",
+          null
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "mapping_result_missing"
+        }
+      ],
+      "staged_group_rows": 0,
+      "reads_entered_in_group": 1,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_on_command trace ends before read returns",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "not_captured"
+        }
+      ],
+      "staged_group_rows": 0,
+      "reads_entered_in_group": 1,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_on_command completion high-word alias and finite timeout",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            0,
+            4294967297,
+            2
+          ],
+          4294967275,
+          "error"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "waiting_at_trace_end",
+          "completion_reads_consumed": 3
+        }
+      ],
+      "staged_group_rows": 0,
+      "reads_entered_in_group": 1,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_on_command request diagnostic with returned payload",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            1
+          ],
+          4294967275,
+          "error"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": false,
+          "state": "error",
+          "completion_reads_consumed": 1
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "392bfce59286533b07666f3ab80d18cfeff8356440acff09c9bddb3b452539b6",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_on_command missing payload 0",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            1
+          ],
+          null,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "returned_word_missing",
+          "completion_reads_consumed": 1,
+          "witness_value": 0
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "0b9ac112f0446dd87d6ab0f7f779c2a00b14150ee2f566994f2ec91fc2117f69",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_on_command missing payload 4294967295",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            1
+          ],
+          null,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "returned_word_missing",
+          "completion_reads_consumed": 1,
+          "witness_value": 15
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "41af32a909595e8a03388a276f08bb3501bda5027114135c665d159330550bf1",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6249,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_on_command missing payload 0",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped_word_missing",
+          null
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "mapped_word_missing",
+          "witness_value": 0
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "0b9ac112f0446dd87d6ab0f7f779c2a00b14150ee2f566994f2ec91fc2117f69",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_on_command missing payload 4294967295",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped_word_missing",
+          null
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "mapped_word_missing",
+          "witness_value": 15
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "41af32a909595e8a03388a276f08bb3501bda5027114135c665d159330550bf1",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6249,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_delay valid mapped zero",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          0
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "c55496a808e1e7e6273014cef7f2373a05bad6226994d12f1138663042481810",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_delay null mapping",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "null_mapping",
+          null
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 0,
+          "confirmed": false,
+          "state": "null_mapping"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "c55496a808e1e7e6273014cef7f2373a05bad6226994d12f1138663042481810",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_delay mapping result unavailable",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapping_result_missing",
+          null
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "mapping_result_missing"
+        }
+      ],
+      "staged_group_rows": 1,
+      "reads_entered_in_group": 2,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_delay trace ends before read returns",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "not_captured"
+        }
+      ],
+      "staged_group_rows": 1,
+      "reads_entered_in_group": 2,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_delay completion high-word alias and finite timeout",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            0,
+            4294967297,
+            2
+          ],
+          4294967135,
+          "error"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "waiting_at_trace_end",
+          "completion_reads_consumed": 3
+        }
+      ],
+      "staged_group_rows": 1,
+      "reads_entered_in_group": 2,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_delay request diagnostic with returned payload",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          4294967135,
+          "error"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": false,
+          "state": "error",
+          "completion_reads_consumed": 1
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "392bfce59286533b07666f3ab80d18cfeff8356440acff09c9bddb3b452539b6",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_delay missing payload 0",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          null,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "returned_word_missing",
+          "completion_reads_consumed": 1,
+          "witness_value": 0
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "c55496a808e1e7e6273014cef7f2373a05bad6226994d12f1138663042481810",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_delay missing payload 4294967295",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          null,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "returned_word_missing",
+          "completion_reads_consumed": 1,
+          "witness_value": 7
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "661ea8aa2a69011cf3af9f763639e8c3fcd960a7f6c9de6fb9ad64028facbbf0",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_delay missing payload 0",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped_word_missing",
+          null
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "mapped_word_missing",
+          "witness_value": 0
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "c55496a808e1e7e6273014cef7f2373a05bad6226994d12f1138663042481810",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "reset_delay missing payload 4294967295",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped_word_missing",
+          null
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": null,
+          "confirmed": false,
+          "state": "mapped_word_missing",
+          "witness_value": 7
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "661ea8aa2a69011cf3af9f763639e8c3fcd960a7f6c9de6fb9ad64028facbbf0",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tCAL valid mapped zero",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          0
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "a0db26ee59e01a04065c3c7dc84dc6192bc75d65ba638688b68e2bc797735b7f",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tCAL null mapping",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "null_mapping",
+          null
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 0,
+          "confirmed": false,
+          "state": "null_mapping"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "a0db26ee59e01a04065c3c7dc84dc6192bc75d65ba638688b68e2bc797735b7f",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tCAL mapping result unavailable",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapping_result_missing",
+          null
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": null,
+          "confirmed": false,
+          "state": "mapping_result_missing"
+        }
+      ],
+      "staged_group_rows": 2,
+      "reads_entered_in_group": 3,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tCAL trace ends before read returns",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": null,
+          "confirmed": false,
+          "state": "not_captured"
+        }
+      ],
+      "staged_group_rows": 2,
+      "reads_entered_in_group": 3,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tCAL completion high-word alias and finite timeout",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            0,
+            4294967297,
+            2
+          ],
+          4292345855,
+          "error"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": null,
+          "confirmed": false,
+          "state": "waiting_at_trace_end",
+          "completion_reads_consumed": 3
+        }
+      ],
+      "staged_group_rows": 2,
+      "reads_entered_in_group": 3,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tCAL request diagnostic with returned payload",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          4292345855,
+          "error"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": false,
+          "state": "error",
+          "completion_reads_consumed": 1
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "392bfce59286533b07666f3ab80d18cfeff8356440acff09c9bddb3b452539b6",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tCAL missing payload 0",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          null,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": null,
+          "confirmed": false,
+          "state": "returned_word_missing",
+          "completion_reads_consumed": 1,
+          "witness_value": 0
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "a0db26ee59e01a04065c3c7dc84dc6192bc75d65ba638688b68e2bc797735b7f",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tCAL missing payload 4294967295",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          null,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": null,
+          "confirmed": false,
+          "state": "returned_word_missing",
+          "completion_reads_consumed": 1,
+          "witness_value": 7
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "41beb2d7feeef62855632a3a412368d1d1ab7d4c1f33070f7007261c74a17086",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tCAL missing payload 0",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped_word_missing",
+          null
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": null,
+          "confirmed": false,
+          "state": "mapped_word_missing",
+          "witness_value": 0
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "a0db26ee59e01a04065c3c7dc84dc6192bc75d65ba638688b68e2bc797735b7f",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tCAL missing payload 4294967295",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped_word_missing",
+          null
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": null,
+          "confirmed": false,
+          "state": "mapped_word_missing",
+          "witness_value": 7
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "41beb2d7feeef62855632a3a412368d1d1ab7d4c1f33070f7007261c74a17086",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXPDLL valid mapped zero",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          0
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "0135e180ec07ac3de48043f22b2febc747e400e76917a5b923ebf1c02d715069",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXPDLL null mapping",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "null_mapping",
+          null
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": false,
+          "state": "null_mapping"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "0135e180ec07ac3de48043f22b2febc747e400e76917a5b923ebf1c02d715069",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXPDLL mapping result unavailable",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapping_result_missing",
+          null
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "mapping_result_missing"
+        }
+      ],
+      "staged_group_rows": 3,
+      "reads_entered_in_group": 4,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXPDLL trace ends before read returns",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "not_captured"
+        }
+      ],
+      "staged_group_rows": 3,
+      "reads_entered_in_group": 4,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXPDLL completion high-word alias and finite timeout",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            0,
+            4294967297,
+            2
+          ],
+          4292395007,
+          "error"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "waiting_at_trace_end",
+          "completion_reads_consumed": 3
+        }
+      ],
+      "staged_group_rows": 3,
+      "reads_entered_in_group": 4,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXPDLL request diagnostic with returned payload",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          4292395007,
+          "error"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": false,
+          "state": "error",
+          "completion_reads_consumed": 1
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "392bfce59286533b07666f3ab80d18cfeff8356440acff09c9bddb3b452539b6",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXPDLL missing payload 0",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          null,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "returned_word_missing",
+          "completion_reads_consumed": 1,
+          "witness_value": 0
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "0135e180ec07ac3de48043f22b2febc747e400e76917a5b923ebf1c02d715069",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXPDLL missing payload 4294967295",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          null,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "returned_word_missing",
+          "completion_reads_consumed": 1,
+          "witness_value": 127
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "5a9549c4b8e9ff2f68b6490437c0de21e01d223f894e2c692587d0aedc8e39ee",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6249,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXPDLL missing payload 0",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped_word_missing",
+          null
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "mapped_word_missing",
+          "witness_value": 0
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "0135e180ec07ac3de48043f22b2febc747e400e76917a5b923ebf1c02d715069",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXPDLL missing payload 4294967295",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped_word_missing",
+          null
+        ],
+        [
+          "mapped",
+          4294955007
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "mapped_word_missing",
+          "witness_value": 127
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "5a9549c4b8e9ff2f68b6490437c0de21e01d223f894e2c692587d0aedc8e39ee",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6249,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXP valid mapped zero",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped",
+          0
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": true,
+          "state": "mapped"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "9a8410722c6bd09175f538dc8bd0a5fb72112449d276cf30d225747643d0b49e",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXP null mapping",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "null_mapping",
+          null
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 0,
+          "confirmed": false,
+          "state": "null_mapping"
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "9a8410722c6bd09175f538dc8bd0a5fb72112449d276cf30d225747643d0b49e",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXP mapping result unavailable",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapping_result_missing",
+          null
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "mapping_result_missing"
+        }
+      ],
+      "staged_group_rows": 4,
+      "reads_entered_in_group": 5,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXP trace ends before read returns",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "not_captured"
+        }
+      ],
+      "staged_group_rows": 4,
+      "reads_entered_in_group": 5,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXP completion high-word alias and finite timeout",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            0,
+            4294967297,
+            2
+          ],
+          4294955007,
+          "error"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "waiting_at_trace_end",
+          "completion_reads_consumed": 3
+        }
+      ],
+      "staged_group_rows": 4,
+      "reads_entered_in_group": 5,
+      "set_text_executed": false,
+      "widget_sha256": null,
+      "widget_used_substitute_word": false,
+      "text_bytes": null,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXP request diagnostic with returned payload",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          4294955007,
+          "error"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": false,
+          "state": "error",
+          "completion_reads_consumed": 1
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "392bfce59286533b07666f3ab80d18cfeff8356440acff09c9bddb3b452539b6",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXP missing payload 0",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          null,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "returned_word_missing",
+          "completion_reads_consumed": 1,
+          "witness_value": 0
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "9a8410722c6bd09175f538dc8bd0a5fb72112449d276cf30d225747643d0b49e",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXP missing payload 4294967295",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            1
+          ],
+          null,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "returned_word_missing",
+          "completion_reads_consumed": 1,
+          "witness_value": 127
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "d7c62c6aeec5d995bf9a16c6ceaacecee741d65bece72a4b26fb75b7f9a04403",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6249,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXP missing payload 0",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped_word_missing",
+          null
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "mapped_word_missing",
+          "witness_value": 0
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "9a8410722c6bd09175f538dc8bd0a5fb72112449d276cf30d225747643d0b49e",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6247,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "tXP missing payload 4294967295",
+      "bank": 0,
+      "mode": "mapped",
+      "inputs": [
+        [
+          "mapped",
+          4294967275
+        ],
+        [
+          "mapped",
+          4294967135
+        ],
+        [
+          "mapped",
+          4292345855
+        ],
+        [
+          "mapped",
+          4292395007
+        ],
+        [
+          "mapped_word_missing",
+          null
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": null,
+          "confirmed": false,
+          "state": "mapped_word_missing",
+          "witness_value": 127
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "d7c62c6aeec5d995bf9a16c6ceaacecee741d65bece72a4b26fb75b7f9a04403",
+      "widget_used_substitute_word": true,
+      "text_bytes": 6249,
+      "previous_trefsbrd": 0
+    },
+    {
+      "case": "completes after 102 nonready observations",
+      "bank": 0,
+      "mode": "kmod",
+      "inputs": [
+        [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          4294967275,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294967135,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292345855,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4292395007,
+          "ok"
+        ],
+        [
+          [
+            4294967297,
+            1
+          ],
+          4294955007,
+          "ok"
+        ]
+      ],
+      "fields": [
+        {
+          "field": "reset_on_command",
+          "offset": "0xe0bc",
+          "value": 5,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 103
+        },
+        {
+          "field": "reset_delay",
+          "offset": "0xe0bc",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tCAL",
+          "offset": "0xe088",
+          "value": 2,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXPDLL",
+          "offset": "0xe050",
+          "value": 98,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        },
+        {
+          "field": "tXP",
+          "offset": "0xe050",
+          "value": 31,
+          "confirmed": true,
+          "state": "ok",
+          "completion_reads_consumed": 2
+        }
+      ],
+      "staged_group_rows": 26,
+      "reads_entered_in_group": 26,
+      "set_text_executed": true,
+      "widget_sha256": "392bfce59286533b07666f3ab80d18cfeff8356440acff09c9bddb3b452539b6",
+      "widget_used_substitute_word": false,
+      "text_bytes": 6248,
+      "previous_trefsbrd": 0
+    }
+  ],
+  "dual_source": [
+    {
+      "target": 1,
+      "mmio_controller": 0,
+      "mmio_mode": "mapped",
+      "mmio_input": "0x90000000",
+      "mmio_staged": 144,
+      "mmio_published": 144,
+      "widget_sha256": "61d76e228a4be6d79579e2ab08eb7aeb9eb336b33c28695c53526c594d386069",
+      "mailbox_supplied_replies": 1,
+      "mailbox_first_reply": "0x12000000",
+      "mailbox_last_reply": "0x12000000",
+      "mailbox": {
+        "request": "0x8001081e00000000",
+        "reads": 1,
+        "last_reply": "0x12000000",
+        "field": "trefsbrd",
+        "formatted": 18,
+        "confirmed": true
+      }
+    },
+    {
+      "target": 2,
+      "mmio_controller": 0,
+      "mmio_mode": "kmod",
+      "mmio_input": "0x43000000",
+      "mmio_staged": 67,
+      "mmio_published": 67,
+      "widget_sha256": "6ee24ea63ef23a84af12199b8cab4a65e275be5523611c71c3b01bb7f16a4213",
+      "mailbox_supplied_replies": 1,
+      "mailbox_first_reply": "0x7a000000",
+      "mailbox_last_reply": "0x7a000000",
+      "mailbox": {
+        "request": "0x8002081e00000000",
+        "reads": 1,
+        "last_reply": "0x7a000000",
+        "field": "trefsbrd",
+        "formatted": 122,
+        "confirmed": true
+      }
+    },
+    {
+      "target": 3,
+      "mmio_controller": 1,
+      "mmio_mode": "mapped",
+      "mmio_input": "0x0",
+      "mmio_staged": 0,
+      "mmio_published": 0,
+      "widget_sha256": "392bfce59286533b07666f3ab80d18cfeff8356440acff09c9bddb3b452539b6",
+      "mailbox_supplied_replies": 1,
+      "mailbox_first_reply": "0x3d0000000",
+      "mailbox_last_reply": "0x3d0000000",
+      "mailbox": {
+        "request": "0x8003081e00000000",
+        "reads": 1,
+        "last_reply": "0x3d0000000",
+        "field": "trefsbrd",
+        "formatted": 208,
+        "confirmed": false
+      }
+    },
+    {
+      "target": 4,
+      "mmio_controller": 1,
+      "mmio_mode": "kmod",
+      "mmio_input": "0xf0000000",
+      "mmio_staged": 240,
+      "mmio_published": 240,
+      "widget_sha256": "eee72dfe2dd2ea7ee39e4268f929d18b8792c16be1ed5de5a37df67ccd18990b",
+      "mailbox_supplied_replies": 1,
+      "mailbox_first_reply": "0x0",
+      "mailbox_last_reply": "0x0",
+      "mailbox": {
+        "request": "0x8004081e00000000",
+        "reads": 1,
+        "last_reply": "0x0",
+        "field": "trefsbrd",
+        "formatted": 0,
+        "confirmed": true
+      }
+    },
+    {
+      "target": 2,
+      "mmio_controller": 0,
+      "mmio_mode": "mapped",
+      "mmio_input": "0x12000000",
+      "mmio_staged": 18,
+      "mmio_published": 18,
+      "widget_sha256": "a848f0b95238efa5e2b9c91eaaded616a6a1da69d506746240fc8bb27a3b4ee5",
+      "mailbox_supplied_replies": 101,
+      "mailbox_first_reply": "0x8000000045000000",
+      "mailbox_last_reply": "0xaa000000",
+      "mailbox": {
+        "request": "0x8002081e00000000",
+        "reads": 101,
+        "last_reply": "0xaa000000",
+        "field": "trefsbrd",
+        "formatted": 170,
+        "confirmed": true
+      }
+    },
+    {
+      "target": 3,
+      "mmio_controller": 1,
+      "mmio_mode": "kmod",
+      "mmio_input": "0xbb000000",
+      "mmio_staged": 187,
+      "mmio_published": 187,
+      "widget_sha256": "a5489f25ddaf682d2dfd8827029e50fb66e58679bb2b92e32a1499aae0d1bd70",
+      "mailbox_supplied_replies": 101,
+      "mailbox_first_reply": "0x8000000045000000",
+      "mailbox_last_reply": "0x8000000045000000",
+      "mailbox": {
+        "request": "0x8003081e00000000",
+        "reads": 101,
+        "last_reply": "0x8000000045000000",
+        "field": "trefsbrd",
+        "formatted": 69,
+        "confirmed": false
+      }
+    },
+    {
+      "target": 4,
+      "mmio_controller": 1,
+      "mmio_mode": "mapped",
+      "mmio_input": "0xcc000000",
+      "mmio_staged": 204,
+      "mmio_published": 204,
+      "widget_sha256": "9e2788dfa5f241b4db32c3ed4009b70805517646ff18f4cda0320f99094f57b9",
+      "mailbox_supplied_replies": 100,
+      "mailbox_first_reply": "0x8000000045000000",
+      "mailbox_last_reply": "0x8000000045000000",
+      "mailbox": {
+        "request": "0x8004081e00000000",
+        "reads": 100,
+        "last_reply": "0x8000000045000000",
+        "field": null,
+        "formatted": null,
+        "confirmed": false
+      }
+    },
+    {
+      "target": 1,
+      "mmio_controller": 0,
+      "mmio_mode": "kmod",
+      "mmio_input": "0x23000000",
+      "mmio_staged": 35,
+      "mmio_published": null,
+      "widget_sha256": null,
+      "mailbox_supplied_replies": 1,
+      "mailbox_first_reply": "0x45000000",
+      "mailbox_last_reply": "0x45000000",
+      "mailbox": {
+        "request": "0x8001081e00000000",
+        "reads": 1,
+        "last_reply": "0x45000000",
+        "field": "trefsbrd",
+        "formatted": 69,
+        "confirmed": true
+      }
+    }
+  ],
+  "R6": "Extend the same independently sampled 26-row group to tAONPD, tZQCS and refresh thresholds, and trace the post-group optional ODT/miscellaneous formatter."
+}

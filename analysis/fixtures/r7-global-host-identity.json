@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "host-bridge-identity",
+  "inputs": {
+    "edition": "windows",
+    "host_bridge_vendor": {"status": "ok", "captured_le": "8680", "native_length": null},
+    "host_bridge_device": {"status": "ok", "captured_le": "00a7", "native_length": null}
+  }
+}

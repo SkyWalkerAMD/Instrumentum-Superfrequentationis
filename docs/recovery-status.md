@@ -1,5 +1,108 @@
 # 功能还原状态
 
+## R9 全量 GUI ↔ CLI 1:1 对齐、实时硬件接线与 Deep REA 总集成（2026-12-26）
+
+R9（Wave 0–Wave 3）在 R8 共享核心与 44/44 云端 CI 绿灯基础上，完成了全部 **13 个域（`D01`–`D13`）、27 项 GUI ↔ CLI 1:1 映射目录、实时 Linux 硬件与 OS 设备惰性传输层、原版风格顶栏 `QMenuBar` 路由以及 35 项 Unicorn/Capstone 实证 ELF 差异修复**，详见 **[R9 GUI ↔ CLI 对齐与 Deep REA 总览](r9-gui-cli-parity.md)**：
+
+- **27 项 GUI ↔ CLI 权威目录与门禁**：[`gui/core/r9_parity_catalog.{h,cpp}`](../gui/core/r9_parity_catalog.cpp) 锁定全部 13 域 27 项（`r9-parity` 离线只读查询）；`cli/r8_commands.cpp`、`cli/r9_cli.cmake` 与 `cli/CMakeLists.txt` 完整接通 `cli/r9_d01_cmd.cpp`–`cli/r9_d13_cmd.cpp` 全部 27 条新命令与 `--help`（0 工厂调用），新增 `cli/tests/r9_parity_gate_test.cpp` 与 13 项域级 CLI 单测，并保持既有 71 条 `cli/commands.cpp::parse()` 命令与 `check-r7-coverage.py --check` 100% 不动。
+- **Qt5 GUI 全量挂载与零启动 I/O 保证**：`gui/r8_panels_mount.{h,cpp}` 严格保留既有 Tab `0`–`8` 索引不动，Tab `9`（`R8 Live Panels`）挂载 `D01`（9 面板）+ `D02`（4 面板），Tab `10`（`R9 Full Suite`）挂载 `D03`–`D13`（14 面板），覆盖 27/27 `guiObjectName`；`gui/r9_mainwindow_menus.{h,cpp}` 安装原版 5 组顶栏菜单（`Board Functions`、`CPU`、`Intel`、`DB Query`、`Others`）；`gui/r9_gui.pri` 完整注册全部 13 组 R9 控件与菜单路由（纯 `QtCore`/`QtGui`/`QtWidgets`、Qt 5.12 安全 API、0 构造硬件 I/O、0 启动活动定时器）；`gui/tests/regression.cpp` 增量新增 `r9MountedWindowParityAndMenus()` 挂载与菜单回归。
+- **实时硬件与 Linux OS 设备惰性层**：`gui/core/r9_live_transport.{h,cpp}` 与 `gui/platform/linux_r9_devices.{h,cpp}` 提供零构造系统调用的 MSR/MMIO/PCI/IO/EC、`/dev/i2c-*`、POSIX `termios` 串口/Cryo/I3C UART、`/sys` MCE/EDAC、`dlopen("libigcl.so")` + Intel DRM `hwmon` 及 `sched_setaffinity` 适配；`r9-flashec` / `R9D05FlashEcPanel` 维持 H01 实机刷写永久 `-EPERM` 硬拦截。
+- **Deep REA 与 35 项 ELF 实证修复**：通过 `analysis/tools/replay-r9-board-vrm.py`、`replay-r9-cpu-mem.py`、`replay-r9-delta46-i3c.py` 实跑原版 ELF x86_64 指令并修复 D01–D13 35 项核心协议/位域/缩放/时序差异（另去除 `gui/r8_unported_panels_widget.cpp:857` 重复 `.lighter(108)`、消除 `gui/r8_unported_panels_widget.cpp:877` vexing-parse 并隔离 `gui/core/r8_amd_gaps.h:435` 的 Qt `slots` 宏冲突）；新增 18 项双 ELF Ghidra 12.1.4 研究表（`r9_rea_studies.py`：`44598dc8` 233 函数 / `75c193b7` 235 函数，含 46/46 语义变更回调）、X870E Granite PM 301/301 流水线分解（276/301 静态生产者已追出，0 臆造物理单位）与 WRX90E 1405 8051 五 Bank 深度分析器。
+- **本地多工具链已验收 / 待云端 CI 与物理硬件边界**：本地已通过 MSVC 19.44 Release（`/W4 /WX`）**136/136**、静态 Clang 23.1.7（`-static`）**136/136**（`bad_dynamic=0`）+ **14/14** R9 CLI 测试、`zig c++` Linux x86_64 glibc 2.28 **37/37** CLI/OS 单元与 **17/17** 严格 Qt 5.12 桩 GUI 单元、以及 **13/13** 仓库与 REA 门禁脚本；真机 Qt `gui-regression` 运行、11 发行版打包矩阵及云端 Ghidra 12.1.4 研究为**未运行，等 CI**；实板硬件读写与物理调参未验证，X870E `same_boot_verified=false` / `mp5_commit_verified=false` / `physical_unit_verified=false` 保持不变。
+
+## R8.0–R8.5 总集成、离线全矩阵与 GitHub Actions CI 44/44 全绿概要（2026-12-26）
+
+R8 全阶段（R8.0–R8.5，19/19 工作包）已完成离线共享核心、驱动/HAL 45 函数矩阵、Qt5 GUI、无头 CLI、打包策略总集成、Windows + 离线 Ubuntu 24.04.5 LTS VM 全矩阵验收，以及分支 `codex/six-platform-panel-recovery` 提交 `62cf10e8` 上 **44/44 GitHub Actions CI 任务 100% 通过**，详见 **[R8 完整还原交付总览](r8-recovery-completion.md)**（关联 [R8 还原计划](r8-recovery-plan.md) · [新版 Linux 差异清册](validation/r8-linux-inventory.json) · [逐项缺口清单](validation/r8-linux-gaps.md)）：
+
+- **共享核心与动作注册**：新增 17 个 `gui/core/r8*.cpp` 模块、18 个注册入口、**181** 个 R8 捕获动作（`119` 可编辑 + `62` 只读，覆盖 R8.1 路由/Raw VRM、R8.2 总线/VRM、R8.3 新板 `gpt_mb`/`nvl_mb3`/`NVLPressureChartWidget` + 8 个原未动本体 + 6 板遗留缺口、R8.4 S01–S10 363 个原未评分回调），经 `gui/core/board_panel.cpp` 统一分派且与 R7 既有表 0 冲突；CTest 增至 **135** 项（117 既有 + 18 新增）。
+- **驱动/HAL 与合规锁定**：`port/kmod/octool_hwio.c`、`port/abi/octool_hwio_abi.h` 与 `port/hal/octool_hwio.{c,h}` 覆盖三版 `.ko`（6.2/6.8/6.17）45 函数矩阵并锁定 `port/ci/validate-local.py` SHA-256；Linux 真 POSIX 环境下 `verify_r85_packaging.py`（59/59、50 ELF / 0 RWE、`PK-01..08` 8/8、15/15 变异）、`inventory-r8-linux.py --check`、`check-r7-coverage.py --check` 与 `port/ci/validate-local.py` 全部通过。
+- **GUI 与 CLI 集成**：`gui/main.cpp` 通过 `gui/r8_panels_mount.cpp` 在既有 0–8 页后挂载 `"R8 Panels"`（13 个离线安全子页）；`cli/r8_commands.cpp` 新增只读离线 `r8-actions` 命令（181 动作），71 条既有 CLI 命令 100% 保持原样。
+- **本地 / VM / 云端 CI 已验证范围**：
+  - **本地 + 离线 VM**：MSVC 19.44 **135/135**、静态 Clang 23.1.7 **135/135**（PE `135/135 bad_dynamic=0`）、Linux GCC 13.3 **135/135**、GCC ASan+UBSan **21/21**（0 泄漏/0 UB）、Qt 5.15.13 双后端 **634/634**、静态 Qt 5.15.18 EL8 SDK（0 动态 `libQt5*`、Tab 9 13/13 子页、`window-probe`）以及 `port/hal` + 6/6 多内核桩（含 RHEL 9.5）全部通过。
+  - **GitHub Actions CI（`62cf10e8`，44/44 全绿）**：Round 1（`459acbaf`）暴露的 GCC 15 `-Werror=stringop-overflow=`（`r84_s02b_board_eng.cpp:761`）、GCC 14/15 `-Werror=dangling-reference`（6 文件 9 处 `{std::make_pair}/{qMakePair}`）及静态 Qt 5.15.18 `-no-icu` `QFileDialog` `directoryLoaded` 竞态（`regression.cpp`）已于 `62cf10e8` 全部闭环；随后 [`portable core`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51817244824) **4/4**（`ubuntu-22.04`/`24.04`+ASan/UBSan、`macos-15`、`windows-2022` 各 `135/135`）、[`headless CLI`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51817244754) **13/13**（11 发行版含 `el7..10`/`ubuntu20.04..26.04`/`debian11..13`）、[`portability`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51817244784) **26/26**（Rocky 8 / OL7 静态 Qt 5.15.18 各 `301/301`、11/11 真实 Kbuild `.ko`+QEMU `insmod`、11/11 原生桌面打包+`polkitd`/`pkexec`+`window-probe`+`check_elf`、确定性源码包）及 [`kmod-eexist.yml`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51820593635) **1/1**（`Linux 7.0.0-1020-azure` 真实 Kbuild+`insmod`+`-EEXIST`+`caps_valid: true`+`rmmod`）全部通过。
+- **仍需真实物理主板硬件验证的边界**：全部实板及新增外设的真实主板 VRM/EC/SMU/PCIe/I3C/SVID/PMIC 事务与物理调参效果均未做真机验收，实机 SPI EC 刷写保持拦截边界；X870E `same_boot_verified=false` / `mp5_commit_verified=false` 与 WRX90E BIOS 1405 外部硬件未知项继续严格保留。
+
+下面的 R7 数字继续沿用旧版固定样本与台账（由 `check-r7-coverage.py --check` 独立守护）。
+
+## R7 六个平台与全项目覆盖
+
+R7 实现提交为 `ae3f0e1`，接续 R6 基线 `ef08469`。以两份固定的 OCTool 1.5.06 原件、WRX90E BIOS 1405 和 ProArt X870E BIOS 2503 为依据，**521 个有明确定义的控件、字段、操作结果及验收项中，329 个已有离线产品对照（63.15%），13 个只缺所列真机证据（2.50%），171 个已经研究但仍有软件或固件缺口（32.82%），8 个确认尚未还原其功能本体（1.54%）**。六块实板本轮采集均为零。每一项在台账中有唯一标识、适用板型、证据和判定范围。[逐项台账](validation/r7-coverage.json) · [重算程序](../analysis/tools/check-r7-coverage.py) · [两份原件的全局清册](validation/r7-project-qt-census.json)
+
+| 平台 | 可核对项 | 离线已还原 | 仅缺真机 | 已研究、仍有缺口 | 功能本体未动 | 已还原占比 |
+|---|---:|---:|---:|---:|---:|---:|
+| WRX90E | 34 | 23 | 2 | 9 | 0 | 67.65% |
+| W790 | 55 | 52 | 2 | 1 | 0 | 94.55% |
+| W890 | 75 | 62 | 2 | 11 | 0 | 82.67% |
+| TRX50 | 50 | 30 | 2 | 16 | 2 | 60.00% |
+| Z790 | 194 | 87 | 2 | 105 | 0 | 44.85% |
+| X870E | 103 | 69 | 3 | 31 | 0 | 66.99% |
+| 跨板系统功能与既有公共操作 | 30 | 24 | 0 | 0 | 6 | 80.00% |
+| **去重合计** | **521** | **329** | **13** | **171** | **8** | **63.15%** |
+
+分母的单位是一个能单独核对的结果，例如一个原编辑框的普通反馈、一个排在确定位置的时序值、一条板型判断或一次必须在实板上取得的对照。每种结果只计一次。四个通道对同一 ADL Times 行的验证仍算一项。WRX90E 和 TRX50 共用原类 `tr5_mb2` 的 20 个控件，因此表中 541 次板型归属折合 521 个不同结果。跨板组的 30 项包含 14 个 R7 共享捕获动作、10 个以既有验证为依据的公共操作，以及 6 个仅核到原窗体的功能。此百分比适用于这组逐项列出的对象，各列独立四舍五入。[六平台原清册生成器](../analysis/tools/check-r7-panel-inventories.py) · [R1–R4 端到端结果](validation/r1-r4-closeout.json) · [R5](validation/r5-regression.json) · [R6](validation/r6-regression.json)
+
+| 平台 | 实际原件、已恢复的代表结果和剩余工作 |
+|---|---|
+| WRX90E | 原命名面板与 EC 查看器共 24 个可编辑、选择或点击的控件。两版可复核 bank 输入、页面发布和窗口生命周期，Windows 命名面板的编辑读取和后续标签发布已有独立证据。1405 可从正常请求追到槽 5 的队列及活动字。三个独立调整/借用函数的正常来路、第二页选择器、Timer0 实际频率与分频、封装引脚及 PWM/DAC 换算仍待证。Windows 线程在 GUI 取页过程中改写数据的交错也仍有软件证据缺口。[原件清册](validation/r7-wrx90-inventory.json) · [8051 调用来源](validation/r7-wrx90-a-rea.json) · [整页发布](validation/r7-wrx90-b-sim.json) · [两版本与公共操作](validation/r7-wrx90-edition.json) |
+| W790 | 主板和独立 VRM 共 53 个操作控件，其中主板有 18 个编辑框，独立 VRM 窗口有四行，每行七个输入控件和一个 Apply 按钮。R1–R7 覆盖普通供电、负载线、OCP、MC_VCCD 及双时钟反馈。第一枚 Apply 已能按顺序组合四路控制器电压。MC_VCCD 和三路 EC 有单独的原件、样本与产品结果。八路一次提交的完整顺序及中断后状态仍需对照。[18 行与四路 VRM 原件](validation/r7-w790-inventory.json) · [独立 VRM 四行](validation/r6-w790-a-sim.json) · [MC_VCCD](validation/r6-w790-b-sim.json) · [双时钟](validation/r7-w790-d-sim.json) · [四路组合实现](../gui/core/r7_w790_platform.cpp) |
+| W890 | 主板和独立 VRM 共 73 个操作控件。六个主板输入与后续标签、五个 EC 回字、四路负载线，以及独立 VRM 的六行控件都有普通路径证据。每行有七个输入控件和一个 Apply 按钮。五个直接 EC 编辑的写入体、整枚主/次 Apply 的组合行为、Dis OCP 的控制器效果仍有缺口。隐藏 BCLK 控件及空回调已有原件记录。[原件与 19 个主板读数](validation/r7-w890-inventory.json) · [EC 标签](validation/r7-w890-b-sim.json) · [六个主板输入](validation/r7-w890-d-sim.json) · [独立 VRM](validation/r6-w890-b-sim.json) |
+| TRX50 | 原命名面板与备用面板共 46 个操作控件。已覆盖命名面板显示、备用时钟和八框反馈。备用第一枚 Apply 的十二框及 Enable 已有 Linux 正常路径，Windows 全槽仍待证。命名面板第二枚 Apply 的 Windows 弹窗前发布顺序与 Linux 不同。另有三个随备用路由显示的窗口实例，属于 `am5_tuners`、`am5_vrm_module` 两种原类。两个不同标题的 VRM 实例共计一个功能本体。这两种窗口各自的调参操作尚未移植。[三个原构造及显示点](validation/r7-trx50-inventory.json) · [备用第一枚 Apply](validation/r7-trx50-b-rea.json) · [八框反馈](validation/r7-trx50-c-sim.json) · [命名面板发布](validation/r7-trx50-d-sim.json) |
+| Z790 | `intel_ctl` 有 14 个已绑定的原按钮和 19 项 Settings。索引 5–10、17–18 的普通请求或报告已有直接对照，其他 11 项目前只能核到选择与显隐或通用 B7 功能。Linux MMIO 原页面每次显示 109 行，其中 31 行已有专门的原格式器捕获和产品解码，另 78 行在原页面可见。ADL Times 四个通道共核对 176 个值，计 44 个行位置。Windows 逐行等价、数值编辑以及 41 个保存名与 44 个描述符的下游绑定仍待证。另有 83 个字段的通用 B7 寄存器表，其采样和发布规则独立。[原件及两种格式器](validation/r7-z790-inventory.json) · [MMIO 新字段](validation/r7-z790-a-sim.json) · [Settings 写槽](validation/r7-z790-b-rea.json) · [四个 Linux 通道与 Windows 发布点](validation/r7-z790-c-rea.json) · [V/F 枚举](validation/r7-z790-d-sim.json) |
+| X870E | 301 个公共 PM 字中，45 个已有具体字段，R7 新增 15 个，合计 **60/301（19.93%）**。其余 241 个索引仍可按原始布局核对，功能名称、有效性或用途尚未逐字确定。语义分母采用已辨识的 60 个字段。18 个逐核行与 12 个逐目标行里，22 个有已知软件单位，8 个保留未标定的原量。本轮能重算其中三行的计数率。外部回复来源、运行时校准、真实核心映射仍有固件或采集缺口。独立输入的 `same_boot_verified`、`mp5_commit_verified` 都为 false。[PM 和固件清册](validation/r7-x870e-inventory.json) · [15 个新增字段](validation/r7-x870e-b-sim.json) · [三行计数率](validation/r7-x870e-c-sim.json) · [HOB 对照与证据边界](validation/r7-x870e-d-sim.json) |
+
+13 个仅缺真机的项目有明确的验收对象。每块板各占两项，一项是实际身份与原启动路由，一项是已有离线解码的实板普通读回。六种读回依次为 WRX90E 稳定 EC bank、W790 双时钟、W890 五路 EC、TRX50 两路负载线、Z790 只读 Linux 通道页，以及 X870E 精确版本 PM 快照。第十三项是 X870E 两份捕获确实来自同一次物理启动的独立归属证据。其余仍需补原函数、协议、固件单位或发行版等价性的项目保留在“已有研究、仍有缺口”。[既有硬件验收清单](hardware-acceptance.md) · [六种启动路由](validation/r7-global-route-rea.json) · [X870E 独立文件反例](validation/x870e-same-boot-audit.json)
+
+### 原函数与全项目原菜单
+
+另以一个原类成员函数或一个固定固件入口为单位，逐项评估 **144 个函数**。26 个函数的限定正常行为已有原件和产品对照（18.06%），110 个部分恢复（76.39%），8 个功能本体尚未移植（5.56%）。这个分母把同一函数服务于多个板型的情况合并。例如 W790/W890 的同一个主板菜单、两块 TR5 的同一个 `refresh`、AMD 和 Intel 公共路由，以及从多个证据重复到达的时序格式器都只占一项。真实硬件采样按上表独立计数。[逐函数地址、归属与判定](validation/r7-coverage.json) · [两版软件源窗口](validation/r7-shared-rea.json) · [固件源窗口](validation/r7-firmware-rea.json)
+
+| 平台 | 已评估原函数 | 限定正常行为已还原 | 部分 | 功能本体未动 |
+|---|---:|---:|---:|---:|
+| WRX90E | 19 | 4 | 15 | 0 |
+| W790 | 19 | 5 | 14 | 0 |
+| W890 | 22 | 6 | 16 | 0 |
+| TRX50 | 17 | 3 | 12 | 2 |
+| Z790 | 63 | 3 | 60 | 0 |
+| X870E | 17 | 2 | 15 | 0 |
+| 公共功能 | 15 | 4 | 5 | 6 |
+| **按原函数去重** | **144** | **26** | **110** | **8** |
+
+更早的原 ELF 分派实验在 39 个应用类中，从 **451 个 Qt 方法索引**分别到达 **451 个真实目标地址**。其中有 88 项也在这次的 144 函数表中。两个索引合计 **507 个有名字的原入口**，其中 363 项在本次函数体评级范围以外。这批方法包括通过合成 Qt 调用到达的成员。ELF 全文件共有 **42,122 个有符号的不同函数地址**，Windows PE 有 **31,884 个不同的展开记录起点**，后者可以包含同一函数的不同代码段。两版完整的原菜单到原生叶函数调用图仍未知。[39 类分派与 451 个目标](legacy-qt-callbacks.md) · [逐地址回放](validation/legacy-qt-callbacks-windows.json) · [ELF/PE 全文件原始统计](validation/r7-project-qt-census.json)
+
+Linux 的 Qt 元对象清册有 720 类、3,067 个方法、2,201 个槽，Windows 有 358 类、1,895 个方法、1,756 个槽。类名并集为 835，两版共有 243 个。这里包括 `QObject`、`QTimer`、`QWidget` 等外部框架和工作线程。对四种拥有完整控件枚举的板型，可核对 176 个不同的原编辑框、选择框和按钮。Z790 按原按钮、选择项、格式器行计数，X870E 按固件字段及操作计数。[Qt 清册](validation/r7-project-qt-census.json) · [原控件分母和逐对象名](validation/r7-coverage.json)
+
+两份原 `MainWindow::setupUi` 分别构造 87/91 个 `QAction`，其中 82/86 个挂入菜单。按对象名跨版本合并，得到 92 个已构造动作、**87 个在至少一版挂入菜单的动作**。21 个有路由或相关功能的实质研究，6 个可以核实仅还原启动菜单文字，60 个在这份清册中尚未逐一核定业务功能。那 6 个为 ARC Monitor、Cryo Cooler、DRAM RGB、Force Sensor（Windows 标题 Mount Compass）、Serial Mon 和 WHEA Monitor。每个都已用固定原 ELF 中由菜单函数直接调用原窗体构造函数的指令核对，并与当前 GUI、CLI 和捕获分派入口对照。加上前述两个 TRX50 调参窗，共有 8 个能够明确指出的未移植功能本体。[原菜单构造和挂载](validation/r7-global-init-rea.json) · [六条原调用与逐项菜单状态](validation/r7-coverage.json) · [现有产品页](../gui/main.cpp) · [受支持的菜单路由](../gui/core/r7_global_route.cpp)
+
+产品入口单独核到 **71 条一级 CLI 命令**、**111 个“捕获板名 × 动作”分派**、**94 个不同动作名**。同一个动作可同时接受两个板名。原生 PM、HOB、内存时序等文件还可走各自已有的专用入口。将 188 份原样板级捕获文件与 18 个派生读回或共有板型输入交给公共解码入口，两种编译器各得到 205 个接受结果，以及一个按预期返回 `-22` 的 W890 短块。111 种分派均至少有一个接受结果，4,319 条发布字段的完整规范化输出在两种编译器上一致。[原面板分派](../gui/core/board_panel.cpp) · [CLI 解析](../cli/commands.cpp) · [输入和输出摘要](validation/r7-coverage.json) · [MSVC 回归](validation/r7-msvc-regression.json) · [Clang 回归](validation/r7-clang-regression.json)
+
+复算可运行 `python analysis/tools/check-r7-coverage.py --check`。程序核对六条原 ELF 菜单构造调用、六板控件、原函数和产品注册。另加 `--product-probe <可执行文件>` 会重新执行 206 个公共解码输入并检查每个返回码、发布字段及输出摘要。探针可由仓库中的公共入口程序和 `cli/json.cpp` 链接同一版共享核心生成。真实 Qt 文件选择和界面断言另有专门结果。[复算工具](../analysis/tools/check-r7-coverage.py) · [探针源码](../analysis/tools/r6-workstation-boundary-probe.cpp) · [Qt 文件选择与界面回归](validation/r7-gui-integration.json)
+
+## R6 及早期还原记录
+
+六平台 R6 从 `a21e034` 接续，实现提交为 `17a64a6`。WRX90E BIOS 1405 已确认两个槽 5 正常请求源。EC 第 2 页索引 `0x24` 和调度器的 `F8A5.bit4` 经银行 7 到达 `0xa722`。越界值仍可从第 2 页读回。正常启动的 100 条 GPIO 配置与独立 Timer0 借用函数已有原指令证据。实际引脚、PWM/DAC 换算、服务毫秒周期和该借用函数的正常调用者仍待证。Windows `tr5_mb2` 的首次刷新与 Apply 已分别接入 FCH 两笔独立返回。[8051 原件](validation/r6-wrx90-a-rea.json) · [银行视图独立解码](validation/r6-wrx90-sleigh.json) · [Windows 原窗口](validation/r6-wrx90-b-rea.json)
+
+W790 新增独立 VRM 四路负载线与主板 MC_VCCD。W890 新增 B0/A4 与 AC 电压刷新及独立 VRM 四个非 MC 电源行。TRX50 备用窗口新增首路供电、八框 Apply，主窗口可分别查看待写页和后来读回的页。Z790 补入六个时序字段、独立 tREFi 来源和 OCMB 两种倍频操作。X870E 补入 `0x7cac` 配置恢复、两次 MP5 重建各自更新的字段、以及 PM 公共字 288、289、294。两份独立输入的 `same_boot_verified`、`mp5_commit_verified` 均保持 false。[GUI、CLI 与 R6 样本](original-board-panels.md#第六轮双线复验) · [六平台原函数与 R7 方向](validation/r6-platform-summary.md)
+
+R6 冻结实现的 Windows MSVC、Clang 共享核心各通过 83/83 项，零告警、零失败、零跳过。十二轨原件回放 13,638 次，独立模拟 21,862 项。六个平台与两项跨板复核另通过 1,460 次原件执行、2,408 次公共入口调用。新标记 35 项 `legacy_quirk`，另复验既有标记 17 项。无网 Linux CLI 通过 4,114 个实际子进程，其中 R6 占 4,036 个。Qt 5.15.13/XCB 的六平台用例连同初始化、收尾通过 8/8，邻近 R5 兼容验证通过 6/6。双版本 Qt 全套与既有 1,780 份 CLI JSON 留待推送前收口。[冻结回归](validation/r6-regression.json) · [CLI](validation/r6-cli.json) · [XCB 文件选择与控件](validation/r6-gui-integration.json) · [证据与计数](validation/r6-evidence-audit.json) · [R6 怪癖索引](legacy-quirks.md#r6-新增见证)
+
+六平台 R5 从 `33c1619` 接续，实现提交为 `fac7eea`。WRX90E BIOS 1405 已从 Timer0 中断追到槽 5 的活动字。阶段 1、3 调用 `0x2033`，中断能够合并。`XDATA[0x1052:0x1053]` 存放活动字，原始限值为 288 和 511。启动校验回退分支用选择器 `0x25` 设置 `XDATA[4].5`，运行固件的初始化另经 `0xa661`。实际引脚、PWM/DAC 换算和 Timer0 输入频率仍待证。[8051 指令、触发与输出边界](validation/r5-wrx90-a-rea.json)
+
+W790 新增 `0xbe` 两路 OCP、`0xbc` 四框联动以及两台设备的完整八框 Apply。W890 的 MC 按钮写 `0x80`，从 `0xac` 刷新，主板的 OCP 标签与独立 VRM 窗口也有各自的来源。两块 TR5 主板的写等待可保留已经生效的第一路和界面的旧值。备用 `tr5_mb` 手工时钟按钮与 Windows `tr5_mb2` 的 **Apply BCLK** 已按原菜单分别接入模拟捕获。Z790 新增五个时序字段、两种来源的 `trefsbrd` 及 B7 两个 TVB 操作。X870E 新增公共表索引 295 的四字节字段、逐目标行 8 的生产条件和 MP5 接收表逐档比较。跨文件的 `same_boot_verified` 保持 false。[模拟入口与样本](original-board-panels.md#第五轮双线复验) · [12 条轨道的验证记录和 R6 方向](validation/r5-platform-summary.md)
+
+冻结实现的 Windows MSVC、Clang 共享核心各通过 71/71，25 个原件、边界与审计生成器完成复核。无网 Linux CLI 通过 999 个实际子进程，其中 R5 为 965 个。单版本 Qt 5.15.13 的 XCB 定向测试 8/8 通过。十二轨主报告有 4,617 次原件回放和 38,996 项独立模拟输入，新增 27 项原版怪癖。双版本 Qt 全套和 1,780 份 CLI JSON 留待下次收口。[冻结回归](validation/r5-regression.json) · [CLI 断言](validation/r5-cli.json) · [GUI 控件与样本](validation/r5-gui-integration.json) · [R5 怪癖索引](legacy-quirks.md#r5-新增见证)
+
+2026-12-08 完成六平台 R1–R4 本地收口。还原基线为 `506235e`，测试源码为 `4c4b6b7`。Windows 和 Linux 的共享核心各通过 59/59 项。无网 Ubuntu 上 Qt 5.15.13、5.15.18 各通过 285 项，零失败、零跳过。真实 XCB 桌面在 10 套独立空配置中覆盖全部 52 份变更样本。Linux CLI 通过既有 98 组场景和 1,780 份 JSON，另覆盖六平台 R1–R3 的 101 次公共入口调用、R3 的 112 次原指令对照和 R4 的 140 次子进程断言。输入均来自模拟后端或离线文件，六平台实板验收仍待进行。[收口结果](validation/r1-r4-closeout.json) · [逐项日志](validation/r1-r4-closeout-logs.tar.gz) · [原版怪癖索引](legacy-quirks.md) · [面板和文件选择核对](original-board-panels.md#r1r4-收口验证)
+
+两套 Qt 在 QEMU 的 `max` 和 `Nehalem` CPU 模型上使用各自相同的二进制，四次全量运行均通过。另在 `max` 上单跑 `pmNativeCcdMapping` 时，Qt 5.15.13 的 Fusion 离屏绘制收到 `SIGSEGV`。给该次单测设置 `QT_NO_CPU_FEATURE='avx512f avx2 avx'` 或 `QT_STYLE_OVERRIDE=Windows` 均可通过。全量测试使用默认样式和 Qt CPU 特性。[单测对照及调用栈](validation/r1-r4-closeout-logs.tar.gz)
+
+从 `51135ba` 继续的六平台 R4 已把 W790 的两路 OCP 与三路电压 Apply、W890 的两排 MC 控件与备用地址探测、两块 TR5 的构造器及第二枚 Apply、Z790 的两组独立时序读取接入模拟后端。WRX90E BIOS 1405 已追到 TMC 两字节的 8051 消费者、范围检查和队列，每次服务最多移动 8 个原始计数，物理单位仍待证。ProArt X870E BIOS 2503 已补 12 个逐固件目标 PM 行及首枚 APOB 描述符与独立容器的比较。Curve Shaper 的跨实例反例能得到相同的 15 项接收表，`same_boot_verified=false`。实现提交 `2294c76` 通过 59/59 个本机共享核心测试，23 份独立回放 JSON 与归档逐字节一致，140 个真实 Linux CLI 子进程均返回预期结果。六个平台的实板验收均待进行。[GUI、CLI 与模拟输入](original-board-panels.md#第四轮双线复验) · [12 条轨道的指令、验证和 R5 方向](validation/r4-platform-summary.md)
+
+从 `d85b6a9` 继续的[六平台第三轮](original-board-panels.md#第三轮逐项复验)已在共享核心、GUI、CLI 接通 W790 的 FAON/EHV 负载线、W890 的 EHV_1.8v_In、WRX90E 写 TMC 后的独立 EC 网格、TRX50 的整页刷新、Z790 的 kmod tPPD 失败状态，以及 ProArt X870E BIOS 2503 / SMU 98.84.0 的逐行 HOB/PM 对照。原指令和产品均以模拟输入复验。本轮没有板级真机测量，X870E 的同次启动问题留待新的成对采集。
+
+从 `c9ca1e9` 继续的[六平台第二轮](original-board-panels.md#第二轮逐项复验)已接入 W790 两路负载线、W890 双 VRM 目标、两块 TR5 的第一枚 Apply、Z790 双来源 tPPD，以及 X870E 主机配置与 SMU 文件的逐点比较。用户提供的原版 Linux ELF 与回放输入的 SHA-256 一致。X870E 的物理同次启动仍缺采集记录，六平台板级验证均使用模拟后端。
+
+2026-12-08 的[六平台面板与固件回放](original-board-panels.md)接通了 W790/W890 的 EC 与 VRM 字段、WRX90E/TRX50 的时钟与负载线模拟、Z790 两个邮箱时序字段，以及 X870E 保存区的特性掩码。ASUS ProArt X870E-CREATOR WIFI BIOS 2503 两条已验证的 DXE 初始化及上传路径均从模板取得 15 个基线初值。各项均经模拟，真机验收待做。
+
 2026-12-04 的 [9950X3D 还原记录](amd-granite-restoration-2026-12-04.md)同步加入 Curve Shaper 配置与 MP5 接收表的 GUI/CLI 离线逐点对照，并补充槽位保存、核心映射、计数参考和 SVI3 回读证据。云端 44 项通过，含 EL7。
 
 2026-12-03：[9950X3D 本轮还原](amd-granite-restoration-2026-12-02.md)同步加入 Curve Shaper 配置离线预览，GUI 与 CLI 均显示基线、保存值、限幅结果及发送计数。新增四项固件回放，追到 APOB 描述符、供电轨寄存器响应和模型加项的来源。云端 44 项全部通过，含 EL7。

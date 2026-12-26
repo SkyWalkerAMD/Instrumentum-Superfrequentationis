@@ -1,0 +1,2781 @@
+{
+  "platform": "W790",
+  "track": "B",
+  "hardware_accessed": false,
+  "command": "python -B analysis/tools/replay-r5-w790-b.py --elf ORIGINAL_ELF --windows Tool.exe --check docs/validation/r5-w790-b-rea.json",
+  "scope": "Execute the pinned ELF Qt metacall, Apply, QString::toUInt, controller helpers and refresh. The other four edits on the 0xbe object are empty. The bus and Qt widget storage are simulated. F2 length is injected at the vector interface, whose native EC reader normally returns 20 bytes. A stopped refresh is an observation before return, not a native short-word exception. Only the ELF is dynamically executed; Windows records verify direct call-site correspondence.",
+  "elf": {
+    "module": "OCPak_1506/octool-linux/octool",
+    "image_base": "0x0",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "functions": {
+      "meta": {
+        "va": "0xa7c570",
+        "rva": "0xa7c570",
+        "bytes": 93,
+        "sha256": "55cfd0b48aafef2db9090ed32d9cbb1b3773627ca2cbcb60c9265db36a068d15"
+      },
+      "refresh": {
+        "va": "0xa2c390",
+        "rva": "0xa2c390",
+        "bytes": 2377,
+        "sha256": "c656124343d5596c0756010ec17fd7a63036c2fd25b539d20f2438f469b866ce"
+      },
+      "apply": {
+        "va": "0xa2da80",
+        "rva": "0xa2da80",
+        "bytes": 2074,
+        "sha256": "9a391615c1e6f27dd81dd4a18d8f2e549317929956e0e01fb0258a5dfdc0afff"
+      },
+      "rd_ll": {
+        "va": "0x3b84d0",
+        "rva": "0x3b84d0",
+        "bytes": 152,
+        "sha256": "3b48bad3775863dc847468ab4aa0863efab6d1535cdbc2f163a7bcd2b88c5dff"
+      },
+      "rd_ll2": {
+        "va": "0x3b8570",
+        "rva": "0x3b8570",
+        "bytes": 155,
+        "sha256": "b4c0adcbc0176ac8cb30f9e3d386f8321660ca84d1c2ba4893823d446ca794e2"
+      },
+      "hold_ec": {
+        "va": "0x3b82b0",
+        "rva": "0x3b82b0",
+        "bytes": 69,
+        "sha256": "270bf0d8176696cb299eaea9534dbd67a27f42fc8e7c7e21eac0f3cad19ecbea"
+      },
+      "restore_ec": {
+        "va": "0x3b8300",
+        "rva": "0x3b8300",
+        "bytes": 72,
+        "sha256": "aae214583f5b9bcfe44c0f069ebd181c8cb9ce7afa760c7cc063146a617d0c7a"
+      },
+      "wr_ll_thunk": {
+        "va": "0x3c4bd0",
+        "rva": "0x3c4bd0",
+        "bytes": 9,
+        "sha256": "fd473e659a2076f5877c73b6271b4e2506df6c9bbcdae4b37ce5dd583c05332e"
+      },
+      "set_ll": {
+        "va": "0x3c49a0",
+        "rva": "0x3c49a0",
+        "bytes": 558,
+        "sha256": "d7b8cd4b262a1982f8ab85c83255dd5e126e9235bd00244b69dc931121af53cb"
+      },
+      "wr_ll2": {
+        "va": "0x3b8610",
+        "rva": "0x3b8610",
+        "bytes": 102,
+        "sha256": "76d71a969c0d9a50439563663f84eca1afdf850b10c6d71663db22521eec0b48"
+      },
+      "vrm1528::rd_ocp1": {
+        "va": "0x3b86c0",
+        "rva": "0x3b86c0",
+        "bytes": 69,
+        "sha256": "3b2ac87d6694c174573fc91ab5c0977c60cf9f2a4b28e0c06b41cc434a381ff1"
+      },
+      "vrm1528::rd_ocp2": {
+        "va": "0x3b8710",
+        "rva": "0x3b8710",
+        "bytes": 72,
+        "sha256": "d09e64e5070e2eb0ea44d2a947e74245a695263ff584a16ca50cbad78ac6734b"
+      },
+      "vrm1528::wr_ocp1": {
+        "va": "0x3b8760",
+        "rva": "0x3b8760",
+        "bytes": 101,
+        "sha256": "d210b02c6eb4a2b0ccabe5b2daf1652d627ba9c622f4fded13cd5ea8812301d2"
+      },
+      "vrm1528::wr_ocp2": {
+        "va": "0x3b87d0",
+        "rva": "0x3b87d0",
+        "bytes": 104,
+        "sha256": "3a630d35d56b55bfdf3df0d7540613af089f3b12f649d8e4679a66233a02e0e8"
+      }
+    },
+    "apply_calls": [
+      {
+        "rva": "0xa2dd57",
+        "bytes": "e8746e99ff",
+        "target_rva": "0x3c4bd0"
+      },
+      {
+        "rva": "0xa2dde4",
+        "bytes": "e827a898ff",
+        "target_rva": "0x3b8610"
+      },
+      {
+        "rva": "0xa2de7a",
+        "bytes": "e8e1a898ff",
+        "target_rva": "0x3b8760"
+      },
+      {
+        "rva": "0xa2df10",
+        "bytes": "e8bba898ff",
+        "target_rva": "0x3b87d0"
+      },
+      {
+        "rva": "0xa2dfa0",
+        "bytes": "e8bb9a4600",
+        "target_rva": "0xe97a60"
+      },
+      {
+        "rva": "0xa2dfec",
+        "bytes": "e89fe3ffff",
+        "target_rva": "0xa2c390"
+      }
+    ],
+    "refresh_reads": [
+      {
+        "rva": "0xa2c496",
+        "bytes": "e835c098ff",
+        "target_rva": "0x3b84d0"
+      },
+      {
+        "rva": "0xa2c4a3",
+        "bytes": "e8c8c098ff",
+        "target_rva": "0x3b8570"
+      },
+      {
+        "rva": "0xa2c4ca",
+        "bytes": "e8f1c198ff",
+        "target_rva": "0x3b86c0"
+      },
+      {
+        "rva": "0xa2c4d7",
+        "bytes": "e834c298ff",
+        "target_rva": "0x3b8710"
+      }
+    ],
+    "label_set_text": [
+      {
+        "rva": "0xa2c847",
+        "bytes": "e8c49d3a00",
+        "target_rva": "0xdd6610"
+      },
+      {
+        "rva": "0xa2c891",
+        "bytes": "e87a9d3a00",
+        "target_rva": "0xdd6610"
+      },
+      {
+        "rva": "0xa2c8db",
+        "bytes": "e8309d3a00",
+        "target_rva": "0xdd6610"
+      },
+      {
+        "rva": "0xa2c925",
+        "bytes": "e8e69c3a00",
+        "target_rva": "0xdd6610"
+      }
+    ],
+    "selector_calls_in_bit_order": [
+      {
+        "rva": "0x3c49d3",
+        "bytes": "e898fdfdff",
+        "target_rva": "0x3a4770"
+      },
+      {
+        "rva": "0x3c4ae8",
+        "bytes": "e883fcfdff",
+        "target_rva": "0x3a4770"
+      },
+      {
+        "rva": "0x3b8633",
+        "bytes": "e838c1feff",
+        "target_rva": "0x3a4770"
+      },
+      {
+        "rva": "0x3b8654",
+        "bytes": "e817c1feff",
+        "target_rva": "0x3a4770"
+      },
+      {
+        "rva": "0x3b87a0",
+        "bytes": "e8cbbffeff",
+        "target_rva": "0x3a4770"
+      },
+      {
+        "rva": "0x3b8813",
+        "bytes": "e858bffeff",
+        "target_rva": "0x3a4770"
+      },
+      {
+        "rva": "0x3b84f1",
+        "bytes": "e87ac2feff",
+        "target_rva": "0x3a4770"
+      },
+      {
+        "rva": "0x3b8594",
+        "bytes": "e8d7c1feff",
+        "target_rva": "0x3a4770"
+      },
+      {
+        "rva": "0x3b86da",
+        "bytes": "e891c0feff",
+        "target_rva": "0x3a4770"
+      },
+      {
+        "rva": "0x3b872d",
+        "bytes": "e83ec0feff",
+        "target_rva": "0x3a4770"
+      }
+    ],
+    "data_write_calls_in_bit_order": [
+      {
+        "rva": "0x3c4ac1",
+        "bytes": "e8ba03feff",
+        "target_rva": "0x3a4e80"
+      },
+      {
+        "rva": "0x3c4afa",
+        "bytes": "e801fefdff",
+        "target_rva": "0x3a4900"
+      },
+      {
+        "rva": "0x3b8665",
+        "bytes": "e896c2feff",
+        "target_rva": "0x3a4900"
+      },
+      {
+        "rva": "0x3b87b1",
+        "bytes": "e84ac1feff",
+        "target_rva": "0x3a4900"
+      },
+      {
+        "rva": "0x3b8824",
+        "bytes": "e8d7c0feff",
+        "target_rva": "0x3a4900"
+      }
+    ],
+    "f2_read": {
+      "rva": "0x3c49e9",
+      "bytes": "e8020cfeff",
+      "target_rva": "0x3a55f0"
+    },
+    "f2_patch_instructions": [
+      {
+        "rva": "0x3c49fa",
+        "bytes": "83fb047f61",
+        "operation": "cmp ebx,4; jg second block-patch branch"
+      },
+      {
+        "rva": "0x3c4a09",
+        "bytes": "c6400a60",
+        "operation": "first branch: vector[10] = 0x60"
+      },
+      {
+        "rva": "0x3c4a1f",
+        "bytes": "c6400b70",
+        "operation": "first branch: vector[11] = 0x70"
+      },
+      {
+        "rva": "0x3c4a35",
+        "bytes": "c6400c60",
+        "operation": "first branch: vector[12] = 0x60"
+      },
+      {
+        "rva": "0x3c4a6a",
+        "bytes": "c6400a60",
+        "operation": "second branch: vector[10] = 0x60"
+      },
+      {
+        "rva": "0x3c4a80",
+        "bytes": "c6400b70",
+        "operation": "second branch: vector[11] = 0x70"
+      },
+      {
+        "rva": "0x3c4a96",
+        "bytes": "c6400c60",
+        "operation": "second branch: vector[12] = 0x60"
+      },
+      {
+        "rva": "0x3c4aac",
+        "bytes": "c6400daa",
+        "operation": "joined branch: vector[13] = 0xaa"
+      }
+    ]
+  },
+  "windows": {
+    "module": "OCPak_1506/Tool.exe",
+    "image_base": "0x140000000",
+    "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "calls": [
+      {
+        "rva": "0xd5b0e8",
+        "bytes": "e8f3d56eff",
+        "target_rva": "0x4486e0"
+      },
+      {
+        "rva": "0xd5b14f",
+        "bytes": "e85cbe6eff",
+        "target_rva": "0x446fb0"
+      },
+      {
+        "rva": "0xd5b1be",
+        "bytes": "e86ddd6eff",
+        "target_rva": "0x448f30"
+      },
+      {
+        "rva": "0xd5b22d",
+        "bytes": "e88ee26eff",
+        "target_rva": "0x4494c0"
+      },
+      {
+        "rva": "0xd5b2cd",
+        "bytes": "e8be060000",
+        "target_rva": "0xd5b990"
+      },
+      {
+        "rva": "0xd5ba81",
+        "bytes": "e86ac86dff",
+        "target_rva": "0x4382f0"
+      },
+      {
+        "rva": "0xd5ba8d",
+        "bytes": "e83eb16dff",
+        "target_rva": "0x436bd0"
+      },
+      {
+        "rva": "0xd5bab1",
+        "bytes": "e89ad86dff",
+        "target_rva": "0x439350"
+      },
+      {
+        "rva": "0xd5babd",
+        "bytes": "e84edd6dff",
+        "target_rva": "0x439810"
+      }
+    ]
+  },
+  "input_widget_order": [
+    "lineEdit_20",
+    "lineEdit_21",
+    "lineEdit_22",
+    "lineEdit_23"
+  ],
+  "label_order": [
+    "label_44",
+    "label_45",
+    "label_46",
+    "label_47"
+  ],
+  "counts": {
+    "page_selects": 2048,
+    "independent_writes": 64,
+    "empty_edits": 16,
+    "f2_boundaries": 88,
+    "qt_numeric_boundaries": 5,
+    "refresh_capture_boundaries": 8
+  },
+  "original_instruction_cases": 2229,
+  "ordered_trace_sha256": {
+    "page_selects": "b336470bcea65ae20cd1850e81805bba88f969ab62a3078cf6baa0289a47b73c",
+    "independent_writes": "b4fba04908a15e76cfc8c38291d9684b9454e0b333d51c46c63f9caa2bf7bd34",
+    "empty_edits": "5d722eadea0574df84d5426ecefb4fee297ea8bc328c27e1942f16a563f29a2d",
+    "f2_boundaries": "1ba0d4014a2b1ba2240a308d09119480ff7e4e5c442b21a06c157552fa07c055",
+    "qt_numeric_boundaries": "62914098c78a89e76bf744015af00f526853fab2d39a6a197d620cff32e4038d",
+    "refresh_capture_boundaries": "ade95f70cff33a6a10d072ebd6c60961a79b7d2cd6a18fdb51c69ef6efc53006"
+  },
+  "legacy_quirk": {
+    "w790_faon_f2_and_word_can_land_on_different_pages": "When the first FAON page select is discarded with page 1 active, the FAON F2 read/patch/write changes page 1. The second select can still move the following 0x28 word write to page 0. A short F2 on the retained page aborts even if the requested page has a complete block. The EC restore call has not run at the throw.",
+    "mixed_ehv_loadline_page": "The EHV 0x28 helper requests page 1 then 0. If its second select is discarded with page 1 active, its word reaches page 1 instead.",
+    "applied_after_discard": "After all requested helpers return, even five discarded data transfers do not prevent the Applied! notice. Refresh reads and publishes the effective device state."
+  },
+  "witnesses": {
+    "all_accept": {
+      "input": {
+        "edits": [
+          "4",
+          "7",
+          "701",
+          "802"
+        ],
+        "initial_page": 1,
+        "rejected_selects": 0,
+        "rejected_writes": 0,
+        "f2_lengths": [
+          20,
+          20
+        ],
+        "stop_before_read": -1
+      },
+      "trace": [
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          0,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_f2",
+          0,
+          20,
+          20
+        ],
+        [
+          "write_f2",
+          0,
+          20,
+          "00010203040506070809607060aa0e0f10111213"
+        ],
+        [
+          "select",
+          1,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51446
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          2,
+          1,
+          true,
+          1
+        ],
+        [
+          "select",
+          3,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          4,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          5,
+          1,
+          true,
+          1
+        ],
+        [
+          "write_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          6,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          7,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_word",
+          1,
+          51260
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          8,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          9,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "publish",
+          0,
+          7
+        ],
+        [
+          "publish",
+          1,
+          8
+        ],
+        [
+          "publish",
+          2,
+          701
+        ],
+        [
+          "publish",
+          3,
+          802
+        ]
+      ],
+      "final_page": 1,
+      "loadline_words": [
+        51261,
+        51260
+      ],
+      "ocp_words": [
+        701,
+        802
+      ],
+      "device_f2_hex": [
+        "00010203040506070809607060aa0e0f10111213",
+        "404142434445464748494a4b4c4d4e4f50515253"
+      ],
+      "label_44_to_47": [
+        7,
+        8,
+        701,
+        802
+      ]
+    },
+    "faon_f2_on_previous_page": {
+      "input": {
+        "edits": [
+          "4",
+          "7",
+          "701",
+          "802"
+        ],
+        "initial_page": 1,
+        "rejected_selects": 1,
+        "rejected_writes": 0,
+        "f2_lengths": [
+          20,
+          20
+        ],
+        "stop_before_read": -1
+      },
+      "trace": [
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          0,
+          0,
+          false,
+          1
+        ],
+        [
+          "read_f2",
+          1,
+          20,
+          20
+        ],
+        [
+          "write_f2",
+          1,
+          20,
+          "40414243444546474849607060aa4e4f50515253"
+        ],
+        [
+          "select",
+          1,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51446
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          2,
+          1,
+          true,
+          1
+        ],
+        [
+          "select",
+          3,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          4,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          5,
+          1,
+          true,
+          1
+        ],
+        [
+          "write_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          6,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          7,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_word",
+          1,
+          51260
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          8,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          9,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "publish",
+          0,
+          7
+        ],
+        [
+          "publish",
+          1,
+          8
+        ],
+        [
+          "publish",
+          2,
+          701
+        ],
+        [
+          "publish",
+          3,
+          802
+        ]
+      ],
+      "final_page": 1,
+      "loadline_words": [
+        51261,
+        51260
+      ],
+      "ocp_words": [
+        701,
+        802
+      ],
+      "device_f2_hex": [
+        "000102030405060708090a0b0c0d0e0f10111213",
+        "40414243444546474849607060aa4e4f50515253"
+      ],
+      "label_44_to_47": [
+        7,
+        8,
+        701,
+        802
+      ]
+    },
+    "ehv_word_on_requested_page": {
+      "input": {
+        "edits": [
+          "4",
+          "7",
+          "701",
+          "802"
+        ],
+        "initial_page": 1,
+        "rejected_selects": 8,
+        "rejected_writes": 0,
+        "f2_lengths": [
+          20,
+          20
+        ],
+        "stop_before_read": -1
+      },
+      "trace": [
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          0,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_f2",
+          0,
+          20,
+          20
+        ],
+        [
+          "write_f2",
+          0,
+          20,
+          "00010203040506070809607060aa0e0f10111213"
+        ],
+        [
+          "select",
+          1,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51446
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          2,
+          1,
+          true,
+          1
+        ],
+        [
+          "select",
+          3,
+          0,
+          false,
+          1
+        ],
+        [
+          "write_word",
+          1,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          4,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          5,
+          1,
+          true,
+          1
+        ],
+        [
+          "write_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          6,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_word",
+          0,
+          51446
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          7,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_word",
+          1,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          8,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          9,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "publish",
+          0,
+          4
+        ],
+        [
+          "publish",
+          1,
+          7
+        ],
+        [
+          "publish",
+          2,
+          701
+        ],
+        [
+          "publish",
+          3,
+          802
+        ]
+      ],
+      "final_page": 1,
+      "loadline_words": [
+        51446,
+        51261
+      ],
+      "ocp_words": [
+        701,
+        802
+      ],
+      "device_f2_hex": [
+        "00010203040506070809607060aa0e0f10111213",
+        "404142434445464748494a4b4c4d4e4f50515253"
+      ],
+      "label_44_to_47": [
+        4,
+        7,
+        701,
+        802
+      ]
+    },
+    "all_selects_discarded": {
+      "input": {
+        "edits": [
+          "4",
+          "7",
+          "701",
+          "802"
+        ],
+        "initial_page": 1,
+        "rejected_selects": 1023,
+        "rejected_writes": 0,
+        "f2_lengths": [
+          20,
+          20
+        ],
+        "stop_before_read": -1
+      },
+      "trace": [
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          0,
+          0,
+          false,
+          1
+        ],
+        [
+          "read_f2",
+          1,
+          20,
+          20
+        ],
+        [
+          "write_f2",
+          1,
+          20,
+          "40414243444546474849607060aa4e4f50515253"
+        ],
+        [
+          "select",
+          1,
+          0,
+          false,
+          1
+        ],
+        [
+          "write_word",
+          1,
+          51446
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          2,
+          1,
+          false,
+          1
+        ],
+        [
+          "select",
+          3,
+          0,
+          false,
+          1
+        ],
+        [
+          "write_word",
+          1,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          4,
+          0,
+          false,
+          1
+        ],
+        [
+          "write_ocp",
+          1,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          5,
+          1,
+          false,
+          1
+        ],
+        [
+          "write_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          6,
+          0,
+          false,
+          1
+        ],
+        [
+          "read_word",
+          1,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          7,
+          1,
+          false,
+          1
+        ],
+        [
+          "read_word",
+          1,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          8,
+          0,
+          false,
+          1
+        ],
+        [
+          "read_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          9,
+          1,
+          false,
+          1
+        ],
+        [
+          "read_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "publish",
+          0,
+          7
+        ],
+        [
+          "publish",
+          1,
+          7
+        ],
+        [
+          "publish",
+          2,
+          802
+        ],
+        [
+          "publish",
+          3,
+          802
+        ]
+      ],
+      "final_page": 1,
+      "loadline_words": [
+        51610,
+        51261
+      ],
+      "ocp_words": [
+        41251,
+        802
+      ],
+      "device_f2_hex": [
+        "000102030405060708090a0b0c0d0e0f10111213",
+        "40414243444546474849607060aa4e4f50515253"
+      ],
+      "label_44_to_47": [
+        7,
+        7,
+        802,
+        802
+      ]
+    },
+    "no_words_or_block_retained": {
+      "input": {
+        "edits": [
+          "4",
+          "7",
+          "701",
+          "802"
+        ],
+        "initial_page": 1,
+        "rejected_selects": 0,
+        "rejected_writes": 31,
+        "f2_lengths": [
+          20,
+          20
+        ],
+        "stop_before_read": -1
+      },
+      "trace": [
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          0,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_f2",
+          0,
+          20,
+          20
+        ],
+        [
+          "write_f2",
+          0,
+          20,
+          "00010203040506070809607060aa0e0f10111213"
+        ],
+        [
+          "select",
+          1,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51446
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          2,
+          1,
+          true,
+          1
+        ],
+        [
+          "select",
+          3,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          4,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          5,
+          1,
+          true,
+          1
+        ],
+        [
+          "write_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          6,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_word",
+          0,
+          51610
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          7,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_word",
+          1,
+          51260
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          8,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_ocp",
+          0,
+          41251
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          9,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_ocp",
+          1,
+          62550
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "publish",
+          0,
+          1
+        ],
+        [
+          "publish",
+          1,
+          8
+        ],
+        [
+          "publish",
+          2,
+          291
+        ],
+        [
+          "publish",
+          3,
+          1110
+        ]
+      ],
+      "final_page": 1,
+      "loadline_words": [
+        51610,
+        51260
+      ],
+      "ocp_words": [
+        41251,
+        62550
+      ],
+      "device_f2_hex": [
+        "000102030405060708090a0b0c0d0e0f10111213",
+        "404142434445464748494a4b4c4d4e4f50515253"
+      ],
+      "label_44_to_47": [
+        1,
+        8,
+        291,
+        1110
+      ]
+    },
+    "no_edits": {
+      "input": {
+        "edits": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "initial_page": 0,
+        "rejected_selects": 0,
+        "rejected_writes": 0,
+        "f2_lengths": [
+          0,
+          20
+        ],
+        "stop_before_read": -1
+      },
+      "trace": [
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          6,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_word",
+          0,
+          51610
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          7,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_word",
+          1,
+          51260
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          8,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_ocp",
+          0,
+          41251
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          9,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_ocp",
+          1,
+          62550
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "publish",
+          0,
+          1
+        ],
+        [
+          "publish",
+          1,
+          8
+        ],
+        [
+          "publish",
+          2,
+          291
+        ],
+        [
+          "publish",
+          3,
+          1110
+        ]
+      ],
+      "final_page": 1,
+      "loadline_words": [
+        51610,
+        51260
+      ],
+      "ocp_words": [
+        41251,
+        62550
+      ],
+      "device_f2_hex": [
+        "",
+        "404142434445464748494a4b4c4d4e4f50515253"
+      ],
+      "label_44_to_47": [
+        1,
+        8,
+        291,
+        1110
+      ]
+    },
+    "skip_faon_without_f2": {
+      "input": {
+        "edits": [
+          "",
+          "7",
+          "701",
+          "802"
+        ],
+        "initial_page": 0,
+        "rejected_selects": 0,
+        "rejected_writes": 0,
+        "f2_lengths": [
+          0,
+          20
+        ],
+        "stop_before_read": -1
+      },
+      "trace": [
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          2,
+          1,
+          true,
+          1
+        ],
+        [
+          "select",
+          3,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          4,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          5,
+          1,
+          true,
+          1
+        ],
+        [
+          "write_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          6,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          7,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_word",
+          1,
+          51260
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          8,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          9,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "publish",
+          0,
+          7
+        ],
+        [
+          "publish",
+          1,
+          8
+        ],
+        [
+          "publish",
+          2,
+          701
+        ],
+        [
+          "publish",
+          3,
+          802
+        ]
+      ],
+      "final_page": 1,
+      "loadline_words": [
+        51261,
+        51260
+      ],
+      "ocp_words": [
+        701,
+        802
+      ],
+      "device_f2_hex": [
+        "",
+        "404142434445464748494a4b4c4d4e4f50515253"
+      ],
+      "label_44_to_47": [
+        7,
+        8,
+        701,
+        802
+      ]
+    },
+    "f2_14_on_page_0": {
+      "input": {
+        "edits": [
+          "4",
+          "7",
+          "701",
+          "802"
+        ],
+        "initial_page": 1,
+        "rejected_selects": 0,
+        "rejected_writes": 0,
+        "f2_lengths": [
+          14,
+          20
+        ],
+        "stop_before_read": -1
+      },
+      "trace": [
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          0,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_f2",
+          0,
+          20,
+          14
+        ],
+        [
+          "write_f2",
+          0,
+          20,
+          "00010203040506070809607060aa"
+        ],
+        [
+          "select",
+          1,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51446
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          2,
+          1,
+          true,
+          1
+        ],
+        [
+          "select",
+          3,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          4,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          5,
+          1,
+          true,
+          1
+        ],
+        [
+          "write_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          6,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          7,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_word",
+          1,
+          51260
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          8,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          9,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "publish",
+          0,
+          7
+        ],
+        [
+          "publish",
+          1,
+          8
+        ],
+        [
+          "publish",
+          2,
+          701
+        ],
+        [
+          "publish",
+          3,
+          802
+        ]
+      ],
+      "final_page": 1,
+      "loadline_words": [
+        51261,
+        51260
+      ],
+      "ocp_words": [
+        701,
+        802
+      ],
+      "device_f2_hex": [
+        "00010203040506070809607060aa",
+        "404142434445464748494a4b4c4d4e4f50515253"
+      ],
+      "label_44_to_47": [
+        7,
+        8,
+        701,
+        802
+      ]
+    },
+    "f2_13_on_page_1": {
+      "input": {
+        "edits": [
+          "4",
+          "7",
+          "701",
+          "802"
+        ],
+        "initial_page": 1,
+        "rejected_selects": 1,
+        "rejected_writes": 0,
+        "f2_lengths": [
+          20,
+          13
+        ],
+        "stop_before_read": -1
+      },
+      "trace": [
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          0,
+          0,
+          false,
+          1
+        ],
+        [
+          "read_f2",
+          1,
+          20,
+          13
+        ],
+        [
+          "range_error",
+          13,
+          13
+        ]
+      ],
+      "final_page": 1,
+      "loadline_words": [
+        51610,
+        51260
+      ],
+      "ocp_words": [
+        41251,
+        62550
+      ],
+      "device_f2_hex": [
+        "000102030405060708090a0b0c0d0e0f10111213",
+        "404142434445464748494a4b4c"
+      ],
+      "label_44_to_47": [
+        2,
+        5,
+        81,
+        82
+      ]
+    },
+    "f2_21_on_page_1": {
+      "input": {
+        "edits": [
+          "4",
+          "7",
+          "701",
+          "802"
+        ],
+        "initial_page": 1,
+        "rejected_selects": 1,
+        "rejected_writes": 0,
+        "f2_lengths": [
+          20,
+          21
+        ],
+        "stop_before_read": -1
+      },
+      "trace": [
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          0,
+          0,
+          false,
+          1
+        ],
+        [
+          "read_f2",
+          1,
+          20,
+          21
+        ],
+        [
+          "write_f2",
+          1,
+          20,
+          "40414243444546474849607060aa4e4f5051525354"
+        ],
+        [
+          "select",
+          1,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51446
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          2,
+          1,
+          true,
+          1
+        ],
+        [
+          "select",
+          3,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          4,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          5,
+          1,
+          true,
+          1
+        ],
+        [
+          "write_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          6,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          7,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_word",
+          1,
+          51260
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          8,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          9,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "publish",
+          0,
+          7
+        ],
+        [
+          "publish",
+          1,
+          8
+        ],
+        [
+          "publish",
+          2,
+          701
+        ],
+        [
+          "publish",
+          3,
+          802
+        ]
+      ],
+      "final_page": 1,
+      "loadline_words": [
+        51261,
+        51260
+      ],
+      "ocp_words": [
+        701,
+        802
+      ],
+      "device_f2_hex": [
+        "000102030405060708090a0b0c0d0e0f10111213",
+        "40414243444546474849607060aa4e4f5051525354"
+      ],
+      "label_44_to_47": [
+        7,
+        8,
+        701,
+        802
+      ]
+    },
+    "notice_before_last_return": {
+      "input": {
+        "edits": [
+          "4",
+          "7",
+          "701",
+          "802"
+        ],
+        "initial_page": 1,
+        "rejected_selects": 0,
+        "rejected_writes": 0,
+        "f2_lengths": [
+          20,
+          20
+        ],
+        "stop_before_read": 3
+      },
+      "trace": [
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          0,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_f2",
+          0,
+          20,
+          20
+        ],
+        [
+          "write_f2",
+          0,
+          20,
+          "00010203040506070809607060aa0e0f10111213"
+        ],
+        [
+          "select",
+          1,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51446
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          2,
+          1,
+          true,
+          1
+        ],
+        [
+          "select",
+          3,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          4,
+          0,
+          true,
+          0
+        ],
+        [
+          "write_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          5,
+          1,
+          true,
+          1
+        ],
+        [
+          "write_ocp",
+          1,
+          802
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          6,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_word",
+          0,
+          51261
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          7,
+          1,
+          true,
+          1
+        ],
+        [
+          "read_word",
+          1,
+          51260
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          8,
+          0,
+          true,
+          0
+        ],
+        [
+          "read_ocp",
+          0,
+          701
+        ],
+        [
+          "ec",
+          2
+        ],
+        [
+          "ec",
+          0
+        ],
+        [
+          "select",
+          9,
+          1,
+          true,
+          1
+        ],
+        [
+          "waiting",
+          3,
+          1
+        ]
+      ],
+      "final_page": 1,
+      "loadline_words": [
+        51261,
+        51260
+      ],
+      "ocp_words": [
+        701,
+        802
+      ],
+      "device_f2_hex": [
+        "00010203040506070809607060aa0e0f10111213",
+        "404142434445464748494a4b4c4d4e4f50515253"
+      ],
+      "label_44_to_47": [
+        2,
+        5,
+        81,
+        82
+      ]
+    }
+  },
+  "r6": "Follow the remaining four 0xbe edits in front of the 0xbc quartet on the same second Apply. Test partial commits across the two controllers when the later 0xbc F2 range check throws."
+}

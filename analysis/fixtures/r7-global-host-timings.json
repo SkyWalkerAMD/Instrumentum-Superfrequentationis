@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "adl-timing-reads",
+  "inputs": {
+    "edition": "windows",
+    "bank": 0,
+    "adl_trfc": {"status": "ok", "captured_le": "c0f30008", "native_length": null},
+    "adl_trefi": {"status": "ok", "captured_le": "e0790006", "native_length": null}
+  }
+}

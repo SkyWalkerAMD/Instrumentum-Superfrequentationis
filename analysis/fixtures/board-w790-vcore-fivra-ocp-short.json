@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "vcore-fivra-ocp-apply",
+  "inputs": {
+    "source_build": "windows-1506",
+    "edits": {"lineEdit_14": "", "lineEdit_15": "3072"},
+    "prior_display": {"label_26": "71", "label_27": "72"},
+    "device": {
+      "address": 190,
+      "command": 70,
+      "page_words": [4660, 62550],
+      "read_ports": [
+        {"status_reads": [128], "switch_after": "low", "alternate_bank": 7, "alternate_word": 43896, "missing_high_bank": 7},
+        null
+      ]
+    }
+  }
+}

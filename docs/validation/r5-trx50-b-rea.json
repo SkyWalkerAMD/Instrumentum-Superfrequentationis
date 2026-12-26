@@ -1,0 +1,4361 @@
+{
+  "schema": 1,
+  "platform": "TRX50",
+  "shared_panel": "WRX90E and TRX50, tr5_mb2",
+  "source": "OCPak_1506/octool-linux/octool",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "address_base": "0x0",
+  "hardware_accessed": false,
+  "functions": [
+    {
+      "symbol": "_ZN7tr5_mb27refreshEv",
+      "rva": "0x9cd670",
+      "size": 3049,
+      "sha256": "4a2a25a3cebcf7c2eb91bf801493cbb4b6dd5f1f4877fa11e89b37ba714e64d0"
+    },
+    {
+      "symbol": "tr5_mb2::qt_static_metacall",
+      "rva": "0xa79950",
+      "size": 86,
+      "sha256": "8ffb2125b0c1eefed478ac313383a5a036254312bc2326984832622cfc18977c"
+    },
+    {
+      "symbol": "EC input buffer wait",
+      "rva": "0xa7d8b0",
+      "size": 53,
+      "sha256": "c49cb125f0bcc27e7c59b01936a0655a489f51aa96e1bd5c13b0ea3688d4f77d"
+    },
+    {
+      "symbol": "banked EC read",
+      "rva": "0xa7d960",
+      "size": 149,
+      "sha256": "18686c90a3b3938ce4d8a4cf557912f6df51818c72ce63b83d1399bf9567d468"
+    },
+    {
+      "symbol": "banked EC write",
+      "rva": "0xa7da50",
+      "size": 128,
+      "sha256": "e1bb545c6c5fb8fb716b76e56f1099c7f3af4fc4807d194ad40a8d96d6d561cf"
+    },
+    {
+      "symbol": "vrm192c::rd_ll_tr5",
+      "rva": "0x3ad020",
+      "size": 171,
+      "sha256": "5bdd7a8423848bd3852dc137aed836ceb6c30c6d259f8d90714395ffc7e2eaf5"
+    },
+    {
+      "symbol": "vrm192c::stopec",
+      "rva": "0x3acd20",
+      "size": 69,
+      "sha256": "ba6c043aecbf847f2617e27d27c38ab633662d9b20c1ed9502801825732e4017"
+    },
+    {
+      "symbol": "vrm192c::startec",
+      "rva": "0x3acd70",
+      "size": 72,
+      "sha256": "c28ca06c9b9fd2bb8e985231c87748b93146f845e6cf7237263f22d240b52411"
+    },
+    {
+      "symbol": "tr5_mb2::on_pushButton_2_clicked",
+      "rva": "0x9cf6d0",
+      "size": 907,
+      "sha256": "753abb74dff3e4ab471ca55a835cc7e8e0df679d358abc8679c27d072721b85b"
+    },
+    {
+      "symbol": "vrm192c::wr_ll_tr5",
+      "rva": "0x3ad6f0",
+      "size": 98,
+      "sha256": "181b3bf5769b8cb9be860141b1a175ea601f1b2387734f533e1256d2ebe62e46"
+    },
+    {
+      "symbol": "Wr_ECSMB_Byte",
+      "rva": "0x3a4770",
+      "size": 393,
+      "sha256": "9a4d3e00b66d17ce9a871a78e1bf5d1b3e52059f0715926b3278b6d05d169774"
+    },
+    {
+      "symbol": "Wr_ECSMB_Word",
+      "rva": "0x3a4900",
+      "size": 417,
+      "sha256": "0ea00b86484b2ff8f1f3308fd6c474a4c57d05945236d92d5bb1e6f5ea2517e6"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "rva": "0xa79990",
+      "bytes": "e93b5df5ff",
+      "instruction": "jmp 0x9cf6d0"
+    },
+    {
+      "rva": "0x9cf781",
+      "bytes": "7452",
+      "instruction": "je 0x9cf7d5"
+    },
+    {
+      "rva": "0x9cf7ab",
+      "bytes": "e840df9dff",
+      "instruction": "call 0x3ad6f0"
+    },
+    {
+      "rva": "0x9cf818",
+      "bytes": "7456",
+      "instruction": "je 0x9cf870"
+    },
+    {
+      "rva": "0x9cf844",
+      "bytes": "e8a7de9dff",
+      "instruction": "call 0x3ad6f0"
+    },
+    {
+      "rva": "0x9cf8c8",
+      "bytes": "e893814c00",
+      "instruction": "call 0xe97a60"
+    },
+    {
+      "rva": "0x9cf914",
+      "bytes": "e857ddffff",
+      "instruction": "call 0x9cd670"
+    },
+    {
+      "rva": "0x3ad706",
+      "bytes": "ff90a0000000",
+      "instruction": "call qword ptr [rax + 0xa0]"
+    },
+    {
+      "rva": "0x3ad728",
+      "bytes": "e84370ffff",
+      "instruction": "call 0x3a4770"
+    },
+    {
+      "rva": "0x3ad739",
+      "bytes": "e8c271ffff",
+      "instruction": "call 0x3a4900"
+    },
+    {
+      "rva": "0x3ad749",
+      "bytes": "488b8060020000",
+      "instruction": "mov rax, qword ptr [rax + 0x260]"
+    },
+    {
+      "rva": "0x3ad750",
+      "bytes": "ffe0",
+      "instruction": "jmp rax"
+    },
+    {
+      "rva": "0x3acd28",
+      "bytes": "31c9",
+      "instruction": "xor ecx, ecx"
+    },
+    {
+      "rva": "0x3acd2c",
+      "bytes": "ba04000000",
+      "instruction": "mov edx, 4"
+    },
+    {
+      "rva": "0x3acd46",
+      "bytes": "e8055c1000",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "rva": "0x3acd7a",
+      "bytes": "b902000000",
+      "instruction": "mov ecx, 2"
+    },
+    {
+      "rva": "0x3acd7f",
+      "bytes": "ba04000000",
+      "instruction": "mov edx, 4"
+    },
+    {
+      "rva": "0x3acd99",
+      "bytes": "e8b25b1000",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "rva": "0x3a47f2",
+      "bytes": "b906000000",
+      "instruction": "mov ecx, 6"
+    },
+    {
+      "rva": "0x3a482e",
+      "bytes": "0f888c000000",
+      "instruction": "js 0x3a48c0"
+    },
+    {
+      "rva": "0x3a4837",
+      "bytes": "0f8493000000",
+      "instruction": "je 0x3a48d0"
+    },
+    {
+      "rva": "0x3a48c3",
+      "bytes": "0f84effeffff",
+      "instruction": "je 0x3a47b8"
+    },
+    {
+      "rva": "0x3a499d",
+      "bytes": "b908000000",
+      "instruction": "mov ecx, 8"
+    },
+    {
+      "rva": "0x3a49d6",
+      "bytes": "0f888c000000",
+      "instruction": "js 0x3a4a68"
+    },
+    {
+      "rva": "0x3a49df",
+      "bytes": "0f8493000000",
+      "instruction": "je 0x3a4a78"
+    },
+    {
+      "rva": "0x3a4a6b",
+      "bytes": "0f84dffeffff",
+      "instruction": "je 0x3a4950"
+    },
+    {
+      "rva": "0xa7d8c8",
+      "bytes": "ec",
+      "instruction": "in al, dx"
+    },
+    {
+      "rva": "0xa7d8d4",
+      "bytes": "ebea",
+      "instruction": "jmp 0xa7d8c0"
+    },
+    {
+      "rva": "0xa7d9d3",
+      "bytes": "ec",
+      "instruction": "in al, dx"
+    },
+    {
+      "rva": "0xa7d9da",
+      "bytes": "ebd4",
+      "instruction": "jmp 0xa7d9b0"
+    },
+    {
+      "rva": "0xa7d9e8",
+      "bytes": "ec",
+      "instruction": "in al, dx"
+    },
+    {
+      "rva": "0xa7dac0",
+      "bytes": "ee",
+      "instruction": "out dx, al"
+    }
+  ],
+  "vtable_entries": [
+    {
+      "rva": "0x1c0e3d8",
+      "bytes": "20cd3a0000000000",
+      "target_rva": "0x3acd20"
+    },
+    {
+      "rva": "0x1c0e598",
+      "bytes": "70cd3a0000000000",
+      "target_rva": "0x3acd70"
+    }
+  ],
+  "replay": "analysis/tools/replay-r5-trx50-b.py --elf <original ELF>",
+  "mock_boundaries": [
+    "Qt text/formatting and dialog return, 6c/D2 constructor probe outcomes",
+    "Simulated EC/SMBus behind original IN/OUT instructions; word acceptance is independent of the completion byte",
+    "usleep and libstdc++ diagnostic output"
+  ],
+  "observation_boundary": "The EC port waits have no decrement/timeout on their backedge. A finite trace ends with a pending operation; a later port response can let the caller resume.",
+  "initial_EC_4_00": 165,
+  "initial_words": [
+    "0xc8c3",
+    "0xc835"
+  ],
+  "qt_publication_order": [
+    "d1_5",
+    "d1_6",
+    "label_8",
+    "label_9",
+    "label_10",
+    "label_11",
+    "label_12",
+    "label_14",
+    "label_25",
+    "label_35",
+    "label_40",
+    "label_42",
+    "label_47",
+    "label_48",
+    "label_20",
+    "label_27",
+    "checkBox"
+  ],
+  "frame_order": [
+    "stop",
+    "page",
+    "word",
+    "restore"
+  ],
+  "legacy_quirk": {
+    "tr5_loadline_restore_forces_ec_mode_two": "vrm192c::wr_ll_tr5 calls stopec, then startec on return from the two SMB helpers. These unconditionally request EC[4,0]=0 and 2 without reading its incoming byte. A pending command can retain the stop value, including after an accepted word. The original never verifies actual hardware acceptance.",
+    "tr5_second_apply_unconditional_notice": "Once each nonempty edit returns, empty or refused writes still reach Write / Applied! before refresh.",
+    "word_ready_on_poll_51_reissues": "A ready byte at counter 50 resubmits the entire word frame. Counter 51 falls through even if bit 7 is clear.",
+    "w790_rail_ec_byte_timeout": "The same Wr_ECSMB_Byte also resubmits the load-line page command on reply 51. After 52 busy replies it returns to the word helper."
+  },
+  "original_routes": {
+    "trx50": {
+      "dmi_product": "Pro WS TRX50-SAGE WIFI",
+      "panels": [
+        "tr5_mb2"
+      ],
+      "matched_board_tests": [
+        "WRX90E",
+        "TRX50"
+      ]
+    },
+    "wrx90e": {
+      "dmi_product": "Pro WS WRX90E-SAGE SE",
+      "panels": [
+        "tr5_mb2"
+      ],
+      "matched_board_tests": [
+        "WRX90E"
+      ]
+    }
+  },
+  "menu_cases": 2,
+  "apply_cases": 68,
+  "cases_passed": 70,
+  "cases": [
+    {
+      "case": "lane 0 stop",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "stop"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 165,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 page",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "page"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 page-status",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "page-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 word",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "word"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 word-status",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "word-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 restore",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "restore"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 stop",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "stop"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 page",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "page"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 page-status",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "page-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 word",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "word"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 word-status",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "word-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 restore",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "restore"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 stop",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "stop"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 165,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 page",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "page"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 page-status",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "page-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 word",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "word"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 word-status",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "word-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 restore",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        0,
+        "restore"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 stop",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "stop"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 page",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "page"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 page-status",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "page-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 word",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "word"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 word-status",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "word-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 restore",
+      "board": "trx50",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": [
+        1,
+        "restore"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 stop",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "stop"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 165,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 page",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "page"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 page-status",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "page-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 word",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "word"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 word-status",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "word-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 restore",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "restore"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 stop",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "stop"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 page",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "page"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 page-status",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "page-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 word",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "word"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 word-status",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "word-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc81c"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 restore",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "restore"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc81c"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 stop",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "stop"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 165,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 page",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "page"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 page-status",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "page-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 word",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "word"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 word-status",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "word-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 0 restore",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        0,
+        "restore"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 stop",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "stop"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 page",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "page"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 page-status",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "page-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 word",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "word"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 word-status",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "word-status"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc81c"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "lane 1 restore",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        0
+      ],
+      "write_wait": [
+        1,
+        "restore"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc8c3",
+        "0xc81c"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "same stop after 1 polls",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [],
+      "write_wait": [
+        1,
+        "word-status"
+      ],
+      "observed_port_polls": 1,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc81c"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "same stop after 32 polls",
+      "board": "trx50",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [],
+      "write_wait": [
+        1,
+        "word-status"
+      ],
+      "observed_port_polls": 32,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc81c"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "empty edits and mode",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "",
+        ""
+      ],
+      "refused_words": [],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 165,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": null,
+      "published_count": 17,
+      "retained_count": 0,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "returned"
+    },
+    {
+      "case": "empty edits and mode",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "",
+        "7"
+      ],
+      "refused_words": [],
+      "write_wait": [
+        1,
+        "stop"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [],
+      "device_words": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 165,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {},
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "empty edits and mode",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        ""
+      ],
+      "refused_words": [],
+      "write_wait": [
+        0,
+        "restore"
+      ],
+      "observed_port_polls": 8,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": null,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": false,
+      "refresh_entered": false,
+      "refresh_wait": null,
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "pending EC port"
+    },
+    {
+      "case": "page no completion in 52 replies",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": null,
+      "published_count": 17,
+      "retained_count": 0,
+      "supplied_status_byte_runs": {
+        "lane1-page-status": [
+          [
+            "0x0",
+            52
+          ]
+        ]
+      },
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 52,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 51,
+      "outcome": "returned"
+    },
+    {
+      "case": "page ready on reply 50",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": null,
+      "published_count": 17,
+      "retained_count": 0,
+      "supplied_status_byte_runs": {
+        "lane1-page-status": [
+          [
+            "0x0",
+            49
+          ],
+          [
+            "0x9f",
+            1
+          ]
+        ]
+      },
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 50,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 49,
+      "outcome": "returned"
+    },
+    {
+      "case": "page ready on reply 51",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": null,
+      "published_count": 17,
+      "retained_count": 0,
+      "supplied_status_byte_runs": {
+        "lane1-page-status": [
+          [
+            "0x0",
+            50
+          ],
+          [
+            "0x9f",
+            1
+          ],
+          [
+            "0x80",
+            1
+          ]
+        ]
+      },
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 52,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 50,
+      "outcome": "returned"
+    },
+    {
+      "case": "page ready on reply 52",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": null,
+      "published_count": 17,
+      "retained_count": 0,
+      "supplied_status_byte_runs": {
+        "lane1-page-status": [
+          [
+            "0x0",
+            51
+          ],
+          [
+            "0x80",
+            1
+          ]
+        ]
+      },
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 52,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 51,
+      "outcome": "returned"
+    },
+    {
+      "case": "word no completion in 52 replies",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": null,
+      "published_count": 17,
+      "retained_count": 0,
+      "supplied_status_byte_runs": {
+        "lane1-word-status": [
+          [
+            "0x0",
+            52
+          ]
+        ]
+      },
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 52
+      },
+      "sampled_100us_delays": 51,
+      "outcome": "returned"
+    },
+    {
+      "case": "word ready on reply 50",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": null,
+      "published_count": 17,
+      "retained_count": 0,
+      "supplied_status_byte_runs": {
+        "lane1-word-status": [
+          [
+            "0x0",
+            49
+          ],
+          [
+            "0x9f",
+            1
+          ]
+        ]
+      },
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 50
+      },
+      "sampled_100us_delays": 49,
+      "outcome": "returned"
+    },
+    {
+      "case": "word ready on reply 51",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": null,
+      "published_count": 17,
+      "retained_count": 0,
+      "supplied_status_byte_runs": {
+        "lane1-word-status": [
+          [
+            "0x0",
+            50
+          ],
+          [
+            "0x9f",
+            1
+          ],
+          [
+            "0x80",
+            1
+          ]
+        ]
+      },
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 52
+      },
+      "sampled_100us_delays": 50,
+      "outcome": "returned"
+    },
+    {
+      "case": "word ready on reply 52",
+      "board": "wrx90e",
+      "addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": null,
+      "published_count": 17,
+      "retained_count": 0,
+      "supplied_status_byte_runs": {
+        "lane1-word-status": [
+          [
+            "0x0",
+            51
+          ],
+          [
+            "0x80",
+            1
+          ]
+        ]
+      },
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 52
+      },
+      "sampled_100us_delays": 51,
+      "outcome": "returned"
+    },
+    {
+      "case": "post-dialog FD1:e7",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": "FD1:e7",
+      "published_count": 0,
+      "retained_count": 17,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "waiting for EC data"
+    },
+    {
+      "case": "post-dialog FD0:e4",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": "FD0:e4",
+      "published_count": 1,
+      "retained_count": 16,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "waiting for EC data"
+    },
+    {
+      "case": "post-dialog S2:08",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": "S2:08",
+      "published_count": 2,
+      "retained_count": 15,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "waiting for EC data"
+    },
+    {
+      "case": "post-dialog SMB:ac:28",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": "SMB:ac:28",
+      "published_count": 2,
+      "retained_count": 15,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "waiting for EC data"
+    },
+    {
+      "case": "post-dialog SMB:b0:28",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 0,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": "SMB:b0:28",
+      "published_count": 2,
+      "retained_count": 15,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "waiting for EC data"
+    },
+    {
+      "case": "post-dialog Enable",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": "Enable",
+      "published_count": 16,
+      "retained_count": 1,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "waiting for EC data"
+    },
+    {
+      "case": "post-dialog None",
+      "board": "wrx90e",
+      "addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "edits": [
+        "4",
+        "7"
+      ],
+      "refused_words": [
+        1
+      ],
+      "write_wait": null,
+      "observed_port_polls": 0,
+      "write_frames": [
+        [
+          0,
+          "stop"
+        ],
+        [
+          0,
+          "page"
+        ],
+        [
+          0,
+          "word"
+        ],
+        [
+          0,
+          "restore"
+        ],
+        [
+          1,
+          "stop"
+        ],
+        [
+          1,
+          "page"
+        ],
+        [
+          1,
+          "word"
+        ],
+        [
+          1,
+          "restore"
+        ]
+      ],
+      "device_words": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "EC_4_00_at_notice": 2,
+      "EC_4_00_at_end": 2,
+      "Apply_notice": true,
+      "refresh_entered": true,
+      "refresh_wait": null,
+      "published_count": 17,
+      "retained_count": 0,
+      "supplied_status_byte_runs": {},
+      "completion_byte_reads": {
+        "lane0-page-status": 1,
+        "lane0-word-status": 1,
+        "lane1-page-status": 1,
+        "lane1-word-status": 1
+      },
+      "sampled_100us_delays": 0,
+      "outcome": "returned"
+    }
+  ],
+  "r6": "Trace a simulated refused page selection against independent per-page 0x28 words for wr_ll_tr5 and rd_ll_tr5, including a second attempt with the ready byte on poll 51."
+}

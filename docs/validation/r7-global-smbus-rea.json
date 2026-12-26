@@ -1,0 +1,1485 @@
+{
+  "schema": "octool.r7.global-smbus.original.v1",
+  "compared_baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "track": "shared SMBus and PMBus telemetry",
+  "hardware_accessed": false,
+  "source": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "base": "0x0",
+      "functions": {
+        "byte": {
+          "rva": "0x3a4180",
+          "size": 207,
+          "span_sha256": "93a1551f14b7bbed20427c20bfc864f8e4a6e4bc83534eb730baea2818ad8b49",
+          "symbol": "_Z13Rd_ECSMB_Bytehh",
+          "symbol_table_file_offset": "0x1dc5b60"
+        },
+        "word": {
+          "rva": "0x3a4250",
+          "size": 254,
+          "span_sha256": "9d83cc514a2fe49e30f8d3266202b11b1410a5d2eda6cd0aa780a08870724f32",
+          "symbol": "_Z13Rd_ECSMB_Wordhh",
+          "symbol_table_file_offset": "0x1dc5968"
+        },
+        "block": {
+          "rva": "0x3a55f0",
+          "size": 375,
+          "span_sha256": "501df043a9c09c4281653257a614361f756db6adb44a456bfdec8d96b36ba4ae",
+          "symbol": "_Z14Rd_ECSMB_Blockhhh",
+          "symbol_table_file_offset": "0x1d69fa0"
+        },
+        "combine": {
+          "rva": "0x4b15c0",
+          "size": 16,
+          "span_sha256": "2035c82c26be1bcf692d9e91b502f079ce4a0d85400d4784cf8f1380627389df",
+          "symbol": "_ZN5comby9get_16bitEhh",
+          "symbol_table_file_offset": "0x1d75778"
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0x3a41f0",
+          "bytes": "83fb33",
+          "asm": "cmp ebx, 0x33"
+        },
+        {
+          "rva": "0x3a4211",
+          "bytes": "84c0",
+          "asm": "test al, al"
+        },
+        {
+          "rva": "0x3a4215",
+          "bytes": "83fb32",
+          "asm": "cmp ebx, 0x32"
+        },
+        {
+          "rva": "0x3a422a",
+          "bytes": "e8f1e61000",
+          "asm": "call 0x4b2920"
+        },
+        {
+          "rva": "0x3a42c0",
+          "bytes": "83fb33",
+          "asm": "cmp ebx, 0x33"
+        },
+        {
+          "rva": "0x3a42e1",
+          "bytes": "84c0",
+          "asm": "test al, al"
+        },
+        {
+          "rva": "0x3a42e5",
+          "bytes": "83fb32",
+          "asm": "cmp ebx, 0x32"
+        },
+        {
+          "rva": "0x3a42fa",
+          "bytes": "e821e61000",
+          "asm": "call 0x4b2920"
+        },
+        {
+          "rva": "0x3a430b",
+          "bytes": "e810e61000",
+          "asm": "call 0x4b2920"
+        },
+        {
+          "rva": "0x3a4329",
+          "bytes": "e892d21000",
+          "asm": "call 0x4b15c0"
+        },
+        {
+          "rva": "0x3a5680",
+          "bytes": "83fb33",
+          "asm": "cmp ebx, 0x33"
+        },
+        {
+          "rva": "0x3a56a1",
+          "bytes": "84c0",
+          "asm": "test al, al"
+        },
+        {
+          "rva": "0x3a56a5",
+          "bytes": "83fb32",
+          "asm": "cmp ebx, 0x32"
+        },
+        {
+          "rva": "0x3a56d4",
+          "bytes": "e877d21000",
+          "asm": "call 0x4b2950"
+        },
+        {
+          "rva": "0x3a56fb",
+          "bytes": "4139dd",
+          "asm": "cmp r13d, ebx"
+        },
+        {
+          "rva": "0x3a570c",
+          "bytes": "e80fd21000",
+          "asm": "call 0x4b2920"
+        },
+        {
+          "rva": "0x3a5727",
+          "bytes": "e8a476eeff",
+          "asm": "call 0x28cdd0"
+        },
+        {
+          "rva": "0x3a5748",
+          "bytes": "4c89e0",
+          "asm": "mov rax, r12"
+        },
+        {
+          "rva": "0x3b75f8",
+          "bytes": "e853ccfeff",
+          "asm": "call 0x3a4250"
+        },
+        {
+          "rva": "0x3b760d",
+          "bytes": "25ff0f0000",
+          "asm": "and eax, 0xfff"
+        },
+        {
+          "rva": "0x3cc1db",
+          "bytes": "e81094fdff",
+          "asm": "call 0x3a55f0"
+        },
+        {
+          "rva": "0x3cc25e",
+          "bytes": "440fb76002",
+          "asm": "movzx r12d, word ptr [rax + 2]"
+        },
+        {
+          "rva": "0x3cc27a",
+          "bytes": "4181e4ff0f0000",
+          "asm": "and r12d, 0xfff"
+        },
+        {
+          "rva": "0xa2c4b0",
+          "bytes": "e81bb198ff",
+          "asm": "call 0x3b75d0"
+        },
+        {
+          "rva": "0xa3e0b4",
+          "bytes": "e8c76096ff",
+          "asm": "call 0x3a4180"
+        },
+        {
+          "rva": "0xa3e192",
+          "bytes": "e889e298ff",
+          "asm": "call 0x3cc420"
+        },
+        {
+          "rva": "0xa3e2ac",
+          "bytes": "e85f833900",
+          "asm": "call 0xdd6610"
+        },
+        {
+          "rva": "0xa3e6a9",
+          "bytes": "e8627f3900",
+          "asm": "call 0xdd6610"
+        }
+      ],
+      "named_widget_bindings": {
+        "byte": {
+          "panel": "w890_mb",
+          "caption": "PCH_V105",
+          "object_name": "label_14",
+          "ui_member": "0x158",
+          "instructions": {
+            "0xa3b0ca": "4c89bb58010000",
+            "0xa3b0d6": "488d35832cbf00",
+            "0xa38b22": "4c8bab58010000",
+            "0xa38adf": "4c8d258cf5c200"
+          }
+        },
+        "word": {
+          "panel": "w790_mb",
+          "caption": "VCore OCP",
+          "object_name": "label_26",
+          "ui_member": "0xc8",
+          "instructions": {
+            "0xa2922a": "4c89bbc8000000",
+            "0xa29236": "488d35a730c100",
+            "0xa276f5": "4c8b8bc8000000",
+            "0xa27704": "4c8d2da766c000"
+          }
+        },
+        "block": {
+          "panel": "w890_mb",
+          "caption": "FIVRA_1.8V_In",
+          "object_name": "label_9",
+          "ui_member": "0x118",
+          "instructions": {
+            "0xa3abac": "4c89bb18010000",
+            "0xa3abb8": "488d358731bf00",
+            "0xa388ac": "4c8bb318010000",
+            "0xa388bb": "4c8d2d66f7c200"
+          }
+        }
+      }
+    },
+    "windows": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "base": "0x140000000",
+      "functions": {
+        "byte": {
+          "rva": "0x28db10",
+          "size": 235,
+          "span_sha256": "9a53312216754a3a61dce6ce191adde8793b985cbd3ba8d565d95209747cdb0d",
+          "source": "PE exception directory"
+        },
+        "word": {
+          "rva": "0x28df20",
+          "size": 291,
+          "span_sha256": "b55d6f00721aaba3aa2ed03e0778e73bcc17d68f48f8173da46d377f0346640e",
+          "source": "PE exception directory"
+        },
+        "block": {
+          "rva": "0x28d7c0",
+          "size": 357,
+          "span_sha256": "0c57ed49142956d3c2d958ab60de65c0674efb32221dc2eac1268efb01da62a3",
+          "source": "PE exception directory"
+        },
+        "combine": {
+          "rva": "0x4dd480",
+          "size": 12,
+          "span_sha256": "f81c06813fb3b8af3cbc1501b85875e62d67cdbb4a451e5b896faf496b999c4f",
+          "source": "direct relative call in word reader"
+        }
+      },
+      "instructions": [
+        {
+          "rva": "0x28d827",
+          "bytes": "83fb32",
+          "asm": "cmp ebx, 0x32"
+        },
+        {
+          "rva": "0x28d879",
+          "bytes": "84c0",
+          "asm": "test al, al"
+        },
+        {
+          "rva": "0x28d880",
+          "bytes": "83fb33",
+          "asm": "cmp ebx, 0x33"
+        },
+        {
+          "rva": "0x28d8a7",
+          "bytes": "488937",
+          "asm": "mov qword ptr [rdi], rsi"
+        },
+        {
+          "rva": "0x28d8c3",
+          "bytes": "e8d8ac2400",
+          "asm": "call 0x4d85a0"
+        },
+        {
+          "rva": "0x28d8d7",
+          "bytes": "e814662400",
+          "asm": "call 0x4d3ef0"
+        },
+        {
+          "rva": "0x28d8f8",
+          "bytes": "e863daddff",
+          "asm": "call 0x6b360"
+        },
+        {
+          "rva": "0x28d8ff",
+          "bytes": "413bf7",
+          "asm": "cmp esi, r15d"
+        },
+        {
+          "rva": "0x28d904",
+          "bytes": "488bc7",
+          "asm": "mov rax, rdi"
+        },
+        {
+          "rva": "0x28db65",
+          "bytes": "83fb32",
+          "asm": "cmp ebx, 0x32"
+        },
+        {
+          "rva": "0x28dbac",
+          "bytes": "84c0",
+          "asm": "test al, al"
+        },
+        {
+          "rva": "0x28dbb0",
+          "bytes": "83fb33",
+          "asm": "cmp ebx, 0x33"
+        },
+        {
+          "rva": "0x28dbdc",
+          "bytes": "e80f632400",
+          "asm": "call 0x4d3ef0"
+        },
+        {
+          "rva": "0x28df77",
+          "bytes": "83fb32",
+          "asm": "cmp ebx, 0x32"
+        },
+        {
+          "rva": "0x28dfba",
+          "bytes": "84c0",
+          "asm": "test al, al"
+        },
+        {
+          "rva": "0x28dfc0",
+          "bytes": "83fb33",
+          "asm": "cmp ebx, 0x33"
+        },
+        {
+          "rva": "0x28dfea",
+          "bytes": "e8015f2400",
+          "asm": "call 0x4d3ef0"
+        },
+        {
+          "rva": "0x28dff8",
+          "bytes": "e8f35e2400",
+          "asm": "call 0x4d3ef0"
+        },
+        {
+          "rva": "0x28e01d",
+          "bytes": "e85ef42400",
+          "asm": "call 0x4dd480"
+        },
+        {
+          "rva": "0x4393a8",
+          "bytes": "e8734be5ff",
+          "asm": "call 0x28df20"
+        },
+        {
+          "rva": "0x4393c3",
+          "bytes": "6623d8",
+          "asm": "and bx, ax"
+        },
+        {
+          "rva": "0x43ccf7",
+          "bytes": "e8c40ae5ff",
+          "asm": "call 0x28d7c0"
+        },
+        {
+          "rva": "0x43cdbe",
+          "bytes": "410fb64803",
+          "asm": "movzx ecx, byte ptr [r8 + 3]"
+        },
+        {
+          "rva": "0x43cdc6",
+          "bytes": "410fb64002",
+          "asm": "movzx eax, byte ptr [r8 + 2]"
+        },
+        {
+          "rva": "0x43cdcd",
+          "bytes": "81e1ff0f0000",
+          "asm": "and ecx, 0xfff"
+        },
+        {
+          "rva": "0xd5ba99",
+          "bytes": "e8b2d86dff",
+          "asm": "call 0x439350"
+        },
+        {
+          "rva": "0xd5bcc3",
+          "bytes": "488b98c8000000",
+          "asm": "mov rbx, qword ptr [rax + 0xc8]"
+        },
+        {
+          "rva": "0xd6669f",
+          "bytes": "e86c7452ff",
+          "asm": "call 0x28db10"
+        },
+        {
+          "rva": "0xd6677d",
+          "bytes": "e8fe5b6dff",
+          "asm": "call 0x43c380"
+        },
+        {
+          "rva": "0xd66871",
+          "bytes": "ff1501392200",
+          "asm": "call qword ptr [rip + 0x223901]"
+        },
+        {
+          "rva": "0xd66b59",
+          "bytes": "ff1519362200",
+          "asm": "call qword ptr [rip + 0x223619]"
+        }
+      ],
+      "named_widget_bindings": {
+        "byte": {
+          "panel": "w890_mb",
+          "caption": "PCH_V105",
+          "object_name": "label_14",
+          "ui_member": "0x140",
+          "instructions": {
+            "0xd68fec": "4989be40010000",
+            "0xd68ff7": "488d159a4e2900",
+            "0xd67213": "488b9f40010000",
+            "0xd67225": "4c8d0504923200"
+          }
+        },
+        "word": {
+          "panel": "w790_mb",
+          "caption": "VCore OCP",
+          "object_name": "label_26",
+          "ui_member": "0xc8",
+          "instructions": {
+            "0xd5d75c": "4989bec8000000",
+            "0xd5d767": "488d159a5d2b00",
+            "0xd5c299": "488b9fc8000000",
+            "0xd5c2ab": "4c8d05361d2a00"
+          }
+        },
+        "block": {
+          "panel": "w890_mb",
+          "caption": "FIVRA_1.8V_In",
+          "object_name": "label_9",
+          "ui_member": "0x158",
+          "instructions": {
+            "0xd691cb": "4989be58010000",
+            "0xd691d6": "488d154b4c2900",
+            "0xd672d9": "488b9f58010000",
+            "0xd672eb": "4c8d05d6903200"
+          }
+        }
+      }
+    }
+  },
+  "counts": {
+    "elf": {
+      "standalone_native_helpers": 805,
+      "native_panel_refreshes": 12,
+      "word_and_block_calls_nested_in_panel_cases": 9,
+      "byte_calls_in_three_byte_panel_cases": 15,
+      "standalone_helper_instructions_by_body": {
+        "byte": 19735,
+        "word": 22939,
+        "combine": 1315,
+        "block": 40599
+      },
+      "standalone_and_nested_helper_instructions_by_body": {
+        "byte": 19735,
+        "word": 23691,
+        "combine": 1330,
+        "block": 41918
+      },
+      "byte_case_panel_instructions": 1177,
+      "byte_case_nested_byte_instructions": 1340,
+      "distinct_original_helper_instruction_addresses": {
+        "byte": 57,
+        "word": 69,
+        "block": 98,
+        "combine": 5
+      },
+      "static_instruction_anchors": 28,
+      "static_function_ranges": 4
+    },
+    "windows": {
+      "standalone_native_helpers": 805,
+      "native_panel_refreshes": 12,
+      "word_and_block_calls_nested_in_panel_cases": 9,
+      "byte_calls_in_three_byte_panel_cases": 15,
+      "standalone_helper_instructions_by_body": {
+        "byte": 20672,
+        "word": 25073,
+        "combine": 1052,
+        "block": 41691
+      },
+      "standalone_and_nested_helper_instructions_by_body": {
+        "byte": 20672,
+        "word": 25805,
+        "combine": 1064,
+        "block": 42990
+      },
+      "byte_case_panel_instructions": 1094,
+      "byte_case_nested_byte_instructions": 1367,
+      "distinct_original_helper_instruction_addresses": {
+        "byte": 66,
+        "word": 83,
+        "block": 109,
+        "combine": 4
+      },
+      "static_instruction_anchors": 31,
+      "static_function_ranges": 4
+    }
+  },
+  "fixed_inputs": {
+    "byte": {
+      "device_byte": "0x22",
+      "command": "0x1",
+      "bytes_requested": 1,
+      "capture_example_hex": "82",
+      "panel": "w890_mb",
+      "caption": "PCH_V105",
+      "object_name": "label_14"
+    },
+    "word": {
+      "device_byte": "0xbe",
+      "command": "0x46",
+      "bytes_requested": 2,
+      "capture_example_hex": "23a1",
+      "panel": "w790_mb",
+      "caption": "VCore OCP",
+      "object_name": "label_26"
+    },
+    "block": {
+      "device_byte": "0xa4",
+      "command": "0xcd",
+      "bytes_requested": 4,
+      "capture_example_hex": "91f15584",
+      "panel": "w890_mb",
+      "caption": "FIVRA_1.8V_In",
+      "object_name": "label_9"
+    }
+  },
+  "matched_transport_cases": {
+    "byte": {
+      "cases": 267,
+      "status_domain_cases": 256,
+      "outcomes": {
+        "capture-ended-at-data": 1,
+        "capture-ended-at-status": 3,
+        "returned": 263
+      },
+      "all_rows_sha256": "837f7b0f49f07d7743c5e1a5440e218c06c9d9baf6990dda6e1c0f2cb6f4d563",
+      "named_examples": [
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              49
+            ],
+            [
+              191,
+              1
+            ]
+          ],
+          "capture_data_hex": "82",
+          "case": "ready-at-50",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 50,
+          "delays": 49,
+          "length_setups": 0,
+          "data_bytes": 1,
+          "result": 130
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              50
+            ],
+            [
+              255,
+              1
+            ],
+            [
+              129,
+              1
+            ]
+          ],
+          "capture_data_hex": "82",
+          "case": "ready-at-51-reissued",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 2,
+          "status_samples": 52,
+          "delays": 50,
+          "length_setups": 0,
+          "data_bytes": 1,
+          "result": 130
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              1,
+              51
+            ],
+            [
+              255,
+              1
+            ]
+          ],
+          "capture_data_hex": "82",
+          "case": "ready-at-52",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 52,
+          "delays": 51,
+          "length_setups": 0,
+          "data_bytes": 1,
+          "result": 130
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              127,
+              52
+            ]
+          ],
+          "capture_data_hex": "82",
+          "case": "poll-limit",
+          "observed_poll_exit": "poll-limit",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 52,
+          "delays": 51,
+          "length_setups": 0,
+          "data_bytes": 1,
+          "result": 130
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              50
+            ],
+            [
+              191,
+              1
+            ],
+            [
+              7,
+              52
+            ]
+          ],
+          "capture_data_hex": "82",
+          "case": "reissued-then-poll-limit",
+          "observed_poll_exit": "poll-limit",
+          "boundary": "returned",
+          "launches": 2,
+          "status_samples": 103,
+          "delays": 101,
+          "length_setups": 0,
+          "data_bytes": 1,
+          "result": 130
+        },
+        {
+          "capture_status_runs_value_count": [],
+          "capture_data_hex": "82",
+          "case": "missing-first-status",
+          "observed_poll_exit": "status-unobserved",
+          "boundary": "capture-ended-at-status",
+          "launches": 1,
+          "status_samples": 0,
+          "delays": 0,
+          "length_setups": 0,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              3,
+              50
+            ],
+            [
+              255,
+              1
+            ]
+          ],
+          "capture_data_hex": "82",
+          "case": "missing-status-after-reissue",
+          "observed_poll_exit": "status-unobserved",
+          "boundary": "capture-ended-at-status",
+          "launches": 2,
+          "status_samples": 51,
+          "delays": 50,
+          "length_setups": 0,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              51
+            ]
+          ],
+          "capture_data_hex": "82",
+          "case": "missing-last-status",
+          "observed_poll_exit": "status-unobserved",
+          "boundary": "capture-ended-at-status",
+          "launches": 1,
+          "status_samples": 51,
+          "delays": 51,
+          "length_setups": 0,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              159,
+              1
+            ]
+          ],
+          "capture_data_hex": "",
+          "case": "data-prefix-0",
+          "observed_poll_exit": "ready",
+          "boundary": "capture-ended-at-data",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 0,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              128,
+              1
+            ]
+          ],
+          "capture_data_hex": "00",
+          "case": "zeros",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 0,
+          "data_bytes": 1,
+          "result": 0
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              128,
+              1
+            ]
+          ],
+          "capture_data_hex": "ff",
+          "case": "all-bits",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 0,
+          "data_bytes": 1,
+          "result": 255
+        }
+      ]
+    },
+    "word": {
+      "cases": 268,
+      "status_domain_cases": 256,
+      "outcomes": {
+        "capture-ended-at-data": 2,
+        "capture-ended-at-status": 3,
+        "returned": 263
+      },
+      "all_rows_sha256": "05f91f8dd37e5f9b8a9169be031686d233913e4e2d0d95acaaa54a83a5c136a2",
+      "named_examples": [
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              49
+            ],
+            [
+              191,
+              1
+            ]
+          ],
+          "capture_data_hex": "23a1",
+          "case": "ready-at-50",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 50,
+          "delays": 49,
+          "length_setups": 0,
+          "data_bytes": 2,
+          "result": 41251
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              50
+            ],
+            [
+              255,
+              1
+            ],
+            [
+              129,
+              1
+            ]
+          ],
+          "capture_data_hex": "23a1",
+          "case": "ready-at-51-reissued",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 2,
+          "status_samples": 52,
+          "delays": 50,
+          "length_setups": 0,
+          "data_bytes": 2,
+          "result": 41251
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              1,
+              51
+            ],
+            [
+              255,
+              1
+            ]
+          ],
+          "capture_data_hex": "23a1",
+          "case": "ready-at-52",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 52,
+          "delays": 51,
+          "length_setups": 0,
+          "data_bytes": 2,
+          "result": 41251
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              127,
+              52
+            ]
+          ],
+          "capture_data_hex": "23a1",
+          "case": "poll-limit",
+          "observed_poll_exit": "poll-limit",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 52,
+          "delays": 51,
+          "length_setups": 0,
+          "data_bytes": 2,
+          "result": 41251
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              50
+            ],
+            [
+              191,
+              1
+            ],
+            [
+              7,
+              52
+            ]
+          ],
+          "capture_data_hex": "23a1",
+          "case": "reissued-then-poll-limit",
+          "observed_poll_exit": "poll-limit",
+          "boundary": "returned",
+          "launches": 2,
+          "status_samples": 103,
+          "delays": 101,
+          "length_setups": 0,
+          "data_bytes": 2,
+          "result": 41251
+        },
+        {
+          "capture_status_runs_value_count": [],
+          "capture_data_hex": "23a1",
+          "case": "missing-first-status",
+          "observed_poll_exit": "status-unobserved",
+          "boundary": "capture-ended-at-status",
+          "launches": 1,
+          "status_samples": 0,
+          "delays": 0,
+          "length_setups": 0,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              3,
+              50
+            ],
+            [
+              255,
+              1
+            ]
+          ],
+          "capture_data_hex": "23a1",
+          "case": "missing-status-after-reissue",
+          "observed_poll_exit": "status-unobserved",
+          "boundary": "capture-ended-at-status",
+          "launches": 2,
+          "status_samples": 51,
+          "delays": 50,
+          "length_setups": 0,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              51
+            ]
+          ],
+          "capture_data_hex": "23a1",
+          "case": "missing-last-status",
+          "observed_poll_exit": "status-unobserved",
+          "boundary": "capture-ended-at-status",
+          "launches": 1,
+          "status_samples": 51,
+          "delays": 51,
+          "length_setups": 0,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              159,
+              1
+            ]
+          ],
+          "capture_data_hex": "",
+          "case": "data-prefix-0",
+          "observed_poll_exit": "ready",
+          "boundary": "capture-ended-at-data",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 0,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              159,
+              1
+            ]
+          ],
+          "capture_data_hex": "23",
+          "case": "data-prefix-1",
+          "observed_poll_exit": "ready",
+          "boundary": "capture-ended-at-data",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 0,
+          "data_bytes": 1,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              128,
+              1
+            ]
+          ],
+          "capture_data_hex": "0000",
+          "case": "zeros",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 0,
+          "data_bytes": 2,
+          "result": 0
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              128,
+              1
+            ]
+          ],
+          "capture_data_hex": "ffff",
+          "case": "all-bits",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 0,
+          "data_bytes": 2,
+          "result": 65535
+        }
+      ]
+    },
+    "block": {
+      "cases": 270,
+      "status_domain_cases": 256,
+      "outcomes": {
+        "capture-ended-at-data": 4,
+        "capture-ended-at-status": 3,
+        "returned": 263
+      },
+      "all_rows_sha256": "aa3c7f35c1e980dae9cd7cbd7efd8114972f68accf130018163cefdda5f9f5fd",
+      "named_examples": [
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              49
+            ],
+            [
+              191,
+              1
+            ]
+          ],
+          "capture_data_hex": "91f15584",
+          "case": "ready-at-50",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 50,
+          "delays": 49,
+          "length_setups": 2,
+          "data_bytes": 4,
+          "result": "91f15584"
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              50
+            ],
+            [
+              255,
+              1
+            ],
+            [
+              129,
+              1
+            ]
+          ],
+          "capture_data_hex": "91f15584",
+          "case": "ready-at-51-reissued",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 2,
+          "status_samples": 52,
+          "delays": 50,
+          "length_setups": 3,
+          "data_bytes": 4,
+          "result": "91f15584"
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              1,
+              51
+            ],
+            [
+              255,
+              1
+            ]
+          ],
+          "capture_data_hex": "91f15584",
+          "case": "ready-at-52",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 52,
+          "delays": 51,
+          "length_setups": 2,
+          "data_bytes": 4,
+          "result": "91f15584"
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              127,
+              52
+            ]
+          ],
+          "capture_data_hex": "91f15584",
+          "case": "poll-limit",
+          "observed_poll_exit": "poll-limit",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 52,
+          "delays": 51,
+          "length_setups": 2,
+          "data_bytes": 4,
+          "result": "91f15584"
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              50
+            ],
+            [
+              191,
+              1
+            ],
+            [
+              7,
+              52
+            ]
+          ],
+          "capture_data_hex": "91f15584",
+          "case": "reissued-then-poll-limit",
+          "observed_poll_exit": "poll-limit",
+          "boundary": "returned",
+          "launches": 2,
+          "status_samples": 103,
+          "delays": 101,
+          "length_setups": 3,
+          "data_bytes": 4,
+          "result": "91f15584"
+        },
+        {
+          "capture_status_runs_value_count": [],
+          "capture_data_hex": "91f15584",
+          "case": "missing-first-status",
+          "observed_poll_exit": "status-unobserved",
+          "boundary": "capture-ended-at-status",
+          "launches": 1,
+          "status_samples": 0,
+          "delays": 0,
+          "length_setups": 1,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              3,
+              50
+            ],
+            [
+              255,
+              1
+            ]
+          ],
+          "capture_data_hex": "91f15584",
+          "case": "missing-status-after-reissue",
+          "observed_poll_exit": "status-unobserved",
+          "boundary": "capture-ended-at-status",
+          "launches": 2,
+          "status_samples": 51,
+          "delays": 50,
+          "length_setups": 2,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              0,
+              51
+            ]
+          ],
+          "capture_data_hex": "91f15584",
+          "case": "missing-last-status",
+          "observed_poll_exit": "status-unobserved",
+          "boundary": "capture-ended-at-status",
+          "launches": 1,
+          "status_samples": 51,
+          "delays": 51,
+          "length_setups": 1,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              159,
+              1
+            ]
+          ],
+          "capture_data_hex": "",
+          "case": "data-prefix-0",
+          "observed_poll_exit": "ready",
+          "boundary": "capture-ended-at-data",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 2,
+          "data_bytes": 0,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              159,
+              1
+            ]
+          ],
+          "capture_data_hex": "91",
+          "case": "data-prefix-1",
+          "observed_poll_exit": "ready",
+          "boundary": "capture-ended-at-data",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 2,
+          "data_bytes": 1,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              159,
+              1
+            ]
+          ],
+          "capture_data_hex": "91f1",
+          "case": "data-prefix-2",
+          "observed_poll_exit": "ready",
+          "boundary": "capture-ended-at-data",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 2,
+          "data_bytes": 2,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              159,
+              1
+            ]
+          ],
+          "capture_data_hex": "91f155",
+          "case": "data-prefix-3",
+          "observed_poll_exit": "ready",
+          "boundary": "capture-ended-at-data",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 2,
+          "data_bytes": 3,
+          "result": null
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              128,
+              1
+            ]
+          ],
+          "capture_data_hex": "00000000",
+          "case": "zeros",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 2,
+          "data_bytes": 4,
+          "result": "00000000"
+        },
+        {
+          "capture_status_runs_value_count": [
+            [
+              128,
+              1
+            ]
+          ],
+          "capture_data_hex": "ffffffff",
+          "case": "all-bits",
+          "observed_poll_exit": "ready",
+          "boundary": "returned",
+          "launches": 1,
+          "status_samples": 1,
+          "delays": 0,
+          "length_setups": 2,
+          "data_bytes": 4,
+          "result": "ffffffff"
+        }
+      ]
+    }
+  },
+  "matched_panel_cases": {
+    "byte": [
+      {
+        "case": "ready",
+        "observed_poll_exit": "ready",
+        "raw_return": 130,
+        "staged": 1030,
+        "target_setter_seen": true,
+        "visible": "1030",
+        "all_setters_seen": 19,
+        "byte_helpers_entered": 5,
+        "later_getters_returned": 14
+      },
+      {
+        "case": "poll-limit",
+        "observed_poll_exit": "poll-limit",
+        "raw_return": 130,
+        "staged": 1030,
+        "target_setter_seen": true,
+        "visible": "1030",
+        "all_setters_seen": 19,
+        "byte_helpers_entered": 5,
+        "later_getters_returned": 14
+      },
+      {
+        "case": "after-all-reads-before-selected-setter",
+        "observed_poll_exit": "ready",
+        "raw_return": 130,
+        "staged": 1030,
+        "target_setter_seen": false,
+        "visible": "prior",
+        "all_setters_seen": 15,
+        "byte_helpers_entered": 5,
+        "later_getters_returned": 14
+      }
+    ],
+    "word": [
+      {
+        "case": "ready",
+        "observed_poll_exit": "ready",
+        "raw_return": 41251,
+        "target_setter_seen": true,
+        "visible": "291",
+        "ocp_labels": [
+          291,
+          1110,
+          1929,
+          2748
+        ]
+      },
+      {
+        "case": "poll-limit",
+        "observed_poll_exit": "poll-limit",
+        "raw_return": 41251,
+        "target_setter_seen": true,
+        "visible": "291",
+        "ocp_labels": [
+          291,
+          1110,
+          1929,
+          2748
+        ]
+      },
+      {
+        "case": "upper-nibble-only",
+        "observed_poll_exit": "ready",
+        "raw_return": 61440,
+        "target_setter_seen": true,
+        "visible": "0",
+        "ocp_labels": [
+          0,
+          1110,
+          1929,
+          2748
+        ]
+      }
+    ],
+    "block": [
+      {
+        "case": "ready",
+        "observed_poll_exit": "ready",
+        "raw_return": "91f15584",
+        "data_bytes": 4,
+        "target_voltage_getter_return": 11580,
+        "target_setter_seen": true,
+        "text_passed_to_setter": "11580",
+        "voltage_getters_returned": 6,
+        "all_setters_seen": 19,
+        "later_getters_returned": 8,
+        "boundary": "returned"
+      },
+      {
+        "case": "poll-limit",
+        "observed_poll_exit": "poll-limit",
+        "raw_return": "91f15584",
+        "data_bytes": 4,
+        "target_voltage_getter_return": 11580,
+        "target_setter_seen": true,
+        "text_passed_to_setter": "11580",
+        "voltage_getters_returned": 6,
+        "all_setters_seen": 19,
+        "later_getters_returned": 8,
+        "boundary": "returned"
+      },
+      {
+        "case": "header-only-change",
+        "observed_poll_exit": "ready",
+        "raw_return": "00ff5584",
+        "data_bytes": 4,
+        "target_voltage_getter_return": 11580,
+        "target_setter_seen": true,
+        "text_passed_to_setter": "11580",
+        "voltage_getters_returned": 6,
+        "all_setters_seen": 19,
+        "later_getters_returned": 8,
+        "boundary": "returned"
+      },
+      {
+        "case": "zero-upper-code",
+        "observed_poll_exit": "ready",
+        "raw_return": "9afe00f0",
+        "data_bytes": 4,
+        "target_voltage_getter_return": 0,
+        "target_setter_seen": true,
+        "text_passed_to_setter": "0",
+        "voltage_getters_returned": 6,
+        "all_setters_seen": 19,
+        "later_getters_returned": 8,
+        "boundary": "returned"
+      },
+      {
+        "case": "full-return-before-last-ocp",
+        "observed_poll_exit": "ready",
+        "raw_return": "91f15584",
+        "data_bytes": 4,
+        "target_voltage_getter_return": 11580,
+        "target_setter_seen": false,
+        "text_passed_to_setter": null,
+        "voltage_getters_returned": 6,
+        "all_setters_seen": 0,
+        "later_getters_returned": 7,
+        "boundary": "before-final-ocp"
+      },
+      {
+        "case": "capture-ended-before-last-byte",
+        "observed_poll_exit": "ready",
+        "raw_return": null,
+        "data_bytes": 3,
+        "target_voltage_getter_return": null,
+        "target_setter_seen": false,
+        "text_passed_to_setter": null,
+        "voltage_getters_returned": 1,
+        "all_setters_seen": 0,
+        "later_getters_returned": 0,
+        "boundary": "capture-ended-at-data"
+      }
+    ]
+  },
+  "findings": [
+    "All three fixed readers test bit 7 of the status sample. Samples 1–50 can end polling immediately. A ready result on sample 51 starts a new attempt with a fresh counter. Sample 52 proceeds to the data path even with bit 7 clear. The report retains the poll outcome separately from the returned data.",
+    "Each nonready sample before the limit requests delay 100. The PE selects bank zero once per reader entry. The ELF vendor calls receive bank zero at every EC register boundary. The mock records the arguments and performs no sleep.",
+    "The scalar byte result comes from data register 4. The original comby getter assembles the word little-endian from registers 4 and 5. The block reader stages fixed length four both when launching and before collecting bytes 4 through 7. Its ABI returns the caller-owned vector descriptor.",
+    "The W890 FIVRA_1.8V_In getter reads bytes 2 and 3 of the four-byte reply little-endian. On the selected GNR A4 page-one path it displays zero for a zero 12-bit code and ten times (code + 49) otherwise. A full transfer and a converted return precede the separate parent QLabel publication.",
+    "W790 VCore OCP publishes the low twelve bits of its word. W890 PCH_V105 stages 1050 plus ten times the signed-magnitude byte. With identical data, complete and poll-limit paths produce the same three displayed values in the selected fixture. Visibility and hardware freshness are independent."
+  ],
+  "methods": {
+    "native": "Unicorn executes pinned ELF/PE reader and word-combiner machine code. Only three immutable named inputs are accepted. EC register calls and a bounded four-byte vector allocation are memory callbacks. The original performs the subsequent in-capacity vector stores.",
+    "oracle": "For each named input, 128 high-bit-set one-sample and 128 high-bit-clear two-sample histories vary all eight status bits. Boundary examples add explicit delayed, timeout and missing capture positions. The independent one-based polling oracle verifies each run. The matrix digest covers each ordered case name, full status history, captured data and result.",
+    "publication": "W890 byte and W790 word cases re-enter the original motherboard refreshes. The word and first W890 FIVRA block callbacks run the particular image's original fixed read helper in a second isolated emulator and return its result to the actual caller. Remaining getters use the corresponding board replay fixtures. Qt setters record their receiver and text using memory-backed Qt boundaries.",
+    "count_scope": "One standalone case is one original helper entry, including finite captures that stop. Panel refreshes and their nested helper entries are reported separately. The per-body instruction counters exclude external callback stubs. The byte-panel counters trace its full parent and nested byte body. Other panel instruction totals are unmeasured."
+  },
+  "baseline_and_delta": "R5/R6 W790 word and R6 W890 ELF block records establish individual return paths. R7 W890 A supplied four-byte vectors at the Windows block ABI. This replay executes the Windows block helper, matches its full matrix to the ELF and passes its actual return back to the original Windows FIVRA getter and label while preserving ready status.",
+  "risk_tier": "Offline fixed telemetry and UI inspection. No original application or driver runs natively.",
+  "unresolved": [
+    "Physical EC bank traffic, data freshness, timing units and device acceptance remain unmeasured.",
+    "A finite capture ending at a status or data read records an observation stop. Subsequent native execution and exception behavior were unobserved.",
+    "The fixtures cover these three EC-backed named reads. Direct AMD host-controller SMBus and other PMBus command families require their own original caller and completion evidence."
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "schema": "octool.r7.z790-a.sim.v1",
+  "platform": "Z790",
+  "track": "A",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "original": {
+    "module": "dist/octool-linux.zip!octool-linux/octool",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "report": "docs/validation/r7-z790-a-rea.json",
+    "report_sha256": "4afe7cd330818732e82b9dd05fdc623a2d24f93080c14e5509c2d7b2d5a31059",
+    "functions": {
+      "intel_memtime::timings_adl": "0x8aa9e0",
+      "intel_report::refresh2": "0x263ea0",
+      "intel_report::refresh": "0x325150",
+      "intel_report::intel_report": "0x2c5650",
+      "My_Processor_Cores::My_Processor_Cores": "0x4cdad0",
+      "get_granular_frequency_minus": "0x381e80",
+      "Rd_PC_Ratio_masked": "0x3791f0",
+      "core_pll_ratio": "0x373fc0"
+    },
+    "additional_signed_conversion": {
+      "source_operation": "0x3253ba and 0x3256d5 cvttsd2si eax,xmm0; 0x325ef7 and 0x325f25 format the signed result",
+      "input": {
+        "type_codes": [
+          64,
+          32
+        ],
+        "target_by_ordinal": [
+          7,
+          2
+        ],
+        "group_by_ordinal": [
+          0,
+          1
+        ],
+        "group_count": 2,
+        "arl": true,
+        "first_config_word": 1,
+        "bclk_mhz": 99.75,
+        "raw_198": [
+          "0x00000000",
+          "0x00000000"
+        ],
+        "raw_26": [
+          "0x00000302",
+          "0x00000302"
+        ]
+      },
+      "original_formatted_fields": [
+        "P 49",
+        "E -49"
+      ],
+      "method": "The original table acquisition, correction, signed conversion and per-class text blocks executed in Unicorn with identical fixed replies. The C++ regression uses the public board capture decoder."
+    }
+  },
+  "entry_points": {
+    "timings": {
+      "gui": "Intel Controls > Memory timings > Open snapshot…",
+      "cli": "intel-memory-decode --file",
+      "format": "octool-intel-adl-self-refresh-rows-v1",
+      "fixture": "analysis/fixtures/r7-z790-a-self-refresh.json",
+      "group_rows": 26,
+      "read_source": "Each named mmio_reads entry supplies its own word at its ordinal and the RTL-selected bank offset. Repeated offsets are independent observations.",
+      "new_rows": [
+        {
+          "ordinal": 11,
+          "label": "tXSDLL",
+          "offset": "0xe440",
+          "high": 12,
+          "low": 0,
+          "raw": "0xfedcba98",
+          "display": 6808
+        },
+        {
+          "ordinal": 12,
+          "label": "tZQOPER",
+          "offset": "0xe440",
+          "high": 23,
+          "low": 13,
+          "raw": "0x12345678",
+          "display": 418
+        },
+        {
+          "ordinal": 13,
+          "label": "tMOD",
+          "offset": "0xe440",
+          "high": 30,
+          "low": 24,
+          "raw": "0xedcba987",
+          "display": 109
+        },
+        {
+          "ordinal": 14,
+          "label": "Ref_interval",
+          "offset": "0xe444",
+          "high": 12,
+          "low": 0,
+          "raw": "0x7fd8fc21",
+          "display": 7201
+        },
+        {
+          "ordinal": 15,
+          "label": "Ref_stagger_en",
+          "offset": "0xe444",
+          "high": 15,
+          "low": 15,
+          "raw": "0xa8a88000",
+          "display": 1
+        },
+        {
+          "ordinal": 16,
+          "label": "ref_stagger_mode",
+          "offset": "0xe444",
+          "high": 16,
+          "low": 16,
+          "raw": "0x2aaa0000",
+          "display": 0
+        },
+        {
+          "ordinal": 17,
+          "label": "Disable_stolen_refresh",
+          "offset": "0xe444",
+          "high": 13,
+          "low": 13,
+          "raw": "0x54322000",
+          "display": 1
+        },
+        {
+          "ordinal": 18,
+          "label": "en_ref_type_display",
+          "offset": "0xe444",
+          "high": 14,
+          "low": 14,
+          "raw": "0x9bbb0000",
+          "display": 0
+        },
+        {
+          "ordinal": 19,
+          "label": "ODT_Read_Duration",
+          "offset": "0xe070",
+          "high": 3,
+          "low": 0,
+          "raw": "0xabcde034",
+          "display": 4
+        },
+        {
+          "ordinal": 20,
+          "label": "ODT_Read_Delay",
+          "offset": "0xe070",
+          "high": 7,
+          "low": 4,
+          "raw": "0x54db2190",
+          "display": 9
+        },
+        {
+          "ordinal": 21,
+          "label": "ODT_Write_Duration",
+          "offset": "0xe070",
+          "high": 11,
+          "low": 8,
+          "raw": "0x56842c56",
+          "display": 12
+        },
+        {
+          "ordinal": 22,
+          "label": "ODT_Write_Delay",
+          "offset": "0xe070",
+          "high": 15,
+          "low": 12,
+          "raw": "0x99aa701b",
+          "display": 7
+        },
+        {
+          "ordinal": 23,
+          "label": "dis_odt",
+          "offset": "0xe028",
+          "high": 12,
+          "low": 12,
+          "raw": "0xaa554222",
+          "display": 0
+        },
+        {
+          "ordinal": 24,
+          "label": "dis_async_odt",
+          "offset": "0xe02c",
+          "high": 4,
+          "low": 4,
+          "raw": "0x1234001f",
+          "display": 1
+        },
+        {
+          "ordinal": 25,
+          "label": "Write_Early_ODT",
+          "offset": "0xe074",
+          "high": 6,
+          "low": 6,
+          "raw": "0x76543210",
+          "display": 0
+        }
+      ],
+      "publication": "set_text_observed records the final widget call. Buffered values precede it. Each known published line contains the original label left-aligned to width 50, the decimal number and LF; the saved original_line is null when the value or publication is unobserved.",
+      "missing": "Prefix exhaustion retains known buffered rows. An entered mapping_unobserved or unfinished kmod_result terminates the observed sequence. A mapped_word_missing item can precede later complete reads, while its own displayed value stays unknown.",
+      "edits": false
+    },
+    "core_ratio": {
+      "gui": "Memory / Motherboard > Original board panel > Open board capture…",
+      "cli": "board-panel-decode --file",
+      "action": "core-ratio-report",
+      "fixture": "analysis/fixtures/r7-z790-a-core-ratio.json",
+      "panel": "intel_report",
+      "edits": false,
+      "type_codes": [
+        64,
+        32,
+        32,
+        64
+      ],
+      "group_by_ordinal": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "target_by_ordinal": [
+        7,
+        2,
+        9,
+        4
+      ],
+      "reads": "Each ready_low is a fixed, independent 32-bit result keyed by command, ordinal and target. The first section consumes 0x1c and 0x26 for each core. ccp_support gates the second section's fresh 0x26 result per core.",
+      "displayed_ratios": [
+        "60.5",
+        "59.5",
+        "48.8334",
+        "56.3333"
+      ],
+      "displayed_granular_down_mhz": [
+        "-75",
+        "50",
+        "33.33",
+        "-50"
+      ],
+      "missing": "A null ready_low preserves an unknown result and later known cores. A truncated list stops at its first missing call, records that boundary and preserves earlier observations."
+    },
+    "core_frequency": {
+      "gui": "Memory / Motherboard > Original board panel > Open board capture…",
+      "cli": "board-panel-decode --file",
+      "action": "core-frequency-report",
+      "fixture": "analysis/fixtures/r7-z790-a-core-frequency.json",
+      "panel": "intel_report",
+      "edits": false,
+      "reads": "Fixed 0x198 results supply bits 15:8. Both group-count branches use a separate 0x26 response only when arl and first_config_word are nonzero. The ordinal indexes the corresponding physical target and type separately.",
+      "group_count": 2,
+      "arl": false,
+      "first_config_word": 1,
+      "bclk_mhz": 99.75,
+      "displayed_frequency_fields": [
+        "P 4089",
+        "E 4189",
+        "E 4289",
+        "P 4389"
+      ],
+      "prefix": "Mixed and E-only topologies use P / E prefixes. A P-only topology formats plain numbers. The twelve-core case verifies ordinals from the first nine-row block and its three continuation rows."
+    }
+  },
+  "counts": {
+    "core_valid_invocations": 175,
+    "core_valid_distinct_inputs": 174,
+    "core_rejected_invocations": 13,
+    "core_rejected_distinct_inputs": 13,
+    "memory_valid_invocations": 43,
+    "board_valid_invocations": 132,
+    "memory_rejections": 4,
+    "board_rejections_including_edit": 9,
+    "memory_json_roundtrips": 43,
+    "comparison_to_source_report": {
+      "timing_pages": 38,
+      "granular_formatter_outputs": 112,
+      "detail_reports": 4,
+      "frequency_tables": 8,
+      "total": 162
+    },
+    "additional_original_fixed_input_frequency_table": 1,
+    "cli_process_invocations": 8,
+    "cli_success": 6,
+    "cli_expected_rejections": 2,
+    "gui": {
+      "open_dialog": 1,
+      "clipboard_reinputs": 1,
+      "truncated_observation_capture": 1,
+      "r6_capture": 1
+    },
+    "counting_note": "The two Windows compilers exercise the same inputs. Reimports, platform repeats, command-line checks and Qt checks are reported independently."
+  },
+  "legacy_quirks": [
+    "z790_granular_minus_changes_sign_by_core_class",
+    "z790_granular_zero_remainder_selector_zero",
+    "z790_ratio_report_granular_read_gates_differ"
+  ],
+  "backward_compatibility": {
+    "r4_z790_a_core": "62 MMIO group cases",
+    "r4_z790_b_core": "1292 primary mailbox cases",
+    "r5_z790_a_core": "257 reset and source cases",
+    "r6_z790_a_core": "526 distinct valid and 22 expected invalid captures",
+    "r6_z790_b_core": "314 simulated inputs and 19 expected rejections",
+    "intel_memory_core": "39 scenario groups"
+  },
+  "verification": {
+    "test": "gui/tests/r7_z790_a_core_test.cpp",
+    "windows": "C++11 Clang/MinGW and MSVC /W4 /WX with the shared-registration insertions applied to an isolated ef08469 source overlay.",
+    "linux": "GCC 13.3.0, Ubuntu offline VM; actual octool-cli process, Qt 5.15.13 QFileDialog and IntelMemoryPanel, clipboard copy/reimport, a prefix-only capture and R6 display.",
+    "fixture_sha256": {
+      "r7-z790-a-self-refresh.json": "6704d056030f9603f257c5b9dbac3d9206ae1371a4099f2624d4ce2992435fc0",
+      "r7-z790-a-core-ratio.json": "7a6488f5c013e1fd7debeea368ab83dc10b3964bd79841598ea73a2c9ef63f20",
+      "r7-z790-a-core-frequency.json": "6f5e47f649783829ea01cfa3db0bfc906edae28b31c811e538dfd97a042179a9"
+    }
+  },
+  "limits": [
+    "The recovered ratio and frequency columns use completed, fixed GET results. These tracks do not model volts, other table columns or a final report-widget publication.",
+    "The shared ARL branch models an explicitly supplied flag. Actual Z790 ARL state, CCP support, clock values and physical processor topology remain unverified.",
+    "The original source here is the fixed Linux executable. Native Windows extraction or equality, true hardware behavior and real-board acceptance remain open.",
+    "The timing capture describes the 26-descriptor group within the larger window. The independent ADL Times 41-name/44-descriptor consumer is outside this track."
+  ]
+}

@@ -1,0 +1,1177 @@
+{
+  "schema": "octool.r6.evidence-audit.v1",
+  "baseline": "a21e03495347afd0dd85bfb2403a5a41a5436249",
+  "implementation_commit": "17a64a61a0d532d0acebdb0a360f41c55d9fe4fe",
+  "implementation_tree": "8ab412a571bf69adf9d2fc4d1b4d6ee8804a0cf3",
+  "hardware_accessed": false,
+  "original_sha256": {
+    "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "mbec": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+    "mp5": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+    "qtcore": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+    "smu": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "windows": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "wrx90_cap": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+    "x870e_cap": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9"
+  },
+  "digest_scope": "Originals and binary fixtures use their exact file bytes. Repository text uses LF.",
+  "tracks": {
+    "w790-a": {
+      "original_report_sha256": "5ca78b4ed6febb1218c2f5e60af3458209a9ca063be33f4fa0cd6c6a79ba7c5b",
+      "simulation_report_sha256": "4f223c9865258ebd04302fbbdd338fff2fcf0480d51508ba63502067a4bd3970",
+      "replay_sha256": "2d55765e4d9ae83b39b61b2db7a43625caad33b142714fbe066e564e09ffd07a",
+      "original_replays": 803,
+      "independent_simulated_cases": 238,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 42,
+          "span_digests": 18,
+          "embedded_instruction_windows": 0
+        },
+        "windows": {
+          "byte_windows": 24,
+          "span_digests": 11,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/r6-w790-vrm-loadline-apply.json": "0fb18ce73e72ed6e9c3de1525b11a965d4c9dd388c18ae0124a9278ae19126a2",
+        "analysis/fixtures/r6-w790-vrm-loadline-short.json": "a661d2f55c5e7dbd19c8b2f665e0566f8c049d50270a17ad9fe8250090545abc"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/r6-w790-vrm-loadline-apply.json": "0fb18ce73e72ed6e9c3de1525b11a965d4c9dd388c18ae0124a9278ae19126a2",
+        "analysis/fixtures/r6-w790-vrm-loadline-short.json": "a661d2f55c5e7dbd19c8b2f665e0566f8c049d50270a17ad9fe8250090545abc"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_w790_a.cpp": "0ce485e625fe5cb6456edafcef965df92c3e88ac09eda9a76429eba32a3d9b24",
+        "gui/core/r6_w790_a.h": "e9f65932f0b510ec30fc9b9d7bc47e5631b06317fdb569f75e480feba91a2f4b"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_w790_a_core_test.cpp",
+        "sha256": "39dc19710f09c1fbb41a7c7ca51197fe5346a22abe0f40dc588a694f1c9813a8"
+      },
+      "simulation_verifier": {
+        "path": "analysis/tools/check-r6-w790-dialog.py",
+        "sha256": "60686b348f76d7a079a3014491e552745ecbc671e7f69e49ec63743bd5eb9336"
+      },
+      "legacy_quirk": {
+        "applied_after_discard": [
+          "gui/core/r4_w790_a.cpp",
+          "gui/core/r5_w790_a.cpp",
+          "gui/core/r5_w790_b.cpp",
+          "gui/core/r6_w790_a.cpp"
+        ],
+        "nonempty_invalid_edit_writes_zero": [
+          "gui/core/r4_w790_a.cpp",
+          "gui/core/r5_w790_a.cpp",
+          "gui/core/r6_w790_a.cpp"
+        ],
+        "w790_dialog_bc_rows_display_be": [
+          "gui/core/r6_w790_a.cpp"
+        ],
+        "w790_dialog_negative_loadline_wraps_to_u16": [
+          "gui/core/r6_w790_a.cpp"
+        ],
+        "w790_dialog_page0_dvid_uses_temp_word": [
+          "gui/core/r6_w790_a.cpp"
+        ],
+        "w790_dialog_unselected_scale_writes_ffff": [
+          "gui/core/r6_w790_a.cpp"
+        ]
+      }
+    },
+    "w790-b": {
+      "original_report_sha256": "51e860b965fec3c5dc9b1b08573299a2db68199e253b03f3a344c18440e06cc7",
+      "simulation_report_sha256": "10c8824711f24da1cecbaaf776e49092bf7ec322a3ab668e1cb9b03b51e02fa2",
+      "replay_sha256": "9b7800a59e72914f2a382a185f067d5e8afaa2f99d6244556ef8e26d71403d44",
+      "original_replays": 262,
+      "independent_simulated_cases": 2172,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 17,
+          "span_digests": 8,
+          "embedded_instruction_windows": 0
+        },
+        "windows": {
+          "byte_windows": 17,
+          "span_digests": 6,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/r6-w790-mc-vccd-apply.json": "9a36e6784845fa257bfddfe83847423e099b880cf78d053bf105d8e1ce8fbfbe",
+        "analysis/fixtures/r6-w790-mc-vccd-refresh.json": "c20e8b39d05e7c05439223adb864969fa161e2bc5e569d3902fdda112ce818ff",
+        "analysis/fixtures/r6-w790-mc-vccd-short.json": "cd468096e524dd7d7af15abd3637ee8c43a2d0324f3ec23ea2ee85b4f0c22d92"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/r6-w790-mc-vccd-apply.json": "9a36e6784845fa257bfddfe83847423e099b880cf78d053bf105d8e1ce8fbfbe",
+        "analysis/fixtures/r6-w790-mc-vccd-refresh.json": "c20e8b39d05e7c05439223adb864969fa161e2bc5e569d3902fdda112ce818ff",
+        "analysis/fixtures/r6-w790-mc-vccd-short.json": "cd468096e524dd7d7af15abd3637ee8c43a2d0324f3ec23ea2ee85b4f0c22d92",
+        "docs/validation/r6-w790-b-rea.json": "51e860b965fec3c5dc9b1b08573299a2db68199e253b03f3a344c18440e06cc7",
+        "gui/core/r6_w790_b.cpp": "00921fbc807c666535c25a719b03fad56d51f442114d24f0ed617ffe21920782",
+        "gui/core/r6_w790_b.h": "42cae44c9173689dc8cede00bc6460bc2ab2e73b86d303308e9e7b8eac7e71e2",
+        "gui/tests/r6_w790_b_core_test.cpp": "ea2484669be80a0228e52b0ece0d59f9d3e12e75e78b91c235891492c20d6733"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_w790_b.cpp": "00921fbc807c666535c25a719b03fad56d51f442114d24f0ed617ffe21920782",
+        "gui/core/r6_w790_b.h": "42cae44c9173689dc8cede00bc6460bc2ab2e73b86d303308e9e7b8eac7e71e2"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_w790_b_core_test.cpp",
+        "sha256": "ea2484669be80a0228e52b0ece0d59f9d3e12e75e78b91c235891492c20d6733"
+      },
+      "simulation_verifier": {
+        "path": "analysis/tools/check-r6-w790-mc-vccd.py",
+        "sha256": "02dd47979b7898275a49159fd445ea45b61e6000062585750e194789ce5b014d"
+      },
+      "legacy_quirk": {
+        "w790_mc_vccd_below_base_wraps_encoded_word": [
+          "gui/core/r6_w790_b.cpp"
+        ],
+        "w790_mc_vccd_linux_signed_target_windows_clamps_1800": [
+          "gui/core/r6_w790_b.cpp"
+        ],
+        "w790_mc_vccd_open_loop_steps_cross_target": [
+          "gui/core/r6_w790_b.cpp"
+        ]
+      }
+    },
+    "w890-a": {
+      "original_report_sha256": "a0f2c7d311aed3ac2ecab6d8ff629a098d5f94331c5fc8d0000fbef69569fa7b",
+      "simulation_report_sha256": "4ad7b05b9e4831a7517e7ec7379ba671ace5981e7f290b1d532e8376a7663c48",
+      "replay_sha256": "f065aab157f6a3672911d387fb997414f6a73a6817ca739bb1c724d91ef43879",
+      "original_replays": 192,
+      "independent_simulated_cases": 4656,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 50,
+          "span_digests": 18,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/r6-w890-vcore2-ac-short.json": "7a3d01f01a92d31c96880bf0d907260fea6acd0b98c81c6318b1026193cc51ed",
+        "analysis/fixtures/r6-w890-vcore2-refresh.json": "25f1053922787fe41799ba38301caa6529fdff3515f0921819af85375a721507"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/r6-w890-vcore2-ac-short.json": "7a3d01f01a92d31c96880bf0d907260fea6acd0b98c81c6318b1026193cc51ed",
+        "analysis/fixtures/r6-w890-vcore2-refresh.json": "25f1053922787fe41799ba38301caa6529fdff3515f0921819af85375a721507",
+        "docs/validation/r6-w890-a-rea.json": "a0f2c7d311aed3ac2ecab6d8ff629a098d5f94331c5fc8d0000fbef69569fa7b",
+        "gui/core/r6_w890_a.cpp": "f8ad6e9bfbcc2a5b1d388e8c50f409d8abc5e76a4396ee105f77315d427b6f9c",
+        "gui/tests/r6_w890_a_core_test.cpp": "5ab8bc118f1f85d737d1cbc11fe2b45b70e6c0bab44a2cf2d1ec963f5373ebbb"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_w890_a.cpp": "f8ad6e9bfbcc2a5b1d388e8c50f409d8abc5e76a4396ee105f77315d427b6f9c",
+        "gui/core/r6_w890_a.h": "e7a822d2780fa6b2c7c9fab553389f65c40518874b8a3f59d748fcfca9f2101c"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_w890_a_core_test.cpp",
+        "sha256": "5ab8bc118f1f85d737d1cbc11fe2b45b70e6c0bab44a2cf2d1ec963f5373ebbb"
+      },
+      "simulation_verifier": {
+        "path": "analysis/tools/check-r6-w890-vcore2.py",
+        "sha256": "081e56a0cbcf2ea5b4534ddd58386e145b303f24a0df43f54b55fc6ca378a9cf"
+      },
+      "legacy_quirk": {
+        "w890_b0_voltage_request_ignores_refused_page": [
+          "gui/core/r5_w890_b.cpp",
+          "gui/core/r6_w890_a.cpp"
+        ],
+        "w890_cd_block_ready_ignores_status_code": [
+          "gui/core/r6_w890_a.cpp"
+        ],
+        "w890_cd_block_ready_on_poll_51_reissues": [
+          "gui/core/r6_w890_a.cpp"
+        ],
+        "w890_cd_block_timeout_reads_four": [
+          "gui/core/r6_w890_a.cpp"
+        ],
+        "w890_vcore2_short_block_skips_clear_and_ec_restore": [
+          "gui/core/r6_w890_a.cpp"
+        ]
+      }
+    },
+    "w890-b": {
+      "original_report_sha256": "e461baa6d51b0f1abc9b151309a144ef966eb38b5b91e2f0c63de203f53740bf",
+      "simulation_report_sha256": "482bb0a8f9fd92fee00f02733eb7fae72f4f4b6502c2a3d253084e1bf07bbdee",
+      "replay_sha256": "3f5ebaf95f41de95d14874ec652e97ffa2c3f1f1765bf8e4e65dabaa5dd400ab",
+      "original_replays": 965,
+      "independent_simulated_cases": 1053,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 28,
+          "span_digests": 37,
+          "embedded_instruction_windows": 0
+        },
+        "windows": {
+          "byte_windows": 28,
+          "span_digests": 28,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/board-w890-ehv-ec-refresh.json": "1f8aeab62aedd13ef247b505c5fd10c8dc9ab5150be3cb23f6039197cfa38b3d",
+        "analysis/fixtures/board-w890-vrm-dual-ec-refresh.json": "daefef842d38b0d7e5948b7ccd652df3f11eebf0e0e08483338967e3f6633fe8",
+        "analysis/fixtures/board-w890-vrm-ec-refresh.json": "ee462f22fe183aa9012eb63a756a03227bb5d65ea007ce33bcc231d646a3c279",
+        "analysis/fixtures/board-w890-vrm-mc-ec-refresh.json": "253943a3f8008f9343ffde7f3473065665b9408ded7a2b0ed80e47d64922def3",
+        "analysis/fixtures/r6-w890-rail-apply.json": "b641b9c735c7ea626420f390e9381113fe8896d65b0bcdfab4ebc056f7df700d",
+        "analysis/fixtures/r6-w890-rail-modes.json": "3b5dbd9ecda74afa2f6fadd427c6fcb11c4bba6b4e15bcbead136f914222a37a",
+        "analysis/fixtures/r6-w890-rail-short.json": "d3863abd325de1b5e848351754b9556e8f3ea57d67be3fe5c97efb23fd42704d"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/board-w890-ehv-ec-refresh.json": "1f8aeab62aedd13ef247b505c5fd10c8dc9ab5150be3cb23f6039197cfa38b3d",
+        "analysis/fixtures/board-w890-vrm-dual-ec-refresh.json": "daefef842d38b0d7e5948b7ccd652df3f11eebf0e0e08483338967e3f6633fe8",
+        "analysis/fixtures/board-w890-vrm-ec-refresh.json": "ee462f22fe183aa9012eb63a756a03227bb5d65ea007ce33bcc231d646a3c279",
+        "analysis/fixtures/board-w890-vrm-mc-ec-refresh.json": "253943a3f8008f9343ffde7f3473065665b9408ded7a2b0ed80e47d64922def3",
+        "analysis/fixtures/r6-w890-rail-apply.json": "b641b9c735c7ea626420f390e9381113fe8896d65b0bcdfab4ebc056f7df700d",
+        "analysis/fixtures/r6-w890-rail-modes.json": "3b5dbd9ecda74afa2f6fadd427c6fcb11c4bba6b4e15bcbead136f914222a37a",
+        "analysis/fixtures/r6-w890-rail-short.json": "d3863abd325de1b5e848351754b9556e8f3ea57d67be3fe5c97efb23fd42704d",
+        "docs/validation/r6-w890-b-rea.json": "e461baa6d51b0f1abc9b151309a144ef966eb38b5b91e2f0c63de203f53740bf"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_w890_b.cpp": "0a44171d7307d2fb108e13ba4e37bf6161500f651ff8a382d6f2240b2ef41767",
+        "gui/core/r6_w890_b.h": "475c159db1e0d26372798f735e830ce5fc0e2fafc91e074aea3b7b1bc2512bff"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_w890_b_core_test.cpp",
+        "sha256": "da205d8d0020237b83cb6f359b1cf9bed1f6ec2182b1ca97731e57d210f760db"
+      },
+      "simulation_verifier": {
+        "path": "analysis/tools/check-r6-w890-rail-apply.py",
+        "sha256": "bc4bcc058aa34e758ea51fc09745c5836437fdf4f88219dfaa95d8dd327be68f"
+      },
+      "legacy_quirk": {
+        "w890_dialog_vmin_uses_base_address_80": [
+          "gui/core/r5_w890_b.cpp"
+        ],
+        "w890_faon_ehv_apply_alias_base_page_zero": [
+          "gui/core/r6_w890_b.cpp"
+        ],
+        "w890_vcore_apply_uses_mode_probed_at_0x80": [
+          "gui/core/r6_w890_b.cpp"
+        ]
+      }
+    },
+    "wrx90-a": {
+      "original_report_sha256": "fe9d035047c1f2eafe007e14990959195fa828ce9357b23c90b425fcc3128102",
+      "simulation_report_sha256": "0dc6f39e2918b7dbe2f5779883c19052c9515efd46fe5eeb4aecc9ff531201e1",
+      "replay_sha256": "de7493b5ca184d8bf2da1473564821b2fa05886a1592bff876c21f7b9dbeddfb",
+      "original_replays": 712,
+      "independent_simulated_cases": 538,
+      "checked_sources": {
+        "mbec": {
+          "byte_windows": 63,
+          "span_digests": 2,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/r6-wrx90-indexed-writes-1405.json": "9fe6e10878123c15c95ebbb1909eba2639aa4c50305c946904078a1e0126e0c9",
+        "analysis/fixtures/r6-wrx90-scheduled-index-1405.json": "3efd88fa46c3ba71f9e55f58b56e6950144a1e261cdaf789592b5ae5e3fd7f3c",
+        "analysis/fixtures/r6-wrx90-startup-gpio-1405.json": "1b9cb5175e4edfdc064d1fc0c360abe73055336628c6b6ce968e6cbdb3a0b9ef",
+        "analysis/fixtures/r6-wrx90-timer-borrow-1405.json": "b0d69cda74f9b6f05584c82c8c4d418203b50f324295e7c77e3ca45451da060d"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/r6-wrx90-indexed-writes-1405.json": "9fe6e10878123c15c95ebbb1909eba2639aa4c50305c946904078a1e0126e0c9",
+        "analysis/fixtures/r6-wrx90-scheduled-index-1405.json": "3efd88fa46c3ba71f9e55f58b56e6950144a1e261cdaf789592b5ae5e3fd7f3c",
+        "analysis/fixtures/r6-wrx90-startup-gpio-1405.json": "1b9cb5175e4edfdc064d1fc0c360abe73055336628c6b6ce968e6cbdb3a0b9ef",
+        "analysis/fixtures/r6-wrx90-timer-borrow-1405.json": "b0d69cda74f9b6f05584c82c8c4d418203b50f324295e7c77e3ca45451da060d"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_wrx90_a.cpp": "d667dbf6f26b5d412b28e2aa79eaea80654931d2ac76b6974c004fe51c97d1ef",
+        "gui/core/r6_wrx90_a.h": "1e9090f71eb940ab37e7b5433f43a1bfd12e8b1799f9cb5db3fe42a809a67d1c"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_wrx90_a_core_test.cpp",
+        "sha256": "e0b00252dba363564e72eb086971dfae7729292ed759ded5c5d7b54c90b96c65"
+      },
+      "simulation_verifier": {
+        "path": "analysis/tools/check-r6-wrx90-a-sim.py",
+        "sha256": "c91d90d64b1f86e43cee98f2179a5d56e10496a07b33d9e6b519551c89848e2e"
+      },
+      "legacy_quirk": {
+        "wrx90e_tmc_index24_cached_without_acceptance": [
+          "gui/core/r6_wrx90_a.cpp"
+        ],
+        "wrx90e_tmc_timer_borrow_leaves_counter": [
+          "gui/core/r6_wrx90_a.cpp"
+        ]
+      }
+    },
+    "wrx90-b": {
+      "original_report_sha256": "be23b26d5b6ed3f9f6e99d24610271f8f9cca694f448120a2c16c22e9061f274",
+      "simulation_report_sha256": "aceda57c92ac390d04f3e58c99849a1eaf4c18700b02a6a6a51f5f4ff12fa0d6",
+      "replay_sha256": "44a40a3301b86721342aece5561b8f1536f864060b56d69602af21cbdf1b4164",
+      "original_replays": 8515,
+      "independent_simulated_cases": 8235,
+      "checked_sources": {
+        "windows": {
+          "byte_windows": 50,
+          "span_digests": 10,
+          "embedded_instruction_windows": 0
+        },
+        "elf": {
+          "byte_windows": 3,
+          "span_digests": 1,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/r6-wrx90-b-fch-apply.json": "f9d136c23c242b0c6a676773d7c79dbcaa7ded17b9f50e5c4ddd940b5f790a49",
+        "analysis/fixtures/r6-wrx90-b-fch-pending.json": "a33704672cb66baa7fe4b0922211def226457dff765944c7c88567f3a51c1973",
+        "analysis/fixtures/r6-wrx90-b-fch-refresh.json": "04a730da51fd012628771f7e96ab2ea91ff2494f4a5bfeb0df76beffc7bd76ed"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/r6-wrx90-b-fch-apply.json": "f9d136c23c242b0c6a676773d7c79dbcaa7ded17b9f50e5c4ddd940b5f790a49",
+        "analysis/fixtures/r6-wrx90-b-fch-pending.json": "a33704672cb66baa7fe4b0922211def226457dff765944c7c88567f3a51c1973",
+        "analysis/fixtures/r6-wrx90-b-fch-refresh.json": "04a730da51fd012628771f7e96ab2ea91ff2494f4a5bfeb0df76beffc7bd76ed",
+        "docs/validation/r6-wrx90-b-rea.json": "be23b26d5b6ed3f9f6e99d24610271f8f9cca694f448120a2c16c22e9061f274",
+        "gui/tests/r6_wrx90_b_core_test.cpp": "dfed6102781441e7c99f50063a431ec4c8321bcc8783ccbf0fb987011dfc8a4f"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_wrx90_b.cpp": "ef51bfbf95ba70e06f9aac76084c60190e2d02697c283700bedfc1f3c81b6d75",
+        "gui/core/r6_wrx90_b.h": "bcc7a1409da357ee828bd83313149de50a19dd6adf0523bc5aa8b8efa1614a8f"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_wrx90_b_core_test.cpp",
+        "sha256": "dfed6102781441e7c99f50063a431ec4c8321bcc8783ccbf0fb987011dfc8a4f"
+      },
+      "simulation_verifier": {
+        "path": "gui/tests/r6_wrx90_b_core_test.cpp",
+        "sha256": "dfed6102781441e7c99f50063a431ec4c8321bcc8783ccbf0fb987011dfc8a4f"
+      },
+      "legacy_quirk": {
+        "tr5_mb2_fch_clk1_ignores_read_status": [
+          "gui/core/r6_wrx90_b.cpp"
+        ],
+        "tr5_mb2_fch_clk1_read_mixes_samples": [
+          "gui/core/r6_wrx90_b.cpp"
+        ],
+        "tr5_windows_clock_button_blank_clk1_reaches_setter": [
+          "gui/core/r5_wrx90_b.cpp"
+        ]
+      }
+    },
+    "trx50-a": {
+      "original_report_sha256": "fb8abc88407472099588a8e31bf35a1780521740402bbc5b0118839d48749005",
+      "simulation_report_sha256": "07f97fe505b09d154ddc4e5c74c0c674a07fed66eab3e440900e3daa71544544",
+      "replay_sha256": "c84b3491955bca6e4e572827229777946d4763c4f919a2b6cd208ec64888aeeb",
+      "original_replays": 397,
+      "independent_simulated_cases": 299,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 112,
+          "span_digests": 27,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/r6-trx50-fallback-power-short.json": "50fe460eb4becba8fb203540dc93b4e5bc1f8fdabb316ed933770430d1239532",
+        "analysis/fixtures/r6-trx50-fallback-power.json": "0e8f6b00e13a9016462f2eff9b9e5681e025779d394e257bcbbf73d3e50e805b",
+        "analysis/fixtures/r6-trx50-mb2-paged-apply.json": "deafa6103dcc108873ab737b6ac026101dfe9f5fc75edd13cb5d279863520a3e"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/r6-trx50-fallback-power-short.json": "50fe460eb4becba8fb203540dc93b4e5bc1f8fdabb316ed933770430d1239532",
+        "analysis/fixtures/r6-trx50-fallback-power.json": "0e8f6b00e13a9016462f2eff9b9e5681e025779d394e257bcbbf73d3e50e805b",
+        "analysis/fixtures/r6-trx50-mb2-paged-apply.json": "deafa6103dcc108873ab737b6ac026101dfe9f5fc75edd13cb5d279863520a3e",
+        "gui/core/r6_trx50_a.cpp": "ea04ed3307f64f6a8df67b0d0db6e52f7c437d84528702570d1e1dff9be52a2e",
+        "gui/tests/r6_trx50_a_core_test.cpp": "9ffc9f598d1b31401cc7da571b8a13a28a7c2228731755155c412a016f2193b5"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_trx50_a.cpp": "ea04ed3307f64f6a8df67b0d0db6e52f7c437d84528702570d1e1dff9be52a2e",
+        "gui/core/r6_trx50_a.h": "bb8195bdaaf52513dcfc409c4259a9f7368cf1a172580365818a4af951a63318"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_trx50_a_core_test.cpp",
+        "sha256": "9ffc9f598d1b31401cc7da571b8a13a28a7c2228731755155c412a016f2193b5"
+      },
+      "simulation_verifier": {
+        "path": "analysis/tools/check-r6-trx50-power.py",
+        "sha256": "9d606d63df1f98b8dd78b4bdb0bb5469bf34d62c2f9b3f7e6042e00bdf029f18"
+      },
+      "legacy_quirk": {
+        "tr5_fallback_loadline_uses_fixed_88_a0": [
+          "gui/core/r6_trx50_a.cpp",
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_fallback_zero_offset_displays_out_of_range_vcore": [
+          "gui/core/r6_trx50_a.cpp"
+        ],
+        "tr5_loadline_refused_page_writes_old_page": [
+          "gui/core/r6_trx50_a.cpp"
+        ],
+        "tr5_loadline_restore_forces_ec_mode_two": [
+          "gui/core/r6_trx50_b.cpp",
+          "gui/core/tr5_loadline.cpp"
+        ],
+        "tr5_second_apply_unconditional_notice": [
+          "gui/core/tr5_loadline.cpp"
+        ]
+      }
+    },
+    "trx50-b": {
+      "original_report_sha256": "91d779a76892bd8eb0695cd27f1631fdab3b06dc857878866a70f2d468e4400d",
+      "simulation_report_sha256": "f8446bafbb7b79b0d86c01d40f0d405308eb529dc5a98dd8b6aefaf5ee62e16c",
+      "replay_sha256": "7e93f4f6c2f61f90335547568496a18d22dbcedb30bbce83516c7e175e7cdd27",
+      "original_replays": 268,
+      "independent_simulated_cases": 2419,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 73,
+          "span_digests": 20,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/r6-trx50-fallback-amd-pending.json": "0c080ab6d6eabdb5bec6708b5976edd4e3709291ad1ede9ebea41f00c8633a4b",
+        "analysis/fixtures/r6-trx50-fallback-amd-status.json": "afae1f76fbab0bf341d96fefc73b468fa41e2550b29453bfd117a77229ecb6e3",
+        "analysis/fixtures/r6-trx50-fallback-vrm-apply.json": "d6b99d6c28fa5c3716b149438bcd0729b653a2293d206aac2b1fa18d8ed6ece2",
+        "analysis/fixtures/r6-trx50-fallback-vrm-wait.json": "259be97a60b6a69d92f9e4278720138295cef89bfaee9e3807d7c158ffd4f4fa"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/r6-trx50-fallback-amd-pending.json": "0c080ab6d6eabdb5bec6708b5976edd4e3709291ad1ede9ebea41f00c8633a4b",
+        "analysis/fixtures/r6-trx50-fallback-amd-status.json": "afae1f76fbab0bf341d96fefc73b468fa41e2550b29453bfd117a77229ecb6e3",
+        "analysis/fixtures/r6-trx50-fallback-vrm-apply.json": "d6b99d6c28fa5c3716b149438bcd0729b653a2293d206aac2b1fa18d8ed6ece2",
+        "analysis/fixtures/r6-trx50-fallback-vrm-wait.json": "259be97a60b6a69d92f9e4278720138295cef89bfaee9e3807d7c158ffd4f4fa",
+        "analysis/tools/check-r6-trx50-fallback-vrm.py": "3bb492943409b3c94588a826622bb24f85c2654debce23580b0a5ee8529fbbce",
+        "docs/validation/r6-trx50-b-rea.json": "91d779a76892bd8eb0695cd27f1631fdab3b06dc857878866a70f2d468e4400d",
+        "gui/core/r6_trx50_b.cpp": "27fa1cb8dd22998a7531d229c5d1b1379f36ee4d6fe4e1d541612c729daff010",
+        "gui/core/r6_trx50_b.h": "840b3cddc08803aaf5cbfbf28fd099e03bfea9c7832afc9f27810bc7a3ccf453",
+        "gui/tests/r6_trx50_b_core_test.cpp": "c23a3fa5de3520dad3a5bc172a50b4fb30251bdff9d1a2fe7fec30052af06e6c"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_trx50_b.cpp": "27fa1cb8dd22998a7531d229c5d1b1379f36ee4d6fe4e1d541612c729daff010",
+        "gui/core/r6_trx50_b.h": "840b3cddc08803aaf5cbfbf28fd099e03bfea9c7832afc9f27810bc7a3ccf453"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_trx50_b_core_test.cpp",
+        "sha256": "c23a3fa5de3520dad3a5bc172a50b4fb30251bdff9d1a2fe7fec30052af06e6c"
+      },
+      "simulation_verifier": {
+        "path": "analysis/tools/check-r6-trx50-fallback-vrm.py",
+        "sha256": "3bb492943409b3c94588a826622bb24f85c2654debce23580b0a5ee8529fbbce"
+      },
+      "legacy_quirk": {
+        "tr5_fallback_amd_ocp_overflow_writes_zero": [
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_fallback_amd_status_recheck_reissues_transfer": [
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_fallback_ll2_reads_other_edit": [
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_fallback_loadline_uses_fixed_88_a0": [
+          "gui/core/r6_trx50_a.cpp",
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_loadline_restore_forces_ec_mode_two": [
+          "gui/core/r6_trx50_b.cpp",
+          "gui/core/tr5_loadline.cpp"
+        ]
+      }
+    },
+    "z790-a": {
+      "original_report_sha256": "557899eb53cf91a0c23de11320e5249d00fa29e102f1ca8443721ddab61ce81f",
+      "simulation_report_sha256": "ece735a0bd0af759dae66e14b1aa08e21f329daa79e50f596eec9752049572a1",
+      "replay_sha256": "865c4c906abd03c28d6322485a1ff27789dde2f5a8aa88bc1c051d00bd2b199f",
+      "original_replays": 175,
+      "independent_simulated_cases": 548,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 73,
+          "span_digests": 7,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/r6-z790-refresh-rows.json": "fe3c8fb2aa64361be044c1664b642867e1b6f5782a13e43883aa6983089e6720",
+        "analysis/fixtures/r6-z790-refresh-wait.json": "4a92616f42c8bbf398a2f34082df255413f9c925acdb7c59468382dd823da3ef"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/r6-z790-refresh-rows.json": "fe3c8fb2aa64361be044c1664b642867e1b6f5782a13e43883aa6983089e6720",
+        "analysis/fixtures/r6-z790-refresh-wait.json": "4a92616f42c8bbf398a2f34082df255413f9c925acdb7c59468382dd823da3ef",
+        "analysis/tools/check-r6-z790-refresh.py": "542d12cf7117d8a97c56d0b54d499f86bef1161cb3d5dc8ad492d72fdf0f3ff8",
+        "docs/validation/r6-z790-a-rea.json": "557899eb53cf91a0c23de11320e5249d00fa29e102f1ca8443721ddab61ce81f",
+        "gui/tests/r6_z790_a_core_test.cpp": "b702b6c5ca28aa18194daa934e2f5f780a8a620d484727a4badebd924e60fab6"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_z790_a.cpp": "32fe943adb13cfc71f636a88366989653320e43eca85e81c2a7f75730f614d5b",
+        "gui/core/r6_z790_a.h": "e99b6fce746c16f6c51628933bb53c7a12f4ecc87ec4db94930ca56f72feda1e"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_z790_a_core_test.cpp",
+        "sha256": "b702b6c5ca28aa18194daa934e2f5f780a8a620d484727a4badebd924e60fab6"
+      },
+      "simulation_verifier": {
+        "path": "analysis/tools/check-r6-z790-refresh.py",
+        "sha256": "542d12cf7117d8a97c56d0b54d499f86bef1161cb3d5dc8ad492d72fdf0f3ff8"
+      },
+      "legacy_quirk": {
+        "null_mapping_streams_zero": [
+          "gui/core/r4_z790_a.cpp"
+        ],
+        "unbounded_completion_poll": [
+          "gui/core/r4_z790_a.cpp"
+        ],
+        "z790_adl_mailbox_unconfirmed_value_printed": [
+          "gui/core/intel_memory.cpp",
+          "gui/core/r4_z790_b.cpp"
+        ],
+        "z790_adl_settext_restores_only_vertical_scroll": [
+          "gui/core/r4_z790_a.cpp"
+        ],
+        "z790_adl_times_omits_three_stored_labels": [
+          "gui/core/r6_z790_a.cpp"
+        ],
+        "z790_adl_zqcs_label_ignores_dram_type": [
+          "gui/core/r6_z790_a.cpp"
+        ]
+      }
+    },
+    "z790-b": {
+      "original_report_sha256": "9482cb000a4a8b4f36dc017de3cb2df37dbc2de68e24e154013820c9ce87678c",
+      "simulation_report_sha256": "0c51f28acc4da57e37672f36cead566aca80370082a704f5868ed10cbd15a913",
+      "replay_sha256": "4f26afebfb0807e68ad7d563e1d1302429ea279b13ab950cc109da2cd99d5e32",
+      "original_replays": 283,
+      "independent_simulated_cases": 333,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 42,
+          "span_digests": 16,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/r6-z790-ocmb-bulk.json": "6d401cb16963e7d9480d12681839703e4cd2329e5d089213b963c738ffaf54de",
+        "analysis/fixtures/r6-z790-ocmb-report.json": "0130c4a20542157bf0b6f4b845b5f210e02db2898772f24072d505bf1a6f8d64",
+        "analysis/fixtures/r6-z790-ocmb-selected.json": "fa99e88c33badb495544244f1d5f916aaa6ad97bb94ece798a77030a25b63f13",
+        "analysis/fixtures/r6-z790-ocmb-short.json": "903583fb2bcf44ae28a9e4f515b921c877c5190732551ac27db0812390869dff"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/r6-z790-ocmb-bulk.json": "6d401cb16963e7d9480d12681839703e4cd2329e5d089213b963c738ffaf54de",
+        "analysis/fixtures/r6-z790-ocmb-report.json": "0130c4a20542157bf0b6f4b845b5f210e02db2898772f24072d505bf1a6f8d64",
+        "analysis/fixtures/r6-z790-ocmb-selected.json": "fa99e88c33badb495544244f1d5f916aaa6ad97bb94ece798a77030a25b63f13",
+        "analysis/fixtures/r6-z790-ocmb-short.json": "903583fb2bcf44ae28a9e4f515b921c877c5190732551ac27db0812390869dff",
+        "analysis/tools/check-r6-z790-ratio.py": "d36995713b3c22a4f700161dea34b01d39d71d453d35c78237d759d03918394b",
+        "docs/validation/r6-z790-b-rea.json": "9482cb000a4a8b4f36dc017de3cb2df37dbc2de68e24e154013820c9ce87678c"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_z790_b.cpp": "87cc7dca66d39308d1cfad5a96a14dc7bfc6ea655b54b7916ac6154920c3754a",
+        "gui/core/r6_z790_b.h": "6adbd113f6cba888cf0f5b9245b866724fa7539966f4e982f72d39b857520879"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_z790_b_core_test.cpp",
+        "sha256": "d947cfa61b7b14c5bfb3d26def4e1c7559843e16d53354a7886f13800364a254"
+      },
+      "simulation_verifier": {
+        "path": "analysis/tools/check-r6-z790-ratio.py",
+        "sha256": "d36995713b3c22a4f700161dea34b01d39d71d453d35c78237d759d03918394b"
+      },
+      "legacy_quirk": {
+        "z790_ratio_bad_core_text_converts_to_zero": [
+          "gui/core/r6_z790_b.cpp"
+        ],
+        "z790_ratio_bulk_rejected_or_empty_still_applied": [
+          "gui/core/r6_z790_b.cpp"
+        ],
+        "z790_ratio_bulk_second_get_supplies_payload": [
+          "gui/core/r6_z790_b.cpp"
+        ],
+        "z790_ratio_max_per_core_ignores_core_editor": [
+          "gui/core/r6_z790_b.cpp"
+        ],
+        "z790_ratio_override_precedes_core_bounds": [
+          "gui/core/r6_z790_b.cpp"
+        ],
+        "z790_ratio_short_read_copies_stack_suffix": [
+          "gui/core/r6_z790_b.cpp"
+        ]
+      }
+    },
+    "x870e-a": {
+      "original_report_sha256": "bec49b5f66703aecdc5bde0cedb998f4b4fd1f779543d7566bffb4e4ba5bf413",
+      "simulation_report_sha256": "c6a2d362aa1f52184ffb9776fd386c42bfc910928c8f3c99d88b8bdeced17125",
+      "replay_sha256": "e043bce4855d3c2b5cb8f3a3eadc717e08050c7eb17ad2b2ad7e0a301ee0e5cf",
+      "original_replays": 202,
+      "independent_simulated_cases": 463,
+      "checked_sources": {
+        "smu": {
+          "byte_windows": 12,
+          "span_digests": 12,
+          "embedded_instruction_windows": 134
+        },
+        "mp5": {
+          "byte_windows": 24,
+          "span_digests": 24,
+          "embedded_instruction_windows": 225
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/r6-x870e-context-model.json": "7605b2c32d7f9d974fe011abec11d4b54236260208740289d17f7250674360cf",
+        "analysis/fixtures/r6-x870e-context-wait.json": "6f6477549e9b7f4adf08c68517d3968a9e2bf88dece925b20caae65eb597bcea"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/r6-x870e-context-model.json": "7605b2c32d7f9d974fe011abec11d4b54236260208740289d17f7250674360cf",
+        "analysis/fixtures/r6-x870e-context-wait.json": "6f6477549e9b7f4adf08c68517d3968a9e2bf88dece925b20caae65eb597bcea"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_x870e_a.cpp": "c67438d972d21c02cfa9bbaeb828b2662f3e59de3d8f194f47cdb728c8fd5a9d",
+        "gui/core/r6_x870e_a.h": "c40196c7fbb5b7842079558ab42cc4071f887558ac4eab3eaf3869f4a352b3c7"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_x870e_a_core_test.cpp",
+        "sha256": "a1888ae1798abbd06f88021bcb76e37e0cec1f7a1e70cd2f3d6a6b99818458d3"
+      },
+      "simulation_verifier": {
+        "path": "analysis/tools/check-r6-x870e-model.py",
+        "sha256": "6b03f0b030cda3d8382c601df37fa9ca0d755e1cb18150704fa069834b8c6b4d"
+      },
+      "legacy_quirk": {
+        "x870e_mp5_short_fuse_prefix_uses_preceding_anchor": [
+          "gui/core/r6_x870e_a.cpp"
+        ],
+        "x870e_mp5_temperature_selector_three_reads_reciprocal": [
+          "gui/core/r6_x870e_a.cpp"
+        ],
+        "x870e_smu_restore_zero_offset_spins": [
+          "gui/core/r6_x870e_a.cpp"
+        ]
+      }
+    },
+    "x870e-b": {
+      "original_report_sha256": "f43fa626ed3da26e142b4601530a78a4d3945a0173084cca49b4180b698956fd",
+      "simulation_report_sha256": "64b8ac1041a07250a31fa9e38ae9052fe8b80881b0b70bd0b0a94433605811f7",
+      "replay_sha256": "d62b05d3aa6dcedcbb1bec0defa2a50718c0c9ac8ed58c440b7f26c87557fe9b",
+      "original_replays": 864,
+      "independent_simulated_cases": 908,
+      "checked_sources": {
+        "smu": {
+          "byte_windows": 24,
+          "span_digests": 14,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/r6-x870e-common-prefix.json": "3441daf0a204897e593d0306cca6cb8faf1ef4e013607c86550bdb2dac8e3f71",
+        "analysis/fixtures/r6-x870e-common-services.json": "1569ab4280b913961e89efe8a23d3f9e040675cf1804a75e58b8c7eb11a3d0bd"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/r6-x870e-common-prefix.json": "3441daf0a204897e593d0306cca6cb8faf1ef4e013607c86550bdb2dac8e3f71",
+        "analysis/fixtures/r6-x870e-common-services.json": "1569ab4280b913961e89efe8a23d3f9e040675cf1804a75e58b8c7eb11a3d0bd",
+        "analysis/tools/check-r6-x870e-common-services.py": "185a4ce0157f2fae757f35523d2e19d7a98757c02749d906191476a6e6d72a76",
+        "docs/validation/r6-x870e-b-rea.json": "f43fa626ed3da26e142b4601530a78a4d3945a0173084cca49b4180b698956fd",
+        "gui/core/r4_x870e_a.cpp": "2b21979299c29a22aa2b9f38cea4b35dcb9635d819aef58c32f4e5120acdefb1",
+        "gui/core/r4_x870e_a.h": "c5d3fb1888292231aee5c10c9ef4e504f49700b05721fcdff8fe3706ffc72acc",
+        "gui/core/r6_x870e_b.cpp": "5d8824d3091d0deae87c2fe591777c9c6379a5f976ec815c5f1ae8b02c01a2f4",
+        "gui/core/r6_x870e_b.h": "bfe1720dab985d614a8fc0c7a19f196de689f95d79aa0977abf0190e47ae0809",
+        "gui/tests/r6_x870e_b_core_test.cpp": "6e31b73bd7cbd06691f94973a060999292d6ae367e92894e483e8da0098a38c2"
+      },
+      "implementation_sha256": {
+        "gui/core/r6_x870e_b.cpp": "5d8824d3091d0deae87c2fe591777c9c6379a5f976ec815c5f1ae8b02c01a2f4",
+        "gui/core/r6_x870e_b.h": "bfe1720dab985d614a8fc0c7a19f196de689f95d79aa0977abf0190e47ae0809"
+      },
+      "core_test": {
+        "path": "gui/tests/r6_x870e_b_core_test.cpp",
+        "sha256": "6e31b73bd7cbd06691f94973a060999292d6ae367e92894e483e8da0098a38c2"
+      },
+      "simulation_verifier": {
+        "path": "analysis/tools/check-r6-x870e-common-services.py",
+        "sha256": "185a4ce0157f2fae757f35523d2e19d7a98757c02749d906191476a6e6d72a76"
+      },
+      "legacy_quirk": {
+        "granite_smu_common_294_zero_reply_hides_fallback": [
+          "gui/core/r6_x870e_b.cpp"
+        ]
+      }
+    }
+  },
+  "reviews": {
+    "w790-adversarial": {
+      "report_sha256": "55a3b4d153d33ad5744f8c1828e8097067db8f7f641738482896a77b534a976a",
+      "verifier_sha256": "d6bc08a9cb7d196a9619465a67d13c91fa5c7cd151586562ce7812fa94dd708c",
+      "original_scenarios": 248,
+      "public_captures": 254,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 9,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        },
+        "windows": {
+          "byte_windows": 9,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {},
+      "referenced_file_sha256": {},
+      "legacy_quirk": {
+        "w790_dialog_bc_rows_display_be": [
+          "gui/core/r6_w790_a.cpp"
+        ],
+        "w790_dialog_negative_loadline_wraps_to_u16": [
+          "gui/core/r6_w790_a.cpp"
+        ],
+        "w790_dialog_page0_dvid_uses_temp_word": [
+          "gui/core/r6_w790_a.cpp"
+        ],
+        "w790_dialog_unselected_scale_writes_ffff": [
+          "gui/core/r6_w790_a.cpp"
+        ],
+        "w790_fivra_loadline_word_writes_page_zero": [
+          "gui/core/r5_w790_b.cpp",
+          "gui/core/w790_vrm152c.h"
+        ],
+        "w790_mc_vccd_below_base_wraps_encoded_word": [
+          "gui/core/r6_w790_b.cpp"
+        ],
+        "w790_mc_vccd_linux_signed_target_windows_clamps_1800": [
+          "gui/core/r6_w790_b.cpp"
+        ],
+        "w790_mc_vccd_open_loop_steps_cross_target": [
+          "gui/core/r6_w790_b.cpp"
+        ],
+        "w790_pe_ocp_read_reuses_ec_bank": [
+          "gui/core/r5_w790_a.cpp"
+        ],
+        "word_ready_on_poll_51_reissues": [
+          "gui/core/r4_w790_a.cpp",
+          "gui/core/r5_w790_a.cpp",
+          "gui/core/tr5_loadline.cpp"
+        ],
+        "word_timeout_uses_return_registers": [
+          "gui/core/r4_w790_a.cpp",
+          "gui/core/r5_w790_a.cpp"
+        ]
+      }
+    },
+    "w890-adversarial": {
+      "report_sha256": "d4f1207675c3d11676f5a45c4b52df9f8beb8d2f0f66c3a627b76a06d8aae8d8",
+      "verifier_sha256": "13a953fa70fcfd44ff494df825c30757af3f93d84c5bb4b17a3406eb8ca804a1",
+      "original_scenarios": 135,
+      "public_captures": 116,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 16,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        },
+        "windows": {
+          "byte_windows": 8,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {},
+      "referenced_file_sha256": {},
+      "legacy_quirk": {
+        "w890_b0_voltage_request_ignores_refused_page": [
+          "gui/core/r5_w890_b.cpp",
+          "gui/core/r6_w890_a.cpp"
+        ],
+        "w890_cd_block_ready_ignores_status_code": [
+          "gui/core/r6_w890_a.cpp"
+        ],
+        "w890_cd_block_ready_on_poll_51_reissues": [
+          "gui/core/r6_w890_a.cpp"
+        ],
+        "w890_cd_block_timeout_reads_four": [
+          "gui/core/r6_w890_a.cpp"
+        ],
+        "w890_faon_ehv_apply_alias_base_page_zero": [
+          "gui/core/r6_w890_b.cpp"
+        ],
+        "w890_mc_apply_writes_base_0x80_refreshes_0xac": [
+          "gui/core/r5_w890_a.cpp"
+        ],
+        "w890_vcore2_short_block_skips_clear_and_ec_restore": [
+          "gui/core/r6_w890_a.cpp"
+        ],
+        "w890_vcore_apply_uses_mode_probed_at_0x80": [
+          "gui/core/r6_w890_b.cpp"
+        ]
+      }
+    },
+    "wrx90-adversarial": {
+      "report_sha256": "d6b5019acb682ab19178d67f36f044621a334b270915e5322a3ab28cd2cdc2fb",
+      "verifier_sha256": "36e09a3bcc49f8a222eeb87a0aed4a722b680111473bfed00587db9e6f177da9",
+      "original_scenarios": 151,
+      "public_captures": 155,
+      "checked_sources": {
+        "mbec": {
+          "byte_windows": 14,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        },
+        "windows": {
+          "byte_windows": 14,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        },
+        "elf": {
+          "byte_windows": 2,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {},
+      "referenced_file_sha256": {},
+      "legacy_quirk": {
+        "tr5_mb2_fch_clk1_ignores_read_status": [
+          "gui/core/r6_wrx90_b.cpp"
+        ],
+        "tr5_mb2_fch_clk1_read_mixes_samples": [
+          "gui/core/r6_wrx90_b.cpp"
+        ],
+        "wrx90e_tmc_index24_cached_without_acceptance": [
+          "gui/core/r6_wrx90_a.cpp"
+        ],
+        "wrx90e_tmc_init_equal_active_retains_request": [
+          "gui/core/r4_wrx90_a.cpp"
+        ],
+        "wrx90e_tmc_timer_borrow_leaves_counter": [
+          "gui/core/r6_wrx90_a.cpp"
+        ]
+      }
+    },
+    "trx50-adversarial": {
+      "report_sha256": "c873e3ca635774c8d02aecdc5169a98832066086c47c446b1b184dec382ed508",
+      "verifier_sha256": "25da0de0286714fad3844023d74d55640e66d3b38dc39c05621f255600dabee3",
+      "original_scenarios": 109,
+      "public_captures": 79,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 33,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {},
+      "referenced_file_sha256": {},
+      "legacy_quirk": {
+        "tr5_fallback_amd_ocp_overflow_writes_zero": [
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_fallback_amd_status_recheck_reissues_transfer": [
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_fallback_ll2_reads_other_edit": [
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_fallback_loadline_uses_fixed_88_a0": [
+          "gui/core/r6_trx50_a.cpp",
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_fallback_zero_offset_displays_out_of_range_vcore": [
+          "gui/core/r6_trx50_a.cpp"
+        ],
+        "tr5_loadline_refused_page_writes_old_page": [
+          "gui/core/r6_trx50_a.cpp"
+        ],
+        "tr5_loadline_restore_forces_ec_mode_two": [
+          "gui/core/r6_trx50_b.cpp",
+          "gui/core/tr5_loadline.cpp"
+        ]
+      }
+    },
+    "z790-adversarial": {
+      "report_sha256": "06e0ed776430d8dfed634c86ef32202f884ef7767742ba97c5ae97e0c9c3df58",
+      "verifier_sha256": "740fcfa5f6664548595cdd8c43f0432df1b2bab0e045d84735c7d9bff5b10b27",
+      "original_scenarios": 222,
+      "public_captures": 139,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 19,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {},
+      "referenced_file_sha256": {},
+      "legacy_quirk": {
+        "z790_adl_mailbox_unconfirmed_value_printed": [
+          "gui/core/intel_memory.cpp",
+          "gui/core/r4_z790_b.cpp"
+        ],
+        "z790_adl_times_omits_three_stored_labels": [
+          "gui/core/r6_z790_a.cpp"
+        ],
+        "z790_adl_zqcs_label_ignores_dram_type": [
+          "gui/core/r6_z790_a.cpp"
+        ],
+        "z790_ratio_bad_core_text_converts_to_zero": [
+          "gui/core/r6_z790_b.cpp"
+        ],
+        "z790_ratio_bulk_second_get_supplies_payload": [
+          "gui/core/r6_z790_b.cpp"
+        ],
+        "z790_ratio_max_per_core_ignores_core_editor": [
+          "gui/core/r6_z790_b.cpp"
+        ],
+        "z790_ratio_override_precedes_core_bounds": [
+          "gui/core/r6_z790_b.cpp"
+        ],
+        "z790_ratio_short_read_copies_stack_suffix": [
+          "gui/core/r6_z790_b.cpp"
+        ]
+      }
+    },
+    "x870e-adversarial": {
+      "report_sha256": "0adbea9cfd13076699b10f2f53b8f75bffd45793de5fd621f927733aecffaa83",
+      "verifier_sha256": "7d0428c0e90f3afe83856a0a351cc7f43224821cd9895e9580a80f87f84a2307",
+      "original_scenarios": 36,
+      "public_captures": 92,
+      "checked_sources": {
+        "smu": {
+          "byte_windows": 15,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        },
+        "mp5": {
+          "byte_windows": 15,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/granite-hob-pm-dual.hob": "a2d1fe6026cd069df531520b9c8378dbbe61fa873d95fbe2a377b1846e2bd1f7",
+        "analysis/fixtures/granite-hob-pm-target1.hob": "49d1b7a861d74f4af278fd6ae672899cbef8836549e85d730eb3300ed69f7e38"
+      },
+      "referenced_file_sha256": {},
+      "legacy_quirk": {
+        "granite_smu_common_294_zero_reply_hides_fallback": [
+          "gui/core/r6_x870e_b.cpp"
+        ],
+        "x870e_mp5_short_fuse_prefix_uses_preceding_anchor": [
+          "gui/core/r6_x870e_a.cpp"
+        ],
+        "x870e_mp5_temperature_selector_three_reads_reciprocal": [
+          "gui/core/r6_x870e_a.cpp"
+        ],
+        "x870e_smu_restore_zero_offset_spins": [
+          "gui/core/r6_x870e_a.cpp"
+        ]
+      }
+    },
+    "boundary-w790-w890": {
+      "report_sha256": "e5974588bcb91b45d76f8aad1f6382a18e6827ac75cf1ca5e5af2511c12de046",
+      "verifier_sha256": "0f817f316d5ff68d153b7192666349c4c099913d7af7d53c412d3ac598a1d30c",
+      "original_scenarios": 282,
+      "public_captures": 379,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 6,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        },
+        "windows": {
+          "byte_windows": 6,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {},
+      "referenced_file_sha256": {},
+      "legacy_quirk": {
+        "w790_dialog_bc_rows_display_be": [
+          "gui/core/r6_w790_a.cpp"
+        ],
+        "w790_dialog_negative_loadline_wraps_to_u16": [
+          "gui/core/r6_w790_a.cpp"
+        ],
+        "w790_mc_vccd_linux_signed_target_windows_clamps_1800": [
+          "gui/core/r6_w790_b.cpp"
+        ],
+        "w890_faon_ehv_apply_alias_base_page_zero": [
+          "gui/core/r6_w890_b.cpp"
+        ],
+        "w890_vcore2_short_block_skips_clear_and_ec_restore": [
+          "gui/core/r6_w890_a.cpp"
+        ]
+      }
+    },
+    "boundary-wrx90-trx50": {
+      "report_sha256": "a2af08b43b1d414afe38637cf36bab31c04d35ffa655e9a011ae64d64f2b3904",
+      "verifier_sha256": "ff30f57097f338cddcdde58acb43732bf49efb86d9df6dd14321cbdf68d03077",
+      "original_scenarios": 277,
+      "public_captures": 1194,
+      "checked_sources": {
+        "elf": {
+          "byte_windows": 15,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        },
+        "windows": {
+          "byte_windows": 11,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        },
+        "mbec": {
+          "byte_windows": 8,
+          "span_digests": 0,
+          "embedded_instruction_windows": 0
+        }
+      },
+      "fixture_sha256": {
+        "analysis/fixtures/board-wrx90e-mb2-apply-bclk-windows.json": "0f0cb765865f4858af8a203ae0bf057d41202f45b339a34a265a2159b12f3f2f",
+        "analysis/fixtures/r6-trx50-fallback-power.json": "0e8f6b00e13a9016462f2eff9b9e5681e025779d394e257bcbbf73d3e50e805b",
+        "analysis/fixtures/r6-trx50-fallback-vrm-apply.json": "d6b99d6c28fa5c3716b149438bcd0729b653a2293d206aac2b1fa18d8ed6ece2",
+        "analysis/fixtures/r6-trx50-mb2-paged-apply.json": "deafa6103dcc108873ab737b6ac026101dfe9f5fc75edd13cb5d279863520a3e",
+        "analysis/fixtures/r6-wrx90-b-fch-apply.json": "f9d136c23c242b0c6a676773d7c79dbcaa7ded17b9f50e5c4ddd940b5f790a49",
+        "analysis/fixtures/r6-wrx90-b-fch-refresh.json": "04a730da51fd012628771f7e96ab2ea91ff2494f4a5bfeb0df76beffc7bd76ed",
+        "analysis/fixtures/r6-wrx90-indexed-writes-1405.json": "9fe6e10878123c15c95ebbb1909eba2639aa4c50305c946904078a1e0126e0c9"
+      },
+      "referenced_file_sha256": {
+        "analysis/fixtures/board-wrx90e-mb2-apply-bclk-windows.json": "0f0cb765865f4858af8a203ae0bf057d41202f45b339a34a265a2159b12f3f2f",
+        "analysis/fixtures/r6-trx50-fallback-power.json": "0e8f6b00e13a9016462f2eff9b9e5681e025779d394e257bcbbf73d3e50e805b",
+        "analysis/fixtures/r6-trx50-fallback-vrm-apply.json": "d6b99d6c28fa5c3716b149438bcd0729b653a2293d206aac2b1fa18d8ed6ece2",
+        "analysis/fixtures/r6-trx50-mb2-paged-apply.json": "deafa6103dcc108873ab737b6ac026101dfe9f5fc75edd13cb5d279863520a3e",
+        "analysis/fixtures/r6-wrx90-b-fch-apply.json": "f9d136c23c242b0c6a676773d7c79dbcaa7ded17b9f50e5c4ddd940b5f790a49",
+        "analysis/fixtures/r6-wrx90-b-fch-refresh.json": "04a730da51fd012628771f7e96ab2ea91ff2494f4a5bfeb0df76beffc7bd76ed",
+        "analysis/fixtures/r6-wrx90-indexed-writes-1405.json": "9fe6e10878123c15c95ebbb1909eba2639aa4c50305c946904078a1e0126e0c9"
+      },
+      "legacy_quirk": {
+        "tr5_fallback_amd_ocp_overflow_writes_zero": [
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_fallback_ll2_reads_other_edit": [
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_fallback_loadline_uses_fixed_88_a0": [
+          "gui/core/r6_trx50_a.cpp",
+          "gui/core/r6_trx50_b.cpp"
+        ],
+        "tr5_fallback_zero_offset_displays_out_of_range_vcore": [
+          "gui/core/r6_trx50_a.cpp"
+        ],
+        "tr5_loadline_refused_page_writes_old_page": [
+          "gui/core/r6_trx50_a.cpp"
+        ],
+        "tr5_mb2_fch_clk1_ignores_read_status": [
+          "gui/core/r6_wrx90_b.cpp"
+        ],
+        "tr5_mb2_fch_clk1_read_mixes_samples": [
+          "gui/core/r6_wrx90_b.cpp"
+        ],
+        "wrx90e_tmc_index24_cached_without_acceptance": [
+          "gui/core/r6_wrx90_a.cpp"
+        ]
+      }
+    }
+  },
+  "central_evidence": {
+    "shared_rea": {
+      "archive_sha256": "23febb4ccb561bce7480443c2691625f68b6de18ffe25983b5f56a3867e9768e",
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.2"
+      },
+      "sources": {
+        "elf": {
+          "view_sha256": "31fb3693d43af7403e644cc87d16c8f92d6de965f3acdb5b7a7c8feaefa83d27",
+          "source_sections": 14,
+          "byte_windows": 17,
+          "decoded_anchors": 1,
+          "procedure_instructions": 26
+        },
+        "windows": {
+          "view_sha256": "1bbae25284af7d45e395d7bf9e640df4b9240e8e4c0256a6b6fef142a2ad7733",
+          "source_sections": 9,
+          "byte_windows": 13,
+          "decoded_anchors": 12,
+          "procedure_instructions": 64
+        }
+      }
+    },
+    "wrx90_sleigh": {
+      "archive_sha256": "b2bef01005478c343d04aa05f6cef50d52ae3cc7cde5aa65f818003c68365dee",
+      "provider": "Ghidra 12.2, 8051:BE:16:default, BinaryLoader at CODE:0",
+      "sites": {
+        "common": 8,
+        "bank7": 8
+      }
+    }
+  },
+  "new_legacy_quirks": [
+    "granite_smu_common_294_zero_reply_hides_fallback",
+    "tr5_fallback_amd_ocp_overflow_writes_zero",
+    "tr5_fallback_amd_status_recheck_reissues_transfer",
+    "tr5_fallback_ll2_reads_other_edit",
+    "tr5_fallback_loadline_uses_fixed_88_a0",
+    "tr5_fallback_zero_offset_displays_out_of_range_vcore",
+    "tr5_loadline_refused_page_writes_old_page",
+    "tr5_mb2_fch_clk1_ignores_read_status",
+    "tr5_mb2_fch_clk1_read_mixes_samples",
+    "w790_dialog_bc_rows_display_be",
+    "w790_dialog_negative_loadline_wraps_to_u16",
+    "w790_dialog_page0_dvid_uses_temp_word",
+    "w790_dialog_unselected_scale_writes_ffff",
+    "w790_mc_vccd_below_base_wraps_encoded_word",
+    "w790_mc_vccd_linux_signed_target_windows_clamps_1800",
+    "w790_mc_vccd_open_loop_steps_cross_target",
+    "w890_cd_block_ready_ignores_status_code",
+    "w890_cd_block_ready_on_poll_51_reissues",
+    "w890_cd_block_timeout_reads_four",
+    "w890_faon_ehv_apply_alias_base_page_zero",
+    "w890_vcore2_short_block_skips_clear_and_ec_restore",
+    "w890_vcore_apply_uses_mode_probed_at_0x80",
+    "wrx90e_tmc_index24_cached_without_acceptance",
+    "wrx90e_tmc_timer_borrow_leaves_counter",
+    "x870e_mp5_short_fuse_prefix_uses_preceding_anchor",
+    "x870e_mp5_temperature_selector_three_reads_reciprocal",
+    "x870e_smu_restore_zero_offset_spins",
+    "z790_adl_times_omits_three_stored_labels",
+    "z790_adl_zqcs_label_ignores_dram_type",
+    "z790_ratio_bad_core_text_converts_to_zero",
+    "z790_ratio_bulk_rejected_or_empty_still_applied",
+    "z790_ratio_bulk_second_get_supplies_payload",
+    "z790_ratio_max_per_core_ignores_core_editor",
+    "z790_ratio_override_precedes_core_bounds",
+    "z790_ratio_short_read_copies_stack_suffix"
+  ],
+  "reaffirmed_legacy_quirks": [
+    "applied_after_discard",
+    "nonempty_invalid_edit_writes_zero",
+    "null_mapping_streams_zero",
+    "tr5_loadline_restore_forces_ec_mode_two",
+    "tr5_second_apply_unconditional_notice",
+    "tr5_windows_clock_button_blank_clk1_reaches_setter",
+    "unbounded_completion_poll",
+    "w790_fivra_loadline_word_writes_page_zero",
+    "w790_pe_ocp_read_reuses_ec_bank",
+    "w890_b0_voltage_request_ignores_refused_page",
+    "w890_dialog_vmin_uses_base_address_80",
+    "w890_mc_apply_writes_base_0x80_refreshes_0xac",
+    "word_ready_on_poll_51_reissues",
+    "word_timeout_uses_return_registers",
+    "wrx90e_tmc_init_equal_active_retains_request",
+    "z790_adl_mailbox_unconfirmed_value_printed",
+    "z790_adl_settext_restores_only_vertical_scroll"
+  ],
+  "totals": {
+    "original_track_replays": 13638,
+    "independent_simulated_cases": 21862,
+    "independent_review_originals": 1460,
+    "independent_review_public_captures": 2408,
+    "checked_windows": {
+      "tracks": {
+        "byte_windows": 682,
+        "span_digests": 259,
+        "embedded_instruction_windows": 359
+      },
+      "reviews": {
+        "byte_windows": 200,
+        "span_digests": 0,
+        "embedded_instruction_windows": 0
+      }
+    },
+    "unique_fixture_paths": 41,
+    "round_fixture_paths": 34,
+    "new_legacy_quirks": 35,
+    "reaffirmed_legacy_quirks": 17,
+    "active_legacy_quirks": 52
+  },
+  "count_scope": "Main-track original runs, independent simulated inputs, and the eight review suites are counted separately. Public captures include accepted inputs and expected rejections. Compiler repeats, CLI, GUI and supplemental comparisons are recorded separately. Each source window, its nested instruction rows and its span digest have distinct counters."
+}

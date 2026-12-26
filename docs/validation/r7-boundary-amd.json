@@ -1,0 +1,1220 @@
+{
+  "schema": 1,
+  "platforms": [
+    "WRX90E",
+    "TRX50",
+    "ProArt X870E-CREATOR WIFI"
+  ],
+  "counts": {
+    "fresh_original_operations": {
+      "dxe_a_descriptor_lookup": 2,
+      "dxe_b_descriptor_lookup": 2,
+      "elf_actionAM5_MB_2_slot": 12,
+      "elf_actionAMD_Monitor_slot": 12,
+      "elf_actionVRM_slot": 12,
+      "elf_admission": 14,
+      "elf_constructor_filter": 14,
+      "elf_menu_attachment": 1,
+      "elf_metacall_dispatch": 3,
+      "elf_root_vendor_predicate": 3,
+      "elf_type2_field": 28,
+      "mp5_cold_unpack": 1,
+      "pe_actionAM5_MB_2_slot": 12,
+      "pe_actionAMD_Monitor_slot": 12,
+      "pe_actionVRM_slot": 12,
+      "pe_admission": 14,
+      "pe_constructor_filter": 14,
+      "pe_menu_attachment": 1,
+      "pe_metacall_dispatch": 3,
+      "pe_root_vendor_predicate": 3,
+      "pe_type2_field": 28,
+      "pei_core_status_lookup": 2,
+      "smu_completed_reply": 1,
+      "smu_startup_packet": 1
+    },
+    "reused_original_executions": 0,
+    "public_calls_by_evidence": {
+      "file_witness": 3,
+      "original_firmware": 2,
+      "original_hob": 2,
+      "original_menu": 80,
+      "own_properties": 8,
+      "own_rejections": 78,
+      "route_to_board_fixture": 11
+    },
+    "public_calls_by_api": {
+      "board": 177,
+      "hob": 2,
+      "pm": 5
+    },
+    "public_calls": 184,
+    "compared_leaves_by_evidence": {
+      "file_witness": 2864,
+      "original_firmware": 13,
+      "original_hob": 63,
+      "original_menu": 1152,
+      "own_properties": 1003,
+      "own_rejections": 156,
+      "route_to_board_fixture": 96
+    }
+  },
+  "original_menu": {
+    "inputs": {
+      "wrx_named_without_family": {
+        "product": "Pro WS WRX90E-SAGE SE",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4130,
+        "vrm": 1,
+        "device": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "trx_named_without_family": {
+        "product": "Pro WS TRX50-SAGE WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4130,
+        "vrm": 1,
+        "device": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "trx_named_with_family": {
+        "product": "Pro WS TRX50-SAGE WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4130,
+        "vrm": 1,
+        "device": 5284,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "wrx_named_vendor_1002": {
+        "product": "Pro WS WRX90E-SAGE SE",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4098,
+        "vrm": 1,
+        "device": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "trx_named_vendor_1002": {
+        "product": "Pro WS TRX50-SAGE WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4098,
+        "vrm": 1,
+        "device": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "lowercase_without_family": {
+        "product": "Pro WS trx50-SAGE WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4130,
+        "vrm": 1,
+        "device": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "lowercase_root_family": {
+        "product": "Pro WS trx50-SAGE WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4130,
+        "vrm": 1,
+        "device": 5284,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "proart": {
+        "product": "ProArt X870E-CREATOR WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4130,
+        "vrm": 1,
+        "device": 5336,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "proart_vendor_1002": {
+        "product": "ProArt X870E-CREATOR WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4098,
+        "vrm": 1,
+        "device": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "proart_independent_family": {
+        "product": "ProArt X870E-CREATOR WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4130,
+        "vrm": 1,
+        "device": 5284,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "alt_vendor_device_and_shimada": {
+        "product": "Pro WS trx50-SAGE WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4098,
+        "vrm": 1,
+        "device": 5284,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "alt_vendor_windows_flag": {
+        "product": "Pro WS trx50-SAGE WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 4098,
+        "vrm": 1,
+        "device": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 1,
+        "pe_gnr_at_filter": 0
+      },
+      "intel_vendor_named": {
+        "product": "Pro WS TRX50-SAGE WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC.",
+        "vendor": 32902,
+        "vrm": 1,
+        "device": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      },
+      "unrecognized_manufacturer": {
+        "product": "ProArt X870E-CREATOR WIFI",
+        "manufacturer": "ACME",
+        "vendor": 4130,
+        "vrm": 1,
+        "device": 0,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_tr5_flag": 0,
+        "pe_gnr_at_filter": 0
+      }
+    },
+    "editions": {
+      "elf": {
+        "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+        "attachment_instructions": 276,
+        "slots": {
+          "actionAM5_MB_2": {
+            "slot_rva": "0x8ee5f0",
+            "menu_add_action": "0x8e2874",
+            "method_index": 54,
+            "metacall_instructions": 15
+          },
+          "actionAMD_Monitor": {
+            "slot_rva": "0x8e5c50",
+            "menu_add_action": "0x8e29cd",
+            "method_index": 19,
+            "metacall_instructions": 15
+          },
+          "actionVRM": {
+            "slot_rva": "0x8e7e70",
+            "menu_add_action": "0x8e26d3",
+            "method_index": 1,
+            "metacall_instructions": 15
+          }
+        },
+        "pe_constructor_rtti": {},
+        "vendor_predicates": {
+          "0x1002": {
+            "amd": true,
+            "root_pci_word_offsets": [
+              0
+            ],
+            "instructions": 12,
+            "rva": "0x4b9e10"
+          },
+          "0x1022": {
+            "amd": true,
+            "root_pci_word_offsets": [
+              0
+            ],
+            "instructions": 12,
+            "rva": "0x4b9e10"
+          },
+          "0x8086": {
+            "amd": false,
+            "root_pci_word_offsets": [
+              0
+            ],
+            "instructions": 12,
+            "rva": "0x4b9e10"
+          }
+        },
+        "observations": {
+          "wrx_named_without_family": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb2"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "trx_named_without_family": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb2"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "trx_named_with_family": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb2"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am4"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "TR5 branch"
+            }
+          },
+          "wrx_named_vendor_1002": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb2"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "trx_named_vendor_1002": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb2"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "lowercase_without_family": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "am5_mb3"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "lowercase_root_family": {
+            "actionAM5_MB_2": {
+              "window_count": "3",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb",
+              "window_2": "am5_vrm_module",
+              "window_2_title": "TR5 VCore0 Tuners",
+              "window_2_selector": "132",
+              "window_3": "am5_vrm_module",
+              "window_3_title": "TR5 VCore1 Tuners",
+              "window_3_selector": "144"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am4"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "TR5 branch"
+            }
+          },
+          "proart": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "am5_mb3"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "four X670/X870 labels",
+              "rail_labels": "VCore, SOC, VDDIO, VMisc"
+            }
+          },
+          "proart_vendor_1002": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "am5_mb3"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "four X670/X870 labels",
+              "rail_labels": "VCore, SOC, VDDIO, VMisc"
+            }
+          },
+          "proart_independent_family": {
+            "actionAM5_MB_2": {
+              "window_count": "3",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb",
+              "window_2": "am5_vrm_module",
+              "window_2_title": "TR5 VCore0 Tuners",
+              "window_2_selector": "132",
+              "window_3": "am5_vrm_module",
+              "window_3_title": "TR5 VCore1 Tuners",
+              "window_3_selector": "144"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am4"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "TR5 branch"
+            }
+          },
+          "alt_vendor_device_and_shimada": {
+            "actionAM5_MB_2": {
+              "window_count": "3",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb",
+              "window_2": "am5_vrm_module",
+              "window_2_title": "TR5 VCore0 Tuners",
+              "window_2_selector": "132",
+              "window_3": "am5_vrm_module",
+              "window_3_title": "TR5 VCore1 Tuners",
+              "window_3_selector": "144"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "TR5 branch"
+            }
+          },
+          "alt_vendor_windows_flag": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "am5_mb3"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "intel_vendor_named": {
+            "actionAM5_MB_2": {
+              "window_count": "0",
+              "slot_boundary": "not invoked",
+              "normal_menu": "hidden"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "0",
+              "slot_boundary": "not invoked",
+              "normal_menu": "hidden"
+            }
+          },
+          "unrecognized_manufacturer": {
+            "actionAM5_MB_2": {
+              "window_count": "0",
+              "slot_boundary": "not invoked",
+              "normal_menu": "startup rejected"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "0",
+              "slot_boundary": "not invoked",
+              "normal_menu": "startup rejected"
+            }
+          }
+        }
+      },
+      "pe": {
+        "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+        "attachment_instructions": 288,
+        "slots": {
+          "actionAM5_MB_2": {
+            "slot_rva": "0xbdc3f0",
+            "menu_add_action": "0xbea0a8",
+            "method_index": 54,
+            "metacall_instructions": 10
+          },
+          "actionAMD_Monitor": {
+            "slot_rva": "0xbdc9c0",
+            "menu_add_action": "0xbea218",
+            "method_index": 19,
+            "metacall_instructions": 10
+          },
+          "actionVRM": {
+            "slot_rva": "0xbe27d0",
+            "menu_add_action": "0xbe9f1c",
+            "method_index": 1,
+            "metacall_instructions": 10
+          }
+        },
+        "pe_constructor_rtti": {
+          "0x53ede0": {
+            "panel": "am5_mb4",
+            "vtable_lea": "0x53edfe",
+            "type_descriptor": "0x45233f0"
+          },
+          "0x53b350": {
+            "panel": "am5_mb3",
+            "vtable_lea": "0x53b36e",
+            "type_descriptor": "0x45233d0"
+          },
+          "0xce5520": {
+            "panel": "tr5_mb2",
+            "vtable_lea": "0xce553e",
+            "type_descriptor": "0x45264a0"
+          },
+          "0xce0000": {
+            "panel": "tr5_mb",
+            "vtable_lea": "0xce001c",
+            "type_descriptor": "0x4526480"
+          },
+          "0x545dc0": {
+            "panel": "am5_vrm_module",
+            "vtable_lea": "0x545ded",
+            "type_descriptor": "0x4523438"
+          }
+        },
+        "vendor_predicates": {
+          "0x1002": {
+            "amd": true,
+            "root_pci_word_offsets": [
+              0
+            ],
+            "instructions": 10,
+            "rva": "0x4d8d40"
+          },
+          "0x1022": {
+            "amd": true,
+            "root_pci_word_offsets": [
+              0
+            ],
+            "instructions": 10,
+            "rva": "0x4d8d40"
+          },
+          "0x8086": {
+            "amd": false,
+            "root_pci_word_offsets": [
+              0
+            ],
+            "instructions": 10,
+            "rva": "0x4d8d40"
+          }
+        },
+        "observations": {
+          "wrx_named_without_family": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb2"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "trx_named_without_family": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb2"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "trx_named_with_family": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb2"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am4"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "TR5 branch"
+            }
+          },
+          "wrx_named_vendor_1002": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb2"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "trx_named_vendor_1002": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb2"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "lowercase_without_family": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "am5_mb3"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "lowercase_root_family": {
+            "actionAM5_MB_2": {
+              "window_count": "3",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb",
+              "window_2": "am5_vrm_module",
+              "window_2_title": "TR5 VCore0 Tuners",
+              "window_2_selector": "132",
+              "window_3": "am5_vrm_module",
+              "window_3_title": "TR5 VCore1 Tuners",
+              "window_3_selector": "144"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am4"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "TR5 branch"
+            }
+          },
+          "proart": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "am5_mb3"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "four X670/X870 labels",
+              "rail_labels": "VCore, SOC, VDDIO, VMisc"
+            }
+          },
+          "proart_vendor_1002": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "am5_mb3"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "four X670/X870 labels",
+              "rail_labels": "VCore, SOC, VDDIO, VMisc"
+            }
+          },
+          "proart_independent_family": {
+            "actionAM5_MB_2": {
+              "window_count": "3",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb",
+              "window_2": "am5_vrm_module",
+              "window_2_title": "TR5 VCore0 Tuners",
+              "window_2_selector": "132",
+              "window_3": "am5_vrm_module",
+              "window_3_title": "TR5 VCore1 Tuners",
+              "window_3_selector": "144"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am4"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "TR5 branch"
+            }
+          },
+          "alt_vendor_device_and_shimada": {
+            "actionAM5_MB_2": {
+              "window_count": "1",
+              "slot_boundary": "windows shown",
+              "window_1": "am5_mb3"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am3"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "next board test"
+            }
+          },
+          "alt_vendor_windows_flag": {
+            "actionAM5_MB_2": {
+              "window_count": "3",
+              "slot_boundary": "windows shown",
+              "window_1": "tr5_mb",
+              "window_2": "am5_vrm_module",
+              "window_2_title": "TR5 VCore0 Tuners",
+              "window_2_selector": "132",
+              "window_3": "am5_vrm_module",
+              "window_3_title": "TR5 VCore1 Tuners",
+              "window_3_selector": "144"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "1",
+              "slot_boundary": "constructor boundary",
+              "window_1": "amd_am4"
+            },
+            "actionVRM": {
+              "window_count": "0",
+              "slot_boundary": "branch boundary",
+              "slot_detail": "TR5 branch"
+            }
+          },
+          "intel_vendor_named": {
+            "actionAM5_MB_2": {
+              "window_count": "0",
+              "slot_boundary": "not invoked",
+              "normal_menu": "hidden"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "0",
+              "slot_boundary": "not invoked",
+              "normal_menu": "hidden"
+            }
+          },
+          "unrecognized_manufacturer": {
+            "actionAM5_MB_2": {
+              "window_count": "0",
+              "slot_boundary": "not invoked",
+              "normal_menu": "startup rejected"
+            },
+            "actionAMD_Monitor": {
+              "window_count": "0",
+              "slot_boundary": "not invoked",
+              "normal_menu": "startup rejected"
+            }
+          }
+        }
+      }
+    }
+  },
+  "original_proart_firmware": {
+    "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "extracted": {
+      "smu": {
+        "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+        "ghidra_listing_sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1",
+        "capsule_offsets": [
+          "0x100200",
+          "0x5d0200"
+        ]
+      },
+      "mp5": {
+        "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+        "ghidra_listing_sha256": "08135dd0d1359241fbd0b8cd8c1ecaf3e98fa4c5de3f1fcf94f85516a82ab7bf",
+        "capsule_offsets": [
+          "0x184700",
+          "0x654700"
+        ]
+      }
+    },
+    "smu_reply": {
+      "outgoing_word": "0x100c3232",
+      "pm_294_bits": "0x40533333",
+      "mirror_bits": "0x40533333",
+      "same_boot_verified": "false",
+      "mp5_commit_verified": "false"
+    },
+    "mp5_cold": {
+      "packet_mode": "0",
+      "record_word_count": "167",
+      "record_tail_index": "166",
+      "image_parameter_bits": "0x4e39e83a",
+      "coefficient_copy_1": "0x4c14b9c8",
+      "coefficient_copy_2": "0x4c14b9c8",
+      "same_boot_verified": "false",
+      "mp5_commit_verified": "false"
+    },
+    "executed_instructions": {
+      "smu_reply": 626,
+      "smu_packet": 556,
+      "mp5_cold": 4171
+    }
+  },
+  "original_hob": {
+    "modules": {
+      "core-status-allocator": "7530328588b4a385c8c75d500b59245badc9237c9020a574cc61dcbc8f850a58",
+      "core-status-consumer": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6",
+      "topology-provider-a": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295",
+      "topology-provider-b": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4"
+    },
+    "lists": {
+      "target1": {
+        "sha256": "937b799c4ec8ba0a3c22e819d50633cd07b63f96083f97e67c216b5307270e73",
+        "captured_bytes": 9440,
+        "end_offset": 9432,
+        "same_boot_verified": false,
+        "mp5_commit_verified": false,
+        "core_status": {
+          "record_offset": 136,
+          "presence_mask": 2,
+          "guid_comparisons": [
+            56,
+            104,
+            136
+          ],
+          "target_local_states": [
+            null,
+            [
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              1
+            ]
+          ]
+        },
+        "apob_descriptor": {
+          "record_offset": 664,
+          "guid_comparisons": [
+            56,
+            104,
+            136,
+            664
+          ],
+          "recorded_address": "0x23400000",
+          "loaded_address": "0x23400000"
+        }
+      },
+      "dual": {
+        "sha256": "43c547bd421afff0f3bd0551910d081e3eceaab02c458d37a595c545428e0da6",
+        "captured_bytes": 9440,
+        "end_offset": 9432,
+        "same_boot_verified": false,
+        "mp5_commit_verified": false,
+        "core_status": {
+          "record_offset": 4256,
+          "presence_mask": 3,
+          "guid_comparisons": [
+            56,
+            104,
+            136,
+            4256
+          ],
+          "target_local_states": [
+            [
+              2,
+              2,
+              0,
+              2,
+              2,
+              2,
+              0,
+              2
+            ],
+            [
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0
+            ]
+          ]
+        },
+        "apob_descriptor": {
+          "record_offset": 136,
+          "guid_comparisons": [
+            56,
+            104,
+            136
+          ],
+          "recorded_address": "0x123400000",
+          "loaded_address": "0x123400000"
+        }
+      }
+    },
+    "executed_instructions": {
+      "pei_consumer": 925,
+      "pei_core_service": 12,
+      "dxe_a": 248,
+      "dxe_b": 248
+    },
+    "substituted_sidt": 4
+  },
+  "board_registration": {
+    "wrx_named_without_family": {
+      "elf": {
+        "original_first_window": "tr5_mb2",
+        "fallback_capture_accepted": false
+      },
+      "pe": {
+        "original_first_window": "tr5_mb2",
+        "fallback_capture_accepted": false
+      }
+    },
+    "trx_named_without_family": {
+      "elf": {
+        "original_first_window": "tr5_mb2",
+        "fallback_capture_accepted": false
+      },
+      "pe": {
+        "original_first_window": "tr5_mb2",
+        "fallback_capture_accepted": false
+      }
+    },
+    "trx_named_with_family": {
+      "elf": {
+        "original_first_window": "tr5_mb2",
+        "fallback_capture_accepted": false
+      },
+      "pe": {
+        "original_first_window": "tr5_mb2",
+        "fallback_capture_accepted": false
+      }
+    },
+    "wrx_named_vendor_1002": {
+      "elf": {
+        "original_first_window": "tr5_mb2",
+        "fallback_capture_accepted": false
+      },
+      "pe": {
+        "original_first_window": "tr5_mb2",
+        "fallback_capture_accepted": false
+      }
+    },
+    "trx_named_vendor_1002": {
+      "elf": {
+        "original_first_window": "tr5_mb2",
+        "fallback_capture_accepted": false
+      },
+      "pe": {
+        "original_first_window": "tr5_mb2",
+        "fallback_capture_accepted": false
+      }
+    },
+    "lowercase_without_family": {
+      "elf": {
+        "original_first_window": "am5_mb3",
+        "fallback_capture_accepted": false
+      },
+      "pe": {
+        "original_first_window": "am5_mb3",
+        "fallback_capture_accepted": false
+      }
+    },
+    "lowercase_root_family": {
+      "elf": {
+        "original_first_window": "tr5_mb",
+        "fallback_capture_accepted": true
+      },
+      "pe": {
+        "original_first_window": "tr5_mb",
+        "fallback_capture_accepted": true
+      }
+    },
+    "proart": {
+      "elf": {
+        "original_first_window": "am5_mb3",
+        "fallback_capture_accepted": false
+      },
+      "pe": {
+        "original_first_window": "am5_mb3",
+        "fallback_capture_accepted": false
+      }
+    },
+    "proart_vendor_1002": {
+      "elf": {
+        "original_first_window": "am5_mb3",
+        "fallback_capture_accepted": false
+      },
+      "pe": {
+        "original_first_window": "am5_mb3",
+        "fallback_capture_accepted": false
+      }
+    },
+    "proart_independent_family": {
+      "elf": {
+        "original_first_window": "tr5_mb",
+        "fallback_capture_accepted": true
+      },
+      "pe": {
+        "original_first_window": "tr5_mb",
+        "fallback_capture_accepted": true
+      }
+    },
+    "alt_vendor_device_and_shimada": {
+      "elf": {
+        "original_first_window": "tr5_mb",
+        "fallback_capture_accepted": true
+      },
+      "pe": {
+        "original_first_window": "am5_mb3",
+        "fallback_capture_accepted": false
+      }
+    },
+    "alt_vendor_windows_flag": {
+      "elf": {
+        "original_first_window": "am5_mb3",
+        "fallback_capture_accepted": false
+      },
+      "pe": {
+        "original_first_window": "tr5_mb",
+        "fallback_capture_accepted": true
+      }
+    },
+    "intel_vendor_named": {
+      "elf": {
+        "original_first_window": null,
+        "fallback_capture_accepted": false
+      },
+      "pe": {
+        "original_first_window": null,
+        "fallback_capture_accepted": false
+      }
+    },
+    "unrecognized_manufacturer": {
+      "elf": {
+        "original_first_window": null,
+        "fallback_capture_accepted": false
+      },
+      "pe": {
+        "original_first_window": null,
+        "fallback_capture_accepted": false
+      }
+    }
+  },
+  "independent_pm_files": {
+    "policy_table": {
+      "raw_bytes": 1828,
+      "raw_sha256": "3c3f0a5dd0f4257f371e7359b6e7c0aea58222c058d6a91eb43099d9dff8e252",
+      "compared_storage_words": 457,
+      "false_provenance_flags": {
+        "same_boot_verified": 16,
+        "mp5_commit_verified": 16
+      }
+    },
+    "counter_present_target_1": {
+      "raw_bytes": 1828,
+      "raw_sha256": "7c78d23bc0fdc5fd582c600e98a99cd534c3d611092386b1bc35f5db1bef0b3f",
+      "compared_storage_words": 457,
+      "false_provenance_flags": {
+        "same_boot_verified": 17,
+        "mp5_commit_verified": 17
+      },
+      "target": 1,
+      "matching_words": 17,
+      "mismatch_offsets": [],
+      "simulated_words_sha256": "10952de13e3422201a4ea2ae8c81509682a088d9f95d8cc1641dd7af381ed06d"
+    },
+    "counter_present_target_0": {
+      "raw_bytes": 1828,
+      "raw_sha256": "9edd650b36400a332904fe8a4ef16b33e01e8d9e5639863fd4fa452bf1877bbd",
+      "compared_storage_words": 457,
+      "false_provenance_flags": {
+        "same_boot_verified": 17,
+        "mp5_commit_verified": 17
+      },
+      "target": 0,
+      "matching_words": 17,
+      "mismatch_offsets": [],
+      "simulated_words_sha256": "b3b68c4e4f554403215bf021b46d910b3f2bc8c18abb1af6173123e5df6aa816"
+    },
+    "one_changed_table_word": {
+      "raw_bytes": 1828,
+      "raw_sha256": "87b9005e8de6d2157af37257f5b28205367a61ef1e697e3d8e0580decf97c32e",
+      "compared_storage_words": 457,
+      "false_provenance_flags": {
+        "same_boot_verified": 17,
+        "mp5_commit_verified": 17
+      },
+      "target": 1,
+      "matching_words": 16,
+      "mismatch_offsets": [
+        1332
+      ],
+      "simulated_words_sha256": "10952de13e3422201a4ea2ae8c81509682a088d9f95d8cc1641dd7af381ed06d"
+    }
+  },
+  "independent_inputs": {
+    "forged_pm_export_equal": true,
+    "observed_global_routes_unchanged": 2,
+    "observed_firmware_boards_unchanged": 2,
+    "same_boot_verified": false,
+    "mp5_commit_verified": false
+  },
+  "public_stream_sha256": "854f09b7bef3eb211edcbb5eed88c29ca53c83ac32f94024b53c3ff7cbabcc25",
+  "methods": [
+    "Original ELF/PE machine code executes SMBIOS field reads, admission, menu filtering and reachable slots on supplied ordinary records. Constructor/show and external service callbacks use memory-backed observations. PE constructor names are checked against RTTI.",
+    "The registered board PM-reply and cold-unpack captures are matched to fresh instructions in the fixed ProArt 2503 SMU/MP5. The selected HOB records are matched to the original PEI and both independent DXE lookup consumers.",
+    "The public r7-x870e-edition-probe uses decodeBoardPanelCapture, parseAmdPmCapture/amdPmJson and inspectGraniteHobLookups/graniteHobLookupsJson. Every call uses the linked core. Fixed readback fields and independent PM byte/coordinate checks are counted separately from fresh original comparisons.",
+    "Rejected identity combinations, the altered PM table and extra descriptive metadata are tested only against our parser. Full output equality is checked after interleaved captures. Compared leaves exclude native internal assertions and structural or whole-output checks."
+  ],
+  "limits": [
+    "Type 2 strings, vendor/device values, family flags and callback replies are independent reference inputs. No physical board, endpoint, installed firmware, OS core binding or electrical setting was measured.",
+    "Both named TR5 products open the same tr5_mb2. The named sixteen-event publication fixture uses the PE readback. An unnamed fallback adds two VRM windows. On the desktop, an X870 name can reach a shared Raw VRM branch independently of the exact ProArt 2503 file registration.",
+    "PM, counter history and HOB files do not identify an installed TR5 board, their boot, or an MP5 commit. The PM comparisons use file storage coordinates. GUI rendering and CLI processes are covered separately."
+  ],
+  "reproduce": {
+    "script": "analysis/tools/check-r7-boundary-amd.py",
+    "probe": "analysis/tools/r7-x870e-edition-probe.cpp",
+    "link": [
+      "cli/json.cpp",
+      "registered octool_core"
+    ],
+    "report": "docs/validation/r7-boundary-amd.json"
+  }
+}

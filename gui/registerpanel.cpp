@@ -27,11 +27,14 @@ QLineEdit *RegisterPanel::field(const QString &name, const QString &initial)
 RegisterPanel::RegisterPanel(Space space, std::shared_ptr<HardwareAccess> access, QWidget *parent, unsigned initialCpu)
     : QWidget(parent), space_(space), access_(std::move(access))
 {
-    setObjectName(space == Space::Msr ? "rw_msr" : space == Space::Memory ? "rw_memory" : "rw_pci");
+    setObjectName(space == Space::Msr ? "rw_msr" : space == Space::Memory ? "rw_memory" :
+                  space == Space::Io ? "rw_ioport" : space == Space::Ec ? "rw_ecram" : "rw_pci");
     auto *layout = new QVBoxLayout(this);
     auto *description = new QLabel(space == Space::Pci ?
         "Raw PCI configuration · domain 0000 · first 256 bytes" :
         space == Space::Msr ? "Raw MSR access · one logical CPU per operation" :
+        space == Space::Io ? "Raw x86 I/O port access · explicit port address and width" :
+        space == Space::Ec ? "ACPI EC access · 8-bit offset (00-FF)" :
         "Raw physical MMIO access · explicit address and width", this);
     description->setWordWrap(true);
     layout->addWidget(description);
@@ -43,12 +46,14 @@ RegisterPanel::RegisterPanel(Space space, std::shared_ptr<HardwareAccess> access
         form->addRow("Function (hex)", field("function"));
     }
     form->addRow(space == Space::Msr ? "MSR index (hex)" :
-                 space == Space::Memory ? "Physical address (hex)" : "Offset (hex)", field("address"));
+                 space == Space::Memory ? "Physical address (hex)" :
+                 space == Space::Io ? "Port address (hex)" : "Offset (hex)", field("address"));
     width_ = new QComboBox(this);
     width_->setObjectName("width");
     for (int bytes : {1, 2, 4, 8}) {
         if (space == Space::Msr && bytes != 8) continue;
-        if (space == Space::Pci && bytes == 8) continue;
+        if ((space == Space::Pci || space == Space::Io) && bytes == 8) continue;
+        if (space == Space::Ec && bytes != 1) continue;
         width_->addItem(QString::number(bytes * 8) + " bits", bytes);
     }
     form->addRow("Width", width_);

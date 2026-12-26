@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "board": "x870e",
+  "pci_vendor": 4130,
+  "dmi_product": "ProArt X870E-CREATOR WIFI",
+  "action": "smu-pm-reply",
+  "inputs": {
+    "firmware": "ProArt X870E-CREATOR WIFI 2503 / 98.84.0",
+    "prior_pm_294_bits": "0x41d80000",
+    "events": [
+      {"op": "select", "id_word": "0x000073f0"},
+      {"op": "enable"},
+      {"op": "countdown", "ticks": 5},
+      {"op": "submit", "status": "0x00000001", "factor_bits": ["0x3f400000", "0x3f000000", "0x3f600000"], "source_bits": ["0x41a60000", "0x41440000", "0x417c0000"], "active_count": 1},
+      {"op": "select", "id_word": "0x00007460"},
+      {"op": "enable"},
+      {"op": "select", "id_word": "0x00007400"},
+      {"op": "enable"},
+      {"op": "reply", "status": "0x00000000"},
+      {"op": "reply", "status": "0x00000001", "first_word": "0x002a1234", "second_word": "0x00000000"}
+    ]
+  }
+}

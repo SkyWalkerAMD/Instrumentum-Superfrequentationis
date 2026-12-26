@@ -6,6 +6,16 @@
 #include <vector>
 
 namespace octool { namespace core {
+struct AmdGranitePmSlotLayout {
+    int error = 0;
+    const char *detail = "";
+    unsigned width = 0;
+    std::array<int, 2> targetSlots{{-1, -1}};
+};
+// Reference PM storage includes each present target in ascending target order.
+// The low-16-bit enablement masks and SMT affect the separate command layout.
+AmdGranitePmSlotLayout amdGranitePmSlotLayout(std::uint32_t tableVersion, std::uint32_t presenceMask);
+
 struct AmdGraniteMappingInput {
     std::uint32_t tableVersion = 0, presenceMask = 0;
     std::array<std::uint32_t,2> coreMasks{};

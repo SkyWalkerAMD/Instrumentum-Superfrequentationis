@@ -1,0 +1,1904 @@
+{
+  "schema": "octool.r7.x870e.inventory.v1",
+  "agent": "06_inv_x870e",
+  "wave": 1,
+  "platform": "x870e",
+  "board": "ASUS ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "smu_mp5": "98.84.0",
+  "compared_baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "physical_core_binding_verified": false,
+  "source_identities": {
+    "capsule": {
+      "file": "ProArt-X870E-CREATOR-WIFI-ASUS-2503.CAP",
+      "bytes": 33558528,
+      "sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9"
+    },
+    "smu": {
+      "file": "smu-62-54-body.bin",
+      "bytes": 262144,
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "capsule_offsets": [
+        "0x100200",
+        "0x5d0200"
+      ],
+      "listing_sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1"
+    },
+    "mp5": {
+      "file": "mp5-62-54-body.bin",
+      "bytes": 262144,
+      "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+      "capsule_offsets": [
+        "0x184700",
+        "0x654700"
+      ],
+      "listing_sha256": "08135dd0d1359241fbd0b8cd8c1ecaf3e98fa4c5de3f1fcf94f85516a82ab7bf"
+    },
+    "elf": {
+      "file": "dist/octool-linux.zip!octool-linux/octool",
+      "bytes": 34184360,
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10"
+    },
+    "windows": {
+      "file": "../octool-windows/Tool.exe",
+      "bytes": 72948688,
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+    },
+    "pei_producer": {
+      "file": "uefi-granite-core-status-producer.bin",
+      "bytes": 33584,
+      "sha256": "7464250e2d6f8e3268af5da403997d57c86485ef86b25a23bc2b4af6abc65f1f",
+      "image_base": "0x09ac6280",
+      "rva_minus_raw_offset": 400
+    },
+    "pei_consumer": {
+      "file": "uefi-granite-core-status-consumer.bin",
+      "bytes": 20736,
+      "sha256": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6",
+      "image_base": "0x09b07988",
+      "rva_minus_raw_offset": 384
+    },
+    "pei_allocator": {
+      "file": "uefi-granite-core-status-allocator.bin",
+      "bytes": 27840,
+      "sha256": "7530328588b4a385c8c75d500b59245badc9237c9020a574cc61dcbc8f850a58",
+      "image_base": "0x09a00164",
+      "rva_minus_raw_offset": 384
+    },
+    "dxe_a": {
+      "file": "uefi-granite-topology-provider-a.bin",
+      "bytes": 15424,
+      "sha256": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295"
+    },
+    "dxe_b": {
+      "file": "uefi-granite-topology-provider-b.bin",
+      "bytes": 15456,
+      "sha256": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4"
+    }
+  },
+  "coordinate_convention": "ELF and PE use module RVAs. PEI TE includes its stripped file adjustment. SMU and MP5 offsets refer to the original decompressed body.",
+  "original_application": {
+    "original_linux_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "original_windows_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "linux_symbols": [
+      {
+        "symbol": "_Z10is_granitev",
+        "rva": "0x225510",
+        "bytes": 80,
+        "sha256": "d4a70c713d7ac812fa377cb1661e3ea95b97b1de9657a94757b3e9638e8ad0e2"
+      },
+      {
+        "symbol": "_ZN10AMD_PM_LOG10get_layoutEv",
+        "rva": "0x236b80",
+        "bytes": 668,
+        "sha256": "801547b0e2da52c18ad0ce49930e251eaa8ef14f5bfb790bfecddb38144da644"
+      },
+      {
+        "symbol": "_ZN10AMD_PM_LOG24get_percore_power_offsetEv",
+        "rva": "0x239100",
+        "bytes": 79,
+        "sha256": "cc09c94823dff774ed25db5355224a3da4393657f4d391984b488bdd008bda34"
+      },
+      {
+        "symbol": "_ZN10AMD_PM_LOG12get_pm_patchEi",
+        "rva": "0x2e7360",
+        "bytes": 22281,
+        "sha256": "0145c87c627e2d8ec4a3689c0448f33c88a166912d11ceb7367caf78377e1a34"
+      },
+      {
+        "symbol": "_ZN10MainWindow22on_actionVRM_triggeredEv",
+        "rva": "0x8e7e70",
+        "bytes": 10563,
+        "sha256": "a013456ebdb759341a78eaaded572710565022d8337bdabf80539f70597b3bcf"
+      }
+    ],
+    "original_granite_detection": {
+      "rva": "0x225510",
+      "cpu_family_comparison": "0x1a",
+      "fallback_after_zero_return": "PCI 1022:14d8",
+      "witness": {
+        "rva": "0x225510",
+        "end_exclusive": "0x225560",
+        "sha256": "d4a70c713d7ac812fa377cb1661e3ea95b97b1de9657a94757b3e9638e8ad0e2"
+      },
+      "limitation": "The application condition does not verify BIOS 2503, PM version or motherboard identity."
+    },
+    "original_x870_vrm_panel": {
+      "linux": {
+        "route": {
+          "jne_rva": "0x8ea01c",
+          "target_rva": "0x8e9ec8",
+          "bytes": "0f85a6feffff"
+        },
+        "references": [
+          {
+            "label": "X870",
+            "string_rva": "0x1662b2f",
+            "lea_rva": "0x8ea009",
+            "lea_bytes": "488d351f8bd700"
+          },
+          {
+            "label": "VCore",
+            "string_rva": "0x1662b0a",
+            "lea_rva": "0x8e9ed0",
+            "lea_bytes": "488d35338cd700"
+          },
+          {
+            "label": "SOC",
+            "string_rva": "0x15ea992",
+            "lea_rva": "0x8e9ee7",
+            "lea_bytes": "488d35a40ad000"
+          },
+          {
+            "label": "VDDIO",
+            "string_rva": "0x1662b23",
+            "lea_rva": "0x8e9efb",
+            "lea_bytes": "488d35218cd700"
+          },
+          {
+            "label": "VMisc",
+            "string_rva": "0x162db60",
+            "lea_rva": "0x8e9f0f",
+            "lea_bytes": "488d354a3cd400"
+          }
+        ]
+      },
+      "windows": {
+        "function_entry_from_pdata": "0xbe27d0",
+        "route": {
+          "jne_rva": "0xbe4cad",
+          "target_rva": "0xbe4f7b",
+          "bytes": "0f85c8020000"
+        },
+        "references": [
+          {
+            "label": "X870",
+            "string_rva": "0x107770c",
+            "lea_rva": "0xbe4c97",
+            "lea_bytes": "4c8d0d6e2a4900"
+          },
+          {
+            "label": "VCore",
+            "string_rva": "0xffe958",
+            "lea_rva": "0xbe4f7b",
+            "lea_bytes": "488d15d6994100"
+          },
+          {
+            "label": "SOC",
+            "string_rva": "0x1043844",
+            "lea_rva": "0xbe4f8d",
+            "lea_bytes": "488d15b0e84500"
+          },
+          {
+            "label": "VDDIO",
+            "string_rva": "0x1077604",
+            "lea_rva": "0xbe4f9f",
+            "lea_bytes": "488d155e264900"
+          },
+          {
+            "label": "VMisc",
+            "string_rva": "0x1013644",
+            "lea_rva": "0xbe4fb1",
+            "lea_bytes": "488d158ce64200"
+          }
+        ]
+      },
+      "observation": "Both original applications test the X870 substring and prepare the same four ordered VRM display labels on its matched branch. The string alone does not distinguish the ProArt SKU or identify a physical rail."
+    },
+    "original_pm_labels": {
+      "linux": [
+        {
+          "label": "C0 Residency",
+          "string_rva": "0x15d08e0",
+          "lea_rva": "0x259a08",
+          "lea_bytes": "488d35d16e3701"
+        },
+        {
+          "label": "CPPC Max Freq",
+          "string_rva": "0x15d0914",
+          "lea_rva": "0x259a7f",
+          "lea_bytes": "488d358e6e3701"
+        },
+        {
+          "label": "VDDM Power",
+          "string_rva": "0x15d0949",
+          "lea_rva": "0x259b9d",
+          "lea_bytes": "488d35a56d3701"
+        }
+      ],
+      "windows": [
+        {
+          "label": "C0 Residency",
+          "string_rva": "0xf99718",
+          "lea_rva": "0x719e8",
+          "lea_bytes": "488d15297df200"
+        },
+        {
+          "label": "CPPC Max Freq",
+          "string_rva": "0xf99770",
+          "lea_rva": "0x71a74",
+          "lea_bytes": "488d15f57cf200"
+        },
+        {
+          "label": "VDDM Power",
+          "string_rva": "0xf997b8",
+          "lea_rva": "0x71b71",
+          "lea_bytes": "488d15407cf200"
+        }
+      ],
+      "linux_label_owner": "_ZN10AMD_PM_LOGC1Eiij",
+      "windows_label_function_rva": "0x6ed00",
+      "linux_layout_boundary": {
+        "rva": "0x2e7bc5",
+        "bytes": "4181bff00c000004047300",
+        "comparison": "0x730404"
+      },
+      "limitation": "These are original monitor labels shared by several paths. Their textual matches do not assign an index, unit or physical rail to a 0x620105/0x620205 word. Exact attribution of any additional application callbacks to the reference board remains open."
+    }
+  },
+  "firmware_instruction_anchors": {
+    "smu": [
+      {
+        "purpose": "message table dispatcher",
+        "body_offset": "0x136c",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "target initialization packet",
+        "body_offset": "0x1d7ec",
+        "bytes": "36a101",
+        "instruction": "entry a1,0xd0"
+      },
+      {
+        "purpose": "version getter",
+        "body_offset": "0x1f2d0",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "packet formatter",
+        "body_offset": "0x2ab74",
+        "bytes": "366100",
+        "instruction": "entry a1,0x30"
+      },
+      {
+        "purpose": "saved Shaper getter",
+        "body_offset": "0x2ac14",
+        "bytes": "366100",
+        "instruction": "entry a1,0x30"
+      },
+      {
+        "purpose": "common tag formatter",
+        "body_offset": "0x2d113",
+        "bytes": "c16794",
+        "instruction": "l32r a12,0x000122b0"
+      },
+      {
+        "purpose": "common pointer walk",
+        "body_offset": "0x2d13a",
+        "bytes": "916494",
+        "instruction": "l32r a9,0x000122cc"
+      },
+      {
+        "purpose": "common prefix length",
+        "body_offset": "0x2d16b",
+        "bytes": "c2a4b4",
+        "instruction": "movi a12,0x4b4"
+      },
+      {
+        "purpose": "PM version and length",
+        "body_offset": "0x2d1a0",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "public word 288 latch service",
+        "body_offset": "0x3117c",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "public word 294 status",
+        "body_offset": "0x37db8",
+        "bytes": "366100",
+        "instruction": "entry a1,0x30"
+      },
+      {
+        "purpose": "status reply source under study",
+        "body_offset": "0x37ff4",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "public word 289 service",
+        "body_offset": "0x3cd78",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "prior parameter save/restore",
+        "body_offset": "0x3d940",
+        "bytes": "364101",
+        "instruction": "entry a1,0xa0"
+      }
+    ],
+    "mp5": [
+      {
+        "purpose": "queue dispatcher",
+        "body_offset": "0x10c8",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "parameter block accessor",
+        "body_offset": "0x26820",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "common rebuild",
+        "body_offset": "0x29b14",
+        "bytes": "366100",
+        "instruction": "entry a1,0x30"
+      },
+      {
+        "purpose": "local slot rebuild",
+        "body_offset": "0x29f9c",
+        "bytes": "36a100",
+        "instruction": "entry a1,0x50"
+      },
+      {
+        "purpose": "Shaper receiver",
+        "body_offset": "0x2a048",
+        "bytes": "366100",
+        "instruction": "entry a1,0x30"
+      },
+      {
+        "purpose": "core sampling",
+        "body_offset": "0x2c1a0",
+        "bytes": "366100",
+        "instruction": "entry a1,0x30"
+      },
+      {
+        "purpose": "local target counters",
+        "body_offset": "0x2cae8",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "counter capture",
+        "body_offset": "0x2d59c",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "parameter-scale consumer",
+        "body_offset": "0x2d818",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "per-core/target accumulation",
+        "body_offset": "0x2f370",
+        "bytes": "364100",
+        "instruction": "entry a1,0x20"
+      },
+      {
+        "purpose": "PM array export",
+        "body_offset": "0x2f54c",
+        "bytes": "366100",
+        "instruction": "entry a1,0x30"
+      },
+      {
+        "purpose": "post-normalization scatter",
+        "body_offset": "0x2f5af",
+        "bytes": "b04211",
+        "instruction": "slli a4,a2,0x5"
+      }
+    ]
+  },
+  "dispatch": {
+    "smu_image_descriptors": [
+      {
+        "routes": [
+          0
+        ],
+        "table_body_offset": "0x6c0c",
+        "entries": 115,
+        "nonnull_entries": 92,
+        "unique_nonnull_handlers": 92,
+        "table_sha256": "8a80dbd8b02bf0e4f669e50c15d4cdbeb2a65e8a873fcf2fe211e35957816d79"
+      },
+      {
+        "routes": [
+          1,
+          2
+        ],
+        "table_body_offset": "0x6fa4",
+        "entries": 233,
+        "nonnull_entries": 222,
+        "unique_nonnull_handlers": 222,
+        "table_sha256": "2334e1a6e9d983778f4aeb3e2765dce26734dcfb397d09e3008ee7c4606bf913"
+      },
+      {
+        "routes": [
+          3
+        ],
+        "table_body_offset": "0x76ec",
+        "entries": 51,
+        "nonnull_entries": 46,
+        "unique_nonnull_handlers": 45,
+        "table_sha256": "eedf76238ea2b81d602d50275e960e68819960f069ca05189bb42857180d0520"
+      },
+      {
+        "routes": [
+          4,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          21
+        ],
+        "table_body_offset": null,
+        "entries": 0,
+        "nonnull_entries": 0,
+        "unique_nonnull_handlers": 0,
+        "table_sha256": null
+      },
+      {
+        "routes": [
+          5
+        ],
+        "table_body_offset": "0x7ab4",
+        "entries": 29,
+        "nonnull_entries": 26,
+        "unique_nonnull_handlers": 26,
+        "table_sha256": "dd21db8f672a02d8aff72721b76a775da6806ec4faf446a0a3bd8b507dbe6186"
+      },
+      {
+        "routes": [
+          6
+        ],
+        "table_body_offset": "0x7b9c",
+        "entries": 9,
+        "nonnull_entries": 8,
+        "unique_nonnull_handlers": 8,
+        "table_sha256": "185d4133fdb1b28ff0584c7e3739cf66c968b050bdd8b803e89c77c54475420d"
+      },
+      {
+        "routes": [
+          7,
+          8
+        ],
+        "table_body_offset": "0x791c",
+        "entries": 16,
+        "nonnull_entries": 13,
+        "unique_nonnull_handlers": 13,
+        "table_sha256": "6fad4af809808c1bc852bec36bd05aeb495b20532a500a0dfe76fb2c8f0d9a4c"
+      },
+      {
+        "routes": [
+          20
+        ],
+        "table_body_offset": "0x7be4",
+        "entries": 10,
+        "nonnull_entries": 9,
+        "unique_nonnull_handlers": 9,
+        "table_sha256": "18d37b68601d2e3130be90a3ed000465719f0388eddc076fa7c1cfc593fa25fe"
+      },
+      {
+        "routes": [
+          22
+        ],
+        "table_body_offset": "0x7c34",
+        "entries": 7,
+        "nonnull_entries": 6,
+        "unique_nonnull_handlers": 6,
+        "table_sha256": "e3ca621efab103cb292598c583c35d0cfdb939599dc7ba4b2e0b41428b8b6271"
+      },
+      {
+        "routes": [
+          23
+        ],
+        "table_body_offset": "0x7d6c",
+        "entries": 24,
+        "nonnull_entries": 16,
+        "unique_nonnull_handlers": 16,
+        "table_sha256": "d94e79e11987fe283d545bafbf104c3ffd09d704dda586ab45d3b8e53c136017"
+      },
+      {
+        "routes": [
+          24
+        ],
+        "table_body_offset": "0x7c6c",
+        "entries": 17,
+        "nonnull_entries": 3,
+        "unique_nonnull_handlers": 3,
+        "table_sha256": "939f57259ea5ec9c543fccb81aee1d8b9e4e319f677d0ed8c96dfae4204ca719"
+      },
+      {
+        "routes": [
+          25
+        ],
+        "table_body_offset": "0x7cf4",
+        "entries": 9,
+        "nonnull_entries": 6,
+        "unique_nonnull_handlers": 6,
+        "table_sha256": "fa4beb1353d7fa438595cf0349459b82684d6516308f9e47af0765142d5f04d6"
+      },
+      {
+        "routes": [
+          26
+        ],
+        "table_body_offset": "0x7d3c",
+        "entries": 6,
+        "nonnull_entries": 5,
+        "unique_nonnull_handlers": 5,
+        "table_sha256": "572de3f751a91fdeca51aafe05905026fed94680f8233d8dd74f7ca0da29c418"
+      },
+      {
+        "routes": [
+          27
+        ],
+        "table_body_offset": "0x7e2c",
+        "entries": 24,
+        "nonnull_entries": 16,
+        "unique_nonnull_handlers": 16,
+        "table_sha256": "b2ed8f57ff5e4de1f1961de38519516e6605498798ce80eb388d562e511fe79e"
+      }
+    ],
+    "mp5_image_descriptors": [
+      {
+        "routes": [
+          0
+        ],
+        "table_body_offset": "0x13260",
+        "entries": 7,
+        "nonnull_entries": 6,
+        "unique_nonnull_handlers": 6,
+        "table_sha256": "09a14f4444570c45c1a81e9f606e561be8bd08406ae334d31ecdc9c7fed50db3"
+      },
+      {
+        "routes": [
+          1
+        ],
+        "table_body_offset": "0x13298",
+        "entries": 151,
+        "nonnull_entries": 130,
+        "unique_nonnull_handlers": 130,
+        "table_sha256": "89659c4c3d33d909f0ebfbe7ed93230e98cd56576adc03de0c0536870427fdd6"
+      }
+    ],
+    "selected_rsmu_0x6fa4": [
+      {
+        "selector": "0x2",
+        "meaning": "firmware version",
+        "entry_body_offset": "0x6fb4",
+        "handler_body_offset": "0x1f2d0",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0x3",
+        "meaning": "PM table transfer request",
+        "entry_body_offset": "0x6fbc",
+        "handler_body_offset": "0x2ce2c",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0x4",
+        "meaning": "PM table address metadata",
+        "entry_body_offset": "0x6fc4",
+        "handler_body_offset": "0x2d1f0",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0x5",
+        "meaning": "PM table version/length",
+        "entry_body_offset": "0x6fcc",
+        "handler_body_offset": "0x2d1a0",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0x7",
+        "meaning": "all-core curve policy",
+        "entry_body_offset": "0x6fdc",
+        "handler_body_offset": "0x2bcdc",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0x56",
+        "meaning": "PPT policy",
+        "entry_body_offset": "0x7254",
+        "handler_body_offset": "0x26614",
+        "flags": "0x5"
+      },
+      {
+        "selector": "0x57",
+        "meaning": "TDC policy",
+        "entry_body_offset": "0x725c",
+        "handler_body_offset": "0x26928",
+        "flags": "0x5"
+      },
+      {
+        "selector": "0x58",
+        "meaning": "EDC policy",
+        "entry_body_offset": "0x7264",
+        "handler_body_offset": "0x27158",
+        "flags": "0x5"
+      },
+      {
+        "selector": "0x59",
+        "meaning": "temperature policy",
+        "entry_body_offset": "0x726c",
+        "handler_body_offset": "0x26c7c",
+        "flags": "0x5"
+      },
+      {
+        "selector": "0x5b",
+        "meaning": "Scalar policy setter",
+        "entry_body_offset": "0x727c",
+        "handler_body_offset": "0x26f78",
+        "flags": "0x5"
+      },
+      {
+        "selector": "0x5d",
+        "meaning": "manual OC enable",
+        "entry_body_offset": "0x728c",
+        "handler_body_offset": "0x2a688",
+        "flags": "0x101005"
+      },
+      {
+        "selector": "0x5e",
+        "meaning": "manual OC disable",
+        "entry_body_offset": "0x7294",
+        "handler_body_offset": "0x2a73c",
+        "flags": "0x111005"
+      },
+      {
+        "selector": "0x6d",
+        "meaning": "stored Scalar getter",
+        "entry_body_offset": "0x730c",
+        "handler_body_offset": "0x26fe0",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0x6e",
+        "meaning": "stored Fmax getter",
+        "entry_body_offset": "0x7314",
+        "handler_body_offset": "0x2a7c8",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0x6f",
+        "meaning": "capability and mode flags",
+        "entry_body_offset": "0x731c",
+        "handler_body_offset": "0x1f36c",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0x70",
+        "meaning": "Fmax policy",
+        "entry_body_offset": "0x7324",
+        "handler_body_offset": "0x29e54",
+        "flags": "0x5"
+      },
+      {
+        "selector": "0x84",
+        "meaning": "five-word saved Shaper getter",
+        "entry_body_offset": "0x73c4",
+        "handler_body_offset": "0x2ac14",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0xa6",
+        "meaning": "one-tier saved Shaper policy",
+        "entry_body_offset": "0x74d4",
+        "handler_body_offset": "0x2abcc",
+        "flags": "0x6"
+      }
+    ],
+    "selected_mp5_queue1_0x13298": [
+      {
+        "selector": "0xf",
+        "meaning": "all-core curve receipt",
+        "entry_body_offset": "0x13310",
+        "handler_body_offset": "0x2f02c",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0x27",
+        "meaning": "PM arrays export",
+        "entry_body_offset": "0x133d0",
+        "handler_body_offset": "0x2f54c",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0x32",
+        "meaning": "initial policy record",
+        "entry_body_offset": "0x13428",
+        "handler_body_offset": "0x2b33c",
+        "flags": "0x6"
+      },
+      {
+        "selector": "0x47",
+        "meaning": "Shaper matrix/rebuild",
+        "entry_body_offset": "0x134d0",
+        "handler_body_offset": "0x2a048",
+        "flags": "0x2"
+      },
+      {
+        "selector": "0x72",
+        "meaning": "policy scale",
+        "entry_body_offset": "0x13628",
+        "handler_body_offset": "0x2b558",
+        "flags": "0x2"
+      },
+      {
+        "selector": "0x90",
+        "meaning": "policy record",
+        "entry_body_offset": "0x13718",
+        "handler_body_offset": "0x2b53c",
+        "flags": "0x2"
+      }
+    ],
+    "evidence": "Counts are static initial descriptors. Empty and aliased routes are retained. Only listed feature handlers are classified here. Runtime table state, scheduling and device acceptance require separate evidence."
+  },
+  "pm_common": {
+    "words": 301,
+    "common_bytes": 1204,
+    "initial_pointer_table": "0xb340",
+    "initial_pointer_table_sha256": "53366f9cd2d30419d19d4926846528abb2617dfd5cb546c31196e672ce1772f5",
+    "initial_nonnull_count": 199,
+    "initial_distinct_nonnull_count": 199,
+    "initial_null_count": 102,
+    "default_decoder_fields": 41,
+    "additional_service_and_tag_words": 4,
+    "distinct_classified_common_words": 45,
+    "remaining_words_without_specific_decoder_fields": 256,
+    "zero_based_inclusive_ranges_without_specific_decoder_fields": [
+      [
+        0,
+        18
+      ],
+      [
+        20,
+        47
+      ],
+      [
+        63,
+        66
+      ],
+      [
+        87,
+        258
+      ],
+      [
+        263,
+        268
+      ],
+      [
+        270,
+        287
+      ],
+      [
+        290,
+        293
+      ],
+      [
+        296,
+        300
+      ]
+    ],
+    "remaining_initial_nonnull": 176,
+    "rows": [
+      {
+        "index": 19,
+        "byte_offset": "0x4c",
+        "name": "Shared voltage request mirror (averaged)",
+        "unit": "V",
+        "interpretation": "firmware software request",
+        "initial_pointer": "0x1534c"
+      },
+      {
+        "index": 48,
+        "byte_offset": "0xc0",
+        "name": "SVI channel 0 command mirror (averaged)",
+        "unit": "V",
+        "interpretation": "software mirror",
+        "initial_pointer": "0x153c0"
+      },
+      {
+        "index": 49,
+        "byte_offset": "0xc4",
+        "name": "SVI channel 0 voltage (averaged)",
+        "unit": "V",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153c4"
+      },
+      {
+        "index": 50,
+        "byte_offset": "0xc8",
+        "name": "SVI channel 0 current (averaged)",
+        "unit": "A",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153c8"
+      },
+      {
+        "index": 51,
+        "byte_offset": "0xcc",
+        "name": "SVI channel 0 power (averaged)",
+        "unit": "W",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153cc"
+      },
+      {
+        "index": 52,
+        "byte_offset": "0xd0",
+        "name": "SVI channel 0 temperature (averaged)",
+        "unit": "deg C",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153d0"
+      },
+      {
+        "index": 53,
+        "byte_offset": "0xd4",
+        "name": "SVI channel 1 command mirror (averaged)",
+        "unit": "V",
+        "interpretation": "software mirror",
+        "initial_pointer": "0x153d4"
+      },
+      {
+        "index": 54,
+        "byte_offset": "0xd8",
+        "name": "SVI channel 1 voltage (averaged)",
+        "unit": "V",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153d8"
+      },
+      {
+        "index": 55,
+        "byte_offset": "0xdc",
+        "name": "SVI channel 1 current (averaged)",
+        "unit": "A",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153dc"
+      },
+      {
+        "index": 56,
+        "byte_offset": "0xe0",
+        "name": "SVI channel 1 power (averaged)",
+        "unit": "W",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153e0"
+      },
+      {
+        "index": 57,
+        "byte_offset": "0xe4",
+        "name": "SVI channel 1 temperature (averaged)",
+        "unit": "deg C",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153e4"
+      },
+      {
+        "index": 58,
+        "byte_offset": "0xe8",
+        "name": "SVI channel 2 command mirror (averaged)",
+        "unit": "V",
+        "interpretation": "software mirror",
+        "initial_pointer": "0x153e8"
+      },
+      {
+        "index": 59,
+        "byte_offset": "0xec",
+        "name": "SVI channel 2 voltage (averaged)",
+        "unit": "V",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153ec"
+      },
+      {
+        "index": 60,
+        "byte_offset": "0xf0",
+        "name": "SVI channel 2 current (averaged)",
+        "unit": "A",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153f0"
+      },
+      {
+        "index": 61,
+        "byte_offset": "0xf4",
+        "name": "SVI channel 2 power (averaged)",
+        "unit": "W",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153f4"
+      },
+      {
+        "index": 62,
+        "byte_offset": "0xf8",
+        "name": "SVI channel 2 temperature (averaged)",
+        "unit": "deg C",
+        "interpretation": "firmware channel telemetry, freshness and physical rail unverified",
+        "initial_pointer": "0x153f8"
+      },
+      {
+        "index": 67,
+        "byte_offset": "0x10c",
+        "name": "DPM state 0 sample share",
+        "unit": "%",
+        "interpretation": "sample-count fraction",
+        "initial_pointer": null
+      },
+      {
+        "index": 68,
+        "byte_offset": "0x110",
+        "name": "DPM state 1 sample share",
+        "unit": "%",
+        "interpretation": "sample-count fraction",
+        "initial_pointer": null
+      },
+      {
+        "index": 69,
+        "byte_offset": "0x114",
+        "name": "DPM state 2 sample share",
+        "unit": "%",
+        "interpretation": "sample-count fraction",
+        "initial_pointer": null
+      },
+      {
+        "index": 70,
+        "byte_offset": "0x118",
+        "name": "DPM state 3 sample share",
+        "unit": "%",
+        "interpretation": "sample-count fraction",
+        "initial_pointer": null
+      },
+      {
+        "index": 71,
+        "byte_offset": "0x11c",
+        "name": "DPM state 0 clock policy A (FCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 72,
+        "byte_offset": "0x120",
+        "name": "DPM state 1 clock policy A (FCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 73,
+        "byte_offset": "0x124",
+        "name": "DPM state 2 clock policy A (FCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 74,
+        "byte_offset": "0x128",
+        "name": "DPM state 3 clock policy A (FCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 75,
+        "byte_offset": "0x12c",
+        "name": "DPM state 0 clock policy B (UCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 76,
+        "byte_offset": "0x130",
+        "name": "DPM state 1 clock policy B (UCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 77,
+        "byte_offset": "0x134",
+        "name": "DPM state 2 clock policy B (UCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 78,
+        "byte_offset": "0x138",
+        "name": "DPM state 3 clock policy B (UCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 79,
+        "byte_offset": "0x13c",
+        "name": "DPM state 0 clock policy C (MCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 80,
+        "byte_offset": "0x140",
+        "name": "DPM state 1 clock policy C (MCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 81,
+        "byte_offset": "0x144",
+        "name": "DPM state 2 clock policy C (MCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 82,
+        "byte_offset": "0x148",
+        "name": "DPM state 3 clock policy C (MCLK candidate)",
+        "unit": "MHz",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 83,
+        "byte_offset": "0x14c",
+        "name": "DPM state 0 voltage policy",
+        "unit": "V",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 84,
+        "byte_offset": "0x150",
+        "name": "DPM state 1 voltage policy",
+        "unit": "V",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 85,
+        "byte_offset": "0x154",
+        "name": "DPM state 2 voltage policy",
+        "unit": "V",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 86,
+        "byte_offset": "0x158",
+        "name": "DPM state 3 voltage policy",
+        "unit": "V",
+        "interpretation": "software policy",
+        "initial_pointer": null
+      },
+      {
+        "index": 259,
+        "byte_offset": "0x40c",
+        "name": "Firmware target 0 configuration A (averaged)",
+        "unit": "unverified",
+        "interpretation": "fixed target mirror",
+        "initial_pointer": "0x15598"
+      },
+      {
+        "index": 260,
+        "byte_offset": "0x410",
+        "name": "Firmware target 1 configuration A (averaged)",
+        "unit": "unverified",
+        "interpretation": "fixed target mirror",
+        "initial_pointer": "0x1559c"
+      },
+      {
+        "index": 261,
+        "byte_offset": "0x414",
+        "name": "Firmware target 0 configuration B (averaged)",
+        "unit": "unverified",
+        "interpretation": "fixed target mirror",
+        "initial_pointer": "0x155a0"
+      },
+      {
+        "index": 262,
+        "byte_offset": "0x418",
+        "name": "Firmware target 1 configuration B (averaged)",
+        "unit": "unverified",
+        "interpretation": "fixed target mirror",
+        "initial_pointer": "0x155a4"
+      },
+      {
+        "index": 269,
+        "byte_offset": "0x434",
+        "name": "Local configuration C mirror",
+        "unit": "unverified",
+        "interpretation": "local software mirror",
+        "initial_pointer": "0xc27c"
+      },
+      {
+        "index": 288,
+        "byte_offset": "0x480",
+        "name": "latched event counter",
+        "unit": "count",
+        "interpretation": "u32",
+        "initial_pointer": "0xd774"
+      },
+      {
+        "index": 289,
+        "byte_offset": "0x484",
+        "name": "service completion counter",
+        "unit": "count",
+        "interpretation": "u32",
+        "initial_pointer": "0xd770"
+      },
+      {
+        "index": 294,
+        "byte_offset": "0x498",
+        "name": "service reply value",
+        "unit": "unverified",
+        "interpretation": "binary32, public value can differ from three local mirrors",
+        "initial_pointer": null
+      },
+      {
+        "index": 295,
+        "byte_offset": "0x49c",
+        "name": "AC / DC software tag",
+        "unit": "ASCII",
+        "interpretation": "four literal bytes",
+        "initial_pointer": null
+      }
+    ],
+    "interpretation": "All 301 words are exposed by the raw inspector. A linked pointer supplies a source location, not a measurement name. A zero pointer skips the generic copy; it does not imply zero output. Separate formatter/service paths can set words 294/295. Counts describe the R6 implementation."
+  },
+  "pm_arrays": {
+    "metadata_replays": [
+      {
+        "width": 1,
+        "version": "0x620105",
+        "bytes": 1828,
+        "words": 457,
+        "steps": 22
+      },
+      {
+        "width": 2,
+        "version": "0x620205",
+        "bytes": 2452,
+        "words": 613,
+        "steps": 21
+      }
+    ],
+    "scatter_replays": [
+      {
+        "width": 1,
+        "target_storage_ordinal": 0,
+        "distinct_word_writes": 156,
+        "interpreted_steps": 1291,
+        "observed_word_and_offset_sha256": "e3df0520a21ad1b60baf997c7fb8553832fa6c911991dbdb51e2dc39ac28c1af"
+      },
+      {
+        "width": 2,
+        "target_storage_ordinal": 0,
+        "distinct_word_writes": 156,
+        "interpreted_steps": 1291,
+        "observed_word_and_offset_sha256": "16b4478ed1ea90036f843104c2ae2be6486113e4eaa6d6decd084b0a1f3c7753"
+      },
+      {
+        "width": 2,
+        "target_storage_ordinal": 1,
+        "distinct_word_writes": 156,
+        "interpreted_steps": 1291,
+        "observed_word_and_offset_sha256": "67c44ed09e2a1598084a9fde668eddb039741cab2aa2230204d0b8b1ffdf1033"
+      }
+    ],
+    "core_rows": [
+      {
+        "row": 0,
+        "name": "Core corrected model (averaged)",
+        "unit": "unverified",
+        "one_target_word_indices": [
+          301,
+          308
+        ],
+        "two_target_word_indices": [
+          301,
+          316
+        ]
+      },
+      {
+        "row": 1,
+        "name": "Core voltage model (averaged)",
+        "unit": "V",
+        "one_target_word_indices": [
+          309,
+          316
+        ],
+        "two_target_word_indices": [
+          317,
+          332
+        ]
+      },
+      {
+        "row": 2,
+        "name": "Core temperature (sensor maximum, averaged)",
+        "unit": "deg C",
+        "one_target_word_indices": [
+          317,
+          324
+        ],
+        "two_target_word_indices": [
+          333,
+          348
+        ]
+      },
+      {
+        "row": 3,
+        "name": "Core divider frequency model (averaged)",
+        "unit": "GHz",
+        "one_target_word_indices": [
+          325,
+          332
+        ],
+        "two_target_word_indices": [
+          349,
+          364
+        ]
+      },
+      {
+        "row": 4,
+        "name": "Core counter rate A (averaged)",
+        "unit": "unverified",
+        "one_target_word_indices": [
+          333,
+          340
+        ],
+        "two_target_word_indices": [
+          365,
+          380
+        ]
+      },
+      {
+        "row": 5,
+        "name": "C0 residency candidate (averaged)",
+        "unit": "%",
+        "one_target_word_indices": [
+          341,
+          348
+        ],
+        "two_target_word_indices": [
+          381,
+          396
+        ]
+      },
+      {
+        "row": 6,
+        "name": "CC1 residency candidate (averaged)",
+        "unit": "%",
+        "one_target_word_indices": [
+          349,
+          356
+        ],
+        "two_target_word_indices": [
+          397,
+          412
+        ]
+      },
+      {
+        "row": 7,
+        "name": "CC6 residency candidate (averaged)",
+        "unit": "%",
+        "one_target_word_indices": [
+          357,
+          364
+        ],
+        "two_target_word_indices": [
+          413,
+          428
+        ]
+      },
+      {
+        "row": 8,
+        "name": "Core firmware code A (averaged)",
+        "unit": "code",
+        "one_target_word_indices": [
+          365,
+          372
+        ],
+        "two_target_word_indices": [
+          429,
+          444
+        ]
+      },
+      {
+        "row": 9,
+        "name": "Core request policy A (averaged)",
+        "unit": "GHz",
+        "one_target_word_indices": [
+          373,
+          380
+        ],
+        "two_target_word_indices": [
+          445,
+          460
+        ]
+      },
+      {
+        "row": 10,
+        "name": "Core request policy B (averaged)",
+        "unit": "GHz",
+        "one_target_word_indices": [
+          381,
+          388
+        ],
+        "two_target_word_indices": [
+          461,
+          476
+        ]
+      },
+      {
+        "row": 11,
+        "name": "Core firmware code B (averaged)",
+        "unit": "code",
+        "one_target_word_indices": [
+          389,
+          396
+        ],
+        "two_target_word_indices": [
+          477,
+          492
+        ]
+      },
+      {
+        "row": 12,
+        "name": "Core counter rate B (averaged)",
+        "unit": "unverified",
+        "one_target_word_indices": [
+          397,
+          404
+        ],
+        "two_target_word_indices": [
+          493,
+          508
+        ]
+      },
+      {
+        "row": 13,
+        "name": "Core counter fraction A (averaged)",
+        "unit": "ratio",
+        "one_target_word_indices": [
+          405,
+          412
+        ],
+        "two_target_word_indices": [
+          509,
+          524
+        ]
+      },
+      {
+        "row": 14,
+        "name": "Core counter fraction B (averaged)",
+        "unit": "ratio",
+        "one_target_word_indices": [
+          413,
+          420
+        ],
+        "two_target_word_indices": [
+          525,
+          540
+        ]
+      },
+      {
+        "row": 15,
+        "name": "Core counter percentage A (averaged)",
+        "unit": "%",
+        "one_target_word_indices": [
+          421,
+          428
+        ],
+        "two_target_word_indices": [
+          541,
+          556
+        ]
+      },
+      {
+        "row": 16,
+        "name": "Core counter percentage B (averaged)",
+        "unit": "%",
+        "one_target_word_indices": [
+          429,
+          436
+        ],
+        "two_target_word_indices": [
+          557,
+          572
+        ]
+      },
+      {
+        "row": 17,
+        "name": "Core counter percentage C (averaged, may retain old value)",
+        "unit": "%",
+        "one_target_word_indices": [
+          437,
+          444
+        ],
+        "two_target_word_indices": [
+          573,
+          588
+        ]
+      }
+    ],
+    "target_rows": [
+      {
+        "row": 0,
+        "name": "CCD model A (averaged)",
+        "unit": "unverified",
+        "one_target_word_indices": [
+          445,
+          445
+        ],
+        "two_target_word_indices": [
+          589,
+          590
+        ]
+      },
+      {
+        "row": 1,
+        "name": "CCD corrected model B (averaged)",
+        "unit": "unverified",
+        "one_target_word_indices": [
+          446,
+          446
+        ],
+        "two_target_word_indices": [
+          591,
+          592
+        ]
+      },
+      {
+        "row": 2,
+        "name": "CCD configuration mirror (averaged)",
+        "unit": "unverified",
+        "one_target_word_indices": [
+          447,
+          447
+        ],
+        "two_target_word_indices": [
+          593,
+          594
+        ]
+      },
+      {
+        "row": 3,
+        "name": "CCD sensor maximum A (averaged)",
+        "unit": "deg C",
+        "one_target_word_indices": [
+          448,
+          448
+        ],
+        "two_target_word_indices": [
+          595,
+          596
+        ]
+      },
+      {
+        "row": 4,
+        "name": "CCD sensor maximum B (conditional, averaged)",
+        "unit": "deg C",
+        "one_target_word_indices": [
+          449,
+          449
+        ],
+        "two_target_word_indices": [
+          597,
+          598
+        ]
+      },
+      {
+        "row": 5,
+        "name": "CCD frequency model (averaged)",
+        "unit": "GHz",
+        "one_target_word_indices": [
+          450,
+          450
+        ],
+        "two_target_word_indices": [
+          599,
+          600
+        ]
+      },
+      {
+        "row": 6,
+        "name": "CCD counter rate A (averaged)",
+        "unit": "unverified",
+        "one_target_word_indices": [
+          451,
+          451
+        ],
+        "two_target_word_indices": [
+          601,
+          602
+        ]
+      },
+      {
+        "row": 7,
+        "name": "CCD firmware code (averaged)",
+        "unit": "code",
+        "one_target_word_indices": [
+          452,
+          452
+        ],
+        "two_target_word_indices": [
+          603,
+          604
+        ]
+      },
+      {
+        "row": 8,
+        "name": "CCD scaled counter rate B (averaged)",
+        "unit": "unverified",
+        "one_target_word_indices": [
+          453,
+          453
+        ],
+        "two_target_word_indices": [
+          605,
+          606
+        ]
+      },
+      {
+        "row": 9,
+        "name": "CCD counter percentage (averaged, may retain old value)",
+        "unit": "%",
+        "one_target_word_indices": [
+          454,
+          454
+        ],
+        "two_target_word_indices": [
+          607,
+          608
+        ]
+      },
+      {
+        "row": 10,
+        "name": "CCD fused frequency policy (averaged)",
+        "unit": "GHz",
+        "one_target_word_indices": [
+          455,
+          455
+        ],
+        "two_target_word_indices": [
+          609,
+          610
+        ]
+      },
+      {
+        "row": 11,
+        "name": "MP5 interval counter percentage (averaged)",
+        "unit": "%",
+        "one_target_word_indices": [
+          456,
+          456
+        ],
+        "two_target_word_indices": [
+          611,
+          612
+        ]
+      }
+    ],
+    "unverified_units": {
+      "core": [
+        0,
+        4,
+        12
+      ],
+      "target": [
+        0,
+        1,
+        2,
+        6,
+        8
+      ]
+    },
+    "interpretation": "The two widths have eight or sixteen core slots. Each target contributes 18 × 8 core words and 12 target words. Rows use ascending firmware presence rank, independent of the number of enabled cores. A single-target table alone does not identify which target is present. Core/CCD physical identity, OS/APIC binding and freshness are unresolved.",
+    "replay_boundary": "Metadata mailbox return helpers are fixtures. The integer scatter replays validate the address, captured raw marker and source ordering of each word. Three float operations in the slice use pre-normalized fixture words; this run does not test normalization or infer units."
+  },
+  "hob_and_apob": {
+    "te_windows": {
+      "producer": [
+        {
+          "rva": "0x66d",
+          "file_offset": "0x4dd",
+          "first_bytes": "81ecfc0100005355"
+        },
+        {
+          "rva": "0x118a",
+          "file_offset": "0xffa",
+          "first_bytes": "558bec83e4f883ec"
+        },
+        {
+          "rva": "0x4552",
+          "file_offset": "0x43c2",
+          "first_bytes": "558bec83e4f883ec"
+        }
+      ],
+      "consumer": [
+        {
+          "rva": "0x1f7b",
+          "file_offset": "0x1dfb",
+          "first_bytes": "558bec83e4f881ec"
+        },
+        {
+          "rva": "0x2100",
+          "file_offset": "0x1f80",
+          "first_bytes": "8546090f848c0000"
+        },
+        {
+          "rva": "0x434a",
+          "file_offset": "0x41ca",
+          "first_bytes": "568bf1e879ffffff"
+        }
+      ],
+      "allocator": [
+        {
+          "rva": "0x32bf",
+          "file_offset": "0x313f",
+          "first_bytes": "8b442404b9000001"
+        }
+      ]
+    },
+    "provider_windows": [
+      {
+        "role": "a",
+        "selector_rva": "0x2bb0",
+        "checked_anchor_count": 9,
+        "checked_anchor_rvas": [
+          "0x9b8",
+          "0x9bf",
+          "0x9cf",
+          "0x9d8",
+          "0x2bf1",
+          "0x2c11",
+          "0x2c1a",
+          "0x2c2a",
+          "0x2c43"
+        ]
+      },
+      {
+        "role": "b",
+        "selector_rva": "0x2b20",
+        "checked_anchor_count": 9,
+        "checked_anchor_rvas": [
+          "0xa00",
+          "0xa07",
+          "0xa17",
+          "0xa20",
+          "0x2b61",
+          "0x2b81",
+          "0x2b8a",
+          "0x2b9a",
+          "0x2bb3"
+        ]
+      }
+    ],
+    "independent_hob_list_checks": [
+      {
+        "file": "granite-hob-pm-target1.hoblist",
+        "sha256": "4240d81197cc2bd4b70d77a61196c9dda186eb07e89269f49825e01177e26266",
+        "complete_matching_guid_records": [
+          {
+            "offset": "0x250",
+            "guid": "0cdfa7da-0d0b-41f0-b98b-0f6359c0857f",
+            "bytes": 528
+          },
+          {
+            "offset": "0x460",
+            "guid": "0cdfa7da-0d0b-41f0-b98b-0f6359c0857f",
+            "bytes": 528
+          }
+        ]
+      },
+      {
+        "file": "granite-apob-pair-r4.hoblist",
+        "sha256": "d0c783a55602440de86c85c43a134d67c372d1adfa27fd7bd0904894af8951a4",
+        "complete_matching_guid_records": [
+          {
+            "offset": "0x8",
+            "guid": "30b174f3-7712-4cca-bd13-d0b8a8801997",
+            "bytes": 40
+          },
+          {
+            "offset": "0x30",
+            "guid": "30b174f3-7712-4cca-bd13-d0b8a8801997",
+            "bytes": 40
+          }
+        ]
+      }
+    ],
+    "core_status": {
+      "guid": "0cdfa7da-0d0b-41f0-b98b-0f6359c0857f",
+      "length": 528,
+      "payload": 500,
+      "padding": 4,
+      "observed": "Two target entries, eight local bits. Fuse-disabled, enabled and runtime-not-enabled are distinct. The first matching core-status HOB is selected."
+    },
+    "apob": {
+      "guid": "30b174f3-7712-4cca-bd13-d0b8a8801997",
+      "producer": "0x118a",
+      "directory_lookup": "0x4552",
+      "observed": "Other GUID. Fixed DXE consumers select the first matching descriptor, take the one-byte support flag and 64-bit pointer, and search the supplied APOB for a matching record. A recorded pointer is a descriptive value in the offline application. Container bytes are a separate input."
+    },
+    "limits": "Same-boot pairing, installed provider, physical core and OS identity remain unverified. A coincidentally equal pair of records supplies no provenance."
+  },
+  "curve_shaper": {
+    "stored_bytes": 15,
+    "frequency_tiers": 5,
+    "temperature_points": 3,
+    "smu_baseline_base": "0x13984",
+    "smu_saved_base": "0x13993",
+    "host_configuration_offsets": [
+      "0x4c0",
+      "0x4cf"
+    ],
+    "mp5_receiver_matrix_base": "0x19bd4",
+    "mp5_receiver_bytes": 60,
+    "profile_parameter_initial_word": "0x4e39e83a",
+    "known": "0x84 reads five tagged words; accepted 0xa6 updates one tier, normalizes all saved offsets and forwards five data packets and a rebuild event. MP5 receiver values and its common/local model rebuilds are distinct. R6 connects the saved parameter directory to 0x7cac.",
+    "unknown": "Cold-start calibration source and physical units of 0x7cac, file provenance, actual receiver commit and device effects remain unverified."
+  },
+  "product_entry_points": [
+    {
+      "feature": "Common/raw PM, per-core and per-target rows",
+      "gui": "AMD tuning > PM telemetry > Open PM snapshot…",
+      "cli": "amd-pm-decode",
+      "source": "gui/core/amd_pm.cpp",
+      "scope": "Offline exact-version capture. 301 common words, 18 core rows, 12 target rows."
+    },
+    {
+      "feature": "Target/core status and compact PM projection",
+      "gui": "AMD tuning > SMU / curves > Compare HOB and PM table…",
+      "cli": "amd-core-status-decode",
+      "source": "gui/core/amd_granite_core_status.cpp",
+      "scope": "Offline row/slot lookup from separately supplied records."
+    },
+    {
+      "feature": "APOB descriptor and independent container",
+      "gui": "AMD tuning > SMU / curves > Compare APOB descriptor HOB…",
+      "cli": "amd-topology-decode",
+      "source": "gui/platformpanels.cpp",
+      "scope": "First matching descriptor and independent supplied APOB bytes."
+    },
+    {
+      "feature": "Curve Shaper",
+      "gui": "AMD tuning > SMU / curves > Open Shaper file…",
+      "cli": "amd-curve-shaper-preview",
+      "source": "docs/amd-granite-controls.md",
+      "scope": "Host payload, saved area or SMU local image; optional MP5 receiver and host comparison."
+    },
+    {
+      "feature": "Topology/mapping",
+      "gui": "AMD tuning > PM telemetry",
+      "cli": "amd-granite-map",
+      "source": "gui/core/amd_granite_mapping.cpp",
+      "scope": "Explicit PM version, presence, enabled-core and SMT inputs. Active-command and storage ranks are distinct."
+    },
+    {
+      "feature": "Capabilities, Fmax, Scalar, OC, PBO limits, all-core CO and saved Shaper policy",
+      "gui": "AMD tuning > SMU / curves",
+      "cli": "amd-pbo-capabilities, amd-pbo-fmax-*, amd-pbo-scalar-*, amd-oc-mode-set, amd-pbo-limit-set, amd-curve-all-set, amd-curve-shaper-*",
+      "source": "docs/amd-granite-controls.md",
+      "scope": "Existing exact-version policy surfaces. Capability flags, stored settings, acknowledgement and physical readback are different evidence levels. Inventory only."
+    }
+  ],
+  "track_selection": {
+    "platform": "x870e",
+    "source": "ASUS ProArt X870E-CREATOR WIFI BIOS 2503, SMU and MP5 98.84.0",
+    "A": "MP5 0x7cac initialization, SMU 0x37ff4 reply and 0xd24c fallback selection",
+    "B": "Previously unclassified common PM public words and firmware-backed field names, outside A",
+    "C": {
+      "scope": "MP5 per-core counter rows 4 and 12 versus per-target row 6, paired normal acquisition and independent per-row exports across two samples and compact widths",
+      "anchors": [
+        "MP5 0x2d59c reference and counter family",
+        "MP5 0x2f370 accumulator",
+        "MP5 0x2f54c export"
+      ],
+      "boundary": "Keep raw 32-bit event/timer identities and physical units unverified. These are array rows after the common prefix, outside B. Use normal fixed-size in-memory records."
+    },
+    "D": {
+      "scope": "Read-only PEI core-status/HOB and APOB descriptor publication: distinguish the two GUIDs and their first eligible records in a normal interleaved HOB list, with independent target-slot and APOB projections",
+      "anchors": [
+        "PEI producer 0x66d, 0x118a and directory selector 0x4552",
+        "PEI consumer 0x1f7b/0x434a",
+        "two fixed DXE descriptor consumers in replay-r4-x870e-apob-pair.py"
+      ],
+      "boundary": "Exercise complete valid records, including duplicates with different values and independent file order. Never dereference a recorded pointer; no physical/APIC/OS association from separate records."
+    },
+    "same_boot_verified": false,
+    "mp5_commit_verified": false
+  },
+  "count_scope": "The 233 RSMU and 151 MP5 queue-1 entries are fixed table-slot denominators. Non-null pointers are linked table entries. Six public feature families describe available application entry points; none of these counts represents completed handlers or overall feature coverage. Two metadata replays and three MP5 integer scatter replays are counted once. Their 468 word observations include multiple layouts. Static anchors and file inspections are counted separately.",
+  "compared_reports": [
+    "docs/validation/r3-x870e-hob-pm.json",
+    "docs/validation/r4-x870e-b-rea.json",
+    "docs/validation/r5-x870e-a-rea.json",
+    "docs/validation/r5-x870e-b-rea.json",
+    "docs/validation/r6-x870e-a-rea.json",
+    "docs/validation/r6-x870e-b-rea.json",
+    "docs/validation/r6-platform-summary.md"
+  ],
+  "unfinished": [
+    {
+      "subject": "Public common field names",
+      "risk": "read-only file interpretation",
+      "evidence_needed": "Trace the selected non-null source and actual export. A static pointer alone supplies neither a unit nor a device label. Distinguish skipped copy slots and formatter/service stores."
+    },
+    {
+      "subject": "Eight row units",
+      "risk": "read-only file interpretation",
+      "evidence_needed": "Core 0/4/12 and target 0/1/2/6/8 lack independent coefficient, timer/event or input-unit anchors. Preserve raw bits and known dataflow."
+    },
+    {
+      "subject": "Target and core identity",
+      "risk": "read-only cross-file inference",
+      "evidence_needed": "Bind actual same-boot core status, APOB, active SMU command order and PM target/slots to independent OS/APIC observations."
+    },
+    {
+      "subject": "Reply packer/table and Shaper calibration",
+      "risk": "read-only firmware/data analysis",
+      "evidence_needed": "R6 left 0x37ff4 payload origin, 0xd24c index provenance, cold-start source of 0x7cac, and independent live commit unresolved."
+    },
+    {
+      "subject": "PBO/CO and voltage controls",
+      "risk": "state-changing or hardware-dependent",
+      "evidence_needed": "The exact reference supports stored Fmax/Scalar and saved Shaper readbacks; acknowledgements alone do not establish effective PPT/TDC/EDC/temperature limits or all-core margin. Independent second-rail readback, manual-OC frequency protocol, physical X870 rail assignment and system acceptance remain unresolved."
+    }
+  ],
+  "counts": {
+    "executable_images": 2,
+    "firmware_capsules": 1,
+    "extracted_xtensa_bodies": 2,
+    "checked_xtensa_instruction_anchors": 26,
+    "checked_original_application_label_xrefs": 16,
+    "checked_pei_te_entry_prefixes": 7,
+    "checked_dxe_original_instruction_anchors": 18,
+    "fixed_original_metadata_replays": 2,
+    "fixed_original_integer_scatter_replays": 3,
+    "raw_array_word_observations_across_replays": 468,
+    "existing_complete_hoblist_fixtures_inspected": 2,
+    "live_hardware_cases": 0,
+    "original_application_process_launches": 0
+  }
+}

@@ -1,0 +1,475 @@
+{
+  "module": "OCPak_1506/octool-linux/octool",
+  "source_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "scope": "Original non-ARL ADL Times panel, including the ADL/RPL route used for the Z790 reference. The original formatter does not identify the board DMI or establish physical effects.",
+  "hardware_accessed": false,
+  "original_process_executed": false,
+  "method": "Unicorn x86-64, synthetic MSR/MMIO/PCI and Qt/library services. Source code and string literals are read directly from the SHA-pinned ELF.",
+  "functions": {
+    "adl_channel_prescence": {
+      "elf_va": "0x290eb0",
+      "size": 3475,
+      "sha256": "934dc1c684e23e9d673b649fcbf03b93682217bf23b02246acda77aa38f1cbe1"
+    },
+    "adl_timings_ctor": {
+      "elf_va": "0x6a89c0",
+      "size": 1899,
+      "sha256": "d3d8c3258d42862829962e4db1dda43199493ceb0b2046b2ba7793f8f9c5b060"
+    },
+    "adl_timings_combo_changed": {
+      "elf_va": "0x6a89b0",
+      "size": 9,
+      "sha256": "88bc2fcd3338e7c87674112aa1e3b66a71e9e2feb609d12526c655e12b459e00"
+    },
+    "adl_timings_refresh": {
+      "elf_va": "0x6a7ce0",
+      "size": 3276,
+      "sha256": "ebd7d6e0c88703f7fc3591e9b13017560e9908cb5fa5d0137ac7ca9778e68474"
+    },
+    "timings_adl3": {
+      "elf_va": "0x3043b0",
+      "size": 13982,
+      "sha256": "3efb87880b9323a58f804b72159dac9b33605350d81da8ba0e5b19cdc536fe8d"
+    },
+    "getval_frommem2": {
+      "elf_va": "0x23b000",
+      "size": 218,
+      "sha256": "b8be0513e203258a024688f46e79add8f3ee76a234069b56c47d98bc0cdfa4fa"
+    },
+    "getval_fromdword": {
+      "elf_va": "0x4b9dc0",
+      "size": 37,
+      "sha256": "b8e5f861b27d94288cb22be847e33cd15052af5313a315b3adc274b2f41f57e4"
+    },
+    "max_valuefrombits": {
+      "elf_va": "0x4b32c0",
+      "size": 19,
+      "sha256": "2578fa21f4c1dcbbd9e0293c55b1be8de96f86673af18fa094bb18ba74d5ffb3"
+    }
+  },
+  "ui_route": {
+    "menu": "Memory Timings",
+    "action": "0x8ebd10",
+    "reference": "docs/legacy-menu-routing.md",
+    "original_adl_predicate": {
+      "elf_va": "0x378b30",
+      "sha256": "d4249c5e54aa482b71aa1fedbb4819366617b9550cfc30149af9372c5c86a78e",
+      "pci_vendor": "0x8086",
+      "pci_device": [
+        "0x4648",
+        "0x4668",
+        "0x4660",
+        "0xa700..0xa780"
+      ],
+      "instructions": [
+        "0x378b4a",
+        "0x378b76",
+        "0x378b79",
+        "0x378b80",
+        "0x378b90",
+        "0x378b94"
+      ],
+      "reconstruction_scope": "The existing B7/A700 product profile is narrower than the original PCI predicate. No Z790 DMI match in the predicate."
+    },
+    "non_arl_presence_call": "0x6a8ef3",
+    "constructor_label_leas": [
+      "0x6a8b8f",
+      "0x6a8c69",
+      "0x6a8d43",
+      "0x6a8e1d"
+    ],
+    "combo_current_index_call": "0x6a7f4e",
+    "compressed_target_load": "0x6a7fad",
+    "empty_or_invalid_row_range_error": "0x6a891d",
+    "native_formatter_call": "0x6a7fc3",
+    "text_edit_set_text_call": "0x6a85a2"
+  },
+  "fields": {
+    "CMD Rate": {
+      "mailbox_index": "0x17",
+      "bits": [
+        4,
+        3
+      ],
+      "get_call": "0x3049e7",
+      "label": "0x304a06",
+      "add_one": "0x304a43",
+      "integer_stream_call": "0x304aa3"
+    },
+    "tRPab_ext": {
+      "mailbox_index": "0x06",
+      "bits": [
+        12,
+        8
+      ],
+      "label": "0x305c3a",
+      "index_vector": "0x305cb5",
+      "first_bit_pair": "0x305d20",
+      "get_call": "0x305f30",
+      "integer_stream_call": "0x305fc4"
+    }
+  },
+  "hardware_validity": "The original passes the final low dword to its formatter even on persistent BUSY or nonzero completion status. Such output has no successful-read confirmation. MCHBAR timing fields, SPD requirements and the two mailbox results have separate provenance.",
+  "presence": [
+    {
+      "case": "no visible row",
+      "rtl_low_high_dwords": [
+        [
+          "0x19191919",
+          "0xffffffff"
+        ],
+        [
+          "0x19191919",
+          "0xffffffff"
+        ],
+        [
+          "0x19191919",
+          "0xffffffff"
+        ],
+        [
+          "0x19191919",
+          "0xffffffff"
+        ]
+      ],
+      "presence_mask": "0x0",
+      "simulated_mmio_reads": [
+        "0xe020",
+        "0xe020",
+        "0xe020",
+        "0xe020",
+        "0xe024",
+        "0xe024",
+        "0xe024",
+        "0xe024",
+        "0xe820",
+        "0xe820",
+        "0xe820",
+        "0xe820",
+        "0xe824",
+        "0xe824",
+        "0xe824",
+        "0xe824",
+        "0x1e020",
+        "0x1e020",
+        "0x1e020",
+        "0x1e020",
+        "0x1e024",
+        "0x1e024",
+        "0x1e024",
+        "0x1e024",
+        "0x1e820",
+        "0x1e820",
+        "0x1e820",
+        "0x1e820",
+        "0x1e824",
+        "0x1e824",
+        "0x1e824",
+        "0x1e824"
+      ],
+      "selection": {
+        "labels": [],
+        "targets": [],
+        "row": 0,
+        "selected": null
+      }
+    },
+    {
+      "case": "opposite controller and channel, last byte valid",
+      "rtl_low_high_dwords": [
+        [
+          "0x19191919",
+          "0xffffffff"
+        ],
+        [
+          "0xffffffff",
+          "0x18ffffff"
+        ],
+        [
+          "0x19191900",
+          "0xffffffff"
+        ],
+        [
+          "0x19191919",
+          "0xffffffff"
+        ]
+      ],
+      "presence_mask": "0x6",
+      "simulated_mmio_reads": [
+        "0xe020",
+        "0xe020",
+        "0xe020",
+        "0xe020",
+        "0xe024",
+        "0xe024",
+        "0xe024",
+        "0xe024",
+        "0xe820",
+        "0xe820",
+        "0xe820",
+        "0xe820",
+        "0xe824",
+        "0xe824",
+        "0xe824",
+        "0xe824",
+        "0x1e020",
+        "0x1e820",
+        "0x1e820",
+        "0x1e820",
+        "0x1e820",
+        "0x1e824",
+        "0x1e824",
+        "0x1e824",
+        "0x1e824"
+      ],
+      "selection": {
+        "labels": [
+          "MC0 CH1",
+          "MC1 CH0"
+        ],
+        "targets": [
+          3,
+          2
+        ],
+        "row": 1,
+        "selected": 2
+      }
+    },
+    {
+      "case": "only final channel, zero is accepted",
+      "rtl_low_high_dwords": [
+        [
+          "0x19191919",
+          "0xffffffff"
+        ],
+        [
+          "0x19191919",
+          "0xffffffff"
+        ],
+        [
+          "0x19191919",
+          "0xffffffff"
+        ],
+        [
+          "0x0",
+          "0x0"
+        ]
+      ],
+      "presence_mask": "0x8",
+      "simulated_mmio_reads": [
+        "0xe020",
+        "0xe020",
+        "0xe020",
+        "0xe020",
+        "0xe024",
+        "0xe024",
+        "0xe024",
+        "0xe024",
+        "0xe820",
+        "0xe820",
+        "0xe820",
+        "0xe820",
+        "0xe824",
+        "0xe824",
+        "0xe824",
+        "0xe824",
+        "0x1e020",
+        "0x1e020",
+        "0x1e020",
+        "0x1e020",
+        "0x1e024",
+        "0x1e024",
+        "0x1e024",
+        "0x1e024",
+        "0x1e820"
+      ],
+      "selection": {
+        "labels": [
+          "MC1 CH1"
+        ],
+        "targets": [
+          4
+        ],
+        "row": 0,
+        "selected": 4
+      }
+    },
+    {
+      "case": "all rows in native order",
+      "rtl_low_high_dwords": [
+        [
+          "0x0",
+          "0x0"
+        ],
+        [
+          "0x0",
+          "0x0"
+        ],
+        [
+          "0x0",
+          "0x0"
+        ],
+        [
+          "0x0",
+          "0x0"
+        ]
+      ],
+      "presence_mask": "0xf",
+      "simulated_mmio_reads": [
+        "0xe020",
+        "0xe820",
+        "0x1e020",
+        "0x1e820"
+      ],
+      "selection": {
+        "labels": [
+          "MC0 CH0",
+          "MC0 CH1",
+          "MC1 CH0",
+          "MC1 CH1"
+        ],
+        "targets": [
+          1,
+          3,
+          2,
+          4
+        ],
+        "row": 2,
+        "selected": 2
+      }
+    }
+  ],
+  "exhaustive_presence_masks": 16,
+  "valid_and_out_of_range_selector_rows_replayed": 64,
+  "mailbox_cases": [
+    {
+      "case": "zero encoding with neighboring bits set",
+      "target": 1,
+      "field": "CMD Rate",
+      "msr": "0x150",
+      "request_low": "0x0",
+      "request_high": "0x8001171e",
+      "reads": 1,
+      "last_status": "0x0",
+      "last_payload": "0xffffffe7",
+      "encoded": 0,
+      "original_printed": 1
+    },
+    {
+      "case": "second command-rate encoding",
+      "target": 3,
+      "field": "CMD Rate",
+      "msr": "0x150",
+      "request_low": "0x0",
+      "request_high": "0x8003171e",
+      "reads": 1,
+      "last_status": "0x0",
+      "last_payload": "0x8",
+      "encoded": 1,
+      "original_printed": 2
+    },
+    {
+      "case": "use only the final ready payload",
+      "target": 2,
+      "field": "CMD Rate",
+      "msr": "0x150",
+      "request_low": "0x0",
+      "request_high": "0x8002171e",
+      "reads": 2,
+      "last_status": "0x0",
+      "last_payload": "0x10",
+      "encoded": 2,
+      "original_printed": 3
+    },
+    {
+      "case": "maximum command-rate encoding",
+      "target": 4,
+      "field": "CMD Rate",
+      "msr": "0x150",
+      "request_low": "0x0",
+      "request_high": "0x8004171e",
+      "reads": 1,
+      "last_status": "0x0",
+      "last_payload": "0x18",
+      "encoded": 3,
+      "original_printed": 4
+    },
+    {
+      "case": "first extension encoding, neighboring bits set",
+      "target": 3,
+      "field": "tRPab_ext",
+      "msr": "0x150",
+      "request_low": "0x0",
+      "request_high": "0x8003061e",
+      "reads": 1,
+      "last_status": "0x0",
+      "last_payload": "0xffffe0ff",
+      "encoded": 0,
+      "original_printed": 0
+    },
+    {
+      "case": "unscaled extension field",
+      "target": 2,
+      "field": "tRPab_ext",
+      "msr": "0x150",
+      "request_low": "0x0",
+      "request_high": "0x8002061e",
+      "reads": 1,
+      "last_status": "0x0",
+      "last_payload": "0x1100",
+      "encoded": 17,
+      "original_printed": 17
+    },
+    {
+      "case": "maximum extension",
+      "target": 1,
+      "field": "tRPab_ext",
+      "msr": "0x150",
+      "request_low": "0x0",
+      "request_high": "0x8001061e",
+      "reads": 1,
+      "last_status": "0x0",
+      "last_payload": "0x1fff",
+      "encoded": 31,
+      "original_printed": 31
+    },
+    {
+      "case": "completed with nonzero status",
+      "target": 4,
+      "field": "tRPab_ext",
+      "msr": "0x150",
+      "request_low": "0x0",
+      "request_high": "0x8004061e",
+      "reads": 1,
+      "last_status": "0x3",
+      "last_payload": "0x1b00",
+      "encoded": 27,
+      "original_printed": 27
+    },
+    {
+      "case": "busy at poll limit",
+      "target": 3,
+      "field": "CMD Rate",
+      "msr": "0x150",
+      "request_low": "0x0",
+      "request_high": "0x8003171e",
+      "reads": 101,
+      "last_status": "0x80000000",
+      "last_payload": "0x8",
+      "encoded": 1,
+      "original_printed": 2
+    },
+    {
+      "case": "ready on final permitted read",
+      "target": 2,
+      "field": "tRPab_ext",
+      "msr": "0x150",
+      "request_low": "0x0",
+      "request_high": "0x8002061e",
+      "reads": 101,
+      "last_status": "0x0",
+      "last_payload": "0xa00",
+      "encoded": 10,
+      "original_printed": 10
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "track": "B",
+  "hardware_accessed": false,
+  "original": {
+    "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "instruction_evidence": "docs/validation/r5-w890-b-rea.json",
+    "address_basis": "Original Linux OCTool 1.5.06 ELF RVA",
+    "board_refresh": "0xa3e080",
+    "board_apply": "0xa3f9d0",
+    "independent_refresh": "0xa479d0",
+    "independent_vmin_writers": [
+      "0x3adc90",
+      "0x3addb0"
+    ]
+  },
+  "actions": [
+    "board-ocp-apply",
+    "board-ocp-refresh",
+    "vrm-vmin-apply"
+  ],
+  "capture_fixtures": [
+    {
+      "path": "analysis/fixtures/board-w890-ocp-apply.json",
+      "sha256": "34d21092dfea6a16d476034a8865ef9f86097828cbc63aafe3f4d7fb11f8eecf"
+    },
+    {
+      "path": "analysis/fixtures/board-w890-ocp-short.json",
+      "sha256": "ad094c790dbfcfb1b7ed1ac22b93b05917949daf6a9dc36257f2d91d46926b57"
+    },
+    {
+      "path": "analysis/fixtures/board-w890-vrm-vmin-apply.json",
+      "sha256": "685c2540a8c03d7e6fda1ebb1bc25016e16dcbdd8c5f83b7961a359b5dc32264"
+    }
+  ],
+  "simulation": {
+    "test": "gui/tests/r5_w890_b_core_test.cpp",
+    "compilers": [
+      "Windows LLVM-MinGW Clang 23.1.7, -std=c++11 -Wall -Wextra -Werror -UNDEBUG",
+      "Windows Microsoft C/C++ 19.44.35230, /W4 /WX /UNDEBUG /O2 /MD"
+    ],
+    "counts": {
+      "routes_and_ocp_words": 336,
+      "write_or_page_outcomes": 38,
+      "read_boundaries_and_polling": 65,
+      "independent_vmin": 120,
+      "malformed": 22,
+      "total": 581
+    },
+    "failures": 0,
+    "skips": 0
+  },
+  "original_comparisons": {
+    "source_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "original_evidence_sha256": "9abce33518a984761cdc24efadcb7870adfce9218c034d6178790bf9b43661c2",
+    "motherboard": 74,
+    "independent_vmin": 36,
+    "independent_reader": 6,
+    "matched": 116
+  },
+  "comparison_reproducer": "analysis/tools/check-r5-w890-window-state.py --probe PUBLIC_BOARD_DECODER_PROBE --check docs/validation/r5-w890-b-sim.json",
+  "probe_source": "analysis/tools/r4-workstation-boundary-probe.cpp",
+  "legacy_quirk": [
+    {
+      "id": "w890_vrm1929_ocp2_retains_high_nibble",
+      "rva": "0x3aed4b",
+      "compared_rva": "0x3af220",
+      "witness": "Four words 0xf123 publish 291, 61731, 291, 291 for label_26, label_27, label_46, label_47."
+    },
+    {
+      "id": "w890_dialog_vmin_uses_base_address_80",
+      "rva": "0x3adca8",
+      "page_one_rva": "0x3addc8",
+      "witness": "All three standalone VMin controls send 1000 at mode 0x18 as 0x0100 to 0x80, on page 0, 1 or 0. Independent refresh requests still target 0xa4 or 0xa8 after a positive B4 probe in the motherboard window."
+    },
+    {
+      "id": "w890_b0_voltage_request_ignores_refused_page",
+      "rva": "0xa3e192",
+      "reader_rva": "0x3cc0e0",
+      "witness": "With probe status 0x40 and all four OCP edits supplied, refuse the fifth page selection (B0 VCore2 page 1). The original sends CD 00 00 00 20 and requests four bytes on the retained page 0. A missing response leaves EC bank 4 register 0 at zero and all four labels unchanged after the Apply notification."
+    }
+  ],
+  "boundaries": [
+    "The motherboard capture simulates the four OCP controls, with unrelated edits empty. The OCP-only voltage and load-line callbacks preserve the captured pages unless explicit refresh_entry_pages record their effects between Apply and the OCP read window.",
+    "A missing remapped B0 voltage block stops the earlier VCore2 reader with gate zero. Its optional b0_voltage_select_accepted flag selects page 1 on success and preserves the actual page from before the request on refusal. A missing low or high byte during any OCP read leaves all four labels unchanged. Poll timeout with both data bytes available still allows a read.",
+    "The standalone VMin replay ends at the next control. An optional independent_refresh observation uses the existing full address-qualified VRM reader. Other edits and notification of the full independent-window button are outside this captured slice."
+  ],
+  "r6": "Follow the other standalone FAON/FIVRA/EHV button fields, including the interaction of their 0x80 writes with page selection and short reads before later rows publish."
+}

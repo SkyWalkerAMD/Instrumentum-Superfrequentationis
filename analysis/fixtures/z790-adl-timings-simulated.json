@@ -1,0 +1,22 @@
+{
+  "format": "octool-intel-adl-timings-v1",
+  "cpu": "intel-06_b7",
+  "host_bridge": "8086:a700",
+  "rtl": [
+    "0xff19ff1919ff19ff",
+    "0x1919191919191900",
+    "0x2219191919191919",
+    "0xffffffffffffffff"
+  ],
+  "selected_row": 0,
+  "transactions": [
+    {
+      "request": "0x8003171e00000000",
+      "reads": ["0x80000000ffffffff", "0x00000000deadbe77"]
+    },
+    {
+      "request": "0x8003061e00000000",
+      "reads": ["0x00000000fffff2ff"]
+    }
+  ]
+}

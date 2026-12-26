@@ -1,0 +1,1011 @@
+{
+  "module": "octool (original Linux x86-64 ELF)",
+  "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "rea_static_view_sha256": "529fc2ad449d038ed8b1bcf826da2edae580d52c60149cd725647a0fabd57b7a",
+  "source_functions": {
+    "panel_constructor": {
+      "start": "0xa48bf0",
+      "size": 6609,
+      "span_sha256": "8c291d47cc8df0dde9f842b88f58fe4b5db938ebe47a1a165366c6a67223c046"
+    },
+    "parent_constructor": {
+      "start": "0x3becb0",
+      "size": 2334,
+      "span_sha256": "99ee63a919a1f5a9e0ee8456c6fd8d385f0d373f67a6f3562dea79cefa936f42"
+    },
+    "parent_reader": {
+      "start": "0x3d2200",
+      "size": 208,
+      "span_sha256": "247bc1b699541b5ee1dd51747c63be2654c6445d96c7a4ffc00b205fe443a452"
+    },
+    "controller_reader": {
+      "start": "0x3d1a10",
+      "size": 2031,
+      "span_sha256": "36e1b4c7a146ef7ff6ac72d6a3a10c3848d9a994bbf0a0e1d880adfa4b834a05"
+    },
+    "refresh": {
+      "start": "0xa479d0",
+      "size": 487,
+      "span_sha256": "833de25ded648874539363dfb936aefab2f769cd393916efe71054f9ccbdb31e"
+    },
+    "range_errors": {
+      "start": "0xa489db",
+      "size": 84,
+      "span_sha256": "790f4e9de00dd8bd86eea9f7b6f2c143e13daa6102dd669728c4dda38d88e89e"
+    }
+  },
+  "target": {
+    "panel_member": "0x30",
+    "constructor_selector": "0x78c",
+    "vrm_parent_class_id": "0x781",
+    "calls": [
+      [
+        "vrm192c constructor"
+      ],
+      [
+        "vrm192c::vrm_setaddress",
+        160
+      ]
+    ]
+  },
+  "ui": {
+    "heading": "VCore_1.8V_In",
+    "heading_literal_at": "0xa40585",
+    "heading_member": "0xd8",
+    "heading_rect": [
+      10,
+      10,
+      120,
+      25
+    ],
+    "layout_member": "0x278",
+    "layout_rect": [
+      10,
+      30,
+      370,
+      256
+    ],
+    "controls": [
+      {
+        "offset": "0x298",
+        "label": "VMin",
+        "label_literal_at": "0xa4029b",
+        "object_name": "lineEdit",
+        "object_name_at": "0xa43cc6"
+      },
+      {
+        "offset": "0x2b0",
+        "label": "VMax",
+        "label_literal_at": "0xa402ea",
+        "object_name": "lineEdit_2",
+        "object_name_at": "0xa43e00"
+      },
+      {
+        "offset": "0x2c8",
+        "label": "Gamer LL Override MOhms",
+        "label_literal_at": "0xa40c22",
+        "object_name": "lineEdit_3",
+        "object_name_at": "0xa43f3a"
+      },
+      {
+        "offset": "0x2e0",
+        "label": "IOut Scale",
+        "label_literal_at": "0xa40c78",
+        "object_name": "comboBox",
+        "object_name_at": "0xa44074"
+      },
+      {
+        "offset": "0x2f8",
+        "label": "Temp Scale",
+        "label_literal_at": "0xa40cce",
+        "object_name": "comboBox_2",
+        "object_name_at": "0xa441ae"
+      },
+      {
+        "offset": "0x310",
+        "label": "DVID Slew Up",
+        "label_literal_at": "0xa40d24",
+        "object_name": "comboBox_3",
+        "object_name_at": "0xa442e8"
+      },
+      {
+        "offset": "0x328",
+        "label": "DVID Slew Down",
+        "label_literal_at": "0xa4047a",
+        "object_name": "comboBox_4",
+        "object_name_at": "0xa44422"
+      }
+    ],
+    "refresh_calls": {
+      "setCurrentIndex": [
+        "0xa47a7d",
+        "0xa47a90",
+        "0xa47aa3",
+        "0xa47ab5"
+      ],
+      "setText": [
+        "0xa47ae3",
+        "0xa47b32",
+        "0xa47b89"
+      ]
+    }
+  },
+  "scope": "Original first-target constructor, parent selection and refresh. Vector cases inject the vrm192c return. EC cases execute the original vrm192c function with synthetic word/block transfers and controller exponent. Original QString::number(double,'g',6) runs in an isolated emulator. UI objects, integer formatting, Qt string assembly, STL allocation, pow and the two boundary virtual calls are simulated. Combo values are requested indices.",
+  "qt_options": {
+    "IOut Scale": [
+      "100%",
+      "75%",
+      "50%",
+      "25%"
+    ],
+    "Temp Scale": [
+      "100%",
+      "50%"
+    ],
+    "DVID Slew Up": [
+      "2.5mV/uS",
+      "5mV/uS",
+      "7.5mV/uS",
+      "10mV/uS",
+      "12.5mV/uS",
+      "15mV/uS",
+      "17.5mV/uS",
+      "20mV/uS",
+      "22.5mV/uS",
+      "25mV/uS",
+      "27.5mV/uS",
+      "30mV/uS",
+      "32.5mV/uS",
+      "35mV/uS",
+      "37.5mV/uS",
+      "40mV/uS"
+    ],
+    "DVID Slew Down": [
+      "Same as Up",
+      "0.25 of Up",
+      "0.5 of Up",
+      "0.75 of Up",
+      "1 of Up",
+      "1.25 of Up",
+      "1.5 of Up",
+      "1.75 of Up",
+      "2 of Up",
+      "2.25 of Up",
+      "2.5 of Up",
+      "2.75 of Up",
+      "3 of Up",
+      "3.25 of Up",
+      "3.5 of Up",
+      "3.75 of Up"
+    ]
+  },
+  "cases": [
+    {
+      "name": "valid",
+      "vector": [
+        11.9,
+        -23.8,
+        1.25,
+        3.9,
+        1.5
+      ],
+      "fields": {
+        "IOut Scale": 3,
+        "Temp Scale": 1,
+        "DVID Slew Up": 1,
+        "DVID Slew Down": 0,
+        "VMin": "11",
+        "VMax": "-23",
+        "Gamer LL Override MOhms": "1.25"
+      },
+      "outcome": "first-target-refreshed"
+    },
+    {
+      "name": "sparse-index",
+      "vector": [
+        12,
+        24,
+        1.23456789,
+        2,
+        165.9,
+        35
+      ],
+      "fields": {
+        "IOut Scale": 2,
+        "Temp Scale": 165,
+        "DVID Slew Up": 5,
+        "DVID Slew Down": 10,
+        "VMin": "12",
+        "VMax": "24",
+        "Gamer LL Override MOhms": "1.23457"
+      },
+      "outcome": "first-target-refreshed"
+    },
+    {
+      "name": "negative",
+      "vector": [
+        1.9,
+        -1.9,
+        0.125,
+        -2.5,
+        -1.9
+      ],
+      "fields": {
+        "IOut Scale": -2,
+        "Temp Scale": -1,
+        "DVID Slew Up": 15,
+        "DVID Slew Down": 15,
+        "VMin": "1",
+        "VMax": "-1",
+        "Gamer LL Override MOhms": "0.125"
+      },
+      "outcome": "first-target-refreshed"
+    },
+    {
+      "name": "int32-overflow",
+      "vector": [
+        2147483648,
+        -2147483649,
+        0,
+        0,
+        2147483648
+      ],
+      "fields": {
+        "IOut Scale": 0,
+        "Temp Scale": -2147483648,
+        "DVID Slew Up": 0,
+        "DVID Slew Down": 0,
+        "VMin": "-2147483648",
+        "VMax": "-2147483648",
+        "Gamer LL Override MOhms": "0"
+      },
+      "outcome": "first-target-refreshed"
+    },
+    {
+      "name": "qt-decimal-midpoint",
+      "vector": [
+        80,
+        120,
+        123456.5,
+        1,
+        0
+      ],
+      "fields": {
+        "IOut Scale": 1,
+        "Temp Scale": 0,
+        "DVID Slew Up": 0,
+        "DVID Slew Down": 0,
+        "VMin": "80",
+        "VMax": "120",
+        "Gamer LL Override MOhms": "123457"
+      },
+      "outcome": "first-target-refreshed"
+    },
+    {
+      "name": "truncated-0",
+      "vector": [],
+      "outcome": "vector-range-error",
+      "fields": {},
+      "missing_index": 0,
+      "vector_size": 0
+    },
+    {
+      "name": "truncated-1",
+      "vector": [
+        11.9
+      ],
+      "outcome": "vector-range-error",
+      "fields": {},
+      "missing_index": 1,
+      "vector_size": 1
+    },
+    {
+      "name": "truncated-2",
+      "vector": [
+        11.9,
+        -23.8
+      ],
+      "outcome": "vector-range-error",
+      "fields": {},
+      "missing_index": 3,
+      "vector_size": 2
+    },
+    {
+      "name": "truncated-3",
+      "vector": [
+        11.9,
+        -23.8,
+        1.25
+      ],
+      "outcome": "vector-range-error",
+      "fields": {},
+      "missing_index": 3,
+      "vector_size": 3
+    },
+    {
+      "name": "truncated-4",
+      "vector": [
+        11.9,
+        -23.8,
+        1.25,
+        3.9
+      ],
+      "outcome": "vector-range-error",
+      "fields": {},
+      "missing_index": 4,
+      "vector_size": 4
+    }
+  ],
+  "ec_cases": [
+    {
+      "name": "nominal",
+      "input": {
+        "controller_exponent": -7,
+        "words": {
+          "0x2b": 64,
+          "0x24": 128
+        },
+        "blocks": {
+          "00070000": "a5050001",
+          "00010000": "ad010200",
+          "00020000": "c3190100",
+          "00050000": "5904ba00"
+        }
+      },
+      "calls": [
+        [
+          "virtual",
+          "0xa0"
+        ],
+        [
+          "write-byte",
+          160,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          43
+        ],
+        [
+          "read-word",
+          160,
+          36
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00020000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00050000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00000000"
+        ],
+        [
+          "virtual",
+          "0x260"
+        ]
+      ],
+      "returned_vector": [
+        500.0,
+        1000.0,
+        5.0,
+        2.0,
+        1.0,
+        186.0
+      ],
+      "outcome": "first-target-refreshed",
+      "fields": {
+        "IOut Scale": 2,
+        "Temp Scale": 1,
+        "DVID Slew Up": 1,
+        "DVID Slew Down": 0,
+        "VMin": "500",
+        "VMax": "1000",
+        "Gamer LL Override MOhms": "5"
+      },
+      "range_error": null
+    },
+    {
+      "name": "clamped-LL-and-independent-slew",
+      "input": {
+        "controller_exponent": -7,
+        "words": {
+          "0x2b": 64,
+          "0x24": 128
+        },
+        "blocks": {
+          "00070000": "a505ffff",
+          "00010000": "ad010200",
+          "00020000": "c319a500",
+          "00050000": "59045300"
+        }
+      },
+      "calls": [
+        [
+          "virtual",
+          "0xa0"
+        ],
+        [
+          "write-byte",
+          160,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          43
+        ],
+        [
+          "read-word",
+          160,
+          36
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00020000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00050000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00000000"
+        ],
+        [
+          "virtual",
+          "0x260"
+        ]
+      ],
+      "returned_vector": [
+        500.0,
+        1000.0,
+        19.98,
+        2.0,
+        165.0,
+        83.0
+      ],
+      "outcome": "first-target-refreshed",
+      "fields": {
+        "IOut Scale": 2,
+        "Temp Scale": 165,
+        "DVID Slew Up": 5,
+        "DVID Slew Down": 10,
+        "VMin": "500",
+        "VMax": "1000",
+        "Gamer LL Override MOhms": "19.98"
+      },
+      "range_error": null
+    },
+    {
+      "name": "long-block-fractional-vmin",
+      "input": {
+        "controller_exponent": -11,
+        "words": {
+          "0x2b": 64,
+          "0x24": 128
+        },
+        "blocks": {
+          "00070000": "a5054000d5",
+          "00010000": "ad010200d5",
+          "00020000": "c3191000d5",
+          "00050000": "5904fa00d5"
+        }
+      },
+      "calls": [
+        [
+          "virtual",
+          "0xa0"
+        ],
+        [
+          "write-byte",
+          160,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          43
+        ],
+        [
+          "read-word",
+          160,
+          36
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00020000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00050000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00000000"
+        ],
+        [
+          "virtual",
+          "0x260"
+        ]
+      ],
+      "returned_vector": [
+        31.25,
+        62.5,
+        1.25,
+        2.0,
+        16.0,
+        250.0
+      ],
+      "outcome": "first-target-refreshed",
+      "fields": {
+        "IOut Scale": 2,
+        "Temp Scale": 16,
+        "DVID Slew Up": 0,
+        "DVID Slew Down": 1,
+        "VMin": "31",
+        "VMax": "62",
+        "Gamer LL Override MOhms": "1.25"
+      },
+      "range_error": null
+    },
+    {
+      "name": "short-LL-block",
+      "input": {
+        "controller_exponent": -7,
+        "words": {
+          "0x2b": 64,
+          "0x24": 128
+        },
+        "blocks": {
+          "00070000": "a50500",
+          "00010000": "ad010200",
+          "00020000": "c3190100",
+          "00050000": "5904ba00"
+        }
+      },
+      "calls": [
+        [
+          "virtual",
+          "0xa0"
+        ],
+        [
+          "write-byte",
+          160,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          43
+        ],
+        [
+          "read-word",
+          160,
+          36
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ]
+      ],
+      "returned_vector": [],
+      "outcome": "vector-range-error",
+      "fields": {},
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "short-iout-block",
+      "input": {
+        "controller_exponent": -7,
+        "words": {
+          "0x2b": 64,
+          "0x24": 128
+        },
+        "blocks": {
+          "00070000": "a5050001",
+          "00010000": "ad0102",
+          "00020000": "c3190100",
+          "00050000": "5904ba00"
+        }
+      },
+      "calls": [
+        [
+          "virtual",
+          "0xa0"
+        ],
+        [
+          "write-byte",
+          160,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          43
+        ],
+        [
+          "read-word",
+          160,
+          36
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ]
+      ],
+      "returned_vector": [],
+      "outcome": "vector-range-error",
+      "fields": {},
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "short-temp-block",
+      "input": {
+        "controller_exponent": -7,
+        "words": {
+          "0x2b": 64,
+          "0x24": 128
+        },
+        "blocks": {
+          "00070000": "a5050001",
+          "00010000": "ad010200",
+          "00020000": "c31901",
+          "00050000": "5904ba00"
+        }
+      },
+      "calls": [
+        [
+          "virtual",
+          "0xa0"
+        ],
+        [
+          "write-byte",
+          160,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          43
+        ],
+        [
+          "read-word",
+          160,
+          36
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00020000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ]
+      ],
+      "returned_vector": [],
+      "outcome": "vector-range-error",
+      "fields": {},
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "short-slew-block",
+      "input": {
+        "controller_exponent": -7,
+        "words": {
+          "0x2b": 64,
+          "0x24": 128
+        },
+        "blocks": {
+          "00070000": "a5050001",
+          "00010000": "ad010200",
+          "00020000": "c3190100",
+          "00050000": "5904ba"
+        }
+      },
+      "calls": [
+        [
+          "virtual",
+          "0xa0"
+        ],
+        [
+          "write-byte",
+          160,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          43
+        ],
+        [
+          "read-word",
+          160,
+          36
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00020000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          160,
+          205,
+          4,
+          "00050000"
+        ],
+        [
+          "read-block",
+          160,
+          205,
+          4
+        ]
+      ],
+      "returned_vector": [],
+      "outcome": "vector-range-error",
+      "fields": {},
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    }
+  ]
+}

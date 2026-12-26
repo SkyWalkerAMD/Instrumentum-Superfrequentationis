@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "rails-apply",
+  "inputs": {
+    "source_build": "linux-1506",
+    "edits": {"lineEdit_6": "2100", "lineEdit_7": "1049", "lineEdit_8": "1047"},
+    "device": {
+      "reads": [
+        {"address": 34, "command": 1, "value": 131},
+        {"address": 34, "command": 2, "value": 4},
+        {"address": 34, "command": 3, "value": 128}
+      ],
+      "accepts_writes": [true, false, true]
+    }
+  }
+}

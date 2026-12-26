@@ -1,0 +1,2197 @@
+{
+  "accounting": "117 distinct CTest cases. The four successful runs executed 117 + 34 + 117 + 21 = 289 case processes. The final 21 cover all changed legacy test translation units. The other 96 final binaries retain the exact raw hashes from the 542.07-second complete suite.",
+  "asset_identity_conclusion": "The amd_pm.cpp rebuild changed only linker timestamps in all 117 PEs. The complete suite then passed. After the subsequent test-only cleanup, every edited test was rebuilt and rerun. The other 96 executable hashes and the entire library remained byte-identical to the preceding complete suite.",
+  "baseline_commit": "ef0846966ca380b03d87546c1da618b506dde429",
+  "build": {
+    "assertions": {
+      "header": "gui/tests/test_assertions.h",
+      "header_sha256_lf": "1b22bc28b5ee66cc70bfca5b33c41a03fc3b7696ed970c1d5a21c5f0bee920c7",
+      "probe": {
+        "exe_sha256": "d99a275d673037d9c03674969f7073a1e8d1e92ac381283224641491496febb6",
+        "exit_code": 0,
+        "expression_evaluations": 1,
+        "source_sha256": "81535a2f1497dffc0389ab968bad410e9babaed537a6f7b445d6aa1d5d89d0a4"
+      },
+      "probe_method": "Compiled with an actual Release test compile command and the same forced header. The header clears NDEBUG. The side effect inside assert executed once.",
+      "test_tus_forcing_header": 117
+    },
+    "command_line_warning_suppressions": 0,
+    "common_compiler_options": [
+      "/W4",
+      "/WX",
+      "/O2",
+      "/Ob2",
+      "/DNDEBUG",
+      "-MT"
+    ],
+    "compile_commands_sha256": "41de0f532d7bc669da953db5449f8919497bb20c23bf0cf8c4706c8891886561",
+    "configuration": "Release",
+    "core_library_file": "octool_core.lib",
+    "core_library_sha256": "b5bac0fc48b34fb534228cd448016ca5abeb4de767f2db0300280563dcf73221",
+    "diagnostic_counts": {
+      "assertions-compile": {
+        "build_tool_error": 0,
+        "build_tool_warning": 0,
+        "msvc_error": 0,
+        "msvc_warning": 0
+      },
+      "assertions-link": {
+        "build_tool_error": 0,
+        "build_tool_warning": 0,
+        "msvc_error": 0,
+        "msvc_warning": 0
+      },
+      "build": {
+        "build_tool_error": 0,
+        "build_tool_warning": 0,
+        "msvc_error": 0,
+        "msvc_warning": 0
+      },
+      "configure": {
+        "build_tool_error": 0,
+        "build_tool_warning": 0,
+        "msvc_error": 0,
+        "msvc_warning": 0
+      },
+      "freeze-build": {
+        "build_tool_error": 0,
+        "build_tool_warning": 0,
+        "msvc_error": 0,
+        "msvc_warning": 0
+      },
+      "legacy-build": {
+        "build_tool_error": 0,
+        "build_tool_warning": 0,
+        "msvc_error": 0,
+        "msvc_warning": 0
+      },
+      "rebuild": {
+        "build_tool_error": 0,
+        "build_tool_warning": 0,
+        "msvc_error": 0,
+        "msvc_warning": 0
+      }
+    },
+    "errors": 0,
+    "final_incremental": {
+      "archive_identity_method": "Compared the entire .lib after normalizing only archive member header dates and embedded COFF object timestamps. All 96 object members were examined.",
+      "assertion_compile_database_unchanged": true,
+      "changed_source": "gui/core/amd_pm.cpp",
+      "changed_timestamp_fields_per_pe": 2,
+      "compared_objects": 213,
+      "compiled_translation_units": 1,
+      "debug_directory_type": 13,
+      "errors": 0,
+      "full_pe_identity_method": "Starting with each rebuilt PE, substitute the earlier link time in the PE file header and IMAGE_DEBUG_DIRECTORY TimeDateStamp. The resulting complete image, with its original checksum untouched, must match the SHA-256 of the previously run executable.",
+      "full_prior_pe_hashes_reconstructed": 117,
+      "identical_text_sections": 117,
+      "previous_amd_pm_object": {
+        "bytes": 1287782,
+        "raw_sha256": "cda695634a3ffea49da80cf790e48c64e43e4080158f710adcc225f39dfa3cab",
+        "timestamp_independent_sha256": "6fb4b2bc27ddc696cdff5fa62e2e67030c97dc7a711c9042fb467b248ed00644"
+      },
+      "previous_archive": {
+        "bytes": 57028974,
+        "raw_sha256": "51f10d1b45fcc5cfdb385652d12446d24c20c6904fd07a5101a8b2217413ef7d",
+        "timestamp_independent_sha256": "58ede7863f0dc4ce84072f2e48ca471adefc8456bbae2938ee7d655cb05e4688"
+      },
+      "raw_identical_objects": 212,
+      "raw_identical_test_executables": 0,
+      "rebuilt_amd_pm_object": {
+        "bytes": 1287782,
+        "raw_sha256": "35868d50378adbbe35ea74ddfe0efd114b2c46cd9dedcd0e587e81c3fcb3c9f8",
+        "timestamp_independent_sha256": "6fb4b2bc27ddc696cdff5fa62e2e67030c97dc7a711c9042fb467b248ed00644"
+      },
+      "rebuilt_archive": {
+        "bytes": 57028974,
+        "raw_sha256": "b5bac0fc48b34fb534228cd448016ca5abeb4de767f2db0300280563dcf73221",
+        "timestamp_independent_sha256": "58ede7863f0dc4ce84072f2e48ca471adefc8456bbae2938ee7d655cb05e4688"
+      },
+      "relinked_test_executables": 117,
+      "static_archives": 1,
+      "steps": 119,
+      "timestamp_independent_identical_objects": 213,
+      "warnings": 0
+    },
+    "legacy_validation_rebuild": {
+      "archive_sha256_unchanged": "b5bac0fc48b34fb534228cd448016ca5abeb4de767f2db0300280563dcf73221",
+      "compiled_test_units": 21,
+      "errors": 0,
+      "flags": "Existing Release /W4 /WX with forced test_assertions.h verified by the unchanged full compilation database.",
+      "linked_test_executables": 21,
+      "reused_core_object_files_with_identical_bytes": 96,
+      "reused_untouched_test_executables_with_identical_bytes": 96,
+      "steps": 42,
+      "warnings": 0
+    },
+    "library_translation_units": 96,
+    "msvc_reported_default_cxx_standard": 14,
+    "new_empty_build_directory": true,
+    "requested_cxx_standard": 11,
+    "source_directory": "gui/core",
+    "steps": {
+      "compiled_translation_units": 213,
+      "linked_test_executables": 117,
+      "static_archives": 1
+    },
+    "test_translation_units": 117,
+    "testing_enabled": true,
+    "warnings": 0
+  },
+  "commands": {
+    "assertions-compile": {
+      "argv": [
+        "$PROJECT/.tmp-codex/r7-coordinator/msvc/vc/bin/Hostx64/x64/cl.exe",
+        "/nologo",
+        "/TP",
+        "-I$PROJECT/gui/core",
+        "/DWIN32",
+        "/D_WINDOWS",
+        "/GR",
+        "/EHsc",
+        "/O2",
+        "/Ob2",
+        "/DNDEBUG",
+        "-MT",
+        "/W4",
+        "/WX",
+        "/FI$PROJECT/gui/core/../tests/test_assertions.h",
+        "/FS",
+        "-c",
+        "/Fo$PROJECT/.tmp-codex/r7-95_reg_msvc/final/assertions-probe.obj",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/assertions-probe.cpp"
+      ],
+      "cwd": "$PROJECT/.tmp-codex/r7-95_reg_msvc/final",
+      "elapsed_seconds": 0.278,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T11:55:27.979595+00:00",
+      "started_utc": "2026-12-08T11:55:27.702319+00:00"
+    },
+    "assertions-link": {
+      "argv": [
+        "$PROJECT/.tmp-codex/r7-coordinator/msvc/vc/bin/Hostx64/x64/link.exe",
+        "/nologo",
+        "/incremental:no",
+        "/subsystem:console",
+        "/out:$PROJECT/.tmp-codex/r7-95_reg_msvc/final/assertions-probe.exe",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/assertions-probe.obj"
+      ],
+      "cwd": "$PROJECT/.tmp-codex/r7-95_reg_msvc/final",
+      "elapsed_seconds": 0.047,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T11:55:28.026769+00:00",
+      "started_utc": "2026-12-08T11:55:27.980595+00:00"
+    },
+    "assertions-run": {
+      "argv": [
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/assertions-probe.exe"
+      ],
+      "cwd": "$PROJECT/.tmp-codex/r7-95_reg_msvc/final",
+      "elapsed_seconds": 0.055,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T11:55:28.082286+00:00",
+      "started_utc": "2026-12-08T11:55:28.027769+00:00"
+    },
+    "build": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/cmake.exe",
+        "--build",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "--config",
+        "Release",
+        "--parallel",
+        "8"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 51.872,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T11:55:00.930815+00:00",
+      "started_utc": "2026-12-08T11:54:09.058067+00:00"
+    },
+    "configure": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/cmake.exe",
+        "-S",
+        "$PROJECT/gui/core",
+        "-B",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "-G",
+        "Ninja",
+        "-DBUILD_TESTING=ON",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_TRY_COMPILE_CONFIGURATION=Release",
+        "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+        "-DCMAKE_CXX_FLAGS_DEBUG=/Z7 /Od",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DCMAKE_CXX_COMPILER:FILEPATH=$PROJECT/.tmp-codex/r7-coordinator/msvc/vc/bin/Hostx64/x64/cl.exe",
+        "-DCMAKE_AR:FILEPATH=$PROJECT/.tmp-codex/r7-coordinator/msvc/vc/bin/Hostx64/x64/lib.exe",
+        "-DCMAKE_LINKER:FILEPATH=$PROJECT/.tmp-codex/r7-coordinator/msvc/vc/bin/Hostx64/x64/link.exe",
+        "-DCMAKE_RC_COMPILER:FILEPATH=$PROJECT/.tmp-codex/r7-coordinator/msvc/sdk/bin/rc.exe",
+        "-DCMAKE_MT:FILEPATH=$PROJECT/.tmp-codex/r7-coordinator/msvc/sdk/bin/mt.exe",
+        "-DCMAKE_MAKE_PROGRAM:FILEPATH=$PROJECT/build/dec5-local/uv/archive-v0/_bTZlVWOHYaLnUc1/ninja-1.13.0.data/scripts/ninja.exe"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 2.737,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T11:54:09.058067+00:00",
+      "started_utc": "2026-12-08T11:54:06.320684+00:00"
+    },
+    "ctest": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/ctest.exe",
+        "--test-dir",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "-C",
+        "Release",
+        "--parallel",
+        "12",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--output-junit",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/ctest-junit.xml"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 627.878,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T12:05:59.073712+00:00",
+      "started_utc": "2026-12-08T11:55:31.196544+00:00"
+    },
+    "enumeration": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/ctest.exe",
+        "--test-dir",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "-C",
+        "Release",
+        "--show-only=json-v1"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 30.264,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T11:55:31.195545+00:00",
+      "started_utc": "2026-12-08T11:55:00.931318+00:00"
+    },
+    "freeze-build": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/cmake.exe",
+        "--build",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "--config",
+        "Release",
+        "--parallel",
+        "8"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 5.463,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T12:18:24.857914+00:00",
+      "started_utc": "2026-12-08T12:18:19.394899+00:00"
+    },
+    "freeze-ctest": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/ctest.exe",
+        "--test-dir",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "-C",
+        "Release",
+        "--parallel",
+        "12",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--output-junit",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/freeze-junit.xml"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 542.121,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T12:27:50.673483+00:00",
+      "started_utc": "2026-12-08T12:18:48.552188+00:00"
+    },
+    "freeze-enumeration": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/ctest.exe",
+        "--test-dir",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "-C",
+        "Release",
+        "--show-only=json-v1"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 0.239,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T12:18:48.524182+00:00",
+      "started_utc": "2026-12-08T12:18:48.284473+00:00"
+    },
+    "legacy-build": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/cmake.exe",
+        "--build",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "--config",
+        "Release",
+        "--parallel",
+        "8"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 3.7,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T12:30:25.506291+00:00",
+      "started_utc": "2026-12-08T12:30:21.806277+00:00"
+    },
+    "legacy-ctest": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/ctest.exe",
+        "--test-dir",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "-C",
+        "Release",
+        "--parallel",
+        "12",
+        "--tests-from-file",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/legacy-tests.txt",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--output-junit",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/legacy-junit.xml"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 10.999,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T12:30:40.912353+00:00",
+      "started_utc": "2026-12-08T12:30:29.913133+00:00"
+    },
+    "legacy-enumeration": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/ctest.exe",
+        "--test-dir",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "-C",
+        "Release",
+        "--show-only=json-v1"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 0.086,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T12:30:29.896292+00:00",
+      "started_utc": "2026-12-08T12:30:29.810554+00:00"
+    },
+    "r7-recheck": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/ctest.exe",
+        "--test-dir",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "-C",
+        "Release",
+        "-R",
+        "^r7_",
+        "--parallel",
+        "12",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--output-junit",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/r7-recheck-junit.xml"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 1.092,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T12:06:31.894499+00:00",
+      "started_utc": "2026-12-08T12:06:30.802795+00:00"
+    },
+    "rebuild": {
+      "argv": [
+        "$PROJECT/build/dec5-local/toolchain/cmake/data/bin/cmake.exe",
+        "--build",
+        "$PROJECT/.tmp-codex/r7-95_reg_msvc/final/build",
+        "--config",
+        "Release",
+        "--parallel",
+        "8"
+      ],
+      "cwd": "$PROJECT",
+      "elapsed_seconds": 2.526,
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T12:06:30.186449+00:00",
+      "started_utc": "2026-12-08T12:06:27.660368+00:00"
+    }
+  },
+  "ctest": {
+    "actual_tests_referencing_changed_function": [
+      "amd_granite_pm_core",
+      "amd_pbo_fmax_core"
+    ],
+    "by_group": {
+      "baseline": {
+        "configured": 83,
+        "passed": 83
+      },
+      "r7_global": {
+        "configured": 4,
+        "passed": 4
+      },
+      "r7_platform": {
+        "configured": 6,
+        "passed": 6
+      },
+      "r7_track": {
+        "configured": 24,
+        "passed": 24
+      }
+    },
+    "cases": {
+      "amd_apob_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "5fbb24c3f4452b83d1666d1c3d0893cbfcb6b8dea6ccba063ccc599e304244c1",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "dc59e48399032046646ec829eb5fef5b38444cb6e969d092fc9d20e6d455e295",
+        "previously_tested_seconds": 1.7902,
+        "result": "passed",
+        "seconds": 1.46282,
+        "source_sha256_lf": "2bc811838e4eef0ea4ecd48d3a5dc4af72814d9d882eb697c85a6005ff005338",
+        "timeout_seconds": 30.0
+      },
+      "amd_curve_all_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "e54543588d131bcef296691f9f4087de5c527ea96e502d4a2c18fda83c6f42e5",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "45fba84cab074293c51bde3ffb62efd5dbc957eaf3ed0cee7055497122296a22",
+        "previously_tested_seconds": 46.5097,
+        "result": "passed",
+        "seconds": 47.161,
+        "source_sha256_lf": "ff280b45adaf92ff46317d51938619ebebd8bca46fda6214f5c1c0cdd4e2332b",
+        "timeout_seconds": 240.0
+      },
+      "amd_curve_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "4b42a73b95fb0c6ba57488581f4ada454cee8735a64fee600393b63d7a0af79a",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "072777379c6c8e927cbeb2c78af6999080b7a0bf68bcaade4984be143bbbe87d",
+        "previously_tested_seconds": 66.669,
+        "result": "passed",
+        "seconds": 66.6658,
+        "source_sha256_lf": "3c2288baffb66da5af5ae51e64da444977f816797e9c13fdab5a19c4d6357872",
+        "timeout_seconds": 90.0
+      },
+      "amd_granite_controls_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "8d669be3198580c0dcd88e5f5d71f0831d9253886342f5863c28e178fd52606a",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "3c27182936ba94aa48da2d684e3c92333b3d1681107e800e6224f16699f984eb",
+        "previously_tested_seconds": 90.8322,
+        "result": "passed",
+        "seconds": 90.6145,
+        "source_sha256_lf": "4374008d601ec40abfe2585d5c458ef73543d5bd1af8425fde0d8c882869b65e",
+        "timeout_seconds": 240.0
+      },
+      "amd_granite_core_status_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "3ba492f7053493ea018bf140694da2dc5d38e3a86140eef27b61faa5910b8def",
+        "before_legacy_edit_seconds": 0.406549,
+        "exe_sha256": "35d115a804441d219c179912b22b4a2d919642a601c83854f589f5ea59274563",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "c7f07fa7236d9407f7dd4ef3bec56b0b71164f6d78a3c7f546e27dbb9796d5be",
+        "previously_tested_seconds": 0.201509,
+        "result": "passed",
+        "seconds": 0.117439,
+        "source_sha256_lf": "1b19ad50542abd9009bcf321cc2a6059ca8116fc7d43927b47163b5470a5772d",
+        "timeout_seconds": 30.0
+      },
+      "amd_granite_curve_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "c0e8649300d042034b6a222ae40d8b3285acc5566f81869779bea1a542df12fc",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "2877b12c6db12bef7bb72468534be7306eabf835c45482576360bbfc388da39b",
+        "previously_tested_seconds": 56.4001,
+        "result": "passed",
+        "seconds": 55.991,
+        "source_sha256_lf": "f8cc934cf515a7c7157ca4643910c8e2b294b37837859c05f2e52f3b1d966cd0",
+        "timeout_seconds": 240.0
+      },
+      "amd_granite_fmax_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "0e25c77c9caf11277304ebba4d9551ecd623c880c3710fab9a1c4fa1753186ca",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "e774a08e3c5f5d8b8d363af81156fcac530be76f284a8938a60983eb21c67a46",
+        "previously_tested_seconds": 148.897,
+        "result": "passed",
+        "seconds": 148.055,
+        "source_sha256_lf": "d0e53df1f02432824daf07db6776f75a09bcc3e6b922e2da9df5abfeaeb94033",
+        "timeout_seconds": 360.0
+      },
+      "amd_granite_mapping_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "b0d62c4d506ca3d5f7a5211746c269ab9a8612f1e69eae3cce988adec1e500ec",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "0d199ff6937a92a1a0a3e9b3ab203e5670da2ab4838c9e721b7a01612aac044a",
+        "previously_tested_seconds": 0.317402,
+        "result": "passed",
+        "seconds": 0.642443,
+        "source_sha256_lf": "8ba784f3f715a65b081f541be261bb0ec9dffb1e0a8a2f631c2108d884a63992",
+        "timeout_seconds": 30.0
+      },
+      "amd_granite_pm_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "8e17bb7cc43b85c336db13229dfbbf0040533ed15b51b26f13dbc18bc69d53d8",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "a10ece87226c3d73c0f71083695348123e3ee9c561a32c2ee69034832c56c875",
+        "previously_tested_seconds": 67.2096,
+        "result": "passed",
+        "seconds": 64.8425,
+        "source_sha256_lf": "bc58fd0e802d69b74c63e1dab88ca6061ad5f6a2136ac2427396abd09c2892cc",
+        "timeout_seconds": 300.0
+      },
+      "amd_granite_scalar_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "e9b180d73294ca1625078410325db798b5d11ca00ea0ce833751ebf58c9abc73",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "8ad770cf8f68e72c285119d042a96f1107b355f4512a5439ff7806f1dd514af9",
+        "previously_tested_seconds": 88.7114,
+        "result": "passed",
+        "seconds": 88.3985,
+        "source_sha256_lf": "31f499e97e905306e4ed041476d19f6b6b123a7f1c0fed4e19a12ebff3612380",
+        "timeout_seconds": 240.0
+      },
+      "amd_granite_shaper_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "531e3d111e29a9c0a29b3f2f2ec88ae1ed3a3c1e764d632a6b07e853896ebd12",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "1542c0a60d72e523154d0122347d55f8fb1b8bbfad08030b5423c8d3b69b18a7",
+        "previously_tested_seconds": 266.28,
+        "result": "passed",
+        "seconds": 265.495,
+        "source_sha256_lf": "42828ff94e7c7db7f6ab3ab5be4c5aa426ff167d9cb67e995ba1d4ca63a29726",
+        "timeout_seconds": 600.0
+      },
+      "amd_oc_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "505ca51f3fbdda5c65df546f6fab2dce8cf93ee69cfc4fdb77f0df78438329fa",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "3cfbd2a918bbd42e097ddeaae7be9a68d3c22cd72accf0ce905329db8b59f88e",
+        "previously_tested_seconds": 125.606,
+        "result": "passed",
+        "seconds": 124.872,
+        "source_sha256_lf": "6675a9d725e1815f603dd046a7c9f6e5803c3710210e19970a0816f8135edc8d",
+        "timeout_seconds": 360.0
+      },
+      "amd_oc_cores_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "b0f22d5542536226ed12524042ae1c13ad307adacfc3c3d8173b972d342d36e0",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "c845bdfcc16a770d29ac5ba8732348537836c8edc3ee4bd1ea3e9aa0c99a415c",
+        "previously_tested_seconds": 103.995,
+        "result": "passed",
+        "seconds": 103.837,
+        "source_sha256_lf": "dc971a848fc4eda626f461271282a6c0e7f66a09d107e274a4ac63a848cc067c",
+        "timeout_seconds": 360.0
+      },
+      "amd_pbo_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "2f4fc0d6b0f5a46c1bd7fc5d324d1a90490f512ef1c80035e1544e5de9336c43",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "f484af817ddca927a2725563e937bc10b9528deb2d1e657364fbc05aafbcc5f4",
+        "previously_tested_seconds": 102.679,
+        "result": "passed",
+        "seconds": 103.081,
+        "source_sha256_lf": "257360e0f17b12eba4d916a0e97f9cc7824919a0e2df33ab6f99c88b34b2c5a9",
+        "timeout_seconds": 240.0
+      },
+      "amd_pbo_fmax_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "e3fb32ea2b4f8cea6063b91ffef5d7ab662a39b17e8de182abd4afca4ca8da71",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "a90c2aa553325062d7df74eb8959b1a95f0f7fa43adfe1460e44c73b06d4a989",
+        "previously_tested_seconds": 106.886,
+        "result": "passed",
+        "seconds": 106.119,
+        "source_sha256_lf": "12103a073b4e1fc3bd3b96173957f85bc829e240670039632d4d971d01acd4e7",
+        "timeout_seconds": 240.0
+      },
+      "amd_pbo_limits_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "feadc53342efe3a8e8c03b6532919fca52d0ac80a1f29ac58d14ee6e3fdb29c8",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "9232d4a02f7904cdd3f5eadec1476781a6abc600231fdadbe6ad9d98ce42e949",
+        "previously_tested_seconds": 68.895,
+        "result": "passed",
+        "seconds": 68.1582,
+        "source_sha256_lf": "4ea0b7aa030735888c62f5730219f205a7d70d55102e65f36d8f7e6b7ef73bd7",
+        "timeout_seconds": 240.0
+      },
+      "amd_pbo_query_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "50abca973075521a67b50b1381d8efafd781c1c2a4ad14a2732ebf5ef50635d2",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "874b094e8cb88fda104a94dacc68ae48f44b668701d4c94b9e12f1aba1a45c13",
+        "previously_tested_seconds": 36.6006,
+        "result": "passed",
+        "seconds": 37.0507,
+        "source_sha256_lf": "5582cfedb339e5ab4549547b7e9cec8c24affe49001ac980e6804e39f49b5d9d",
+        "timeout_seconds": 240.0
+      },
+      "amd_pm_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "393448c2fc86021407f3ac77c3fde0f7aab47ea13ff647a597aef9acd0350f34",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "42781aca13093d450db6664193d9bfc324d7aaaf1d499b461484556c2f8cb937",
+        "previously_tested_seconds": 15.0325,
+        "result": "passed",
+        "seconds": 12.7746,
+        "source_sha256_lf": "e27fdfc5dea51354619c0e5c1b62b7177238c9b11a904a1ce482ec073c424813",
+        "timeout_seconds": 240.0
+      },
+      "amd_pm_native_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "014081737f08c8b3c4d97c2adf5761ba13233cc06aa5a8b36d4159a4212e6f90",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "17951efee2bad643d7e5e5bf828ebdbd312b9014c4de7fd4e7430aa12ebeb76a",
+        "previously_tested_seconds": 541.413,
+        "result": "passed",
+        "seconds": 542.058,
+        "source_sha256_lf": "f7da8de972752daa005943e9d36ebb43aff3fcd8e6a139ae235090fceb8077ed",
+        "timeout_seconds": 900.0
+      },
+      "amd_power_adjustment_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "4e8089812034f39c04e16c23c091cd3e8242ae2775570c1a1ab6282860def616",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "5a829ae98933a228c716f92eb552d50ae3a0cf027f7ef538a7d7407f2d19c3b6",
+        "previously_tested_seconds": 82.3338,
+        "result": "passed",
+        "seconds": 82.2476,
+        "source_sha256_lf": "54c9cf66dc22c3b69bb2fe3e537f4755dbd3ed6ff8738285478956039ecde6ae",
+        "timeout_seconds": 360.0
+      },
+      "board_trx50_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "86d296a9126ec5d44c51826b7191f5dae0767503dcc4cc9de07cf6ca7d72da10",
+        "before_legacy_edit_seconds": 1.05899,
+        "exe_sha256": "95a1b381b352e758f91262cbdf3f2f26f14be404a0c1f3c477b6cf2aed6fe1c4",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "6ebd4eccd71dca177b068d0b9eb34b8b38865f43a614553af6a8b1a03e576789",
+        "previously_tested_seconds": 2.12777,
+        "result": "passed",
+        "seconds": 1.00096,
+        "source_sha256_lf": "97bf1e884f30371717c40252e8baec78045a3b960c005b3ad998304381a29efb",
+        "timeout_seconds": 30.0
+      },
+      "board_w790_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "4f01ffd5e465dce7bfd6324b06317836fd0e97916940e3cd5dc16c59e93b009c",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "0f1bd30d183300899117ee001e6512daa7cb23b667e5b7eec0db30ae8a5b3006",
+        "previously_tested_seconds": 2.35354,
+        "result": "passed",
+        "seconds": 0.91654,
+        "source_sha256_lf": "b3a2413c38f550dd7d3cc907625ac0810d7c43c8357c5b4e4980488a34024cf9",
+        "timeout_seconds": 30.0
+      },
+      "board_w890_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "2723c1fc08a974ed575418c45283990a1be3b88ffd3fe6d6e99ce26dfa236888",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "8f6c3caa2486b0f831c9f38581545490809d7b2d400a1fd29bbbf3ce90b675f3",
+        "previously_tested_seconds": 2.29118,
+        "result": "passed",
+        "seconds": 0.854228,
+        "source_sha256_lf": "afdff710612cd865cb4365c7ce4efdd50836432465a059522af660a6b7040f63",
+        "timeout_seconds": 30.0
+      },
+      "board_wrx90e_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "8bfa15c06385e85de0b8ec525185f7454c74d667d9a68e0c053469c7cb43ec9e",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "52058c9cc8ada51828058dd9adfad9979f330c0e2a9ae0361232edd5a1ed00da",
+        "previously_tested_seconds": 2.21338,
+        "result": "passed",
+        "seconds": 1.16726,
+        "source_sha256_lf": "3140e99465eedf0bfe870ef2a55427889c3d4d3f1d35978d94b973c5e3aee685",
+        "timeout_seconds": 30.0
+      },
+      "hardware_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "8126c6787917f97d0026fcf02f350deef1860101a2679287dae9a8e11e7f76d8",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "6c08e166860c9c26ddeba1f218603ce3e955dde7f05248b6b067a68396a5c8ef",
+        "previously_tested_seconds": 1.84206,
+        "result": "passed",
+        "seconds": 1.15267,
+        "source_sha256_lf": "2f68cf13dd97f64db8cba78f5337c6ee3ba90120e79a9f6a23877ba1d1ba4115",
+        "timeout_seconds": 30.0
+      },
+      "helper_protocol_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "69ae1f8951de520d4420d35cf154f3996607508fd9a36ba15b00fe76b3ae56f7",
+        "before_legacy_edit_seconds": 0.461199,
+        "exe_sha256": "e1f214ea9549e33074f4062eafb2b683a31bd9a6260884d25a7c4a42e227ff55",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "870a11b1669972c1bf9cff29b0afacf31e52395198042b6a0173b33269fabcd8",
+        "previously_tested_seconds": 2.08602,
+        "result": "passed",
+        "seconds": 0.40984,
+        "source_sha256_lf": "7bf4bd42b0fd170b182bca0e31994a73b98eb05a8292ebbc03933afcd6e71455",
+        "timeout_seconds": 30.0
+      },
+      "intel_avx_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "4e009160e3ef77b56275e86d5311479334dd44fe3d788f56d7d71551d203cc41",
+        "before_legacy_edit_seconds": 5.58999,
+        "exe_sha256": "900bfef339ad22ace8203d1193f01b5cd60beff28e0bd701af4286f6a49c621e",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "01a2600cb54e15fcbee521c252acbac0430043e389629f703e530bb2593ecad0",
+        "previously_tested_seconds": 4.86212,
+        "result": "passed",
+        "seconds": 4.81766,
+        "source_sha256_lf": "a982acd9e1d3ea62143d2a3ad2322af29fc3d7c99c52410c9c66c4020b745f14",
+        "timeout_seconds": 30.0
+      },
+      "intel_bclk_voltage_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "8dc482d6ba65c6541a2b7bbde2cf0a2830d583ca646becfcbac73f354f3b3db4",
+        "before_legacy_edit_seconds": 5.04267,
+        "exe_sha256": "f43beeea8105bfb4adc98384d8ccdf62935322ea2df549bb16a2eff46ad38e5e",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "c65095158cef4a4e4d4a9dc5e0bea93f15b55ef2af21d2f1ad2ed50ef3a8e5dd",
+        "previously_tested_seconds": 5.06255,
+        "result": "passed",
+        "seconds": 4.81913,
+        "source_sha256_lf": "d94bbd9ee9d68562024d6c94eee0566ef7d777b3067c4912265091452cd0679f",
+        "timeout_seconds": 30.0
+      },
+      "intel_clock_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "e351aaec116c5291b1487727806f3a690f9d5f91754d58eb60c0281b3f14291d",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "9a840ee51c7c0af9d52ddde54a14a5098b3aed40a7725584e652bdf802779741",
+        "previously_tested_seconds": 0.568794,
+        "result": "passed",
+        "seconds": 0.660714,
+        "source_sha256_lf": "265c62b8adbd2d9ebdaaa558184db470e17e3d62b838e12f770ef889492f7628",
+        "timeout_seconds": 30.0
+      },
+      "intel_energy_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "1a2b1a3cfcc38f2ca044b3a975e3355325e5585b75eb9b4c5cab9029f07d7832",
+        "before_legacy_edit_seconds": 1.75559,
+        "exe_sha256": "a281f4c321c1b11d26ff01516b3f10d90a98ac3b1b53c1c8742f85d79bb9867f",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "5201cd7f4d4e5354331333e506afcae2169530aaa4b480cf47ed0046bc9907e2",
+        "previously_tested_seconds": 0.906815,
+        "result": "passed",
+        "seconds": 0.772111,
+        "source_sha256_lf": "14e4f9d212840c68b5222897ec3f6637b2e5303ebc0bcb7608cd46fed668a852",
+        "timeout_seconds": 30.0
+      },
+      "intel_iccmax_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "b8f438ace42695457eb2bf82ae84377796f555c75a2279d24b3fc69782f8f51d",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "7dae87a329692a655b17ab390d3b9833d504b23d3540c58e450a6ca2de79102e",
+        "previously_tested_seconds": 6.60612,
+        "result": "passed",
+        "seconds": 6.58686,
+        "source_sha256_lf": "fe480ff61096d154359d7f423ae6d177341e2507a30600e1344a79f7c4234017",
+        "timeout_seconds": 30.0
+      },
+      "intel_limits_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "d1655a6d8e2834506289d5efc272e3684c2ba94552d9455bc2263ab04fc95506",
+        "before_legacy_edit_seconds": 1.02093,
+        "exe_sha256": "e5079afe6bfdfea0ef150d8699988adf7b27c2181980150bb67e91a76ac9c023",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "e5ffe24e4d186d4e3a3eca627e627fc32155412141b84586b7218c9f2fa509ad",
+        "previously_tested_seconds": 2.37355,
+        "result": "passed",
+        "seconds": 0.97766,
+        "source_sha256_lf": "f054ab77ff7942e6a2941507b47abdbd812e6584f19a84b838d5dfbaad5f8764",
+        "timeout_seconds": 30.0
+      },
+      "intel_memory_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "96142ba4557e09f19db7afd5b7eb7aa5795d752a3eb269cd13c4e654d081ef68",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "12a29853856800e15280ba560140a9f7b3e92c1eff26dcacd333d52c7a49a66a",
+        "previously_tested_seconds": 0.58264,
+        "result": "passed",
+        "seconds": 1.05696,
+        "source_sha256_lf": "1150ca49b4cac6d5cac0b19878116f88330a742f876d56b662363178665c0d2e",
+        "timeout_seconds": 30.0
+      },
+      "intel_oc_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "c5b7cb756fce01cd53b6f967518d0c8e59071770c7ee559c3097a1288d16bf24",
+        "before_legacy_edit_seconds": 10.9734,
+        "exe_sha256": "e63052481102e1338d22b598aeb19412f2143a1b4735a64edabae77b391a2d18",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "2898e9c4d0ebd4cd6a018a9cf470e16a71776fc05fe4c40e393e84c40803e8f9",
+        "previously_tested_seconds": 11.6506,
+        "result": "passed",
+        "seconds": 10.9273,
+        "source_sha256_lf": "6b888794dde25146bb981f0f1ebf6df2d942dd4d039685b980b91c0c34522217",
+        "timeout_seconds": 30.0
+      },
+      "intel_pl4_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "4fc876337d7dd81cfd4602f7b8d3e59ac9bf6c92361ee5776e1d27db19840ba7",
+        "before_legacy_edit_seconds": 1.73187,
+        "exe_sha256": "be584f3559d1234336516f559272570eb4edfa3449e3e9b9606965bfb6c3ddea",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "eed457a09076b8f83671035ac12aa2a6bdd512905d966e36489050f31ff88643",
+        "previously_tested_seconds": 1.79477,
+        "result": "passed",
+        "seconds": 0.600454,
+        "source_sha256_lf": "ddf194654cc8fe89f3bc4126ed587bc0e2d90a0e60c52aa7ddbc9b4e4bdb5c64",
+        "timeout_seconds": 30.0
+      },
+      "intel_thermal_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "d005c25f64e58ceb737ac8e130d040e5cfab7436bcbc69fe0961e4d6a0f14010",
+        "before_legacy_edit_seconds": 2.03545,
+        "exe_sha256": "9249310640dd12ba0165407afa2894d6e4ce86cc84d9a68c8f1cebf8178dd711",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "1d8cd7a65525b9fd2508e4961d516244cb8106e5f3ad1ab1e5287b5b4d070aaa",
+        "previously_tested_seconds": 0.752731,
+        "result": "passed",
+        "seconds": 0.799972,
+        "source_sha256_lf": "4bfcd700ff7032a5a9814ee601b993009dfc2bdf27e12f9720c9764ba4992b64",
+        "timeout_seconds": 30.0
+      },
+      "intel_turbo_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "886001accf4c1d673d21ad853ce4992668647e5eca2671f1ea159be72914defd",
+        "before_legacy_edit_seconds": 1.51818,
+        "exe_sha256": "b0abaf77bb91eefcc2a52eff3791b7a6396afbc52b63e1411e4edd3a85db53ca",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "92a13ca65297f4fd68402f048985b1cbf07be236ee4c0932f0b99c63575e807b",
+        "previously_tested_seconds": 1.30661,
+        "result": "passed",
+        "seconds": 0.690331,
+        "source_sha256_lf": "c2403f532d7d8933a80bb5bc7e5f7826f586c056fef384fcc52c12106d223e66",
+        "timeout_seconds": 30.0
+      },
+      "intel_tvb_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "459591195da8c46553459ce7bc085d9333208bc6941f04f36dbfa3d95e927072",
+        "before_legacy_edit_seconds": 9.70352,
+        "exe_sha256": "f302eccc0639cefa058e00383901628a52d41f1625dceebdb494c592c267a81f",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "d9a231afc31525fe1e3ff2b9d42c17ea15f650821be2e359cb5d67b34f568868",
+        "previously_tested_seconds": 9.84109,
+        "result": "passed",
+        "seconds": 9.53892,
+        "source_sha256_lf": "99d01b607c7cbb41100768bdc90b41ce38b9460c56c5392a74b332251146d22f",
+        "timeout_seconds": 30.0
+      },
+      "intel_tvb_table_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "26d199b95286c3e3f8e3cdc711980cf3d0316064c762a28beaa76ef590b3d4a6",
+        "before_legacy_edit_seconds": 6.56099,
+        "exe_sha256": "6fdef662d482ea9aaa1ec541ebe848398dc858bd44efac96223bf09c132ce896",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "281ba5e145993561be7ed771d63d6ea29790f2a52db20bc62209ea28a0c9bfe9",
+        "previously_tested_seconds": 6.55393,
+        "result": "passed",
+        "seconds": 6.35411,
+        "source_sha256_lf": "202fd0bc3442ef438832cdb65df9c822ba36205950d93cbb26beaee18502a877",
+        "timeout_seconds": 30.0
+      },
+      "intel_tvb_table_edit_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "fdbe03bb63333e108edddd095bfca3e900547472b0bdf79a0710cda1b2915457",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "88e7a740ffdcf05e80bd6721573382b55824640d625045273fa57bc0dddc67c7",
+        "previously_tested_seconds": 6.58854,
+        "result": "passed",
+        "seconds": 7.01717,
+        "source_sha256_lf": "bd78e398b72ccc7809f1912ec9f70441b795ab1ad2d43a25271a39420e7632ca",
+        "timeout_seconds": 30.0
+      },
+      "intel_uncore_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "d3dcc4e0639952fae263c97cf09ee1b1e5f3383da1e6a130fedcb6ad045595be",
+        "before_legacy_edit_seconds": 1.52479,
+        "exe_sha256": "48ad24e32eff800afef9c1890c9b9fb1948239599176d0f9856090bd6241d7ff",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "e182b2c24c5d83f40149b591115b9d60497fe1e343a3ddf047e40b7fbf7f7ab0",
+        "previously_tested_seconds": 1.02073,
+        "result": "passed",
+        "seconds": 0.477783,
+        "source_sha256_lf": "a5ef4a13871378be1daac96d8be54c4f0554966f2b4772c037989016fbb8c3fc",
+        "timeout_seconds": 30.0
+      },
+      "intel_vf_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "411f4de5ce52a1d0eb65a794c99c736a085d77f60dd4dc9d99182675653c8680",
+        "before_legacy_edit_seconds": 6.52544,
+        "exe_sha256": "2ea2bb35b6097e764fce599287b45300fabc2d6741f91757e2517ff0d046f1ba",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "39c2030c03c3df83d1891512cc6982a3acee309aabf3fb4e47efa5de6b061ca4",
+        "previously_tested_seconds": 6.68902,
+        "result": "passed",
+        "seconds": 6.50676,
+        "source_sha256_lf": "fb6213e30cbb2d4ac93ad6b5eeadddfbd740ba17bb77a419ce22f98f410576b0",
+        "timeout_seconds": 30.0
+      },
+      "memory_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "5e7669744f62e68af91c09c501ba6d7068b0db49e0162912c8ff85ff1caadc3a",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "264c355cd55724b42cb24904b34c98ba8d25ced100e0bd30e160ebfe7e3396a2",
+        "previously_tested_seconds": 52.5561,
+        "result": "passed",
+        "seconds": 51.7983,
+        "source_sha256_lf": "836decb8dec3e75f6ed222ab179cf77d73e534bfa29d0ee0183762fac96936c5",
+        "timeout_seconds": 120.0
+      },
+      "platform_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "51536a24ae82317606a0aa9cbd5db3c3d6b6cb7183b0344a1f70c02371630e85",
+        "before_legacy_edit_seconds": 7.63106,
+        "exe_sha256": "c0e79a40dd7353087052a5f075bb6622b2a84d60e5236a80413910103ff05ddf",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "b2ce278a191545e21d1f7d72590173bf1be22774df6060f583a7ab595e65c5d0",
+        "previously_tested_seconds": 8.27679,
+        "result": "passed",
+        "seconds": 7.40459,
+        "source_sha256_lf": "92bb8be3e0c4cbe5d1ea46c729b511d1aa86828d54bee26bc0feb749a6cb8af7",
+        "timeout_seconds": 30.0
+      },
+      "pstates_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "25acfe84e025ade3ef48f7bdda0445bf05a27d36692ed630247ea1d99e4eb608",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "f13d15a191d95627b34fa1102c7f03726378e43277f77c30b40904eb8e2d2ef8",
+        "previously_tested_seconds": 0.208095,
+        "result": "passed",
+        "seconds": 0.478687,
+        "source_sha256_lf": "52b88398f8b58a0adaa507a81f44db1aaa38a57b00d8d5248798e5b0a8f23908",
+        "timeout_seconds": 30.0
+      },
+      "r4_trx50_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "24c2a634e13584a2d44cefb6ac1f81d8ed0809fc3c9064dd9cf27ae252b3052e",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "82cecbf1ca5ac94ad2e48e7349a4bd027e655bd8129d10ddddc9ca3fae73c14c",
+        "previously_tested_seconds": 2.92218,
+        "result": "passed",
+        "seconds": 1.10635,
+        "source_sha256_lf": "b7854681002269ad840a12144bfe909a873f212ccdc05bd84f42639416b22da4",
+        "timeout_seconds": 30.0
+      },
+      "r4_trx50_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "b1c35263a4a89ddc75bf7a93eca2d918da5a05a0932c0ab20155858ded1d8669",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "1ea0d80cc06ef39be98d6d08f4fbf4ddf77fa05f349b8f2fcbcaa4690f32bdb7",
+        "previously_tested_seconds": 2.66942,
+        "result": "passed",
+        "seconds": 0.94631,
+        "source_sha256_lf": "91a8923b7c0c72a06aa70311d8dee411dbfb35130e8b215b4ea39134836e5c1d",
+        "timeout_seconds": 30.0
+      },
+      "r4_w790_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "d30b62950b0653d2db621fb747bd7a3013f728a5104e34b68205d7cc2b1ff368",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "594fdaae76f126ad46d863ce9e63b26e93090e8ac2af9ce34ef946308d343af8",
+        "previously_tested_seconds": 1.88702,
+        "result": "passed",
+        "seconds": 0.854122,
+        "source_sha256_lf": "c5511100061fedad95a1c498c1153c1bb51a022a063a46b948b45a50565973b8",
+        "timeout_seconds": 30.0
+      },
+      "r4_w790_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "a927bd837399ceb5bfb3ed01e0896a3a02fa987b859846884784560e18f6e7a0",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "e9ce789d126fbdd90581624e68fbed4c9d5382fd9122c9c2d8433b5c45f85dd2",
+        "previously_tested_seconds": 1.65454,
+        "result": "passed",
+        "seconds": 1.96459,
+        "source_sha256_lf": "cf97e8bb4f1907ccdb24179151d0cd712c65b25daafffc50d883bddcb03e5a87",
+        "timeout_seconds": 30.0
+      },
+      "r4_w890_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "d1129d0addd28489ecbdf7809099eea395813b60676b193fe8fae6f09d8d9123",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "7837fa2dde3d1b02704d2e5782d7cb758d6ba4725069056721a449941458fd07",
+        "previously_tested_seconds": 1.36304,
+        "result": "passed",
+        "seconds": 1.48377,
+        "source_sha256_lf": "6ed2adddf04b1438caf4e7192a761affa73ec3328992a9d7597cd4213b9aa625",
+        "timeout_seconds": 30.0
+      },
+      "r4_w890_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "6b39be3e67f74dfbbed3ff207cdf79bac706402576279d80a2d849149ac151a3",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "12c8ab81775ba137f2cc07e06b17046ef02f97cd11311d5c6a6411c80f1b6f29",
+        "previously_tested_seconds": 1.31046,
+        "result": "passed",
+        "seconds": 1.3387,
+        "source_sha256_lf": "ec42bf084a74fa627ae07707ac9d871a8076cc4a2551c2b8a80bd9cbc0dca3cb",
+        "timeout_seconds": 30.0
+      },
+      "r4_wrx90_a_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "e7c55460a51b84cbe1863323106c790c3d941daa56625e17c4e6d354450dad07",
+        "before_legacy_edit_seconds": 1.33926,
+        "exe_sha256": "b8a9aa27cdb0a80fc321cddc0d1341bac73a6b0e54711bf7688e310e8f83bb9d",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "6e28a5ef0c7e15c8824ab928883a0ca3d68d2e17dbb90a8e97d84d640f2ac14a",
+        "previously_tested_seconds": 1.15864,
+        "result": "passed",
+        "seconds": 0.377902,
+        "source_sha256_lf": "9c91728e644ac0adee76ea7f78dc44f2072543710544934cea0abed2a49b34d5",
+        "timeout_seconds": 30.0
+      },
+      "r4_wrx90_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "9eac71e78df592afb0533b353a588840334fa37116808b696641cc4a10eaf84c",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "4481faf24c71e023df8a287d6bb5e2bb5e0e64adf364b5cf682ef080af22e0d4",
+        "previously_tested_seconds": 0.907064,
+        "result": "passed",
+        "seconds": 1.14195,
+        "source_sha256_lf": "e764ccb8ade30be53c7d11ba3eea371639e4ab88407ea2adeeffc0196df59bca",
+        "timeout_seconds": 30.0
+      },
+      "r4_x870e_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "2853bf0ea64f8c306c9c6c45e8982af59d4b5505ac873c164bf2dbf7035c39ed",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "905836d6091149db0dfb9ac29b07ae168a3593dc866b677e3cfa2b57ebbbf700",
+        "previously_tested_seconds": 2.02376,
+        "result": "passed",
+        "seconds": 0.69234,
+        "source_sha256_lf": "2ba4d6de5781e1c36e07dab67462e0379af095c644d454398916af1418d397fd",
+        "timeout_seconds": 30.0
+      },
+      "r4_x870e_b_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "68adcae54f47b9d4262a349f85389d65340d6b6b49373c612e79375e0ead0536",
+        "before_legacy_edit_seconds": 0.562072,
+        "exe_sha256": "84ec732a32acfbcd5da75eb19a6571afa60572edc7b93d40f9a557fcceb69b69",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "d5c55e380ad7b1201dd08dfff526988e023a8a5e55f3920428820f0700cc4e00",
+        "previously_tested_seconds": 1.98783,
+        "result": "passed",
+        "seconds": 0.652635,
+        "source_sha256_lf": "72aa8c404d3a98d71d9a355fb1ba53622f40a1cbb2d111a015072f204f98c625",
+        "timeout_seconds": 30.0
+      },
+      "r4_z790_a_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "350755e54167e0055537bfa6b5893656eebf44349db362c54ef35f944463c294",
+        "before_legacy_edit_seconds": 1.23199,
+        "exe_sha256": "d0e9672e02098717ab6227a0fa9e04c2192a33afbec5e35280a10c3b227f9c21",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "e21b8fbbf6d106d3b1779725812da14e1e6e9316de67b1d15a642a4b4726dbc7",
+        "previously_tested_seconds": 2.3993,
+        "result": "passed",
+        "seconds": 0.920116,
+        "source_sha256_lf": "a39f35a5d84dc8ad0d67470eeb04c8629e43005da136c08770e84d4bbc039888",
+        "timeout_seconds": 30.0
+      },
+      "r4_z790_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "a142d50c086a737fdb11fa00bb9d494758a70954e34532953535ce9a87f602f5",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "dc1508e478136724de9bb8ffa894d55b6b9efc1302464ce889d400f1cae75cf3",
+        "previously_tested_seconds": 2.07535,
+        "result": "passed",
+        "seconds": 0.844104,
+        "source_sha256_lf": "a03eef50273fe49b332a2f6f6e9e4ccc6a0a67ece82294c67c8cffb9b7654902",
+        "timeout_seconds": 30.0
+      },
+      "r5_trx50_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "eeed74f32e92498615335a826e4a3894b62909b6e11a509b861b5d1ccdfa27e1",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "f82224d7351c990c9cb4e60f37a721dc20e9bc14e25766dae95ec09d9d7158c2",
+        "previously_tested_seconds": 3.2169,
+        "result": "passed",
+        "seconds": 0.0791259,
+        "source_sha256_lf": "b2cc175f25d87520e52794cab6b4c63530c27d682fdb022aafa94a765111fec2",
+        "timeout_seconds": 30.0
+      },
+      "r5_trx50_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "b1998f4dbdca823599941446b50823a171d6b202689556d43ea429ed98d1d292",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "593d2d439a59e110e4d447b516e70713c2bf7f879ec51381ae69cb0bc3385f3a",
+        "previously_tested_seconds": 3.13112,
+        "result": "passed",
+        "seconds": 0.319208,
+        "source_sha256_lf": "588eeaee9b3fcfcc1a5075e6bf4388094299875d6efc6d4ac3714a223ca6f98d",
+        "timeout_seconds": 30.0
+      },
+      "r5_w790_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "3c7c48571203caaf612c8098c78f87febdc0bf1af146a9dcd4394d1901290273",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "8680457790289d88ec3eaf79cb853febb1afa14ddeee475f38610e1f80e28379",
+        "previously_tested_seconds": 1.69757,
+        "result": "passed",
+        "seconds": 2.2572,
+        "source_sha256_lf": "62a0ddca4a8e9a3f37fe6a9601f55398e0bfe56698b2a72cc5301c761fb44af9",
+        "timeout_seconds": 30.0
+      },
+      "r5_w790_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "d257c9bd834d185210af839ec47b5f340bd0de9e22ed9f6dabd6b8a73d4f4112",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "6cea290555ab4bbbe9df352d709ec36ee026af40bea2711e83ea5508bf263bf2",
+        "previously_tested_seconds": 1.36737,
+        "result": "passed",
+        "seconds": 0.651296,
+        "source_sha256_lf": "c5ff6cb153ab0cc541df552619eab9e19542672757603ad6aac94102020a7439",
+        "timeout_seconds": 30.0
+      },
+      "r5_w890_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "921719ffdd0decc2b2428705d150d249c263449636ce94de391f2fec69fd4640",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "e95540a902ea888c597c096459c723ca566add8d96e26c9622f70037117d4320",
+        "previously_tested_seconds": 1.05617,
+        "result": "passed",
+        "seconds": 1.59558,
+        "source_sha256_lf": "5e2552245ae697b171849d3fcdd69a02cadf02b6adc2d675e8c8e383483569dc",
+        "timeout_seconds": 30.0
+      },
+      "r5_w890_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "853ef825c6b8351a19f117fc3216089aebdea7685ffeaf29337ce1fcd1e4db0a",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "71357e73b2c391077cea344441f7396a7700b5a1772e285d11b628fcbd3efde0",
+        "previously_tested_seconds": 0.979002,
+        "result": "passed",
+        "seconds": 1.42187,
+        "source_sha256_lf": "c775f8be2a9bf830b479c5d82f7e5ee7ff0f512e832b57f53bc9973d83b3395f",
+        "timeout_seconds": 30.0
+      },
+      "r5_wrx90_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "9654890502923f612d21387c43039b17af015b752243ea628e950d2829e316e7",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "989289af6488d35611ea85ff06c8ebe1ff0fbaf5e36e94095879bb19d14872da",
+        "previously_tested_seconds": 0.685986,
+        "result": "passed",
+        "seconds": 1.41053,
+        "source_sha256_lf": "904ae28f0e11865e090da73e218b86d45747ddb1092f5d5c08aa0e18299768c6",
+        "timeout_seconds": 30.0
+      },
+      "r5_wrx90_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "8cc2450d1ef7f943ff9c27f0647efad745e7ef2bb79ef2f012cfadd9764ea4bc",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "a28093d736d44357c53b2c78ef49581c51f171bdd4c920bd7774ce94bda95db8",
+        "previously_tested_seconds": 3.36697,
+        "result": "passed",
+        "seconds": 0.255532,
+        "source_sha256_lf": "b2579ac54610dc61ec76536cb2bcf700545b0f5159c26b82d2b1f13ca83a6c41",
+        "timeout_seconds": 30.0
+      },
+      "r5_x870e_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "cac33626b2f36936eb7ffff0b09eb2ac404451001e46e18caee70807cadd6038",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "08b3768969c98e90ec541e27bdc53c4a3af2d8c00dba8e6e161141d9fe5f2551",
+        "previously_tested_seconds": 1.78801,
+        "result": "passed",
+        "seconds": 1.80495,
+        "source_sha256_lf": "88cbb0b790d6538fe00ce3eb364962571de676d6f0d9e5e0786e9bce0536932c",
+        "timeout_seconds": 30.0
+      },
+      "r5_x870e_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "400d1a05feb4abf5a6561aada4dc249b94ef40c22f61c5017025fb7b7cd279cd",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "db82f56c7f9a3c5977e97b16796e739e91d36b8fa505530f32328be640f36d21",
+        "previously_tested_seconds": 1.48516,
+        "result": "passed",
+        "seconds": 1.43027,
+        "source_sha256_lf": "0bd42a0f01bfca4a4199af8a5208a121a8ebea7fdb1c64ad471d8407d2442ed1",
+        "timeout_seconds": 30.0
+      },
+      "r5_z790_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "35c244a569fd6fb89f1d9b6080491c1a5a5bce2e53a6a4d5afdc8677b43c5f3e",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "d73eb568f9e1aba8b33bf58d99b312f7ae8ae6a2a43e374c123c084a5b0738bc",
+        "previously_tested_seconds": 2.8149,
+        "result": "passed",
+        "seconds": 0.943337,
+        "source_sha256_lf": "8cb1cf771c9deee4d596edd39294e195d4a319593c1adfcfc29e55b511170fe7",
+        "timeout_seconds": 30.0
+      },
+      "r5_z790_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "85e0022f9fd924c764f3a37db1283a4746e1e60d00d48f105f077416a1b2f9e5",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "bab9a97d08ee0d8f889a74eaa0114807193bbbe58f184f216c16c2ab8681eb15",
+        "previously_tested_seconds": 2.10862,
+        "result": "passed",
+        "seconds": 0.802233,
+        "source_sha256_lf": "2354ca2c6d29bd07f2dc26de882808004e8f17e6d7cf3758640f182b45016a93",
+        "timeout_seconds": 30.0
+      },
+      "r6_trx50_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "23a6e652b139d5e5c4e2798eab79ff602d899812a637578cf38f8e4731e0faf6",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "3e855a39531691a23485a3d448a4c5a9bb80905b2c7d0a7c8d33554ec010fdfb",
+        "previously_tested_seconds": 3.37853,
+        "result": "passed",
+        "seconds": 0.647286,
+        "source_sha256_lf": "9ffc9f598d1b31401cc7da571b8a13a28a7c2228731755155c412a016f2193b5",
+        "timeout_seconds": 30.0
+      },
+      "r6_trx50_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "3e6e23c84f76646284e7652f40909850c41bd7d0bbdbdfc783ea6230bab3a636",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "16ec334e7558f2c3e69af48112fdcf226bbd19854915f90afd66fc9c4b550f52",
+        "previously_tested_seconds": 2.93401,
+        "result": "passed",
+        "seconds": 0.49825,
+        "source_sha256_lf": "c23a3fa5de3520dad3a5bc172a50b4fb30251bdff9d1a2fe7fec30052af06e6c",
+        "timeout_seconds": 30.0
+      },
+      "r6_w790_a_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "80df615b93e23c829eaf95c750199e9e1a139864570fb3396219187d231a1cf0",
+        "before_legacy_edit_seconds": 2.17408,
+        "exe_sha256": "5b6a84567ce3742ccefd4a8be6a3787821bcc9164eb9bd91be0b3092ec0537b9",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "695891b6e58bbbb941bde2f7851b720783be013e4e6405045d89e0f959bc9ac9",
+        "previously_tested_seconds": 0.776842,
+        "result": "passed",
+        "seconds": 0.757101,
+        "source_sha256_lf": "d3b1e60ccf51057a7e2f842a7c15e1f42113e6c1cbdbd3b3020ab6f2851a1768",
+        "timeout_seconds": 30.0
+      },
+      "r6_w790_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "ceaf29578f18a1c89455e94ee695a6a44b56dfdb752236f26c9d53e7ea39fbb6",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "357cec264bbc45e3767ddc3c90cf504046fbb6ccbbc038843ef11d10dfda7c2a",
+        "previously_tested_seconds": 0.701158,
+        "result": "passed",
+        "seconds": 1.69775,
+        "source_sha256_lf": "ea2484669be80a0228e52b0ece0d59f9d3e12e75e78b91c235891492c20d6733",
+        "timeout_seconds": 30.0
+      },
+      "r6_w890_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "fc9d8c650125f9fe8c2e45d1015fe6fb334f246caad3050e7becab5a62413556",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "20fef8b9706b6ab4b581b42f9dfe58134edf22f97186b049307be5d6f138f602",
+        "previously_tested_seconds": 3.45054,
+        "result": "passed",
+        "seconds": 0.343204,
+        "source_sha256_lf": "5ab8bc118f1f85d737d1cbc11fe2b45b70e6c0bab44a2cf2d1ec963f5373ebbb",
+        "timeout_seconds": 30.0
+      },
+      "r6_w890_b_core": {
+        "accepted_execution": "legacy validation source recheck",
+        "before_legacy_edit_exe_sha256": "f1ce8b8615d66f7a38f5d8887716d1dfbc3bf1fa653d70e62a812570cc55a542",
+        "before_legacy_edit_seconds": 0.173794,
+        "exe_sha256": "d72c28449bdd6f880ef7be4d4266b80853a9f07e19ac89cce9c77223f1a79683",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "87e9823f4f705d2b97ac73d54937a83814651a62602cfc10addf4dfd3c7ded2b",
+        "previously_tested_seconds": 3.46868,
+        "result": "passed",
+        "seconds": 0.995125,
+        "source_sha256_lf": "3a7d05beda6cbb5293f43a5dbf4fa87982409cbebf9700426fa731abe878b843",
+        "timeout_seconds": 30.0
+      },
+      "r6_wrx90_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "9dbc9e766d9c3d5335908626eb74aa52c693aa75ee46b8f536766d3f544702b4",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "74b69f4c8094252b5ffa69e7e11d1120b1a5cf51b05cc7d5237a20b08d36de54",
+        "previously_tested_seconds": 1.24563,
+        "result": "passed",
+        "seconds": 1.14842,
+        "source_sha256_lf": "e0b00252dba363564e72eb086971dfae7729292ed759ded5c5d7b54c90b96c65",
+        "timeout_seconds": 30.0
+      },
+      "r6_wrx90_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "350471e7ae752dcf0720b4411710c1e8506eae7d57dbe63ed99a94cc26a21a6e",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "d043a7e1b0123875050c8c5c21e9bafced6053e3fa130d542a04b795121d864b",
+        "previously_tested_seconds": 0.879661,
+        "result": "passed",
+        "seconds": 1.62139,
+        "source_sha256_lf": "dfed6102781441e7c99f50063a431ec4c8321bcc8783ccbf0fb987011dfc8a4f",
+        "timeout_seconds": 30.0
+      },
+      "r6_x870e_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "8c6be9f399970b7fead94f2012a1fe3b03a1928d4dc8044e3d3ac73aece1974f",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "3dd9ec9f7c775ba8a5ef0e1f39c6f285a2daaebbf640afa0362b455352d94ec1",
+        "previously_tested_seconds": 1.9263,
+        "result": "passed",
+        "seconds": 0.661521,
+        "source_sha256_lf": "a1888ae1798abbd06f88021bcb76e37e0cec1f7a1e70cd2f3d6a6b99818458d3",
+        "timeout_seconds": 30.0
+      },
+      "r6_x870e_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "c227496e3c75ffa8e9a379692e87550a02f8b133694d48b4debfdbd3771d578e",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "0c1370a44e79ac44dbf0535dbacae2479f814f247b121e18b4351b92f66ab29e",
+        "previously_tested_seconds": 1.85633,
+        "result": "passed",
+        "seconds": 0.614694,
+        "source_sha256_lf": "6e31b73bd7cbd06691f94973a060999292d6ae367e92894e483e8da0098a38c2",
+        "timeout_seconds": 30.0
+      },
+      "r6_z790_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "ba39674a866e4ad7b041d857ddb4f1c7aa230b84aa5530cb20ee3efddbfba61c",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "2d62c50f9f561369a995a24d757f0558e017667e03452f8293747daed15bd34a",
+        "previously_tested_seconds": 2.57082,
+        "result": "passed",
+        "seconds": 0.769797,
+        "source_sha256_lf": "b702b6c5ca28aa18194daa934e2f5f780a8a620d484727a4badebd924e60fab6",
+        "timeout_seconds": 30.0
+      },
+      "r6_z790_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "9634138f094e78ecf366714b6db4d88771b355be71404f8c2e172046afc5f39d",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "c1a1264ba954eb29e7b1eda4849b110a8c59ead863bc01c5bd5b31d7b594bb42",
+        "previously_tested_seconds": 2.25644,
+        "result": "passed",
+        "seconds": 1.47843,
+        "source_sha256_lf": "d947cfa61b7b14c5bfb3d26def4e1c7559843e16d53354a7886f13800364a254",
+        "timeout_seconds": 30.0
+      },
+      "r7_global_bus_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "67c57fc86dbae4b02b1ee68861ba8a85516d8e55793ba16ad41c3ddf84be7aab",
+        "group": "r7_global",
+        "previously_tested_exe_sha256": "91290020262d9dc178df2ecb78786a122d15dd5b182c04d9c3089c450c006a6f",
+        "previously_tested_seconds": 0.0355513,
+        "result": "passed",
+        "seconds": 0.424951,
+        "source_sha256_lf": "b63199073b664f15de4d253e7f03c77533c95c098f7904ad590965de2749c873",
+        "timeout_seconds": 30.0
+      },
+      "r7_global_host_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "012720f832d297051e29a8399de8b0532490cf8e5a553de6608d25b464ffe452",
+        "group": "r7_global",
+        "previously_tested_exe_sha256": "8a232c75354f07a75b24b3c530f04874cece547882f86ca356f5c3592116bec0",
+        "previously_tested_seconds": 0.0270997,
+        "result": "passed",
+        "seconds": 0.128503,
+        "source_sha256_lf": "c81cfbbc6ef9d06cc4840d8b5c21cd56f0c24a8a515e3f242bce79f0cd89435d",
+        "timeout_seconds": 30.0
+      },
+      "r7_global_profiles_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "e0beee53c03ede3cd752ff9b7d0b622e677c90d2b5afb774b5b719d350762712",
+        "group": "r7_global",
+        "previously_tested_exe_sha256": "a87582fb37dc0ad2be3e0cdb2f810b6baf9e351a983f729a7dc3e60fa2597475",
+        "previously_tested_seconds": 0.076859,
+        "result": "passed",
+        "seconds": 0.774064,
+        "source_sha256_lf": "711017773db1a48347f4750a17e1382585a58847363290002d6ec2ba73ef9c5d",
+        "timeout_seconds": 30.0
+      },
+      "r7_global_route_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "cbc3be5e7d5676127641e0095378167db84a2d4457a00fd8fc69007bbea2c911",
+        "group": "r7_global",
+        "previously_tested_exe_sha256": "ae3e9bd0db2b622477f4ef1b401d5242e57f76357bce77dc3337c630ce5d92ec",
+        "previously_tested_seconds": 0.0311899,
+        "result": "passed",
+        "seconds": 0.855722,
+        "source_sha256_lf": "e93725b8dd295f6f76d3c5c5200b6aea7e5e79fb2354961a39000ed81143641e",
+        "timeout_seconds": 30.0
+      },
+      "r7_trx50_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "02af9b4a707eaba43d794cce377737eb4b7929bdb27d30cf576315299f1e9275",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "db2304802d5ed16f2c4a30aa14bdf2ec6cd8bab39b9c1d9c666a6729a02b8434",
+        "previously_tested_seconds": 0.414645,
+        "result": "passed",
+        "seconds": 1.74188,
+        "source_sha256_lf": "b72cd2d9a04bd163e1189b0ca5a9f83cfa3e64cfe94b15a2169ea6e0cc8b8236",
+        "timeout_seconds": 30.0
+      },
+      "r7_trx50_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "7753b4d3a46a0a5581df54a0f67dfa746cb3ec4c89c308f8f59eb158e3e9a51c",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "e0bc92ee0cbbe246132ee6acb09689f9b20de40a2e633c816f1146b04f36f823",
+        "previously_tested_seconds": 0.0986356,
+        "result": "passed",
+        "seconds": 1.52512,
+        "source_sha256_lf": "70cb00014b947d72519be74024b59ba7625a171d945914f25f3961e2e7c64003",
+        "timeout_seconds": 30.0
+      },
+      "r7_trx50_c_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "06423e57b58124cda1a26fd91c427d7d4d546db9a7cad64dffd875ff36584c77",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "b3f82130196bda1599974beceb7424800437d416d1ffd4149a82a597907bb6a1",
+        "previously_tested_seconds": 0.429343,
+        "result": "passed",
+        "seconds": 1.23633,
+        "source_sha256_lf": "78a0e813008a5d36cef1fb2c2a3c9433d3d0aeb044040092c29198564d117b78",
+        "timeout_seconds": 30.0
+      },
+      "r7_trx50_d_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "a9a4ed4ca056f3cd6d76a99ef9ae2ac50705b50e7530a4d92bd0bf602c7a77fb",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "5453b2639371d60ca97c48c796d55bd3ebdc82bb27a71bd2a72ceab16ab08f5f",
+        "previously_tested_seconds": 0.0434236,
+        "result": "passed",
+        "seconds": 0.593192,
+        "source_sha256_lf": "1c8105af3342807d35de1b4580eb1d3dcf49345eaa2cff631a6a5e64ea30a133",
+        "timeout_seconds": 30.0
+      },
+      "r7_trx50_platform_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "4c366f9f8fc21512c1606bf8413d3740038e839cf297685830fac2318bfa9391",
+        "group": "r7_platform",
+        "previously_tested_exe_sha256": "b1597d8c8161390fbe271bbef90248ebfc095bccacdfa80142e97f8a8cf42268",
+        "previously_tested_seconds": 0.0302659,
+        "result": "passed",
+        "seconds": 0.477581,
+        "source_sha256_lf": "7db09e2068df67614e0fbc6c6746dd5a28b3dd8d674f18299b4e21cc364c2aaf",
+        "timeout_seconds": 30.0
+      },
+      "r7_w790_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "b26bfbce8cace25ce99e0f5814c786f1edac41e6b30cce17b8c9e7fa7c3b52f5",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "e49b9c0c90e9d4eab118de7913934eaae6ecfd18ba829d9825a4ca11ae95989d",
+        "previously_tested_seconds": 0.361725,
+        "result": "passed",
+        "seconds": 1.42626,
+        "source_sha256_lf": "21060ffaebf44b152f6a25ff118eab6b144549d99a27b2b5aef911a53479025e",
+        "timeout_seconds": 30.0
+      },
+      "r7_w790_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "d63e069da734abc5b55982befc0479682fafa6013900aa7650794502ab82498e",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "65623635f8e466fea7fe264f51a170c7490bd45e26cb84ef55a509fb64157567",
+        "previously_tested_seconds": 0.35401,
+        "result": "passed",
+        "seconds": 1.65711,
+        "source_sha256_lf": "735279e77962185da6572f29767bff87369f81a344a6ddd2b2c2a1a280b52595",
+        "timeout_seconds": 30.0
+      },
+      "r7_w790_c_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "7673536013467adb20cd8f49607b80f40b4267c84592d3949ece5f1ea1c54ea9",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "f62e0defaf03f3edd33def6a2f069a6a831f1cc52aa117c0f1ffd492640b67ce",
+        "previously_tested_seconds": 0.349494,
+        "result": "passed",
+        "seconds": 1.83804,
+        "source_sha256_lf": "68161d3c4864f7af3a6b15458111fcbf309f009ebd9692116582f2aed885ede6",
+        "timeout_seconds": 30.0
+      },
+      "r7_w790_d_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "c0ba5d2049ca24663d02efbe954f6b01ce2ee5bae140b20d80406eebb283d546",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "e34b59aa46df7620ddc327cb33e648a077f76000476f81c925c4cfdec11d0b9a",
+        "previously_tested_seconds": 0.340786,
+        "result": "passed",
+        "seconds": 1.40212,
+        "source_sha256_lf": "6d20453d1aa62a8037b95a2ad0bbe1a917654671c1304ad5878aa74394405ecf",
+        "timeout_seconds": 30.0
+      },
+      "r7_w790_platform_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "63bb1ef1fa402691289b304a6154bc3cdd86ebe7222f3ed8159b7c554e5fe76f",
+        "group": "r7_platform",
+        "previously_tested_exe_sha256": "c79a456be9038e8c60bb67bc289a289d1c4e451341dd38780ab6de4ad41f349c",
+        "previously_tested_seconds": 0.0530234,
+        "result": "passed",
+        "seconds": 0.702778,
+        "source_sha256_lf": "21e6ff80f173e86fbb8fdef80ff4369c05ac0d2d6ff2bf2a22b234b655db3029",
+        "timeout_seconds": 30.0
+      },
+      "r7_w890_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "0c3d41aa1198b36da462cd3fb5d31285e0d4eef13a16cca447bac64b31844649",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "546e2e29fc6af227eab5c5ced0fa3a34fd28a84c184a26c6d92ecd174162af40",
+        "previously_tested_seconds": 0.33516,
+        "result": "passed",
+        "seconds": 1.56582,
+        "source_sha256_lf": "e8b20ff64219b334f326ff9f963ffdb1db53d7a32a491c6cae2544cadd94247d",
+        "timeout_seconds": 30.0
+      },
+      "r7_w890_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "9f3c1fbf35904c427529e181ecede04fdf2f1ff8b7960e3efef7c07cb6a71871",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "beeb75fe5e45eb6e95158c63f0856fc9171225eeca25c477d206facf74d9dde3",
+        "previously_tested_seconds": 0.329468,
+        "result": "passed",
+        "seconds": 1.20211,
+        "source_sha256_lf": "84b5897eae684d3647a762a941dd93a8c2fd073366caa7b293549a932485286f",
+        "timeout_seconds": 30.0
+      },
+      "r7_w890_c_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "b0339938a01df09ef6b96224d710c9895e135783cd1c607507f4516cb70a20e2",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "7977de26f32c6b19f518535ac516cfa4130a4b49db1afea49dedec2e97f5ee3d",
+        "previously_tested_seconds": 0.325125,
+        "result": "passed",
+        "seconds": 0.789397,
+        "source_sha256_lf": "420a9f234b5c8c52e67552412427acdd7e0db1dcbe34a9a8ca8ce5e23211e44a",
+        "timeout_seconds": 30.0
+      },
+      "r7_w890_d_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "426a83e4b68e1e96a18cc577d7a19577a9844f9913ff001354d2434eeb426f60",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "bdfda2e152f99e7bfe0f4c9222a9a067fb9b793a45d00288d5f06f17c42dc0da",
+        "previously_tested_seconds": 0.319718,
+        "result": "passed",
+        "seconds": 1.39852,
+        "source_sha256_lf": "162ef352419888a3d59fe1f692a96bf8181112c492518631c1e66411e39a16af",
+        "timeout_seconds": 30.0
+      },
+      "r7_w890_platform_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "d6ed74ed4dfeb88a42de5ad49295c9490fdae4ffb6009df0db7f41ace253ef8b",
+        "group": "r7_platform",
+        "previously_tested_exe_sha256": "105e1dd619ca870b43b1d22188a847170b2a3dadb5cba0497891825dce883f45",
+        "previously_tested_seconds": 0.0403356,
+        "result": "passed",
+        "seconds": 0.692658,
+        "source_sha256_lf": "f504b166e43aefb546b25254d3f2e771dc932dc11f1e494e11be0ff1edbd0eab",
+        "timeout_seconds": 30.0
+      },
+      "r7_wrx90_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "e4a33b5c8b2a3413c3fed8fb71da4944182fa9596c788918c2a1a95a452630f6",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "e603742c2370634dfd248d512b1b7b06454b0bf0dad48c371404d1ea2dd47ef5",
+        "previously_tested_seconds": 0.107125,
+        "result": "passed",
+        "seconds": 1.46472,
+        "source_sha256_lf": "acbf54790583880c313b1dd59b81b6127bf80397d50f18880ac35f4ace7591a9",
+        "timeout_seconds": 30.0
+      },
+      "r7_wrx90_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "f39cde297a13fbe07b8f71b9af82fa14027ebaf0b179f9081ea2563c0587690e",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "bfaae62a0a732a380bdf1002a5a783c529b82c378f28ff40e38887648cf794e3",
+        "previously_tested_seconds": 0.118328,
+        "result": "passed",
+        "seconds": 2.56183,
+        "source_sha256_lf": "b2887e4b338b285bde0bec2d18ac38f213ae467b1d2b12817cea1b141c71fe3a",
+        "timeout_seconds": 30.0
+      },
+      "r7_wrx90_c_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "858694c7998731b8576d0f442d16ba2cb8d2221e5fbd842ec3e22853a1d1510b",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "7b3b079089e294b43a28c42d91c4dc7e35879aa771df710ef811bafe0f28d26d",
+        "previously_tested_seconds": 0.034245,
+        "result": "passed",
+        "seconds": 0.617921,
+        "source_sha256_lf": "8d87bf0304a341ae6526176cb058f3040510d82446a19ae437fc2628baee9927",
+        "timeout_seconds": 30.0
+      },
+      "r7_wrx90_d_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "788fb1fbf44c01d83711d1fad3c588d7d167a1d9e6b16a523f8a6fbb4971cd85",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "23a0b6bdd73f5ad70765e70db2e774b9955b2300050eb5d9ca74cd7ce1f7de7a",
+        "previously_tested_seconds": 0.365854,
+        "result": "passed",
+        "seconds": 1.49775,
+        "source_sha256_lf": "b578628e5c91b684b63ec19db95d9e5e6bf80aa2d71724a0272242e244dc02eb",
+        "timeout_seconds": 30.0
+      },
+      "r7_wrx90_platform_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "931068a32c96e600a5df0a74607ff780e828d4c1979c7fc4c39e1604490612bc",
+        "group": "r7_platform",
+        "previously_tested_exe_sha256": "f144183a0477c0dcb5ab691f15308b487ea43022d90ec6561805c35fa0fe05eb",
+        "previously_tested_seconds": 0.0638407,
+        "result": "passed",
+        "seconds": 0.876386,
+        "source_sha256_lf": "33a9095fee5da7ea9f5b162365028b48301947b1c643266d5d93a68b56b3ffb2",
+        "timeout_seconds": 30.0
+      },
+      "r7_x870e_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "fccca87bd55bef877b7d514ab33df27126f4d7dc2e7ba63f1ebe7be8f445046d",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "e0f09dfe3adef61c0d73f41e6823bdf511f25a235ee29f1a6696f8e374298b8e",
+        "previously_tested_seconds": 0.0586689,
+        "result": "passed",
+        "seconds": 0.787407,
+        "source_sha256_lf": "5826d35168c601b7249d747279ddb90a22468e05fe1b8964bfa419ba95aad6d1",
+        "timeout_seconds": 30.0
+      },
+      "r7_x870e_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "4c8336a6f4e6d4c5c8590640dd2d454edfb5909827e55a9aa1a04f5955b5dfb8",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "d21f4e02306a34b788ad5ffe74c9eec2e7553b29191b69165d4f8518b59fb030",
+        "previously_tested_seconds": 1.03658,
+        "result": "passed",
+        "seconds": 2.73604,
+        "source_sha256_lf": "30f4d634b9bf02a66479a9e5c4e6c13c89fc5dc1fb19463850e32cd56b79e931",
+        "timeout_seconds": 30.0
+      },
+      "r7_x870e_c_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "0eea1a77b90a2f451fafdce4c5872b488959e7cee6b43b0f223baa49503ddaf3",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "8ccb724c333851744e402380a6359ca9d203c16225b006c38005b8125ed5438a",
+        "previously_tested_seconds": 0.0837866,
+        "result": "passed",
+        "seconds": 0.552427,
+        "source_sha256_lf": "c958a736208d077a40894a6c2ce10587a8d1d6cca90afc64a286346052defb64",
+        "timeout_seconds": 30.0
+      },
+      "r7_x870e_d_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "bd7109ccf6b3b8a3ae72ce509aa59f3b95d5a6f64fb2d000b8448a5a63441d89",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "69fd1074301cbad09060f08c3a22b2f58248678aef4ed5415cf11d4beb94ee7d",
+        "previously_tested_seconds": 0.0139498,
+        "result": "passed",
+        "seconds": 0.234069,
+        "source_sha256_lf": "735b9250ef424b0a62a7575d457edb65f64de7941ab6560277b27153c07abf47",
+        "timeout_seconds": 30.0
+      },
+      "r7_x870e_platform_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "baa050002c216d8c47b217f72eead2835177ec940da3af5f6393ffa295bef404",
+        "group": "r7_platform",
+        "previously_tested_exe_sha256": "d77d3377f5007462c06e7e6c38779c731754ac328e28cd8d6af76d07d9b9f918",
+        "previously_tested_seconds": 0.0285201,
+        "result": "passed",
+        "seconds": 0.171347,
+        "source_sha256_lf": "ca2d273c5b689557857e6ee5afc3067bae7eff75050d43eeb9c2fc439038761a",
+        "timeout_seconds": 30.0
+      },
+      "r7_z790_a_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "2748ce9c656f78ca6cec42bbad1eaabf941f9c25008a05eeae3fe6f65af52fe5",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "a47c784e26d0d32a4341f4ad6017e1ea525ac2de1539310fa1a2795efbba402f",
+        "previously_tested_seconds": 0.109161,
+        "result": "passed",
+        "seconds": 0.534099,
+        "source_sha256_lf": "f5f3e6586306de32c0f4e7ef49f1a31616a44dda06b807036fa58ef6b51385e3",
+        "timeout_seconds": 30.0
+      },
+      "r7_z790_b_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "815db3a363fa740bfe717fb996ef2c349a7c9e15fa5cf109181403523b61ea4e",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "7dc9dabef767872baffe59f29ebbc34e5b4d7be8827931eaa17205e03b7885b3",
+        "previously_tested_seconds": 0.0818579,
+        "result": "passed",
+        "seconds": 0.48982,
+        "source_sha256_lf": "c2e887f8b0da3ce25cd4fccb27029eefe9bb967e9894d2ec602bacf849632e52",
+        "timeout_seconds": 30.0
+      },
+      "r7_z790_c_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "72f9c2e27434150ede09d0228bde4e77c20b25944f45cb7f601144972d45ab8b",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "2b2c4e85a590e51f572be30dd8a621cfe7afc1b55acb206edba4b9c84a131942",
+        "previously_tested_seconds": 0.0867129,
+        "result": "passed",
+        "seconds": 0.711687,
+        "source_sha256_lf": "c23d8284ee00ff684cf93dfd562422424b6fac48eec0f1e562ffc81141dbc727",
+        "timeout_seconds": 30.0
+      },
+      "r7_z790_d_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "72d4fc648167ead7532a36145d15e6b80247228ce5581d34cc6ae9995fbe2188",
+        "group": "r7_track",
+        "previously_tested_exe_sha256": "05acb0ce77453cbb2287090451315664098f966cd86a33346edffca278a8e0dd",
+        "previously_tested_seconds": 0.0688258,
+        "result": "passed",
+        "seconds": 0.642097,
+        "source_sha256_lf": "8a14538d67bf1c13bb811892c4f587d76c4c27c6e51ca28e96a4e11a4b8ec3a1",
+        "timeout_seconds": 30.0
+      },
+      "r7_z790_platform_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "1ee0866d6c7641a3c6e1822f807697abc1478cbbbcf4cf93fc913857c3f17139",
+        "group": "r7_platform",
+        "previously_tested_exe_sha256": "948a7cce4b9eb432c491a54f035f739747549af1e70eaa94714d659f29560e51",
+        "previously_tested_seconds": 0.0197464,
+        "result": "passed",
+        "seconds": 0.300127,
+        "source_sha256_lf": "58c2d607cd86708a30c51313c1c2411986a9488afe62980a799e0f684ad32522",
+        "timeout_seconds": 30.0
+      },
+      "spd_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "ee04d50544c73f5283d0a4e972e337381c397a32dd34d83988cccf8a634d0f8f",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "c46b7d8c0f7a71e320a5eb2211aa0f68e3b8aee3f1b276f1dca67bae63c1fb17",
+        "previously_tested_seconds": 2.05417,
+        "result": "passed",
+        "seconds": 2.46738,
+        "source_sha256_lf": "fb932c60cc2c6908d01909bab04ad94a13fbbc2d4e510248cff55c7b541c8955",
+        "timeout_seconds": 30.0
+      },
+      "umc_capture_core": {
+        "accepted_execution": "final complete suite",
+        "exe_sha256": "9f9fbb1481972a8bb1c723000185c64ebf66954deb5e15c0c4eec291a77ad686",
+        "group": "baseline",
+        "previously_tested_exe_sha256": "3bccfbec8ed96d0541141f4b783f036cba5c7b4e8f213cc1251a2d9c40e9ae91",
+        "previously_tested_seconds": 0.725413,
+        "result": "passed",
+        "seconds": 1.71902,
+        "source_sha256_lf": "a812854e077cd2b828ebc34ea63a309b28376bbfd83f0a4c659cc8d79d78a0a0",
+        "timeout_seconds": 30.0
+      }
+    },
+    "complete_suite_runs": 2,
+    "configured": 117,
+    "disabled": 0,
+    "errors": 0,
+    "executed": 117,
+    "failed": 0,
+    "final_complete_suite": {
+      "configured": 117,
+      "disabled": 0,
+      "errors": 0,
+      "executed": 117,
+      "failed": 0,
+      "not_run": 0,
+      "passed": 117,
+      "r7_reexecuted": 34,
+      "seconds": 542.07,
+      "skipped": 0
+    },
+    "final_suite_passes_carried_forward": 0,
+    "final_validation_acceptance": {
+      "rerun_after_legacy_source_update": 21,
+      "retained_full_suite_passes_with_raw_identical_executables": 96,
+      "unique_cases": 117
+    },
+    "full_suite_and_r7_recheck_case_executions_before_final_rebuild": 151,
+    "legacy_validation_recheck": {
+      "configured_full_suite": 117,
+      "disabled": 0,
+      "executed": 21,
+      "failed": 0,
+      "names": [
+        "amd_granite_core_status_core",
+        "board_trx50_core",
+        "helper_protocol_core",
+        "intel_avx_core",
+        "intel_bclk_voltage_core",
+        "intel_energy_core",
+        "intel_limits_core",
+        "intel_oc_core",
+        "intel_pl4_core",
+        "intel_thermal_core",
+        "intel_turbo_core",
+        "intel_tvb_core",
+        "intel_tvb_table_core",
+        "intel_uncore_core",
+        "intel_vf_core",
+        "platform_core",
+        "r4_wrx90_a_core",
+        "r4_x870e_b_core",
+        "r4_z790_a_core",
+        "r6_w790_a_core",
+        "r6_w890_b_core"
+      ],
+      "not_run": 0,
+      "passed": 21,
+      "selected": 21,
+      "skipped": 0,
+      "unchanged_full_suite_cases_with_raw_identical_binaries": 96,
+      "wall_seconds": 10.94
+    },
+    "not_run": 0,
+    "parallel_process_limit": 12,
+    "passed": 117,
+    "preceding_full_suite_wall_seconds": 627.8,
+    "previous_r7_recheck_wall_seconds": 1.05,
+    "r7_recheck": {
+      "disabled": 0,
+      "executed": 34,
+      "failed": 0,
+      "passed": 34,
+      "skipped": 0,
+      "wall_seconds": 1.05
+    },
+    "skipped": 0,
+    "total_case_executions_across_all_four_accepted_runs": 289,
+    "total_case_executions_across_all_three_accepted_runs": 268,
+    "wall_seconds": 542.07,
+    "wall_seconds_scope": "Complete suite on the final product before the later 21 test-only edits"
+  },
+  "frozen_inputs": {
+    "commit_comparison": {
+      "cmake_product_library_prefix_sha256": "bc744d2b5ef41c9e9bfe3fbbdff87d77f0462cab242673d63041e3d66909270e",
+      "commit": "ae3f0e18e069431663eeaf993e9e42478bb10169",
+      "compared_with": "Git commit",
+      "matched_product_paths": 393,
+      "matched_sha256": "06b369eb61c6bfb25f5a758dae6d30f3ec41b0c292d8b7b28afbc067d03921e0",
+      "tree": "b28d817de4148e47b729b7d19af1f75c430bd71d",
+      "validation_only_fixtures": {
+        "analysis/fixtures/r7-x870e-b-publication-oracle.json": "ef58f7f9bd8d5f66f3f140a614f0db402bd1735527b0ba4497ee6ab38e7a15e9"
+      }
+    },
+    "compiled_core_and_test_input_hashes_stable_during_final_execution": true,
+    "core_source_changes_since_original_complete_suite": [
+      "gui/core/amd_pm.cpp"
+    ],
+    "hash_format": "Input group digests cover sorted sha256, two spaces, relative path and LF. Text inputs use LF normalization.",
+    "legacy_validation_source_delta": [
+      "gui/tests/amd_granite_core_status_core_test.cpp",
+      "gui/tests/board_trx50_core_test.cpp",
+      "gui/tests/helper_protocol_core_test.cpp",
+      "gui/tests/intel_avx_core_test.cpp",
+      "gui/tests/intel_bclk_voltage_core_test.cpp",
+      "gui/tests/intel_energy_core_test.cpp",
+      "gui/tests/intel_limits_core_test.cpp",
+      "gui/tests/intel_oc_core_test.cpp",
+      "gui/tests/intel_pl4_core_test.cpp",
+      "gui/tests/intel_thermal_core_test.cpp",
+      "gui/tests/intel_turbo_core_test.cpp",
+      "gui/tests/intel_tvb_core_test.cpp",
+      "gui/tests/intel_tvb_table_core_test.cpp",
+      "gui/tests/intel_uncore_core_test.cpp",
+      "gui/tests/intel_vf_core_test.cpp",
+      "gui/tests/platform_core_test.cpp",
+      "gui/tests/r4_wrx90_a_core_test.cpp",
+      "gui/tests/r4_x870e_b_core_test.cpp",
+      "gui/tests/r4_z790_a_core_test.cpp",
+      "gui/tests/r6_w790_a_core_test.cpp",
+      "gui/tests/r6_w890_b_core_test.cpp"
+    ],
+    "other_changed_source_and_fixture_paths_between_r7_recheck_and_final_build": {
+      "cli/commands.cpp": {
+        "after": "98bab27150fb678d8e46f03b6b3aff72fa6101a90acbc3d1a8b1cb23b34db386",
+        "before": "a14122fe626cf1a24f6ba4d82c50632464518796a071e5bd7aae87120af520d3"
+      },
+      "gui/core/amd_pm.cpp": {
+        "after": "a768ed2e55b82f45be6bbcfb61ac1d8c110ff461d070866a3367570f76cd498c",
+        "before": "2dd1a08e7042a48121d92391f5b654280c113fd7b13bb6811d74af1b30eab341"
+      },
+      "gui/platform/linux_hwio.cpp": {
+        "after": "25ea1f4c57c996bc1f5a14cae4569877ad4b4a4ca066284ead5cef89768e3604",
+        "before": "4a6b944f8541039137d2d9f3d21575e0fb8fb2f6443535596a5761511773301b"
+      },
+      "port/hal/octool_hwio.c": {
+        "after": "b4d65f07e8831a90b5a79043b0abddbbc888885eab772eb8e6d5d70837eb0a1a",
+        "before": "0fc53c90c814efcca41be7c86bf2013ab4e3207857080411ae9e5f3d013ba3a1"
+      }
+    },
+    "out_of_target_frontend_changes_during_final_ctest": {
+      "gui/platformpanels.cpp": {
+        "after": "6bf8592ae0a2b0f8ec551a48b851ddb29dd879854c77c63b4d24c5d5f29dfd45",
+        "before": "be0f70eceaaef54f69483032f630557db7eddf024b83788e32ae35a8ca7f6ec9"
+      }
+    },
+    "preceding_build": {
+      "full_original_report": {
+        "file": "original-msvc-receipt.json",
+        "sha256": "cf1e1c5987a988365f3b9fdcbaacdd09924cbd62d622e9a0f8c95e0e27b27163"
+      },
+      "product_fingerprint": "b153f793d3fa48714e75e9c17f386bb30456a73dcd0727bc3f24747646394fea",
+      "staged_product_tree": "1d2f4acd650a329a6666b231e193d31c64439f48"
+    },
+    "product_fingerprint": "436094b6f837b7a8f27121041145e70a37d778e3af9e17b3e3654552c5067b3a",
+    "product_paths_in_fingerprint": 394,
+    "project_fingerprint_at_final_incremental_rebuild": "5289fc6f2013a8b8f67ab76d3c53360108dac282fae7289574ee72a1adc22f66",
+    "source_groups": {
+      "core": {
+        "count": 202,
+        "sha256": "775a47d8e36febc4e8c0f077aca00b7169bd0560732efea99ae2fbc20a0e4713"
+      },
+      "recorded_oracles": {
+        "count": 48,
+        "sha256": "5ab80da707d368a7937e06122b525ea30bc078b95d80fa435c9cf3b720a86b86"
+      },
+      "registration": {
+        "count": 2,
+        "sha256": "28f36bde1d937c2f633f68382c59143dd48dbec186add04d6dcbd9c582f18f0c"
+      },
+      "runtime_fixture_documents": {
+        "count": 6,
+        "sha256": "e58837d52e847df83fb6da0cbace40b3e9c63460d46298d24d11ddaf5df2afa4"
+      },
+      "test_headers": {
+        "count": 29,
+        "sha256": "8c1156d6849142cd7bbbaad8a30167f98cde45079702da6add7d6c3490d4910b"
+      },
+      "test_sources": {
+        "count": 117,
+        "sha256": "944cb3b06af742f85146d6789ba0daee8b545b7057e56b6e497bba991a7cb2ca"
+      }
+    },
+    "validation_inputs_changed_between_r7_recheck_and_final_build": {
+      "core": [
+        "gui/core/amd_pm.cpp"
+      ],
+      "recorded_oracles": [],
+      "registration": [],
+      "runtime_fixture_documents": [
+        "docs/validation/r7-trx50-preintegration.json",
+        "docs/validation/r7-w790-preintegration.json"
+      ],
+      "test_headers": [],
+      "test_sources": []
+    }
+  },
+  "hardware_accessed": false,
+  "implementation_commit": "ae3f0e18e069431663eeaf993e9e42478bb10169",
+  "original_product_executions": 0,
+  "preflight": {
+    "corrected_test_sources": {
+      "gui/tests/r7_wrx90_c_core_test.cpp": "Equivalent U+754C universal character escape preserves UTF-8 test data on the Windows CP936 source locale.",
+      "gui/tests/r7_x870e_d_core_test.cpp": "A uint8_t zero fill value removes a C4244 narrowing diagnostic in the MSVC standard library."
+    },
+    "final_clean_build_excludes_preliminary_attempts": true
+  },
+  "raw_artifacts": {
+    "directory": ".tmp-codex/r7-95_reg_msvc/final",
+    "sha256": {
+      "accepted-inputs.json": "33e66b0e79cbaca62c648b9966803703c2efea363fb3474c3fb18f9a40c904db",
+      "accepted-product.json": "57fac776d3bc4a90b99c22a330566dae3dc47b188d36db52e0946b4c7e81ab21",
+      "after-freeze-binaries.json": "f990aa5a3c71c68d05a7e1a8c641173e462099b6afbb6a1e06c93700ca219ec3",
+      "assertions-compile.log": "9d14c18487fd9037df6e2aa3934e042171b8fc9eb80c5c41b3fcc5ec9513af57",
+      "assertions-link.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "assertions-run.log": "9f05effdbbf03a6a1f06301942b863264b9c52f64f201d1db051c067a3441b35",
+      "before-freeze-binaries.json": "f38aba2571626018c3b0a6a1b4f2431335355bc797b5b4855bcc07f87635d0a5",
+      "build.log": "0b12aec50a06569cb48b38abd742a774f4ee801effed60831870470d011c09c6",
+      "compile-audit.json": "d4eea885f1dc1c3e48b2d2e40565022ae23c9ae8fa509d422a917ae294fa0b00",
+      "configure.log": "b4325f9084fcdede3b9ef97e7ad843a69bc78a8badb3daeb4110b19f2cfe8063",
+      "ctest-junit.xml": "5fa6f2b75ab3ff4a0ef1cf8893369a1ad187ae2faf83a4cc2d628653c398e8ee",
+      "ctest.log": "c8df029413e9e5c4a633456eb267610b1c5d5569ac6e7fd646ba4079fcc97808",
+      "end-inputs.json": "f64a2b00ac6562cfc220a2ed306e06b088e9c3c2a45de8d7eba8d5d2e61925d2",
+      "end-product.json": "57fac776d3bc4a90b99c22a330566dae3dc47b188d36db52e0946b4c7e81ab21",
+      "enumeration.log": "bf8ade0206ec16495d44ec32adf3ddaade2c68e70dea1446539d7272c02003d1",
+      "freeze-build.log": "77d048fe3e1e5d6e1f062227a370cab1a7425023ce64e5d65b3bc2677ec50ce2",
+      "freeze-comparison.json": "a6bbd9bff3ee24ae9079bc0edd9dc49469a30f056c3763380e6b5da33762aa16",
+      "freeze-ctest.log": "c85f308e3e0341f71c90a16e851b47bba29c15d22392fc52cf4752cda82d60b4",
+      "freeze-end-inputs.json": "9665d08d82c5b8432d2c6a2123d6d303f1961d8d55f3a1b26e3ed9eb42d9e85f",
+      "freeze-end-product.json": "a7dc13495eed1efe9b2e3cab8fa527081e7a5c7b1ced839733d9ed038a6fa49e",
+      "freeze-enumeration.log": "bf8ade0206ec16495d44ec32adf3ddaade2c68e70dea1446539d7272c02003d1",
+      "freeze-junit.xml": "9580547d7e83fbe0fdece11533a87ecee09e60adce4e4a3c2b7dc3a2ae7801cf",
+      "freeze-lasttest.log": "d90c9d8752da3100de407b0009e1ecd8e7b1f6930ad7dc5e2f10c8870ebe6500",
+      "freeze-scope.json": "45663401094228eb1837e76eb9357761240ca5a60e7b01b96ed08188d0684f04",
+      "freeze-start-inputs.json": "a93c448498534355034436c35eb2d46676afc21c1282b8ab555027aa80dd3794",
+      "freeze-start-product.json": "ef6579cc0e90ecf79c22ee7839167516b371e1303ecf35c40bb887791c2d5e33",
+      "legacy-after-binaries.json": "222e0de4ad87a0addd64db058d58df20faef5a327d01d1c0a873d9fb6f6a743d",
+      "legacy-before-binaries.json": "8e8358a41367eab06d4790d7a1b161092789d360ca11d60c04d04586da6a8554",
+      "legacy-build.log": "3a86ae1250178b5df803dd4b0b595d1072a98950bb7c4a26a69b8aa6aa338f2c",
+      "legacy-comparison.json": "ab416342988fecf000f3f8bb5b300a4880be33b6822f789feae6fa79e86768b5",
+      "legacy-ctest.log": "2d3d2cf0499734af94d9d67ef766df7a8343e128730334eb4984f3a920f00f6e",
+      "legacy-end-inputs.json": "d487b6524e020f6d768b8aff65798c1f70b87d8287536e88248364be1f91fa7e",
+      "legacy-end-product.json": "a7dc13495eed1efe9b2e3cab8fa527081e7a5c7b1ced839733d9ed038a6fa49e",
+      "legacy-enumeration.log": "bf8ade0206ec16495d44ec32adf3ddaade2c68e70dea1446539d7272c02003d1",
+      "legacy-junit.xml": "dc427efa8732b2680149f9f240b6f063dba4f7e829cc3646f0d05c888f0078cd",
+      "legacy-lasttest.log": "7f155ad5e000005d0b35f3a749d502f73324ab6a20a8f29d20b1928a5abe20e1",
+      "legacy-start-inputs.json": "70f7789b90a567d30fff933b268fc62342c4648108fc0efd44b7986f94bcc936",
+      "legacy-tests.txt": "8fd6d9acecc2c3ca2bc497880be77385246ed94b2f4c3174b3d344ec5dec1d79",
+      "original-msvc-receipt.json": "cf1e1c5987a988365f3b9fdcbaacdd09924cbd62d622e9a0f8c95e0e27b27163",
+      "pe-linktime-identity.json": "4ea2c9be69541d686b7e9630553d1cf56a556a39ddba10683533c4e3d4a0623f",
+      "pre-legacy-receipt.json": "da181a0dd78d922ff79119cd4536063d304c5409edadec229c88890055c4fc12",
+      "primary-lasttest.log": "b5d6ee6ba27a9cd69df2b711dbd874b0001681b0dcc72ee037969d9fda576e27",
+      "r7-recheck-junit.xml": "b788238714036181b4591a3b6f8a0caea32462446e8cb364461dc5d987305902",
+      "r7-recheck-lasttest.log": "5660306c9ef905294c703b663c51ee91b86d072e540ccdbf4c3b82402a3d5b0c",
+      "r7-recheck.log": "f27385657a23aa97674534275b80de15b3a2557d0b3063156b30ff8abc780de0",
+      "rebuild.log": "a618d3b96eb2bddd75537b525bcb2374db94b611e236094af6d506fee315b699",
+      "reconciliation.json": "98ae22bc37720d9967b3c2d29488d56e2d44ea4fe491c9f696befbb5b57393f4",
+      "start-inputs.json": "301715b38400ef2b1747b4dd630d2e51b930a5183822bb2163d9ae27db633c63",
+      "start-product.json": "57fac776d3bc4a90b99c22a330566dae3dc47b188d36db52e0946b4c7e81ab21",
+      "supplement-start-inputs.json": "e21fe675ba9939a7b7b7b6c369a84b488fc5eae7de03d7edb6b4fef90dedebc2",
+      "tool-identities.json": "2346963a15c138f5b31ae86dcf36363d6183c102aa15d81e3d84e7de2a15ba0a",
+      "toolchain-packages.json": "daa589ebf949173b4b673353244d413909b256590af983b3a67b5877cbb3a5f6"
+    }
+  },
+  "role": "95_reg_msvc",
+  "schema": 3,
+  "scope": "Native Windows x64 MSVC Release build and execution of the public shared core CTest project.",
+  "toolchain": {
+    "architecture": "x64 PE/COFF",
+    "cmake_generator": "Ninja",
+    "compiler": "Microsoft Visual C++ 19.44.35230.0",
+    "embedded_pe_versions_and_signers": [
+      {
+        "company": "Microsoft Corporation",
+        "embedded_signer": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "name": "cl.exe",
+        "version": "19.44.35230.0"
+      },
+      {
+        "company": "Microsoft Corporation",
+        "embedded_signer": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "name": "link.exe",
+        "version": "14.44.35230.0"
+      },
+      {
+        "company": "Microsoft Corporation",
+        "embedded_signer": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "name": "lib.exe",
+        "version": "14.44.35230.0"
+      },
+      {
+        "company": "Microsoft Corporation",
+        "embedded_signer": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "name": "rc.exe",
+        "version": "10.0.26100.8249 (WinBuild.160101.0800)"
+      },
+      {
+        "company": "Microsoft Corporation",
+        "embedded_signer": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "name": "mt.exe",
+        "version": "10.0.26100.8249 (WinBuild.160101.0800)"
+      }
+    ],
+    "local_package_integrity": {
+      "matched_members": {
+        "sdk/bin/mt.exe": {
+          "archive": "microsoft.windows.sdk.cpp.10.0.26100.8249.nupkg",
+          "member": "c/bin/10.0.26100.0/x64/mt.exe",
+          "sha256": "fb1ab75294b78619bd6ac8cadf30cb95befbc7324703cbe2654ef800ddd2bf4d"
+        },
+        "sdk/bin/rc.exe": {
+          "archive": "microsoft.windows.sdk.cpp.10.0.26100.8249.nupkg",
+          "member": "c/bin/10.0.26100.0/x64/rc.exe",
+          "sha256": "65db0d7b4f10ba0f55973fd9356543a556da9ec1c777a0c05f05a0329c8a100a"
+        },
+        "sdk/include/10.0.26100.0/ucrt/corecrt.h": {
+          "archive": "microsoft.windows.sdk.cpp.10.0.26100.8249.nupkg",
+          "member": "c/Include/10.0.26100.0/ucrt/corecrt.h",
+          "sha256": "822e503b81dd7b3d7df93ca22fced3672a5154484fd42054d5941e619bcf6cbc"
+        },
+        "sdk/lib/ucrt/x64/libucrt.lib": {
+          "archive": "microsoft.windows.sdk.cpp.x64.10.0.26100.8249.nupkg",
+          "member": "c/ucrt/x64/libucrt.lib",
+          "sha256": "ea2ffa5d9b1ebc3fa76f34c364471750db8951b341dbccbc1bef628ef1a20e39"
+        },
+        "sdk/lib/um/x64/kernel32.lib": {
+          "archive": "microsoft.windows.sdk.cpp.x64.10.0.26100.8249.nupkg",
+          "member": "c/um/x64/kernel32.Lib",
+          "sha256": "341c7d56125a03b458e4d5093e4c79b33123ccfdfd610fe236937b8e6f3134bb"
+        },
+        "vc/bin/hostx64/x64/c1xx.dll": {
+          "archive": "Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.base.vsix",
+          "member": "Contents/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/c1xx.dll",
+          "sha256": "a9348b973d399e7e042a79be7e22dc054e008381a2ef3d9f394300e41aa47470"
+        },
+        "vc/bin/hostx64/x64/c2.dll": {
+          "archive": "Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.base.vsix",
+          "member": "Contents/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/c2.dll",
+          "sha256": "e2fdfd6505cd6e9b670922733a914fbf22cae5d226943290548f24eaf699267a"
+        },
+        "vc/bin/hostx64/x64/cl.exe": {
+          "archive": "Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.base.vsix",
+          "member": "Contents/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+          "sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226"
+        },
+        "vc/bin/hostx64/x64/lib.exe": {
+          "archive": "Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.base.vsix",
+          "member": "Contents/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/lib.exe",
+          "sha256": "69317eda3d44fd723b959c87d5a3b0617e3b7be70b02ff3f51ec45288ec559d2"
+        },
+        "vc/bin/hostx64/x64/link.exe": {
+          "archive": "Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.base.vsix",
+          "member": "Contents/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/link.exe",
+          "sha256": "49a5df25c3182a22684375b1d62a025016deffccea247894fe5ca2c85610c6a6"
+        },
+        "vc/include/cassert": {
+          "archive": "Microsoft.VC.14.44.17.14.CRT.Headers.base.vsix",
+          "member": "Contents/VC/Tools/MSVC/14.44.35207/include/cassert",
+          "sha256": "66b8b995aa5463922b23541f335a95345ff4081ce91c827641c7abc88fe3df36"
+        },
+        "vc/lib/x64/libcmt.lib": {
+          "archive": "Microsoft.VC.14.44.17.14.CRT.x64.Desktop.base.vsix",
+          "member": "Contents/VC/Tools/MSVC/14.44.35207/lib/x64/libcmt.lib",
+          "sha256": "8fe40dd342b90b35d62b8f5d55b4e92df7785c122976618365cfe3b014cc857a"
+        }
+      },
+      "package_sha256": {
+        "Microsoft.VC.14.44.17.14.CRT.Headers.base.vsix": "852382a9aa73502b7849c1bcadfb603ba7175c4e8b60e6aba03c7de711d4ece5",
+        "Microsoft.VC.14.44.17.14.CRT.x64.Desktop.base.vsix": "f01f701a7bcd9587a340898c851424f6a52bb913a70c185ff0d5bf0288c5831a",
+        "Microsoft.VC.14.44.17.14.CRT.x64.Store.base.vsix": "9135b03c0df53c7a0aa9bef7230a1c2ff4263a0ee7baa7e419d034f484f6bb56",
+        "Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.Res.base.enu.vsix": "aa79883c5534acad5f506f66a6e4f40c0a1f89b6867c3733d82583c34d7f0b30",
+        "Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.base.vsix": "fb0eb9097fcac86ae264917fa543aecb6ab88c6656f29d912de56bfde802c541",
+        "microsoft.windows.sdk.cpp.10.0.26100.8249.nupkg": "f8787b2f6678164ae789bdca6247e696c2a0f529a39ceb969d6ef3d69a987131",
+        "microsoft.windows.sdk.cpp.x64.10.0.26100.8249.nupkg": "dba411916afdd47c99fecdf7d5558df7679d291dc338746590ae9adf5fd0511b"
+      }
+    },
+    "tool_files": {
+      "c1xx.dll": {
+        "path": ".tmp-codex/r7-coordinator/msvc/vc/bin/Hostx64/x64/c1xx.dll",
+        "sha256": "a9348b973d399e7e042a79be7e22dc054e008381a2ef3d9f394300e41aa47470"
+      },
+      "c2.dll": {
+        "path": ".tmp-codex/r7-coordinator/msvc/vc/bin/Hostx64/x64/c2.dll",
+        "sha256": "e2fdfd6505cd6e9b670922733a914fbf22cae5d226943290548f24eaf699267a"
+      },
+      "cl.exe": {
+        "path": ".tmp-codex/r7-coordinator/msvc/vc/bin/Hostx64/x64/cl.exe",
+        "sha256": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226"
+      },
+      "cmake.exe": {
+        "path": "build/dec5-local/toolchain/cmake/data/bin/cmake.exe",
+        "sha256": "daae341e73330c9c5bf391f22d10510c0f70e5f01d2b61b0fd256cd9edd28379"
+      },
+      "ctest.exe": {
+        "path": "build/dec5-local/toolchain/cmake/data/bin/ctest.exe",
+        "sha256": "0befb42121d9baf862ae21165788c08d45ca06c6ce12b9e68101a31542dd572c"
+      },
+      "lib.exe": {
+        "path": ".tmp-codex/r7-coordinator/msvc/vc/bin/Hostx64/x64/lib.exe",
+        "sha256": "69317eda3d44fd723b959c87d5a3b0617e3b7be70b02ff3f51ec45288ec559d2"
+      },
+      "link.exe": {
+        "path": ".tmp-codex/r7-coordinator/msvc/vc/bin/Hostx64/x64/link.exe",
+        "sha256": "49a5df25c3182a22684375b1d62a025016deffccea247894fe5ca2c85610c6a6"
+      },
+      "mt.exe": {
+        "path": ".tmp-codex/r7-coordinator/msvc/sdk/bin/mt.exe",
+        "sha256": "fb1ab75294b78619bd6ac8cadf30cb95befbc7324703cbe2654ef800ddd2bf4d"
+      },
+      "ninja.exe": {
+        "path": "build/dec5-local/uv/archive-v0/_bTZlVWOHYaLnUc1/ninja-1.13.0.data/scripts/ninja.exe",
+        "sha256": "cb4590bad18f01607e819908d536fba71afbe36eb0f1d5a13c60d88d635ca959"
+      },
+      "rc.exe": {
+        "path": ".tmp-codex/r7-coordinator/msvc/sdk/bin/rc.exe",
+        "sha256": "65db0d7b4f10ba0f55973fd9356543a556da9ec1c777a0c05f05a0329c8a100a"
+      }
+    },
+    "versions": {
+      "cmake.exe": "cmake version 4.2.3",
+      "ctest.exe": "ctest version 4.2.3",
+      "ninja.exe": "1.13.0.git.kitware.jobserver-pipe-1"
+    },
+    "windows_sdk_headers": "10.0.26100.0",
+    "windows_sdk_packages": [
+      "microsoft.windows.sdk.cpp.10.0.26100.8249.nupkg",
+      "microsoft.windows.sdk.cpp.x64.10.0.26100.8249.nupkg"
+    ]
+  }
+}

@@ -1,0 +1,508 @@
+{
+  "schema": "octool.r7.w790.state.v1",
+  "platform": "W790",
+  "baseline": "ef08469",
+  "entry": "four directly invoked C++ W790 track decoders",
+  "source_builds": [
+    "linux-1506",
+    "windows-1506"
+  ],
+  "hardware_accessed": false,
+  "source_reports": {
+    "a": {
+      "report": "docs/validation/r7-w790-a-rea.json",
+      "sha256": "bedbb3dacc778cd576cf8b6671d34c682c8210321f6f77481bbd5b8f81999abb",
+      "entries": {
+        "elf": {
+          "image_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+          "symbol": "w790_mb::on_pushButton_clicked",
+          "coordinate": "ELF VA",
+          "address": "0xa2d180",
+          "span_bytes": 2290,
+          "span_sha256": "f9f94a7792ee59b947f612fb5166dc1205a6629dad8c4171cd0bb50169779e0e"
+        },
+        "pe": {
+          "image_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+          "symbol": "w790_mb::on_pushButton_clicked",
+          "coordinate": "PE RVA",
+          "address": "0xd5b490",
+          "span_bytes": 1276,
+          "span_sha256": "268fd142a084c16f109018a3b7cae408ad79652c0ae45b5d0e84e7c4c5b279c7"
+        }
+      }
+    },
+    "b": {
+      "report": "docs/validation/r7-w790-b-rea.json",
+      "sha256": "79281b5e1cc2247c1d4506f9404d740b0884629160c070adc0c73a64dde99e12",
+      "entries": {
+        "elf": {
+          "image_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+          "symbol": "w790_mb::on_pushButton_clicked",
+          "coordinate": "ELF VA",
+          "address": "0xa2d180",
+          "span_bytes": 2290,
+          "span_sha256": "f9f94a7792ee59b947f612fb5166dc1205a6629dad8c4171cd0bb50169779e0e"
+        },
+        "pe": {
+          "image_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+          "symbol": "w790_mb::on_pushButton_clicked",
+          "coordinate": "PE RVA",
+          "address": "0xd5b490",
+          "span_bytes": 1276,
+          "span_sha256": "268fd142a084c16f109018a3b7cae408ad79652c0ae45b5d0e84e7c4c5b279c7"
+        }
+      }
+    },
+    "c": {
+      "report": "docs/validation/r7-w790-c-rea.json",
+      "sha256": "faf5674d63cd0e7611178302fad18ebbcc2e0e0e6b5fc56281d75bc0a3af8f24",
+      "entries": {
+        "elf": {
+          "image_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+          "symbol": "w790_vrm_module constructor",
+          "coordinate": "ELF VA",
+          "address": "0xa353f0",
+          "span_bytes": 7526,
+          "span_sha256": "a8d25e5af240195b4de61322a1402c2b1029894d38f9beb6f766a1c6825b2e03"
+        },
+        "pe": {
+          "image_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+          "symbol": "w790_vrm_module constructor",
+          "coordinate": "PE RVA",
+          "address": "0xd5f260",
+          "span_bytes": 4655,
+          "span_sha256": "6fe9750a3cdddeba34ec3db583d2971f9fa761038c5fddf44ccb974c449df0e1"
+        }
+      }
+    },
+    "d": {
+      "report": "docs/validation/r7-w790-d-rea.json",
+      "sha256": "12dd0d51ea6074a36fc77a814560e22d723e944c609b192b8d3bdd252dccd23a",
+      "entries": {
+        "elf": {
+          "image_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+          "symbol": "w790_mb::on_pushButton_7_clicked",
+          "coordinate": "ELF VA",
+          "address": "0xa2ce90",
+          "span_bytes": 729,
+          "span_sha256": "3f81430d2e2b4350fffc647ab7c5ac369bb2c59f6eefb60a8894b653e9816f05"
+        },
+        "pe": {
+          "image_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+          "symbol": "w790_mb::on_pushButton_7_clicked",
+          "coordinate": "PE RVA",
+          "address": "0xd5b2f0",
+          "span_bytes": 403,
+          "span_sha256": "b88ccc6682f24a73219d7bdd4f9b971c1e22a3ad217ef76e8af34a23f4abbb78"
+        }
+      }
+    }
+  },
+  "legacy_clock_source": {
+    "path": "docs/validation/six-w790.json",
+    "sha256": "ce2500c7951c432c87c6b3b21bb6c0f2b1e1e6321d97ee91d61d71215b14674f",
+    "scope": "Clock case 4 supplies the ELF refresh formatter inputs and the separately observed Qt DLL strings."
+  },
+  "method": "One process receives fixed source observations and finite owned-model variations. Each input is parsed by C++. Independent expectations use integer/Fraction arithmetic, IEEE binary32 conversion, named prior values and original Qt events.",
+  "counts": {
+    "accepted": 798,
+    "assertions": 25680,
+    "model_calls": 1444,
+    "rejected": 646,
+    "distinct_probe_requests": 1404,
+    "archived_paired_source_scenarios": 15,
+    "native_comparisons_to_recorded_observations": 34,
+    "native_comparisons_to_older_split_clock_evidence": 2,
+    "new_original_runs": 0,
+    "static_only_claims": 0,
+    "hardware_transactions": 0
+  },
+  "by_track": {
+    "a": {
+      "accepted": 222,
+      "assertions": 5084,
+      "model_calls": 354,
+      "rejected": 132
+    },
+    "b": {
+      "accepted": 242,
+      "assertions": 4758,
+      "model_calls": 378,
+      "rejected": 136
+    },
+    "c": {
+      "accepted": 184,
+      "assertions": 12722,
+      "model_calls": 390,
+      "rejected": 206
+    },
+    "d": {
+      "accepted": 150,
+      "assertions": 3116,
+      "model_calls": 322,
+      "rejected": 172
+    }
+  },
+  "by_group": {
+    "action_isolation": {
+      "assertions": 32,
+      "model_calls": 8,
+      "rejected": 8
+    },
+    "atomic_labels": {
+      "accepted": 82,
+      "assertions": 1432,
+      "model_calls": 82
+    },
+    "board_isolation": {
+      "assertions": 160,
+      "model_calls": 40,
+      "rejected": 40
+    },
+    "clock_requests": {
+      "accepted": 28,
+      "assertions": 640,
+      "model_calls": 28
+    },
+    "clock_zero_divider": {
+      "accepted": 6,
+      "assertions": 120,
+      "model_calls": 10,
+      "rejected": 4
+    },
+    "edit_conversion": {
+      "accepted": 34,
+      "assertions": 860,
+      "model_calls": 34
+    },
+    "fixed_observation": {
+      "accepted": 34,
+      "assertions": 630,
+      "model_calls": 34
+    },
+    "invalid_option": {
+      "assertions": 696,
+      "model_calls": 174,
+      "rejected": 174
+    },
+    "legacy_clock_fixture": {
+      "accepted": 2,
+      "assertions": 22,
+      "model_calls": 2
+    },
+    "partial_clock_refresh": {
+      "accepted": 80,
+      "assertions": 1200,
+      "model_calls": 80
+    },
+    "readback_grid": {
+      "accepted": 288,
+      "assertions": 5472,
+      "model_calls": 288
+    },
+    "reimport": {
+      "accepted": 16,
+      "assertions": 544,
+      "model_calls": 16
+    },
+    "retained_mode": {
+      "accepted": 130,
+      "assertions": 7630,
+      "model_calls": 130
+    },
+    "scalar_accept": {
+      "accepted": 84,
+      "assertions": 3532,
+      "model_calls": 84
+    },
+    "scalar_reject": {
+      "assertions": 1680,
+      "model_calls": 420,
+      "rejected": 420
+    },
+    "trace_switch": {
+      "accepted": 2,
+      "assertions": 34,
+      "model_calls": 2
+    },
+    "voltage_float32": {
+      "accepted": 12,
+      "assertions": 996,
+      "model_calls": 12
+    }
+  },
+  "witnesses": {
+    "a": {
+      "case": "fixed_observation/apply-both-rounded",
+      "fields": [
+        [
+          "lineEdit_3",
+          "1004",
+          "1004"
+        ],
+        [
+          "faon_grid_index",
+          "1004",
+          "151"
+        ],
+        [
+          "lineEdit_4",
+          "1809",
+          "1809"
+        ],
+        [
+          "ehv_grid_index",
+          "1809",
+          "131"
+        ],
+        [
+          "pushButton",
+          "QMessageBox::information",
+          "Applied!"
+        ],
+        [
+          "refresh",
+          "w790_mb::refresh",
+          "Refresh"
+        ],
+        [
+          "faon_reply",
+          "31ce91b0",
+          "145"
+        ],
+        [
+          "ehv_reply",
+          "58a783e0",
+          "131"
+        ],
+        [
+          "label_10",
+          "145",
+          "970"
+        ],
+        [
+          "label_11",
+          "131",
+          "1800"
+        ],
+        [
+          "capture_state",
+          "w790_mb::refresh",
+          "returned"
+        ]
+      ]
+    },
+    "b": {
+      "case": "fixed_observation/59",
+      "fields": [
+        [
+          "lineEdit",
+          "1804",
+          "1804"
+        ],
+        [
+          "vcore_write_grid",
+          "01008320",
+          "131"
+        ],
+        [
+          "lineEdit_2",
+          "1821",
+          "1821"
+        ],
+        [
+          "fivra_write_grid",
+          "01008520",
+          "133"
+        ],
+        [
+          "pushButton",
+          "QMessageBox::information",
+          "Applied!"
+        ],
+        [
+          "vcore_fivra_ec_gate",
+          "EC[4,0]",
+          "0"
+        ],
+        [
+          "label_8",
+          "Previous display",
+          "previous VCore"
+        ],
+        [
+          "label_9",
+          "Previous display",
+          "previous FIVRA"
+        ],
+        [
+          "capture_state",
+          "fivra",
+          "awaiting_capture"
+        ]
+      ]
+    },
+    "c": {
+      "case": "fixed_observation/normal-distinct",
+      "fields": [
+        [
+          "vrm152c_mode_page",
+          "accepted",
+          "0"
+        ],
+        [
+          "vrm152c_mode_polls",
+          "0",
+          "1"
+        ],
+        [
+          "vrm152c_mode_format",
+          "24",
+          "0"
+        ],
+        [
+          "vrm152c_mode_exponent",
+          "24",
+          "-8"
+        ],
+        [
+          "vrm1528_mode_page",
+          "accepted",
+          "0"
+        ],
+        [
+          "vrm1528_mode_polls",
+          "0",
+          "1"
+        ],
+        [
+          "vrm1528_mode_format",
+          "23",
+          "0"
+        ],
+        [
+          "vrm1528_mode_exponent",
+          "23",
+          "-9"
+        ],
+        [
+          "first_refresh",
+          "w790_vrm_module::refresh",
+          "First refresh"
+        ],
+        [
+          "vcore_vmin_readback",
+          "256",
+          "1000"
+        ],
+        [
+          "vcore_vmax_readback",
+          "384",
+          "1500"
+        ],
+        [
+          "fivra_vmin_readback",
+          "273",
+          "1066.40625"
+        ],
+        [
+          "fivra_vmax_readback",
+          "461",
+          "1800.78125"
+        ],
+        [
+          "lineEdit",
+          "256",
+          "1000"
+        ],
+        [
+          "lineEdit_2",
+          "384",
+          "1500"
+        ],
+        [
+          "lineEdit_4",
+          "273",
+          "1066"
+        ],
+        [
+          "lineEdit_5",
+          "461",
+          "1800"
+        ],
+        [
+          "faon_vmin_readback",
+          "500",
+          "976.5625"
+        ],
+        [
+          "faon_vmax_readback",
+          "777",
+          "1517.578125"
+        ],
+        [
+          "ehv_vmin_readback",
+          "701",
+          "1369.140625"
+        ],
+        [
+          "ehv_vmax_readback",
+          "812",
+          "1585.9375"
+        ],
+        [
+          "lineEdit_10",
+          "256",
+          "1000"
+        ],
+        [
+          "lineEdit_11",
+          "384",
+          "1500"
+        ],
+        [
+          "lineEdit_7",
+          "273",
+          "1066"
+        ],
+        [
+          "lineEdit_8",
+          "461",
+          "1800"
+        ],
+        [
+          "capture_state",
+          "w790_vrm_module::refresh",
+          "returned"
+        ]
+      ]
+    },
+    "d": {
+      "case": "partial_clock_refresh/split-1-True",
+      "fields": [
+        [
+          "d1_5",
+          "100.25062656641605",
+          "100.251"
+        ],
+        [
+          "d1_6",
+          "Previous edit",
+          "retained clock 0"
+        ],
+        [
+          "capture_state",
+          "CLK0",
+          "awaiting_capture"
+        ]
+      ]
+    }
+  },
+  "requests_sha256": "71949b5ea0725bba3533f5aedd0a7a65b4fe7c3d6a5fb97fb1441bcc59bfdba1",
+  "normalized_results_sha256": "c27d2191f91c35585bea06e32acf46b0d4c5b55d107711e9f406131de69caa8c",
+  "limits": [
+    "Readback values and polling counts describe the supplied capture. Hardware voltage, clock frequency, timing and acceptance remain unmeasured.",
+    "Scalar rejects, missing replies, prior-state variation and caller-only limits exercise the owned model. Original witnesses reuse archived paired ELF/PE normal observations.",
+    "Board identity tests in direct mode exercise each decoder's board/action guard. Public PCI/GNR and registry routing require a probe linked to the registered board core."
+  ]
+}

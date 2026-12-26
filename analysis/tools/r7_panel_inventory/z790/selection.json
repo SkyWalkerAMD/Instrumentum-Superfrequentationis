@@ -1,0 +1,11 @@
+{
+  "platform": "Z790",
+  "base": "ef08469",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "A": "Read-only timings_adl E440/E444 fields at ELF 0x8aa9e0, and intel_ctl ratio report 0x381e80/command 0x26 as assigned. Keep the MMIO rows and the P/E report's topology identities independent.",
+  "B": "Original 19-item domain_2 index and ordinary controls outside R6 5/6 and R5 17/18. ELF intel_ctl::on_domain_2_currentIndexChanged 0x8478a0 and Write 0x851f80; prioritize original 9/10 min/max ring rows including selection, normal simulation, and independent readback if proven.",
+  "C": "ADL Times window consumer for the stored label/descriptor vectors from intel_adl_memtime::timings_adl3 ELF 0x3043b0, distinct from A's MMIO formatter. Follow the normal Qt row/selection/refresh path using in-bounds indices only; check where or whether 41 stored names affect the 44 formatted rows. Preserve unresolved if no consumer is linked.",
+  "D": "Intel V/F table read-only enumeration, filtering and original display slot. Compare original client core check_vfpt() at ELF 0x393be0 and cache check_vfpt_ring() 0x393ee0 with B7 core/cache IntelVfPanel; trace point order, visibility and UI handling from synthetic successful responses. These enumerators were previously classified static only (docs/intel-vf-recovery.md). Keep separate from B's domain_2 ratio and A's P/E ratio-report path.",
+  "editions": "The anchored ELF chart does not establish PE parity. Verify Windows Qt metaobjects, slots and routing independently when available.",
+  "risk": "Synthetic offline reads, in-range display selections and abstract mock-only control actions. No hardware, drivers or malformed original-target inputs."
+}

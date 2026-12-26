@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "platform": "W890",
+  "track": "A",
+  "action": "board-vcore2-refresh",
+  "hardware_accessed": false,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "original_evidence": "docs/validation/r6-w890-a-rea.json",
+  "original_evidence_sha256": "a0f2c7d311aed3ac2ecab6d8ff629a098d5f94331c5fc8d0000fbef69569fa7b",
+  "source_sha256": {
+    "gui/core/r6_w890_a.cpp": "f8ad6e9bfbcc2a5b1d388e8c50f409d8abc5e76a4396ee105f77315d427b6f9c",
+    "gui/tests/r6_w890_a_core_test.cpp": "5ab8bc118f1f85d737d1cbc11fe2b45b70e6c0bab44a2cf2d1ec963f5373ebbb"
+  },
+  "fixture_sha256": {
+    "analysis/fixtures/r6-w890-vcore2-refresh.json": "25f1053922787fe41799ba38301caa6529fdff3515f0921819af85375a721507",
+    "analysis/fixtures/r6-w890-vcore2-ac-short.json": "7a3d01f01a92d31c96880bf0d907260fea6acd0b98c81c6318b1026193cc51ed"
+  },
+  "legacy_quirk": [
+    "w890_vcore2_short_block_skips_clear_and_ec_restore",
+    "w890_cd_block_ready_ignores_status_code",
+    "w890_cd_block_ready_on_poll_51_reissues",
+    "w890_cd_block_timeout_reads_four",
+    "w890_b0_voltage_request_ignores_refused_page"
+  ],
+  "original_comparisons": {
+    "matched_refreshes": 188,
+    "distinct_constructors": 4,
+    "ordered_events": 2408,
+    "outcomes": {
+      "capture-ended-before-ec-data-4": 2,
+      "capture-ended-before-ec-data-5": 2,
+      "capture-ended-before-ec-data-6": 2,
+      "capture-ended-before-ec-data-7": 2,
+      "capture-ended-before-final-ocp": 2,
+      "capture-ended-before-next-status": 2,
+      "capture-ended-before-vector": 2,
+      "returned": 158,
+      "vector-range-error": 16
+    }
+  },
+  "scope": "Both Vcore2 getters and the final label publication boundary. Other voltage, clock, loadline and OCP values come from mock callbacks in the original replay. A returned short C++ vector, a missing vector and a stopped EC register transcript have separate outcomes. The original motherboard constructor selects CD mode; word 0x21 and clearing GNR are explicit counterfactuals.",
+  "independent_simulated_cases": 4656,
+  "independent_groups": {
+    "probe_and_voltage": 4352,
+    "publication": 36,
+    "ec_registers": 245,
+    "invalid": 23
+  }
+}

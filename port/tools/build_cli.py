@@ -26,6 +26,14 @@ def stage_cli(stage, binary, floor=None):
     subprocess.run(["strip", "--strip-unneeded", str(stage / "usr/bin/octool-cli")], check=True)
     copy(ROOT / "gui/LICENSE", stage / "usr/share/licenses/octool-cli/LICENSE")
     copy(ROOT / "docs/headless-cli.md", stage / "usr/share/doc/octool-cli/headless-cli.md")
+    copy(ROOT / "docs/original-board-panels.md", stage / "usr/share/doc/octool-cli/original-board-panels.md")
+    for pattern in ("board-*.json", "w790-rails-refresh.json", "z790-adl-timings-simulated.json",
+                    "z790-tppd-sources-simulated.json", "z790-kmod-tppd-simulated.json",
+                    "z790-adl-mmio-rows-simulated.json", "z790-adl-primary-simulated.json", "granite-hob-pm-*.hob",
+                    "granite-hob-pm-*.pm", "granite-hob-pm-*.hoblist", "granite-apob-pair-r4.hoblist",
+                    "granite-apob-pair-r4.apob", "granite-shaper-feature-mask-*.qz", "granite-shaper-upload-*.qz"):
+        for fixture in (ROOT / "analysis/fixtures").glob(pattern):
+            copy(fixture, stage / "usr/share/doc/octool-cli/examples" / fixture.name)
     copy(ROOT / "docs/umc-offline.md", stage / "usr/share/doc/octool-cli/umc-offline.md")
     copy(ROOT / "docs/intel-uncore-recovery.md", stage / "usr/share/doc/octool-cli/intel-uncore-recovery.md")
     copy(ROOT / "docs/ddr5-xmp-recovery.md", stage / "usr/share/doc/octool-cli/ddr5-xmp-recovery.md")

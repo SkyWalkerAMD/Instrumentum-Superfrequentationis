@@ -1,0 +1,1739 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#include "board_panel.h"
+#include "bounded_json.h"
+#include "r8_bus_vrm.h"
+
+#include <cassert>
+#include <cerrno>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+using namespace octool::core;
+
+namespace {
+
+bool approxEqual(double a, double b, double eps = 1e-6) {
+    return std::fabs(a - b) <= eps;
+}
+
+class MockClock final : public R8Clock {
+public:
+    std::uint64_t nowUs() const override { return now_; }
+    int delayUs(std::uint32_t us) override {
+        ++delayCalls_;
+        if (cancelAtCall_ > 0 && delayCalls_ >= cancelAtCall_) return -ECANCELED;
+        now_ += us;
+        return 0;
+    }
+    unsigned delayCalls() const { return delayCalls_; }
+    void setCancelAtCall(unsigned n) { cancelAtCall_ = n; }
+    void reset() { now_ = 0; delayCalls_ = 0; cancelAtCall_ = 0; }
+
+private:
+    std::uint64_t now_ = 0;
+    unsigned delayCalls_ = 0;
+    unsigned cancelAtCall_ = 0;
+};
+
+struct MemOp {
+    bool write;
+    std::uint64_t phys;
+    int width;
+    std::uint64_t value;
+};
+
+struct IoOp {
+    bool write;
+    std::uint16_t port;
+    int width;
+    std::uint32_t value;
+};
+
+struct PciOp {
+    bool write;
+    unsigned bus, dev, fn;
+    std::uint16_t off;
+    int width;
+    std::uint32_t value;
+};
+
+struct MsrOp {
+    bool write;
+    unsigned cpu;
+    std::uint32_t reg;
+    std::uint64_t value;
+};
+
+// Deterministic programmable mock low-level bus with optional ACPI EC 0x66/0x62
+// state machine, DW_apb_i2c responder, and PCH SMBus responder.
+class MockLowLevelBus final : public R8LowLevelBus {
+public:
+    MockClock clk;
+    int checkpointErr = 0;
+    int forceMemErr = 0;
+    int forceIoErr = 0;
+    int forcePciErr = 0;
+    int forceMsrErr = 0;
+    int failMemWriteAt = 0;
+    int failIoWriteAt = 0;
+    int memWriteCounter = 0;
+    int ioWriteCounter = 0;
+
+    std::vector<MemOp> memLog;
+    std::vector<IoOp> ioLog;
+    std::vector<PciOp> pciLog;
+    std::vector<MsrOp> msrLog;
+
+    std::map<std::uint64_t, std::uint64_t> mem;
+    std::map<std::uint64_t, std::vector<std::uint64_t>> memSeq;
+    std::map<std::uint64_t, std::size_t> memSeqIdx;
+    std::map<std::uint16_t, std::uint32_t> io;
+    std::map<std::uint16_t, std::vector<std::uint32_t>> ioSeq;
+    std::map<std::uint16_t, std::size_t> ioSeqIdx;
+    std::map<std::uint64_t, std::uint32_t> pci;
+    std::map<std::uint32_t, std::uint64_t> msr;
+    std::map<std::uint32_t, std::vector<std::uint64_t>> msrSeq;
+    std::map<std::uint32_t, std::size_t> msrSeqIdx;
+
+    // Optional EC port 0x66/0x62 banked RAM emulator.
+    bool ecMode = false;
+    bool ecIbfStuck = false;
+    bool ecObfNeverReady = false;
+    unsigned ecIbfBusyPollsRemaining = 0;
+    unsigned ecObfMissPollsRemaining = 0;
+    std::uint8_t ecBank = 0;
+    std::uint8_t ecCmd = 0;
+    std::uint8_t ecPhase = 0;
+    std::uint8_t ecReg = 0;
+    std::uint8_t ecPendingRead = 0;
+    bool ecObfReady = false;
+    std::map<std::uint16_t, std::uint8_t> ecRam; // (bank << 8) | reg
+    std::vector<std::uint8_t> ecMailboxStatusScript;
+    std::size_t ecMailboxStatusIdx = 0;
+    std::vector<std::pair<std::uint16_t, std::uint8_t>> ecRamWrites; // (bank<<8|reg, val)
+    int failEcBank4Val2 = 0;
+
+    static std::uint64_t pciKey(unsigned b, unsigned d, unsigned f, std::uint16_t off) {
+        return (static_cast<std::uint64_t>(b) << 24) |
+               (static_cast<std::uint64_t>(d) << 16) |
+               (static_cast<std::uint64_t>(f) << 12) | off;
+    }
+
+    static std::uint16_t ecKey(std::uint8_t bank, std::uint8_t reg) {
+        return static_cast<std::uint16_t>((static_cast<std::uint16_t>(bank) << 8) | reg);
+    }
+
+    int checkpoint() const override { return checkpointErr; }
+
+    int ioRead(std::uint16_t port, int width, std::uint32_t &out) override {
+        out = 0;
+        if (forceIoErr != 0) return forceIoErr;
+        if (ecMode && (port == 0x66 || port == 0x62)) {
+            if (port == 0x66) {
+                std::uint32_t st = 0;
+                if (ecIbfStuck) {
+                    st |= 0x02u;
+                } else if (ecIbfBusyPollsRemaining > 0) {
+                    --ecIbfBusyPollsRemaining;
+                    st |= 0x02u;
+                }
+                if (ecObfReady && !ecObfNeverReady) {
+                    if (ecObfMissPollsRemaining > 0) {
+                        --ecObfMissPollsRemaining;
+                    } else {
+                        st |= 0x01u;
+                    }
+                }
+                out = st;
+            } else {
+                out = ecPendingRead;
+                ecObfReady = false;
+            }
+            ioLog.push_back(IoOp{false, port, width, out});
+            return 0;
+        }
+        auto seqIt = ioSeq.find(port);
+        if (seqIt != ioSeq.end() && !seqIt->second.empty()) {
+            std::size_t &idx = ioSeqIdx[port];
+            out = seqIt->second[idx < seqIt->second.size() ? idx++ : seqIt->second.size() - 1u];
+        } else {
+            auto it = io.find(port);
+            if (it != io.end()) out = it->second;
+        }
+        ioLog.push_back(IoOp{false, port, width, out});
+        return 0;
+    }
+
+    int ioWrite(std::uint16_t port, int width, std::uint32_t value) override {
+        ++ioWriteCounter;
+        ioLog.push_back(IoOp{true, port, width, value});
+        if (forceIoErr != 0) return forceIoErr;
+        if (failIoWriteAt > 0 && ioWriteCounter == failIoWriteAt) return -EIO;
+        if (ecMode && (port == 0x66 || port == 0x62)) {
+            const std::uint8_t b = static_cast<std::uint8_t>(value & 0xffu);
+            if (port == 0x66) {
+                ecCmd = b;
+                ecPhase = 1;
+                return 0;
+            }
+            if (ecCmd == 0x80 && ecPhase == 1) {
+                ecReg = b;
+                if (ecBank == 0 && ecReg == 0x01 && !ecMailboxStatusScript.empty()) {
+                    ecPendingRead = ecMailboxStatusScript[
+                        ecMailboxStatusIdx < ecMailboxStatusScript.size()
+                            ? ecMailboxStatusIdx++
+                            : ecMailboxStatusScript.size() - 1u];
+                } else {
+                    auto it = ecRam.find(ecKey(ecBank, ecReg));
+                    ecPendingRead = (it != ecRam.end()) ? it->second : 0u;
+                }
+                ecObfReady = true;
+                ecPhase = 0;
+                return 0;
+            }
+            if (ecCmd == 0x81 && ecPhase == 1) {
+                ecReg = b;
+                ecPhase = 2;
+                return 0;
+            }
+            if (ecCmd == 0x81 && ecPhase == 2) {
+                if (ecReg == 0xff) {
+                    ecBank = b;
+                } else {
+                    if (failEcBank4Val2 != 0 && ecBank == 4 && ecReg == 0 && b == 2) {
+                        ecPhase = 0;
+                        return failEcBank4Val2;
+                    }
+                    ecRam[ecKey(ecBank, ecReg)] = b;
+                    ecRamWrites.push_back(std::make_pair(ecKey(ecBank, ecReg), b));
+                }
+                ecPhase = 0;
+                return 0;
+            }
+            return 0;
+        }
+        io[port] = value;
+        return 0;
+    }
+
+    int ecRead(std::uint8_t index, std::uint8_t &out) override {
+        (void)index;
+        out = 0;
+        return -ENOTSUP;
+    }
+
+    int ecWrite(std::uint8_t index, std::uint8_t value) override {
+        (void)index;
+        (void)value;
+        return -ENOTSUP;
+    }
+
+    int memRead(std::uint64_t phys, int width, std::uint64_t &out) override {
+        out = 0;
+        if (forceMemErr != 0) return forceMemErr;
+        auto seqIt = memSeq.find(phys);
+        if (seqIt != memSeq.end() && !seqIt->second.empty()) {
+            std::size_t &idx = memSeqIdx[phys];
+            out = seqIt->second[idx < seqIt->second.size() ? idx++ : seqIt->second.size() - 1u];
+        } else {
+            auto it = mem.find(phys);
+            if (it != mem.end()) out = it->second;
+        }
+        memLog.push_back(MemOp{false, phys, width, out});
+        return 0;
+    }
+
+    int memWrite(std::uint64_t phys, int width, std::uint64_t value) override {
+        ++memWriteCounter;
+        memLog.push_back(MemOp{true, phys, width, value});
+        if (forceMemErr != 0) return forceMemErr;
+        if (failMemWriteAt > 0 && memWriteCounter == failMemWriteAt) return -EIO;
+        mem[phys] = value;
+        return 0;
+    }
+
+    int pciRead(unsigned bus, unsigned dev, unsigned fn,
+                std::uint16_t off, int width, std::uint32_t &out) override {
+        out = 0;
+        if (forcePciErr != 0) return forcePciErr;
+        auto it = pci.find(pciKey(bus, dev, fn, off));
+        if (it != pci.end()) out = it->second;
+        pciLog.push_back(PciOp{false, bus, dev, fn, off, width, out});
+        return 0;
+    }
+
+    int pciWrite(unsigned bus, unsigned dev, unsigned fn,
+                 std::uint16_t off, int width, std::uint32_t value) override {
+        pciLog.push_back(PciOp{true, bus, dev, fn, off, width, value});
+        if (forcePciErr != 0) return forcePciErr;
+        pci[pciKey(bus, dev, fn, off)] = value;
+        return 0;
+    }
+
+    int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
+        out = 0;
+        if (forceMsrErr != 0) return forceMsrErr;
+        auto seqIt = msrSeq.find(reg);
+        if (seqIt != msrSeq.end() && !seqIt->second.empty()) {
+            std::size_t &idx = msrSeqIdx[reg];
+            out = seqIt->second[idx < seqIt->second.size() ? idx++ : seqIt->second.size() - 1u];
+        } else {
+            auto it = msr.find(reg);
+            if (it != msr.end()) out = it->second;
+        }
+        msrLog.push_back(MsrOp{false, cpu, reg, out});
+        return 0;
+    }
+
+    int msrWrite(unsigned cpu, std::uint32_t reg, std::uint64_t value) override {
+        msrLog.push_back(MsrOp{true, cpu, reg, value});
+        if (forceMsrErr != 0) return forceMsrErr;
+        msr[reg] = value;
+        return 0;
+    }
+
+    CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) override {
+        (void)cpu;
+        (void)leaf;
+        (void)subleaf;
+        return CpuIdReply{};
+    }
+
+    R8Clock &clock() override { return clk; }
+};
+
+// Programmable paged VRM register-bank mock implementing R8SmbusI2cTransport + R8EcTransport
+// for fast, crystal-clear VRM controller verification (and nesting / leak detection).
+struct SmbTraceEntry {
+    std::string op;
+    std::uint8_t addr;
+    std::uint8_t cmd;
+    std::uint8_t page;
+    std::uint32_t val;
+    std::vector<std::uint8_t> block;
+};
+
+class MockVrmEnv final : public R8SmbusI2cTransport, public R8EcTransport {
+public:
+    bool refCountedArbitration = true;
+    unsigned stopDepth = 0;
+    unsigned stopWrites = 0;
+    unsigned startWrites = 0;
+    int failStopEc = 0;
+    int failStartEc = 0;
+    int failBusOpAt = 0;
+    int busOpCount = 0;
+
+    std::map<std::uint8_t, R8BusProbeStatus> probeMap;
+    std::map<std::uint8_t, std::uint8_t> currentPage; // addr -> page
+    std::map<std::uint32_t, std::uint8_t> regs8;      // (addr<<16)|(page<<8)|reg
+    std::map<std::uint32_t, std::uint16_t> regs16;
+    std::map<std::uint32_t, std::uint32_t> regs32;
+    std::map<std::uint16_t, std::uint8_t> ecRam;      // (bank<<8)|offset
+    std::vector<SmbTraceEntry> trace;
+    std::vector<bool> ecStoppedAtOp; // records whether EC was stopped during each bus op
+
+    static std::uint32_t key(std::uint8_t addr, std::uint8_t page, std::uint8_t reg) {
+        return (static_cast<std::uint32_t>(addr) << 16) |
+               (static_cast<std::uint32_t>(page) << 8) | reg;
+    }
+
+    void setReg8(std::uint8_t addr, std::uint8_t page, std::uint8_t reg, std::uint8_t v) {
+        regs8[key(addr, page, reg)] = v;
+    }
+    void setReg16(std::uint8_t addr, std::uint8_t page, std::uint8_t reg, std::uint16_t v) {
+        regs16[key(addr, page, reg)] = v;
+    }
+    void setReg32(std::uint8_t addr, std::uint8_t page, std::uint8_t reg, std::uint32_t v) {
+        regs32[key(addr, page, reg)] = v;
+    }
+    std::uint8_t getReg8(std::uint8_t addr, std::uint8_t page, std::uint8_t reg) const {
+        auto it = regs8.find(key(addr, page, reg));
+        return it != regs8.end() ? it->second : 0u;
+    }
+    std::uint16_t getReg16(std::uint8_t addr, std::uint8_t page, std::uint8_t reg) const {
+        auto it = regs16.find(key(addr, page, reg));
+        return it != regs16.end() ? it->second : 0u;
+    }
+    std::uint32_t getReg32(std::uint8_t addr, std::uint8_t page, std::uint8_t reg) const {
+        auto it = regs32.find(key(addr, page, reg));
+        return it != regs32.end() ? it->second : 0u;
+    }
+
+    // R8EcTransport
+    int readEcRamByte(std::uint8_t bank, std::uint8_t offset, std::uint8_t &out) override {
+        auto it = ecRam.find(static_cast<std::uint16_t>((static_cast<std::uint16_t>(bank) << 8) | offset));
+        out = (it != ecRam.end()) ? it->second : 0u;
+        return 0;
+    }
+    int writeEcRamByte(std::uint8_t bank, std::uint8_t offset, std::uint8_t value) override {
+        ecRam[static_cast<std::uint16_t>((static_cast<std::uint16_t>(bank) << 8) | offset)] = value;
+        return 0;
+    }
+    int readEcRamWord(std::uint8_t bank, std::uint8_t offset, std::uint16_t &out) override {
+        std::uint8_t lo = 0, hi = 0;
+        (void)readEcRamByte(bank, offset, lo);
+        (void)readEcRamByte(bank, static_cast<std::uint8_t>(offset + 1u), hi);
+        out = static_cast<std::uint16_t>(lo) | static_cast<std::uint16_t>(static_cast<std::uint16_t>(hi) << 8);
+        return 0;
+    }
+    int writeEcRamWord(std::uint8_t bank, std::uint8_t offset, std::uint16_t value) override {
+        (void)writeEcRamByte(bank, offset, static_cast<std::uint8_t>(value & 0xffu));
+        return writeEcRamByte(bank, static_cast<std::uint8_t>(offset + 1u), static_cast<std::uint8_t>(value >> 8));
+    }
+    int stopEc() override {
+        if (failStopEc != 0) return failStopEc;
+        if (!refCountedArbitration) {
+            ++stopWrites;
+            ++stopDepth;
+            return 0;
+        }
+        if (stopDepth == 0) ++stopWrites;
+        ++stopDepth;
+        return 0;
+    }
+    int startEc() override {
+        if (failStartEc != 0) {
+            if (stopDepth > 0) --stopDepth;
+            return failStartEc;
+        }
+        if (!refCountedArbitration) {
+            ++startWrites;
+            if (stopDepth > 0) --stopDepth;
+            return 0;
+        }
+        if (stopDepth == 0) return -EPROTO;
+        if (stopDepth > 1) {
+            --stopDepth;
+            return 0;
+        }
+        stopDepth = 0;
+        ++startWrites;
+        return 0;
+    }
+    int readEcI2c(std::uint8_t addr, std::uint8_t reg, std::uint8_t *buf, std::size_t len) override {
+        return readBlock(addr, &reg, 1, buf, len, nullptr);
+    }
+    int writeEcI2c(std::uint8_t addr, std::uint8_t reg, const std::uint8_t *buf, std::size_t len) override {
+        return writeBlock(addr, &reg, 1, buf, len, nullptr);
+    }
+
+    // R8SmbusI2cTransport
+    R8BusProbeStatus probeAddress(std::uint8_t address, R8BusStatus *diag = nullptr) override {
+        if (diag) *diag = R8BusStatus{};
+        auto it = probeMap.find(address);
+        const R8BusProbeStatus st = (it != probeMap.end()) ? it->second : R8BusProbeStatus::Miss;
+        if (diag && st == R8BusProbeStatus::BusError) diag->error = -ETIMEDOUT;
+        return st;
+    }
+
+    int nextOpCheck() {
+        ++busOpCount;
+        ecStoppedAtOp.push_back(stopDepth > 0 && (!refCountedArbitration ? (stopWrites > startWrites) : true));
+        if (failBusOpAt > 0 && busOpCount == failBusOpAt) return -EIO;
+        return 0;
+    }
+
+    int readByte(std::uint8_t address, std::uint8_t command,
+                 std::uint8_t &out, R8BusStatus *diag = nullptr) override {
+        (void)diag;
+        out = 0;
+        const int rc = nextOpCheck();
+        if (rc != 0) return rc;
+        const std::uint8_t pg = currentPage[address];
+        out = getReg8(address, pg, command);
+        trace.push_back(SmbTraceEntry{"rd8", address, command, pg, out, {}});
+        return 0;
+    }
+
+    int writeByte(std::uint8_t address, std::uint8_t command,
+                  std::uint8_t value, R8BusStatus *diag = nullptr) override {
+        (void)diag;
+        const int rc = nextOpCheck();
+        if (rc != 0) return rc;
+        if (command == 0x00 || command == 0xef) currentPage[address] = value;
+        const std::uint8_t pg = currentPage[address];
+        regs8[key(address, pg, command)] = value;
+        trace.push_back(SmbTraceEntry{"wr8", address, command, pg, value, {}});
+        return 0;
+    }
+
+    int readWord(std::uint8_t address, std::uint8_t command,
+                 std::uint16_t &out, R8BusStatus *diag = nullptr) override {
+        (void)diag;
+        out = 0;
+        const int rc = nextOpCheck();
+        if (rc != 0) return rc;
+        const std::uint8_t pg = currentPage[address];
+        out = getReg16(address, pg, command);
+        trace.push_back(SmbTraceEntry{"rd16", address, command, pg, out, {}});
+        return 0;
+    }
+
+    int writeWord(std::uint8_t address, std::uint8_t command,
+                  std::uint16_t value, R8BusStatus *diag = nullptr) override {
+        (void)diag;
+        const int rc = nextOpCheck();
+        if (rc != 0) return rc;
+        const std::uint8_t pg = currentPage[address];
+        regs16[key(address, pg, command)] = value;
+        trace.push_back(SmbTraceEntry{"wr16", address, command, pg, value, {}});
+        return 0;
+    }
+
+    int readBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
+                  std::uint8_t *out, std::size_t outLen, R8BusStatus *diag = nullptr) override {
+        (void)diag;
+        if (!cmd || cmdLen != 1 || !out || outLen != 4) return -EINVAL;
+        const int rc = nextOpCheck();
+        if (rc != 0) return rc;
+        const std::uint8_t pg = currentPage[address];
+        const std::uint32_t v = getReg32(address, pg, cmd[0]);
+        out[0] = static_cast<std::uint8_t>(v & 0xffu);
+        out[1] = static_cast<std::uint8_t>((v >> 8) & 0xffu);
+        out[2] = static_cast<std::uint8_t>((v >> 16) & 0xffu);
+        out[3] = static_cast<std::uint8_t>((v >> 24) & 0xffu);
+        trace.push_back(SmbTraceEntry{"rdblk", address, cmd[0], pg, v, {out, out + 4}});
+        return 0;
+    }
+
+    int writeBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
+                   const std::uint8_t *data, std::size_t dataLen, R8BusStatus *diag = nullptr) override {
+        (void)diag;
+        if (!cmd || cmdLen != 1 || !data || dataLen != 4) return -EINVAL;
+        const int rc = nextOpCheck();
+        if (rc != 0) return rc;
+        const std::uint8_t pg = currentPage[address];
+        const std::uint32_t v =
+            static_cast<std::uint32_t>(data[0]) |
+            (static_cast<std::uint32_t>(data[1]) << 8) |
+            (static_cast<std::uint32_t>(data[2]) << 16) |
+            (static_cast<std::uint32_t>(data[3]) << 24);
+        regs32[key(address, pg, cmd[0])] = v;
+        trace.push_back(SmbTraceEntry{"wrblk", address, cmd[0], pg, v, {data, data + 4}});
+        return 0;
+    }
+
+    int resetController() override { return 0; }
+};
+
+// ===========================================================================
+// Group 1: Safe MMIO base+offset + 64-bit full-width fidelity
+// ===========================================================================
+void testSafeMmioWindow() {
+    MockLowLevelBus bus;
+    const std::uint64_t kBase = 0x000002000029b000ULL;
+    R8SafeMmioWindow mmio(bus, kBase, 0x1000);
+
+    // 8/16/32/64-bit writes must ALWAYS add base + offset and preserve all 64 bits.
+    assert(mmio.write8(0x04, 0xab) == 0);
+    assert(mmio.write16(0x08, 0xcdef) == 0);
+    assert(mmio.write32(0x10, 0xdeadbeefu) == 0);
+    const std::uint64_t full64 = 0x1122334455667788ULL;
+    assert(mmio.write64(0x18, full64) == 0);
+
+    assert(bus.memLog.size() == 4);
+    for (const auto &op : bus.memLog) {
+        assert(op.write);
+        assert(op.phys >= kBase && op.phys < kBase + 0x1000);
+    }
+    assert(bus.memLog[3].phys == kBase + 0x18);
+    assert(bus.memLog[3].width == 8);
+    assert(bus.memLog[3].value == full64); // No 32-bit truncation!
+
+    std::uint8_t r8 = 0;
+    std::uint16_t r16 = 0;
+    std::uint32_t r32 = 0;
+    std::uint64_t r64 = 0;
+    assert(mmio.read8(0x04, r8) == 0 && r8 == 0xab);
+    assert(mmio.read16(0x08, r16) == 0 && r16 == 0xcdef);
+    assert(mmio.read32(0x10, r32) == 0 && r32 == 0xdeadbeefu);
+    assert(mmio.read64(0x18, r64) == 0 && r64 == full64);
+
+    // Bounds & overflow guards.
+    r64 = 0x9999ULL;
+    assert(mmio.read64(0x0ff9, r64) == -EINVAL && r64 == 0); // crosses windowSize 0x1000
+    assert(mmio.write32(0x1000, 1) == -EINVAL);
+    R8SafeMmioWindow highMmio(bus, 0xfffffffffffffff0ULL, 0);
+    assert(highMmio.write64(0x20, 1) == -EINVAL); // base + offset overflow
+
+    // Cancellation checkpoint stops access before hitting bus.
+    const std::size_t beforeCancel = bus.memLog.size();
+    bus.checkpointErr = -ECANCELED;
+    assert(mmio.write32(0x10, 0x42) == -ECANCELED);
+    assert(bus.memLog.size() == beforeCancel);
+    bus.checkpointErr = 0;
+
+    // MCHBAR resolution (non-NVL 32-bit vs NVL 64-bit, plus invalid 0/0xffffffff).
+    bus.pci[MockLowLevelBus::pciKey(0, 0, 0, 0x48)] = 0xfed10001u;
+    bus.pci[MockLowLevelBus::pciKey(0, 0, 0, 0x4c)] = 0x00000002u;
+    std::uint64_t mchbar = 0;
+    assert(R8SafeMmioWindow::resolveMchbar(bus, false, mchbar) == 0);
+    assert(mchbar == 0x00000000fed10000ULL);
+    assert(R8SafeMmioWindow::resolveMchbar(bus, true, mchbar) == 0);
+    assert(mchbar == 0x00000002fed10000ULL);
+
+    bus.pci[MockLowLevelBus::pciKey(0, 0, 0, 0x48)] = 0xffffffffu;
+    assert(R8SafeMmioWindow::resolveMchbar(bus, true, mchbar) == -ENODEV && mchbar == 0);
+}
+
+// ===========================================================================
+// Group 2: R8EcPortTransport & R8EcSmbusTransport
+// ===========================================================================
+void testEcPortAndSmbusTransport() {
+    // 2a. Banked EC RAM read/write, word bounds, finite IBF/OBF timeout, cancel.
+    {
+        MockLowLevelBus bus;
+        bus.ecMode = true;
+        bus.ecIbfBusyPollsRemaining = 2;
+        bus.ecObfMissPollsRemaining = 2;
+        bus.ecRam[MockLowLevelBus::ecKey(2, 0x0b)] = 0x5a;
+        bus.ecRam[MockLowLevelBus::ecKey(2, 0x0c)] = 0xa5;
+
+        R8EcPortConfig cfg;
+        cfg.limits.maxStatusPolls = 10;
+        cfg.limits.pollDelayUs = 10;
+        cfg.limits.maxObfRetries = 4;
+        cfg.maxReadReissues = 3;
+        R8EcPortTransport ec(bus, cfg);
+
+        std::uint8_t b = 0;
+        assert(ec.readEcRamByte(2, 0x0b, b) == 0 && b == 0x5a);
+        assert(bus.clk.nowUs() == 20 + 60); // 2 IBF delays (20us) + 2 OBF delays (60us)
+
+        std::uint16_t w = 0;
+        assert(ec.readEcRamWord(2, 0x0b, w) == 0 && w == 0xa55au);
+        assert(ec.readEcRamWord(2, 0xff, w) == -EINVAL && w == 0);
+        assert(ec.writeEcRamWord(2, 0xff, 0x1234) == -EINVAL);
+
+        assert(ec.writeEcRamWord(3, 0x10, 0xbeef) == 0);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(3, 0x10)] == 0xef);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(3, 0x11)] == 0xbe);
+
+        // clearEcVrmFlag clears bit 6 of EC[0,0x40] only.
+        bus.ecRam[MockLowLevelBus::ecKey(0, 0x40)] = 0xf5;
+        assert(ec.clearEcVrmFlag() == 0);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(0, 0x40)] == 0xb5);
+
+        // IBF stuck -> bounded -ETIMEDOUT (never infinite spin!).
+        bus.ecIbfStuck = true;
+        b = 0x77;
+        assert(ec.readEcRamByte(0, 0x01, b) == -ETIMEDOUT && b == 0);
+        bus.ecIbfStuck = false;
+
+        // OBF never ready -> bounded -ETIMEDOUT across maxReadReissues (never infinite retry!).
+        bus.ecObfNeverReady = true;
+        b = 0x77;
+        assert(ec.readEcRamByte(0, 0x01, b) == -ETIMEDOUT && b == 0);
+        bus.ecObfNeverReady = false;
+
+        // Clock cancellation during busy poll.
+        bus.ecIbfStuck = true;
+        bus.clk.reset();
+        bus.clk.setCancelAtCall(2);
+        assert(ec.writeEcRamByte(0, 0x02, 0x99) == -ECANCELED);
+    }
+
+    // 2b. Ref-counted R8EcArbitrationGuard nesting (Safe vs FaithfulElfReplay) & resumeError.
+    {
+        MockLowLevelBus bus;
+        bus.ecMode = true;
+        R8EcPortTransport ec(bus);
+
+        assert(ec.startEc() == -EPROTO); // unbalanced startEc rejected!
+        int resumeErr = 0;
+        {
+            R8EcArbitrationGuard g1(&ec, &resumeErr);
+            assert(g1.acquireError() == 0 && g1.held());
+            assert(ec.stopDepth() == 1 && ec.stopWriteCount() == 1 && ec.startWriteCount() == 0);
+            {
+                R8EcArbitrationGuard g2(&ec, &resumeErr);
+                assert(ec.stopDepth() == 2 && ec.stopWriteCount() == 1 && ec.startWriteCount() == 0);
+                {
+                    R8EcArbitrationGuard g3(&ec, &resumeErr);
+                    assert(ec.stopDepth() == 3 && ec.stopWriteCount() == 1 && ec.startWriteCount() == 0);
+                }
+                // Innermost release MUST NOT re-enable EC polling!
+                assert(ec.stopDepth() == 2 && ec.startWriteCount() == 0);
+                assert(bus.ecRam[MockLowLevelBus::ecKey(4, 0)] == 0x00);
+            }
+            assert(ec.stopDepth() == 1 && ec.startWriteCount() == 0);
+            assert(bus.ecRam[MockLowLevelBus::ecKey(4, 0)] == 0x00);
+        }
+        assert(resumeErr == 0 && ec.stopDepth() == 0);
+        assert(ec.stopWriteCount() == 1 && ec.startWriteCount() == 1);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(4, 0)] == 0x02);
+
+        // Resume error surfaced through resumeErrorOut without throwing.
+        bus.failEcBank4Val2 = -EIO;
+        resumeErr = 0;
+        {
+            R8EcArbitrationGuard g(&ec, &resumeErr);
+            assert(g.acquireError() == 0);
+        }
+        assert(resumeErr == -EIO && ec.stopDepth() == 0);
+
+        // FaithfulElfReplay witnesses flat unnested premature EC resume.
+        bus.failEcBank4Val2 = 0;
+        R8EcPortConfig repCfg;
+        repCfg.mode = R8ExecutionMode::FaithfulElfReplay;
+        R8EcPortTransport ecReplay(bus, repCfg);
+        {
+            R8EcArbitrationGuard outer(&ecReplay);
+            {
+                R8EcArbitrationGuard inner(&ecReplay);
+            }
+            assert(ecReplay.startWriteCount() == 1);
+            assert(bus.ecRam[MockLowLevelBus::ecKey(4, 0)] == 0x02); // prematurely resumed!
+        }
+        assert(ecReplay.startWriteCount() == 2);
+    }
+
+    // 2c. Rd_EC_I2C_Cmd (0x31), Wr_EC_I2C_Cmd (0x30), poll-51/poll-52 Safe vs Replay, & probe.
+    {
+        MockLowLevelBus bus;
+        bus.ecMode = true;
+        // Ready on exact poll #51 (index 50): 50 zeros then 0x80.
+        bus.ecMailboxStatusScript.assign(50, 0x00);
+        bus.ecMailboxStatusScript.push_back(0x80);
+        bus.ecRam[MockLowLevelBus::ecKey(0, 0x04)] = 0x11;
+        bus.ecRam[MockLowLevelBus::ecKey(0, 0x05)] = 0x22;
+        bus.ecRam[MockLowLevelBus::ecKey(0, 0x06)] = 0x33;
+        bus.ecRam[MockLowLevelBus::ecKey(0, 0x07)] = 0x44;
+
+        R8EcPortTransport ecSafe(bus);
+        std::uint8_t out[4] = {0, 0, 0, 0};
+        R8EcMailboxDiag diag;
+        assert(ecSafe.readEcI2cWithDiag(0x40, 0x01, out, 4, &diag) == 0);
+        assert(diag.launches == 1 && diag.polls == 51 && !diag.poll51Reissued);
+        assert(out[0] == 0x11 && out[1] == 0x22 && out[2] == 0x33 && out[3] == 0x44);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(0, 0x00)] == 0x31); // Rd_EC_I2C_Cmd opcode
+        assert(bus.ecRam[MockLowLevelBus::ecKey(0, 0x24)] == 0x00); // cleared on exit!
+
+        // Same poll-51 transcript in FaithfulElfReplay witnesses reissue (bounded!).
+        bus.ecMailboxStatusIdx = 0;
+        bus.ecMailboxStatusScript.push_back(0x80); // ready immediately on launch 2
+        R8EcPortConfig repCfg;
+        repCfg.mode = R8ExecutionMode::FaithfulElfReplay;
+        R8EcPortTransport ecRep(bus, repCfg);
+        assert(ecRep.readEcI2cWithDiag(0x40, 0x01, out, 4, &diag) == 0);
+        assert(diag.poll51Reissued && diag.launches == 2);
+
+        // Timeout (bit 7 never set): Safe returns -ETIMEDOUT & zeroes out; Replay falls through.
+        bus.ecMailboxStatusIdx = 0;
+        bus.ecMailboxStatusScript.assign(60, 0x00);
+        std::memset(out, 0xaa, sizeof(out));
+        assert(ecSafe.readEcI2cWithDiag(0x40, 0x01, out, 4, &diag) == -ETIMEDOUT);
+        assert(out[0] == 0 && out[1] == 0 && out[2] == 0 && out[3] == 0);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(0, 0x24)] == 0x00); // still cleared on timeout!
+
+        bus.ecMailboxStatusIdx = 0;
+        assert(ecRep.readEcI2cWithDiag(0x40, 0x01, out, 4, &diag) == 0);
+        assert(diag.fellThroughOnTimeout);
+
+        // Error status bits (0x85) -> -EIO in Safe mode.
+        bus.ecMailboxStatusIdx = 0;
+        bus.ecMailboxStatusScript = {0x85};
+        assert(ecSafe.readEcI2cWithDiag(0x40, 0x01, out, 4, &diag) == -EIO);
+
+        // Wr_EC_I2C_Cmd (0x30) + bounds guard (> 32 rejected!).
+        bus.ecMailboxStatusIdx = 0;
+        bus.ecMailboxStatusScript = {0x80};
+        const std::uint8_t wrData[4] = {0xaa, 0xbb, 0xcc, 0xdd};
+        assert(ecSafe.writeEcI2cWithDiag(0x40, 0x02, wrData, 4, &diag) == 0);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(0, 0x00)] == 0x30);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(0, 0x04)] == 0xaa);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(0, 0x07)] == 0xdd);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(0, 0x24)] == 0x00);
+        std::uint8_t bigBuf[33] = {};
+        assert(ecSafe.readEcI2c(0x40, 0x01, bigBuf, 33) == -EINVAL);
+        assert(ecSafe.writeEcI2c(0x40, 0x01, bigBuf, 33) == -EINVAL);
+        assert(ecSafe.readEcI2c(0x40, 0x01, bigBuf, 0) == -EINVAL);
+
+        // R8EcSmbusTransport probeAddress (Hit / Miss / BusError) & SMBus block (0x0a).
+        R8EcSmbusTransport ecSmb(ecSafe);
+        bus.ecMailboxStatusIdx = 0;
+        bus.ecMailboxStatusScript = {0x80};
+        assert(ecSmb.probeAddress(0x42) == R8BusProbeStatus::Hit);
+        bus.ecMailboxStatusIdx = 0;
+        bus.ecMailboxStatusScript = {0x84};
+        assert(ecSmb.probeAddress(0x42) == R8BusProbeStatus::Miss);
+        bus.ecMailboxStatusIdx = 0;
+        bus.ecMailboxStatusScript.assign(60, 0x00);
+        assert(ecSmb.probeAddress(0x42) == R8BusProbeStatus::BusError);
+
+        bus.ecMailboxStatusIdx = 0;
+        bus.ecMailboxStatusScript = {0x80};
+        assert(ecSmb.writeSmbusBlock(0x40, 0xfd, wrData, 4) == 0);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(0, 0x00)] == 0x0a);
+    }
+}
+
+// ===========================================================================
+// Group 3: R8NvlI2cMaster (Synopsys DW_apb_i2c, PCI 80:15.2, BAR0 0x2000029b000)
+// ===========================================================================
+void testNvlI2cMaster() {
+    const std::uint64_t kBar = R8NvlI2cMasterConfig::DefaultMmioBase;
+
+    // 3a. PCI setup (Safe vs Replay PCI 0x04 quirk) + config_i2c + base+offset verification.
+    {
+        MockLowLevelBus bus;
+        bus.pci[MockLowLevelBus::pciKey(0x80, 0x15, 2, 0x10)] = 0x12345004u;
+        bus.pci[MockLowLevelBus::pciKey(0x80, 0x15, 2, 0x04)] = 0x00100004u; // BusMaster set
+        bus.mem[kBar + 0x6c] = 0x01u; // IC_ENABLE initially on
+        bus.mem[kBar + 0x9c] = 0x00u; // IC_ENABLE_STATUS disables immediately
+        bus.mem[kBar + 0x00] = 0x40u; // IC_CON SLAVE_DISABLE
+        bus.mem[kBar + 0x04] = 0x1000u; // IC_TAR 10-bit initially set
+
+        R8NvlI2cMasterConfig cfg;
+        cfg.programPciBar0 = true;
+        R8NvlI2cMaster i2c(bus, cfg);
+        assert(i2c.initialize() == 0);
+
+        // Verify PCI writes: BAR0 low/high, PMCSR=0x08, and safe Command RMW (0x0006, NOT orig_bar0!).
+        assert(bus.pci[MockLowLevelBus::pciKey(0x80, 0x15, 2, 0x10)] == 0x0029b004u);
+        assert(bus.pci[MockLowLevelBus::pciKey(0x80, 0x15, 2, 0x14)] == 0x00000200u);
+        assert(bus.pci[MockLowLevelBus::pciKey(0x80, 0x15, 2, 0x84)] == 0x00000008u);
+        assert(bus.pci[MockLowLevelBus::pciKey(0x80, 0x15, 2, 0x04)] == 0x00000006u);
+
+        // Verify DW_apb_i2c config and ZERO writes to low physical addresses (0x0 + offset).
+        assert(bus.mem[kBar + 0x00] == 0x65u); // 0x40 | 0x25
+        assert((bus.mem[kBar + 0x04] & 0x1000u) == 0u);
+        assert(bus.mem[kBar + 0x6c] == 0x01u);
+        for (const auto &op : bus.memLog) {
+            if (op.write) assert(op.phys >= kBar && op.phys < kBar + 0x1000);
+        }
+
+        // Replay mode witnesses PCI 0x04 bug writing orig_bar0 | 2.
+        bus.pci[MockLowLevelBus::pciKey(0x80, 0x15, 2, 0x10)] = 0x12345004u;
+        R8NvlI2cMasterConfig repCfg;
+        repCfg.programPciBar0 = true;
+        repCfg.mode = R8ExecutionMode::FaithfulElfReplay;
+        R8NvlI2cMaster i2cRep(bus, repCfg);
+        assert(i2cRep.programPciDevice() == 0);
+        assert(bus.pci[MockLowLevelBus::pciKey(0x80, 0x15, 2, 0x04)] == 0x12345006u);
+    }
+
+    // 3b. busy() MST_ACTIVITY bug fix + 7-bit address shift + 11 clear regs + normal TX/RX.
+    {
+        MockLowLevelBus bus;
+        bus.mem[kBar + 0x70] = 0x21u; // ACTIVITY | MST_ACTIVITY
+        R8NvlI2cMaster i2cSafe(bus);
+        bool busy = false;
+        assert(i2cSafe.isBusy(busy) == 0 && busy == true); // Safe fixes MST_ACTIVITY!
+
+        R8NvlI2cMasterConfig repCfg;
+        repCfg.mode = R8ExecutionMode::FaithfulElfReplay;
+        R8NvlI2cMaster i2cRep(bus, repCfg);
+        assert(i2cRep.isBusy(busy) == 0 && busy == false); // Replay witnesses (0x21 & 0x21) != 1!
+
+        // Full word read & write with resetController triggered (!TX_EMPTY initially).
+        bus.memLog.clear();
+        bus.mem[kBar + 0x6c] = 0x01u;
+        bus.mem[kBar + 0x9c] = 0x00u;
+        bus.memSeq[kBar + 0x34] = {0x00u, 0x10u, 0x10u, 0x10u}; // !TX_EMPTY -> reset -> TX_EMPTY
+        bus.mem[kBar + 0x80] = 0x00u; // no abort
+        // Status reads: isBusy(0), pre-TX drain(0), pre-RX[0] drain(0), RX[0] wait(RFNE=8),
+        // pre-RX[1] drain(0), RX[1] wait(RFNE=8).
+        bus.memSeq[kBar + 0x70] = {0x00u, 0x00u, 0x00u, 0x08u, 0x00u, 0x08u};
+        bus.memSeq[kBar + 0x10] = {0x34u, 0x12u};
+
+        std::uint16_t wordOut = 0;
+        assert(i2cSafe.readWord(0x40, 0x99, wordOut) == 0);
+        assert(wordOut == 0x1234u);
+        assert((bus.mem[kBar + 0x04] & 0x3ffu) == 0x20u); // 0x40 >> 1 == 0x20
+
+        // Verify exact 11 clear registers read in order.
+        static const std::uint64_t kExpectedClear[11] = {
+            0x40, 0x54, 0x44, 0x48, 0x4c, 0x50, 0x58, 0x5c, 0x60, 0x64, 0x68
+        };
+        std::size_t clearIdx = 0;
+        std::vector<std::uint32_t> dataCmdWrites;
+        for (const auto &op : bus.memLog) {
+            if (!op.write && clearIdx < 11 && op.phys == kBar + kExpectedClear[clearIdx]) {
+                ++clearIdx;
+            }
+            if (op.write && op.phys == kBar + 0x10) {
+                dataCmdWrites.push_back(static_cast<std::uint32_t>(op.value));
+            }
+        }
+        assert(clearIdx == 11);
+        // TX[0]=0x99|RESTART(0x400), RX[0]=CMD(0x100)|RESTART(0x400), RX[1]=CMD(0x100)|STOP(0x200).
+        assert(dataCmdWrites.size() == 3);
+        assert(dataCmdWrites[0] == (0x99u | 0x400u));
+        assert(dataCmdWrites[1] == (0x100u | 0x400u));
+        assert(dataCmdWrites[2] == (0x100u | 0x200u));
+
+        // Write-only word sets STOP on last TX byte.
+        bus.memLog.clear();
+        bus.memSeq.clear();
+        bus.memSeqIdx.clear();
+        bus.mem[kBar + 0x34] = 0x10u;
+        bus.mem[kBar + 0x70] = 0x00u;
+        bus.mem[kBar + 0x80] = 0x00u;
+        assert(i2cSafe.writeWord(0x40, 0x21, 0xabcd) == 0);
+        dataCmdWrites.clear();
+        for (const auto &op : bus.memLog) {
+            if (op.write && op.phys == kBar + 0x10) {
+                dataCmdWrites.push_back(static_cast<std::uint32_t>(op.value));
+            }
+        }
+        assert(dataCmdWrites.size() == 3);
+        assert(dataCmdWrites[0] == (0x21u | 0x400u));
+        assert(dataCmdWrites[1] == 0xcdu);
+        assert(dataCmdWrites[2] == (0xabu | 0x200u));
+    }
+
+    // 3c. Negative paths: busy -EBUSY, drain/TX/RX -ETIMEDOUT, abort -EIO + zeroing, len > 512 guard.
+    {
+        MockLowLevelBus bus;
+        R8NvlI2cMasterConfig cfg;
+        cfg.maxBusyPolls = 4;
+        cfg.maxDrainPolls = 4;
+        cfg.maxTransferPolls = 4;
+        R8NvlI2cMaster i2c(bus, cfg);
+
+        // Busy stuck -> -EBUSY (never falls through!).
+        bus.mem[kBar + 0x34] = 0x10u;
+        bus.mem[kBar + 0x70] = 0x21u;
+        std::uint8_t outByte = 0x99;
+        assert(i2c.readByte(0x40, 0x00, outByte) == -EBUSY && outByte == 0);
+
+        // Stale RX drain stuck (RFNE always 1) -> -ETIMEDOUT.
+        bus.mem[kBar + 0x70] = 0x08u;
+        assert(i2c.readByte(0x40, 0x00, outByte) == -ETIMEDOUT && outByte == 0);
+
+        // TX_EMPTY stuck (after initial check) -> -ETIMEDOUT.
+        bus.mem[kBar + 0x70] = 0x00u;
+        bus.mem[kBar + 0x80] = 0x00u;
+        bus.memSeq[kBar + 0x34] = {0x10u, 0x00u};
+        assert(i2c.writeByte(0x40, 0x00, 0x01) == -ETIMEDOUT);
+
+        // RX RFNE stuck -> -ETIMEDOUT & buffer zeroed.
+        bus.memSeq.clear();
+        bus.memSeqIdx.clear();
+        bus.mem[kBar + 0x34] = 0x10u;
+        bus.mem[kBar + 0x70] = 0x00u;
+        std::uint8_t rxBuf[4] = {0xfe, 0xfe, 0xfe, 0xfe};
+        const std::uint8_t cmd = 0x01;
+        assert(i2c.readBlock(0x40, &cmd, 1, rxBuf, 4) == -ETIMEDOUT);
+        assert(rxBuf[0] == 0 && rxBuf[3] == 0);
+
+        // TX abort (7-bit addr NACK) -> -EIO & probeAddress == Miss; arb-lost -> BusError.
+        bus.mem[kBar + 0x80] = 0x0001u; // 7B_ADDR_NOACK
+        R8BusStatus diag;
+        assert(i2c.probeAddress(0x40, &diag) == R8BusProbeStatus::Miss);
+        assert(diag.error == -EIO && diag.rawStatus == 0x0001u);
+
+        bus.mem[kBar + 0x80] = 0x1000u; // ARB_LOST
+        assert(i2c.probeAddress(0x40, &diag) == R8BusProbeStatus::BusError);
+
+        // RX len > 512 buffer overflow guard!
+        std::vector<std::uint8_t> over(513, 0x55);
+        assert(i2c.readBlock(0x40, &cmd, 1, over.data(), over.size()) == -EINVAL);
+        assert(over[0] == 0 && over[512] == 0);
+        assert(i2c.readBlock(0x40, &cmd, 1, over.data(), 0) == -EINVAL);
+    }
+}
+
+// ===========================================================================
+// Group 4: R8MbSmbTransport (8086:6e23 / 8086:7f23 MMIO & 0xefa0 Port I/O)
+// ===========================================================================
+void testMbSmbTransport() {
+    // 4a. Controller discovery: NVL 8086:6e23, ARL 8086:7f23, fallback Port I/O 0xefa0.
+    {
+        MockLowLevelBus bus;
+        R8MbSmbConfig cfg;
+        bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x00)] = 0x6e238086u;
+        bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x10)] = 0xfe004004u;
+        bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x14)] = 0x00000002u;
+        assert(R8MbSmbTransport::discover(bus, true, false, cfg) == 0);
+        assert(cfg.accessMode == R8MbSmbAccessMode::Mmio);
+        assert(cfg.pciDeviceId == 0x6e23u);
+        assert(cfg.mmioBase == 0x00000002fe004000ULL);
+
+        bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x00)] = 0x7f238086u;
+        assert(R8MbSmbTransport::discover(bus, false, true, cfg) == 0);
+        assert(cfg.accessMode == R8MbSmbAccessMode::Mmio);
+        assert(cfg.pciDeviceId == 0x7f23u);
+
+        assert(R8MbSmbTransport::discover(bus, false, false, cfg) == 0);
+        assert(cfg.accessMode == R8MbSmbAccessMode::PortIo);
+        assert(cfg.ioBase == 0xefa0u);
+
+        // Unmapped PCI BAR (0xffffffffu in low or high dword) MUST fail with -ENODEV.
+        bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x00)] = 0x6e238086u;
+        bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x10)] = 0xffffffffu;
+        bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x14)] = 0x00000000u;
+        assert(R8MbSmbTransport::discover(bus, true, false, cfg) == -ENODEV);
+        bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x10)] = 0xfe004004u;
+        bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x14)] = 0xffffffffu;
+        assert(R8MbSmbTransport::discover(bus, true, false, cfg) == -ENODEV);
+    }
+
+    // 4b. 3-state probeAddress (Hit / Miss / BusError) -- never conflates timeout with Hit!
+    {
+        MockLowLevelBus bus;
+        R8MbSmbConfig cfg;
+        cfg.accessMode = R8MbSmbAccessMode::PortIo;
+        cfg.ioBase = 0xefa0;
+        cfg.maxBusyPolls = 3;
+        R8MbSmbTransport smb(bus, cfg);
+        R8BusStatus diag;
+
+        // Clean Hit: idle (0x00) -> busy (0x01) -> INTR (0x02).
+        bus.ioSeq[0xefa0] = {0x00u, 0x01u, 0x02u};
+        bus.ioSeqIdx.clear();
+        assert(smb.probeAddress(0x20, &diag) == R8BusProbeStatus::Hit);
+        assert(diag.error == 0);
+
+        // Clean Miss (DEV_ERR=0x04).
+        bus.ioSeq[0xefa0] = {0x00u, 0x04u};
+        bus.ioSeqIdx.clear();
+        assert(smb.probeAddress(0x20, &diag) == R8BusProbeStatus::Miss);
+        assert(diag.error == -ENXIO);
+
+        // Timeout (HOST_BUSY stuck = 0x01): Safe returns BusError (-ETIMEDOUT), NOT Hit!
+        bus.ioSeq[0xefa0] = {0x00u, 0x01u, 0x01u, 0x01u};
+        bus.ioSeqIdx.clear();
+        assert(smb.probeAddress(0x20, &diag) == R8BusProbeStatus::BusError);
+        assert(diag.error == -ETIMEDOUT);
+
+        // FaithfulElfReplay witnesses original valid_address misclassifying timeout (0x01) as Hit!
+        R8MbSmbConfig repCfg = cfg;
+        repCfg.mode = R8ExecutionMode::FaithfulElfReplay;
+        R8MbSmbTransport smbRep(bus, repCfg);
+        bus.ioSeq[0xefa0] = {0x00u, 0x01u, 0x01u, 0x01u};
+        bus.ioSeqIdx.clear();
+        assert(smbRep.probeAddress(0x20, &diag) == R8BusProbeStatus::Hit);
+
+        // BUS_ERR (0x08) / FAILED (0x10) / pre-wait stuck -> BusError.
+        bus.ioSeq[0xefa0] = {0x00u, 0x08u};
+        bus.ioSeqIdx.clear();
+        assert(smb.probeAddress(0x20, &diag) == R8BusProbeStatus::BusError && diag.error == -EIO);
+
+        bus.ioSeq[0xefa0] = {0x01u, 0x01u, 0x01u};
+        bus.ioSeqIdx.clear();
+        assert(smb.probeAddress(0x20, &diag) == R8BusProbeStatus::BusError && diag.error == -EBUSY);
+    }
+
+    // 4c. InternalI2CBlock (Port I/O: fixes missing HST_D0=len) & InternalI2CBlock2 (MMIO: fixes AUXC=0x03, base+off, timeout).
+    {
+        // Port I/O block write.
+        MockLowLevelBus bus;
+        R8MbSmbConfig cfg;
+        cfg.accessMode = R8MbSmbAccessMode::PortIo;
+        cfg.ioBase = 0xefa0;
+        cfg.maxTransferPolls = 4;
+        R8MbSmbTransport smbIo(bus, cfg);
+
+        bus.ioSeq[0xefa0] = {0x00u, 0x02u}; // acquire idle -> start INTR
+        const std::uint8_t cmd = 0x01;
+        const std::uint8_t tx[4] = {0x10, 0x20, 0x30, 0x40};
+        assert(smbIo.writeBlock(0x40, &cmd, 1, tx, 4) == 0);
+        // Verify HST_D0 (0xefa5) == 4 and AUXC (0xefad) == 0x03!
+        assert(bus.io[0xefa5] == 4u);
+        assert(bus.io[0xefad] == 0x03u);
+        assert(bus.io[0xefa0] == 0xffu); // cleanup HST_STS
+        assert(bus.io[0xefac] == 0x01u); // cleanup AUXS
+
+        // Port I/O Replay witnesses omission of HST_D0=len.
+        bus.io.clear();
+        bus.ioSeqIdx.clear();
+        R8MbSmbConfig ioRepCfg = cfg;
+        ioRepCfg.mode = R8ExecutionMode::FaithfulElfReplay;
+        R8MbSmbTransport smbIoRep(bus, ioRepCfg);
+        assert(smbIoRep.writeBlock(0x40, &cmd, 1, tx, 4) == 0);
+        assert(bus.io.count(0xefa5) == 0u);
+
+        // MMIO block write (InternalI2CBlock2).
+        const std::uint64_t kMmio = 0x00000002fe004000ULL;
+        R8MbSmbConfig mmioCfg;
+        mmioCfg.accessMode = R8MbSmbAccessMode::Mmio;
+        mmioCfg.mmioBase = kMmio;
+        mmioCfg.maxTransferPolls = 4;
+        R8MbSmbTransport smbMmio(bus, mmioCfg);
+
+        bus.memLog.clear();
+        bus.memSeq[kMmio + 0x00] = {0x00u, 0x02u};
+        assert(smbMmio.writeBlock(0x40, &cmd, 1, tx, 4) == 0);
+        assert(bus.mem[kMmio + 0x0d] == 0x03u); // AUXC = 0x03 fixed!
+        assert(bus.mem[kMmio + 0x05] == 4u);    // HST_D0 = 4 fixed!
+        for (const auto &op : bus.memLog) {
+            if (op.write) assert(op.phys >= kMmio && op.phys < kMmio + 0x100); // zero writes to 0x0+off!
+        }
+
+        // MMIO Replay witnesses omission of AUXC=0x03 and HST_D0=len.
+        bus.mem.clear();
+        bus.memSeqIdx.clear();
+        R8MbSmbConfig mmioRepCfg = mmioCfg;
+        mmioRepCfg.mode = R8ExecutionMode::FaithfulElfReplay;
+        R8MbSmbTransport smbMmioRep(bus, mmioRepCfg);
+        assert(smbMmioRep.writeBlock(0x40, &cmd, 1, tx, 4) == 0);
+        assert(bus.mem.count(kMmio + 0x0d) == 0u);
+        assert(bus.mem.count(kMmio + 0x05) == 0u);
+
+        // Bounded InternalSmBusStart2 timeout (never infinite spin!).
+        bus.memSeq[kMmio + 0x00] = {0x00u, 0x01u, 0x01u, 0x01u, 0x01u};
+        bus.memSeqIdx.clear();
+        assert(smbMmio.writeBlock(0x40, &cmd, 1, tx, 4) == -ETIMEDOUT);
+
+        // Truncated & oversized readBlock + length bounds (> 32 rejected).
+        std::uint8_t rx[4] = {0xaa, 0xaa, 0xaa, 0xaa};
+        bus.memSeq[kMmio + 0x00] = {0x00u, 0x02u};
+        bus.memSeqIdx.clear();
+        bus.memSeq[kMmio + 0x05] = {2u}; // truncated (expected 4, got 2)
+        assert(smbMmio.readBlock(0x40, &cmd, 1, rx, 4) == -EIO);
+        assert(rx[0] == 0 && rx[3] == 0);
+
+        bus.memSeqIdx.clear();
+        bus.memSeq[kMmio + 0x05] = {8u}; // oversized (> caller buffer 4)
+        assert(smbMmio.readBlock(0x40, &cmd, 1, rx, 4) == -EMSGSIZE);
+
+        std::uint8_t big[33] = {};
+        assert(smbMmio.writeBlock(0x40, &cmd, 1, big, 33) == -EINVAL);
+        assert(smbMmio.readBlock(0x40, &cmd, 1, big, 33) == -EINVAL);
+    }
+}
+
+// ===========================================================================
+// Group 5: VRM Controllers (checkVrm, Factory, vrm2308, vrm3701, vrm2825, vrm2901, vrm1356)
+// ===========================================================================
+void testCheckVrmAndFactory() {
+    MockVrmEnv env;
+
+    // Strix Halo "Pro WS" + 0x42 Hit -> 0x18 (vrm2825), balanced stopec/startec.
+    env.probeMap[0x42] = R8BusProbeStatus::Hit;
+    R8VrmProbeContext shPro;
+    shPro.isStrixHalo = true;
+    shPro.motherboardProduct = "Pro WS TRX-STX Demo";
+    R8VrmCheckResult r = checkVrm(env, env, shPro);
+    assert(r.error == 0 && r.vrmCode == 0x18 && r.typeId == R8VrmFactory::TypeVrm2825);
+    assert(r.family == R8VrmFamily::Vrm2825 && env.stopDepth == 0 && env.stopWrites == env.startWrites);
+
+    // Non-"Pro WS" Strix Halo returns 0 immediately without touching bus.
+    const unsigned prevStops = env.stopWrites;
+    R8VrmProbeContext shOther;
+    shOther.isStrixHalo = true;
+    shOther.motherboardProduct = "ROG STRIX Demo";
+    r = checkVrm(env, env, shOther);
+    assert(r.error == 0 && r.vrmCode == 0 && env.stopWrites == prevStops);
+
+    // Strix Halo BusError fails closed.
+    env.probeMap[0x42] = R8BusProbeStatus::BusError;
+    r = checkVrm(env, env, shPro);
+    assert(r.error != 0 && r.vrmCode == 0 && r.probeStatus == R8BusProbeStatus::BusError);
+    assert(env.stopDepth == 0);
+
+    // NVL 0x40 MFR_ID dispatch: 0x5254 / 0x5452 / 0x5202 -> 0x17 (vrm3701); 0x2502 -> 0x16; else -> 0x15.
+    R8VrmProbeContext nvl;
+    nvl.isNvl = true;
+    env.probeMap[0x40] = R8BusProbeStatus::Hit;
+    const std::uint16_t rtIds[3] = {0x5254u, 0x5452u, 0x5202u};
+    for (int i = 0; i < 3; ++i) {
+        env.setReg16(0x40, 0, 0x99, rtIds[i]);
+        r = checkVrm(env, env, nvl);
+        assert(r.error == 0 && r.vrmCode == 0x17 && r.typeId == R8VrmFactory::TypeVrm3701Ec);
+        assert(r.family == R8VrmFamily::Vrm3701 && env.stopDepth == 0);
+    }
+    // EC-only nvl_mb3(0) P6 path (nvlI2c == nullptr): createByTypeId(chk.typeId) MUST succeed with Ec bus mode!
+    {
+        R8VrmFactoryDeps ecOnlyDeps;
+        ecOnlyDeps.ec = &env;
+        ecOnlyDeps.ecSmbus = &env;
+        ecOnlyDeps.nvlI2c = nullptr;
+        auto ecVrmByType = R8VrmFactory::createByTypeId(r.typeId, ecOnlyDeps);
+        assert(ecVrmByType && ecVrmByType->family() == R8VrmFamily::Vrm3701);
+        const auto *ec3701 = dynamic_cast<const R8Vrm3701 *>(ecVrmByType.get());
+        assert(ec3701 != nullptr && ec3701->busMode() == R8Vrm2308BusMode::Ec);
+        auto ecVrmByCode = R8VrmFactory::createByVrmCode(r.vrmCode, ecOnlyDeps);
+        assert(ecVrmByCode && ecVrmByCode->family() == R8VrmFamily::Vrm3701);
+    }
+    env.setReg16(0x40, 0, 0x99, 0x2502u);
+    r = checkVrm(env, env, nvl);
+    assert(r.error == 0 && r.vrmCode == 0x16 && r.typeId == R8VrmFactory::TypeVrm2902);
+
+    env.setReg16(0x40, 0, 0x99, 0x1234u);
+    r = checkVrm(env, env, nvl);
+    assert(r.error == 0 && r.vrmCode == 0x15 && r.family == R8VrmFamily::Vrm1356);
+
+    // Factory creation across all R8 type IDs.
+    R8VrmFactoryDeps deps;
+    deps.ec = &env;
+    deps.ecSmbus = &env;
+    deps.nvlI2c = &env;
+    deps.isStrixHalo = true;
+
+    auto c3701Nvl = R8VrmFactory::createByTypeId(R8VrmFactory::TypeVrm3701NvlI2c, deps);
+    assert(c3701Nvl && c3701Nvl->family() == R8VrmFamily::Vrm3701 && c3701Nvl->address() == 0x40);
+    auto c3701Ec = R8VrmFactory::createByTypeId(R8VrmFactory::TypeVrm3701Ec, deps);
+    assert(c3701Ec && c3701Ec->family() == R8VrmFamily::Vrm3701);
+    auto c2825 = R8VrmFactory::createByTypeId(R8VrmFactory::TypeVrm2825, deps);
+    assert(c2825 && c2825->family() == R8VrmFamily::Vrm2825 && c2825->address() == 0x42);
+    auto c2901 = R8VrmFactory::createByTypeId(R8VrmFactory::TypeVrm2901, deps);
+    assert(c2901 && c2901->family() == R8VrmFamily::Vrm2901 && c2901->address() == 0x48);
+    auto c2308 = R8VrmFactory::createByTypeId(R8VrmFactory::TypeVrm2308, deps);
+    assert(c2308 && c2308->family() == R8VrmFamily::Vrm2308 && c2308->address() == 0x80);
+    auto c1356 = R8VrmFactory::createByTypeId(R8VrmFactory::TypeVrm1356, deps);
+    assert(c1356 && c1356->family() == R8VrmFamily::Vrm1356 && c1356->address() == 0x40);
+    assert(!R8VrmFactory::createByTypeId(0x9999u, deps));
+}
+
+void testVrm2308AndVrm3701() {
+    // 5a. vrm2308 calibration table, mode 3 skip, rd32/wr32, dis_ocp1/2, wr_vcore2(0) page 4.
+    {
+        MockVrmEnv env;
+        const double kExpected[8] = {255.75, 15.984375, 31.96875, 63.9375, 127.875, 255.75, 511.5, 1023.0};
+        for (int i = 0; i < 8; ++i) {
+            env.setReg8(0x80, 0, 0x24, static_cast<std::uint8_t>(i));
+            R8Vrm2308 vrm(R8Vrm2308BusMode::Ec, &env, &env);
+            assert(vrm.initialize() == 0);
+            assert(approxEqual(vrm.currentScale1(), kExpected[i]));
+            assert(approxEqual(vrm.currentScale2(), 63.9375));
+            assert(env.stopDepth == 0);
+        }
+
+        // bus_mode == 3 (NvlI2c) skips 0xef/0x24/0x64 init completely.
+        env.trace.clear();
+        R8Vrm2308 vrmNvl(R8Vrm2308BusMode::NvlI2c, &env, &env);
+        assert(vrmNvl.initialize() == 0 && env.trace.empty());
+
+        // rd32/wr32 round-trip, dis_ocp1/dis_ocp2, and wr_vcore2(0) page 4 fix.
+        assert(vrmNvl.writeDword(0x01, 0x00024c3cu).error == 0);
+        const auto rd32Res = vrmNvl.readDword(0x01);
+        assert(rd32Res.error == 0 && rd32Res.rawValue == 0x00024c3cu);
+
+        assert(vrmNvl.disableOcp(1).error == 0);
+        assert(env.getReg8(0x80, 2, 0x57) == 0xbf);
+        assert(vrmNvl.disableOcp(2).error == 0);
+        assert(env.getReg8(0x80, 2, 0x97) == 0xeb);
+        assert(vrmNvl.disableOcp(3).error == -EINVAL);
+
+        assert(vrmNvl.disableVcore2Override().error == 0);
+        assert(env.currentPage[0x80] == 4); // fixed from page 3 -> page 4!
+    }
+
+    // 5b. vrm3701 SafeHardwareWrite: ALL 6 original bugs fixed + atomic nested arbitration!
+    {
+        MockVrmEnv env;
+        env.refCountedArbitration = true;
+        R8Vrm3701 vrm(R8Vrm2308BusMode::Ec, &env, &env, 0x40, R8ExecutionMode::SafeHardwareWrite);
+        assert(vrm.initialize() == 0 && env.stopDepth == 0);
+
+        // Bug 1 fix: wr_vcore2 writes loop 1 (NOT loop 0!) under ONE continuous EC arbitration envelope.
+        env.ecStoppedAtOp.clear();
+        env.stopWrites = 0;
+        env.startWrites = 0;
+        assert(vrm.writeVcore(1, 1100).error == 0);
+        assert(env.stopWrites == 1 && env.startWrites == 1); // continuous across writeOffset + 0x21/0xcf!
+        assert(vrm.writeVcore(2, 950).error == 0);
+        assert(env.stopWrites == 2 && env.startWrites == 2);
+        assert(vrm.writeVcore(3, 1250).error == 0);
+        assert(env.stopWrites == 3 && env.startWrites == 3);
+        // Every single bus op during writeVcore must execute with EC stopped!
+        for (bool stopped : env.ecStoppedAtOp) assert(stopped);
+        assert(env.stopDepth == 0 && env.stopWrites == env.startWrites);
+
+        const auto rv1 = vrm.readVcore(1);
+        const auto rv2 = vrm.readVcore(2);
+        const auto rv3 = vrm.readVcore(3);
+        assert(rv1.error == 0 && approxEqual(rv1.scaledValue, 1100.0));
+        assert(rv2.error == 0 && approxEqual(rv2.scaledValue, 950.0));
+        assert(rv3.error == 0 && approxEqual(rv3.scaledValue, 1250.0));
+        // Invalid voltage < 245 rejected cleanly.
+        assert(vrm.writeVcore(1, 100).error == -EINVAL);
+
+        // Bug 2 fix: wrv(loop, 0) clears bit 11 override so readVcore returns 0!
+        assert(vrm.writeVcore(1, 0).error == 0);
+        assert((env.getReg16(0x40, 0, 0xcf) & 0x0800u) == 0u);
+        assert(approxEqual(vrm.readVcore(1).scaledValue, 0.0));
+
+        // Bug 3 fix: rdoff sign-extends int8_t BEFORE *5 (handles -200 mV cleanly) AND releases startEc on override!
+        assert(vrm.writeOffset(1, -200).error == 0);
+        const auto ro1 = vrm.readOffset(1);
+        assert(ro1.error == 0 && approxEqual(ro1.scaledValue, -200.0));
+        assert(vrm.writeOffset(1, 300).error == 0);
+        assert(approxEqual(vrm.readOffset(1).scaledValue, 300.0));
+        // Override active on rail 2 -> readOffset returns 0 with balanced EC guard!
+        assert(vrm.readOffset(2).error == 0 && approxEqual(vrm.readOffset(2).scaledValue, 0.0));
+        assert(env.stopDepth == 0);
+
+        // Bug 4 fix: PMBus LINEAR11 signed 5-bit exponent (u=29 -> exp=-3, m=200 -> 25.0 A).
+        env.setReg16(0x40, 0, 0x8c, static_cast<std::uint16_t>((29u << 11) | 200u));
+        const auto i1 = vrm.getIout(1);
+        assert(i1.error == 0 && approxEqual(i1.scaledValue, 25.0));
+        // Negative mantissa (-100) with exp=-2 (u=30) -> -25.0 A.
+        const std::uint16_t negM = static_cast<std::uint16_t>((-100) & 0x07ff);
+        assert(approxEqual(r8DecodeLinear11(static_cast<std::uint16_t>((30u << 11) | negM)), -25.0));
+        // Positive exponent (+2, m=10 -> 40.0 A).
+        assert(approxEqual(r8DecodeLinear11(static_cast<std::uint16_t>((2u << 11) | 10u)), 40.0));
+
+        // Bug 5 fix: wr_ll & wr_ll3 lower-bound clamp (level <= 0 -> level 1, > 7 -> level 7) + full 1..7 round-trip.
+        assert(vrm.writeLoadline(1, 0).error == 0);
+        assert(env.getReg16(0x40, 0x51, 0x02) == 0xaa && env.getReg32(0x40, 0x51, 0x01) == 0x24c3cu);
+        assert(vrm.writeLoadline(3, -5).error == 0);
+        assert(env.getReg16(0x40, 0x55, 0x02) == 0x136 && env.getReg32(0x40, 0x55, 0x01) == 0x14295u);
+        assert(vrm.writeLoadline(1, 99).error == 0 && env.getReg16(0x40, 0x51, 0x02) == 0x18);
+        for (int lvl = 1; lvl <= 7; ++lvl) {
+            assert(vrm.writeLoadline(1, lvl).error == 0);
+            assert(approxEqual(vrm.readLoadline(1).scaledValue, static_cast<double>(lvl)));
+            assert(vrm.writeLoadline(3, lvl).error == 0);
+            assert(approxEqual(vrm.readLoadline(3).scaledValue, static_cast<double>(lvl)));
+        }
+        assert(approxEqual(vrm.readLoadline(2).scaledValue, 1.0));
+        assert(vrm.writeLoadline(2, 4).error == 0);
+
+        // Bug 6 fix: VRM_PARENT::dis_ocp on vrm3701 rejects wrong-class vrm2308::dis_ocp1!
+        env.trace.clear();
+        assert(vrm.disableOcp(0).error == -ENOTSUP && env.trace.empty());
+
+        // OCP 1..3 + negative clamp + all telemetry channels.
+        assert(vrm.writeOcp(1, -50.0).error == 0 && env.getReg8(0x40, 0x52, 0x64) == 0);
+        assert(vrm.writeOcp(2, 400.0).error == 0 && approxEqual(vrm.readOcp(2).scaledValue, 400.0));
+        env.setReg16(0x40, 0, 0x8b, 200u); // 200*5+245 = 1245 mV
+        env.setReg16(0x40, 0, 0x96, 300u); // 150 W
+        env.setReg16(0x40, 0, 0x8d, 58u);  // 58 C
+        env.setReg16(0x40, 0, 0x88, 375u); // 12000 mV
+        env.setReg16(0x40, 0, 0x89, 15u);  // 15 A
+        env.setReg16(0x40, 0, 0x97, 320u); // 160 W
+        assert(approxEqual(vrm.getVout(1).scaledValue, 1245.0));
+        assert(approxEqual(vrm.getPout(1).scaledValue, 150.0));
+        assert(approxEqual(vrm.getTemp(1).scaledValue, 58.0));
+        assert(approxEqual(vrm.getVin(1).scaledValue, 12000.0));
+        assert(approxEqual(vrm.getIin(1).scaledValue, 15.0));
+        assert(approxEqual(vrm.getPin(1).scaledValue, 160.0));
+
+        // Resume error propagation when startEc fails.
+        env.failStartEc = -EIO;
+        const auto failRes = vrm.readOcp(1);
+        assert(failRes.resumeError == -EIO && failRes.error == -EIO);
+        env.failStartEc = 0;
+    }
+
+    // 5c. vrm3701 FaithfulElfReplay witnesses ALL 6 original bugs cleanly!
+    {
+        MockVrmEnv env;
+        env.refCountedArbitration = false;
+        R8Vrm3701 vrmRep(R8Vrm2308BusMode::Ec, &env, &env, 0x40, R8ExecutionMode::FaithfulElfReplay);
+
+        // Witness 1: wr_vcore2 aliases loop 0!
+        assert(vrmRep.writeVcore(2, 1000).error == 0);
+        assert(env.getReg16(0x40, 0, 0x21) == static_cast<std::uint16_t>((1000 - 245) / 5));
+        assert(env.getReg16(0x40, 1, 0x21) == 0u);
+
+        // Witness 2: wrv(loop, 0) STILL sets bit 11 override!
+        assert(vrmRep.writeVcore(1, 0).error == 0);
+        assert((env.getReg16(0x40, 0, 0xcf) & 0x0800u) != 0u);
+
+        // Witness 3: rdoff skips startec() when override active, and wraps -200 mV!
+        const unsigned stopsBefore = env.stopWrites;
+        const unsigned startsBefore = env.startWrites;
+        assert(approxEqual(vrmRep.readOffset(1).scaledValue, 0.0));
+        assert((env.stopWrites - stopsBefore) == (env.startWrites - startsBefore) + 1u); // leaked!
+        env.stopDepth = 0;
+        assert(vrmRep.writeOffset(1, -200).error == 0);
+        // (0xd8 * 5) & 0xff == 0x38 == +56 instead of -200!
+        assert(approxEqual(vrmRep.readOffset(1).scaledValue, 56.0));
+
+        // Witness 4: LINEAR11 -u bug truncates u=29, m=200 to 0.0 A!
+        env.setReg16(0x40, 0, 0x8c, static_cast<std::uint16_t>((29u << 11) | 200u));
+        assert(approxEqual(vrmRep.getIout(1).scaledValue, 0.0));
+
+        // Witness 5: wr_ll(0) safely traps underflow with -ERANGE instead of UB!
+        assert(vrmRep.writeLoadline(1, 0).error == -ERANGE);
+
+        // Witness 6: dis_ocp jumps to vrm2308::dis_ocp1 (0xef=2, 0x57=0xbf)!
+        assert(vrmRep.disableOcp(0).error == 0);
+        assert(env.getReg8(0x40, 2, 0x57) == 0xbf);
+    }
+}
+
+void testVrm2825Vrm2901AndVrm1356() {
+    // 5d. vrm2825 SafeHardwareWrite vs FaithfulElfReplay.
+    {
+        MockVrmEnv env;
+        // 0x78: bits[2:0]=4 -> iScale1=0.25, bits[7:5]=5 -> iScale2=0.5.
+        env.setReg16(0x42, 0, 0x78, static_cast<std::uint16_t>(4u | (5u << 5)));
+        R8Vrm2825 vrm(static_cast<R8SmbusI2cTransport *>(&env), &env, 0x42,
+                      R8ExecutionMode::SafeHardwareWrite);
+        assert(vrm.initialize() == 0);
+        assert(approxEqual(vrm.currentScale1(), 0.25));
+        assert(approxEqual(vrm.currentScale2(), 0.5));
+        assert(env.stopDepth == 0);
+
+        // Vcore 1..3 + mv <= 4 disable override.
+        assert(vrm.writeVcore(1, 1200).error == 0);
+        assert(approxEqual(vrm.readVcore(1).scaledValue, 1200.0));
+        assert(vrm.writeVcore(1, 0).error == 0);
+        assert(approxEqual(vrm.readVcore(1).scaledValue, 0.0));
+        assert(vrm.writeVcore(1, -5).error == -EINVAL);
+
+        // Rail-2 current scale fix (get_i2 uses iScale2 = 0.5 in Safe mode, iScale1 = 0.25 in Replay).
+        env.setReg16(0x42, 0, 0xa9, 100u);
+        env.setReg16(0x42, 1, 0xa9, 100u);
+        env.setReg16(0x42, 1, 0xa8, 200u); // 1000 mV
+        assert(approxEqual(vrm.getIout(1).scaledValue, 25.0));
+        assert(approxEqual(vrm.getIout(2).scaledValue, 50.0));
+        assert(approxEqual(vrm.getPout(2).scaledValue, 50.0)); // 50A * 1000mV / 1000
+
+        // Rail-2 Loadline table fix: ALL levels 1..8 round-trip cleanly on BOTH rail 1 & rail 2!
+        for (int lvl = 1; lvl <= 8; ++lvl) {
+            assert(vrm.writeLoadline(1, lvl).error == 0);
+            assert(approxEqual(vrm.readLoadline(1).scaledValue, static_cast<double>(lvl)));
+            assert(vrm.writeLoadline(2, lvl).error == 0);
+            assert(approxEqual(vrm.readLoadline(2).scaledValue, static_cast<double>(lvl)));
+        }
+
+        // 10-bit signed offset fix: -1500 mV (step -300 -> 0x2d4, bits[9:8]==10b) round-trips!
+        assert(vrm.writeOffset(1, -1500).error == 0);
+        assert(approxEqual(vrm.readOffset(1).scaledValue, -1500.0));
+        assert(vrm.writeOffset(2, 1500).error == 0);
+        assert(approxEqual(vrm.readOffset(2).scaledValue, 1500.0));
+
+        // OCP 1/2/3 rail-specific scaling + disableOcp(0) -> wr_ocp1(512.0).
+        assert(vrm.writeOcp(1, 200.0).error == 0 && approxEqual(vrm.readOcp(1).scaledValue, 200.0));
+        assert(vrm.writeOcp(2, 150.0).error == 0 && approxEqual(vrm.readOcp(2).scaledValue, 150.0));
+        assert(vrm.writeOcp(3, 60.0).error == 0 && approxEqual(vrm.readOcp(3).scaledValue, 60.0));
+        assert(vrm.writeOcp(1, -10.0).error == 0 && approxEqual(vrm.readOcp(1).scaledValue, 0.0));
+        assert(vrm.disableOcp(0).error == 0 && approxEqual(vrm.readOcp(1).scaledValue, 510.0)); // 255*2
+
+        // Vmin/Vmax & telemetry.
+        assert(vrm.writeVmin(600).error == 0 && approxEqual(vrm.readVmin().scaledValue, 600.0));
+        assert(vrm.writeVmax(1800).error == 0 && approxEqual(vrm.readVmax().scaledValue, 1800.0));
+        env.setReg16(0x42, 0, 0xaa, 62u);
+        env.setReg16(0x42, 0, 0xa7, 384u); // 384 * 31.25 = 12000 mV
+        assert(approxEqual(vrm.getTemp(1).scaledValue, 62.0));
+        assert(approxEqual(vrm.getVin(1).scaledValue, 12000.0));
+        assert(approxEqual(vrm.getVin(3).scaledValue, 12000.0));
+        assert(approxEqual(vrm.getIin(1).scaledValue, 0.0));
+        assert(approxEqual(vrm.getPin(1).scaledValue, 0.0));
+
+        // FaithfulElfReplay witnesses all 3 vrm2825 bugs:
+        R8Vrm2825 vrmRep(static_cast<R8SmbusI2cTransport *>(&env), &env, 0x42,
+                         R8ExecutionMode::FaithfulElfReplay);
+        assert(vrmRep.initialize() == 0);
+        assert(approxEqual(vrmRep.getIout(2).scaledValue, 25.0)); // ignores iScale2!
+        assert(vrmRep.writeLoadline(2, 1).error == 0);
+        assert(approxEqual(vrmRep.readLoadline(2).scaledValue, 5.0)); // CSWTCH.1043 0x2c reads back as level 5!
+        assert(vrmRep.writeOffset(1, -1500).error == 0);
+        assert(approxEqual(vrmRep.readOffset(1).scaledValue, 1060.0)); // 0xd4 * 5 misdecoded positive!
+    }
+
+    // 5e. vrm2901 Strix Halo vs non-SH & startec leak fix vs witness.
+    {
+        MockVrmEnv env;
+        env.setReg16(0x48, 0, 0xe4, 0x0020u); // bit 5 set -> step 5
+        R8Vrm2901 vrmSafe(static_cast<R8SmbusI2cTransport *>(&env), &env, true, 0x48,
+                          R8ExecutionMode::SafeHardwareWrite);
+        assert(vrmSafe.initialize() == 0 && vrmSafe.detectedStepMv() == 5 && env.stopDepth == 0);
+
+        // (0x62 & 0x1f) != 7 returns 0 AND releases startEc cleanly in Safe mode!
+        env.setReg16(0x48, 0, 0x62, 0x0000u);
+        assert(approxEqual(vrmSafe.readVcore(1).scaledValue, 0.0));
+        assert(env.stopDepth == 0 && env.stopWrites == env.startWrites);
+
+        // writeVcore sets 0x62=0x5007 and 0x21=(mv-245)/5; invalid mv < 245 rejected.
+        assert(vrmSafe.writeVcore(1, 0).error == -EINVAL);
+        assert(vrmSafe.writeVcore(1, 1100).error == 0);
+        assert(env.getReg16(0x48, 0, 0x62) == 0x5007u);
+        assert(approxEqual(vrmSafe.readVcore(1).scaledValue, 1100.0));
+        assert(vrmSafe.writeVcore(3, 1350).error == 0);
+        assert(approxEqual(vrmSafe.readVcore(3).scaledValue, 1350.0));
+
+        // FaithfulElfReplay witnesses startec leak on rail 2 when (0x62 & 0x1f) != 7.
+        env.setReg16(0x48, 1, 0x62, 0x0001u);
+        R8Vrm2901 vrmRep(static_cast<R8SmbusI2cTransport *>(&env), &env, true, 0x48,
+                         R8ExecutionMode::FaithfulElfReplay);
+        const unsigned depthBefore = env.stopDepth;
+        assert(approxEqual(vrmRep.readVcore(2).scaledValue, 0.0));
+        assert(env.stopDepth == depthBefore + 1u); // leaked!
+        env.stopDepth = 0;
+
+        // Non-Strix Halo: 490 + 10 * raw8.
+        R8Vrm2901 vrmLegacy(static_cast<R8SmbusI2cTransport *>(&env), &env, false, 0x40,
+                            R8ExecutionMode::SafeHardwareWrite);
+        assert(vrmLegacy.writeVcore(1, 1290).error == 0);
+        assert(approxEqual(vrmLegacy.readVcore(1).scaledValue, 1290.0));
+    }
+
+    // 5f. vrm1356::wr_svid_cmd exact 4B [0xfd] + [0xfe]=0x20/0x1d under R8EcArbitrationGuard!
+    {
+        MockLowLevelBus bus;
+        bus.ecMode = true;
+        bus.ecMailboxStatusScript = {0x80};
+        R8EcPortTransport ec(bus);
+        R8EcSmbusTransport ecSmb(ec);
+        R8Vrm1356Svid vrm(&ecSmb, &ec, 0x40, &ecSmb);
+
+        const auto res = vrm.writeSvidCmd(0x00, 0x33, 0x00000000u);
+        assert(res.error == 0 && res.resumeError == 0 && res.writeAttempted);
+        assert(ec.stopDepth() == 0 && ec.stopWriteCount() == 1 && ec.startWriteCount() == 1);
+
+        // Verify exact EC bank-0 command sequence in ecRamWrites:
+        // stopEc -> [0,0]=0x06 (page=0) -> [0,0]=0x0a (4B block to 0xfd: 00,33,00,00)
+        // -> [0,0]=0x06 (0xfe=0x20) -> [0,0]=0x06 (0xfe=0x1d) -> startEc.
+        std::vector<std::uint8_t> opcodes;
+        for (const auto &wr : bus.ecRamWrites) {
+            if (wr.first == MockLowLevelBus::ecKey(0, 0x00)) opcodes.push_back(wr.second);
+        }
+        assert(opcodes.size() == 4);
+        assert(opcodes[0] == 0x06); // Wr_ECSMB_Byte [0x00]=0x00
+        assert(opcodes[1] == 0x0a); // Wr_ECSMB_Block [0xfd]={0x00,0x33,0x00,0x00}
+        assert(opcodes[2] == 0x06); // Wr_ECSMB_Byte [0xfe]=0x20
+        assert(opcodes[3] == 0x06); // Wr_ECSMB_Byte [0xfe]=0x1d
+        // Check exact 4-byte payload written into bank 0 [0x04..0x07] during step 2,
+        // and final [0x03]=0xfe, [0x04]=0x1d!
+        assert(bus.ecRam[MockLowLevelBus::ecKey(0, 0x03)] == 0xfe);
+        assert(bus.ecRam[MockLowLevelBus::ecKey(0, 0x04)] == 0x1d);
+
+        // Also verify payload order with non-zero (page=2, cmd=0x33, data=0xab) via MockVrmEnv.
+        MockVrmEnv env;
+        R8Vrm1356Svid vrmMock(&env, &env, 0x40);
+        const auto res2 = vrmMock.writeSvidCmd(0x02, 0x33, 0x000000abu);
+        assert(res2.error == 0 && env.stopDepth == 0);
+        assert(env.trace.size() == 4);
+        assert(env.trace[0].op == "wr8" && env.trace[0].cmd == 0x00 && env.trace[0].val == 0x02);
+        assert(env.trace[1].op == "wrblk" && env.trace[1].cmd == 0xfd &&
+               env.trace[1].block == std::vector<std::uint8_t>({0xab, 0x33, 0x02, 0x00}));
+        assert(env.trace[2].op == "wr8" && env.trace[2].cmd == 0xfe && env.trace[2].val == 0x20);
+        assert(env.trace[3].op == "wr8" && env.trace[3].cmd == 0xfe && env.trace[3].val == 0x1d);
+
+        // Fault mid-sequence MUST abort remaining writes AND STILL release startEc!
+        env.trace.clear();
+        env.busOpCount = 0;
+        env.failBusOpAt = 2; // fail on 0xfd block write
+        const auto failRes = vrmMock.writeSvidCmd(0x00, 0x33, 0x00);
+        assert(failRes.error == -EIO && env.stopDepth == 0);
+        assert(env.trace.size() == 1); // never wrote 0xfe=0x20 or 0xfe=0x1d!
+    }
+}
+
+// ===========================================================================
+// Group 6: R8DynamicFreqController (GET_DYNAMIC_FREQ, SAGV guard, get_sa_pll_status)
+// ===========================================================================
+void testDynamicFreqController() {
+    const std::uint64_t kMchbar = 0x00000002fed10000ULL;
+
+    // 6a. GET_DYNAMIC_FREQ + SAGV switch for all 4 points (0->1, 1->2, 2->3, 3->1) + restore.
+    for (std::uint8_t cur = 0; cur < 4; ++cur) {
+        MockLowLevelBus bus;
+        bus.memSeq[kMchbar + 0x5da4] = {0x80000022ULL, 0x00000000ULL, 0x00000000ULL, 0x00000000ULL};
+        bus.mem[kMchbar + 0x5da0] = cur;
+        // MSR 0x150: first read busy (bit 63), second ready, third post-poll final read.
+        bus.msrSeq[0x150] = {0x8000000000000000ULL, 0x0000000000123456ULL, 0x0000000000123456ULL};
+
+        R8DynamicFreqConfig cfg;
+        cfg.mchbarBase = kMchbar;
+        R8DynamicFreqController ctrl(bus, cfg);
+
+        std::uint32_t outVal = 0;
+        R8SagvReadTrace trace;
+        const std::uint8_t target = static_cast<std::uint8_t>((cur << 5) | 0x03u);
+        assert(ctrl.readMemTimingWithSagvGuard(0x12, target, 4, 0x0ff0ULL, outVal, &trace) == 0);
+        assert(outVal == 0x45u);
+        assert(trace.initialSagvPoint == cur);
+        assert(trace.sagvSwitched && trace.sagvRestored && trace.restoreError == 0);
+        const std::uint8_t expectedAlt = (cur == 3u) ? 1u : static_cast<std::uint8_t>(cur + 1u);
+        assert(trace.alternateSagvPoint == expectedAlt);
+        assert(trace.mailboxPolls == 2);
+        assert(trace.ocMailboxPolls == 2);
+
+        // Verify ALL MMIO writes hit kMchbar + offset (ZERO writes to physical 0x5da0/0x5da4!).
+        for (const auto &op : bus.memLog) {
+            if (op.write) assert(op.phys >= kMchbar && op.phys < kMchbar + 0x10000);
+        }
+        // Final SAGV write must restore original point `cur`.
+        assert(bus.mem[kMchbar + 0x5da0] == cur);
+
+        // Verify exact MSR 0x150 write command word.
+        assert(!bus.msrLog.empty() && bus.msrLog[0].write && bus.msrLog[0].reg == 0x150);
+        const std::uint64_t expectedCmd =
+            (static_cast<std::uint64_t>(0x8000001eu | (0x12u << 8) | (static_cast<std::uint32_t>(target) << 16)) << 32);
+        assert(bus.msrLog[0].value == expectedCmd);
+    }
+
+    // 6b. Non-matching SAGV point skips switch completely; MSR failure STILL restores SAGV!
+    {
+        MockLowLevelBus bus;
+        bus.memSeq[kMchbar + 0x5da4] = {0x00000000ULL};
+        bus.mem[kMchbar + 0x5da0] = 1u;
+        bus.msrSeq[0x150] = {0x000000000000abcdULL, 0x000000000000abcdULL};
+
+        R8DynamicFreqConfig cfg;
+        cfg.mchbarBase = kMchbar;
+        cfg.maxMailboxPolls = 5;
+        cfg.maxOcMailboxPolls = 4;
+        R8DynamicFreqController ctrl(bus, cfg);
+
+        std::uint32_t outVal = 0;
+        R8SagvReadTrace trace;
+        assert(ctrl.readMemTimingWithSagvGuard(0x01, static_cast<std::uint8_t>(2u << 5), 0, 0xffffULL, outVal, &trace) == 0);
+        assert(!trace.sagvSwitched && !trace.sagvRestored && outVal == 0xabcdu);
+
+        // MSR timeout while switched MUST still restore original SAGV point 1!
+        bus.msrSeq[0x150] = {0x8000000000000000ULL};
+        bus.msrSeqIdx.clear();
+        assert(ctrl.readMemTimingWithSagvGuard(0x01, static_cast<std::uint8_t>(1u << 5), 0, 0xffffULL, outVal, &trace) == -ETIMEDOUT);
+        assert(outVal == 0);
+        assert(trace.sagvSwitched && trace.sagvRestored && trace.restoreError == 0);
+        assert(bus.mem[kMchbar + 0x5da0] == 1u);
+
+        // GET_DYNAMIC_FREQ timeout returns -ETIMEDOUT (Safe) vs fall-through (Replay).
+        bus.memSeq[kMchbar + 0x5da4] = {0x80000022ULL};
+        bus.memSeqIdx.clear();
+        std::uint8_t pt = 0x77;
+        assert(ctrl.getDynamicFreq(pt) == -ETIMEDOUT && pt == 0);
+
+        cfg.mode = R8ExecutionMode::FaithfulElfReplay;
+        R8DynamicFreqController ctrlRep(bus, cfg);
+        assert(ctrlRep.getDynamicFreq(pt) == 0 && pt == 1u);
+    }
+
+    // 6c. getSaPllStatus (Rd_MMIO64(0x5848) replacing removed get_ngu_freq; 0 -> 48 fallback!).
+    {
+        MockLowLevelBus bus;
+        R8DynamicFreqConfig cfg;
+        cfg.mchbarBase = kMchbar;
+        R8DynamicFreqController ctrl(bus, cfg);
+
+        bus.mem[kMchbar + 0x5848] = 0x340000002a000000ULL; // hi=52, mid=42
+        R8SaPllStatus pll;
+        assert(ctrl.getSaPllStatus(pll) == 0);
+        assert(pll.rawNguRatio == 52u && pll.effectiveNguRatio == 52u && pll.midField == 42u);
+
+        // Zero bits[63:56] MUST fall back to 48 (0x30), NOT old 30 (0x1e)!
+        bus.mem[kMchbar + 0x5848] = 0x0000000018000000ULL;
+        assert(ctrl.getSaPllStatus(pll) == 0);
+        assert(pll.rawNguRatio == 0u && pll.effectiveNguRatio == 48u && pll.midField == 24u);
+    }
+}
+
+// ===========================================================================
+// Group 7: r8BusVrmActions() Offline Capture Decoding & Negative Checks
+// ===========================================================================
+void testBusVrmPanelActions() {
+    const PanelActionTable &table = r8BusVrmActions();
+    assert(table.entries != nullptr && table.count == 5);
+    assert(findPanelActionInTable(table, "global", "r8-ec-i2c-transport") != nullptr);
+    assert(findPanelActionInTable(table, "nvl", "r8-nvl-i2c-master") != nullptr);
+    assert(findPanelActionInTable(table, "global", "r8-mb-smb-probe") != nullptr);
+    assert(findPanelActionInTable(table, "global", "r8-vrm-controller") != nullptr);
+    assert(findPanelActionInTable(table, "nvl", "r8-dynamic-freq") != nullptr);
+    assert(findPanelActionInTable(table, "global", "nonexistent") == nullptr);
+
+    auto runAction = [&](const char *board, const char *action, const std::string &inputsJson) {
+        const PanelAction *pa = findPanelActionInTable(table, board, action);
+        assert(pa != nullptr && !pa->editable);
+        BoardPanelResult res;
+        res.board = board;
+        res.action = action;
+        const auto parsed = capture_json::Parser(inputsJson).parse();
+        pa->decode(parsed, res, nullptr);
+        return res;
+    };
+
+    auto findField = [](const BoardPanelResult &r, const std::string &id) -> const BoardPanelField * {
+        for (const auto &f : r.fields) {
+            if (f.control == id) return &f;
+        }
+        return nullptr;
+    };
+
+    // 1. r8-ec-i2c-transport (safe balanced nesting).
+    {
+        const auto r = runAction("global", "r8-ec-i2c-transport",
+            "{\"mode\":\"safe\",\"addr\":64,\"reg\":1,\"status\":[0,128],\"payload\":[17,34,51,68]}");
+        assert(findField(r, "rc")->raw == "0");
+        assert(findField(r, "ec_arb_writes")->raw == "1/1");
+        assert(findField(r, "payload")->raw == "11223344");
+    }
+
+    // 2. r8-nvl-i2c-master (MST_ACTIVITY busy rejected in safe, bypassed in replay).
+    {
+        const auto rSafe = runAction("nvl", "r8-nvl-i2c-master",
+            "{\"mode\":\"safe\",\"addr\":64,\"cmd\":153,\"ic_status\":\"0x21\",\"raw_intr\":\"0x10\",\"abrt_src\":\"0x0\",\"rx_byte\":90}");
+        assert(findField(rSafe, "rc")->display == "error");
+        const auto rRep = runAction("nvl", "r8-nvl-i2c-master",
+            "{\"mode\":\"replay\",\"addr\":64,\"cmd\":153,\"ic_status\":\"0x21\",\"raw_intr\":\"0x10\",\"abrt_src\":\"0x0\",\"rx_byte\":90}");
+        assert(findField(rRep, "rc")->raw == "0" && findField(rRep, "rx_byte")->display == "90");
+    }
+
+    // 3. r8-mb-smb-probe (NVL MMIO timeout -> bus_error in safe, hit in replay).
+    {
+        const auto rSafe = runAction("global", "r8-mb-smb-probe",
+            "{\"mode\":\"safe\",\"is_nvl\":true,\"is_arl\":false,\"addr\":32,\"hst_sts\":[0,1,1,1,1]}");
+        assert(findField(rSafe, "pci_did")->raw == "0x6e23");
+        assert(findField(rSafe, "probe_status")->raw == "bus_error");
+
+        const auto rHit = runAction("global", "r8-mb-smb-probe",
+            "{\"mode\":\"safe\",\"is_nvl\":false,\"is_arl\":true,\"addr\":32,\"hst_sts\":[0,2]}");
+        assert(findField(rHit, "pci_did")->raw == "0x7f23");
+        assert(findField(rHit, "probe_status")->raw == "hit");
+    }
+
+    // 4. r8-vrm-controller (LINEAR11 safe vs replay, and checkvrm NVL 0x5254 -> 0x17).
+    {
+        const auto rLinSafe = runAction("global", "r8-vrm-controller",
+            "{\"mode\":\"safe\",\"controller\":\"vrm3701_linear11\",\"raw_iout\":\"0xe8c8\"}");
+        assert(std::stod(findField(rLinSafe, "raw_iout")->display) == 25.0);
+
+        const auto rLinRep = runAction("global", "r8-vrm-controller",
+            "{\"mode\":\"replay\",\"controller\":\"vrm3701_linear11\",\"raw_iout\":\"0xe8c8\"}");
+        assert(std::stod(findField(rLinRep, "raw_iout")->display) == 0.0);
+
+        const auto rChk = runAction("global", "r8-vrm-controller",
+            "{\"mode\":\"safe\",\"controller\":\"checkvrm\",\"is_strix_halo\":false,\"is_nvl\":true,\"mobo\":\"NVL\",\"probe_sts\":128,\"mfr_id\":\"0x5254\"}");
+        assert(findField(rChk, "vrm_code")->raw == "0x17");
+        assert(findField(rChk, "vrm_code")->display == "vrm3701");
+        assert(findField(rChk, "type_id")->raw == "0x0e76");
+    }
+
+    // 5. r8-dynamic-freq (SAGV point 3 -> 1 -> restored, SA PLL zero-fallback 48).
+    {
+        const auto rDyn = runAction("nvl", "r8-dynamic-freq",
+            "{\"mode\":\"safe\",\"mchbar\":\"0x2fed10000\",\"cur_sagv\":3,\"reg\":18,\"target\":99,\"shift\":4,\"mask\":\"0x0ff0\",\"msr_150_reply\":\"0x0000000000000450\",\"sa_pll_raw\":\"0x0000000018000000\"}");
+        assert(findField(rDyn, "sagv_switch")->raw == "3/1/yes");
+        assert(findField(rDyn, "timing_val")->raw == "69");
+        assert(findField(rDyn, "sa_pll_ngu")->display == "48");
+        assert(findField(rDyn, "sa_pll_mid")->raw == "24");
+    }
+
+    // Mutation/negative test: non-empty edit override on read-only action MUST throw!
+    {
+        bool threw = false;
+        try {
+            const PanelAction *pa = findPanelActionInTable(table, "nvl", "r8-dynamic-freq");
+            BoardPanelResult res;
+            std::map<std::string, std::string> badEdits;
+            badEdits["x"] = "1";
+            const auto parsed = capture_json::Parser("{\"mode\":\"safe\"}").parse();
+            pa->decode(parsed, res, &badEdits);
+        } catch (const std::invalid_argument &) {
+            threw = true;
+        }
+        assert(threw);
+    }
+}
+
+} // namespace
+
+int main() {
+    testSafeMmioWindow();
+    testEcPortAndSmbusTransport();
+    testNvlI2cMaster();
+    testMbSmbTransport();
+    testCheckVrmAndFactory();
+    testVrm2308AndVrm3701();
+    testVrm2825Vrm2901AndVrm1356();
+    testDynamicFreqController();
+    testBusVrmPanelActions();
+    std::cout << "r8_bus_vrm core: 9 scenario groups passed\n";
+    return 0;
+}

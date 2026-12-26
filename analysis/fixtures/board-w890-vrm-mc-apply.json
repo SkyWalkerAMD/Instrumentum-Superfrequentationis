@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "vrm-mc-apply",
+  "inputs": {
+    "row": 0,
+    "edits": {"lineEdit_13": "1250", "lineEdit_14": "1500", "lineEdit_15": "1.25"},
+    "combos": {"comboBox_17": 2, "comboBox_18": 1, "comboBox_19": 9, "comboBox_20": 14},
+    "base_0x80": {
+      "vout_exponent": -8,
+      "selected_page": 1,
+      "initial_gate": 2,
+      "pages": [[10, 11, 12, 13, 14, 15], [20, 21, 22, 23, 24, 25]]
+    },
+    "refresh_0xac": {
+      "selector": 1935,
+      "gamer_values": [[11.9, 22.7, 1.25, 2.9, 52.75, 239], [31.9, 42.7, 2.5, 1.9, 1, 182]]
+    }
+  }
+}

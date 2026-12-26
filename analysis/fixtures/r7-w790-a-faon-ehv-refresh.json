@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "faon-ehv-voltage-refresh",
+  "inputs": {
+    "source_build": "windows-1506",
+    "readbacks": {"faon": [49, 206, 0, 240], "ehv": [88, 167, 131, 112]}
+  }
+}

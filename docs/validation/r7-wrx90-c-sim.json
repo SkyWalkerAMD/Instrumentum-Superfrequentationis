@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "platform": "WRX90E",
+  "shared_platform": "TRX50",
+  "track": "C",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "panel": "tr5_mb2",
+  "action": "mb2-named-refresh",
+  "edition": "windows",
+  "editable": true,
+  "hardware_accessed": false,
+  "native_executables_launched": false,
+  "legacy_quirk": ["tr5_windows_refresh_samples_only_nonempty_edits_after_first"],
+  "publication_evidence_owner": "TRX50 D verified the common 14 label setters, Enable read/set, and four offset placeholders. The shared C++ publisher accepts either board's ordered cache.",
+  "evidence": {
+    "acquisition": "docs/validation/r7-wrx90-c-rea.json",
+    "acquisition_sha256": "0523180ee3447038fe09c78fc2d16d145fec461b089922765b52b868c3298c15",
+    "presentation": "docs/validation/r7-trx50-d-rea.json",
+    "presentation_sha256": "19e6db498851413c4b61690fde39ef8ffdc79edc90ba65a5ca1b3cf9e63e193a",
+    "pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "pe_rva": {"meta_method_0":"0xd9dcc0", "constructor":"0xce5520", "refresh":"0xce67a0", "fixed_mode":"0xce6eef", "publication":"0xce70ca", "checkbox_set":"0xce7467", "gate_store":"0xce746d"},
+    "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "elf_shared_refresh_rva": "0x9cd670"
+  },
+  "capture": {
+    "history": "1 to 32 refreshes of one named board. The first is the constructor refresh. Each stage contains the complete current sample and an edits object. Missing named rail edit texts in a stage are empty. Missing clock edits retain the clock text from the preceding stage. Overrides affect the final stage only.",
+    "probes": ["responds_at_d2", "responds_at_6c"],
+    "step": {"selectors":"Five triples [voltage word, offset word, mode byte] in selector order. The MC offset component is unused.", "smb":"Two bytes for C1V0 and 1.8VPLL.", "loadline":"Four helper levels (1..8) from the fixed addresses 0x88,0xa0,0xac,0xb0.", "clocks":"Three finite getter results in external CLK1, external CLK0, internal CLK1 order.", "enable":"One byte for the final Enable read.", "edits":"Object keyed by original QLineEdit names.", "stop_before":"Optional named callback in the last stage, for example lineEdit_7/ec/8, label/label_35 or checkbox/set. The callback must occur on that actual path."},
+    "acquisition_order":["lineEdit","lineEdit_20","lineEdit_2","lineEdit_21","lineEdit_5","lineEdit_23","lineEdit_3","lineEdit_22","lineEdit_7","lineEdit_12","lineEdit_4","lineEdit_8","lineEdit_13"],
+    "published_label_order":["label_8","label_9","label_10","label_11","label_12","label_14","label_25","label_35","label_40","label_42","label_47","label_48","label_20","label_27"],
+    "cache_display": "Each readout field pairs its current decimal cached number in raw with its actual last published widget text in display. The checkbox has its current reply byte only after the read returns. Before the first setter its observed state is Unobserved.",
+    "observable_state": ["first_refresh", "queried_edits", "sampled_edits", "callback_order", "completed_refreshes", "published_labels", "enable_read_returned", "checkbox_setter_returned"]
+  },
+  "public_fixtures": [
+    {"file":"analysis/fixtures/r7-wrx90-c-opening.json","sha256":"08507af7d60fbf81fd57285b554399681b389e113a8a29e666402a1f8b919e24","clocks":["100.5","100"],"published":["1045","1015","1125","1780","1090","1085","1015","2400","15","10","25","20","2","4"],"enable_raw":"16","checked":"false","sampled_fields":13,"first_refresh":["true","false"]},
+    {"file":"analysis/fixtures/r7-wrx90-c-sparse.json","sha256":"b0a84e6c504a49300020ce77ae3ecf31ff374d3881cf271cfeeb67158f2d0c3c","sampled_edits":["lineEdit_20","lineEdit_2","lineEdit_8"],"published":["1045","0","1125","1780","1090","1085","1015","2400","30","10","25","20","4","4"],"enable_raw":"24","checked":"true","completed_refreshes":3},
+    {"file":"analysis/fixtures/r7-wrx90-c-mc-pending.json","sha256":"4bb50d78ce9b02458fafcdcf85afb58b9f79d3d173fc67370a1990af20d061b3","stop_before":"lineEdit_7/ec/5","label_14":{"raw":"1132","display":"1117"},"completed_refreshes":2,"published_labels":0,"clock_1":"101","clock_0_visible":false,"checked_retained":"true","same_capture_without_stop":{"raw":"1100","display":"1100"}}
+  ],
+  "validation": {
+    "public_entry_points": ["decodeBoardPanelCapture", "simulateBoardPanelEdit"],
+    "registration_in_test": "The public ef08469 board registry compiled with the two named action rows. All calls used the normal bounded JSON envelope and PCI/DMI route.",
+    "compilers": ["LLVM-MinGW, strict C++11 -Wall -Wextra -Werror -Wconversion -Wsign-conversion","MSVC, /std:c++14 /permissive- /W4 /WX"],
+    "core_test_per_compiler": {"accepted_public_captures":29,"rejected_public_captures":23,"direct_publisher_prefixes":17,"rejected_publisher_prefixes":1},
+    "pinned_original_recheck": {"windows_acquisition_returned_refreshes":107,"windows_acquisition_starts":833,"windows_acquisition_original_instructions":51959,"resumed_acquisition_observations":17,"shared_presentation_recheck":"The separate D evidence also reproduced 24 Windows and 24 Linux original refreshes."},
+    "differential_per_compiler": {"public_calls":154,"distinct_inputs":125,"acquisition_returned":107,"acquisition_paused":17,"shared_publication_returned":24,"shared_publication_paused":6,"compared_field_values":5372,"ordered_readout_lists":154,"callback_counts":124,"whole_callback_order_hashes":107},
+    "differential_inputs": "For each original C series, the public decoder receives the history from construction to each observed return and to each recorded pause. All 24 D Windows cases and six stored pre-callback views additionally check the common publisher. Input duplication comes from independent original panel instances and repeated prefixes.",
+    "core_test": "gui/tests/r7_wrx90_c_core_test.cpp"
+  },
+  "limits": "Getter returns and Qt widgets are simulated. The capture reports state at original callback boundaries. Display repaint timing, provider error behavior and physical hardware remain unmeasured."
+}

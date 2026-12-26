@@ -1,0 +1,7374 @@
+{
+  "schema": "octool.r6.trx50.adversarial.v1",
+  "platform": "TRX50",
+  "hardware_accessed": false,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "instruction_windows": [
+    {
+      "source": "elf",
+      "rva": "0x9c84be",
+      "bytes": "e8fdb89eff",
+      "instruction": "call 0x3b3dc0"
+    },
+    {
+      "source": "elf",
+      "rva": "0x9c84ce",
+      "bytes": "e8edb89eff",
+      "instruction": "call 0x3b3dc0"
+    },
+    {
+      "source": "elf",
+      "rva": "0x9c8725",
+      "bytes": "89c0",
+      "instruction": "mov eax, eax"
+    },
+    {
+      "source": "elf",
+      "rva": "0x9c888e",
+      "bytes": "488bb080020000",
+      "instruction": "mov rsi, qword ptr [rax + 0x280]"
+    },
+    {
+      "source": "elf",
+      "rva": "0x9c88e2",
+      "bytes": "488bb070020000",
+      "instruction": "mov rsi, qword ptr [rax + 0x270]"
+    },
+    {
+      "source": "elf",
+      "rva": "0x235a88",
+      "bytes": "e8e3d1ffff",
+      "instruction": "call 0x232c70"
+    },
+    {
+      "source": "elf",
+      "rva": "0x235aa6",
+      "bytes": "f20f2cc8",
+      "instruction": "cvttsd2si ecx, xmm0"
+    },
+    {
+      "source": "elf",
+      "rva": "0x235aaf",
+      "bytes": "e91cd0ffff",
+      "instruction": "jmp 0x232ad0"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232c9b",
+      "bytes": "837f5801",
+      "instruction": "cmp dword ptr [rdi + 0x58], 1"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232cc5",
+      "bytes": "e876f8ffff",
+      "instruction": "call 0x232540"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232d75",
+      "bytes": "e8e6f7ffff",
+      "instruction": "call 0x232560"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232d81",
+      "bytes": "e8daf7ffff",
+      "instruction": "call 0x232560"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232d8d",
+      "bytes": "0f8e2fffffff",
+      "instruction": "jle 0x232cc2"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232b2d",
+      "bytes": "e80efaffff",
+      "instruction": "call 0x232540"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232bf5",
+      "bytes": "e866f9ffff",
+      "instruction": "call 0x232560"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232c01",
+      "bytes": "e85af9ffff",
+      "instruction": "call 0x232560"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232c0d",
+      "bytes": "0f8e17ffffff",
+      "instruction": "jle 0x232b2a"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232466",
+      "bytes": "e8c5b08400",
+      "instruction": "call 0xa7d530"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232480",
+      "bytes": "d3fb",
+      "instruction": "sar ebx, cl"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232482",
+      "bytes": "21d8",
+      "instruction": "and eax, ebx"
+    },
+    {
+      "source": "elf",
+      "rva": "0x23254e",
+      "bytes": "e8fdfeffff",
+      "instruction": "call 0x232450"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232574",
+      "bytes": "e8d7feffff",
+      "instruction": "call 0x232450"
+    },
+    {
+      "source": "elf",
+      "rva": "0x232579",
+      "bytes": "3c01",
+      "instruction": "cmp al, 1"
+    },
+    {
+      "source": "elf",
+      "rva": "0x23257b",
+      "bytes": "0f94c0",
+      "instruction": "sete al"
+    },
+    {
+      "source": "elf",
+      "rva": "0x9c64b3",
+      "bytes": "e8e87ea0ff",
+      "instruction": "call 0x3ce3a0"
+    },
+    {
+      "source": "elf",
+      "rva": "0x9c64bf",
+      "bytes": "e87c6da0ff",
+      "instruction": "call 0x3cd240"
+    },
+    {
+      "source": "elf",
+      "rva": "0x9c660e",
+      "bytes": "e80d6a9eff",
+      "instruction": "call 0x3ad020"
+    },
+    {
+      "source": "elf",
+      "rva": "0x9c6668",
+      "bytes": "e8b3699eff",
+      "instruction": "call 0x3ad020"
+    },
+    {
+      "source": "elf",
+      "rva": "0x3a42e8",
+      "bytes": "7496",
+      "instruction": "je 0x3a4280"
+    },
+    {
+      "source": "elf",
+      "rva": "0x3a48c3",
+      "bytes": "0f84effeffff",
+      "instruction": "je 0x3a47b8"
+    },
+    {
+      "source": "elf",
+      "rva": "0x9cf7ab",
+      "bytes": "e840df9dff",
+      "instruction": "call 0x3ad6f0"
+    },
+    {
+      "source": "elf",
+      "rva": "0x9cf914",
+      "bytes": "e857ddffff",
+      "instruction": "call 0x9cd670"
+    },
+    {
+      "source": "elf",
+      "rva": "0x3ad739",
+      "bytes": "e8c271ffff",
+      "instruction": "call 0x3a4900"
+    }
+  ],
+  "original_replays": 109,
+  "original_counts": {
+    "fallback_constructor_scenarios": 8,
+    "fallback_clicks": 16,
+    "fallback_refreshes": 13,
+    "main_window_clicks": 16,
+    "amd_status_primitive_runs": 28,
+    "amd_status_button_scenarios": 28
+  },
+  "public_captures": 79,
+  "public_input_counts": {
+    "click": 17,
+    "power": 13,
+    "main": 17,
+    "amd": 29,
+    "invalid": 3
+  },
+  "matched_ordered_frames_or_launches": {
+    "click": 482,
+    "power": 240,
+    "main": 238,
+    "amd": 88,
+    "invalid": 0
+  },
+  "independent_sequences": 16,
+  "same_process": true,
+  "probe_source": "analysis/tools/r6-workstation-boundary-probe.cpp",
+  "public_inputs_sha256": "c9619a5f855d5b29b2bb50a7b50c884ed2da82b7a18d1691006be76e8ed55304",
+  "public_results_sha256": "bff6af77e2edd62231b9cec7dee613911198f9e0ffce9d3625da1dca38d675b5",
+  "legacy_quirk": [
+    "tr5_fallback_amd_status_recheck_reissues_transfer",
+    "tr5_fallback_ll2_reads_other_edit",
+    "tr5_fallback_loadline_uses_fixed_88_a0",
+    "tr5_fallback_amd_ocp_overflow_writes_zero",
+    "tr5_fallback_zero_offset_displays_out_of_range_vcore",
+    "tr5_loadline_refused_page_writes_old_page",
+    "tr5_loadline_restore_forces_ec_mode_two"
+  ],
+  "new_legacy_quirk": [
+    "tr5_fallback_amd_status_recheck_reissues_transfer"
+  ],
+  "fallback_sequences": [
+    {
+      "probes": [
+        false,
+        false,
+        false
+      ],
+      "steps": [
+        {
+          "edit_13": "7",
+          "edit_15": "4",
+          "source_for_15": 13,
+          "wait": null,
+          "words_sha256": "77445574eedeee8f8f20f646996a58b7b7af4b73f92f1183ed3d2784f9bce81f",
+          "reaches_refresh": 1,
+          "power_outcome": "returned",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "750",
+            "label_40": "0",
+            "label_20": "2",
+            "label_21": "3",
+            "label_27": "7"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 3,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 52
+            },
+            {
+              "op": "vcore/request",
+              "issue": 4,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 5,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 1
+            }
+          ]
+        },
+        {
+          "edit_13": "2",
+          "edit_15": "1",
+          "source_for_15": null,
+          "wait": [
+            10,
+            "ec-smb",
+            "page",
+            132,
+            0
+          ],
+          "words_sha256": "d2d1d3bac74ef4dc7ee36c35678f795280266ef3d1a4c3fc2415021484a63434",
+          "reaches_refresh": 0
+        }
+      ]
+    },
+    {
+      "probes": [
+        false,
+        false,
+        true
+      ],
+      "steps": [
+        {
+          "edit_13": "7",
+          "edit_15": "4",
+          "source_for_15": 13,
+          "wait": null,
+          "words_sha256": "0e6930c79ba6f33b1b21d999524952e3d97d15ba2587dbef6236325291ae2996",
+          "reaches_refresh": 1,
+          "power_outcome": "returned",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "755",
+            "label_40": "0",
+            "label_20": "7",
+            "label_21": "3",
+            "label_27": "7"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 3,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 52
+            },
+            {
+              "op": "vcore/request",
+              "issue": 4,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 5,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 1
+            }
+          ]
+        },
+        {
+          "edit_13": "3",
+          "edit_15": "1",
+          "source_for_15": 13,
+          "wait": null,
+          "words_sha256": "de706a73dd654e1664b70dd36ddd481e82ed3d4255fb84dfab8ed019dd0e733d",
+          "reaches_refresh": 1,
+          "power_outcome": "waiting lla0p0/word/1",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "755",
+            "label_40": "0",
+            "label_20": "7",
+            "label_21": "3",
+            "label_27": "7"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 50
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 52
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probes": [
+        false,
+        true,
+        false
+      ],
+      "steps": [
+        {
+          "edit_13": "7",
+          "edit_15": "4",
+          "source_for_15": 13,
+          "wait": null,
+          "words_sha256": "ce22e8c039b85d0363660f61989ebd5286f20ff5b3968ed8aa48a2783fd2b125",
+          "reaches_refresh": 1,
+          "power_outcome": "returned",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "20720",
+            "label_40": "0",
+            "label_20": "2",
+            "label_21": "3",
+            "label_27": "7"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 3,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 52
+            },
+            {
+              "op": "vcore/request",
+              "issue": 4,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 5,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 1
+            }
+          ]
+        },
+        {
+          "edit_13": "4",
+          "edit_15": "1",
+          "source_for_15": 13,
+          "wait": null,
+          "words_sha256": "a174682c240f145dfa4f0877cb521a26ff28ec25538acd2141e313e140d1fb4e",
+          "reaches_refresh": 1,
+          "power_outcome": "returned",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "0",
+            "label_40": "-640",
+            "label_20": "2",
+            "label_21": "8",
+            "label_27": "4"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 50
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 52
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probes": [
+        false,
+        true,
+        true
+      ],
+      "steps": [
+        {
+          "edit_13": "7",
+          "edit_15": "4",
+          "source_for_15": 13,
+          "wait": null,
+          "words_sha256": "39b35747080b07e8c689deff566c46af1a32b29b4911a2cf16c0b7ce2cda063c",
+          "reaches_refresh": 1,
+          "power_outcome": "returned",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "750",
+            "label_40": "0",
+            "label_20": "6",
+            "label_21": "3",
+            "label_27": "7"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 3,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 52
+            },
+            {
+              "op": "vcore/request",
+              "issue": 4,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 5,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 1
+            }
+          ]
+        },
+        {
+          "edit_13": "5",
+          "edit_15": "1",
+          "source_for_15": null,
+          "wait": [
+            13,
+            "ec-smb",
+            "page",
+            160,
+            0
+          ],
+          "words_sha256": "fd316fc45c5fdb7b704f5a3b905581ae11f2701fd51c0ffb35ed0de30a38c87f",
+          "reaches_refresh": 0
+        }
+      ]
+    },
+    {
+      "probes": [
+        true,
+        false,
+        false
+      ],
+      "steps": [
+        {
+          "edit_13": "7",
+          "edit_15": "4",
+          "source_for_15": 15,
+          "wait": null,
+          "words_sha256": "b3f00dba5416b2027e5aed57f4fa9547ee6135097cc3ad5b54a34e3cb2e2d73f",
+          "reaches_refresh": 1,
+          "power_outcome": "returned",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "755",
+            "label_40": "0",
+            "label_20": "2",
+            "label_21": "73",
+            "label_27": "7"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 3,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 52
+            },
+            {
+              "op": "vcore/request",
+              "issue": 4,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 5,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 1
+            }
+          ]
+        },
+        {
+          "edit_13": "6",
+          "edit_15": "1",
+          "source_for_15": 15,
+          "wait": null,
+          "words_sha256": "cefbf1326201b86daaf598ca319caf7997c1e60273d8bcd2cddee60d31a1a5ec",
+          "reaches_refresh": 1,
+          "power_outcome": "returned",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "755",
+            "label_40": "0",
+            "label_20": "2",
+            "label_21": "73",
+            "label_27": "6"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 50
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 52
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probes": [
+        true,
+        false,
+        true
+      ],
+      "steps": [
+        {
+          "edit_13": "7",
+          "edit_15": "4",
+          "source_for_15": 15,
+          "wait": null,
+          "words_sha256": "5ab0258e0947477d08c803f873cd45ac2cb981f15a6119ba7840c507b4fec937",
+          "reaches_refresh": 1,
+          "power_outcome": "returned",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "20720",
+            "label_40": "0",
+            "label_20": "6",
+            "label_21": "73",
+            "label_27": "7"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 3,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 52
+            },
+            {
+              "op": "vcore/request",
+              "issue": 4,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 5,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 1
+            }
+          ]
+        },
+        {
+          "edit_13": "7",
+          "edit_15": "1",
+          "source_for_15": 15,
+          "wait": null,
+          "words_sha256": "cec24ae6d5e3d003b55df794e13abbf28b6b84fa27ce8e6bffc41117f3aaef92",
+          "reaches_refresh": 1,
+          "power_outcome": "waiting lla0p0/word/1",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "20720",
+            "label_40": "0",
+            "label_20": "6",
+            "label_21": "73",
+            "label_27": "7"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 50
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x84",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 52
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probes": [
+        true,
+        true,
+        false
+      ],
+      "steps": [
+        {
+          "edit_13": "7",
+          "edit_15": "4",
+          "source_for_15": 15,
+          "wait": null,
+          "words_sha256": "db27e2d41ce82a67db13c9ddab8a5b9724c35dc70c6d64fde1a9f385cc8d9d71",
+          "reaches_refresh": 1,
+          "power_outcome": "returned",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "750",
+            "label_40": "0",
+            "label_20": "2",
+            "label_21": "73",
+            "label_27": "7"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 3,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 52
+            },
+            {
+              "op": "vcore/request",
+              "issue": 4,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 5,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 1
+            }
+          ]
+        },
+        {
+          "edit_13": "2",
+          "edit_15": "1",
+          "source_for_15": 15,
+          "wait": [
+            18,
+            "ec-ram",
+            "mode",
+            4,
+            0
+          ],
+          "words_sha256": "6c2aaaab13f1f9bf2838a0028b20b755384d139d75ddd87b8c8c1dd509a5fd8a",
+          "reaches_refresh": 0
+        }
+      ]
+    },
+    {
+      "probes": [
+        true,
+        true,
+        true
+      ],
+      "steps": [
+        {
+          "edit_13": "7",
+          "edit_15": "4",
+          "source_for_15": 15,
+          "wait": null,
+          "words_sha256": "05bca4d8555a3cbd7533ccc4af780e96f8b6888b49dc6f952f592e80ba9290f8",
+          "reaches_refresh": 1,
+          "power_outcome": "returned",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "755",
+            "label_40": "0",
+            "label_20": "6",
+            "label_21": "73",
+            "label_27": "7"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 3,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 52
+            },
+            {
+              "op": "vcore/request",
+              "issue": 4,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 51
+            },
+            {
+              "op": "vcore/request",
+              "issue": 5,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 1
+            }
+          ]
+        },
+        {
+          "edit_13": "3",
+          "edit_15": "1",
+          "source_for_15": 15,
+          "wait": null,
+          "words_sha256": "349e1ad080dd12e572447bc13b4c04b2c9bc43c4dbc9789a6de89c1249f03e59",
+          "reaches_refresh": 1,
+          "power_outcome": "waiting lla0p0/word/1",
+          "published": {
+            "d1_6": "100",
+            "d1_5": "102",
+            "checkBox": "false",
+            "label_8": "755",
+            "label_40": "0",
+            "label_20": "6",
+            "label_21": "73",
+            "label_27": "7"
+          },
+          "phase_samples": [
+            {
+              "op": "vcore/request",
+              "issue": 1,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000020",
+              "polls": 50
+            },
+            {
+              "op": "vcore/request",
+              "issue": 2,
+              "address": "0x88",
+              "page": 0,
+              "payload": "00000000",
+              "polls": 52
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "main_window_sequences": [
+    {
+      "alternate": false,
+      "deny_page": false,
+      "stop_at_second_high_byte": false,
+      "stages": [
+        {
+          "stage": 0,
+          "edits": [
+            "7",
+            "2"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              1
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51228,
+              51339
+            ],
+            [
+              51395,
+              51311
+            ]
+          ],
+          "labels": [
+            "7",
+            "2"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "b413c11081cec1fbcdb3506acdf5bb294ad97773953c27d1ab7de3aef064ca48"
+        },
+        {
+          "stage": 1,
+          "edits": [
+            "3",
+            "8"
+          ],
+          "before": {
+            "words": [
+              [
+                51228,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              0,
+              0
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51367,
+              51339
+            ],
+            [
+              51201,
+              51311
+            ]
+          ],
+          "labels": [
+            "3",
+            "8"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "f96215d4356197990a593e132e27a47866d3ee67530a396541987b1c40a6e0c3"
+        }
+      ]
+    },
+    {
+      "alternate": false,
+      "deny_page": false,
+      "stop_at_second_high_byte": true,
+      "stages": [
+        {
+          "stage": 0,
+          "edits": [
+            "7",
+            "2"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              1
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51228,
+              51339
+            ],
+            [
+              51395,
+              51311
+            ]
+          ],
+          "labels": [
+            "7",
+            "2"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "b413c11081cec1fbcdb3506acdf5bb294ad97773953c27d1ab7de3aef064ca48"
+        },
+        {
+          "stage": 1,
+          "edits": [
+            "3",
+            "8"
+          ],
+          "before": {
+            "words": [
+              [
+                51228,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              0,
+              0
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51367,
+              51339
+            ],
+            [
+              51201,
+              51311
+            ]
+          ],
+          "labels": [
+            "previous label_20",
+            "previous label_27"
+          ],
+          "outcome": "pending 0x28 high byte",
+          "gate_at_notice": 2,
+          "frame_digest": "f96215d4356197990a593e132e27a47866d3ee67530a396541987b1c40a6e0c3"
+        }
+      ]
+    },
+    {
+      "alternate": false,
+      "deny_page": true,
+      "stop_at_second_high_byte": false,
+      "stages": [
+        {
+          "stage": 0,
+          "edits": [
+            "7",
+            "2"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              1
+            ]
+          },
+          "pages": [
+            1,
+            0
+          ],
+          "words": [
+            [
+              51424,
+              51228
+            ],
+            [
+              51395,
+              51311
+            ]
+          ],
+          "labels": [
+            "7",
+            "2"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "80b11e207b38a71426271bd2206c2541d475e0ce719cd192636424d8b07a8eee"
+        },
+        {
+          "stage": 1,
+          "edits": [
+            "3",
+            "8"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51228
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              0
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51424,
+              51367
+            ],
+            [
+              51201,
+              51311
+            ]
+          ],
+          "labels": [
+            "2",
+            "8"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "604984330ce3fb3106e3d04cb71b4d10a1cbaabb7f5e16f74939c288d600a33c"
+        }
+      ]
+    },
+    {
+      "alternate": false,
+      "deny_page": true,
+      "stop_at_second_high_byte": true,
+      "stages": [
+        {
+          "stage": 0,
+          "edits": [
+            "7",
+            "2"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              1
+            ]
+          },
+          "pages": [
+            1,
+            0
+          ],
+          "words": [
+            [
+              51424,
+              51228
+            ],
+            [
+              51395,
+              51311
+            ]
+          ],
+          "labels": [
+            "7",
+            "2"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "80b11e207b38a71426271bd2206c2541d475e0ce719cd192636424d8b07a8eee"
+        },
+        {
+          "stage": 1,
+          "edits": [
+            "3",
+            "8"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51228
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              0
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51424,
+              51367
+            ],
+            [
+              51201,
+              51311
+            ]
+          ],
+          "labels": [
+            "previous label_20",
+            "previous label_27"
+          ],
+          "outcome": "pending 0x28 high byte",
+          "gate_at_notice": 2,
+          "frame_digest": "604984330ce3fb3106e3d04cb71b4d10a1cbaabb7f5e16f74939c288d600a33c"
+        }
+      ]
+    },
+    {
+      "alternate": true,
+      "deny_page": false,
+      "stop_at_second_high_byte": false,
+      "stages": [
+        {
+          "stage": 0,
+          "edits": [
+            "7",
+            "2"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              1
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51228,
+              51339
+            ],
+            [
+              51395,
+              51311
+            ]
+          ],
+          "labels": [
+            "7",
+            "2"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "60912203223a5a703610d28bdba68f1fe602ec1fe07cc25417fbeaa6056125be"
+        },
+        {
+          "stage": 1,
+          "edits": [
+            "3",
+            "8"
+          ],
+          "before": {
+            "words": [
+              [
+                51228,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              0,
+              0
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51367,
+              51339
+            ],
+            [
+              51201,
+              51311
+            ]
+          ],
+          "labels": [
+            "3",
+            "8"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "accf15b60bdcd23a7e248267d6ec929632354c6edac1b5eaf5d48cc67b905140"
+        }
+      ]
+    },
+    {
+      "alternate": true,
+      "deny_page": false,
+      "stop_at_second_high_byte": true,
+      "stages": [
+        {
+          "stage": 0,
+          "edits": [
+            "7",
+            "2"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              1
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51228,
+              51339
+            ],
+            [
+              51395,
+              51311
+            ]
+          ],
+          "labels": [
+            "7",
+            "2"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "60912203223a5a703610d28bdba68f1fe602ec1fe07cc25417fbeaa6056125be"
+        },
+        {
+          "stage": 1,
+          "edits": [
+            "3",
+            "8"
+          ],
+          "before": {
+            "words": [
+              [
+                51228,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              0,
+              0
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51367,
+              51339
+            ],
+            [
+              51201,
+              51311
+            ]
+          ],
+          "labels": [
+            "previous label_20",
+            "previous label_27"
+          ],
+          "outcome": "pending 0x28 high byte",
+          "gate_at_notice": 2,
+          "frame_digest": "accf15b60bdcd23a7e248267d6ec929632354c6edac1b5eaf5d48cc67b905140"
+        }
+      ]
+    },
+    {
+      "alternate": true,
+      "deny_page": true,
+      "stop_at_second_high_byte": false,
+      "stages": [
+        {
+          "stage": 0,
+          "edits": [
+            "7",
+            "2"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              1
+            ]
+          },
+          "pages": [
+            1,
+            0
+          ],
+          "words": [
+            [
+              51424,
+              51228
+            ],
+            [
+              51395,
+              51311
+            ]
+          ],
+          "labels": [
+            "7",
+            "2"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "d4197f08cc3aad7d08917d1ea46fa834d9ca2db292672b8428860a364b020cf2"
+        },
+        {
+          "stage": 1,
+          "edits": [
+            "3",
+            "8"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51228
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              0
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51424,
+              51367
+            ],
+            [
+              51201,
+              51311
+            ]
+          ],
+          "labels": [
+            "2",
+            "8"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "a99bb2102780803e89d0bb9d0e6bbd87dff25d04be840b2415b3065450c120b6"
+        }
+      ]
+    },
+    {
+      "alternate": true,
+      "deny_page": true,
+      "stop_at_second_high_byte": true,
+      "stages": [
+        {
+          "stage": 0,
+          "edits": [
+            "7",
+            "2"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51339
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              1
+            ]
+          },
+          "pages": [
+            1,
+            0
+          ],
+          "words": [
+            [
+              51424,
+              51228
+            ],
+            [
+              51395,
+              51311
+            ]
+          ],
+          "labels": [
+            "7",
+            "2"
+          ],
+          "outcome": "returned",
+          "gate_at_notice": 2,
+          "frame_digest": "d4197f08cc3aad7d08917d1ea46fa834d9ca2db292672b8428860a364b020cf2"
+        },
+        {
+          "stage": 1,
+          "edits": [
+            "3",
+            "8"
+          ],
+          "before": {
+            "words": [
+              [
+                51424,
+                51228
+              ],
+              [
+                51395,
+                51311
+              ]
+            ],
+            "pages": [
+              1,
+              0
+            ]
+          },
+          "pages": [
+            0,
+            0
+          ],
+          "words": [
+            [
+              51424,
+              51367
+            ],
+            [
+              51201,
+              51311
+            ]
+          ],
+          "labels": [
+            "previous label_20",
+            "previous label_27"
+          ],
+          "outcome": "pending 0x28 high byte",
+          "gate_at_notice": 2,
+          "frame_digest": "a99bb2102780803e89d0bb9d0e6bbd87dff25d04be840b2415b3065450c120b6"
+        }
+      ]
+    }
+  ],
+  "amd_status_samples": [
+    {
+      "name": "stable",
+      "op": "page",
+      "pre": [
+        0
+      ],
+      "post": [
+        2,
+        2
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 2,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "recheck",
+      "op": "page",
+      "pre": [
+        0,
+        0
+      ],
+      "post": [
+        2,
+        4,
+        2,
+        2
+      ],
+      "launches": 2,
+      "pre_reads": 2,
+      "post_reads": 4,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "recheck twice",
+      "op": "page",
+      "pre": [
+        0,
+        0,
+        0
+      ],
+      "post": [
+        35,
+        6,
+        226,
+        0,
+        2,
+        2
+      ],
+      "launches": 3,
+      "pre_reads": 3,
+      "post_reads": 6,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "late ready",
+      "op": "page",
+      "pre": [
+        0
+      ],
+      "post": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 21,
+      "busy_delays": 0,
+      "done_delays": 19,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "time budget expired on recheck",
+      "op": "page",
+      "pre": [
+        0
+      ],
+      "post": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 21,
+      "busy_delays": 0,
+      "done_delays": 20,
+      "missing": null,
+      "returned": 0,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "ready only on final check",
+      "op": "page",
+      "pre": [
+        0
+      ],
+      "post": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        226
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 21,
+      "busy_delays": 0,
+      "done_delays": 20,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "busy precondition persists",
+      "op": "page",
+      "pre": [
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129
+      ],
+      "post": [
+        2,
+        2
+      ],
+      "launches": 1,
+      "pre_reads": 21,
+      "post_reads": 2,
+      "busy_delays": 20,
+      "done_delays": 0,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "remaining budget across launches",
+      "op": "page",
+      "pre": [
+        0,
+        0
+      ],
+      "post": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        2
+      ],
+      "launches": 2,
+      "pre_reads": 2,
+      "post_reads": 23,
+      "busy_delays": 0,
+      "done_delays": 20,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "missing recheck after first done",
+      "op": "page",
+      "pre": [
+        0
+      ],
+      "post": [
+        2
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 1,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": "recheck",
+      "returned": null,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "missing first completion",
+      "op": "page",
+      "pre": [
+        0
+      ],
+      "post": [],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 0,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": "post",
+      "returned": null,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "missing precondition after first launch",
+      "op": "page",
+      "pre": [
+        0
+      ],
+      "post": [
+        2,
+        0
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 2,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": "pre",
+      "returned": null,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "missing initial precondition",
+      "op": "page",
+      "pre": [],
+      "post": [],
+      "launches": 0,
+      "pre_reads": 0,
+      "post_reads": 0,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": "pre",
+      "returned": null,
+      "host_registers": []
+    },
+    {
+      "name": "twenty-five immediate rechecks",
+      "op": "page",
+      "pre": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "post": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        2
+      ],
+      "launches": 26,
+      "pre_reads": 26,
+      "post_reads": 52,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "shared busy and completion delay budgets",
+      "op": "page",
+      "pre": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "post": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "launches": 2,
+      "pre_reads": 22,
+      "post_reads": 23,
+      "busy_delays": 20,
+      "done_delays": 20,
+      "missing": null,
+      "returned": 0,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          0,
+          0,
+          7
+        ],
+        [
+          5,
+          1,
+          0,
+          7
+        ],
+        [
+          2,
+          2,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "stable",
+      "op": "word",
+      "pre": [
+        0
+      ],
+      "post": [
+        2,
+        2
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 2,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "recheck",
+      "op": "word",
+      "pre": [
+        0,
+        0
+      ],
+      "post": [
+        2,
+        4,
+        2,
+        2
+      ],
+      "launches": 2,
+      "pre_reads": 2,
+      "post_reads": 4,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "recheck twice",
+      "op": "word",
+      "pre": [
+        0,
+        0,
+        0
+      ],
+      "post": [
+        35,
+        6,
+        226,
+        0,
+        2,
+        2
+      ],
+      "launches": 3,
+      "pre_reads": 3,
+      "post_reads": 6,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "late ready",
+      "op": "word",
+      "pre": [
+        0
+      ],
+      "post": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 21,
+      "busy_delays": 0,
+      "done_delays": 19,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "time budget expired on recheck",
+      "op": "word",
+      "pre": [
+        0
+      ],
+      "post": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 21,
+      "busy_delays": 0,
+      "done_delays": 20,
+      "missing": null,
+      "returned": 0,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "ready only on final check",
+      "op": "word",
+      "pre": [
+        0
+      ],
+      "post": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        226
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 21,
+      "busy_delays": 0,
+      "done_delays": 20,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "busy precondition persists",
+      "op": "word",
+      "pre": [
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129,
+        129
+      ],
+      "post": [
+        2,
+        2
+      ],
+      "launches": 1,
+      "pre_reads": 21,
+      "post_reads": 2,
+      "busy_delays": 20,
+      "done_delays": 0,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "remaining budget across launches",
+      "op": "word",
+      "pre": [
+        0,
+        0
+      ],
+      "post": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        2
+      ],
+      "launches": 2,
+      "pre_reads": 2,
+      "post_reads": 23,
+      "busy_delays": 0,
+      "done_delays": 20,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "missing recheck after first done",
+      "op": "word",
+      "pre": [
+        0
+      ],
+      "post": [
+        2
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 1,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": "recheck",
+      "returned": null,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "missing first completion",
+      "op": "word",
+      "pre": [
+        0
+      ],
+      "post": [],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 0,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": "post",
+      "returned": null,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "missing precondition after first launch",
+      "op": "word",
+      "pre": [
+        0
+      ],
+      "post": [
+        2,
+        0
+      ],
+      "launches": 1,
+      "pre_reads": 1,
+      "post_reads": 2,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": "pre",
+      "returned": null,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "missing initial precondition",
+      "op": "word",
+      "pre": [],
+      "post": [],
+      "launches": 0,
+      "pre_reads": 0,
+      "post_reads": 0,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": "pre",
+      "returned": null,
+      "host_registers": []
+    },
+    {
+      "name": "twenty-five immediate rechecks",
+      "op": "word",
+      "pre": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "post": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        2
+      ],
+      "launches": 26,
+      "pre_reads": 26,
+      "post_reads": 52,
+      "busy_delays": 0,
+      "done_delays": 0,
+      "missing": null,
+      "returned": 1,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "shared busy and completion delay budgets",
+      "op": "word",
+      "pre": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "post": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "launches": 2,
+      "pre_reads": 22,
+      "post_reads": 23,
+      "busy_delays": 20,
+      "done_delays": 20,
+      "missing": null,
+      "returned": 0,
+      "host_registers": [
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ],
+        [
+          0,
+          15,
+          1,
+          4
+        ],
+        [
+          4,
+          64,
+          0,
+          7
+        ],
+        [
+          3,
+          70,
+          0,
+          7
+        ],
+        [
+          5,
+          0,
+          0,
+          7
+        ],
+        [
+          6,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          1,
+          6,
+          6
+        ]
+      ]
+    }
+  ],
+  "amd_button_results": [
+    {
+      "sample": "stable",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          false,
+          0
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          0
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          50132
+        ]
+      ]
+    },
+    {
+      "sample": "recheck",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "recheck twice",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          false,
+          0
+        ],
+        [
+          64,
+          0,
+          1,
+          false,
+          0
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "late ready",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "time budget expired on recheck",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "ready only on final check",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "busy precondition persists",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "remaining budget across launches",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "missing recheck after first done",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          50132
+        ]
+      ]
+    },
+    {
+      "sample": "missing first completion",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          false,
+          0
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          50132
+        ]
+      ]
+    },
+    {
+      "sample": "missing precondition after first launch",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          50132
+        ]
+      ]
+    },
+    {
+      "sample": "missing initial precondition",
+      "operation": "page",
+      "issued": [],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          50132
+        ]
+      ]
+    },
+    {
+      "sample": "twenty-five immediate rechecks",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "shared busy and completion delay budgets",
+      "operation": "page",
+      "issued": [
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ],
+        [
+          64,
+          0,
+          1,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "stable",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          false,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          50132
+        ]
+      ]
+    },
+    {
+      "sample": "recheck",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "recheck twice",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          false,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          false,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "late ready",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "time budget expired on recheck",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "ready only on final check",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "busy precondition persists",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "remaining budget across launches",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "missing recheck after first done",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "missing first completion",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          false,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          50132
+        ]
+      ]
+    },
+    {
+      "sample": "missing precondition after first launch",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "missing initial precondition",
+      "operation": "word",
+      "issued": [],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          50132
+        ]
+      ]
+    },
+    {
+      "sample": "twenty-five immediate rechecks",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "shared busy and completion delay budgets",
+      "operation": "word",
+      "issued": [
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ],
+        [
+          64,
+          70,
+          0,
+          true,
+          1
+        ]
+      ],
+      "stored_words": [
+        [
+          "amd-smb",
+          64,
+          0,
+          70,
+          41394
+        ],
+        [
+          "amd-smb",
+          64,
+          1,
+          70,
+          0
+        ]
+      ]
+    }
+  ],
+  "reproduce": [
+    "python",
+    "analysis/tools/check-r6-trx50-adversarial.py",
+    "--elf",
+    "<pinned original ELF>",
+    "--probe",
+    "<compiled r6-workstation-boundary-probe>",
+    "--check",
+    "docs/validation/r6-trx50-adversarial.json"
+  ],
+  "scope": "Each fallback constructor runs once per probe combination. The eight-edit original retains its simulated device registers across clicks. A separate original refresh instance receives those pages and words at its call boundary. Remaining telemetry, the clock values and 0x40 load-line callback are controlled inputs. The main window is reopened with the previous physical pages for each independent sample. AMD samples execute the register-mode bodies (object +0x58 == 0), original status predicates and bit mask; host reads, register field writes and sleeps are simulated. The 0x58 == 1 transport is outside this comparison.",
+  "r7": "Trace the Linux mode-one AMD transport and the PE fallback UI, then compare their status and register completion behavior with the ordinary register-mode reader."
+}

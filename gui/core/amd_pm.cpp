@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "amd_pm.h"
+#include "r7_x870e_b.h"
 #include "bounded_json.h"
+#include "r4_x870e_a.h"
+#include "r6_x870e_a.h"
 #include <cerrno>
 #include <cmath>
 #include <cstring>
@@ -25,7 +28,8 @@ std::string number(double value) {
 std::string quote(const std::string &s) {
     std::string out = "\"";
     const char *hex = "0123456789abcdef";
-    for (unsigned char c : s) {
+    for (char byte : s) {
+        const auto c = static_cast<unsigned char>(byte);
         if (c == '"' || c == '\\') { out += '\\'; out += char(c); }
         else if (c < 32) { out += "\\u00"; out += hex[c >> 4]; out += hex[c & 15]; }
         else out += char(c);
@@ -36,11 +40,12 @@ std::string word(std::uint32_t value) {
     std::ostringstream s; s.imbue(std::locale::classic()); s << "\"0x" << std::hex << std::setw(8) << std::setfill('0') << value << '"'; return s.str();
 }
 void field(AmdPmSnapshot &out, std::vector<AmdPmField> &target, const char *name,
-           const char *unit, unsigned offset, bool clock = false, const char *group = "") {
+           const char *unit, unsigned offset, bool clock = false, const char *group = "", bool unsignedCount = false) {
     AmdPmField v; v.name = name; v.unit = unit; v.offset = offset; v.clock = clock; v.group = group;
     v.raw = std::uint32_t(little(out.raw, offset, 4));
     // Classify both quiet and signalling NaNs before touching the FPU.
-    if ((v.raw & 0x7f800000u) == 0x7f800000u) v.error = -EDOM;
+    if (unsignedCount) v.value = static_cast<double>(v.raw);
+    else if ((v.raw & 0x7f800000u) == 0x7f800000u) v.error = -EDOM;
     else {
         static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559, "PM tables require IEEE binary32");
         float stored = 0; std::memcpy(&stored, &v.raw, sizeof(stored)); v.value = stored;
@@ -81,8 +86,8 @@ AmdPmLayoutAudit auditLegacyAmdPmLayout(std::uint32_t version, std::size_t captu
     default: out.ccdSlots = 2; out.constructorFallback = true; break;
     }
     out.coreSlots = out.ccdSlots * 8;
-    const unsigned coreStart = (version < 0x730404 ? 0x5f4 : 0x634) + (fused <= 2 ? 0x40 : 0);
-    const unsigned ccdStart = (version < 0x730404 ? 0x1f74 : 0x2134) + (fused <= 2 ? 0x40 : 0);
+    const unsigned coreStart = (version < 0x730404 ? 0x5f4u : 0x634u) + (fused <= 2 ? 0x40u : 0u);
+    const unsigned ccdStart = (version < 0x730404 ? 0x1f74u : 0x2134u) + (fused <= 2 ? 0x40u : 0u);
     const unsigned coreEnd = coreStart + 15 * out.coreSlots * 4, ccdEnd = ccdStart + 11 * out.ccdSlots * 4;
     const char *cores[] = {"Power", "Voltage", "Temp", "Freq Ghz", "Eff Freq", "C0 Residency", "CC1 Residency", "CC6 Residency",
         "OS PState", "CPPC Max Freq", "CPPC Min Freq", "EDC CAC", "UOPs", "Mem Band", "Core Bound"};
@@ -132,6 +137,10 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
     out.graniteRidge = isGranitePm(version);
     out.capturedBytes = bytes.size(); out.expectedBytes = amdPmTableSize(version);
     if (bytes.size() <= maximumBytes) out.raw = bytes;
+    if (out.graniteRidge) {
+        out.commonPowerTag = decodeGranitePmPowerTag(bytes);
+        out.commonServiceWords = decodeGranitePmCommonWords(bytes);
+    }
     if (!validOptions(options)) { out.error = -EINVAL; out.detail = "Supplied BCLK must be positive and finite"; return out; }
     if (!out.expectedBytes) { out.error = -ENOTSUP; out.detail = "Unsupported exact PM table version"; return out; }
     if (bytes.size() != out.expectedBytes) { out.error = -EMSGSIZE; out.detail = "PM table length does not match its version"; return out; }
@@ -197,7 +206,8 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
         out.firmwareCcdSlots = version == 0x620205 ? 2 : 1;
         const unsigned cores = out.firmwareCcdSlots*8;
         for (unsigned row = 0; row < 18; ++row) for (unsigned slot = 0; slot < cores; ++slot) {
-            field(out,out.firmwareCores,("Core row " + std::to_string(row)).c_str(),"unverified",0x4b4+4*(row*cores+slot),false,"core_storage");
+            field(out,out.firmwareCores,("Core row " + std::to_string(row)).c_str(),"unverified",
+                  amdGranitePmCoreWordOffset(out.firmwareCcdSlots,row,slot),false,"core_storage");
             auto &v = out.firmwareCores.back(); v.row = row; v.slot = slot; v.slotCount = cores;
             if(row==0 || row==4 || row==12) {
                 v.producerEvidence="granite-mp5-98.84.0-static";
@@ -236,7 +246,7 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
             if((row>=1 && row<=3) || (row>=5 && row<=11) || row>=13) v.unitEvidence="granite-mp5-98.84.0-static";
         }
         for (unsigned row = 0; row < 12; ++row) for (unsigned slot = 0; slot < out.firmwareCcdSlots; ++slot) {
-            field(out,out.firmwareCcds,("CCD row " + std::to_string(row)).c_str(),"unverified",0x4b4+4*(18*cores+row*out.firmwareCcdSlots+slot),false,"ccd_storage");
+            field(out,out.firmwareCcds,("CCD row " + std::to_string(row)).c_str(),"unverified",amdGranitePmTargetWordOffset(out.firmwareCcdSlots,row,slot),false,"ccd_storage");
             auto &v = out.firmwareCcds.back(); v.row = row; v.slot = slot; v.slotCount = out.firmwareCcdSlots;
             if(row<=2 || row==6 || row==8) {
                 v.producerEvidence="granite-mp5-98.84.0-static";
@@ -252,7 +262,7 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
                     "Firmware exponential model plus activity polynomial and a nonnegative correction. Disabled CCD state can retain the old value. Model coefficients and physical units remain unverified.":row==2?
                     "Two alternative inputs are broadcast to every present firmware target. Each target selects the second only above its local threshold; equality selects the first. A zero second input reuses the first. Initialization decodes an 8-bit code; later commands use different quantization. The normal update copies the selected input only when its code changes. An alternate firmware branch can retain the old float even after the code changes. Local writes use fixed delays without polling applied values. The host acknowledgement accepts any nonzero target completion and does not prove application. These are not two independently addressed rails or device readback; physical unit unverified.":row==6?
                     "Unsigned 32-bit counter delta times 0.1 / elapsed before averaging. Absolute timer rate and counter event are unverified.":
-                    "Reconstructed counter delta times a shared reciprocal scale and 100 / elapsed. Firmware then multiplies by the shared parameter times 0.05 / 65536 before accumulation. Preserve operation order; physical unit remains unverified.";
+                    "Reconstructed counter delta times a shared reciprocal scale and 100 / elapsed. A disabled producer or zero elapsed time retains the previous count and source. Each independent sample multiplies the source by the current first-block coefficient (index 0 parameter times 0.05) and by 1/65536 before accumulation. The counter event and physical unit remain unverified.";
             }
             if(row==3) { v.name="CCD sensor maximum A (averaged)"; v.unit="deg C"; }
             if(row==4) { v.name="CCD sensor maximum B (conditional, averaged)"; v.unit="deg C"; }
@@ -264,8 +274,13 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
             v.alternativeConfigurationInputs = row == 2;
             if((row>=3 && row<=5) || row==7 || row>=9) v.unitEvidence="granite-mp5-98.84.0-static";
         }
-        for (unsigned offset = 0; offset < bytes.size(); offset += 4)
-            field(out,out.graniteRaw,("Word " + std::to_string(offset/4)).c_str(),"unverified",offset,false,"granite_storage");
+        for (unsigned offset = 0; offset < bytes.size(); offset += 4) {
+            const auto index = offset / 4;
+            const bool count = index == 288 || index == 289;
+            field(out, out.graniteRaw, ("Word " + std::to_string(index)).c_str(), count ? "count" : "unverified",
+                  offset, false, "granite_storage", count);
+        }
+        appendGranitePmPolicyPublications(out);
         out.detail = out.error ? "Some Granite Ridge stored words are non-finite; raw bits and other values are retained" :
             "Granite Ridge storage decoded using the 98.84.0 reference. DPM states contain software clock/voltage policies and sampling shares, not measured frequency/voltage or elapsed-time residency. Clock policies use nominal 100 MHz reference arithmetic; physical clock identities remain candidates. Command mirrors are averaged software values, not voltage measurements or setting readback. SVI telemetry can retain old values after failed reads; current scale mode 0 produces zero and validity flags are absent here. Channel numbers do not identify physical rails. Core model voltage is not measured rail voltage. GHz fields describe frequency models or policies, not measured clocks or setting readback. Disabled core models can retain old values. Request policy A/B use the GHz Fmax scale; both-zero requests retain old values, and B can exceed A. Conditional sensors and counters may retain old values; CCD counter percentage retains its old value on a zero denominator and can exceed 100. Code and counter meanings and freshness are unverified; averaged codes may be fractional. Stored values are not rescaled or clamped. CCD/core slots describe storage only. The checked core-command path uses a separate sparse remap based on active-target/core ranks; command indexes cannot be inferred from PM slots or OS CPU IDs. Other units, physical CCD/OS CPU mapping and capture provenance remain unverified.";
         return out;
@@ -394,13 +409,15 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
             ",\"scale_error\":" + std::to_string(v.scaleError) + ",\"scaled_clock_mhz\":" +
             (v.scaled ? number(v.scaledValue) : "null");
         if (!v.group.empty()) out += ",\"group\":" + quote(v.group);
-        if (!v.unitEvidence.empty()) out += ",\"unit_evidence\":" + quote(v.unitEvidence) + ",\"capture_firmware_verified\":false";
+        if (!v.unitEvidence.empty()) out += ",\"unit_evidence\":" + quote(v.unitEvidence) +
+            (v.producerEvidence.empty() ? ",\"capture_firmware_verified\":false" : "");
         if (!v.producerEvidence.empty()) out += ",\"producer_evidence\":" + quote(v.producerEvidence) +
             ",\"producer_kind\":" + quote(v.producerKind) + ",\"producer_note\":" + quote(v.producerNote) +
             ",\"physical_unit_verified\":false,\"physical_measurement_verified\":false,\"capture_firmware_verified\":false," +
             "\"freshness_verified\":false,\"setting_readback_verified\":false";
         if (v.producerSourceAddress) {
-            const bool smu=v.group=="granite_target_config" || v.group=="granite_local_config";
+            const bool smu = v.group == "granite_target_config" || v.group == "granite_local_config" ||
+                             v.group == GranitePmPolicyPublicationGroup;
             out += ",\"reference_address_space\":"+quote(smu?"smu_local":"mp5_local")+",\"producer_source_address\":"+word(v.producerSourceAddress)+
                 ",\"counter_source_addresses\":[";
             for(std::size_t i=0;i<v.counterSourceAddresses.size();++i) {
@@ -418,6 +435,7 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
             "\"changed_code_can_retain_previous_value\":true,\"local_write_completion_polled\":false,"
             "\"local_write_returns_device_payload\":false,\"raw_read_host_route_verified\":false,"
             "\"independent_rail_addressing\":false,\"device_readback\":false,\"runtime_write_enabled\":false}";
+        if (v.group == GranitePmPolicyPublicationGroup) out += granitePmPolicyPublicationMetadataJson(v);
         if (v.group == "granite_svi" || v.group == "granite_command_mirror") out += ",\"firmware_channel\":" + std::to_string(v.firmwareChannel) +
             ",\"physical_rail_verified\":false,\"freshness_verified\":false,\"setting_readback_verified\":false";
         if (v.group == "granite_command_mirror") out += ",\"software_command_mirror\":true,\"measurement\":false"
@@ -459,6 +477,8 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
             ",\"request_policy_value\":true,\"measured_frequency\":false,\"freshness_verified\":false,\"setting_readback_verified\":false";
         if (s.graniteRidge && ((v.group=="core_storage" && v.row==3) || (v.group=="ccd_storage" && v.row==5))) out +=
             ",\"frequency_model\":true,\"measured_frequency\":false,\"freshness_verified\":false,\"setting_readback_verified\":false";
+        if (s.graniteRidge && v.group=="ccd_storage" && v.row==8)
+            out += ",\"legacy_quirk\":" + quote(GranitePmRow8RetentionQuirk);
         if (s.graniteRidge && v.group=="ccd_storage" && v.row==10) out +=
             ",\"fused_frequency_policy\":true,\"measured_frequency\":false,\"freshness_verified\":false,\"setting_readback_verified\":false";
         if (s.graniteRidge && v.group=="core_storage") out +=
@@ -488,6 +508,29 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
     out += "],\"firmware_ccd_arrays\":[";
     appendFields(s.firmwareCcds);
     out += "],\"platform\":" + quote(s.graniteRidge ? "granite-ridge" : "shimada");
+    if (s.graniteRidge) {
+        const auto &tag = s.commonPowerTag;
+        out += ",\"common_service_words\":" + granitePmCommonWordsJson(s.commonServiceWords);
+        out += ",\"common_word_295\":{\"byte_offset\":" + std::to_string(GranitePmPowerTagOffset) +
+            ",\"byte_count\":" + std::to_string(tag.byteCount) + ",\"raw_bytes\":" + quote(tag.bytesHex) +
+            ",\"firmware_label\":" + (tag.label.empty() ? "null" : quote(tag.label)) +
+            ",\"physical_power_source_verified\":false}";
+        if (!s.row8Comparison.inputJson.empty())
+            out += ",\"granite_row8_input\":" + s.row8Comparison.inputJson +
+                ",\"granite_row8_comparison\":" + s.row8Comparison.resultJson;
+        if (!s.counterRatesComparison.inputJson.empty())
+            out += ",\"granite_counter_rates_input\":" + s.counterRatesComparison.inputJson +
+                ",\"granite_counter_rates_comparison\":" + s.counterRatesComparison.resultJson;
+        if (!s.powerTagComparison.inputJson.empty())
+            out += ",\"granite_power_tag_input\":" + s.powerTagComparison.inputJson +
+                ",\"granite_power_tag_comparison\":" + s.powerTagComparison.resultJson;
+        if (!s.commonServiceComparison.inputJson.empty())
+            out += ",\"granite_common_services_input\":" + s.commonServiceComparison.inputJson +
+                ",\"granite_common_services_comparison\":" + s.commonServiceComparison.resultJson;
+        if (!s.contextModelComparison.inputJson.empty())
+            out += ",\"granite_context_model_input\":" + s.contextModelComparison.inputJson +
+                ",\"granite_context_model\":" + s.contextModelComparison.resultJson;
+    }
     if(s.graniteRidge) out += ",\"core_command_mapping\":{\"evidence\":\"granite-smu-98.84.0-static\","
         "\"smt_target_stride\":32,\"non_smt_target_stride\":16,\"enabled_core_ranks_compacted\":true,"
         "\"runtime_masks_required\":true,\"command_indexes_are_pm_slots\":false,\"command_indexes_are_os_cpu_ids\":false,"
@@ -528,7 +571,37 @@ AmdPmSnapshot parseAmdPmCapture(const std::string &input) {
             check(bool(n >> options.bclkMHz) && n.eof() && validOptions(options), "BCLK must be positive and finite");
         }
         out = decodeAmdPm(bytes, version, options);
-    } catch (const std::invalid_argument &e) { out.error = -EINVAL; out.detail = e.what(); }
+        if (record->has("granite_common_services_input") || record->has("granite_context_model_input")) {
+            check(out.graniteRidge, "The supplied service or context inputs require a Granite PM table");
+            if (out.error && out.error != -EDOM && out.error != -EMSGSIZE) return out;
+            if (record->has("granite_common_services_input")) {
+                out.commonServiceComparison = compareGranitePmCommonServices(record->at("granite_common_services_input"),
+                                                                              out.commonServiceWords);
+                out.detail += " " + out.commonServiceComparison.summary;
+            }
+            if (record->has("granite_context_model_input") && out.error != -EMSGSIZE) {
+                out.contextModelComparison = compareGraniteContextModel(record->at("granite_context_model_input"));
+                out.detail += " " + out.contextModelComparison.summary;
+            }
+        }
+        if (record->has("granite_row8_input") || record->has("granite_power_tag_input") ||
+            record->has("granite_counter_rates_input")) {
+            check(out.graniteRidge, "The supplied producer inputs require a Granite PM table");
+            // Unrelated non-finite PM words retain their original per-field
+            // error. Their contents do not prevent an independent comparison.
+            if (out.error && out.error != -EDOM) return out;
+            if (record->has("granite_row8_input"))
+                out.row8Comparison = compareGranitePmRow8(record->at("granite_row8_input"), version, bytes);
+            if (record->has("granite_power_tag_input"))
+                out.powerTagComparison = compareGranitePmPowerTag(record->at("granite_power_tag_input"), out.commonPowerTag);
+            if (record->has("granite_counter_rates_input")) {
+                out.counterRatesComparison = compareGranitePmCounterRates(record->at("granite_counter_rates_input"), version, bytes);
+                out.detail += " " + out.counterRatesComparison.summary;
+            }
+            if (!out.row8Comparison.summary.empty()) out.detail += " " + out.row8Comparison.summary;
+            if (!out.powerTagComparison.summary.empty()) out.detail += " " + out.powerTagComparison.summary;
+        }
+    } catch (const std::invalid_argument &e) { out = AmdPmSnapshot{}; out.error = -EINVAL; out.detail = e.what(); }
     return out;
 }
 AmdPmDriverRead readAmdPmDriver(const AmdPmReader &reader, const AmdPmOptions &options) {

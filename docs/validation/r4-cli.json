@@ -1,0 +1,65 @@
+{
+  "hardware_accessed": false,
+  "binary_sha256": "8cc7123520255b2a9d0ec93533bb5f9ad8a4426195974903769fe260494339b5",
+  "passed_subprocesses": 34,
+  "by_track": {
+    "W790 A": [
+      "OCP writes and subsequent page reads",
+      "blank FAON and independent EHV override",
+      "reject load-line command in OCP path",
+      "refused EHV page selection leaves FAON active"
+    ],
+    "W790 B": [
+      "Linux offset wraps and second rail rejects",
+      "Windows caps the first rail at 1800",
+      "override blank first and unsigned invalid third"
+    ],
+    "W890 A": [
+      "two MC groups with separate DVID selection",
+      "MC0 ignores slot 5 while MC1 consumes it",
+      "EC trace runs both pages",
+      "short first block withholds both MC groups"
+    ],
+    "W890 B": [
+      "B4 response remaps two motherboard controllers",
+      "fault status keeps two default addresses",
+      "missing probe status"
+    ],
+    "WRX90E A": [
+      "host TMC write queues firmware slot 5",
+      "out-of-range pair restores active word in EC grid",
+      "board-specific firmware rejected on TRX50"
+    ],
+    "WRX90E B": [
+      "D2 absent, 6c returns zero",
+      "second probe lacks its EC byte"
+    ],
+    "TRX50 A": [
+      "step word and later page write rejected independently",
+      "failed D2 hides CLK0 yet performs both reads"
+    ],
+    "TRX50 B": [
+      "second Apply updates all labels after modal",
+      "empty edits still show modal and full refresh"
+    ],
+    "Z790 A": [
+      "four independent reads before final text publication",
+      "missing return word does not erase subsequent observed rows",
+      "full-width completion pending at capture timeout"
+    ],
+    "Z790 B": [
+      "sample independent mailbox index 7 operations",
+      "101 busy words still supply a display value"
+    ],
+    "X870E A": [
+      "target row 11 in target1 PM layout",
+      "target row 11 in dual PM layout",
+      "row 4 identifies retained sensor data"
+    ],
+    "X870E B": [
+      "descriptor and independent APOB file",
+      "disabled first GUID wins over enabled second GUID",
+      "descriptor cannot supply missing external APOB bytes"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "clocks-refresh",
+  "inputs": {
+    "responds_at_d2": true,
+    "fd1": [16, 0, 0, 0, 99],
+    "fd0": [16, 0, 0, 0, 49]
+  }
+}

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #pragma once
+#include "r5_x870e_a.h"
+#include "r6_x870e_b.h"
+#include "r7_x870e_c.h"
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -17,6 +20,10 @@ const std::vector<AmdPmLayout> &amdPmLayouts();
 const std::vector<AmdPmLayout> &amdGranitePmLayouts();
 bool isGranitePm(std::uint32_t version);
 std::size_t amdPmTableSize(std::uint32_t version);
+// Caller has validated the Granite layout, row and global core storage slot.
+constexpr unsigned amdGranitePmCoreWordOffset(unsigned width, unsigned row, unsigned slot) {
+    return 0x4b4 + 4 * (row * 8 * width + slot);
+}
 struct AmdPmLayoutRange {
     std::string group, label;
     unsigned first = 0, end = 0, slotCount = 0, outsideWords = 0, overlapWords = 0, publicFieldConflicts = 0;
@@ -89,6 +96,10 @@ struct AmdPmSnapshot {
     // Complete Granite Ridge table inspector. Words are storage positions;
     // labels, units, live core identities and physical rail identities are not certified.
     std::vector<AmdPmField> graniteRaw;
+    GranitePmPowerTag commonPowerTag;
+    GranitePmCommonWords commonServiceWords;
+    GranitePmProducerComparison row8Comparison, powerTagComparison, commonServiceComparison, contextModelComparison;
+    GranitePmCounterRatesComparison counterRatesComparison;
 };
 // Exact version and length; no prefix fallback or inferred CPU/core identity.
 // IEEE binary32 little endian. Invalid fields retain their bits, not a fake 0.

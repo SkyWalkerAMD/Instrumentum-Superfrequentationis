@@ -1,0 +1,357 @@
+{
+  "schema": "octool.r7.global-route-simulation.v1",
+  "track": "global-route",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "original_evidence": [
+    "docs/validation/r7-global-route-rea.json",
+    "docs/validation/r7-global-init-rea.json",
+    "docs/validation/r7-global-registers-rea.json"
+  ],
+  "source": {
+    "linux_elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "construction": "0x8e4170",
+      "setup_ui": "0x8e09e0",
+      "type2_identity": "0x3a2f10",
+      "type2_string": "0x3a2e50",
+      "admission": "0x3b2000",
+      "meta_call": "0xa72e00",
+      "common_filter": [
+        "0x8e43a7",
+        "0x8e4895"
+      ],
+      "slots": {
+        "actionW790_MB": "0x8f0120",
+        "actionAM5_MB_2": "0x8ee5f0",
+        "actionADL_MB": "0x8e6550",
+        "actionMemory_Timings": "0x8ebd10",
+        "actionControls": "0x8ec1e0",
+        "actionVRM": "0x8e7e70",
+        "actionAMD_Monitor": "0x8e5c50",
+        "actionAMD_Vermeer_PM": "0x8e6310"
+      }
+    },
+    "windows_pe": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "construction": "0xbd9630",
+      "setup_ui": "0xbe78d0",
+      "type2_product": "0x28d440",
+      "type2_manufacturer": "0x28d580",
+      "type2_string": "0x28d3b0",
+      "admission": "0x433fb0",
+      "asus_nvl_test": "0x4344f0",
+      "rog_probe_arm": "0x434532",
+      "strix_probe_arm": "0x4345e2",
+      "meta_call": "0xd97800",
+      "common_filter": [
+        "0xbd975d",
+        "0xbd9c0a"
+      ],
+      "slots": {
+        "actionW790_MB": "0xbe5960",
+        "actionAM5_MB_2": "0xbdc3f0",
+        "actionADL_MB": "0xbdc040",
+        "actionMemory_Timings": "0xbe0900",
+        "actionControls": "0xbddae0",
+        "actionVRM": "0xbe27d0",
+        "actionAMD_Monitor": "0xbdc9c0",
+        "actionAMD_Vermeer_PM": "0xbdce60"
+      }
+    }
+  },
+  "actions": [
+    "startup-menu",
+    "menu-route"
+  ],
+  "scope": [
+    "Typed identity supports one ordinary SMBIOS Type 2 string set with independent one-based manufacturer/product indices, or separate captured DMI getter returns. The identity can be omitted to represent missing evidence. The capture uses a stable saved identity and host bridge across repeats in one route.",
+    "Setup lists the 87 Linux or 91 Windows original QAction objects in form-member order, the owner and translated caption, plus exact attachment position and common removeAction/setVisible ordinals for a selected action. Common filtering is conditional on constructor admission. Windows effective private QAction flags are unobserved.",
+    "The eight named menu bindings expose normal menu visibility separately from explicitly requested independent-slot interpretation. All fields are read-only. Missing observations preserve already reached windows. A branch boundary names the last established branch and does not imply the later window was shown.",
+    "Only the eight recovered named slots have final normal reachability. Wider vendor-specific visibility, SDK dependency initialization, unreplayed Raw VRM branches, physical SMBIOS/family/VRM observations, and same-boot firmware binding remain outside this implementation."
+  ],
+  "results": {
+    "two_compilers": {
+      "clang_strict_cpp11_exit": 0,
+      "msvc_w4_wx_exit": 0,
+      "typed_route_inputs_per_compiler": 338,
+      "adapter_inputs_per_compiler": 9,
+      "expected_schema_rejections_per_compiler": 14,
+      "warnings": 0,
+      "assertions_active": true
+    },
+    "original_archive_to_registered_core": {
+      "invocations": {
+        "six_profile_menu": 96,
+        "admission": 24,
+        "windows_admission": 4,
+        "amd_board_slot": 150,
+        "intel_family_slot": 112,
+        "raw_vrm_prefix": 14,
+        "monitor_prefix": 8,
+        "windows_fallback_titles": 1,
+        "startup_named_action": 178,
+        "startup_lifecycle": 4
+      },
+      "field_comparisons": {
+        "six_profile_menu": 953,
+        "admission": 48,
+        "windows_admission": 8,
+        "amd_board_slot": 370,
+        "intel_family_slot": 261,
+        "raw_vrm_prefix": 20,
+        "monitor_prefix": 24,
+        "windows_fallback_titles": 7,
+        "startup_named_action": 2056,
+        "startup_lifecycle": 16
+      },
+      "total_invocations": 591,
+      "distinct_serialized_inputs": 586,
+      "total_fields": 3763
+    },
+    "supplemental_original_to_registered_core": {
+      "original_invocations": 38,
+      "product_invocations": 38,
+      "distinct_inputs": 34,
+      "field_comparisons": 68,
+      "by_kind": {
+        "manufacturer_precedence": 30,
+        "ordinary_type2_fields": 8
+      }
+    },
+    "sample_files_opened_through_registered_core": 12,
+    "physical_board_runs": 0,
+    "native_original_program_runs": 0,
+    "final_desktop_or_cli_runs_in_this_track": 0
+  },
+  "comparison_method": "One scratch copy of the baseline public decodeBoardPanelCapture registry adds only these two read-only actions. All other decoding, field publication and bounded JSON parsing use production code. Each archived-case field assertion compares one raw or display string. No scratch code or registry copy enters the product.",
+  "ordinary_source_comparison": {
+    "manufacturer_cases": {
+      "product": "ordinary",
+      "manufacturers": [
+        "ASUS",
+        "ROG",
+        "STRIX",
+        "ROG ASUS",
+        "ASus"
+      ],
+      "vrm_code": [
+        0,
+        1
+      ],
+      "windows_admission_nvl": [
+        false,
+        true
+      ],
+      "linux_cases": 10,
+      "windows_cases": 20,
+      "result": "Windows NVL short-circuits a manufacturer containing ASUS. The ROG and STRIX alternatives still call checkvrm. Linux recognized manufacturers all consult checkvrm."
+    },
+    "smbios_cases": {
+      "normal_record": "Type 2 manufacturer and product index order each reversed in both editions",
+      "manufacturer_bytes_hex": "547970657f56656e646f72",
+      "product_bytes_hex": "50726f095753",
+      "manufacturer_result": "Type.Vendor",
+      "product_result": "Pro.WS",
+      "field_invocations": 8
+    }
+  },
+  "legacy_quirks": [
+    "windows_nvl_asus_manufacturer_skips_vrm",
+    "startup_remove_action_targets_central_widget"
+  ],
+  "differential_coverage_note": "The 591 product invocations reuse two archived reports. The 38 additional ordinary original invocations were freshly executed and separately counted. Compiler repetitions and fixture loads are reported independently.",
+  "fixtures": [
+    {
+      "file": "analysis/fixtures/r7-global-route-amd-independent-intel-slot.json",
+      "sha256": "fb12edcb09a746185ba691a0098957d43c213ccb7415f5fd815a3d564c67f3e2",
+      "action": "menu-route",
+      "expected": {
+        "edition": "Windows PE",
+        "dmi_product": "ProArt X870E-CREATOR WIFI",
+        "menu_action": "actionADL_MB",
+        "menu_caption": "Intel Z MB",
+        "normal_menu": "hidden",
+        "slot_boundary": "windows shown",
+        "window_1": "adl_mb"
+      },
+      "editable": false
+    },
+    {
+      "file": "analysis/fixtures/r7-global-route-startup-linux.json",
+      "sha256": "17a9a78c42c3016ba646320827d1b6c0a1d46975619421607c4054e63de4c75b",
+      "action": "startup-menu",
+      "expected": {
+        "edition": "Linux ELF",
+        "dmi_product": "ROG MAXIMUS Z790 HERO",
+        "auto_connect_receiver": "PresetName",
+        "action_count": "87",
+        "common_filter_steps": "64",
+        "menu_action": "actionCPU_Report",
+        "menu_caption": "CPU Report",
+        "remove_step": "1",
+        "hide_step": "2"
+      },
+      "editable": false
+    },
+    {
+      "file": "analysis/fixtures/r7-global-route-startup-windows.json",
+      "sha256": "bc651d96f50bfd42259133c3d32adcb694d70916d10a37054829597b04c3ad3c",
+      "action": "startup-menu",
+      "expected": {
+        "edition": "Windows PE",
+        "dmi_product": "ROG MAXIMUS Z790 HERO",
+        "auto_connect_receiver": "MainWindow",
+        "action_count": "91",
+        "common_filter_steps": "58",
+        "menu_action": "actionForce_Sensor",
+        "menu_caption": "Mount Compass"
+      },
+      "editable": false
+    },
+    {
+      "file": "analysis/fixtures/r7-global-route-trx50-fallback.json",
+      "sha256": "2f88e202ae808795c9fc50f69718aa525bcf4e457e3dbcc95f69aac202514e93",
+      "action": "menu-route",
+      "expected": {
+        "edition": "Windows PE",
+        "dmi_product": "Pro WS trx50",
+        "menu_action": "actionAM5_MB_2",
+        "menu_caption": "AM5/TR5 MB",
+        "normal_menu": "reachable",
+        "slot_boundary": "windows shown",
+        "window_1": "tr5_mb",
+        "window_2": "am5_vrm_module",
+        "window_2_title": "TR5 VCore0 Tuners",
+        "window_3": "am5_vrm_module",
+        "window_3_title": "TR5 VCore1 Tuners"
+      },
+      "editable": false
+    },
+    {
+      "file": "analysis/fixtures/r7-global-route-trx50-linux.json",
+      "sha256": "df1c6b0bf68f223ce8912a03cebb1b88c588c1c0150f25563f2b92b84b0ef9ad",
+      "action": "menu-route",
+      "expected": {
+        "edition": "Linux ELF",
+        "dmi_product": "Pro WS TRX50-SAGE WIFI",
+        "menu_action": "actionAM5_MB_2",
+        "menu_caption": "AM5/TR5 MB",
+        "normal_menu": "reachable",
+        "slot_boundary": "windows shown",
+        "window_1": "tr5_mb2"
+      },
+      "editable": false
+    },
+    {
+      "file": "analysis/fixtures/r7-global-route-unattached-vermeer.json",
+      "sha256": "ce12c438c55975fef1944d9fc6f2cdd752035d7685c9916153278df0c3a8418a",
+      "action": "menu-route",
+      "expected": {
+        "edition": "Linux ELF",
+        "dmi_product": "ProArt X870E-CREATOR WIFI",
+        "menu_action": "actionAMD_Vermeer_PM",
+        "menu_caption": "AMD Vermeer PM",
+        "normal_menu": "unattached",
+        "slot_boundary": "not invoked"
+      },
+      "editable": false
+    },
+    {
+      "file": "analysis/fixtures/r7-global-route-w790-linux.json",
+      "sha256": "20447027509bfcafc480cf522e848e6ff8f65d6072f4de80ae93a625e72aece1",
+      "action": "menu-route",
+      "expected": {
+        "edition": "Linux ELF",
+        "dmi_product": "Pro WS W790-ACE",
+        "menu_action": "actionW790_MB",
+        "menu_caption": "Intel W MB",
+        "normal_menu": "reachable",
+        "slot_boundary": "windows shown",
+        "window_1": "w790_mb",
+        "window_2": "w790_vrm_module"
+      },
+      "editable": false
+    },
+    {
+      "file": "analysis/fixtures/r7-global-route-w890-windows.json",
+      "sha256": "c9c999ff5576dc59852b094683fe53a3be54b0f65119bd6cae576b5878b729a3",
+      "action": "menu-route",
+      "expected": {
+        "edition": "Windows PE",
+        "dmi_product": "Pro WS W890E-SAGE SE",
+        "menu_action": "actionW790_MB",
+        "menu_caption": "Intel W MB",
+        "normal_menu": "reachable",
+        "slot_boundary": "windows shown",
+        "window_1": "w890_mb",
+        "window_2": "w890_vrm_module",
+        "window_3": "gnr_tuners"
+      },
+      "editable": false
+    },
+    {
+      "file": "analysis/fixtures/r7-global-route-wrx90-windows.json",
+      "sha256": "5608c950c93208b7052622340e032eed6f24fa2ab680b49c77de3e51164437b5",
+      "action": "menu-route",
+      "expected": {
+        "edition": "Windows PE",
+        "dmi_product": "Pro WS WRX90E-SAGE SE",
+        "menu_action": "actionAM5_MB_2",
+        "menu_caption": "AM5/TR5 MB",
+        "normal_menu": "reachable",
+        "slot_boundary": "windows shown",
+        "window_1": "tr5_mb2"
+      },
+      "editable": false
+    },
+    {
+      "file": "analysis/fixtures/r7-global-route-x870e-monitor.json",
+      "sha256": "50a9c33e449b44970e471f953e88946b47522c601afc72634ccde8b5b5c18060",
+      "action": "menu-route",
+      "expected": {
+        "edition": "Windows PE",
+        "dmi_product": "ProArt X870E-CREATOR WIFI",
+        "menu_action": "actionAMD_Monitor",
+        "menu_caption": "AMD Monitor",
+        "normal_menu": "reachable",
+        "slot_boundary": "constructor boundary",
+        "window_1": "amd_am3"
+      },
+      "editable": false
+    },
+    {
+      "file": "analysis/fixtures/r7-global-route-x870e-vrm.json",
+      "sha256": "63e4c775edff6b5f7f31d2816038df1316f8b901ee189e874662c46d8991eec5",
+      "action": "menu-route",
+      "expected": {
+        "edition": "Linux ELF",
+        "dmi_product": "ProArt X870E-CREATOR WIFI",
+        "menu_action": "actionVRM",
+        "menu_caption": "Raw VRM",
+        "normal_menu": "reachable",
+        "slot_boundary": "branch boundary",
+        "rail_labels": "VCore, SOC, VDDIO, VMisc"
+      },
+      "editable": false
+    },
+    {
+      "file": "analysis/fixtures/r7-global-route-z790-workstation.json",
+      "sha256": "e4ce93ccce8780ad978ce35c820c8a2e5e6be78d07db387fca5d55f98cb49e75",
+      "action": "menu-route",
+      "expected": {
+        "edition": "Linux ELF",
+        "dmi_product": "ROG MAXIMUS Z790 HERO",
+        "menu_action": "actionW790_MB",
+        "menu_caption": "Intel W MB",
+        "normal_menu": "reachable",
+        "slot_boundary": "windows shown",
+        "window_1": "w790_mb",
+        "window_2": "w790_vrm_module"
+      },
+      "editable": false
+    }
+  ],
+  "provenance": {
+    "deferred_full_integration": "GUI/CLI and release builds are validated by their shared integration owners."
+  }
+}

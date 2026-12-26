@@ -1,0 +1,59 @@
+{
+  "schema": "octool.r7.x870e.uefi-rea.v1",
+  "hardware_accessed": false,
+  "firmware": "ProArt X870E-CREATOR WIFI BIOS 2503",
+  "scope": "Normal HOB lookup windows. The IA32 PEI view uses the pinned analysis PE with the executable bit set at header offset 0x96 (0x00 to 0x02), preserving payload and source coordinates. DXE requests use the original native images directly.",
+  "provider": "Ghidra 12.2 via REA",
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "windows": [
+    {
+      "role": "pei_consumer",
+      "source": "uefi-granite-core-status-consumer.bin",
+      "source_sha256": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6",
+      "view_sha256": "17c841b945123eb3a6e890a2feabc4eb94097a8778b9b9ec45033679dc19024f",
+      "source_file_offset": "0x41ca",
+      "view_file_offset": "0x434a",
+      "rva": "0x434a",
+      "view_base": "0x9b07988",
+      "view_address": "0x9b0bcd2",
+      "bytes": "568bf1e879ffffff8bd08bce5ee9bbff",
+      "read_evidence": "ev_e1900528eb502a88a78977ff8e275d97599bc0e3321ded62f03238cf0f09da54",
+      "instruction_status": "decoded",
+      "instruction": "PUSH ESI",
+      "instruction_evidence": "ev_128fb543103304ac954bb7218c10498e801c711e01914b607f7d2fd0c34d0a25"
+    },
+    {
+      "role": "dxe_a",
+      "source": "uefi-granite-topology-provider-a.bin",
+      "source_sha256": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295",
+      "view_sha256": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295",
+      "source_file_offset": "0x9b8",
+      "view_file_offset": "0x9b8",
+      "rva": "0x9b8",
+      "view_base": "0x0",
+      "view_address": "0x9b8",
+      "bytes": "0fb748024803c10fb71066413bd075ea",
+      "read_evidence": "ev_23ab79cd6686ccbd0b1b033f4d98d9673b003af38ca917a36698f0986ed2f021",
+      "instruction_status": "decoded",
+      "instruction": "MOVZX ECX,word ptr [RAX + 0x2]",
+      "instruction_evidence": "ev_aa639aace232dcb3ed323603e22455470b87745c7899141acdd9361abcc62dfc"
+    },
+    {
+      "role": "dxe_b",
+      "source": "uefi-granite-topology-provider-b.bin",
+      "source_sha256": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4",
+      "view_sha256": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4",
+      "source_file_offset": "0xa00",
+      "view_file_offset": "0xa00",
+      "rva": "0xa00",
+      "view_base": "0x0",
+      "view_address": "0xa00",
+      "bytes": "0fb748024803c10fb71066413bd075ea",
+      "read_evidence": "ev_f93a8d565af7f0cc67ddbe07ae9e94f8098514bf2f9c4668690d5d8ff78f381f",
+      "instruction_status": "decoded",
+      "instruction": "MOVZX ECX,word ptr [RAX + 0x2]",
+      "instruction_evidence": "ev_19af07b851b2117d875afc53c455d9f0a221aacfe08ec74a7309c93324108d46"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "platform": "TRX50",
+  "track": "B",
+  "shared_with": "WRX90E",
+  "base_commit": "33c1619482f32c0d048db14caeff9a0b892f5286",
+  "hardware_accessed": false,
+  "original": {
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "rva_basis": "OCPak 1.5.06 Linux x86-64 ELF virtual address, image base 0",
+    "button": "tr5_mb2::on_pushButton_2_clicked",
+    "button_rva": "0x9cf6d0",
+    "button_sha256": "753abb74dff3e4ab471ca55a835cc7e8e0df679d358abc8679c27d072721b85b",
+    "write_helper": "vrm192c::wr_ll_tr5",
+    "write_helper_rva": "0x3ad6f0",
+    "write_helper_sha256": "181b3bf5769b8cb9be860141b1a175ea601f1b2387734f533e1256d2ebe62e46",
+    "ec_mode_helpers": ["0x3acd20", "0x3acd70"],
+    "after_dialog_refresh_rva": "0x9cf914",
+    "instruction_report": "docs/validation/r5-trx50-b-rea.json",
+    "instruction_report_sha256": "17a974241e0dd976e071ece41aa389a78e75a8b8446839e8dbdd1a5a083efe42",
+    "replay": "analysis/tools/replay-r5-trx50-b.py",
+    "replay_sha256": "291d728ed778c4b16ac4c9629d5b064d6f05981275e10026f5d9e00c28663052"
+  },
+  "capture": {
+    "panel": "tr5_mb2",
+    "action": "loadline-apply",
+    "gui_controls": ["lineEdit_8", "lineEdit_13", "pushButton_2"],
+    "cli": "board-panel-decode --file analysis/fixtures/board-trx50-loadline-write-wait.json",
+    "fixture": "analysis/fixtures/board-trx50-loadline-write-wait.json",
+    "fixture_sha256": "2e9b0bdb2996bf9c2de6775d0c822577a57f539035119eacf1d09261d09f0e36",
+    "write_wait_phases": ["stop", "page", "page-status", "word", "word-status", "restore"],
+    "frames_sent_per_channel_at_wait": [0, 1, 2, 2, 3, 3],
+    "fixture_final_words": ["0xc88c", "0xc835"],
+    "fixture_final_ec_4_00": 0,
+    "fixture_applied_notice": false,
+    "fixture_refresh_entered": false,
+    "semantics": "write_wait supplies a zero-based channel and the pending EC access. Commands already submitted can have changed the simulated device while the widget still shows its prior text. Optional write_statuses maps channels 0/1 to page/word completion-byte sequences. A finite unfinished sequence ends at the corresponding status read. initial_ec_mode optionally supplies EC[4,0] before the click. If this input is absent and the first stop has not executed, the output says Not captured."
+  },
+  "legacy_quirk": {
+    "tr5_loadline_restore_forces_ec_mode_two": "A completed nonempty edit writes EC[4,0]=2 without saving the incoming mode. A wait before the next channel stops EC can expose 2, while a wait at its word-status or restore leaves 0.",
+    "tr5_second_apply_unconditional_notice": "Once all invoked helpers return, rejected writes and empty edit fields still lead to the dialog followed by refresh.",
+    "word_ready_on_poll_51_reissues": "The word command is submitted again when the first 50 replies were busy and reply 51 is ready.",
+    "w790_rail_ec_byte_timeout": "The shared byte-command helper has the same reply-51 resubmission. Fifty-two busy replies to either helper permit the caller to continue."
+  },
+  "simulation": {
+    "test": "gui/tests/r5_trx50_b_core_test.cpp",
+    "toolchains": ["Windows x64 LLVM-MinGW Clang 23.1.7, C++11, -Wall -Wextra -Wpedantic -Werror", "Windows x64 MSVC 19.44, /EHsc /O2 /W4 /WX"],
+    "entry_point": "decodeBoardPanelCapture and simulateBoardLoadlineEdit with both original DMI routes",
+    "independent_cases": 220,
+    "passed": 220,
+    "failed": 0,
+    "groups": {
+      "boards_layouts_six_phases_channels_and_acceptance_masks": 192,
+      "empty_edits_unknown_initial_mode_poll_boundaries_and_truncation": 15,
+      "malformed_or_unreachable_captures_rejected": 13
+    },
+    "original_paired_cases": 68,
+    "paired_failed": 0,
+    "paired_reproducer": "r5_trx50_b_core_test docs/validation/r5-trx50-b-rea.json",
+    "paired_scope": "All 68 original button captures compared against the public decoder on each compiler. Assertions cover frame order, the two stored words implied by accepted writes, dialog presence, EC mode at the dialog or write stall, and number of retained widgets. Two original menu routing probes in the instruction report are separate.",
+    "existing_suites_rerun": ["r4_trx50_b_core_test (45 cases)", "board_trx50_core_test", "board_wrx90e_core_test"],
+    "local_build": "The changed TR5 sources and independent test were compiled against the 33c1619 interface and matching frozen core library on each compiler. R5 integrated build results are reported separately."
+  },
+  "r6": "Replay a refused page select against two independent page 0x28 words, including a resubmitted select on completion reply 51; establish the actual readback page for each address layout."
+}

@@ -1,0 +1,109 @@
+{
+  "platform": "WRX90E",
+  "track": "A",
+  "round": "R7",
+  "baseline_commit": "ef0846966ca380b03d87546c1da618b506dde429",
+  "panel": "tr5_mb2",
+  "hardware_accessed": false,
+  "physical_writes": 0,
+  "implementation": "gui/core/r7_wrx90_a.cpp",
+  "core_test": "gui/tests/r7_wrx90_a_core_test.cpp",
+  "instruction_evidence": "docs/validation/r7-wrx90-a-rea.json",
+  "instruction_evidence_sha256": "a4a9702f85e7eef78cd5d7134f63b6e8f44d6bb8315b8f4db80805f5ade1ae7a",
+  "source_sha256": {
+    "capsule_1405": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+    "mbec_x690_0139": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+    "octool_linux_elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "tool_windows_pe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+  },
+  "routes": {
+    "envelope": "Board capture schema 1, board wrx90e, exact Pro WS WRX90E-SAGE SE DMI, AMD vendor 0x1022 or 0x1002. All samples use 0x1022 and inputs.firmware MBEC-X690-0139.",
+    "tmc-startup-1405": "Read-only. checked-entry takes mode, two arrays of eight and five prior bytes, active_word and five timer_before registers. boot-fallback takes the same two arrays. Each GPIO row carries the prior byte in raw and the sampled final byte in display.",
+    "tmc-slot5-service-1405": "Read-only. One externally supplied Timer0 interrupt and one event scan at phase 1 or 3. active_word, queued_word and request_word are independent raw counts 0x0120..0x01FF. Slot 5 starts pending and the flags start at 0x91. A boolean selects whether the fixed slot 4 companion (0x0140 with 0x0150 queued) is also pending.",
+    "tmc-slot5-apply-1405": "Editable. original_os is linux or windows. lineEdit_17 is Qt unsigned decimal text in the tested 1800..3199 interval. phase is 1 or 3. A checked mode-zero startup begins at active 0x0171 and reaches 0x0150. The initial queue and pending byte are zero. Both host bytes complete, an independent two-byte readback follows, and one interrupt is supplied.",
+    "gui": "Memory / Motherboard > Original board panel > Open board capture",
+    "cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-wrx90-a-apply-1405.json --panel-edit lineEdit_17=2400"
+  },
+  "observations": {
+    "boot": "CODE 0x2030 reaches 0x99E9 and masks the mode with 0x7F. Mode zero applies the first and second register tables at 0x9A21 and 0x9A24. Identical AND and OR bytes replace every listed register byte. XDATA 0x0034 and 0x0114 have no records. The mode-zero observation stops at 0x9A42 after A661, with ET0 set and EA clear. Mode one stops at 0x9ABD with EA set and other modes at 0x9AC0. The separate boot fallback reads selector 0x25 from CODE 0x0A31 and sets XDATA 0x0004 bit 5.",
+    "host": "tr5_mb2::on_pushButton_clicked, ELF RVA 0x9CEB5C and PE RVA 0xCE6241. The 6.25 scalar encodes the panel edit as two fixed EC page-3 bytes. The two original editions produce 224 distinct raw counts and identical byte ordering.",
+    "service": "The supplied IRQ enters 0x800B, reloads Timer0 to 0xF63B and latches event 1. The dispatcher consumes the event and reaches 0x2033 through 0xDF39. At the 0xDF3F stop the captured phase has not advanced. The pending slot moves up to eight counts toward its queued target. If it settles, 0x20DA clears its pending bit before A5F9 and 20E5 write the active high and low bytes. That pair is also written when a pending active value already equals the target. An empty pending mask at service entry emits no pair. The request mirror remains independent."
+  },
+  "fixtures": {
+    "analysis/fixtures/r7-wrx90-a-startup-1405.json": {
+      "action": "tmc-startup-1405",
+      "sha256": "c7d8dc718b4e4e90160606280f49bdbc91ed045f7ae58a3cbe81445b79973c0a",
+      "original": "startup_samples[0], checked entry mode zero",
+      "raw": {"tmc_gpio_0004":"0x3B","tmc_gpio_0034":"0x98","tmc_gpio_0104":"0x33","tmc_gpio_0114":"0x52","tmc_timer_ie":"0xC4","tmc_timer_counter":"0x4567","tmc_slot_active":"0x0171"},
+      "display": {"tmc_table0_writes":"100","tmc_table1_writes":"56","tmc_gpio_0004":"0x20","tmc_gpio_0034":"0x98","tmc_gpio_0064":"0xDF","tmc_gpio_0104":"0x01","tmc_gpio_0114":"0x52","tmc_gpio_0124":"0x01","tmc_gpio_0134":"0x00","tmc_gpio_0144":"0x01","tmc_timer_tcon":"0x90","tmc_timer_tmod":"0xC1","tmc_timer_ie":"0x46","tmc_timer_sfr86":"0x52","tmc_timer_counter":"0xF63B","tmc_slot_active":"0x0150","tmc_startup_stop":"0x9A42"}
+    },
+    "analysis/fixtures/r7-wrx90-a-fallback-1405.json": {
+      "action": "tmc-startup-1405",
+      "sha256": "0f1e5bbe6e8bb939441cb56043e1a382a34c49bfb9f049f75deb7b975e35b54b",
+      "original": "fallback_selector prior 0x55",
+      "raw": {"tmc_gpio_0004":"0x55","tmc_gpio_0104":"0x55"},
+      "display": {"tmc_gpio_write_order":"0x0004","tmc_gpio_0004":"0x75","tmc_gpio_0104":"0x55","tmc_table0_writes":"0","tmc_table1_writes":"0","tmc_startup_stop":"0x03ED"}
+    },
+    "analysis/fixtures/r7-wrx90-a-service-1405.json": {
+      "action": "tmc-slot5-service-1405",
+      "sha256": "017a1d3805136637107b02cef537ae2d101524f496dc0339a5d419b6e5d8e09d",
+      "original": "service_case phase 3, active 0x0148, target 0x0150, companion pending",
+      "raw": {"tmc_slot4_active":"0x0140","tmc_slot_active":"0x0148","tmc_pending_mask":"0x30","tmc_service_flags":"0x91"},
+      "display": {"tmc_irq_phase":"3","tmc_timer_reload":"0xF63B","tmc_overflow_counts":"2501","tmc_event_latch":"0x00 / 0x02 / 0x00","tmc_slot4_active":"0x0148","tmc_slot_active":"0x0150","tmc_slot_target":"0x0150","tmc_request_word":"0x0144","tmc_pending_mask":"0x10","tmc_service_flags":"0x91","tmc_service_writes":"0xFDF3=0x10 0x1052=0x01 0x1053=0x50"}
+    },
+    "analysis/fixtures/r7-wrx90-a-apply-1405.json": {
+      "action": "tmc-slot5-apply-1405",
+      "sha256": "017afa3aa72f3ed4c6d9cbb49687efaeefa8d3e50d38c72f2f6b7aeb72b5c3bb",
+      "original": "host_to_firmware edit 2150, phase 1",
+      "raw": {"lineEdit_17":"2150","tmc_boot_active":"0x0171","tmc_slot_active":"0x0150","tmc_pending_mask":"0x20"},
+      "display": {"lineEdit_17":"2150","tmc_boot_active":"0x0150","tmc_host_high":"0x01","tmc_host_low":"0x58","tmc_readback":"0x0158","tmc_slot_active":"0x0158","tmc_pending_mask":"0x00","tmc_service_flags":"0x00","tmc_service_writes":"0xFDF3=0x00 0x1052=0x01 0x1053=0x58"}
+    }
+  },
+  "editable_example": {
+    "file": "analysis/fixtures/r7-wrx90-a-apply-1405.json",
+    "overrides": {"lineEdit_17":"2400"},
+    "display": {"tmc_host_low":"0x80","tmc_readback":"0x0180","tmc_slot_active":"0x0158","tmc_slot_target":"0x0180","tmc_pending_mask":"0x20","tmc_service_writes":"0x1052=0x01 0x1053=0x58"}
+  },
+  "simulated_core_cases": 3417,
+  "simulated_by_category": {
+    "public_fixtures": 4,
+    "archived_original_chain_rows": 28,
+    "checked_startup_modes": 256,
+    "fallback_preserved_bytes": 256,
+    "pending_service": 36,
+    "host_integer_by_edition": 2800,
+    "edited_capture_and_reload": 2,
+    "rejected": 35
+  },
+  "direct_fixture_comparisons_separate": 4,
+  "published_example_checks_separate": {"public_calls":5,"documented_raw_or_display_values":66},
+  "original_differential": {
+    "public_comparisons": 3182,
+    "field_comparisons": 19796,
+    "checked_startup": 268,
+    "supplemental_original_timer_and_active_seeds": 18,
+    "boot_fallback": 8,
+    "normal_irq_service": 36,
+    "normal_irq_service_from_explicit_helper_poststates": 24,
+    "original_linux_packing": 1400,
+    "original_windows_packing": 1400,
+    "complete_host_to_firmware": 28,
+    "stream_sha256": "fe572a97755f5ad9b1bbd18a4cfd4c98830c54e96d14deef85d6cb8366af2cc0",
+    "method": "The fixed original CPU instructions run on supplied RAM/SFR values or at the two application byte-packing boundaries. A separate C++ process decodes each matching public capture and compares named raw/display fields. The 24 poststate cases enter an original helper explicitly before recording the inputs of the independently delivered Timer0 interrupt. The public service view starts at those recorded inputs. The 2800 packing comparisons end at writer arguments. Only the 28 complete chains include firmware startup, both transactions, readback and dispatch."
+  },
+  "builds": [
+    "MSVC x64 19.44.35230.0 /std:c++14 /Od /Z7 /UNDEBUG /W4 /WX",
+    "LLVM-MinGW 23.1.7 x64 -std=c++11 -O0 -g -UNDEBUG -Wall -Wextra -Werror -Wconversion -Wsign-conversion"
+  ],
+  "test_scope": "Each build passed the same 3417 public cases, four direct fixture comparisons and 3182 independent oracle comparisons. Counts describe unique scenarios per run. The public calls used an isolated copy of the ef08469 board dispatcher with the three new registry entries. The normal default core test reads all four versioned fixtures and the 28 archived original end-to-end rows.",
+  "legacy_quirk": [
+    "wrx90e_gpio_startup_replaces_listed_group_bytes",
+    "wrx90e_tmc_service_clears_pending_before_active_pair"
+  ],
+  "unresolved": [
+    "Normal incoming callers of CODE 0xB3FE, 0xB7A0 and 0xD01D remain unresolved. No tested ordinary path invokes them.",
+    "The separate CODE 0x9D79 second-page selector calculation has no demonstrated normal slot-5 caller.",
+    "Package pin, alternate function, board net, PWM/DAC identity and register-to-physical-unit transfer remain unresolved.",
+    "Timer oscillator frequency, SFR 0x86 bit 1 divider meaning, interrupt latency and service time remain unmeasured. The 2501 increment distance has no assigned wall-clock duration."
+  ]
+}

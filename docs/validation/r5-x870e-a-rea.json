@@ -1,0 +1,304 @@
+{
+  "schema": 1,
+  "platform": "ASUS ProArt X870E-CREATOR WIFI",
+  "track": "R5 A",
+  "bios": "2503",
+  "firmware": "98.84.0",
+  "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+  "sources": {
+    "mp5": {
+      "file": "mp5-62-54-body.bin",
+      "bytes": 262144,
+      "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+      "ghidra_listing_sha256": "08135dd0d1359241fbd0b8cd8c1ecaf3e98fa4c5de3f1fcf94f85516a82ab7bf"
+    },
+    "smu": {
+      "file": "smu-62-54-body.bin",
+      "bytes": 262144,
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "ghidra_listing_sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1"
+    }
+  },
+  "rva_convention": "Offsets within pinned flat firmware images. RAM and descriptor addresses are firmware-local.",
+  "verified_instruction_windows": [
+    {
+      "image": "smu",
+      "rva": "0x1e30c",
+      "end_exclusive": "0x1e32a",
+      "bytes": "364100a17ccc820a0c261809ad02b2a0ffe51ce31df092da010c03324974",
+      "sha256": "34dfff2bf5982455c7c442e221e11104aba648c5bb2999696416a8508e236fa4"
+    },
+    {
+      "image": "smu",
+      "rva": "0x1e364",
+      "end_exclusive": "0x1e382",
+      "bytes": "364100a166cc820a0c261809ad02b2a0ff6517e31df092da010c13324974",
+      "sha256": "f970ae7bfaeecf73e903d552e4a561d7963b77a22c8e0d7f201b8214434b5311"
+    },
+    {
+      "image": "smu",
+      "rva": "0x2d113",
+      "end_exclusive": "0x2d14e",
+      "bytes": "c16794d2a12d4c184c4e4c3af16a9491f890b2a020b24f7e9209f4b24f7fa24f7d90e883e24f7c91649476ad0dd8094b998c4de30d00e34c004bcc",
+      "sha256": "a4319dafebb0b34cc9f6931835a2b7ec1723b2aef386738c0a27ad57600e1667"
+    },
+    {
+      "image": "mp5",
+      "rva": "0x2cae8",
+      "end_exclusive": "0x2cb36",
+      "bytes": "36410021d5b0716db2220200517bb232078f1632168225e14225e00c194265e18044c01624156175b20c0ac225f5f225f82160b2b225f6e225e3d225e20094da73071b2c0871aab03088c08029fa",
+      "sha256": "417774d1fc68bf5fcd172fc89bab5c4e131cb7f92739bc329461a1100d6f4102"
+    },
+    {
+      "image": "mp5",
+      "rva": "0x2cb36",
+      "end_exclusive": "0x2cba8",
+      "bytes": "001840d265e300bba15082fa80372a000340e0ddc0005dda5067fa60452af044543044c00b4440122ac07091ba7730022a1345e4b6c4014d0ac225f1f225f4e225dbb225f200144000d9a17add00184000bba1d265db000340f04454e0ddc000bdda3034c000ab2a0b33c04091ba44a345dc",
+      "sha256": "7b309dd9cf9d231d1dea975a45a7430233a618bb0bb8842e6d119a5d7474c6eb"
+    },
+    {
+      "image": "mp5",
+      "rva": "0x2cc61",
+      "end_exclusive": "0x2cc63",
+      "bytes": "1df0",
+      "sha256": "741d2a67c305abb31d1064be6c7f2092891638d616b694319e079682f6063f0a"
+    },
+    {
+      "image": "mp5",
+      "rva": "0x2d1c7",
+      "end_exclusive": "0x2d207",
+      "bytes": "617cb051e3aef1e7b02101af3119af030fa3655d0581e7b091e5b0c8e3e204b7b1e2b050cc10001e4000d7a1003dca6acc00232a20db20b2cb2020bb20234425",
+      "sha256": "fb100bee57639ad9606ec0918b9fdf5937c48c92ec7d463c3f62a10acc68e12b"
+    },
+    {
+      "image": "mp5",
+      "rva": "0x2d818",
+      "end_exclusive": "0x2d837",
+      "bytes": "3641008188ad4189af5187af8082825024fa8a5513057f20012a0343301df0",
+      "sha256": "4dced5d37ea6261ca39424106056c38ac0616605c940dfc16fff34a3096620fb"
+    },
+    {
+      "image": "mp5",
+      "rva": "0x2d8b1",
+      "end_exclusive": "0x2d8c1",
+      "bytes": "0c0ab167af25f6ff0c0ab166afa5f5ff",
+      "sha256": "58028baccf13fc2af146013f6cc8d482aff6420e133a9b8d2bfa791ce514dd19"
+    },
+    {
+      "image": "mp5",
+      "rva": "0x2f4d6",
+      "end_exclusive": "0x2f4e2",
+      "bytes": "b3088c4040f50054dac00b2a",
+      "sha256": "82c91b6d2a9cc63e4be0e6fd26f9ae0a463e23ae4d4b0ace1426f1b0dbeb8fb9"
+    },
+    {
+      "image": "mp5",
+      "rva": "0x2f515",
+      "end_exclusive": "0x2f52d",
+      "bytes": "334c99d08c0a10904ab06a0af07e0a434c96234c97934c98",
+      "sha256": "3ba2c46373e97880d5285a29b573a8024cb56c2671866ba0ad2f40681cbbf947"
+    },
+    {
+      "image": "mp5",
+      "rva": "0x2f621",
+      "end_exclusive": "0x2f62f",
+      "bytes": "76ae10b08910e22a90da88c02000",
+      "sha256": "37cea6fd6685229c6c9ced100ba35c8ad06628a1468e3c72f7787df8e7e55602"
+    }
+  ],
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "row8": {
+    "source": "0x12888",
+    "previous_count": "0x12884",
+    "common_parameter": "0x7cac",
+    "parameter_image_bits": "0x4e39e83a",
+    "inverse_scale": "0x12e18",
+    "direct_factor": "0x1302c",
+    "second_initializer_destination": "0x13160",
+    "descriptor_rva": "0x15f20",
+    "descriptor_bytes": "000050081000000070f18701ec280100",
+    "acquisition_coordinates": [
+      "0x187f170",
+      "0x187f174",
+      "0x187f17c"
+    ],
+    "active_gate": "u8[0x7820] != 0",
+    "elapsed_gate": "u32(word[0x12898] - word[0x1289c]) != 0",
+    "result_offset": "0x4b4 + 4 * ((144 + 8) * present_target_count + target_rank)",
+    "accumulation": "The producer computes a wrapping delta of the reconstructed word. Each independently collected source is multiplied by that target's 0x1302c before accumulation with 1/65536.",
+    "config_selection": "Both calls in 0x2d838 use configuration index 0 and store into two local state blocks. Target rank never selects the second block.",
+    "physical_unit_verified": false,
+    "event_identity_verified": false,
+    "timer_hz_verified": false,
+    "results": {
+      "cases": 40,
+      "smu_presence_executions": 4,
+      "scenarios_per_target": 10,
+      "windows_per_case": 2,
+      "layouts": [
+        {
+          "presence_mask": 0,
+          "targets": []
+        },
+        {
+          "presence_mask": 1,
+          "targets": [
+            0
+          ]
+        },
+        {
+          "presence_mask": 2,
+          "targets": [
+            1
+          ]
+        },
+        {
+          "presence_mask": 3,
+          "targets": [
+            0,
+            1
+          ]
+        }
+      ],
+      "only_target_1_examples": [
+        {
+          "scenario": "update",
+          "target": 1,
+          "slot": 0,
+          "count_after": "0x2",
+          "source_bits": "0x41480000",
+          "pm_offset": "0x714",
+          "pm_word": "0x38c80000"
+        },
+        {
+          "scenario": "configuration_disabled",
+          "target": 1,
+          "slot": 0,
+          "count_after": "0x0",
+          "source_bits": "0x41580000",
+          "pm_offset": "0x714",
+          "pm_word": "0x38d80000"
+        },
+        {
+          "scenario": "zero_elapsed",
+          "target": 1,
+          "slot": 0,
+          "count_after": "0x2a",
+          "source_bits": "0x41580000",
+          "pm_offset": "0x714",
+          "pm_word": "0x38d80000"
+        },
+        {
+          "scenario": "wrap_previous",
+          "target": 1,
+          "slot": 0,
+          "count_after": "0x400",
+          "source_bits": "0x44cb2000",
+          "pm_offset": "0x714",
+          "pm_word": "0x3f250a00"
+        },
+        {
+          "scenario": "tag_underflow",
+          "target": 1,
+          "slot": 0,
+          "count_after": "0x11235",
+          "source_bits": "0x50563968",
+          "pm_offset": "0x714",
+          "pm_word": "0x47d63968"
+        },
+        {
+          "scenario": "tag_above_31",
+          "target": 1,
+          "slot": 0,
+          "count_after": "0x91a2b3d",
+          "source_bits": "0x4de38e38",
+          "pm_offset": "0x714",
+          "pm_word": "0x45638e38"
+        },
+        {
+          "scenario": "tag_bit31",
+          "target": 1,
+          "slot": 0,
+          "count_after": "0xc48d159e",
+          "source_bits": "0x50198e39",
+          "pm_offset": "0x714",
+          "pm_word": "0x47998e39"
+        },
+        {
+          "scenario": "signed_shift31",
+          "target": 1,
+          "slot": 0,
+          "count_after": "0x4",
+          "source_bits": "0xdbc7ff1d",
+          "pm_offset": "0x714",
+          "pm_word": "0xd6227f48"
+        },
+        {
+          "scenario": "shift32",
+          "target": 1,
+          "slot": 0,
+          "count_after": "0x1234567a",
+          "source_bits": "0x4d638e39",
+          "pm_offset": "0x714",
+          "pm_word": "0x44e38e39"
+        },
+        {
+          "scenario": "ignored_tag_neighbours",
+          "target": 1,
+          "slot": 0,
+          "count_after": "0x2",
+          "source_bits": "0x41480000",
+          "pm_offset": "0x714",
+          "pm_word": "0x38c80000"
+        }
+      ],
+      "trace_sha256": "3a1d6cd254efca1c4d25a90eee140c7d2d38b952cb5ec3e4338631228e5e77db"
+    }
+  },
+  "common_295": {
+    "offset": "0x49c",
+    "bytes": 4,
+    "firmware_destination": "0x15fdc",
+    "firmware_flag": "0x82d8",
+    "set_ac_dc_rvas": [
+      "0x1e30c",
+      "0x1e364"
+    ],
+    "setter_gate": "Byte[0x8170] must equal 1. Rejected calls pass 0xff to the response helper and retain the flag.",
+    "ascii_bytes_in_memory": {
+      "zero": "41432020",
+      "nonzero": "44432020"
+    },
+    "final_pointer_table_base": "0xb340",
+    "final_pointer_entry": "0xb7dc",
+    "final_pointer_value": 0,
+    "fixed_for_both_widths": true,
+    "physical_power_source_verified": false,
+    "results": {
+      "all_flag_values": 256,
+      "setter_to_export_cases": 24,
+      "rejected_setter_cases": 18,
+      "trace_sha256": "d292af61f284e713610fea92c0adec5076225b97d83ddd131caaadfaad9a7c91"
+    }
+  },
+  "legacy_quirk": [
+    {
+      "id": "granite_mp5_target_row8_retains_gated_counter",
+      "effect": "An inactive or zero-elapsed MP5 producer retains its previous count and raw row-8 value. Independent PM sampling can still publish the retained input multiplied by the current first-block coefficient."
+    }
+  ],
+  "replay_case_counts": {
+    "smu_presence": 4,
+    "mp5_target_sequences": 40,
+    "smu_flag_to_common_word": 256,
+    "smu_setter_to_common_word": 24,
+    "total": 324
+  },
+  "limitations": [
+    "Counter replies, packet state and RAM are synthetic. Peripheral transfers and setter helper side effects are outside this replay.",
+    "Power-of-two reciprocal inputs use exact fixtures. Approximate reciprocal accuracy, counter event units, timer frequency, source freshness and physical target identities remain open.",
+    "The firmware image contains the default K bits. Its runtime value may differ. The common AC/DC text records a software flag, with no independent electrical state evidence."
+  ],
+  "r6": "Trace the producer of the runtime K at MP5-local 0x7cac and identify the upstream source of the index-selected configuration record. Correlate the common AC/DC flag with other SMU consumers without promoting it to a physical measurement."
+}

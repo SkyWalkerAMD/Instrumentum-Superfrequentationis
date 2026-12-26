@@ -1,0 +1,979 @@
+{
+  "schema": 1,
+  "platform": "ProArt X870E-CREATOR WIFI",
+  "reference_bios": "2503",
+  "reference_smu_mp5": "98.84.0",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "sources": {
+    "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "firmware": {
+      "smu": {
+        "file": "smu-62-54-body.bin",
+        "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+        "ghidra_listing_sha256": "b9e0f8988b389633b4591f2bf30192a367df9b90c9121e9dcc45b8f719b5a7f1",
+        "packed_sha256": "200a11e739ef49d29b7f58e728ec6b30e66f43da5672b4bf23e2e1ccce543413",
+        "capsule_offsets": [
+          "0x100200",
+          "0x5d0200"
+        ]
+      },
+      "mp5": {
+        "file": "mp5-62-54-body.bin",
+        "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+        "ghidra_listing_sha256": "08135dd0d1359241fbd0b8cd8c1ecaf3e98fa4c5de3f1fcf94f85516a82ab7bf",
+        "packed_sha256": "332ab181f66b72203fe797e6119bab9215a11690cfe9b20aa214c3d4c09607ce",
+        "capsule_offsets": [
+          "0x184700",
+          "0x654700"
+        ]
+      }
+    },
+    "reference_coordinates": {
+      "smu_reply": "0x38148 / 0x381a4 -> 0x37db8, 0x37ff4",
+      "startup": "SMU 0x1d95e -> MP5 0x1059, 0x26b44, 0x2d818",
+      "policy": "SMU 0x2cc68, 0x2ce2c, 0x2d13a",
+      "counters": "MP5 0x2c474, 0x2c569, 0x2c5ea, 0x2cb67, 0x2f370, 0x2f54c",
+      "hob": "PEI 0x1f7b / 0x434a and GetHobList 0x32af. DXE A 0x2bb0 / 0x99c and B 0x2b20 / 0x9e4."
+    }
+  },
+  "application_ui": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "routes": {
+        "actionAM5_MB_2": {
+          "path": [
+            "Board Functions",
+            "AM5/TR5 MB"
+          ],
+          "slot_rva": "0x8ee5f0",
+          "menu_attachment_rva": "0x8e2874",
+          "metacall_steps": 15,
+          "selection": [
+            "am5_mb3"
+          ]
+        },
+        "actionAMD_Monitor": {
+          "path": [
+            "CPU",
+            "AMD Monitor"
+          ],
+          "slot_rva": "0x8e5c50",
+          "menu_attachment_rva": "0x8e29cd",
+          "metacall_steps": 15,
+          "selection": "amd_am3"
+        },
+        "actionVRM": {
+          "path": [
+            "Board Functions",
+            "Raw VRM"
+          ],
+          "slot_rva": "0x8e7e70",
+          "menu_attachment_rva": "0x8e26d3",
+          "metacall_steps": 15,
+          "selection": "four X670/X870 labels"
+        }
+      },
+      "vrm_literal_references": [
+        {
+          "lea": "0x8e9eb2",
+          "literal_rva": "0x1662b10",
+          "value": "X670"
+        },
+        {
+          "lea": "0x8ea009",
+          "literal_rva": "0x1662b2f",
+          "value": "X870"
+        },
+        {
+          "lea": "0x8e9ed0",
+          "literal_rva": "0x1662b0a",
+          "value": "VCore"
+        },
+        {
+          "lea": "0x8e9ee7",
+          "literal_rva": "0x15ea992",
+          "value": "SOC"
+        },
+        {
+          "lea": "0x8e9efb",
+          "literal_rva": "0x1662b23",
+          "value": "VDDIO"
+        },
+        {
+          "lea": "0x8e9f0f",
+          "literal_rva": "0x162db60",
+          "value": "VMisc"
+        }
+      ],
+      "input_identity": {
+        "product": "ProArt X870E-CREATOR WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC."
+      },
+      "menu_attachment_steps": 276,
+      "original_operations": {
+        "type2_field_reads": 2,
+        "manufacturer_predicates": 1,
+        "visibility_filters": 1,
+        "menu_attachments": 1,
+        "metacall_dispatches": 3,
+        "ordinary_slots": 3
+      }
+    },
+    "pe": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "routes": {
+        "actionAM5_MB_2": {
+          "path": [
+            "Board Functions",
+            "AM5/TR5 MB"
+          ],
+          "slot_rva": "0xbdc3f0",
+          "menu_attachment_rva": "0xbea0a8",
+          "metacall_steps": 10,
+          "selection": [
+            "am5_mb3"
+          ]
+        },
+        "actionAMD_Monitor": {
+          "path": [
+            "CPU",
+            "AMD Monitor"
+          ],
+          "slot_rva": "0xbdc9c0",
+          "menu_attachment_rva": "0xbea218",
+          "metacall_steps": 10,
+          "selection": "amd_am3"
+        },
+        "actionVRM": {
+          "path": [
+            "Board Functions",
+            "Raw VRM"
+          ],
+          "slot_rva": "0xbe27d0",
+          "menu_attachment_rva": "0xbe9f1c",
+          "metacall_steps": 10,
+          "selection": "four X670/X870 labels"
+        }
+      },
+      "vrm_literal_references": [
+        {
+          "lea": "0xbe4c61",
+          "literal_rva": "0x1077704",
+          "value": "X670"
+        },
+        {
+          "lea": "0xbe4c97",
+          "literal_rva": "0x107770c",
+          "value": "X870"
+        },
+        {
+          "lea": "0xbe4f7b",
+          "literal_rva": "0xffe958",
+          "value": "VCore"
+        },
+        {
+          "lea": "0xbe4f8d",
+          "literal_rva": "0x1043844",
+          "value": "SOC"
+        },
+        {
+          "lea": "0xbe4f9f",
+          "literal_rva": "0x1077604",
+          "value": "VDDIO"
+        },
+        {
+          "lea": "0xbe4fb1",
+          "literal_rva": "0x1013644",
+          "value": "VMisc"
+        }
+      ],
+      "input_identity": {
+        "product": "ProArt X870E-CREATOR WIFI",
+        "manufacturer": "ASUSTeK COMPUTER INC."
+      },
+      "menu_attachment_steps": 288,
+      "original_operations": {
+        "type2_field_reads": 2,
+        "manufacturer_predicates": 1,
+        "visibility_filters": 1,
+        "menu_attachments": 1,
+        "metacall_dispatches": 3,
+        "ordinary_slots": 3
+      }
+    }
+  },
+  "application_source_anchors": {
+    "command_labels": [
+      {
+        "symbol": "BIOSSMC_MSG_SetPPTLimit",
+        "elf_rva": "0x1c711b0",
+        "elf_initial_value": "0x3e",
+        "pe_lea_rva": "0x51d14",
+        "pe_string_rva": "0xf8e278",
+        "pe_lea_pair": "488d155dc5f300488d8d10070000",
+        "pe_zero_based_list_index": 61
+      },
+      {
+        "symbol": "BIOSSMC_MSG_SetSlowPPTLimit",
+        "elf_rva": "0x1c710a8",
+        "elf_initial_value": "0x5f",
+        "pe_lea_rva": "0x51fa8",
+        "pe_string_rva": "0xf8e798",
+        "pe_lea_pair": "488d15e9c7f300488d8d300b0000",
+        "pe_zero_based_list_index": 94
+      },
+      {
+        "symbol": "BIOSSMC_MSG_SetSlowPPTLimitApuOnly",
+        "elf_rva": "0x1c710a0",
+        "elf_initial_value": "0x60",
+        "pe_lea_rva": "0x51fbc",
+        "pe_string_rva": "0xf8e980",
+        "pe_lea_pair": "488d15bdc9f300488d8d500b0000",
+        "pe_zero_based_list_index": 95
+      },
+      {
+        "symbol": "BIOSSMC_MSG_SetTDCLimit",
+        "elf_rva": "0x1c711c0",
+        "elf_initial_value": "0x3c",
+        "pe_lea_rva": "0x51cec",
+        "pe_string_rva": "0xf8e248",
+        "pe_lea_pair": "488d1555c5f300488d8dd0060000",
+        "pe_zero_based_list_index": 59
+      },
+      {
+        "symbol": "BIOSSMC_MSG_SetTjMax",
+        "elf_rva": "0x1c711a8",
+        "elf_initial_value": "0x3f",
+        "pe_lea_rva": "0x51d28",
+        "pe_string_rva": "0xf8e290",
+        "pe_lea_pair": "488d1561c5f300488d8d30070000",
+        "pe_zero_based_list_index": 62
+      },
+      {
+        "symbol": "BIOSSMC_MSG_SetEDCLimit",
+        "elf_rva": "0x1c711b8",
+        "elf_initial_value": "0x3d",
+        "pe_lea_rva": "0x51d00",
+        "pe_string_rva": "0xf8e260",
+        "pe_lea_pair": "488d1559c5f300488d8df0060000",
+        "pe_zero_based_list_index": 60
+      }
+    ],
+    "pm_monitor": {
+      "elf": {
+        "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+        "pm_monitor_lea_rva": "0x259a7f",
+        "bytes": "488d358e6e3701",
+        "label_rva": "0x15d0914",
+        "label": "CPPC Max Freq"
+      },
+      "windows": {
+        "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+        "pm_monitor_lea_rva": "0x71a74",
+        "bytes": "488d15f57cf200",
+        "label_rva": "0xf99770",
+        "label": "CPPC Max Freq"
+      }
+    }
+  },
+  "static_application_reference_counts": {
+    "elf_initialized_policy_objects": 6,
+    "pe_command_name_references": 6,
+    "pm_monitor_string_references": 2,
+    "vrm_key_and_caption_references": 12
+  },
+  "original_firmware_operations": {
+    "A_completed_smu_reply_sequences": 20,
+    "A_normal_mp5_cold_unpacks": 2,
+    "A_normal_smu_startup_packets": 1,
+    "B_completed_smu_publications": 6,
+    "C_completed_mp5_two_sample_sequences": 8,
+    "C_smu_packet_builder_runs": 3,
+    "C_smu_target_packets": 4,
+    "D_dxe_a_lookups": 24,
+    "D_dxe_b_lookups": 24,
+    "D_pei_lookups": 24
+  },
+  "A_cold_and_completed_replies": {
+    "witnesses": {
+      "all-zero": {
+        "record_words_sha256": "89b888916e93f9808db93945ab665fdad1971310c964cfea59e93ce185d5550e",
+        "source_words": 127,
+        "record_words": 167,
+        "final_index": 6,
+        "image_parameter": "0x4e39e83a",
+        "coefficient_copies": [
+          "0x4c14b9c8",
+          "0x4c14b9c8"
+        ]
+      },
+      "position-coded": {
+        "record_words_sha256": "31a977c42abebee94c9abb51f80933abdb64da223d1f62ec4215660e997f1e9a",
+        "source_words": 127,
+        "record_words": 167,
+        "final_index": 166,
+        "image_parameter": "0x4e39e83a",
+        "coefficient_copies": [
+          "0x4c14b9c8",
+          "0x4c14b9c8"
+        ]
+      },
+      "completed_positive": {
+        "outgoing_word": "0x100c3232",
+        "pm_294_bits": "0x40533333",
+        "mirror_bits": "0x40533333",
+        "reply_divided_bits": "0x4211a000",
+        "ordered_reads": "submit-status,reply-status,first-word,second-word"
+      },
+      "completed_zero": {
+        "outgoing_word": "0x100c3232",
+        "pm_294_bits": "0x00000000",
+        "mirror_bits": "0x40000000",
+        "reply_divided_bits": "0x4191a000",
+        "ordered_reads": "submit-status,reply-status,first-word,second-word"
+      }
+    },
+    "unique_executed_pcs": {
+      "smu": 518,
+      "mp5": 125
+    }
+  },
+  "BC_common_and_compact_pm": {
+    "publications": [
+      {
+        "presence_mask": 1,
+        "profile": "base",
+        "sequence": "rise",
+        "bytes": 1828,
+        "common_sha256": "d3064ffd3a5d8bd7e9391b1dacfeb07d0ca986380d871af027f37f7132275bf2",
+        "ppt_direct": "0x42a80000",
+        "ppt_companion": "0x42000000",
+        "svi_mean": "0x42800000",
+        "svi_max": "0x42bc0000"
+      },
+      {
+        "presence_mask": 1,
+        "profile": "capped_half",
+        "sequence": "late_rise",
+        "bytes": 1828,
+        "common_sha256": "b8096dc6de2fcb658c74514f62a447dd8d66ab423702e543e97c316d78a7581d",
+        "ppt_direct": "0x41a00000",
+        "ppt_companion": "0x41800000",
+        "svi_mean": "0x42080000",
+        "svi_max": "0x42080000"
+      },
+      {
+        "presence_mask": 2,
+        "profile": "base",
+        "sequence": "rise",
+        "bytes": 1828,
+        "common_sha256": "d3064ffd3a5d8bd7e9391b1dacfeb07d0ca986380d871af027f37f7132275bf2",
+        "ppt_direct": "0x42a80000",
+        "ppt_companion": "0x42000000",
+        "svi_mean": "0x42800000",
+        "svi_max": "0x42bc0000"
+      },
+      {
+        "presence_mask": 2,
+        "profile": "capped_half",
+        "sequence": "late_rise",
+        "bytes": 1828,
+        "common_sha256": "b8096dc6de2fcb658c74514f62a447dd8d66ab423702e543e97c316d78a7581d",
+        "ppt_direct": "0x41a00000",
+        "ppt_companion": "0x41800000",
+        "svi_mean": "0x42080000",
+        "svi_max": "0x42080000"
+      },
+      {
+        "presence_mask": 3,
+        "profile": "base",
+        "sequence": "rise",
+        "bytes": 2452,
+        "common_sha256": "d3064ffd3a5d8bd7e9391b1dacfeb07d0ca986380d871af027f37f7132275bf2",
+        "ppt_direct": "0x42a80000",
+        "ppt_companion": "0x42000000",
+        "svi_mean": "0x42800000",
+        "svi_max": "0x42bc0000"
+      },
+      {
+        "presence_mask": 3,
+        "profile": "capped_half",
+        "sequence": "late_rise",
+        "bytes": 2452,
+        "common_sha256": "b8096dc6de2fcb658c74514f62a447dd8d66ab423702e543e97c316d78a7581d",
+        "ppt_direct": "0x41a00000",
+        "ppt_companion": "0x41800000",
+        "svi_mean": "0x42080000",
+        "svi_max": "0x42080000"
+      }
+    ],
+    "stitched_tables": [
+      {
+        "presence_mask": 1,
+        "smu_sequence": "rise",
+        "durations": [
+          16,
+          16
+        ],
+        "pm_bytes": 1828,
+        "version": "0x00620105",
+        "table_sha256": "68d97ba1795041f8813208f333b1be898bdb6faa9b0883c07f7c42ca7a71f7fe",
+        "target_rows": [
+          {
+            "target": 0,
+            "ordinal": 0,
+            "slot0_row4": "0x3d0ccccd",
+            "slot0_row12": "0x427a0000",
+            "target_row6": "0x3d800000"
+          }
+        ]
+      },
+      {
+        "presence_mask": 1,
+        "smu_sequence": "rise",
+        "durations": [
+          8,
+          32
+        ],
+        "pm_bytes": 1828,
+        "version": "0x00620105",
+        "table_sha256": "31fce5c1c2b8ab9d6fd9d9e273c81c1e97bf369e89b343bc97097833ba4bc65b",
+        "target_rows": [
+          {
+            "target": 0,
+            "ordinal": 0,
+            "slot0_row4": "0x3cd9999a",
+            "slot0_row12": "0x42dde000",
+            "target_row6": "0x3dd9999a"
+          }
+        ]
+      },
+      {
+        "presence_mask": 1,
+        "smu_sequence": "late_rise",
+        "durations": [
+          16,
+          16
+        ],
+        "pm_bytes": 1828,
+        "version": "0x00620105",
+        "table_sha256": "fd6855dac889483ae20569fead609100af36a4afe5514d5d76c9920a8f84f6f7",
+        "target_rows": [
+          {
+            "target": 0,
+            "ordinal": 0,
+            "slot0_row4": "0x3d0ccccd",
+            "slot0_row12": "0x427a0000",
+            "target_row6": "0x3d800000"
+          }
+        ]
+      },
+      {
+        "presence_mask": 1,
+        "smu_sequence": "late_rise",
+        "durations": [
+          8,
+          32
+        ],
+        "pm_bytes": 1828,
+        "version": "0x00620105",
+        "table_sha256": "615068a67e59d6e06ed4922da9b2c53eca0ccd0607ef9d1d197c4901569295d4",
+        "target_rows": [
+          {
+            "target": 0,
+            "ordinal": 0,
+            "slot0_row4": "0x3cd9999a",
+            "slot0_row12": "0x42dde000",
+            "target_row6": "0x3dd9999a"
+          }
+        ]
+      },
+      {
+        "presence_mask": 2,
+        "smu_sequence": "rise",
+        "durations": [
+          16,
+          16
+        ],
+        "pm_bytes": 1828,
+        "version": "0x00620105",
+        "table_sha256": "7749daaa18bac75e50b07c39c35ab602b2023355c0cbe424ad203d14be9dc772",
+        "target_rows": [
+          {
+            "target": 1,
+            "ordinal": 0,
+            "slot0_row4": "0x3d933334",
+            "slot0_row12": "0x43098000",
+            "target_row6": "0x3e000000"
+          }
+        ]
+      },
+      {
+        "presence_mask": 2,
+        "smu_sequence": "rise",
+        "durations": [
+          8,
+          32
+        ],
+        "pm_bytes": 1828,
+        "version": "0x00620105",
+        "table_sha256": "c6f701712aefa62605eb0585463c0d996661d0ba14a4b189402e3552f1d73237",
+        "target_rows": [
+          {
+            "target": 1,
+            "ordinal": 0,
+            "slot0_row4": "0x3da9999a",
+            "slot0_row12": "0x435f7000",
+            "target_row6": "0x3dcccccd"
+          }
+        ]
+      },
+      {
+        "presence_mask": 2,
+        "smu_sequence": "late_rise",
+        "durations": [
+          16,
+          16
+        ],
+        "pm_bytes": 1828,
+        "version": "0x00620105",
+        "table_sha256": "2d853e415d1e2b3cb7be9121527e03e1b27475adc85738438d38ee0672931234",
+        "target_rows": [
+          {
+            "target": 1,
+            "ordinal": 0,
+            "slot0_row4": "0x3d933334",
+            "slot0_row12": "0x43098000",
+            "target_row6": "0x3e000000"
+          }
+        ]
+      },
+      {
+        "presence_mask": 2,
+        "smu_sequence": "late_rise",
+        "durations": [
+          8,
+          32
+        ],
+        "pm_bytes": 1828,
+        "version": "0x00620105",
+        "table_sha256": "1f8cb22526c3e5fad0c5227d50835a915275d85128d5d797ac9020b35951d897",
+        "target_rows": [
+          {
+            "target": 1,
+            "ordinal": 0,
+            "slot0_row4": "0x3da9999a",
+            "slot0_row12": "0x435f7000",
+            "target_row6": "0x3dcccccd"
+          }
+        ]
+      },
+      {
+        "presence_mask": 3,
+        "smu_sequence": "rise",
+        "durations": [
+          16,
+          16
+        ],
+        "pm_bytes": 2452,
+        "version": "0x00620205",
+        "table_sha256": "4c2390f7798689a0cccc0d1fd6dd403f84902fc1c7be0eabceb28d641c0f0667",
+        "target_rows": [
+          {
+            "target": 0,
+            "ordinal": 0,
+            "slot0_row4": "0x3d0ccccd",
+            "slot0_row12": "0x427a0000",
+            "target_row6": "0x3d800000"
+          },
+          {
+            "target": 1,
+            "ordinal": 1,
+            "slot0_row4": "0x3d933334",
+            "slot0_row12": "0x43098000",
+            "target_row6": "0x3e000000"
+          }
+        ]
+      },
+      {
+        "presence_mask": 3,
+        "smu_sequence": "rise",
+        "durations": [
+          8,
+          32
+        ],
+        "pm_bytes": 2452,
+        "version": "0x00620205",
+        "table_sha256": "ca7871ab7dde3f94da3132b5084ca836c246bbf9c4a26b15e4035c17bd47b474",
+        "target_rows": [
+          {
+            "target": 0,
+            "ordinal": 0,
+            "slot0_row4": "0x3cd9999a",
+            "slot0_row12": "0x42dde000",
+            "target_row6": "0x3dd9999a"
+          },
+          {
+            "target": 1,
+            "ordinal": 1,
+            "slot0_row4": "0x3da9999a",
+            "slot0_row12": "0x435f7000",
+            "target_row6": "0x3dcccccd"
+          }
+        ]
+      },
+      {
+        "presence_mask": 3,
+        "smu_sequence": "late_rise",
+        "durations": [
+          16,
+          16
+        ],
+        "pm_bytes": 2452,
+        "version": "0x00620205",
+        "table_sha256": "0083a9e849c23926d0005090573ff22cc092d5a850fd0be9c12aa96586436ea0",
+        "target_rows": [
+          {
+            "target": 0,
+            "ordinal": 0,
+            "slot0_row4": "0x3d0ccccd",
+            "slot0_row12": "0x427a0000",
+            "target_row6": "0x3d800000"
+          },
+          {
+            "target": 1,
+            "ordinal": 1,
+            "slot0_row4": "0x3d933334",
+            "slot0_row12": "0x43098000",
+            "target_row6": "0x3e000000"
+          }
+        ]
+      },
+      {
+        "presence_mask": 3,
+        "smu_sequence": "late_rise",
+        "durations": [
+          8,
+          32
+        ],
+        "pm_bytes": 2452,
+        "version": "0x00620205",
+        "table_sha256": "87e1a836df015ab120fe6a7ec807d4a46203b44d587de5d1667822c61a8afbca",
+        "target_rows": [
+          {
+            "target": 0,
+            "ordinal": 0,
+            "slot0_row4": "0x3cd9999a",
+            "slot0_row12": "0x42dde000",
+            "target_row6": "0x3dd9999a"
+          },
+          {
+            "target": 1,
+            "ordinal": 1,
+            "slot0_row4": "0x3da9999a",
+            "slot0_row12": "0x435f7000",
+            "target_row6": "0x3dcccccd"
+          }
+        ]
+      }
+    ],
+    "smu_unique_executed_pcs": 689,
+    "mp5_executed_instructions": 51280,
+    "mp5_unique_executed_pcs": 569,
+    "mp5_exported_core_words": 1152,
+    "mp5_exported_target_words": 80,
+    "mp5_exported_misc_words": 16
+  },
+  "D_first_hob_selections": {
+    "module_sha256": {
+      "core-status-producer": "7464250e2d6f8e3268af5da403997d57c86485ef86b25a23bc2b4af6abc65f1f",
+      "core-status-consumer": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6",
+      "core-status-allocator": "7530328588b4a385c8c75d500b59245badc9237c9020a574cc61dcbc8f850a58",
+      "topology-provider-a": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295",
+      "topology-provider-b": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4"
+    },
+    "independent_first_pairs": {
+      "C0/A0": 6,
+      "C0/A1": 6,
+      "C1/A0": 6,
+      "C1/A1": 6
+    },
+    "matched_tracked_files": [
+      "dual",
+      "target1"
+    ],
+    "orders": [
+      {
+        "order": "C0-C1-A0-A1",
+        "first": "C0/A0",
+        "core_record": 136,
+        "descriptor_record": 1192,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 5
+      },
+      {
+        "order": "C0-C1-A1-A0",
+        "first": "C0/A1",
+        "core_record": 136,
+        "descriptor_record": 1192,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 5
+      },
+      {
+        "order": "C0-A0-C1-A1",
+        "first": "C0/A0",
+        "core_record": 136,
+        "descriptor_record": 664,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 4
+      },
+      {
+        "order": "C0-A0-A1-C1",
+        "first": "C0/A0",
+        "core_record": 136,
+        "descriptor_record": 664,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 4
+      },
+      {
+        "order": "C0-A1-C1-A0",
+        "first": "C0/A1",
+        "core_record": 136,
+        "descriptor_record": 664,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 4
+      },
+      {
+        "order": "C0-A1-A0-C1",
+        "first": "C0/A1",
+        "core_record": 136,
+        "descriptor_record": 664,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 4
+      },
+      {
+        "order": "C1-C0-A0-A1",
+        "first": "C1/A0",
+        "core_record": 136,
+        "descriptor_record": 1192,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 5
+      },
+      {
+        "order": "C1-C0-A1-A0",
+        "first": "C1/A1",
+        "core_record": 136,
+        "descriptor_record": 1192,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 5
+      },
+      {
+        "order": "C1-A0-C0-A1",
+        "first": "C1/A0",
+        "core_record": 136,
+        "descriptor_record": 664,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 4
+      },
+      {
+        "order": "C1-A0-A1-C0",
+        "first": "C1/A0",
+        "core_record": 136,
+        "descriptor_record": 664,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 4
+      },
+      {
+        "order": "C1-A1-C0-A0",
+        "first": "C1/A1",
+        "core_record": 136,
+        "descriptor_record": 664,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 4
+      },
+      {
+        "order": "C1-A1-A0-C0",
+        "first": "C1/A1",
+        "core_record": 136,
+        "descriptor_record": 664,
+        "core_comparisons": 3,
+        "descriptor_comparisons": 4
+      },
+      {
+        "order": "A0-C0-C1-A1",
+        "first": "C0/A0",
+        "core_record": 4256,
+        "descriptor_record": 136,
+        "core_comparisons": 4,
+        "descriptor_comparisons": 3
+      },
+      {
+        "order": "A0-C0-A1-C1",
+        "first": "C0/A0",
+        "core_record": 4256,
+        "descriptor_record": 136,
+        "core_comparisons": 4,
+        "descriptor_comparisons": 3
+      },
+      {
+        "order": "A0-C1-C0-A1",
+        "first": "C1/A0",
+        "core_record": 4256,
+        "descriptor_record": 136,
+        "core_comparisons": 4,
+        "descriptor_comparisons": 3
+      },
+      {
+        "order": "A0-C1-A1-C0",
+        "first": "C1/A0",
+        "core_record": 4256,
+        "descriptor_record": 136,
+        "core_comparisons": 4,
+        "descriptor_comparisons": 3
+      },
+      {
+        "order": "A0-A1-C0-C1",
+        "first": "C0/A0",
+        "core_record": 8376,
+        "descriptor_record": 136,
+        "core_comparisons": 5,
+        "descriptor_comparisons": 3
+      },
+      {
+        "order": "A0-A1-C1-C0",
+        "first": "C1/A0",
+        "core_record": 8376,
+        "descriptor_record": 136,
+        "core_comparisons": 5,
+        "descriptor_comparisons": 3
+      },
+      {
+        "order": "A1-C0-C1-A0",
+        "first": "C0/A1",
+        "core_record": 4256,
+        "descriptor_record": 136,
+        "core_comparisons": 4,
+        "descriptor_comparisons": 3
+      },
+      {
+        "order": "A1-C0-A0-C1",
+        "first": "C0/A1",
+        "core_record": 4256,
+        "descriptor_record": 136,
+        "core_comparisons": 4,
+        "descriptor_comparisons": 3
+      },
+      {
+        "order": "A1-C1-C0-A0",
+        "first": "C1/A1",
+        "core_record": 4256,
+        "descriptor_record": 136,
+        "core_comparisons": 4,
+        "descriptor_comparisons": 3
+      },
+      {
+        "order": "A1-C1-A0-C0",
+        "first": "C1/A1",
+        "core_record": 4256,
+        "descriptor_record": 136,
+        "core_comparisons": 4,
+        "descriptor_comparisons": 3
+      },
+      {
+        "order": "A1-A0-C0-C1",
+        "first": "C0/A1",
+        "core_record": 8376,
+        "descriptor_record": 136,
+        "core_comparisons": 5,
+        "descriptor_comparisons": 3
+      },
+      {
+        "order": "A1-A0-C1-C0",
+        "first": "C1/A1",
+        "core_record": 8376,
+        "descriptor_record": 136,
+        "core_comparisons": 5,
+        "descriptor_comparisons": 3
+      }
+    ],
+    "instructions_by_role": {
+      "pei_consumer": 11200,
+      "pei_core_service": 144,
+      "dxe_a": 3024,
+      "dxe_b": 3024
+    },
+    "fixture_sidt_substitutions": 48
+  },
+  "compiled_comparison": {
+    "cases": {
+      "A_cold": 334,
+      "A_completed_reply": 20,
+      "BC_stitched_pm": 16,
+      "D_complete_hob": 24,
+      "model_A_reject": 9,
+      "model_A_wait": 4,
+      "model_B_short": 10,
+      "model_C_mismatch": 1,
+      "model_C_reject": 5,
+      "model_D_disabled": 1,
+      "model_D_short": 7,
+      "model_pm_reader_timeout": 5,
+      "ui_elf": 3,
+      "ui_pe": 3
+    },
+    "total": 442,
+    "compared_scalar_values": {
+      "A_cold": 4008,
+      "A_completed_reply": 360,
+      "BC_stitched_pm": 15216,
+      "D_complete_hob": 956,
+      "model_A_reject": 9,
+      "model_A_wait": 37,
+      "model_B_short": 30,
+      "model_C_mismatch": 278,
+      "model_C_reject": 5,
+      "model_D_disabled": 44,
+      "model_D_short": 35,
+      "model_pm_reader_timeout": 35,
+      "ui_elf": 37,
+      "ui_pe": 37
+    },
+    "corpus_sha256": "aa27c6b991b206105b2b2e83ddbcfd1ef828bb92984caba3d43457a67e6f602c",
+    "original_paired_captures": 400,
+    "model_only_captures": 42
+  },
+  "counting": [
+    "Each edition supplies one normal menu attachment, one manufacturer predicate, two Type 2 field reads and one visibility filter. Three reachable actions per edition each execute once through the Qt metacall and once through the selected slot or prefix.",
+    "Firmware counts describe completed original helper sequences on private RAM. The C++ probe projects both original cold records at all 167 indices. It decodes complete stitched PM tables once per selected present target. The comparison stream contains capture inputs and the checked expected projection.",
+    "The 15 named publications, full raw PM word arrays and sample-by-sample rows are checked separately. Scalar comparisons count each checked scalar, including repeated metadata.",
+    "PEI GetHobList runs inside each of the 24 original PEI lookups. Each complete file also goes through both DXE readers. The SIDT service substitute is counted outside original instruction totals.",
+    "Unsupported identities or claims, delayed or denied replies, missing words, malformed files, a disabled first descriptor and a changed capture word are exercised only by the compiled capture model. Five injected ETIMEDOUT returns use a pure in-memory file callback. Outstanding service polls measure captured state, with no elapsed-time inference."
+  ],
+  "scope": [
+    "The two 1.5.06 applications expose an AMD monitor, a motherboard window and the X670/X870 VRM branch for the supplied synthetic identity. Menu routes, initialized command names and monitor strings establish application evidence. Direct original GUI importers for the four firmware observations remain unresolved in both editions.",
+    "Fixed capsule routines and their byte-verified instruction listings supply the cold record, completed PM replies, public table and compact target rows. The issuer, electrical meaning, physical identities, installed firmware and any independent setting readback remain unverified.",
+    "The comparison joins independently executed SMU and MP5 outputs by their standard file offsets. Boot identity, the installed DXE provider and the contents at its reported APOB address remain unresolved.",
+    "The compiled probe imports A and the two menu editions through decodeBoardPanelCapture. Both PM layouts and their counter histories enter through parseAmdPmCapture. The published fields and retained source bytes and events come from amdPmJson. HOBs enter through inspectGraniteHobLookups, the paired reader used by the core-status and topology routes. Desktop GUI and CLI processes are separate acceptance checks."
+  ],
+  "reproduce": {
+    "command": "python -B analysis/tools/check-r7-x870e-edition.py --cxx clang++ --check docs/validation/r7-x870e-edition.json",
+    "inputs": [
+      "dist/octool-linux.zip::octool-linux/octool",
+      "../octool-windows/Tool.exe",
+      "build/firmware-input",
+      "build/firmware-evidence"
+    ],
+    "requires": "Python 3.10+, the repository replay dependencies, fixed inputs and listings, CMake, Ninja and a GNU-compatible C++11 compiler.",
+    "probe": "analysis/tools/r7-x870e-edition-probe.cpp",
+    "strict_new_unit_flags": [
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-Wconversion",
+      "-Wsign-conversion"
+    ]
+  }
+}

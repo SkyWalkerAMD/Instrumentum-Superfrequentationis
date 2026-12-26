@@ -1,0 +1,2731 @@
+{
+  "module": "OCPak_1506/octool-linux/octool",
+  "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "address_space": "ELF ET_DYN VA = RVA, lowest PT_LOAD at zero",
+  "hardware_accessed": false,
+  "function": {
+    "name": "intel_memtime::timings_adl",
+    "rva": "0x8aa9e0",
+    "bytes": 25054,
+    "sha256": "f317c6e07132c7212172f27ee6f8cf94df21d725b8aa9d4385d1fb86242599e8"
+  },
+  "instructions": [
+    {
+      "rva": "0x8ac86e",
+      "bytes": "488d35c341d200",
+      "instruction": "lea rsi, [rip + 0xd241c3]"
+    },
+    {
+      "rva": "0x8ac884",
+      "bytes": "488d35b741d200",
+      "instruction": "lea rsi, [rip + 0xd241b7]"
+    },
+    {
+      "rva": "0x8ac89e",
+      "bytes": "488d35a241d200",
+      "instruction": "lea rsi, [rip + 0xd241a2]"
+    },
+    {
+      "rva": "0x8ac8a5",
+      "bytes": "c6851afcffff30",
+      "instruction": "mov byte ptr [rbp - 0x3e6], 0x30"
+    },
+    {
+      "rva": "0x8ac8b3",
+      "bytes": "48b87472656673627264",
+      "instruction": "movabs rax, 0x6472627366657274"
+    },
+    {
+      "rva": "0x8ac8c4",
+      "bytes": "b85f410000",
+      "instruction": "mov eax, 0x415f"
+    },
+    {
+      "rva": "0x8ac993",
+      "bytes": "660f6f05554ddb00",
+      "instruction": "movdqa xmm0, xmmword ptr [rip + 0xdb4d55]"
+    },
+    {
+      "rva": "0x8ac9c8",
+      "bytes": "48b80c00000008000000",
+      "instruction": "movabs rax, 0x80000000c"
+    },
+    {
+      "rva": "0x8ac9f9",
+      "bytes": "48b81700000014000000",
+      "instruction": "movabs rax, 0x1400000017"
+    },
+    {
+      "rva": "0x8aca22",
+      "bytes": "48b81f00000019000000",
+      "instruction": "movabs rax, 0x190000001f"
+    },
+    {
+      "rva": "0x8aca4b",
+      "bytes": "48b81f00000018000000",
+      "instruction": "movabs rax, 0x180000001f"
+    },
+    {
+      "rva": "0x8acb05",
+      "bytes": "4983c401",
+      "instruction": "add r12, 1"
+    },
+    {
+      "rva": "0x8acb09",
+      "bytes": "4c3ba500f4ffff",
+      "instruction": "cmp r12, qword ptr [rbp - 0xc00]"
+    },
+    {
+      "rva": "0x8acb36",
+      "bytes": "8bb520f4ffff",
+      "instruction": "mov esi, dword ptr [rbp - 0xbe0]"
+    },
+    {
+      "rva": "0x8acb3c",
+      "bytes": "420334a0",
+      "instruction": "add esi, dword ptr [rax + r12*4]"
+    },
+    {
+      "rva": "0x8acb40",
+      "bytes": "e85b4398ff",
+      "instruction": "call 0x230ea0"
+    },
+    {
+      "rva": "0x8acbac",
+      "bytes": "e80fd2c0ff",
+      "instruction": "call 0x4b9dc0"
+    },
+    {
+      "rva": "0x8acbf7",
+      "bytes": "e834008aff",
+      "instruction": "call 0x14cc30"
+    },
+    {
+      "rva": "0x8afce4",
+      "bytes": "e887dd5800",
+      "instruction": "call 0xe3da70"
+    }
+  ],
+  "rows": [
+    {
+      "name": "tRPab_ext",
+      "relative_offset": "0xe000",
+      "high": 12,
+      "low": 8
+    },
+    {
+      "name": "tPPD",
+      "relative_offset": "0xe000",
+      "high": 23,
+      "low": 20
+    },
+    {
+      "name": "trefsbrd_A0",
+      "relative_offset": "0xe008",
+      "high": 31,
+      "low": 25
+    },
+    {
+      "name": "trefsbrd",
+      "relative_offset": "0xe008",
+      "high": 31,
+      "low": 24
+    }
+  ],
+  "transport_predicate": {
+    "source": "analysis/tools/replay-z790-kmod-tppd.py",
+    "rva": "0x36e150",
+    "bytes": "488b024883f80175f7"
+  },
+  "legacy_quirk": {
+    "null_mapping_streams_zero": "A known null non-kmod mapping enters the formatter as zero, like a valid zero. The offline confirmation preserves that distinction.",
+    "unbounded_completion_poll": "The userspace kmod completion predicate has no timeout. A finite trace bounds observation only."
+  },
+  "limits": "The replay covers the contiguous native row loop from label construction to 0x8acc50. It stages four rows in the original output stream. Subsequent groups precede the sole QTextEdit::setText at 0x8afce4. Finishing or partially observing this group does not confirm publication of the entire widget. Witness values substituted for an uncaptured completed payload are explicitly labeled and are not captured displays. Request diagnostics are separate mock inputs.",
+  "case_count": 37,
+  "cases": [
+    {
+      "case": "four fresh kmod words on MC0",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "four fresh mapped words on MC0",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x1900"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0xb00000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x80000000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x39000000"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "four fresh kmod words on MC1",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x10000",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0x1e000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0x1e000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0x1e008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0x1e008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "four fresh mapped words on MC1",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x1900"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0xb00000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x80000000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x39000000"
+        }
+      ],
+      "bank": "0x10000",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0x1e000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0x1e000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0x1e008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0x1e008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "tRPab_ext still waiting at last supplied observation",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x2",
+            "0x100000001"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "error"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "completion_reads_consumed": 3,
+          "diagnostic": "error",
+          "state": "no_completion_seen"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "tRPab_ext first missing observation in shorter capture",
+      "mode": "kmod",
+      "inputs": [],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "state": "read_entered_capture_ends"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "tRPab_ext missing word with zero witness",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": null,
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "ok",
+          "state": "returned_word_missing",
+          "witness_display": 0
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "tRPab_ext missing word with ones witness",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": null,
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "ok",
+          "state": "returned_word_missing",
+          "witness_display": 31
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "tRPab_ext known null mapping",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "null_mapping",
+          "word": null
+        },
+        {
+          "mapping": "mapped",
+          "word": "0xb00000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x80000000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x39000000"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 0,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "state": "null_mapping"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "tRPab_ext valid mapped zero",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x0"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0xb00000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x80000000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x39000000"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 0,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "tRPab_ext mapping result not captured",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapping_result_missing",
+          "word": null
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "state": "mapping_result_missing"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "tRPab_ext error with completed known payload",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "error"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "error",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "tPPD still waiting at last supplied observation",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x2",
+            "0x100000001"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "error"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "completion_reads_consumed": 3,
+          "diagnostic": "error",
+          "state": "no_completion_seen"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "tPPD first missing observation in shorter capture",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "state": "read_entered_capture_ends"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "tPPD missing word with zero witness",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": null,
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "ok",
+          "state": "returned_word_missing",
+          "witness_display": 0
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "tPPD missing word with ones witness",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": null,
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "ok",
+          "state": "returned_word_missing",
+          "witness_display": 15
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "tPPD known null mapping",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x1900"
+        },
+        {
+          "mapping": "null_mapping",
+          "word": null
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x80000000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x39000000"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 0,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "state": "null_mapping"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "tPPD valid mapped zero",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x1900"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x0"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x80000000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x39000000"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 0,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "tPPD mapping result not captured",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x1900"
+        },
+        {
+          "mapping": "mapping_result_missing",
+          "word": null
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "state": "mapping_result_missing"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "tPPD error with completed known payload",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "error"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "error",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "trefsbrd_A0 still waiting at last supplied observation",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x2",
+            "0x100000001"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "error"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "completion_reads_consumed": 3,
+          "diagnostic": "error",
+          "state": "no_completion_seen"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "trefsbrd_A0 first missing observation in shorter capture",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "state": "read_entered_capture_ends"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "trefsbrd_A0 missing word with zero witness",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": null,
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "ok",
+          "state": "returned_word_missing",
+          "witness_display": 0
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "trefsbrd_A0 missing word with ones witness",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": null,
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "ok",
+          "state": "returned_word_missing",
+          "witness_display": 127
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "trefsbrd_A0 known null mapping",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x1900"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0xb00000"
+        },
+        {
+          "mapping": "null_mapping",
+          "word": null
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x39000000"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 0,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "state": "null_mapping"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "trefsbrd_A0 valid mapped zero",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x1900"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0xb00000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x0"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x39000000"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 0,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "trefsbrd_A0 mapping result not captured",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x1900"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0xb00000"
+        },
+        {
+          "mapping": "mapping_result_missing",
+          "word": null
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "state": "mapping_result_missing"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "trefsbrd_A0 error with completed known payload",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "error"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "error",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "trefsbrd still waiting at last supplied observation",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x2",
+            "0x100000001"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "error"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "completion_reads_consumed": 3,
+          "diagnostic": "error",
+          "state": "no_completion_seen"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "trefsbrd first missing observation in shorter capture",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "state": "read_entered_capture_ends"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "trefsbrd missing word with zero witness",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": null,
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "ok",
+          "state": "returned_word_missing",
+          "witness_display": 0
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "trefsbrd missing word with ones witness",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": null,
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "ok",
+          "state": "returned_word_missing",
+          "witness_display": 255
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "trefsbrd known null mapping",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x1900"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0xb00000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x80000000"
+        },
+        {
+          "mapping": "null_mapping",
+          "word": null
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 0,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "state": "null_mapping"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "trefsbrd valid mapped zero",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x1900"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0xb00000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x80000000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x0"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 0,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "trefsbrd mapping result not captured",
+      "mode": "mapped",
+      "inputs": [
+        {
+          "mapping": "mapped",
+          "word": "0x1900"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0xb00000"
+        },
+        {
+          "mapping": "mapped",
+          "word": "0x80000000"
+        },
+        {
+          "mapping": "mapping_result_missing",
+          "word": null
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "state": "mapped"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": null,
+          "confirmed": false,
+          "integer_stream_call": false,
+          "state": "mapping_result_missing"
+        }
+      ],
+      "row_loop_exited": false
+    },
+    {
+      "case": "trefsbrd error with completed known payload",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x1"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "error"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": false,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 1,
+          "diagnostic": "error",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    },
+    {
+      "case": "103rd observation completes; no native 101-read ceiling",
+      "mode": "kmod",
+      "inputs": [
+        {
+          "completion_reads": [
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x0",
+            "0x1"
+          ],
+          "returned_word": "0xdeadbeef00001900",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x9876543200b00000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x80000000",
+          "request_status": "ok"
+        },
+        {
+          "completion_reads": [
+            "0x0",
+            "0x1",
+            "0x2"
+          ],
+          "returned_word": "0x39000000",
+          "request_status": "ok"
+        }
+      ],
+      "bank": "0x0",
+      "rows": [
+        {
+          "field": "tRPab_ext",
+          "offset": "0xe000",
+          "display": 25,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 103,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "tPPD",
+          "offset": "0xe000",
+          "display": 11,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd_A0",
+          "offset": "0xe008",
+          "display": 64,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        },
+        {
+          "field": "trefsbrd",
+          "offset": "0xe008",
+          "display": 57,
+          "confirmed": true,
+          "integer_stream_call": true,
+          "completion_reads_consumed": 2,
+          "diagnostic": "ok",
+          "state": "returned"
+        }
+      ],
+      "row_loop_exited": true
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "octool.r6.trx50-a-simulation.v1",
+  "platform": "TRX50",
+  "track": "A",
+  "hardware_accessed": false,
+  "scope": "First fallback power pair and fixed load-line readers. Clock values, alternate 0x40 load-line result and final checkbox return are independent original callback inputs. The main-window path records the two physical 0x28 pages of both devices, the modal and the pair of load-line labels. Other main-window telemetry is outside this capture.",
+  "original_report": "docs/validation/r6-trx50-a-rea.json",
+  "original_sha256": "fb8abc88407472099588a8e31bf35a1780521740402bbc5b0118839d48749005",
+  "original_replays": 397,
+  "legacy_quirk": [
+    "tr5_fallback_loadline_uses_fixed_88_a0",
+    "tr5_fallback_zero_offset_displays_out_of_range_vcore",
+    "tr5_loadline_refused_page_writes_old_page",
+    "tr5_loadline_restore_forces_ec_mode_two",
+    "tr5_second_apply_unconditional_notice"
+  ],
+  "fixtures": {
+    "analysis/fixtures/r6-trx50-fallback-power.json": "0e8f6b00e13a9016462f2eff9b9e5681e025779d394e257bcbbf73d3e50e805b",
+    "analysis/fixtures/r6-trx50-fallback-power-short.json": "50fe460eb4becba8fb203540dc93b4e5bc1f8fdabb316ed933770430d1239532",
+    "analysis/fixtures/r6-trx50-mb2-paged-apply.json": "deafa6103dcc108873ab737b6ac026101dfe9f5fc75edd13cb5d279863520a3e"
+  },
+  "implementation": {
+    "gui/core/r6_trx50_a.cpp": "ea04ed3307f64f6a8df67b0d0db6e52f7c437d84528702570d1e1dff9be52a2e",
+    "gui/tests/r6_trx50_a_core_test.cpp": "9ffc9f598d1b31401cc7da571b8a13a28a7c2228731755155c412a016f2193b5"
+  },
+  "differential": {
+    "fallback_captures": 321,
+    "mb2_captures": 76,
+    "total_captures": 397,
+    "ordered_frames": 4887,
+    "fallback_gate_and_vector_events": 3004,
+    "fallback_observed_controls_published": 2364,
+    "outcomes": {
+      "out_of_range offset": 4,
+      "out_of_range vcore": 4,
+      "pending 0x28 high byte": 4,
+      "returned": 359,
+      "waiting ll88p0/select/status": 1,
+      "waiting ll88p0/word/0": 1,
+      "waiting ll88p0/word/1": 1,
+      "waiting ll88p0/word/status": 1,
+      "waiting ll88p1/select/status": 1,
+      "waiting ll88p1/word/0": 1,
+      "waiting ll88p1/word/1": 1,
+      "waiting ll88p1/word/status": 1,
+      "waiting lla0p0/select/status": 1,
+      "waiting lla0p0/word/0": 1,
+      "waiting lla0p0/word/1": 1,
+      "waiting lla0p0/word/status": 1,
+      "waiting offset/reply/0": 1,
+      "waiting offset/reply/1": 1,
+      "waiting offset/reply/2": 1,
+      "waiting offset/reply/3": 1,
+      "waiting offset/reply/status": 1,
+      "waiting offset/request/status": 1,
+      "waiting offset/select/status": 1,
+      "waiting vcore/reply/0": 1,
+      "waiting vcore/reply/1": 1,
+      "waiting vcore/reply/2": 1,
+      "waiting vcore/reply/3": 1,
+      "waiting vcore/reply/status": 1,
+      "waiting vcore/request/status": 1,
+      "waiting vcore/select/status": 1
+    }
+  },
+  "independent_simulated_cases": 299,
+  "independent_groups": {
+    "voltage_and_probes": 188,
+    "interruptions": 34,
+    "paged_writes": 67,
+    "malformed": 10
+  }
+}

@@ -1,0 +1,2456 @@
+{
+  "schema": 1,
+  "platforms": [
+    "WRX90E",
+    "TRX50",
+    "alternate tr5_mb"
+  ],
+  "original_scenario_counts": {
+    "elf_menu": 80,
+    "pe_menu": 80,
+    "elf_mb2_metacall": 6,
+    "pe_mb2_constructor": 4,
+    "pe_mb2_apply": 6,
+    "elf_fallback_apply_refresh_pairs": 2,
+    "pe_fallback_apply_refresh_pairs": 2,
+    "elf_loadline_waits": 12,
+    "firmware_8051": 15
+  },
+  "original_scenarios": 207,
+  "public_capture_counts": {
+    "menu_core_captures": 480,
+    "clock_core_captures": 44,
+    "loadline_core_captures": 24,
+    "firmware_and_host_core_captures": 135,
+    "mixed_core_captures": 12
+  },
+  "public_captures": 695,
+  "hardware_accessed": false,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "source_pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+  "wrx90e_capsule_sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+  "mbec_sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+  "elf_menu": {
+    "functions": [
+      {
+        "function": "AMD motherboard menu",
+        "rva": "0x8ee5f0",
+        "size": 1044,
+        "sha256": "51850a05bdca333b84ca8e4dbcb6ee7442c513ecabbbde034267e858a155026c"
+      },
+      {
+        "function": "is_tr5_es",
+        "rva": "0x21e210",
+        "size": 36,
+        "sha256": "ac6cb1c512754cd2e590a17e0d43552c3e0b57a80fb47998420fbe6c40061f94"
+      }
+    ],
+    "instructions": [
+      {
+        "rva": "0x8ee612",
+        "bytes": "e8f9b7bcff",
+        "instruction": "call 0x4b9e10"
+      },
+      {
+        "rva": "0x8ee63d",
+        "bytes": "e8fec785ff",
+        "instruction": "call 0x14ae40"
+      },
+      {
+        "rva": "0x8ee646",
+        "bytes": "0f8484000000",
+        "instruction": "je 0x8ee6d0"
+      },
+      {
+        "rva": "0x8ee65e",
+        "bytes": "e8fdfb0d00",
+        "instruction": "call 0x9ce260"
+      },
+      {
+        "rva": "0x8ee6e1",
+        "bytes": "e85ac785ff",
+        "instruction": "call 0x14ae40"
+      },
+      {
+        "rva": "0x8ee6ea",
+        "bytes": "0f855cffffff",
+        "instruction": "jne 0x8ee64c"
+      },
+      {
+        "rva": "0x8ee6f0",
+        "bytes": "e81bfb92ff",
+        "instruction": "call 0x21e210"
+      },
+      {
+        "rva": "0x8ee6f7",
+        "bytes": "7510",
+        "instruction": "jne 0x8ee709"
+      },
+      {
+        "rva": "0x8ee700",
+        "bytes": "803800",
+        "instruction": "cmp byte ptr [rax], 0"
+      },
+      {
+        "rva": "0x8ee71b",
+        "bytes": "e8e0890d00",
+        "instruction": "call 0x9c7100"
+      },
+      {
+        "rva": "0x21e218",
+        "bytes": "31d2",
+        "instruction": "xor edx, edx"
+      },
+      {
+        "rva": "0x21e21a",
+        "bytes": "bea4140000",
+        "instruction": "mov esi, 0x14a4"
+      },
+      {
+        "rva": "0x21e21f",
+        "bytes": "bf22100000",
+        "instruction": "mov edi, 0x1022"
+      },
+      {
+        "rva": "0x21e224",
+        "bytes": "e887f9ffff",
+        "instruction": "call 0x21dbb0"
+      },
+      {
+        "rva": "0x21e229",
+        "bytes": "83f8ff",
+        "instruction": "cmp eax, -1"
+      },
+      {
+        "rva": "0x21e22c",
+        "bytes": "0f95c0",
+        "instruction": "setne al"
+      }
+    ]
+  },
+  "pe_menu": {
+    "functions": [
+      {
+        "function": "AMD motherboard menu",
+        "rva": "0xbdc3f0",
+        "size": 1089,
+        "sha256": "f7eb746317d2bf92a0a738e73f29b48fc670353654c239463a313e89f293d95d"
+      },
+      {
+        "function": "AMD vendor gate",
+        "rva": "0x4d8d40",
+        "size": 34,
+        "sha256": "df04676295108dc10da2f353c792b519af0d15337c7099d4c673905303bddf2e"
+      },
+      {
+        "function": "host 1022:14a4 gate",
+        "rva": "0x60270",
+        "size": 66,
+        "sha256": "d08e834cf7573ea6d313ed7f517c79852bd714b6add94705004ef1f34a9bc71e"
+      }
+    ],
+    "instructions": [
+      {
+        "rva": "0xbdc421",
+        "bytes": "e81ac98fff",
+        "instruction": "call 0x4d8d40"
+      },
+      {
+        "rva": "0xbdc515",
+        "bytes": "4c8d25c0b24900",
+        "instruction": "lea r12, [rip + 0x49b2c0]"
+      },
+      {
+        "rva": "0xbdc5b2",
+        "bytes": "488d352bb24900",
+        "instruction": "lea rsi, [rip + 0x49b22b]"
+      },
+      {
+        "rva": "0xbdc602",
+        "bytes": "e8693c48ff",
+        "instruction": "call 0x60270"
+      },
+      {
+        "rva": "0xbdc60f",
+        "bytes": "833d82b8940300",
+        "instruction": "cmp dword ptr [rip + 0x394b882], 0"
+      },
+      {
+        "rva": "0xbdc660",
+        "bytes": "e8bb8e1000",
+        "instruction": "call 0xce5520"
+      },
+      {
+        "rva": "0xbdc6a6",
+        "bytes": "e855391000",
+        "instruction": "call 0xce0000"
+      },
+      {
+        "rva": "0x60282",
+        "bytes": "663bc1",
+        "instruction": "cmp ax, cx"
+      },
+      {
+        "rva": "0x6029f",
+        "bytes": "663bc1",
+        "instruction": "cmp ax, cx"
+      },
+      {
+        "rva": "0x68d64",
+        "bytes": "eb08",
+        "instruction": "jmp 0x68d6e"
+      },
+      {
+        "rva": "0x68d66",
+        "bytes": "4183e01f",
+        "instruction": "and r8d, 0x1f"
+      }
+    ]
+  },
+  "menu_matrix": [
+    {
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "vendor": "0x1022",
+      "tr5_bdf": 0,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "vendor": "0x1022",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "vendor": "0x1002",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "vendor": "0x1002",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "vendor": "0x8086",
+      "tr5_bdf": 0,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [],
+      "pe": {
+        "panel": "unsupported vendor",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 256,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "vendor": "0x1022",
+      "tr5_bdf": 0,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "vendor": "0x1022",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "vendor": "0x1002",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "vendor": "0x1002",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "vendor": "0x8086",
+      "tr5_bdf": 0,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [],
+      "pe": {
+        "panel": "unsupported vendor",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 256,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "TRX50/WRX90E",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "TRX50/WRX90E",
+      "vendor": "0x1022",
+      "tr5_bdf": 0,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "TRX50/WRX90E",
+      "vendor": "0x1022",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "TRX50/WRX90E",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "TRX50/WRX90E",
+      "vendor": "0x1002",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "TRX50/WRX90E",
+      "vendor": "0x1002",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "TRX50/WRX90E",
+      "vendor": "0x8086",
+      "tr5_bdf": 0,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [],
+      "pe": {
+        "panel": "unsupported vendor",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "TRX50/WRX90E",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 256,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "WRX90E/TRX50",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "WRX90E/TRX50",
+      "vendor": "0x1022",
+      "tr5_bdf": 0,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "WRX90E/TRX50",
+      "vendor": "0x1022",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "WRX90E/TRX50",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "WRX90E/TRX50",
+      "vendor": "0x1002",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "WRX90E/TRX50",
+      "vendor": "0x1002",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "WRX90E/TRX50",
+      "vendor": "0x8086",
+      "tr5_bdf": 0,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [],
+      "pe": {
+        "panel": "unsupported vendor",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "WRX90E/TRX50",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 256,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90EX-SAGE SE",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90EX-SAGE SE",
+      "vendor": "0x1022",
+      "tr5_bdf": 0,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90EX-SAGE SE",
+      "vendor": "0x1022",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90EX-SAGE SE",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90EX-SAGE SE",
+      "vendor": "0x1002",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90EX-SAGE SE",
+      "vendor": "0x1002",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90EX-SAGE SE",
+      "vendor": "0x8086",
+      "tr5_bdf": 0,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [],
+      "pe": {
+        "panel": "unsupported vendor",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "Pro WS WRX90EX-SAGE SE",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 256,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WW"
+      }
+    },
+    {
+      "dmi": "WRX90\u0000E-trX50",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "am5_mb3"
+      ],
+      "pe": {
+        "panel": "other AMD menu",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "WRX90\u0000E-trX50",
+      "vendor": "0x1022",
+      "tr5_bdf": 0,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "WRX90\u0000E-trX50",
+      "vendor": "0x1022",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "other AMD menu",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "WRX90\u0000E-trX50",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "WRX90\u0000E-trX50",
+      "vendor": "0x1002",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "other AMD menu",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0,
+          0
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "WRX90\u0000E-trX50",
+      "vendor": "0x1002",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "WRX90\u0000E-trX50",
+      "vendor": "0x8086",
+      "tr5_bdf": 0,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [],
+      "pe": {
+        "panel": "unsupported vendor",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "WRX90\u0000E-trX50",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 256,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "am5_mb3"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": "WWT"
+      }
+    },
+    {
+      "dmi": "XXXXXXXXXXXXXXXXXXXXXXTRX50",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WT"
+      }
+    },
+    {
+      "dmi": "XXXXXXXXXXXXXXXXXXXXXXTRX50",
+      "vendor": "0x1022",
+      "tr5_bdf": 0,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WT"
+      }
+    },
+    {
+      "dmi": "XXXXXXXXXXXXXXXXXXXXXXTRX50",
+      "vendor": "0x1022",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WT"
+      }
+    },
+    {
+      "dmi": "XXXXXXXXXXXXXXXXXXXXXXTRX50",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WT"
+      }
+    },
+    {
+      "dmi": "XXXXXXXXXXXXXXXXXXXXXXTRX50",
+      "vendor": "0x1002",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WT"
+      }
+    },
+    {
+      "dmi": "XXXXXXXXXXXXXXXXXXXXXXTRX50",
+      "vendor": "0x1002",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WT"
+      }
+    },
+    {
+      "dmi": "XXXXXXXXXXXXXXXXXXXXXXTRX50",
+      "vendor": "0x8086",
+      "tr5_bdf": 0,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [],
+      "pe": {
+        "panel": "unsupported vendor",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "XXXXXXXXXXXXXXXXXXXXXXTRX50",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 256,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "WT"
+      }
+    },
+    {
+      "dmi": "x\u0000WRX90E",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "x\u0000WRX90E",
+      "vendor": "0x1022",
+      "tr5_bdf": 0,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "x\u0000WRX90E",
+      "vendor": "0x1022",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "x\u0000WRX90E",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "x\u0000WRX90E",
+      "vendor": "0x1002",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "x\u0000WRX90E",
+      "vendor": "0x1002",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "x\u0000WRX90E",
+      "vendor": "0x8086",
+      "tr5_bdf": 0,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [],
+      "pe": {
+        "panel": "unsupported vendor",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "x\u0000WRX90E",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 256,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb2"
+      ],
+      "pe": {
+        "panel": "tr5_mb2",
+        "constructor_calls": [
+          "0xbdc660"
+        ],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": "W"
+      }
+    },
+    {
+      "dmi": "Pro WS TrX50-SAGE WIFI",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "am5_mb3"
+      ],
+      "pe": {
+        "panel": "other AMD menu",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": "WWTT"
+      }
+    },
+    {
+      "dmi": "Pro WS TrX50-SAGE WIFI",
+      "vendor": "0x1022",
+      "tr5_bdf": 0,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": "WWTT"
+      }
+    },
+    {
+      "dmi": "Pro WS TrX50-SAGE WIFI",
+      "vendor": "0x1022",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "other AMD menu",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": "WWTT"
+      }
+    },
+    {
+      "dmi": "Pro WS TrX50-SAGE WIFI",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": "WWTT"
+      }
+    },
+    {
+      "dmi": "Pro WS TrX50-SAGE WIFI",
+      "vendor": "0x1002",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "other AMD menu",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0,
+          0
+        ],
+        "substring_searches": "WWTT"
+      }
+    },
+    {
+      "dmi": "Pro WS TrX50-SAGE WIFI",
+      "vendor": "0x1002",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0
+        ],
+        "substring_searches": "WWTT"
+      }
+    },
+    {
+      "dmi": "Pro WS TrX50-SAGE WIFI",
+      "vendor": "0x8086",
+      "tr5_bdf": 0,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [],
+      "pe": {
+        "panel": "unsupported vendor",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "Pro WS TrX50-SAGE WIFI",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 256,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "am5_mb3"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": "WWTT"
+      }
+    },
+    {
+      "dmi": "x",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "am5_mb3"
+      ],
+      "pe": {
+        "panel": "other AMD menu",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "x",
+      "vendor": "0x1022",
+      "tr5_bdf": 0,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "x",
+      "vendor": "0x1022",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "other AMD menu",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "x",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "x",
+      "vendor": "0x1002",
+      "tr5_bdf": 256,
+      "elf_shimada": false,
+      "pe_fallback_dword": 0,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "other AMD menu",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0,
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "x",
+      "vendor": "0x1002",
+      "tr5_bdf": -1,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "tr5_mb",
+        "am5_vrm_module",
+        "am5_vrm_module"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "x",
+      "vendor": "0x8086",
+      "tr5_bdf": 0,
+      "elf_shimada": true,
+      "pe_fallback_dword": 1,
+      "pe_host_device": "0x14a4",
+      "elf_panels": [],
+      "pe": {
+        "panel": "unsupported vendor",
+        "constructor_calls": [],
+        "pci_word_offsets": [
+          0
+        ],
+        "substring_searches": ""
+      }
+    },
+    {
+      "dmi": "x",
+      "vendor": "0x1022",
+      "tr5_bdf": -1,
+      "elf_shimada": false,
+      "pe_fallback_dword": 256,
+      "pe_host_device": "0x4321",
+      "elf_panels": [
+        "am5_mb3"
+      ],
+      "pe": {
+        "panel": "tr5_mb",
+        "constructor_calls": [
+          "0xbdc6a6"
+        ],
+        "pci_word_offsets": [
+          0,
+          0,
+          2
+        ],
+        "substring_searches": ""
+      }
+    }
+  ],
+  "clock_windows": [
+    {
+      "window": "PE tr5_mb2",
+      "d2": false,
+      "edits": [
+        "",
+        " 96.5 "
+      ],
+      "setter_calls": [
+        "alternate_write1"
+      ],
+      "display": [
+        "101.125",
+        " 96.5 "
+      ]
+    },
+    {
+      "window": "PE tr5_mb2",
+      "d2": false,
+      "edits": [
+        "bad",
+        ""
+      ],
+      "setter_calls": [
+        "alternate_write1"
+      ],
+      "display": [
+        "101.125",
+        ""
+      ]
+    },
+    {
+      "window": "PE tr5_mb2",
+      "d2": false,
+      "edits": [
+        "100.125",
+        "0"
+      ],
+      "setter_calls": [
+        "alternate_write1"
+      ],
+      "display": [
+        "101.125",
+        "0"
+      ]
+    },
+    {
+      "window": "PE tr5_mb2",
+      "d2": true,
+      "edits": [
+        "",
+        " 96.5 "
+      ],
+      "setter_calls": [
+        "write1",
+        "write0"
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "window": "PE tr5_mb2",
+      "d2": true,
+      "edits": [
+        "bad",
+        ""
+      ],
+      "setter_calls": [
+        "write1"
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "window": "PE tr5_mb2",
+      "d2": true,
+      "edits": [
+        "100.125",
+        "0"
+      ],
+      "setter_calls": [
+        "write1",
+        "write0"
+      ],
+      "display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "window": "linux tr5_mb",
+      "internal_clock": false,
+      "apply_edits": [
+        "125.75",
+        "160"
+      ],
+      "separate_refresh": [
+        "100",
+        "200"
+      ],
+      "scratch_after": [
+        1296249119,
+        1111703168
+      ]
+    },
+    {
+      "window": "linux tr5_mb",
+      "internal_clock": true,
+      "apply_edits": [
+        "125.75",
+        "160"
+      ],
+      "separate_refresh": [
+        "100",
+        "200"
+      ],
+      "scratch_after": [
+        1296236545,
+        1111687170
+      ]
+    },
+    {
+      "window": "windows tr5_mb",
+      "internal_clock": false,
+      "apply_edits": [
+        "125.75",
+        "160"
+      ],
+      "separate_refresh": [
+        "100",
+        "200"
+      ],
+      "scratch_after": [
+        1296249119,
+        1111703168
+      ]
+    },
+    {
+      "window": "windows tr5_mb",
+      "internal_clock": true,
+      "apply_edits": [
+        "125.75",
+        "160"
+      ],
+      "separate_refresh": [
+        "100",
+        "200"
+      ],
+      "scratch_after": [
+        1296236545,
+        1111687170
+      ]
+    }
+  ],
+  "loadline_write_boundaries": [
+    {
+      "alternate": false,
+      "lane": 0,
+      "phase": "stop",
+      "word_refusals": [
+        0
+      ],
+      "devices": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "ec_mode": 165,
+      "notice": false
+    },
+    {
+      "alternate": false,
+      "lane": 0,
+      "phase": "restore",
+      "word_refusals": [
+        1
+      ],
+      "devices": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "ec_mode": 0,
+      "notice": false
+    },
+    {
+      "alternate": false,
+      "lane": 1,
+      "phase": "stop",
+      "word_refusals": [
+        0
+      ],
+      "devices": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "ec_mode": 2,
+      "notice": false
+    },
+    {
+      "alternate": false,
+      "lane": 1,
+      "phase": "page-status",
+      "word_refusals": [
+        0
+      ],
+      "devices": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "ec_mode": 0,
+      "notice": false
+    },
+    {
+      "alternate": false,
+      "lane": 1,
+      "phase": "word-status",
+      "word_refusals": [
+        0
+      ],
+      "devices": [
+        "0xc8c3",
+        "0xc81c"
+      ],
+      "ec_mode": 0,
+      "notice": false
+    },
+    {
+      "alternate": false,
+      "lane": 1,
+      "phase": "restore",
+      "word_refusals": [
+        1
+      ],
+      "devices": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "ec_mode": 0,
+      "notice": false
+    },
+    {
+      "alternate": true,
+      "lane": 0,
+      "phase": "stop",
+      "word_refusals": [
+        0
+      ],
+      "devices": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "ec_mode": 165,
+      "notice": false
+    },
+    {
+      "alternate": true,
+      "lane": 0,
+      "phase": "restore",
+      "word_refusals": [
+        1
+      ],
+      "devices": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "ec_mode": 0,
+      "notice": false
+    },
+    {
+      "alternate": true,
+      "lane": 1,
+      "phase": "stop",
+      "word_refusals": [
+        0
+      ],
+      "devices": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "ec_mode": 2,
+      "notice": false
+    },
+    {
+      "alternate": true,
+      "lane": 1,
+      "phase": "page-status",
+      "word_refusals": [
+        0
+      ],
+      "devices": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "ec_mode": 0,
+      "notice": false
+    },
+    {
+      "alternate": true,
+      "lane": 1,
+      "phase": "word-status",
+      "word_refusals": [
+        0
+      ],
+      "devices": [
+        "0xc8c3",
+        "0xc81c"
+      ],
+      "ec_mode": 0,
+      "notice": false
+    },
+    {
+      "alternate": true,
+      "lane": 1,
+      "phase": "restore",
+      "word_refusals": [
+        1
+      ],
+      "devices": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "ec_mode": 0,
+      "notice": false
+    }
+  ],
+  "wrx90e_1405_cases": [
+    {
+      "request": 336,
+      "phase": 0,
+      "irqs": 2,
+      "scans": 2,
+      "final_request": 336,
+      "active": 336,
+      "service_calls": 0,
+      "pending": 0
+    },
+    {
+      "request": 336,
+      "phase": 1,
+      "irqs": 2,
+      "scans": 0,
+      "final_request": 336,
+      "active": 336,
+      "service_calls": 0,
+      "pending": 0
+    },
+    {
+      "request": 336,
+      "phase": 1,
+      "irqs": 2,
+      "scans": 2,
+      "final_request": 336,
+      "active": 336,
+      "service_calls": 1,
+      "pending": 0
+    },
+    {
+      "request": 336,
+      "phase": 3,
+      "irqs": 1,
+      "scans": 1,
+      "final_request": 336,
+      "active": 336,
+      "service_calls": 1,
+      "pending": 0
+    },
+    {
+      "request": 336,
+      "phase": 255,
+      "irqs": 1,
+      "scans": 1,
+      "final_request": 336,
+      "active": 336,
+      "service_calls": 0,
+      "pending": 0
+    },
+    {
+      "request": 384,
+      "phase": 0,
+      "irqs": 2,
+      "scans": 2,
+      "final_request": 384,
+      "active": 336,
+      "service_calls": 0,
+      "pending": 32
+    },
+    {
+      "request": 384,
+      "phase": 1,
+      "irqs": 2,
+      "scans": 0,
+      "final_request": 384,
+      "active": 336,
+      "service_calls": 0,
+      "pending": 32
+    },
+    {
+      "request": 384,
+      "phase": 1,
+      "irqs": 2,
+      "scans": 2,
+      "final_request": 384,
+      "active": 344,
+      "service_calls": 1,
+      "pending": 32
+    },
+    {
+      "request": 384,
+      "phase": 3,
+      "irqs": 1,
+      "scans": 1,
+      "final_request": 384,
+      "active": 344,
+      "service_calls": 1,
+      "pending": 32
+    },
+    {
+      "request": 384,
+      "phase": 255,
+      "irqs": 1,
+      "scans": 1,
+      "final_request": 384,
+      "active": 336,
+      "service_calls": 0,
+      "pending": 32
+    },
+    {
+      "request": 512,
+      "phase": 0,
+      "irqs": 2,
+      "scans": 2,
+      "final_request": 336,
+      "active": 336,
+      "service_calls": 0,
+      "pending": 0
+    },
+    {
+      "request": 512,
+      "phase": 1,
+      "irqs": 2,
+      "scans": 0,
+      "final_request": 336,
+      "active": 336,
+      "service_calls": 0,
+      "pending": 0
+    },
+    {
+      "request": 512,
+      "phase": 1,
+      "irqs": 2,
+      "scans": 2,
+      "final_request": 336,
+      "active": 336,
+      "service_calls": 1,
+      "pending": 0
+    },
+    {
+      "request": 512,
+      "phase": 3,
+      "irqs": 1,
+      "scans": 1,
+      "final_request": 336,
+      "active": 336,
+      "service_calls": 1,
+      "pending": 0
+    },
+    {
+      "request": 512,
+      "phase": 255,
+      "irqs": 1,
+      "scans": 1,
+      "final_request": 336,
+      "active": 336,
+      "service_calls": 0,
+      "pending": 0
+    }
+  ],
+  "mixed_capture_sequence": [
+    {
+      "board": "wrx90e",
+      "action": "mb2-apply-bclk",
+      "accepted": true
+    },
+    {
+      "board": "trx50",
+      "action": "loadline-apply",
+      "accepted": true
+    },
+    {
+      "board": "wrx90e",
+      "action": "first-apply",
+      "accepted": true
+    },
+    {
+      "board": "trx50",
+      "action": "first-apply",
+      "accepted": false
+    },
+    {
+      "board": "wrx90e",
+      "action": "mb2-apply-bclk",
+      "accepted": true
+    },
+    {
+      "board": "tr5",
+      "action": "manual-bclk-apply",
+      "accepted": true
+    },
+    {
+      "board": "tr5",
+      "action": "manual-bclk-apply",
+      "accepted": false
+    },
+    {
+      "board": "wrx90e",
+      "action": "manual-bclk-apply",
+      "accepted": false
+    },
+    {
+      "board": "tr5",
+      "action": "mb2-apply-bclk",
+      "accepted": false
+    },
+    {
+      "board": "wrx90e",
+      "action": "mb2-apply-bclk",
+      "accepted": true
+    },
+    {
+      "board": "trx50",
+      "action": "loadline-apply",
+      "accepted": true
+    },
+    {
+      "board": "wrx90e",
+      "action": "first-apply",
+      "accepted": true
+    }
+  ],
+  "sources_and_scope": [
+    "ELF: original menu DMI substring branches and first PCI search result. PE: real menu, vendor helper and BDF 0 device helper; PCI words, the DMI getter, allocator, delay and CRT memchr use synthetic inputs.",
+    "Both Windows and Linux menu results refer to the first board window. One non-TR5 Windows arm stops before the unrelated 850 query. The Windows global DWORD at RVA 0x4527e98 and the ELF Shimada flag are explicit separate captured predicates.",
+    "PE tr5_mb2 clock setter outcomes are simulated; a truncated reply is compared to the prefix of the independently executed original slot. The firmware runner operates only on the pinned WRX90E MBEC common code.",
+    "The optional stream probe compares the listed mixed captures in a single process with their separately decoded ordered field arrays. Its checks do not add to public_captures."
+  ],
+  "legacy_quirk": [
+    "tr5_manual_clock_scratch_ignores_fd_refusal",
+    "tr5_manual_internal_refresh_reads_external",
+    "tr5_windows_clock_button_blank_clk1_reaches_setter",
+    "tr5_loadline_restore_forces_ec_mode_two",
+    "wrx90e_tmc_timer0_pending_bit_coalesces"
+  ],
+  "r6": "Follow the Windows fallback global DWORD producer and the selector/clock device beyond its simulated ABI, preserving the two menu predicates and the WRX90E firmware identity."
+}

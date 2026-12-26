@@ -141,6 +141,35 @@ void completeContainerAndAmbiguity() {
     t=decodeAmdApobTopology(b); assert(!t.error && t.groups[0].storedId==8);
     word(b,4,4); assert(decodeAmdApobTopology(b).error==-ENOTSUP);
 }
+void explicitInstanceSelection() {
+    const std::uint32_t first=0x102, second=0, missing=0xffffffff;
+    auto b=amd_apob_fixture::container(true);
+    word(b,544,second); b[536+0x30]=9;
+    word(b,40,missing); // An unrelated record has the requested raw instance.
+    assert(decodeAmdApobTopology(b).error==-EEXIST);
+    const auto firstTopology=decodeAmdApobTopology(b,&first);
+    assert(!firstTopology.error && firstTopology.container && firstTopology.containerRecords==4);
+    assert(firstTopology.recordOffset==80 && firstTopology.instance==first && firstTopology.groups[0].storedId==8);
+    const auto secondTopology=decodeAmdApobTopology(b,&second);
+    assert(!secondTopology.error && secondTopology.recordOffset==536 && secondTopology.instance==second);
+    assert(secondTopology.groups[0].storedId==9);
+    assert(decodeAmdApobTopology(b,&missing).error==-ENOENT);
+    assert(!decodeAmdApobTopology(record(),&first).error);
+    const auto rawMismatch=decodeAmdApobTopology(record(),&second);
+    assert(rawMismatch.error==-ENOENT && rawMismatch.groups.empty() && rawMismatch.referenceRoutes.empty());
+
+    word(b,544,missing);
+    const auto maxInstance=decodeAmdApobTopology(b,&missing);
+    assert(!maxInstance.error && maxInstance.instance==missing && maxInstance.recordOffset==536);
+    word(b,544,first);
+    const auto duplicate=decodeAmdApobTopology(b,&first);
+    assert(duplicate.error==-EEXIST && duplicate.groups.empty());
+    word(b,544,second);
+    word(b,1004,0); // Broken trailing record after a unique matching entry.
+    const auto malformed=decodeAmdApobTopology(b,&first);
+    assert(malformed.error==-EINVAL && malformed.groups.empty() && malformed.referenceRoutes.empty());
+    assert(amdApobTopologyJson(malformed).find("\"container\":null")!=std::string::npos);
+}
 void malformedContainersNeverExposePartialGroups() {
     const auto good=amd_apob_fixture::container();
     for(std::size_t n=0;n<good.size();++n) {
@@ -179,10 +208,26 @@ struct Borrowed : HardwareBackend {
     Backend backend(Space s) const override { return d.backend(s); }
 };
 AmdApobComparison compare(amd_topology_fixture::CatalogDevice &d,const std::vector<std::uint8_t> &b,
-                         const std::vector<unsigned> &cpus,bool l3=false) {
+                         const std::vector<unsigned> &cpus,bool l3=false,const std::uint32_t *instance=nullptr) {
     HardwareService service{std::unique_ptr<HardwareBackend>(new Borrowed(d))}; AmdApobComparison out;
-    const int error=service.transaction([&](HardwareSession &s) { out=readAmdApobComparison(s,b,cpus,l3); return out.error; });
+    const int error=service.transaction([&](HardwareSession &s) { out=readAmdApobComparison(s,b,cpus,l3,instance); return out.error; });
     assert(error==out.error && !d.registerRequests); return out;
+}
+void referenceComparisonSelectsOnlyInstanceZero() {
+    const std::uint32_t zero=0, other=0x100, missing=1;
+    const std::vector<unsigned> cpus={130,7};
+    amd_topology_fixture::CatalogDevice d(cpus); amd_apob_comparison_fixture::configure(d,cpus);
+    auto b=amd_apob_fixture::container(true);
+    const auto valid=amd_apob_comparison_fixture::record();
+    for(std::size_t i=0;i<valid.size();++i) { b[80+i]=valid[i]; b[536+i]=valid[i]; }
+    word(b,544,other);
+    assert(compare(d,b,cpus).error==-EEXIST && !d.calls);
+    assert(compare(d,b,cpus,false,&missing).error==-ENOENT && !d.calls);
+    const auto unsupported=compare(d,b,cpus,false,&other);
+    assert(unsupported.error==-ENOTSUP && unsupported.record.instance==other && !d.calls);
+    const auto selected=compare(d,b,cpus,false,&zero);
+    assert(!selected.error && selected.record.instance==zero && selected.record.recordOffset==80);
+    assert(selected.matched==2 && selected.inputsRechecked && d.calls>0);
 }
 void referenceComparisonPreservesOsIds() {
     std::vector<unsigned> cpus; for(unsigned i=0;i<32;++i) cpus.push_back(1000-7*i);
@@ -296,9 +341,10 @@ void referenceComparisonAgreesWithOriginalByteOracles() {
 int main() {
     sparseIdsAndFlags(); boundedSingleRecord(); completeSpanAndArbitraryIds();
     sentinelAndAmbiguousRecords(); jsonAndMutationBoundaries();
-    completeContainerAndAmbiguity(); malformedContainersNeverExposePartialGroups();
+    completeContainerAndAmbiguity(); explicitInstanceSelection(); malformedContainersNeverExposePartialGroups();
+    referenceComparisonSelectsOnlyInstanceZero();
     referenceComparisonPreservesOsIds(); referenceComparisonReportsPartialSets();
     referenceComparisonRejectsRecordsBeforeCpuid(); referenceComparisonRejectsUnsupportedCpuid(); referenceComparisonFaultsAtEveryRead();
     referenceComparisonAgreesWithOriginalByteOracles();
-    std::cout << "13 AMD APOB topology scenario groups passed\n";
+    std::cout << "15 AMD APOB topology scenario groups passed\n";
 }

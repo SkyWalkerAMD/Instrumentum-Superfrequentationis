@@ -227,7 +227,7 @@ void intelActivityWindow() {
     assert(r.error == -EAGAIN && !r.verified && r.completed == 1 && t.fake->writes == 1);
 }
 void intelNonTurboRatio() {
-    for (unsigned model : {0xb7,0x8f,0xcf}) for (unsigned ratio=0;ratio<256;++ratio) {
+    for (unsigned model : {0xb7u,0x8fu,0xcfu}) for (unsigned ratio=0;ratio<256;++ratio) {
         TestService t; t.fake->model=model; t.fake->expectedCpu=130;
         t.fake->regs[0xce]=UINT64_C(0x876543214000005a) | (std::uint64_t(ratio)<<8);
         const auto result=snapshot(t); const auto &row=result.readings.back();
@@ -240,7 +240,7 @@ void intelNonTurboRatio() {
 void intelNonTurboRatioFailures() {
     TestService t; t.fake->failRead=5; const auto result=snapshot(t); const auto &row=result.readings.back();
     assert(row.msr==0xce && row.error==-EACCES && !row.decoded && !row.editable);
-    for (unsigned model : {0x55,0xa5,0xad,0xbf,0}) {
+    for (unsigned model : {0x55u,0xa5u,0xadu,0xbfu,0u}) {
         TestService other; other.fake->model=model; const auto r=snapshot(other);
         for (const auto &value:r.readings) assert(value.msr!=0xce);
         for (const auto &request:other.fake->requests) assert(request.address!=0xce);
@@ -506,11 +506,11 @@ void intelHwpPackageFailures() {
 }
 
 void intelEnergyCountersAndCapabilities() {
-    for (unsigned model : {0xb7,0x8f,0xcf}) for (unsigned exponent=0;exponent<32;++exponent)
+    for (unsigned model : {0xb7u,0x8fu,0xcfu}) for (unsigned exponent=0;exponent<32;++exponent)
         for (std::uint32_t ticks : {0u,1u,0x80000000u,UINT32_MAX}) {
             TestService t; t.fake->model=model; t.fake->expectedCpu=130;
             t.fake->regs[0x606]=UINT64_C(0xfedcba9876500087) | (std::uint64_t(exponent)<<8);
-            for (unsigned msr : {0x611,0x619,0x639}) t.fake->regs[msr]=UINT64_C(0x8765432100000000)|ticks;
+            for (unsigned msr : {0x611u,0x619u,0x639u}) t.fake->regs[msr]=UINT64_C(0x8765432100000000)|ticks;
             const auto out=snapshot(t);
             const auto &unit=named(out,"RAPL energy counter unit"), &range=named(out,"RAPL energy counter wrap range");
             assert(unit.decoded && unit.value==std::ldexp(1.0,-int(exponent)) && unit.unit=="J/tick" && !unit.editable);
@@ -557,7 +557,7 @@ void intelTelemetryErrorsAndGates() {
             assert(r.error && !r.decoded && !r.editable);
         for (const auto &r:t.fake->requests) assert(r.address!=0x611 && r.address!=0x619 && r.address!=0x639);
     }
-    for (unsigned model : {0x55,0xa5,0xad,0xbf,0}) {
+    for (unsigned model : {0x55u,0xa5u,0xadu,0xbfu,0u}) {
         TestService t; t.fake->model=model; t.fake->hwp=false; const auto out=snapshot(t);
         for (const auto &r:out.readings) assert(r.msr!=0x611 && r.msr!=0x619 && r.msr!=0x639 && r.msr!=0x771);
     }
@@ -567,7 +567,7 @@ void intelHwpHistory() {
     // bits. The fixture deliberately does not advertise HWP notifications.
     std::vector<std::uint64_t> patterns{0,5,UINT64_MAX};
     for (unsigned bit=0;bit<64;++bit) patterns.push_back(UINT64_C(1)<<bit);
-    for (unsigned model : {0xb7,0xff}) for (auto raw : patterns) {
+    for (unsigned model : {0xb7u,0xffu}) for (auto raw : patterns) {
         TestService t; t.fake->model=model; t.fake->expectedCpu=130; t.fake->regs[0x777]=raw;
         const auto out=snapshot(t);
         const auto &guaranteed=named(out,"HWP guaranteed performance change history");

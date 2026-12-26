@@ -1,0 +1,18 @@
+{
+  "platform": "x870e",
+  "source": "ASUS ProArt X870E-CREATOR WIFI BIOS 2503, SMU and MP5 98.84.0",
+  "A": "MP5 0x7cac initialization, SMU 0x37ff4 reply and 0xd24c fallback selection",
+  "B": "Previously unclassified common PM public words and firmware-backed field names, outside A",
+  "C": {
+    "scope": "MP5 per-core counter rows 4 and 12 versus per-target row 6, paired normal acquisition and independent per-row exports across two samples and compact widths",
+    "anchors": ["MP5 0x2d59c reference and counter family", "MP5 0x2f370 accumulator", "MP5 0x2f54c export"],
+    "boundary": "Keep raw 32-bit event/timer identities and physical units unverified. These are array rows after the common prefix, outside B. Use normal fixed-size in-memory records."
+  },
+  "D": {
+    "scope": "Read-only PEI core-status/HOB and APOB descriptor publication: distinguish the two GUIDs and their first eligible records in a normal interleaved HOB list, with independent target-slot and APOB projections",
+    "anchors": ["PEI producer 0x66d, 0x118a and directory selector 0x4552", "PEI consumer 0x1f7b/0x434a", "two fixed DXE descriptor consumers in replay-r4-x870e-apob-pair.py"],
+    "boundary": "Exercise complete valid records, including duplicates with different values and independent file order. Never dereference a recorded pointer; no physical/APIC/OS association from separate records."
+  },
+  "same_boot_verified": false,
+  "mp5_commit_verified": false
+}

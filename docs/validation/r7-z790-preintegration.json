@@ -1,0 +1,820 @@
+{
+  "schema": "octool.r7.z790.preintegration.v1",
+  "platform": "Z790",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "owners": [
+    "47_i_z790a",
+    "48_i_z790b",
+    "55_i_z790c",
+    "65_i_z790d",
+    "83_p_z790"
+  ],
+  "delta": "The four platform decoders compose through the shared board registry and Intel memory importer. The 26-row timing format, four 44-row channel views and global ADL registers each retain their own input schema. The existing R6 format exposes 11 group rows plus two independent tREFi rows when supplied.",
+  "entries": {
+    "timings": {
+      "gui": "Intel Controls > Memory timings > Open snapshot…",
+      "cli": "octool-cli intel-memory-decode --file FILE --json"
+    },
+    "board": {
+      "gui": "Memory / Motherboard > Original board panel > Open board capture…",
+      "cli": "octool-cli board-panel-decode --file FILE --json",
+      "edit_example": "octool-cli board-panel-decode --file analysis/fixtures/r7-z790-b-ring-apply.json --panel-edit domain_2=10 --panel-edit lineEdit_2=44 --json"
+    }
+  },
+  "routes": [
+    {
+      "track": "A",
+      "command": "intel-memory-decode",
+      "format": "octool-intel-adl-self-refresh-rows-v1",
+      "api": "parseIntelMemoryCapture / intelMemoryJson",
+      "input": "B7/A700, four RTL words, ordered per-call MMIO words and set_text_observed",
+      "result": "26 timing rows with raw, buffered and published values, including the original text line for each published value",
+      "editable": false
+    },
+    {
+      "track": "A",
+      "action": "core-ratio-report",
+      "panel": "intel_report",
+      "input": "A700 non-HEDT, ordinal-indexed type/group/target, independent 0x1c and 0x26 results, CCP flag",
+      "result": "topology_N, ratio_N and granular_N report the core class and its separately observed correction",
+      "editable": false
+    },
+    {
+      "track": "A",
+      "action": "core-frequency-report",
+      "panel": "intel_report",
+      "input": "A700 non-HEDT, ordinal-indexed topology, group count, flags, BCLK MHz and independent 0x198 results",
+      "result": "topology_N and frequency_N with the observed P/E prefixes",
+      "editable": false
+    },
+    {
+      "track": "B",
+      "action": "ocmb-ring-atom-apply",
+      "panel": "intel_ctl",
+      "input": "source build, OCMB row 7..10, ratio 26..44, captured Core text/masks, prior named ring limits when used",
+      "result": "Rows 7/8 expose the named helper argument. Rows 9/10 retain the opposite captured ring limit and publish the Apply notice.",
+      "editable": true,
+      "controls": [
+        "domain_2",
+        "lineEdit_2"
+      ]
+    },
+    {
+      "track": "B",
+      "action": "ocmb-ring-atom-read",
+      "panel": "intel_report or intel_ctl by view",
+      "input": "A700 non-HEDT, edition-tagged report, atom-panel, ring-vector or ring-report with independent named read results",
+      "result": "Separate ring and Atom ratios, panel ratio or captured limit/candidate values",
+      "editable": false
+    },
+    {
+      "track": "C",
+      "action": "adl-times-channel-report",
+      "panel": "ADL Times",
+      "input": "linux-1506, target 1..4, ordered successful label/reply rows, optional previous complete page",
+      "result": "44 rows per complete channel, request and displayed identities, and a retained or pending result for incomplete product captures",
+      "editable": false
+    },
+    {
+      "track": "D",
+      "action": "vf-points-list",
+      "panel": "VF Points",
+      "input": "intel-06_b7, 0xa700, source build and named core/ring menu, list and edition-specific constructor observations",
+      "result": "Independent 15-row lists and selection for the captured domains",
+      "editable": false
+    },
+    {
+      "track": "D",
+      "action": "vf-points-refresh",
+      "panel": "vfpoints or vfpoints_ring",
+      "input": "same capture identity, source build, named domain, previous row count, independent bounded point sweep",
+      "result": "Two observed list passes, captured clearance, list text, selected row",
+      "editable": false
+    }
+  ],
+  "samples": [
+    {
+      "fixture": "analysis/fixtures/r7-z790-a-self-refresh.json",
+      "sha256_lf": "6704d056030f9603f257c5b9dbac3d9206ae1371a4099f2624d4ce2992435fc0",
+      "command": "intel-memory-decode",
+      "action_or_format": "octool-intel-adl-self-refresh-rows-v1",
+      "expected": {
+        "published_group_rows": 26,
+        "rows": [
+          [
+            "reset_on_command",
+            5
+          ],
+          [
+            "reset_delay",
+            2
+          ],
+          [
+            "tCAL",
+            2
+          ],
+          [
+            "tXPDLL",
+            98
+          ],
+          [
+            "tXP",
+            31
+          ],
+          [
+            "tAONPD",
+            11
+          ],
+          [
+            "tZQCS",
+            1365
+          ],
+          [
+            "oref_ri",
+            130
+          ],
+          [
+            "refresh_hp_wm",
+            6
+          ],
+          [
+            "refresh_panic_wm",
+            11
+          ],
+          [
+            "tREFIx9",
+            57
+          ],
+          [
+            "tXSDLL",
+            6808
+          ],
+          [
+            "tZQOPER",
+            418
+          ],
+          [
+            "tMOD",
+            109
+          ],
+          [
+            "Ref_interval",
+            7201
+          ],
+          [
+            "Ref_stagger_en",
+            1
+          ],
+          [
+            "ref_stagger_mode",
+            0
+          ],
+          [
+            "Disable_stolen_refresh",
+            1
+          ],
+          [
+            "en_ref_type_display",
+            0
+          ],
+          [
+            "ODT_Read_Duration",
+            4
+          ],
+          [
+            "ODT_Read_Delay",
+            9
+          ],
+          [
+            "ODT_Write_Duration",
+            12
+          ],
+          [
+            "ODT_Write_Delay",
+            7
+          ],
+          [
+            "dis_odt",
+            0
+          ],
+          [
+            "dis_async_odt",
+            1
+          ],
+          [
+            "Write_Early_ODT",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-a-core-ratio.json",
+      "sha256_lf": "7a6488f5c013e1fd7debeea368ab83dc10b3964bd79841598ea73a2c9ef63f20",
+      "command": "board-panel-decode",
+      "action_or_format": "core-ratio-report",
+      "expected": {
+        "displayed_ratio": [
+          "60.5",
+          "59.5",
+          "48.8334",
+          "56.3333"
+        ],
+        "displayed_granular_down_MHz": [
+          "-75",
+          "50",
+          "33.33",
+          "-50"
+        ]
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-a-core-frequency.json",
+      "sha256_lf": "6f5e47f649783829ea01cfa3db0bfc906edae28b31c811e538dfd97a042179a9",
+      "command": "board-panel-decode",
+      "action_or_format": "core-frequency-report",
+      "expected": {
+        "frequency_MHz": [
+          "P 4089",
+          "E 4189",
+          "E 4289",
+          "P 4389"
+        ]
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-b-ring-apply.json",
+      "sha256_lf": "08a47c723fec453685a186c354b73bcec75bd9ebedf6f82ad6e42b3133038daf",
+      "command": "board-panel-decode",
+      "action_or_format": "ocmb-ring-atom-apply",
+      "expected": {
+        "selected_row": 9,
+        "ring_limit_max": 48,
+        "ring_limit_min": 26,
+        "generic_apply_edits": [
+          {
+            "domain_2": "7",
+            "lineEdit_2": "36",
+            "setter_argument": "36"
+          },
+          {
+            "domain_2": "8",
+            "lineEdit_2": "36",
+            "setter_argument": "36"
+          },
+          {
+            "domain_2": "10",
+            "lineEdit_2": "44",
+            "ring_limit_max": 44,
+            "ring_limit_min": 28
+          }
+        ],
+        "notice": "Applied!"
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-b-ring-atom-linux.json",
+      "sha256_lf": "0833fbea2cfc5cd1b31b6431a3835b9950f3dd2e979e9f8189065a0b9b4808e5",
+      "command": "board-panel-decode",
+      "action_or_format": "ocmb-ring-atom-read",
+      "expected": {
+        "Rd_150max_ring_ratio": 38,
+        "Rd_150max_atom_ratio": 31
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-b-ring-atom-windows.json",
+      "sha256_lf": "25ef3d50b8ea75b1ce201f42cfc706985ef67eb1afec7b41e82036bb6ebc8c08",
+      "command": "board-panel-decode",
+      "action_or_format": "ocmb-ring-atom-read",
+      "expected": {
+        "Rd_150max_ring_ratio": 46,
+        "Rd_150max_atom_ratio": 36
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-b-atom-panel.json",
+      "sha256_lf": "56d4bb8feecd791c8a3ca838205a06d00104f855a4c405e9d04e54e045242019",
+      "command": "board-panel-decode",
+      "action_or_format": "ocmb-ring-atom-read",
+      "expected": {
+        "atom_panel_ratio": 34
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-b-ring-vector.json",
+      "sha256_lf": "f6326abc1f61971141892125de41e14d88d203cca17cf9d7d4dfd8d8d6715837",
+      "command": "board-panel-decode",
+      "action_or_format": "ocmb-ring-atom-read",
+      "expected": {
+        "ring_limit_max": 40,
+        "ring_limit_min": 192
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-b-ring-report.json",
+      "sha256_lf": "09fe10a274ee6081a134aea46cab8956e8468f56da17631af9e4c6bf83258334",
+      "command": "board-panel-decode",
+      "action_or_format": "ocmb-ring-atom-read",
+      "expected": {
+        "ocmb_ring_candidate": 46,
+        "ring_limit_max": 48,
+        "ring_limit_min": 22,
+        "reported_ring_ratio": 46
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-c-adl-times-mc0-ch0.json",
+      "sha256_lf": "064328192afff263bcf99848a0f12cd23d55424e9799b2c58cec61ca844f33c2",
+      "command": "board-panel-decode",
+      "action_or_format": "adl-times-channel-report",
+      "expected": {
+        "requested_target": 1,
+        "displayed_target": 1,
+        "report_rows": 44,
+        "first_row": {
+          "label": "TCL",
+          "value": 20
+        },
+        "last_row": {
+          "label": "Round Trip Latency MC0 CH0 R7",
+          "value": 4
+        },
+        "capture_state": "published"
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-c-adl-times-mc1-ch0.json",
+      "sha256_lf": "16aac6d237f144ac2d6951c456bf9a50987b9adfb0d69d1e238a74a30075b568",
+      "command": "board-panel-decode",
+      "action_or_format": "adl-times-channel-report",
+      "expected": {
+        "requested_target": 2,
+        "displayed_target": 2,
+        "report_rows": 44,
+        "first_row": {
+          "label": "TCL",
+          "value": 21
+        },
+        "last_row": {
+          "label": "Round Trip Latency MC1 CH0 R7",
+          "value": 5
+        },
+        "capture_state": "published"
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-c-adl-times-mc0-ch1.json",
+      "sha256_lf": "68be4e6cbcc5170c3f6c28158085e628c4476dac9fdd4cafba4921bd2b9fb61e",
+      "command": "board-panel-decode",
+      "action_or_format": "adl-times-channel-report",
+      "expected": {
+        "requested_target": 3,
+        "displayed_target": 3,
+        "report_rows": 44,
+        "first_row": {
+          "label": "TCL",
+          "value": 22
+        },
+        "last_row": {
+          "label": "Round Trip Latency MC0 CH1 R7",
+          "value": 6
+        },
+        "capture_state": "published"
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-c-adl-times-mc1-ch1.json",
+      "sha256_lf": "906d263251ea6dd1a91fa5f82d45a11b8fad6f7b6ccba5f6061b4b63bef1ab76",
+      "command": "board-panel-decode",
+      "action_or_format": "adl-times-channel-report",
+      "expected": {
+        "requested_target": 4,
+        "displayed_target": 4,
+        "report_rows": 44,
+        "first_row": {
+          "label": "TCL",
+          "value": 23
+        },
+        "last_row": {
+          "label": "Round Trip Latency MC1 CH1 R7",
+          "value": 7
+        },
+        "capture_state": "published"
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-c-adl-times-retained.json",
+      "sha256_lf": "7e7cd117ca017148ad91d7682b66e4d23b7a5398944ddf23f69181744276245f",
+      "command": "board-panel-decode",
+      "action_or_format": "adl-times-channel-report",
+      "expected": {
+        "requested_target": 3,
+        "displayed_target": 2,
+        "report_rows": 44,
+        "first_row": {
+          "label": "TCL",
+          "value": 21
+        },
+        "last_row": {
+          "label": "Round Trip Latency MC1 CH0 R7",
+          "value": 5
+        },
+        "capture_state": "retained"
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-d-vf-points-linux.json",
+      "sha256_lf": "8a3609aed7f18d6466fe8b29c972ee1cc8a133108218a3dfa1cc90da3047b303",
+      "command": "board-panel-decode",
+      "action_or_format": "vf-points-list",
+      "expected": {
+        "core": {
+          "first": "VF Point 1 : 900MHz : 0mv",
+          "last": "VF Point 15 : 5300MHz : -125mv",
+          "count": 15,
+          "selected_row": 0
+        },
+        "ring": {
+          "first": "VF Point 1 : 800MHz : 0mv",
+          "last": "VF Point 15 : 5200MHz : -125mv",
+          "count": 15,
+          "selected_row": 0
+        }
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-d-vf-refresh-core.json",
+      "sha256_lf": "3756fa4a44a61543316ea763c290481762cad6e17e243aaad8f5e46f6f2f9f0b",
+      "command": "board-panel-decode",
+      "action_or_format": "vf-points-refresh",
+      "expected": {
+        "core": {
+          "first": "VF Point 1 : 1000MHz : 0mv",
+          "last": "VF Point 15 : 5400MHz : -125mv",
+          "count": 15,
+          "selected_row": 0
+        }
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-d-vf-points-windows.json",
+      "sha256_lf": "cd89ed750b740836bb9776a16894a0fa164337657da2850c09a4d3b9243169fc",
+      "command": "board-panel-decode",
+      "action_or_format": "vf-points-list",
+      "expected": {
+        "core": {
+          "first": "VF Point 1 : 1100MHz : 0mv",
+          "last": "VF Point 15 : 5500MHz : -125mv",
+          "count": 15,
+          "selected_row": 0
+        },
+        "ring": {
+          "first": "VF Point 1 : 800MHz : 0mv",
+          "last": "VF Point 15 : 5200MHz : -125mv",
+          "count": 15,
+          "selected_row": 0
+        }
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-z790-d-vf-refresh-ring.json",
+      "sha256_lf": "1a566b2fa3611ee4842a2464a32a7ddac811f7c4cf1cf925d06a998e39e014e9",
+      "command": "board-panel-decode",
+      "action_or_format": "vf-points-refresh",
+      "expected": {
+        "ring": {
+          "first": "VF Point 1 : 900MHz : 0mv",
+          "last": "VF Point 15 : 5300MHz : -125mv",
+          "count": 15,
+          "selected_row": 0
+        }
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r6-z790-refresh-rows.json",
+      "sha256_lf": "fe3c8fb2aa64361be044c1664b642867e1b6f5782a13e43883aa6983089e6720",
+      "command": "intel-memory-decode",
+      "action_or_format": "octool-intel-adl-refresh-rows-v1",
+      "expected": {
+        "rows": 13,
+        "trefi_comparison": "different"
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r6-z790-refresh-wait.json",
+      "sha256_lf": "4a92616f42c8bbf398a2f34082df255413f9c925acdb7c59468382dd823da3ef",
+      "command": "intel-memory-decode",
+      "action_or_format": "octool-intel-adl-refresh-rows-v1",
+      "expected": {
+        "buffered_rows": 11,
+        "published_rows": 0,
+        "controller": 1
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r6-z790-ocmb-selected.json",
+      "sha256_lf": "fa99e88c33badb495544244f1d5f916aaa6ad97bb94ece798a77030a25b63f13",
+      "command": "board-panel-decode",
+      "action_or_format": "ocmb-ratio-write",
+      "expected": {
+        "domain_2": 5,
+        "core_editor_visible": true
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r6-z790-ocmb-bulk.json",
+      "sha256_lf": "6d401cb16963e7d9480d12681839703e4cd2329e5d089213b963c738ffaf54de",
+      "command": "board-panel-decode",
+      "action_or_format": "ocmb-ratio-write",
+      "expected": {
+        "domain_2": 6,
+        "core_editor_visible": false,
+        "notice": "Applied!"
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r6-z790-ocmb-short.json",
+      "sha256_lf": "903583fb2bcf44ae28a9e4f515b921c877c5190732551ac27db0812390869dff",
+      "command": "board-panel-decode",
+      "action_or_format": "ocmb-ratio-read",
+      "expected": {
+        "boundary": "unconfirmed_busy"
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r6-z790-ocmb-report.json",
+      "sha256_lf": "0130c4a20542157bf0b6f4b845b5f210e02db2898772f24072d505bf1a6f8d64",
+      "command": "board-panel-decode",
+      "action_or_format": "ocmb-ratio-read",
+      "expected": {
+        "ratio": "41.75"
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-global-host-identity.json",
+      "sha256_lf": "999b1c25926ab0303bd46ce8384ec817bf6cddbad3f6fd5020107470ad5ac433",
+      "command": "board-panel-decode",
+      "action_or_format": "host-bridge-identity",
+      "expected": {
+        "host_bridge_vendor": 32902,
+        "host_bridge_device": 42752,
+        "adl_selected": true
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-global-host-timings.json",
+      "sha256_lf": "7b920e50585c71c8d77deba7865cc4ad090625fba1d57f18b2cdd872b4b67f15",
+      "command": "board-panel-decode",
+      "action_or_format": "adl-timing-reads",
+      "expected": {
+        "adl_trfc": 512,
+        "adl_trefi": 31200
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-global-route-startup-linux.json",
+      "sha256_lf": "17a9a78c42c3016ba646320827d1b6c0a1d46975619421607c4054e63de4c75b",
+      "command": "board-panel-decode",
+      "action_or_format": "startup-menu",
+      "expected": {
+        "dmi_product": "ROG MAXIMUS Z790 HERO",
+        "action_count": 87
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-global-route-startup-windows.json",
+      "sha256_lf": "bc651d96f50bfd42259133c3d32adcb694d70916d10a37054829597b04c3ad3c",
+      "command": "board-panel-decode",
+      "action_or_format": "startup-menu",
+      "expected": {
+        "dmi_product": "ROG MAXIMUS Z790 HERO",
+        "action_count": 91
+      }
+    },
+    {
+      "fixture": "analysis/fixtures/r7-global-route-z790-workstation.json",
+      "sha256_lf": "e4ce93ccce8780ad978ce35c820c8a2e5e6be78d07db387fca5d55f98cb49e75",
+      "command": "board-panel-decode",
+      "action_or_format": "menu-route",
+      "expected": {
+        "menu_caption": "Intel W MB",
+        "window_1": "w790_mb",
+        "window_2": "w790_vrm_module"
+      }
+    }
+  ],
+  "fixed_originals": {
+    "elf": {
+      "path": "dist/octool-linux.zip!octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10"
+    },
+    "pe": {
+      "path": "../octool-windows/Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+    },
+    "A": {
+      "ELF_rva": {
+        "timings_adl": "0x8aa9e0",
+        "intel_report::refresh2": "0x263ea0",
+        "intel_report::refresh": "0x325150"
+      }
+    },
+    "B": {
+      "ELF_rva": {
+        "ring_get": "0x375860",
+        "atom_get": "0x375a00",
+        "ring_limits": "0x39e970",
+        "two_rows": "0x264b78"
+      },
+      "PE_rva": {
+        "ring_get": "0x260900",
+        "atom_get": "0x260570",
+        "ring_limits": "0x263b10",
+        "two_rows": "0x2309a1"
+      }
+    },
+    "C": {
+      "archived_formatter_ELF_rva": "0x3043b0",
+      "rechecked_text_publication_rva": {
+        "elf": "0x6a85a2",
+        "windows": "0x50d2e8"
+      }
+    },
+    "D": {
+      "ELF_rva": {
+        "menu": "0x8ea930",
+        "core_refresh": "0xa02e30",
+        "ring_refresh": "0xa04ff0"
+      },
+      "PE_rva": {
+        "menu": "0xbe2200",
+        "core_refresh": "0xd34890",
+        "ring_refresh": "0xd36be0"
+      }
+    }
+  },
+  "original_observations": {
+    "method": "Unicorn loaded the fixed images and ran the normal timing page, report columns, ring read paths, and the named menu/refresh slots with complete fixed inputs.",
+    "counts": {
+      "timing_page": 1,
+      "detail_pair": 1,
+      "frequency_table": 1,
+      "ocmb_read_only_views": 4,
+      "vf_menu_slots": 2,
+      "vf_refresh_slots": 4,
+      "vf_list_publications": 8,
+      "fresh_original_scenarios": 13,
+      "new_channel_executions": 0
+    },
+    "vf_rows_in_eight_original_publications": 120,
+    "timing_widget_sha256": "bcb7e59c8c5a064e71ad7db9ca4cf28e19c55343af5206c179d4706d49bc6b30",
+    "channel_recheck": {
+      "prior_complete_ELF_pages": 4,
+      "compared_ordered_rows": 176,
+      "new_original_executions": 0,
+      "fixed_text_publication_windows": 2
+    },
+    "counting": "Each scenario counts one bounded operation with a fixed input. The detail pair includes two report sections. The GUI and CLI checks are product runs.",
+    "reports": {
+      "docs/validation/r7-z790-a-rea.json": "4afe7cd330818732e82b9dd05fdc623a2d24f93080c14e5509c2d7b2d5a31059",
+      "docs/validation/r7-z790-b-rea.json": "2d1415420ff5c1eaa191a7816102b79039f29780274a0196f2eb2555f1dbf197",
+      "docs/validation/r7-z790-c-rea.json": "b142d2e50b1feaa3b6d8320053a890cfae7d128138b221cdf9e734a16da72245",
+      "docs/validation/r7-z790-d-rea.json": "67559d568d26364d4464dbb363e6b994a404a01c72e1d7973bc47908487a35cb"
+    }
+  },
+  "core_validation": {
+    "test": "gui/tests/r7_z790_platform_core_test.cpp",
+    "sha256_lf": "58c2d607cd86708a30c51313c1c2411986a9488afe62980a799e0f684ad32522",
+    "public_entries": [
+      "parseIntelMemoryCapture",
+      "intelMemoryJson",
+      "decodeBoardPanelCapture",
+      "simulateBoardPanelEdit"
+    ],
+    "fixed_fixture_count": 29,
+    "board_imports": 27,
+    "unique_board_fixtures": 26,
+    "accepted_edits": 3,
+    "read_only_apply_rejections": 24,
+    "timing_imports": 3,
+    "timing_export_reimports": 3,
+    "wrong_format_rejections": 2,
+    "cross_board_action_rejections": 2,
+    "timing_rows_compared": 26,
+    "channel_rows_compared_to_complete_source_pages": 176,
+    "retained_rows_compared_again": 44,
+    "vf_lists_compared": 6,
+    "vf_rows_compared": 90,
+    "registered_ctests_passed": [
+      "r4_z790_a_core",
+      "r4_z790_b_core",
+      "r5_z790_a_core",
+      "r5_z790_b_core",
+      "r6_z790_a_core",
+      "r6_z790_b_core",
+      "r7_z790_a_core",
+      "r7_z790_b_core",
+      "r7_z790_c_core",
+      "r7_z790_d_core",
+      "r7_global_host_core",
+      "r7_global_bus_core",
+      "r7_global_route_core",
+      "r7_global_profiles_core",
+      "r7_z790_platform_core",
+      "intel_memory_core"
+    ],
+    "ctest_command": "ctest --test-dir BUILD -V -R '^(intel_memory|r[456]_z790_[ab]|r7_z790_[abcd]|r7_z790_platform|r7_global_(bus|host|profiles|route))_core$'",
+    "strict_test_compile": "Clang C++11 -Wall -Wextra -Werror -Wconversion -Wsign-conversion, linked with the full CMake-built shared core.",
+    "registered_build": "CMake/Ninja, LLVM MinGW Clang, Release with -O0 -g0 and assertions enabled. Compiled the actual project gui/core and registered platform target.",
+    "ctest_failures": 0
+  },
+  "risk_tiers": {
+    "fixed_originals": "Successful read-only normal operations with in-memory replies and UI boundaries.",
+    "product": "Bounded offline fixture import and simulated editor actions.",
+    "hardware": "Physical hardware acceptance remains unverified."
+  },
+  "outstanding": [
+    "The timing group and P/E report observations come from the fixed Linux executable. Windows field-level parity for those views and the four ADL channel pages remains unverified.",
+    "ADL previous-page retention is a rule of the capture importer. Only the complete Linux pages have original row-level evidence. The numeric editor and downstream descriptor associations remain unresolved.",
+    "The B7 VF observations cover the successful shared client branch with finite captured replies. Actual topology, clock, supported points, electrical effects, firmware outcomes and real-board acceptance remain unverified.",
+    "The two named OCMB setters in rows 7 and 8 are represented at their argument and notice boundaries. Their internals remain unresolved."
+  ],
+  "frontend_validation": {
+    "snapshot": "A shared-source preintegration build using the actual core registry, Intel memory importer, CLI command implementation and Qt widgets. Guest sync retained matching baseline objects. Later release-wide regression is independent.",
+    "isolation": "Separate QEMU TCG overlays of Ubuntu Noble, no device passthrough or NIC, loopback only. GCC 13.3.0, Qt 5.15.13, regular XCB under Xvfb.",
+    "cli": {
+      "counts": {
+        "accepted": 30,
+        "expected_rejections": 4,
+        "fixed_inputs": 29,
+        "reported_hardware_accessed": false,
+        "total": 34
+      },
+      "binary_sha256": "ac1d588d9eb638ec474f0ad1bf007273d0fad8597f4431d65f7181dea7d07d7d",
+      "build": "CMake 3.28.3 retained the seed's Debug -O0 -g0 C and C++ flags and rebuilt target octool-cli with BUILD_TESTING=OFF and --parallel 4.",
+      "checks": "All 29 fixed samples used the shipped board-panel-decode or intel-memory-decode command. OCMB row-10 edit, fresh independent reports, every channel row and six VF tables were checked. Read-only edits and crossing the file formats are expected operation errors.",
+      "source_sync_files": {
+        "retained": 306,
+        "updated": 13
+      }
+    },
+    "qt": {
+      "qpa": "xcb",
+      "board_input_loads": 17,
+      "memory_input_loads": 2,
+      "file_dialogs": 2,
+      "simulated_apply": 1,
+      "widget_driver_binary_sha256": "f6e7f344b1c50f6d89939fb3b4d2f268ea16aab024e1495281f62db2cebfba52",
+      "build": "qmake gui/octool.pro CONFIG+=release with C/C++ release flags -O0 -g0. The test driver links the actual application object list except main.o and runs with QT_QPA_PLATFORM=xcb under xvfb-run.",
+      "checks": "The file chooser loads both normal panel types. The test operates the original-board widget's OCMB selector and Apply, reopens an independent report, opens four ADL pages and a retained page, checks both edition-tagged VF menus and per-domain refresh and reopens R6/global fixtures.",
+      "source_sync_files": {
+        "retained": 306,
+        "updated": 13
+      }
+    },
+    "earlier_run": {
+      "product_fingerprint": "4f5705b9bb2581ed4a95d6a32c1a9a6b5cfabf97465f311a42401cbae45972ac",
+      "changed_frontend_paths": [
+        "gui/platformpanels.cpp",
+        "cli/commands.cpp"
+      ],
+      "cli_counts": {
+        "accepted": 30,
+        "expected_rejections": 4,
+        "fixed_inputs": 29,
+        "reported_hardware_accessed": false,
+        "total": 34
+      },
+      "qt_board_and_memory_loads": [
+        17,
+        2
+      ],
+      "reason_for_rebuild": "The current shared board widget and CLI changed after the first source capture. Both guests received the later bytes and repeated the same scenarios. Case counts above count the final run only."
+    }
+  },
+  "source_state": {
+    "frontend_start_product_fingerprint": "b153f793d3fa48714e75e9c17f386bb30456a73dcd0727bc3f24747646394fea",
+    "registered_core_start_product_fingerprint": "b153f793d3fa48714e75e9c17f386bb30456a73dcd0727bc3f24747646394fea",
+    "registered_core_end_product_fingerprint": "b153f793d3fa48714e75e9c17f386bb30456a73dcd0727bc3f24747646394fea",
+    "final_worktree_product_fingerprint": "b153f793d3fa48714e75e9c17f386bb30456a73dcd0727bc3f24747646394fea",
+    "frontend_sources_sha256_lf": {
+      "gui/core/board_panel.cpp": "de4cc11d352ad4e29dbe890d1dd3519add518020bfa94a3b4c819fc628671ac2",
+      "gui/core/intel_memory.h": "5e916fe6d3a73c55a6cd9061f2673fd0e9d52963d277ca5f5c883a52150beb56",
+      "gui/core/intel_memory.cpp": "19657b405239c539da900ec30fe6f7fd4be01c7712a62431f18465934e454d32",
+      "gui/core/r4_z790_a.cpp": "23f76c98fa3851f9949d38f158680fb084d88423fe91657cf5d18cedf2cd79fa",
+      "gui/core/r7_z790_a.cpp": "591024a5b9e2833884382b55dbe3063193e99b94c93fbbe2c91846c8ae44b9d8",
+      "gui/core/r7_z790_b.cpp": "0013dec2a8893c22cd2e3e187f67dced4945bb800329f5146b51e4ed47eed750",
+      "gui/core/r7_z790_c.cpp": "9ab7a05c1802e28bd2e22bfdcf1dfd5bdf89b60470fbb4444dbf0d3a63549dde",
+      "gui/core/r7_z790_d.cpp": "41a189d76d9200ff25be80a0c644fa0b558659394efcbf6fa4a120319d806390",
+      "gui/core/CMakeLists.txt": "68958aca8013a9730b4b8f51efe5f990c4f2f7fcff22e6aed891d585dd410b2d",
+      "gui/common.pri": "23c28054b5e5d52d72fe666e292b0f6d321363fcfa30683ea715c09d13d6890f",
+      "gui/platformpanels.cpp": "be0f70eceaaef54f69483032f630557db7eddf024b83788e32ae35a8ca7f6ec9",
+      "gui/intelmemorypanel.cpp": "ac7da446eaaf783f055b990cf8e2f01a0e387d9a8480179415a428ddd1f2a6bd",
+      "cli/commands.cpp": "a14122fe626cf1a24f6ba4d82c50632464518796a071e5bd7aae87120af520d3"
+    },
+    "registered_platform_test_binary_sha256": "d16c0ba04df58a3b61966e4020183f73a6e38ffe59521c9865dc39ce3b60c181",
+    "frontend_paths_changed_in_later_worktree": []
+  }
+}

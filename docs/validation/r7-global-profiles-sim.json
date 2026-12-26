@@ -1,0 +1,62 @@
+{
+  "schema": "octool.r7.global-profiles-simulation.v1",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "decoder": "decodeR7GlobalProfiles",
+  "source_reports": [
+    {"path": "docs/validation/r7-global-profiles-rea.json", "sha256": "e8c41ab0514166a0e37d3a96763726e6e1ab2d5bd2dc1562210b720c26869cbc"},
+    {"path": "docs/validation/r7-global-dialogs-rea.json", "sha256": "96da8624076467b02ea4557ed222a508899110e6bfad5960e499cc70b9251e81"}
+  ],
+  "captures": {
+    "common": "Schema 1 board capture, board=global. The PCI vendor selects an eligible capture family. No device is queried.",
+    "ccx-profile-session": {
+      "pci_vendor": 4130,
+      "original_panel": "cpufunctions",
+      "input": "steps is an ordered array of save/load operations. Each has a string selection, optional boolean open_allowed and, for a save, optional boolean flush_ok. The booleans default to true. Optional edits maps original cx0..cx15 to prior single-line strings; files maps virtual names to logical UTF-8 text. Optional last_save_path seeds the previous selection.",
+      "defaults": "New editors and remembered path are empty. Both choosers independently suggest profile.sav and offer Profiles (*.sav). Initial tab index 0 is the constructor observation. CCX Profiles names the profile page.",
+      "save": "Caches the selected name before open(18), including an empty selection. On success it writes 16 positional lines with a final LF. Empty editors emit 0. Nonempty strings preserve spelling. A false mock flush response reaches close.",
+      "load": "Open mode 17. Each available logical line advances its field. A nonzero signed Qt decimal conversion publishes the original spelling; zero, invalid, empty and missing rows retain prior text. The remembered Save path persists.",
+      "cancel": "The empty chooser result goes through file open. The Save failure notice is '..' / 'File not saved'. The Load failure notice is 'Error' / 'Profile not loaded'. Both use cpufunctions as parent and request OK (1024) with NoButton (0) as the explicit default.",
+      "gui_edits": "All 16 control names appear in numeric order on the full capture form. A sparse public edit applies immediately before the final step, after earlier steps. For an empty steps array it edits the current form. Published editor values are the post-action readback.",
+      "visibility": "Optional elf_visible_ccx selects only a recorded ELF constructor operand (2, 8, 10 or 14). The corresponding suffix remains in readbacks with visible=false and still participates in file slots. Hidden editors reject GUI/CLI overrides. Absent this operand, the port presents the full capture form.",
+      "bounds": "At most 16 logical lines per file, 32 steps, 32 virtual file names and 65536 aggregate virtual content bytes. File and editor strings follow the bounded JSON envelope. Physical filesystem names are never resolved.",
+      "readbacks": ["window_title", "initial_tab", "profile_page", "profile_filter", "editor_visibility", "step_N_dialog/default/selection/last_save_path/open/events", "step_N_reads/flush for a successful Save", "step_N_rows/sets for a successful Load", "step_N_notice/notice_parent/notice_buttons/notice_default after a failed open", "cx0..cx15", "last_save_path", "file_N with raw=name and display=contents in name order"],
+      "fixtures": ["analysis/fixtures/r7-global-profiles-default.json", "analysis/fixtures/r7-global-profiles-roundtrip.json", "analysis/fixtures/r7-global-profiles-cancel.json"]
+    },
+    "board-apply-notice": {
+      "sources": {"w790-apply": {"vendor": 32902, "panel": "w790_mb"}, "w890-apply": {"vendor": 32902, "panel": "w890_mb"}, "tr5-fallback-apply": {"vendor": 4130, "panel": "tr5_mb"}},
+      "inputs": "source and response strings. Every source supports acknowledge, hold, exec-minus-one and refresh-pending. W890 also supports hold-then-acknowledge.",
+      "readback": "The caller-local parentless box receives 600x600 base size. The actual information modal is parented to the panel, has title Write and body Applied!, and resolves OK as the default. A pending modal holds the refresh. Returned modal execution, including -1/Cancel, allows refresh entry. The caller-local box lasts until refresh return.",
+      "fixture": "analysis/fixtures/r7-global-profiles-notice.json"
+    },
+    "intel-profile-picker": {
+      "pci_vendor": 32902,
+      "original_panel": "intel_ctl",
+      "responses": ["cancel", "unavailable", "selected", "cancel-hold", "picker-pending", "cancel-then-acknowledge"],
+      "inputs": "response is required. An optional nonempty file_name is accepted for selected and unavailable, where fixture.pro is the synthetic default selection.",
+      "readback": "The original chooser offers profile.pro and Profiles (*.pro). Cancellation attempts open(17) with the empty string, then presents Error / Profile not loaded. A selected available file reaches the parsing continuation.",
+      "fixture": "analysis/fixtures/r7-global-profiles-picker.json"
+    },
+    "intel-xoc-window": {
+      "pci_vendor": 32902,
+      "original_panel": "intel_ctl",
+      "inputs": "edition is elf or windows. response is open, accepted, ignored, last-window or ignore-then-accept.",
+      "readback": "The parentless adl_xoc is shown before attributes 76 and 55 are set. Allocation is 4184 bytes on ELF and 4160 on Windows. An ignored close keeps it visible and armed for deletion. An accepted close hides it and queues deletion. The last-window case observes lastWindowClosed followed by maybeQuit.",
+      "fixture": "analysis/fixtures/r7-global-profiles-xoc.json"
+    }
+  },
+  "sample": {
+    "gui": "Memory / Motherboard > Original board panel > Open board capture… > r7-global-profiles-roundtrip.json. Edit CCX15 (cx15) to +0015 and use Simulate Apply.",
+    "cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-global-profiles-roundtrip.json --panel-edit cx15=+0015",
+    "expected": {"step_1_rows": {"raw": "4", "display": "0 42 -8 0"}, "step_1_sets": {"raw": "2", "display": "cx1 cx2"}, "cx0": "4400", "cx1": "  +0042 ", "cx2": "−8", "cx3": "4100", "cx15": "+0015", "last_save_path": "profile.sav", "file_2": {"raw": "profile.sav", "display": "4400\n  +0042 \n−8\n4100\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n+0015\n"}}
+  },
+  "validation": {
+    "core_test": "gui/tests/r7_global_profiles_core_test.cpp",
+    "platforms": ["Clang 23.1.7 x86_64-w64-windows-gnu, C++11 with -Wall -Wextra -Werror -Wconversion -Wsign-conversion", "MSVC 19.44, /std:c++14 /W4 /WX /EHsc /utf-8 /MT"],
+    "per_compiler": {"original_profile_action_readbacks": 22, "original_dialog_trace_comparisons": 29, "fixture_and_editor_runs": 15, "accepted_capture_limit_cases": 2, "malformed_capture_rejections": 38, "total_decoder_invocations": 106, "checks": 2646, "failures": 0},
+    "dialog_count": "19 shared board/picker cases plus five XOC cases in each edition. The archived original report contains 24 distinct input pairs.",
+    "public_core_smoke": "Ten calls through decodeBoardPanelCapture and simulateBoardPanelEdit using an isolated copy of the baseline router with the four proposed registrations. Six fixture opens, one field-16 edit and three rejection cases passed.",
+    "source_recheck": "Both deterministic original replay scripts reproduced the archived reports. The profile replay ran 22 slots per edition. The dialog replay ran 48 scenarios, 10914 instruction visits and 584 ordered events across both editions.",
+    "scope": "This track tested core logic and candidate registration. Frozen integrated CLI and GUI runs are reported by their respective integration tasks."
+  },
+  "limits": ["Logical in-memory files. OS file encoding, flush durability, actual native choosers and real event-loop timing remain unresolved.", "Board-specific CCX counts, PE visibility and a CCX reset button remain unresolved.", "Intel profile parsing, board write/refresh bodies, actual application quit and real-board acceptance are outside these presentation observations."]
+}

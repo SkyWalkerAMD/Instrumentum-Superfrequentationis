@@ -1,0 +1,261 @@
+{
+  "schema": 1,
+  "platform": "Z790",
+  "track": "R7 Wave 3 offline state and legacy verification",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "build_scope": "integrated-product",
+  "hardware_accessed": false,
+  "status": "passed",
+  "counts": {
+    "scenarios": 1767,
+    "field_records_compared": 41174,
+    "assertions": 89395,
+    "fixed_output_comparisons": 61,
+    "expected_rejections": 29,
+    "standalone_processes": 41,
+    "finite_model_property_cases": 1706,
+    "batch_command_invocations": 1767,
+    "new_original_executions": 0,
+    "new_original_static_anchors": 0
+  },
+  "by_group": {
+    "b7-timing": {
+      "scenarios": 29,
+      "field_records_compared": 420,
+      "assertions": 929,
+      "fixed_output_comparisons": 1,
+      "expected_rejections": 1,
+      "standalone_processes": 2
+    },
+    "core-ratio": {
+      "scenarios": 96,
+      "field_records_compared": 918,
+      "assertions": 2221,
+      "fixed_output_comparisons": 4,
+      "expected_rejections": 0,
+      "standalone_processes": 1
+    },
+    "core-frequency": {
+      "scenarios": 136,
+      "field_records_compared": 1818,
+      "assertions": 4181,
+      "fixed_output_comparisons": 8,
+      "expected_rejections": 0,
+      "standalone_processes": 1
+    },
+    "ocmb-pair": {
+      "scenarios": 216,
+      "field_records_compared": 560,
+      "assertions": 1988,
+      "fixed_output_comparisons": 16,
+      "expected_rejections": 0,
+      "standalone_processes": 4
+    },
+    "ocmb-limits": {
+      "scenarios": 32,
+      "field_records_compared": 144,
+      "assertions": 416,
+      "fixed_output_comparisons": 16,
+      "expected_rejections": 0
+    },
+    "adl-channel": {
+      "scenarios": 900,
+      "field_records_compared": 34380,
+      "assertions": 72364,
+      "fixed_output_comparisons": 4,
+      "expected_rejections": 0,
+      "standalone_processes": 4
+    },
+    "adl-read-only": {
+      "scenarios": 8,
+      "field_records_compared": 0,
+      "assertions": 25,
+      "fixed_output_comparisons": 0,
+      "expected_rejections": 8,
+      "standalone_processes": 1
+    },
+    "adl-same-channel": {
+      "scenarios": 16,
+      "field_records_compared": 752,
+      "assertions": 1568,
+      "fixed_output_comparisons": 0,
+      "expected_rejections": 0
+    },
+    "vf-refresh": {
+      "scenarios": 288,
+      "field_records_compared": 1680,
+      "assertions": 4516,
+      "fixed_output_comparisons": 4,
+      "expected_rejections": 0,
+      "standalone_processes": 4
+    },
+    "vf-menu": {
+      "scenarios": 8,
+      "field_records_compared": 144,
+      "assertions": 322,
+      "fixed_output_comparisons": 8,
+      "expected_rejections": 0,
+      "standalone_processes": 2
+    },
+    "legacy-r6": {
+      "scenarios": 2,
+      "field_records_compared": 2,
+      "assertions": 13,
+      "fixed_output_comparisons": 0,
+      "expected_rejections": 0,
+      "standalone_processes": 2
+    },
+    "file-import": {
+      "scenarios": 36,
+      "field_records_compared": 356,
+      "assertions": 852,
+      "fixed_output_comparisons": 0,
+      "expected_rejections": 20,
+      "standalone_processes": 20
+    }
+  },
+  "source_sha256": {
+    "analysis/fixtures/r6-z790-ocmb-report.json": "0130c4a20542157bf0b6f4b845b5f210e02db2898772f24072d505bf1a6f8d64",
+    "analysis/fixtures/r6-z790-refresh-rows.json": "fe3c8fb2aa64361be044c1664b642867e1b6f5782a13e43883aa6983089e6720",
+    "analysis/fixtures/r7-z790-a-self-refresh.json": "6704d056030f9603f257c5b9dbac3d9206ae1371a4099f2624d4ce2992435fc0",
+    "analysis/fixtures/r7-z790-c-adl-times-mc0-ch0.json": "064328192afff263bcf99848a0f12cd23d55424e9799b2c58cec61ca844f33c2",
+    "analysis/fixtures/r7-z790-c-adl-times-mc0-ch1.json": "68be4e6cbcc5170c3f6c28158085e628c4476dac9fdd4cafba4921bd2b9fb61e",
+    "analysis/fixtures/r7-z790-c-adl-times-mc1-ch0.json": "16aac6d237f144ac2d6951c456bf9a50987b9adfb0d69d1e238a74a30075b568",
+    "analysis/fixtures/r7-z790-c-adl-times-mc1-ch1.json": "906d263251ea6dd1a91fa5f82d45a11b8fad6f7b6ccba5f6061b4b63bef1ab76",
+    "docs/validation/r7-z790-a-rea.json": "4afe7cd330818732e82b9dd05fdc623a2d24f93080c14e5509c2d7b2d5a31059",
+    "docs/validation/r7-z790-b-rea.json": "2d1415420ff5c1eaa191a7816102b79039f29780274a0196f2eb2555f1dbf197",
+    "docs/validation/r7-z790-c-rea.json": "b142d2e50b1feaa3b6d8320053a890cfae7d128138b221cdf9e734a16da72245",
+    "docs/validation/r7-z790-d-rea.json": "67559d568d26364d4464dbb363e6b994a404a01c72e1d7973bc47908487a35cb"
+  },
+  "existing_public_observations": {
+    "original_image_sha256_from_existing_reports": {
+      "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "pe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+    },
+    "core_ratio_and_frequency": {
+      "edition": "Linux 1506",
+      "ratio_tables": 4,
+      "frequency_tables": 8,
+      "b7_self_refresh_tail_rows": 15
+    },
+    "ocmb_ring_and_atom": {
+      "elf": {
+        "paired_reports": 8,
+        "ring_limit_reports": 8
+      },
+      "pe": {
+        "paired_reports": 8,
+        "ring_limit_reports": 8
+      }
+    },
+    "adl_times_public_rows": {
+      "1": 44,
+      "2": 44,
+      "3": 44,
+      "4": 44
+    },
+    "vf_points": {
+      "elf": {
+        "qt_publications": 4,
+        "qt_list_rows": 60,
+        "menu_gate_observations": 4
+      },
+      "pe": {
+        "qt_publications": 4,
+        "qt_list_rows": 60,
+        "menu_gate_observations": 4
+      }
+    }
+  },
+  "binary_sha256": {
+    "cli": "bcc04d3057aec45521c010f8ecfd5011ab88a949379fd8fa7386982266d85e78",
+    "probe": "2d67fcfd10fb2bbf3dcc8ce56ae55635a88844d9cf80792139e8cf7e1c612741"
+  },
+  "checked_output_sha256_excluding_file_paths": "f4e3a42b94966b25b8d4e7c0fb732992296e50ccdbeeb4f53cf6a28db5e9a334",
+  "standalone_examples": [
+    "b7-timing/0-calls-published-0",
+    "b7-timing/26-calls-published-1",
+    "core-ratio/0-prefix-12-null-None",
+    "core-frequency/0-prefix-4-null-None",
+    "ocmb-pair/elf-0-ring-1-atom-1",
+    "ocmb-pair/elf-3-ring-1-atom-1",
+    "ocmb-pair/pe-0-ring-2-atom-2",
+    "ocmb-pair/pe-3-ring-2-atom-2",
+    "adl-channel/1-previous-None-prefix-44",
+    "adl-read-only/1-edit",
+    "adl-channel/2-previous-None-prefix-44",
+    "adl-channel/3-previous-None-prefix-44",
+    "adl-channel/4-previous-None-prefix-44",
+    "vf-refresh/elf-core-prior-15-full-15",
+    "vf-refresh/elf-core-prior-15-zero-15",
+    "vf-menu/elf-gates-0-0",
+    "vf-refresh/pe-core-prior-15-full-15",
+    "vf-refresh/pe-core-prior-15-zero-15",
+    "vf-menu/pe-gates-0-0",
+    "legacy-r6/timing-import",
+    "legacy-r6/ratio-import",
+    "file-import/timing-65535",
+    "file-import/timing-65536",
+    "file-import/timing-65537",
+    "file-import/timing-bom-at-limit",
+    "file-import/timing-valid-retry",
+    "file-import/channel-65535",
+    "file-import/channel-65536",
+    "file-import/channel-65537",
+    "file-import/channel-bom-at-limit",
+    "file-import/channel-valid-retry",
+    "file-import/ocmb-65535",
+    "file-import/ocmb-65536",
+    "file-import/ocmb-65537",
+    "file-import/ocmb-bom-at-limit",
+    "file-import/ocmb-valid-retry",
+    "file-import/vf-65535",
+    "file-import/vf-65536",
+    "file-import/vf-65537",
+    "file-import/vf-bom-at-limit",
+    "file-import/vf-valid-retry"
+  ],
+  "method": [
+    "All cases open regular input files through the compiled board-panel-decode or intel-memory-decode command and the production bounded Linux file reader. Missing-file cases use absent paths.",
+    "The optional batch probe calls the CLI dispatcher for every capture in one process. A requested hardware backend would fail the probe. The standalone examples rerun the same paths and compare the entire command result.",
+    "Fixed successful public observations are reused from R7 source reports. Each reported field record checks its projected values and the presence of every required attribute. All other scenarios check the offline application contract.",
+    "The VF menu gate and row assertions combine the recorded typed menu return counts with independent successful list publications. Captured previous ADL pages and prior VF row counts are explicit inputs for each request."
+  ],
+  "findings": [
+    "OCMB ring/Atom reports preserve the first visible ratio while the second getter is pending. A successful zero reply is distinct from a missing reply. Windows consumes an additional post-ready sample.",
+    "Fifteen completed zero VF samples produce fifteen zero-valued list rows with a nonempty starting list. An empty observation publishes no rows and awaits point 1. Starting the two-pass Refresh empty clears its newly populated rows and leaves no selection.",
+    "All four complete Linux ADL Times pages publish 44 rows. Every shorter prefix either waits or retains the supplied complete page. Same-channel tests use changed successful words so the displayed values distinguish the previous page from its replacement.",
+    "Files of 65,535 and 65,536 bytes decode, including a UTF-8 BOM within the limit. The bounded reader rejects 65,537 bytes with EFBIG. A truncated JSON object fails with EINVAL and the next valid file decodes independently."
+  ],
+  "limits": [
+    "Windows parity for ADL Times row labels and values and the numeric ADL editor remain unresolved. Only existing public read-only Linux page evidence supplies row expectations.",
+    "The B7 timing and core ratio/frequency references are Linux-only. Offline incomplete observations, retries and retained-page behavior are model cases. Device, Windows GUI, and live polling behavior remain unmeasured.",
+    "The four-channel oracle contains previously captured public labels and values. New executable measurements in this report cover the project CLI and decoders."
+  ],
+  "compiled_source_sha256": {
+    "cli/CMakeLists.txt": "44dad174325c2255cddc7a20d89819274ce612ed58a08cc39ffee1aa524176bc",
+    "cli/commands.cpp": "98bab27150fb678d8e46f03b6b3aff72fa6101a90acbc3d1a8b1cb23b34db386",
+    "cli/json.cpp": "c672ed56cdb35108fae875bcaf9e5bb6b0c9d7507da0a6fd2d57face06f87330",
+    "cli/main.cpp": "e8655f93a0921b41503400a62fe1fb87edaa4d3db7090c8261749299ac6135f3",
+    "gui/core/CMakeLists.txt": "68958aca8013a9730b4b8f51efe5f990c4f2f7fcff22e6aed891d585dd410b2d",
+    "gui/core/amd_pm.cpp": "a768ed2e55b82f45be6bbcfb61ac1d8c110ff461d070866a3367570f76cd498c",
+    "gui/core/board_panel.cpp": "de4cc11d352ad4e29dbe890d1dd3519add518020bfa94a3b4c819fc628671ac2",
+    "gui/core/board_panel.h": "00e3e33096fe5fcaf442fd1cfbb31976e407ebe39eceda6874bd35281c17756b",
+    "gui/core/bounded_json.h": "94b366cb3b5836db44d3dddb7ce20ecf3e8e74c7ea91ad89033089dc121051a4",
+    "gui/core/intel_memory.cpp": "19657b405239c539da900ec30fe6f7fd4be01c7712a62431f18465934e454d32",
+    "gui/core/r4_z790_a.cpp": "23f76c98fa3851f9949d38f158680fb084d88423fe91657cf5d18cedf2cd79fa",
+    "gui/core/r7_z790_a.cpp": "591024a5b9e2833884382b55dbe3063193e99b94c93fbbe2c91846c8ae44b9d8",
+    "gui/core/r7_z790_a.h": "6504581c51d7e78400b1aba54a97705ccede389a9e1b7b2ca364cfb5bb52e4fd",
+    "gui/core/r7_z790_b.cpp": "0013dec2a8893c22cd2e3e187f67dced4945bb800329f5146b51e4ed47eed750",
+    "gui/core/r7_z790_b.h": "d99b8087c7d9a1c9bb3bde33bd8cfaefad3626d26c115f576d0770c328d208ff",
+    "gui/core/r7_z790_c.cpp": "9ab7a05c1802e28bd2e22bfdcf1dfd5bdf89b60470fbb4444dbf0d3a63549dde",
+    "gui/core/r7_z790_c.h": "50d3038adc6ec9fbf316c9d40d5bccbde1e5778cdefb5073bea888dc80f35e59",
+    "gui/core/r7_z790_d.cpp": "41a189d76d9200ff25be80a0c644fa0b558659394efcbf6fa4a120319d806390",
+    "gui/core/r7_z790_d.h": "b9d6d800d2eac5ab568f2976192e4dc87f30c4466ae627840ae32e9590fd7c5f",
+    "gui/platform/linux_amd_pm.cpp": "96d04e10ce4c404c351100e0bd09a226507bafe4a773c8b4f0baf1c80ec115a2",
+    "gui/platform/linux_hwio.cpp": "25ea1f4c57c996bc1f5a14cae4569877ad4b4a4ca066284ead5cef89768e3604",
+    "gui/platform/linux_inventory_native.cpp": "9fae94ffd4973feb9a1bc3bb554e069486bacfebb7f562164d0508ccc361a8a8",
+    "port/hal/octool_hwio.c": "b4d65f07e8831a90b5a79043b0abddbbc888885eab772eb8e6d5d70837eb0a1a"
+  },
+  "probe_source_sha256_lf": "26d4ae0fc9215ec30fe5adeef8a26afc824bde36e34d43d77d4b3002ee4e556a"
+}

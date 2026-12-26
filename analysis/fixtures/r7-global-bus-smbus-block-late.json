@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "smbus-telemetry",
+  "inputs": {
+    "source_build": "linux-1506",
+    "profile": "w890-fivra-input",
+    "prior_labels": {"label_9": "prior"},
+    "reads": [
+      {"control": "label_9", "status": [231], "available_data": [145, 241, 85, 132]}
+    ],
+    "cut": "before-final-ocp"
+  }
+}

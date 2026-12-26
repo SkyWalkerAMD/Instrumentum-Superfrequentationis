@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "scope": "REA compare_artifacts, root files only. Left: dist/octool-linux.zip member octool-linux/<file> unpacked locally. Right: octool-linux/<file>. Exact SHA-256 in r8-linux-inventory.json. No executable or module was run.",
+  "comparisons": {
+    "octool": {
+      "evidence_id": "ev_eea341a2546cb07983e0995cbfba901192bcbf94f207255188e5595f0e76618b",
+      "provider": {
+        "id": "rea-artifact-comparison",
+        "name": "REA artifact comparison",
+        "version": "1"
+      },
+      "operation": "compare_artifacts",
+      "parameters": {
+        "left_evidence_ids": [
+          "ev_b18d26574b327006feedaf9ce515b2e9f85bce209600b818f62184d45ed32a7d"
+        ],
+        "right_evidence_ids": [
+          "ev_c7b0bfdbb44923e764f15f64a8d4d4a32184f0408abf0f6d6e64ad2066d24e3a"
+        ]
+      },
+      "normalized_result": {
+        "status": "changed",
+        "left_manifest_id": "agm_f5203c5269e1633b5fb62e2bad9fc8a54ea73418371af45507fa8380e4ef68b1",
+        "right_manifest_id": "agm_7d64c759d988f6e69a107694381b103a732783e886bd4374063514f13178fbbb",
+        "summary": {
+          "unchanged": 0,
+          "added": 0,
+          "removed": 0,
+          "changed": 1,
+          "unknown": 0,
+          "contradiction": 0
+        },
+        "changes": [
+          {
+            "classification": "changed",
+            "logical_path": ".",
+            "dimensions": [
+              "content",
+              "size"
+            ],
+            "left_occurrence_id": "occ_b050fab6e590c2c572ecd161ba47d5f15dbaf32e60b7515f0d98c25824a3a9a3",
+            "right_occurrence_id": "occ_128549bcf6dcdbf9bbd7a81407a49e0397a8186847f39a75304f6189db9fabde",
+            "left_artifact_id": "art_6b646d5039b5234110d23cbaa87b3aabb687e5769d2b6ee43e0387eafcaaecde",
+            "right_artifact_id": "art_a2a260b888d40f1c3f21427b71aa19f5cc8954d1b08f749cae0c00774ab84748",
+            "evidence_links": [
+              "ev_b18d26574b327006feedaf9ce515b2e9f85bce209600b818f62184d45ed32a7d",
+              "ev_c7b0bfdbb44923e764f15f64a8d4d4a32184f0408abf0f6d6e64ad2066d24e3a"
+            ]
+          }
+        ],
+        "integrity_mismatch_evidence_ids": [],
+        "limitations": [
+          "Left: Inventory covers root bytes only; child container entries were not examined.",
+          "Right: Inventory covers root bytes only; child container entries were not examined."
+        ]
+      }
+    },
+    "peter_kernel_old.ko": {
+      "evidence_id": "ev_dd2c7436fa80ce71a9c377104e3ba44e3627d01e0e57d83915bb8fc31de4cb46",
+      "provider": {
+        "id": "rea-artifact-comparison",
+        "name": "REA artifact comparison",
+        "version": "1"
+      },
+      "operation": "compare_artifacts",
+      "parameters": {
+        "left_evidence_ids": [
+          "ev_86e71e60afc4437d057060e8b50ccb0b8f6fad3bbc12406a4f5d427e7850a5ce"
+        ],
+        "right_evidence_ids": [
+          "ev_86e71e60afc4437d057060e8b50ccb0b8f6fad3bbc12406a4f5d427e7850a5ce"
+        ]
+      },
+      "normalized_result": {
+        "status": "unchanged",
+        "left_manifest_id": "agm_cdbbf5ecb13d8f2c704a9460e37f809cfef359b4dd0e49f34d969be973541d8a",
+        "right_manifest_id": "agm_cdbbf5ecb13d8f2c704a9460e37f809cfef359b4dd0e49f34d969be973541d8a",
+        "summary": {
+          "unchanged": 1,
+          "added": 0,
+          "removed": 0,
+          "changed": 0,
+          "unknown": 0,
+          "contradiction": 0
+        },
+        "changes": [],
+        "integrity_mismatch_evidence_ids": [],
+        "limitations": [
+          "Left: Inventory covers root bytes only; child container entries were not examined.",
+          "Right: Inventory covers root bytes only; child container entries were not examined."
+        ]
+      }
+    },
+    "peter_kernel.ko": {
+      "evidence_id": "ev_6069a8ab68b09d57aeea1ac4f2ed81e7df5c377dfb66a8ed2e247d5a4bc03f04",
+      "provider": {
+        "id": "rea-artifact-comparison",
+        "name": "REA artifact comparison",
+        "version": "1"
+      },
+      "operation": "compare_artifacts",
+      "parameters": {
+        "left_evidence_ids": [
+          "ev_fbd6b463f834fcf964fcbb5bd367c9a2fa6c2f21d3bface92fd712188e3a2d89"
+        ],
+        "right_evidence_ids": [
+          "ev_fbd6b463f834fcf964fcbb5bd367c9a2fa6c2f21d3bface92fd712188e3a2d89"
+        ]
+      },
+      "normalized_result": {
+        "status": "unchanged",
+        "left_manifest_id": "agm_1c33bc0413097d5e60031377e341c6de4f6de380c0ad42f2f30dc0a5888fab86",
+        "right_manifest_id": "agm_1c33bc0413097d5e60031377e341c6de4f6de380c0ad42f2f30dc0a5888fab86",
+        "summary": {
+          "unchanged": 1,
+          "added": 0,
+          "removed": 0,
+          "changed": 0,
+          "unknown": 0,
+          "contradiction": 0
+        },
+        "changes": [],
+        "integrity_mismatch_evidence_ids": [],
+        "limitations": [
+          "Left: Inventory covers root bytes only; child container entries were not examined.",
+          "Right: Inventory covers root bytes only; child container entries were not examined."
+        ]
+      }
+    },
+    "peter_kernel_new.ko": {
+      "evidence_id": "ev_e419d1be0c31378ce1ce98ec1c79c5567a411e7abd27a3cb8ed384797836283c",
+      "provider": {
+        "id": "rea-artifact-comparison",
+        "name": "REA artifact comparison",
+        "version": "1"
+      },
+      "operation": "compare_artifacts",
+      "parameters": {
+        "left_evidence_ids": [
+          "ev_b6fe6edffce1e07585ce8d72a951496ac3efbc3339757a1961e77826cdd19851"
+        ],
+        "right_evidence_ids": [
+          "ev_b6fe6edffce1e07585ce8d72a951496ac3efbc3339757a1961e77826cdd19851"
+        ]
+      },
+      "normalized_result": {
+        "status": "unchanged",
+        "left_manifest_id": "agm_1bface0d8d6db843f6ea0272710399ae199e7bf53dc9672dd43f67f9c10f650e",
+        "right_manifest_id": "agm_1bface0d8d6db843f6ea0272710399ae199e7bf53dc9672dd43f67f9c10f650e",
+        "summary": {
+          "unchanged": 1,
+          "added": 0,
+          "removed": 0,
+          "changed": 0,
+          "unknown": 0,
+          "contradiction": 0
+        },
+        "changes": [],
+        "integrity_mismatch_evidence_ids": [],
+        "limitations": [
+          "Left: Inventory covers root bytes only; child container entries were not examined.",
+          "Right: Inventory covers root bytes only; child container entries were not examined."
+        ]
+      }
+    }
+  },
+  "session": {
+    "octool": {
+      "operation": "open_binary",
+      "status": "capability_unavailable",
+      "category": "unsupported_provider",
+      "providers": [
+        [
+          "ghidra",
+          "target_format_unsupported"
+        ],
+        [
+          "hopper",
+          "unsupported_host"
+        ],
+        [
+          "ida",
+          "not_configured"
+        ],
+        [
+          "kuna",
+          "not_configured"
+        ]
+      ]
+    },
+    "peter_kernel_old.ko": {
+      "operation": "open_binary",
+      "status": "capability_unavailable",
+      "category": "unsupported_provider",
+      "providers": [
+        [
+          "ghidra",
+          "target_format_unsupported"
+        ],
+        [
+          "hopper",
+          "unsupported_host"
+        ],
+        [
+          "ida",
+          "not_configured"
+        ],
+        [
+          "kuna",
+          "not_configured"
+        ]
+      ]
+    }
+  }
+}

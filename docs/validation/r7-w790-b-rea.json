@@ -1,0 +1,6293 @@
+{
+  "schema": "octool.r7.w790.b.v1",
+  "platform": "W790",
+  "track": "B",
+  "baseline": "ef08469",
+  "original_version": "1.5.06",
+  "hardware_accessed": false,
+  "parent": "w790_mb",
+  "rows": [
+    {
+      "caption": "VCore_1.8V_In",
+      "edit": "lineEdit",
+      "label": "label_8",
+      "page": 0,
+      "board_member_offset": "0x30",
+      "getter": "vrm152c::rd_vcore",
+      "writer": "vrm152c::wr_vcore"
+    },
+    {
+      "caption": "FIVRA_1.8V_In",
+      "edit": "lineEdit_2",
+      "label": "label_9",
+      "page": 1,
+      "board_member_offset": "0x30",
+      "getter": "vrm152c::rd_vcore2",
+      "writer": "vrm152c::wr_vcore2"
+    }
+  ],
+  "sources": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "image_base": "0x0",
+      "functions": {
+        "meta": {
+          "rva": "0xa7c570",
+          "file_offset": "0xa7c570",
+          "size": 93,
+          "sha256": "55cfd0b48aafef2db9090ed32d9cbb1b3773627ca2cbcb60c9265db36a068d15"
+        },
+        "apply": {
+          "rva": "0xa2d180",
+          "file_offset": "0xa2d180",
+          "size": 2290,
+          "sha256": "f9f94a7792ee59b947f612fb5166dc1205a6629dad8c4171cd0bb50169779e0e"
+        },
+        "refresh": {
+          "rva": "0xa2c390",
+          "file_offset": "0xa2c390",
+          "size": 2377,
+          "sha256": "c656124343d5596c0756010ec17fd7a63036c2fd25b539d20f2438f469b866ce"
+        },
+        "board_ctor": {
+          "rva": "0xa2cce0",
+          "file_offset": "0xa2cce0",
+          "size": 417,
+          "sha256": "3a0d0a5757e3d74bb6ad0f1c10d2567e2f89449d2b15b2828f10986c867f7155"
+        },
+        "address_prefix": {
+          "rva": "0x3b6da0",
+          "file_offset": "0x3b6da0",
+          "size": 19,
+          "sha256": "2c05dfdac0cd93f1bb14ca4f4927a3d50a94db7b2af9ddf92b7748b2478165d8"
+        },
+        "wr0": {
+          "rva": "0x3c6290",
+          "file_offset": "0x3c6290",
+          "size": 286,
+          "sha256": "5fff645a242ef116fcdb98ea4a23c6b0b2741533bcce90a39f93341d67539e91"
+        },
+        "wr1": {
+          "rva": "0x3c63b0",
+          "file_offset": "0x3c63b0",
+          "size": 286,
+          "sha256": "410cbf40f4b439aaaa1d9b1af503fc9304d0577c6ac6fc8d231f53fb649842bc"
+        },
+        "rd0": {
+          "rva": "0x3c8170",
+          "file_offset": "0x3c8170",
+          "size": 413,
+          "sha256": "7dd9afe0623bf8faa1c5acdda29232ca0ff45543981ef1562c5deb5b5cb53779"
+        },
+        "rd1": {
+          "rva": "0x3c84b0",
+          "file_offset": "0x3c84b0",
+          "size": 416,
+          "sha256": "9d7ca8e9fce039ab31bb895ba45e47290a9c465251b45ac43d36b845cf746fde"
+        },
+        "hold": {
+          "rva": "0x3b71d0",
+          "file_offset": "0x3b71d0",
+          "size": 69,
+          "sha256": "911f8f9f0877d8a05ffe8df1f7d692100cb7b8f2ab2de04fc555ffdf88cb26d4"
+        },
+        "release": {
+          "rva": "0x3b7220",
+          "file_offset": "0x3b7220",
+          "size": 72,
+          "sha256": "89ef90e614376d451053dfefdab9def19f8c5fd3214876869aad114e1c981505"
+        }
+      },
+      "instruction_windows": {
+        "meta_refresh_apply": {
+          "rva": "0xa7c5b8",
+          "file_offset": "0xa7c5b8",
+          "size": 13,
+          "bytes": "e9d3fdfaff0f1f00e9bb0bfbff"
+        },
+        "attach_be": {
+          "rva": "0xa2cda0",
+          "file_offset": "0xa2cda0",
+          "size": 9,
+          "bytes": "e8fb9f98ff4c896530"
+        },
+        "edit_vcore": {
+          "rva": "0xa2860b",
+          "file_offset": "0xa2860b",
+          "size": 16,
+          "bytes": "4c897b18ba08000000488d35d755c000"
+        },
+        "edit_fivra": {
+          "rva": "0xa28685",
+          "file_offset": "0xa28685",
+          "size": 16,
+          "bytes": "4c897b20ba0a000000488d356655c000"
+        },
+        "name_vcore_readback": {
+          "rva": "0xa28970",
+          "file_offset": "0xa28970",
+          "size": 16,
+          "bytes": "4c897b50ba07000000488d35be53c000"
+        },
+        "name_fivra_readback": {
+          "rva": "0xa28e27",
+          "file_offset": "0xa28e27",
+          "size": 19,
+          "bytes": "4c89bb90000000ba07000000488d350c4fc000"
+        },
+        "caption_vcore": {
+          "rva": "0xa272e7",
+          "file_offset": "0xa272e7",
+          "size": 11,
+          "bytes": "4c8b6b504c8d350f0dc400"
+        },
+        "caption_fivra": {
+          "rva": "0xa274d0",
+          "file_offset": "0xa274d0",
+          "size": 7,
+          "bytes": "4c8d35510bc400"
+        },
+        "grid_vcore_row0_col1": {
+          "rva": "0xa289c8",
+          "file_offset": "0xa289c8",
+          "size": 30,
+          "bytes": "488b735031d26a0041b90100000041b801000000b901000000e82a642f00"
+        },
+        "grid_fivra_row1_col1": {
+          "rva": "0xa28e85",
+          "file_offset": "0xa28e85",
+          "size": 36,
+          "bytes": "488bb39000000041b9010000006a0041b801000000b901000000ba01000000e8675f2f00"
+        },
+        "forward_vcore": {
+          "rva": "0xa2d200",
+          "file_offset": "0xa2d200",
+          "size": 15,
+          "bytes": "e89b45a00089c64c89efe8819099ff"
+        },
+        "forward_fivra": {
+          "rva": "0xa2d285",
+          "file_offset": "0xa2d285",
+          "size": 15,
+          "bytes": "e81645a00089c64c89efe81c9199ff"
+        },
+        "be_getter_pair": {
+          "rva": "0xa2c43f",
+          "file_offset": "0xa2c43f",
+          "size": 17,
+          "bytes": "e82cbd99ff488b7b304189c7e860c099ff"
+        },
+        "vcore_decimal": {
+          "rva": "0xa2c592",
+          "file_offset": "0xa2c592",
+          "size": 20,
+          "bytes": "4489fe4889efba0a0000004c8b40504c89442438"
+        },
+        "fivra_decimal": {
+          "rva": "0xa2c5df",
+          "file_offset": "0xa2c5df",
+          "size": 18,
+          "bytes": "4489f64889efba0a0000004c8bb890000000"
+        },
+        "vcore_pack": {
+          "rva": "0x3c62cf",
+          "file_offset": "0x3c62cf",
+          "size": 22,
+          "bytes": "4869c06766666648c1f82229f083c0010f84a3000000"
+        },
+        "vcore_code_byte": {
+          "rva": "0x3c62ec",
+          "file_offset": "0x3c62ec",
+          "size": 6,
+          "bytes": "0fb6dbc1e018"
+        },
+        "fivra_pack": {
+          "rva": "0x3c63f2",
+          "file_offset": "0x3c63f2",
+          "size": 22,
+          "bytes": "4869c06766666648c1f82229f083c0010f84a0000000"
+        },
+        "fivra_code_byte": {
+          "rva": "0x3c640f",
+          "file_offset": "0x3c640f",
+          "size": 6,
+          "bytes": "0fb6dbc1e018"
+        },
+        "vcore_read_request": {
+          "rva": "0x3c81d6",
+          "file_offset": "0x3c81d6",
+          "size": 11,
+          "bytes": "c70000000020becd000000"
+        },
+        "fivra_read_request": {
+          "rva": "0x3c8519",
+          "file_offset": "0x3c8519",
+          "size": 11,
+          "bytes": "c70000000020becd000000"
+        },
+        "vcore_scale": {
+          "rva": "0x3c8286",
+          "file_offset": "0x3c8286",
+          "size": 28,
+          "bytes": "0fb740024531ed6625ff0f740f0fb7c08d4480fb448dac00f4010000"
+        },
+        "fivra_scale": {
+          "rva": "0x3c85c9",
+          "file_offset": "0x3c85c9",
+          "size": 28,
+          "bytes": "0fb740024531ed6625ff0f740f0fb7c08d4480fb448dac00f4010000"
+        }
+      },
+      "widget_strings": {
+        "lineEdit": {
+          "reference_rva": "0xa28614",
+          "text_rva": "0x162dbf2"
+        },
+        "lineEdit_2": {
+          "reference_rva": "0xa2868e",
+          "text_rva": "0x162dbfb"
+        },
+        "label_8": {
+          "reference_rva": "0xa28979",
+          "text_rva": "0x162dd3e"
+        },
+        "label_9": {
+          "reference_rva": "0xa28e33",
+          "text_rva": "0x162dd46"
+        },
+        "VCore_1.8V_In": {
+          "reference_rva": "0xa272eb",
+          "text_rva": "0x1668001"
+        },
+        "FIVRA_1.8V_In": {
+          "reference_rva": "0xa274d0",
+          "text_rva": "0x1668028"
+        }
+      }
+    },
+    "pe": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "image_base": "0x140000000",
+      "functions": {
+        "meta": {
+          "rva": "0xda2770",
+          "file_offset": "0xda1b70",
+          "size": 71,
+          "sha256": "ca69728fa2c174d6a96e094fc6e593d272d10cef4f856bb1a0897caea20350d0"
+        },
+        "apply": {
+          "rva": "0xd5b490",
+          "file_offset": "0xd5a890",
+          "size": 1276,
+          "sha256": "268fd142a084c16f109018a3b7cae408ad79652c0ae45b5d0e84e7c4c5b279c7"
+        },
+        "refresh": {
+          "rva": "0xd5b990",
+          "file_offset": "0xd5ad90",
+          "size": 1318,
+          "sha256": "a8229d9deeb09275973aa5e7e0767271fb348c5150d0f31dc7f1c34e5eab608b"
+        },
+        "board_ctor": {
+          "rva": "0xd5acb0",
+          "file_offset": "0xd5a0b0",
+          "size": 325,
+          "sha256": "b9b34490a59319ec7640fda7cee057a31b51164827a7651aa1b1963a8cc30c7b"
+        },
+        "address_prefix": {
+          "rva": "0x3f4700",
+          "file_offset": "0x3f3b00",
+          "size": 14,
+          "sha256": "00abb513ad86fdc22e4f4246d610655401b1d6a4e09f3a18026f83ce19daa2f6"
+        },
+        "wr0": {
+          "rva": "0x44eb00",
+          "file_offset": "0x44df00",
+          "size": 350,
+          "sha256": "f2967830384a95ca03b68f3a9b9cd379b19bc3fe02b5fd231d93fe18ebb7759d"
+        },
+        "wr1": {
+          "rva": "0x44d650",
+          "file_offset": "0x44ca50",
+          "size": 350,
+          "sha256": "37a5cd91a4138a11400071c41ccfddfdc2e480dc261a0d2ab797d9c56576d604"
+        },
+        "rd0": {
+          "rva": "0x43e040",
+          "file_offset": "0x43d440",
+          "size": 536,
+          "sha256": "160de7a40a51ddef7f0e3d0db3fca8f728837be9ec61e18975fddc65b2fb69f8"
+        },
+        "rd1": {
+          "rva": "0x43ca00",
+          "file_offset": "0x43be00",
+          "size": 536,
+          "sha256": "37eca0934fc07cb78cae7f9b5e4eb379445bb4fcd45fd815ce854364648d6dd8"
+        }
+      },
+      "instruction_windows": {
+        "meta_apply_refresh": {
+          "rva": "0xda27ac",
+          "file_offset": "0xda1bac",
+          "size": 10,
+          "bytes": "e9df8cfbffe9da91fbff"
+        },
+        "attach_be": {
+          "rva": "0xd5ad53",
+          "file_offset": "0xd5a153",
+          "size": 10,
+          "bytes": "e8a89969ff9048894330"
+        },
+        "edit_vcore": {
+          "rva": "0xd5cb65",
+          "file_offset": "0xd5bf65",
+          "size": 15,
+          "bytes": "49897e18448d43ff488d1584132a00"
+        },
+        "edit_fivra": {
+          "rva": "0xd5cbe4",
+          "file_offset": "0xd5bfe4",
+          "size": 15,
+          "bytes": "49897e20448d43ff488d1515132a00"
+        },
+        "name_vcore_readback": {
+          "rva": "0xd5cef3",
+          "file_offset": "0xd5c2f3",
+          "size": 15,
+          "bytes": "49897e50448d43ff488d151e0f2a00"
+        },
+        "name_fivra_readback": {
+          "rva": "0xd5d348",
+          "file_offset": "0xd5c748",
+          "size": 18,
+          "bytes": "4989be90000000448d43ff488d15ce0a2a00"
+        },
+        "caption_vcore": {
+          "rva": "0xd5bf60",
+          "file_offset": "0xd5b360",
+          "size": 7,
+          "bytes": "4c8d0531443300"
+        },
+        "caption_fivra": {
+          "rva": "0xd5c161",
+          "file_offset": "0xd5b561",
+          "size": 7,
+          "bytes": "4c8d0560423300"
+        },
+        "cap_constant": {
+          "rva": "0xd5b4ca",
+          "file_offset": "0xd5a8ca",
+          "size": 5,
+          "bytes": "bef00a0000"
+        },
+        "cap_vcore": {
+          "rva": "0xd5b501",
+          "file_offset": "0xd5a901",
+          "size": 16,
+          "bytes": "3bde0f47de8bd3488b4f30e8ef356fff"
+        },
+        "cap_fivra": {
+          "rva": "0xd5b565",
+          "file_offset": "0xd5a965",
+          "size": 16,
+          "bytes": "3bde0f47de8bd3488b4f30e8db206fff"
+        },
+        "be_getter_pair": {
+          "rva": "0xd5ba2b",
+          "file_offset": "0xd5ae2b",
+          "size": 20,
+          "bytes": "488b4b30e80c266eff8bf8488b4b30e8c10f6eff"
+        },
+        "shared_bc_page1_reader": {
+          "rva": "0xd5ba4d",
+          "file_offset": "0xd5ae4d",
+          "size": 9,
+          "bytes": "488b4b38e8aa0f6eff"
+        },
+        "vcore_decimal": {
+          "rva": "0xd5bb4d",
+          "file_offset": "0xd5af4d",
+          "size": 22,
+          "bytes": "488b585041b80a0000008bd7488d4de8ff15b5bb2200"
+        },
+        "fivra_decimal": {
+          "rva": "0xd5bb83",
+          "file_offset": "0xd5af83",
+          "size": 25,
+          "bytes": "488b989000000041b80a0000008bd6488d4d48ff157cbb2200"
+        },
+        "vcore_code_byte": {
+          "rva": "0x44eb7b",
+          "file_offset": "0x44df7b",
+          "size": 19,
+          "bytes": "0fb7c1b9ff0000006623c1b900200000660bc1"
+        },
+        "fivra_code_byte": {
+          "rva": "0x44d6cb",
+          "file_offset": "0x44cacb",
+          "size": 19,
+          "bytes": "0fb7c1b9ff0000006623c1b900200000660bc1"
+        },
+        "vcore_read_request": {
+          "rva": "0x43e097",
+          "file_offset": "0x43d497",
+          "size": 7,
+          "bytes": "c745c000000020"
+        },
+        "fivra_read_request": {
+          "rva": "0x43ca57",
+          "file_offset": "0x43be57",
+          "size": 7,
+          "bytes": "c745c000000020"
+        },
+        "vcore_scale": {
+          "rva": "0x43e1b0",
+          "file_offset": "0x43d5b0",
+          "size": 29,
+          "bytes": "0fb65903c1e3080fb641020bd881e3ff0f000074088d43318d1c8003db"
+        },
+        "fivra_scale": {
+          "rva": "0x43cb70",
+          "file_offset": "0x43bf70",
+          "size": 29,
+          "bytes": "0fb65903c1e3080fb641020bd881e3ff0f000074088d43318d1c8003db"
+        }
+      },
+      "widget_strings": {
+        "lineEdit": {
+          "reference_rva": "0xd5cb6d",
+          "text_rva": "0xffdef8"
+        },
+        "lineEdit_2": {
+          "reference_rva": "0xd5cbec",
+          "text_rva": "0xffdf08"
+        },
+        "label_8": {
+          "reference_rva": "0xd5cefb",
+          "text_rva": "0xffde20"
+        },
+        "label_9": {
+          "reference_rva": "0xd5d353",
+          "text_rva": "0xffde28"
+        },
+        "VCore_1.8V_In": {
+          "reference_rva": "0xd5bf60",
+          "text_rva": "0x1090398"
+        },
+        "FIVRA_1.8V_In": {
+          "reference_rva": "0xd5c161",
+          "text_rva": "0x10903c8"
+        }
+      }
+    }
+  },
+  "evidence": "Both original Qt static metacalls route method 0 to refresh and method 1 to the first Apply. The selected vrm152c constructors' address prefixes, writers and getters run in Unicorn. Only the original address-setting prefix of each constructor is executed. Original writers are observed at a memory-only transport boundary; page replies are independently supplied. The EHV page-1 reader runs with a separate 0xbc object and reply to check PE code folding. Other getters return constants. Qt string objects, setters and the modal are observed at the API boundary. Both ABI hooks use the original ELF Qt unsigned decimal parser.",
+  "semantics": {
+    "controller_address": 190,
+    "command": 205,
+    "read_selector_hex": "00000020",
+    "readback": "word = (byte[2] | byte[3]<<8) & 0xfff. Zero displays 0, otherwise 490 + 10*word.",
+    "ordinary_edit": "For tested near-nominal mV, write [1, 0, (mV-500)//10+1, 0x20]. Readback is independent of the write and follows the Applied! notice.",
+    "code_width": "The numeric writer selects the low eight bits for a nonzero code. The getters consume twelve bits. Captures differing only at bit 8 yield distinct displays.",
+    "capture_end": "Stopping before either reply retains both previous voltage labels. After all getters, the original panel publishes label_8 then label_9.",
+    "caller_ceiling": "PE caps both unsigned values at 2800. ELF forwards both converted values. The cap boundary was observed before entry to either writer."
+  },
+  "legacy_quirk": [
+    "w790_mb_numeric_caller_limits_differ_by_os"
+  ],
+  "limits": [
+    "Electrical response, actual voltage, hardware limits and EC forwarding remain unverified.",
+    "Full-slot cases contain complete four-byte replies or stop before a specified reply. A missing capture ends at the memory-only callback."
+  ],
+  "counts": {
+    "distinct_slot_inputs": 62,
+    "original_slot_runs": 124,
+    "slot_returns": 116,
+    "capture_endpoints": 8,
+    "observed_slot_events": 1920,
+    "original_constructor_address_prefixes": 2,
+    "original_numeric_fragments": 16384,
+    "original_caller_handoffs": 20
+  },
+  "cases": [
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1770"
+          ],
+          [
+            "label",
+            "label_9",
+            "1830"
+          ]
+        ],
+        "labels": [
+          "1770",
+          "1830"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "6e348620",
+          "a15b8020"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1830"
+          ],
+          [
+            "label",
+            "label_9",
+            "1770"
+          ]
+        ],
+        "labels": [
+          "1830",
+          "1770"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1800",
+          ""
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1800
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008320"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1770"
+          ],
+          [
+            "label",
+            "label_9",
+            "1830"
+          ]
+        ],
+        "labels": [
+          "1770",
+          "1830"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1800",
+          ""
+        ],
+        "reply_hex": [
+          "6e348620",
+          "a15b8020"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1800
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008320"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1830"
+          ],
+          [
+            "label",
+            "label_9",
+            "1770"
+          ]
+        ],
+        "labels": [
+          "1830",
+          "1770"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "",
+          "1819"
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            1,
+            1819
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008420"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1770"
+          ],
+          [
+            "label",
+            "label_9",
+            "1830"
+          ]
+        ],
+        "labels": [
+          "1770",
+          "1830"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "",
+          "1819"
+        ],
+        "reply_hex": [
+          "6e348620",
+          "a15b8020"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            1,
+            1819
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008420"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1830"
+          ],
+          [
+            "label",
+            "label_9",
+            "1770"
+          ]
+        ],
+        "labels": [
+          "1830",
+          "1770"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1800",
+          "1819"
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1800
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008320"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1819
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008420"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1770"
+          ],
+          [
+            "label",
+            "label_9",
+            "1830"
+          ]
+        ],
+        "labels": [
+          "1770",
+          "1830"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1800",
+          "1819"
+        ],
+        "reply_hex": [
+          "6e348620",
+          "a15b8020"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1800
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008320"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1819
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008420"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1830"
+          ],
+          [
+            "label",
+            "label_9",
+            "1770"
+          ]
+        ],
+        "labels": [
+          "1830",
+          "1770"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1819",
+          "1800"
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1819
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008420"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1800
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008320"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1770"
+          ],
+          [
+            "label",
+            "label_9",
+            "1830"
+          ]
+        ],
+        "labels": [
+          "1770",
+          "1830"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1819",
+          "1800"
+        ],
+        "reply_hex": [
+          "6e348620",
+          "a15b8020"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1819
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008420"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1800
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008320"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1830"
+          ],
+          [
+            "label",
+            "label_9",
+            "1770"
+          ]
+        ],
+        "labels": [
+          "1830",
+          "1770"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "\t+01799 ",
+          "1801"
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1799
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008220"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1801
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008320"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1770"
+          ],
+          [
+            "label",
+            "label_9",
+            "1830"
+          ]
+        ],
+        "labels": [
+          "1770",
+          "1830"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "\t+01799 ",
+          "1801"
+        ],
+        "reply_hex": [
+          "6e348620",
+          "a15b8020"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1799
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008220"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1801
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008320"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1830"
+          ],
+          [
+            "label",
+            "label_9",
+            "1770"
+          ]
+        ],
+        "labels": [
+          "1830",
+          "1770"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1781",
+          "1789"
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1781
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008120"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1789
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008120"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1770"
+          ],
+          [
+            "label",
+            "label_9",
+            "1830"
+          ]
+        ],
+        "labels": [
+          "1770",
+          "1830"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1781",
+          "1789"
+        ],
+        "reply_hex": [
+          "6e348620",
+          "a15b8020"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1781
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008120"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1789
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008120"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1830"
+          ],
+          [
+            "label",
+            "label_9",
+            "1770"
+          ]
+        ],
+        "labels": [
+          "1830",
+          "1770"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1900",
+          "1700"
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1900
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008d20"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1700
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01007920"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1770"
+          ],
+          [
+            "label",
+            "label_9",
+            "1830"
+          ]
+        ],
+        "labels": [
+          "1770",
+          "1830"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1900",
+          "1700"
+        ],
+        "reply_hex": [
+          "6e348620",
+          "a15b8020"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1900
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008d20"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1700
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01007920"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "6e348620"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1830"
+          ],
+          [
+            "label",
+            "label_9",
+            "1770"
+          ]
+        ],
+        "labels": [
+          "1830",
+          "1770"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00000000",
+          "000001f0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00000000"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000001f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "0"
+          ],
+          [
+            "label",
+            "label_9",
+            "500"
+          ]
+        ],
+        "labels": [
+          "0",
+          "500"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a0000",
+          "5aa501f0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a0000"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa501f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "0"
+          ],
+          [
+            "label",
+            "label_9",
+            "500"
+          ]
+        ],
+        "labels": [
+          "0",
+          "500"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00000050",
+          "000001a0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00000050"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000001a0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "0"
+          ],
+          [
+            "label",
+            "label_9",
+            "500"
+          ]
+        ],
+        "labels": [
+          "0",
+          "500"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a0050",
+          "5aa501a0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a0050"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa501a0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "0"
+          ],
+          [
+            "label",
+            "label_9",
+            "500"
+          ]
+        ],
+        "labels": [
+          "0",
+          "500"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "000000f0",
+          "00000100"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "000000f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "00000100"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "0"
+          ],
+          [
+            "label",
+            "label_9",
+            "500"
+          ]
+        ],
+        "labels": [
+          "0",
+          "500"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a00f0",
+          "5aa50100"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a00f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa50100"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "0"
+          ],
+          [
+            "label",
+            "label_9",
+            "500"
+          ]
+        ],
+        "labels": [
+          "0",
+          "500"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00000100",
+          "000000f0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00000100"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000000f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "500"
+          ],
+          [
+            "label",
+            "label_9",
+            "0"
+          ]
+        ],
+        "labels": [
+          "500",
+          "0"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a0100",
+          "5aa500f0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a0100"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa500f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "500"
+          ],
+          [
+            "label",
+            "label_9",
+            "0"
+          ]
+        ],
+        "labels": [
+          "500",
+          "0"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00000150",
+          "000000a0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00000150"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000000a0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "500"
+          ],
+          [
+            "label",
+            "label_9",
+            "0"
+          ]
+        ],
+        "labels": [
+          "500",
+          "0"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a0150",
+          "5aa500a0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a0150"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa500a0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "500"
+          ],
+          [
+            "label",
+            "label_9",
+            "0"
+          ]
+        ],
+        "labels": [
+          "500",
+          "0"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "000001f0",
+          "00000000"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "000001f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "00000000"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "500"
+          ],
+          [
+            "label",
+            "label_9",
+            "0"
+          ]
+        ],
+        "labels": [
+          "500",
+          "0"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a01f0",
+          "5aa50000"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a01f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa50000"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "500"
+          ],
+          [
+            "label",
+            "label_9",
+            "0"
+          ]
+        ],
+        "labels": [
+          "500",
+          "0"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00008300",
+          "000082f0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00008300"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000082f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "1790"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "1790"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a8300",
+          "5aa582f0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a8300"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa582f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "1790"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "1790"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00008350",
+          "000082a0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00008350"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000082a0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "1790"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "1790"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a8350",
+          "5aa582a0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a8350"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa582a0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "1790"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "1790"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "000083f0",
+          "00008200"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "000083f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "00008200"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "1790"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "1790"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a83f0",
+          "5aa58200"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a83f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa58200"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "1790"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "1790"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "0000ff00",
+          "000000f1"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "0000ff00"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000000f1"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "3040"
+          ],
+          [
+            "label",
+            "label_9",
+            "3050"
+          ]
+        ],
+        "labels": [
+          "3040",
+          "3050"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55aff00",
+          "5aa500f1"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55aff00"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa500f1"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "3040"
+          ],
+          [
+            "label",
+            "label_9",
+            "3050"
+          ]
+        ],
+        "labels": [
+          "3040",
+          "3050"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "0000ff50",
+          "000000a1"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "0000ff50"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000000a1"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "3040"
+          ],
+          [
+            "label",
+            "label_9",
+            "3050"
+          ]
+        ],
+        "labels": [
+          "3040",
+          "3050"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55aff50",
+          "5aa500a1"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55aff50"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa500a1"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "3040"
+          ],
+          [
+            "label",
+            "label_9",
+            "3050"
+          ]
+        ],
+        "labels": [
+          "3040",
+          "3050"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "0000fff0",
+          "00000001"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "0000fff0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "00000001"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "3040"
+          ],
+          [
+            "label",
+            "label_9",
+            "3050"
+          ]
+        ],
+        "labels": [
+          "3040",
+          "3050"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55afff0",
+          "5aa50001"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55afff0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa50001"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "3040"
+          ],
+          [
+            "label",
+            "label_9",
+            "3050"
+          ]
+        ],
+        "labels": [
+          "3040",
+          "3050"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00008300",
+          "000083f1"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00008300"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000083f1"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "4360"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "4360"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a8300",
+          "5aa583f1"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a8300"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa583f1"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "4360"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "4360"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00008350",
+          "000083a1"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00008350"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000083a1"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "4360"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "4360"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a8350",
+          "5aa583a1"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a8350"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa583a1"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "4360"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "4360"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "000083f0",
+          "00008301"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "000083f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "00008301"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "4360"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "4360"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a83f0",
+          "5aa58301"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a83f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa58301"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "1800"
+          ],
+          [
+            "label",
+            "label_9",
+            "4360"
+          ]
+        ],
+        "labels": [
+          "1800",
+          "4360"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00008301",
+          "000083f0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00008301"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000083f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "4360"
+          ],
+          [
+            "label",
+            "label_9",
+            "1800"
+          ]
+        ],
+        "labels": [
+          "4360",
+          "1800"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a8301",
+          "5aa583f0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a8301"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa583f0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "4360"
+          ],
+          [
+            "label",
+            "label_9",
+            "1800"
+          ]
+        ],
+        "labels": [
+          "4360",
+          "1800"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00008351",
+          "000083a0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00008351"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "000083a0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "4360"
+          ],
+          [
+            "label",
+            "label_9",
+            "1800"
+          ]
+        ],
+        "labels": [
+          "4360",
+          "1800"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a8351",
+          "5aa583a0"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a8351"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa583a0"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "4360"
+          ],
+          [
+            "label",
+            "label_9",
+            "1800"
+          ]
+        ],
+        "labels": [
+          "4360",
+          "1800"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "000083f1",
+          "00008300"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "000083f1"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "00008300"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "4360"
+          ],
+          [
+            "label",
+            "label_9",
+            "1800"
+          ]
+        ],
+        "labels": [
+          "4360",
+          "1800"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a83f1",
+          "5aa58300"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a83f1"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa58300"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "4360"
+          ],
+          [
+            "label",
+            "label_9",
+            "1800"
+          ]
+        ],
+        "labels": [
+          "4360",
+          "1800"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00000008",
+          "0000ffff"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00000008"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "0000ffff"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "20970"
+          ],
+          [
+            "label",
+            "label_9",
+            "41440"
+          ]
+        ],
+        "labels": [
+          "20970",
+          "41440"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a0008",
+          "5aa5ffff"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a0008"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa5ffff"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "20970"
+          ],
+          [
+            "label",
+            "label_9",
+            "41440"
+          ]
+        ],
+        "labels": [
+          "20970",
+          "41440"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "00000058",
+          "0000ffaf"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "00000058"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "0000ffaf"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "20970"
+          ],
+          [
+            "label",
+            "label_9",
+            "41440"
+          ]
+        ],
+        "labels": [
+          "20970",
+          "41440"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a0058",
+          "5aa5ffaf"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a0058"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa5ffaf"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "20970"
+          ],
+          [
+            "label",
+            "label_9",
+            "41440"
+          ]
+        ],
+        "labels": [
+          "20970",
+          "41440"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "000000f8",
+          "0000ff0f"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "000000f8"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "0000ff0f"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "20970"
+          ],
+          [
+            "label",
+            "label_9",
+            "41440"
+          ]
+        ],
+        "labels": [
+          "20970",
+          "41440"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a55a00f8",
+          "5aa5ff0f"
+        ]
+      },
+      "paired_observation": {
+        "state": "returned",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a55a00f8"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "reply",
+            1,
+            "5aa5ff0f"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "label",
+            "label_8",
+            "20970"
+          ],
+          [
+            "label",
+            "label_9",
+            "41440"
+          ]
+        ],
+        "labels": [
+          "20970",
+          "41440"
+        ],
+        "ec_gate": 2
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1804",
+          "1821"
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ],
+        "stop_before_reply": 0
+      },
+      "paired_observation": {
+        "state": "awaiting_capture",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1804
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008320"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1821
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008520"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "await_reply",
+            0
+          ]
+        ],
+        "labels": [
+          "previous VCore",
+          "previous FIVRA"
+        ],
+        "ec_gate": 0
+      }
+    },
+    {
+      "input": {
+        "action": "apply",
+        "edits": [
+          "1804",
+          "1821"
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ],
+        "stop_before_reply": 1
+      },
+      "paired_observation": {
+        "state": "awaiting_capture",
+        "events": [
+          [
+            "apply"
+          ],
+          [
+            "writer_input",
+            0,
+            1804
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "01008320"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "writer_input",
+            1,
+            1821
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "01008520"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "notice",
+            "Write",
+            "Applied!"
+          ],
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "await_reply",
+            1
+          ]
+        ],
+        "labels": [
+          "previous VCore",
+          "previous FIVRA"
+        ],
+        "ec_gate": 0
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ],
+        "stop_before_reply": 0
+      },
+      "paired_observation": {
+        "state": "awaiting_capture",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "await_reply",
+            0
+          ]
+        ],
+        "labels": [
+          "previous VCore",
+          "previous FIVRA"
+        ],
+        "ec_gate": 0
+      }
+    },
+    {
+      "input": {
+        "action": "refresh",
+        "edits": [
+          "",
+          ""
+        ],
+        "reply_hex": [
+          "a15b8020",
+          "6e348620"
+        ],
+        "stop_before_reply": 1
+      },
+      "paired_observation": {
+        "state": "awaiting_capture",
+        "events": [
+          [
+            "refresh"
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            0
+          ],
+          [
+            "send",
+            0,
+            "00000020"
+          ],
+          [
+            "reply",
+            0,
+            "a15b8020"
+          ],
+          [
+            "gate",
+            2
+          ],
+          [
+            "gate",
+            0
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "send",
+            1,
+            "00000020"
+          ],
+          [
+            "await_reply",
+            1
+          ]
+        ],
+        "labels": [
+          "previous VCore",
+          "previous FIVRA"
+        ],
+        "ec_gate": 0
+      }
+    }
+  ],
+  "scaling_fragments": {
+    "elf": [
+      {
+        "page": 0,
+        "rva": "0x3c8286",
+        "end_rva_exclusive": "0x3c82a2",
+        "cases": 4096,
+        "input_and_display_sha256": "a427a637e4a82e45406a4c66bc9be6fd188c53a33fa6ff09e959c0834f8b3993"
+      },
+      {
+        "page": 1,
+        "rva": "0x3c85c9",
+        "end_rva_exclusive": "0x3c85e5",
+        "cases": 4096,
+        "input_and_display_sha256": "46744257f786fe0934098401970b7eed9f754047fd37095652e98223a3bf8bdc"
+      }
+    ],
+    "pe": [
+      {
+        "page": 0,
+        "rva": "0x43e1b0",
+        "end_rva_exclusive": "0x43e1cd",
+        "cases": 4096,
+        "input_and_display_sha256": "a427a637e4a82e45406a4c66bc9be6fd188c53a33fa6ff09e959c0834f8b3993"
+      },
+      {
+        "page": 1,
+        "rva": "0x43cb70",
+        "end_rva_exclusive": "0x43cb8d",
+        "cases": 4096,
+        "input_and_display_sha256": "46744257f786fe0934098401970b7eed9f754047fd37095652e98223a3bf8bdc"
+      }
+    ]
+  },
+  "caller_handoffs": {
+    "elf": [
+      {
+        "page": 0,
+        "converted_input": 1799,
+        "writer_argument": 1799,
+        "writer_entered": false
+      },
+      {
+        "page": 0,
+        "converted_input": 1800,
+        "writer_argument": 1800,
+        "writer_entered": false
+      },
+      {
+        "page": 0,
+        "converted_input": 2799,
+        "writer_argument": 2799,
+        "writer_entered": false
+      },
+      {
+        "page": 0,
+        "converted_input": 2800,
+        "writer_argument": 2800,
+        "writer_entered": false
+      },
+      {
+        "page": 0,
+        "converted_input": 2801,
+        "writer_argument": 2801,
+        "writer_entered": false
+      },
+      {
+        "page": 1,
+        "converted_input": 1799,
+        "writer_argument": 1799,
+        "writer_entered": false
+      },
+      {
+        "page": 1,
+        "converted_input": 1800,
+        "writer_argument": 1800,
+        "writer_entered": false
+      },
+      {
+        "page": 1,
+        "converted_input": 2799,
+        "writer_argument": 2799,
+        "writer_entered": false
+      },
+      {
+        "page": 1,
+        "converted_input": 2800,
+        "writer_argument": 2800,
+        "writer_entered": false
+      },
+      {
+        "page": 1,
+        "converted_input": 2801,
+        "writer_argument": 2801,
+        "writer_entered": false
+      }
+    ],
+    "pe": [
+      {
+        "page": 0,
+        "converted_input": 1799,
+        "writer_argument": 1799,
+        "writer_entered": false
+      },
+      {
+        "page": 0,
+        "converted_input": 1800,
+        "writer_argument": 1800,
+        "writer_entered": false
+      },
+      {
+        "page": 0,
+        "converted_input": 2799,
+        "writer_argument": 2799,
+        "writer_entered": false
+      },
+      {
+        "page": 0,
+        "converted_input": 2800,
+        "writer_argument": 2800,
+        "writer_entered": false
+      },
+      {
+        "page": 0,
+        "converted_input": 2801,
+        "writer_argument": 2800,
+        "writer_entered": false
+      },
+      {
+        "page": 1,
+        "converted_input": 1799,
+        "writer_argument": 1799,
+        "writer_entered": false
+      },
+      {
+        "page": 1,
+        "converted_input": 1800,
+        "writer_argument": 1800,
+        "writer_entered": false
+      },
+      {
+        "page": 1,
+        "converted_input": 2799,
+        "writer_argument": 2799,
+        "writer_entered": false
+      },
+      {
+        "page": 1,
+        "converted_input": 2800,
+        "writer_argument": 2800,
+        "writer_entered": false
+      },
+      {
+        "page": 1,
+        "converted_input": 2801,
+        "writer_argument": 2800,
+        "writer_entered": false
+      }
+    ]
+  }
+}

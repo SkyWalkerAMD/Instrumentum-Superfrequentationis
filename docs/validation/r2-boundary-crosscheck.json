@@ -1,0 +1,1250 @@
+{
+  "schema": 1,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "scope": "Original instruction replays; simulated EC, SMBus, MSR and MMIO.",
+  "workstations": {
+    "input_words": [
+      51328,
+      51339,
+      51340,
+      51327,
+      51220,
+      0,
+      65535
+    ],
+    "original_classifiers": {
+      "w790_152c_VCore": {
+        "r12_initializer": "0x3b73f6",
+        "span": [
+          "0x3b7424",
+          "0x3b7475"
+        ],
+        "bytes_sha256": "65b539c6a9831febcc5d66ab1926bb0b685e72f8f38e9d9527969b1fd02b4e81",
+        "levels": [
+          2,
+          2,
+          1,
+          2,
+          8,
+          8,
+          1
+        ]
+      },
+      "w790_152c_FIVRA": {
+        "r12_initializer": "0x3b7496",
+        "span": [
+          "0x3b74c4",
+          "0x3b7515"
+        ],
+        "bytes_sha256": "49544bc9304d0b541a4d6990a74bef520abf5f9859c828efd2a61cff5a3da51a",
+        "levels": [
+          1,
+          1,
+          1,
+          2,
+          7,
+          8,
+          1
+        ]
+      },
+      "w790_1528": {
+        "r12_initializer": "0x3b84d6",
+        "span": [
+          "0x3b8504",
+          "0x3b8555"
+        ],
+        "bytes_sha256": "f29347b1a20116a67d9f31434ebde0520edae261e8d5012e2f82f5337fe7018d",
+        "levels": [
+          6,
+          6,
+          6,
+          6,
+          8,
+          8,
+          1
+        ]
+      },
+      "tr5_192c": {
+        "r12_initializer": "0x3ad026",
+        "span": [
+          "0x3ad058",
+          "0x3ad0b3"
+        ],
+        "bytes_sha256": "e840b8a4a3289e5d9be894cc39c24447d9abc130809caaecc2bc5caf779bf9e0",
+        "levels": [
+          5,
+          5,
+          4,
+          5,
+          8,
+          8,
+          1
+        ]
+      }
+    },
+    "dual_source": "w890_vrm_module::refresh (0xa479d0), selector 0x78d, parent+0x38, vrm1929 at 0xa4",
+    "dual_input": [
+      [
+        11,
+        22,
+        1.25,
+        2,
+        52,
+        239
+      ],
+      [
+        31,
+        42,
+        2.5,
+        1,
+        1,
+        182
+      ]
+    ],
+    "dual_rows": [
+      {
+        "lengths": [
+          6,
+          6
+        ],
+        "outcome": "two-groups-refreshed",
+        "qt_writes": [
+          [
+            "FAON_1.0v_In",
+            "IOut Scale",
+            2
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "IOut Scale",
+            1
+          ],
+          [
+            "FAON_1.0v_In",
+            "Temp Scale",
+            52
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "Temp Scale",
+            1
+          ],
+          [
+            "FAON_1.0v_In",
+            "DVID Slew Up",
+            4
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "DVID Slew Up",
+            6
+          ],
+          [
+            "FAON_1.0v_In",
+            "DVID Slew Down",
+            3
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "DVID Slew Down",
+            11
+          ],
+          [
+            "FAON_1.0v_In",
+            "VMin",
+            "11"
+          ],
+          [
+            "FAON_1.0v_In",
+            "VMax",
+            "22"
+          ],
+          [
+            "FAON_1.0v_In",
+            "Gamer LL Override MOhms",
+            "1.25"
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "VMin",
+            "31"
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "VMax",
+            "42"
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "Gamer LL Override MOhms",
+            "2.5"
+          ]
+        ]
+      },
+      {
+        "lengths": [
+          5,
+          6
+        ],
+        "outcome": "two-groups-refreshed",
+        "qt_writes": [
+          [
+            "FAON_1.0v_In",
+            "IOut Scale",
+            2
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "IOut Scale",
+            1
+          ],
+          [
+            "FAON_1.0v_In",
+            "Temp Scale",
+            52
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "Temp Scale",
+            1
+          ],
+          [
+            "FAON_1.0v_In",
+            "DVID Slew Up",
+            4
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "DVID Slew Up",
+            6
+          ],
+          [
+            "FAON_1.0v_In",
+            "DVID Slew Down",
+            3
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "DVID Slew Down",
+            11
+          ],
+          [
+            "FAON_1.0v_In",
+            "VMin",
+            "11"
+          ],
+          [
+            "FAON_1.0v_In",
+            "VMax",
+            "22"
+          ],
+          [
+            "FAON_1.0v_In",
+            "Gamer LL Override MOhms",
+            "1.25"
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "VMin",
+            "31"
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "VMax",
+            "42"
+          ],
+          [
+            "FIVRA_1.8V_In",
+            "Gamer LL Override MOhms",
+            "2.5"
+          ]
+        ]
+      },
+      {
+        "lengths": [
+          6,
+          5
+        ],
+        "outcome": "vector-range-error",
+        "qt_writes": []
+      },
+      {
+        "lengths": [
+          6
+        ],
+        "outcome": "vector-range-error",
+        "qt_writes": []
+      }
+    ]
+  },
+  "tr5_first_apply": {
+    "cases": [
+      {
+        "edits": {
+          "lineEdit": "1540",
+          "lineEdit_20": "-35"
+        },
+        "checked": true,
+        "accepts_writes": true,
+        "original": {
+          "writes": [
+            [
+              "EC",
+              2,
+              4,
+              0
+            ],
+            [
+              "EC",
+              7,
+              4,
+              1
+            ],
+            [
+              "EC",
+              8,
+              4,
+              3
+            ],
+            [
+              "EC",
+              3,
+              4,
+              1
+            ],
+            [
+              "EC",
+              88,
+              2,
+              2
+            ],
+            [
+              "EC",
+              92,
+              2,
+              253
+            ],
+            [
+              "EC",
+              89,
+              2,
+              8
+            ],
+            [
+              "EC",
+              93,
+              2,
+              168
+            ]
+          ],
+          "before_enable": [
+            [
+              92,
+              2,
+              255
+            ],
+            [
+              88,
+              2,
+              49
+            ],
+            [
+              93,
+              2,
+              160
+            ],
+            [
+              89,
+              2,
+              68
+            ]
+          ],
+          "notice": [
+            "Write",
+            "Applied!"
+          ],
+          "readback": [
+            [
+              7,
+              4,
+              1
+            ],
+            [
+              8,
+              4,
+              3
+            ],
+            [
+              5,
+              4,
+              1
+            ],
+            [
+              9,
+              4,
+              0
+            ],
+            [
+              10,
+              4,
+              7
+            ],
+            [
+              93,
+              2,
+              168
+            ]
+          ],
+          "vcore0": 1540,
+          "core0_offset": 35,
+          "enable": true
+        }
+      },
+      {
+        "edits": {
+          "lineEdit": " ",
+          "lineEdit_20": "-35"
+        },
+        "checked": true,
+        "accepts_writes": true,
+        "original": {
+          "writes": [
+            [
+              "EC",
+              2,
+              4,
+              0
+            ],
+            [
+              "EC",
+              7,
+              4,
+              51
+            ],
+            [
+              "EC",
+              8,
+              4,
+              2
+            ],
+            [
+              "EC",
+              3,
+              4,
+              1
+            ],
+            [
+              "EC",
+              88,
+              2,
+              2
+            ],
+            [
+              "EC",
+              92,
+              2,
+              253
+            ],
+            [
+              "EC",
+              89,
+              2,
+              8
+            ],
+            [
+              "EC",
+              93,
+              2,
+              168
+            ]
+          ],
+          "before_enable": [
+            [
+              92,
+              2,
+              255
+            ],
+            [
+              88,
+              2,
+              49
+            ],
+            [
+              93,
+              2,
+              160
+            ],
+            [
+              89,
+              2,
+              68
+            ]
+          ],
+          "notice": [
+            "Write",
+            "Applied!"
+          ],
+          "readback": [
+            [
+              7,
+              4,
+              51
+            ],
+            [
+              8,
+              4,
+              2
+            ],
+            [
+              5,
+              4,
+              1
+            ],
+            [
+              9,
+              4,
+              0
+            ],
+            [
+              10,
+              4,
+              7
+            ],
+            [
+              93,
+              2,
+              168
+            ]
+          ],
+          "vcore0": 65535,
+          "core0_offset": 35,
+          "enable": true
+        }
+      },
+      {
+        "edits": {
+          "lineEdit": "",
+          "lineEdit_20": "-35"
+        },
+        "checked": false,
+        "accepts_writes": true,
+        "original": {
+          "writes": [
+            [
+              "EC",
+              2,
+              4,
+              0
+            ],
+            [
+              "EC",
+              9,
+              4,
+              255
+            ],
+            [
+              "EC",
+              10,
+              4,
+              249
+            ],
+            [
+              "EC",
+              3,
+              4,
+              2
+            ],
+            [
+              "EC",
+              89,
+              2,
+              8
+            ],
+            [
+              "EC",
+              93,
+              2,
+              160
+            ]
+          ],
+          "before_enable": [
+            [
+              92,
+              2,
+              255
+            ],
+            [
+              88,
+              2,
+              49
+            ],
+            [
+              93,
+              2,
+              160
+            ],
+            [
+              89,
+              2,
+              68
+            ]
+          ],
+          "notice": [
+            "Write",
+            "Applied!"
+          ],
+          "readback": [
+            [
+              7,
+              4,
+              1
+            ],
+            [
+              8,
+              4,
+              2
+            ],
+            [
+              5,
+              4,
+              1
+            ],
+            [
+              9,
+              4,
+              255
+            ],
+            [
+              10,
+              4,
+              249
+            ],
+            [
+              93,
+              2,
+              160
+            ]
+          ],
+          "vcore0": 1535,
+          "core0_offset": 327645,
+          "enable": false
+        }
+      },
+      {
+        "edits": {
+          "lineEdit": "1540",
+          "lineEdit_20": "-35"
+        },
+        "checked": true,
+        "accepts_writes": false,
+        "original": {
+          "writes": [
+            [
+              "EC",
+              2,
+              4,
+              0
+            ],
+            [
+              "EC",
+              7,
+              4,
+              1
+            ],
+            [
+              "EC",
+              8,
+              4,
+              3
+            ],
+            [
+              "EC",
+              3,
+              4,
+              1
+            ],
+            [
+              "EC",
+              88,
+              2,
+              2
+            ],
+            [
+              "EC",
+              92,
+              2,
+              253
+            ],
+            [
+              "EC",
+              89,
+              2,
+              8
+            ],
+            [
+              "EC",
+              93,
+              2,
+              168
+            ]
+          ],
+          "before_enable": [
+            [
+              92,
+              2,
+              255
+            ],
+            [
+              88,
+              2,
+              49
+            ],
+            [
+              93,
+              2,
+              160
+            ],
+            [
+              89,
+              2,
+              68
+            ]
+          ],
+          "notice": [
+            "Write",
+            "Applied!"
+          ],
+          "readback": [
+            [
+              7,
+              4,
+              1
+            ],
+            [
+              8,
+              4,
+              2
+            ],
+            [
+              5,
+              4,
+              1
+            ],
+            [
+              9,
+              4,
+              0
+            ],
+            [
+              10,
+              4,
+              7
+            ],
+            [
+              93,
+              2,
+              160
+            ]
+          ],
+          "vcore0": 1535,
+          "core0_offset": 35,
+          "enable": false
+        }
+      },
+      {
+        "edits": {
+          "lineEdit": "",
+          "lineEdit_20": ""
+        },
+        "checked": false,
+        "accepts_writes": false,
+        "original": {
+          "writes": [
+            [
+              "EC",
+              89,
+              2,
+              8
+            ],
+            [
+              "EC",
+              93,
+              2,
+              160
+            ]
+          ],
+          "before_enable": [
+            [
+              92,
+              2,
+              255
+            ],
+            [
+              88,
+              2,
+              49
+            ],
+            [
+              93,
+              2,
+              160
+            ],
+            [
+              89,
+              2,
+              68
+            ]
+          ],
+          "notice": [
+            "Write",
+            "Applied!"
+          ],
+          "readback": [
+            [
+              7,
+              4,
+              1
+            ],
+            [
+              8,
+              4,
+              2
+            ],
+            [
+              5,
+              4,
+              1
+            ],
+            [
+              9,
+              4,
+              0
+            ],
+            [
+              10,
+              4,
+              7
+            ],
+            [
+              93,
+              2,
+              160
+            ]
+          ],
+          "vcore0": 1535,
+          "core0_offset": 35,
+          "enable": false
+        }
+      }
+    ],
+    "selective_enable_rejections": [
+      {
+        "case": "reject 5d set",
+        "writes": [
+          [
+            "write",
+            2,
+            88,
+            2,
+            true
+          ],
+          [
+            "write",
+            2,
+            92,
+            165,
+            true
+          ],
+          [
+            "write",
+            2,
+            89,
+            8,
+            true
+          ],
+          [
+            "write",
+            2,
+            93,
+            251,
+            false
+          ]
+        ],
+        "readback": false
+      },
+      {
+        "case": "reject 5d clear",
+        "writes": [
+          [
+            "write",
+            2,
+            89,
+            8,
+            true
+          ],
+          [
+            "write",
+            2,
+            93,
+            243,
+            false
+          ]
+        ],
+        "readback": true
+      },
+      {
+        "case": "reject 5c and 59",
+        "writes": [
+          [
+            "write",
+            2,
+            88,
+            2,
+            true
+          ],
+          [
+            "write",
+            2,
+            92,
+            165,
+            false
+          ],
+          [
+            "write",
+            2,
+            89,
+            8,
+            false
+          ],
+          [
+            "write",
+            2,
+            93,
+            251,
+            true
+          ]
+        ],
+        "readback": true
+      }
+    ]
+  },
+  "z790_tppd": [
+    {
+      "target": 3,
+      "rtl": [
+        "0xff19ff1919ff19ff",
+        "0x0",
+        "0x0",
+        "0xff19ff1919ff19ff"
+      ],
+      "mailbox": [
+        {
+          "request": "0x8003061e00000000",
+          "reads": [
+            "0xf00b00"
+          ],
+          "display": 11,
+          "field": "tRPab_ext",
+          "trace_complete": true
+        },
+        {
+          "request": "0x8003061e00000000",
+          "reads": [
+            "0x701a00"
+          ],
+          "display": 7,
+          "field": "tPPD",
+          "trace_complete": true
+        }
+      ],
+      "mmio": {
+        "offset": 57344,
+        "bank": 0,
+        "reads": [
+          57376,
+          57376,
+          57376,
+          57376,
+          57380,
+          57380,
+          57380,
+          57380,
+          59424,
+          57344
+        ],
+        "display": 11,
+        "captured": true,
+        "read_ok": true
+      },
+      "poison_offsets": [
+        "0xe800",
+        "0x1e800"
+      ]
+    },
+    {
+      "target": 4,
+      "rtl": [
+        "0xff19ff1919ff19ff",
+        "0xff19ff1919ff19ff",
+        "0xff19ff1919ff19ff",
+        "0x0"
+      ],
+      "mailbox": [
+        {
+          "request": "0x8004061e00000000",
+          "reads": [
+            "0xf00b00"
+          ],
+          "display": 11,
+          "field": "tRPab_ext",
+          "trace_complete": true
+        },
+        {
+          "request": "0x8004061e00000000",
+          "reads": [
+            "0x701a00"
+          ],
+          "display": 7,
+          "field": "tPPD",
+          "trace_complete": true
+        }
+      ],
+      "mmio": {
+        "offset": 122880,
+        "bank": 65536,
+        "reads": [
+          57376,
+          57376,
+          57376,
+          57376,
+          57380,
+          57380,
+          57380,
+          57380,
+          59424,
+          59424,
+          59424,
+          59424,
+          59428,
+          59428,
+          59428,
+          59428,
+          122880
+        ],
+        "display": 3,
+        "captured": true,
+        "read_ok": true
+      },
+      "poison_offsets": [
+        "0xe800",
+        "0x1e800"
+      ]
+    }
+  ],
+  "x870e_provenance": {
+    "platform": [
+      "ASUS ProArt X870E-CREATOR WIFI",
+      "2503",
+      "98.84.0"
+    ],
+    "dxe_sha256": "61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963",
+    "smu_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "physical_boot_verified": false,
+    "smu_prefix_copy": {
+      "smu_offset": "0x134c4",
+      "bytes": 1428,
+      "sha256": "508ead55e0354ff74866dbc197c1a8860400bd24949953c8dc3663107e393ace",
+      "comparison_to_smu": [
+        15,
+        15,
+        true
+      ]
+    },
+    "dxe_static_default": {
+      "dxe_rva": "0x8830",
+      "bytes": 1428,
+      "sha256": "c6eadbe7d0f8a23fbd0a630e6efe65fe8ea4518f36c1b1c2f212e2ecd106e470",
+      "comparison_to_smu": [
+        15,
+        15,
+        false
+      ],
+      "different_bytes_offset_dxe_smu": [
+        [
+          "0x59",
+          1,
+          0
+        ],
+        [
+          "0x75",
+          255,
+          0
+        ]
+      ]
+    },
+    "interpretation": "A shared capture run or boot identifier must independently bind both file hashes to their acquisition events. Content and template identity only compare bytes.",
+    "observations": [
+      {
+        "host": "a-host",
+        "local": "a-smu-local",
+        "same_simulator_instance": true,
+        "content_comparison": [
+          15,
+          15,
+          true
+        ]
+      },
+      {
+        "host": "b-identical-host",
+        "local": "a-smu-local",
+        "same_simulator_instance": false,
+        "content_comparison": [
+          15,
+          15,
+          true
+        ]
+      },
+      {
+        "host": "c-different-host",
+        "local": "a-smu-local",
+        "same_simulator_instance": false,
+        "content_comparison": [
+          14,
+          14,
+          false
+        ]
+      },
+      {
+        "host": "d-nonshaper-host",
+        "local": "a-smu-local",
+        "same_simulator_instance": false,
+        "content_comparison": [
+          15,
+          15,
+          false
+        ]
+      },
+      {
+        "host": "e-tail-host",
+        "local": "a-smu-local",
+        "same_simulator_instance": false,
+        "content_comparison": [
+          15,
+          15,
+          true
+        ]
+      },
+      {
+        "host": "a-host",
+        "local": "a-after-save-edit-smu-local",
+        "same_simulator_instance": true,
+        "content_comparison": [
+          15,
+          12,
+          false
+        ]
+      },
+      {
+        "host": "a-rejected-host",
+        "local": "a-rejected-smu-local",
+        "same_simulator_instance": true,
+        "content_comparison": [
+          0,
+          0,
+          false
+        ]
+      },
+      {
+        "host": "truncated-host",
+        "local": "a-smu-local",
+        "same_simulator_instance": true,
+        "content_comparison": null
+      },
+      {
+        "host": "a-host",
+        "local": "truncated-local",
+        "same_simulator_instance": true,
+        "content_comparison": null
+      }
+    ]
+  },
+  "reproduce": {
+    "command": "python analysis/tools/replay-r2-boundary.py --elf OCTOOL_ELF --dxe DXE_IMAGE --smu SMU_BODY --study SMU_STUDY_JSON --scratch .tmp-codex/r2-check --probe NATIVE_PROBE --check docs/validation/r2-boundary-crosscheck.json",
+    "probe": "Build analysis/tools/r2-boundary-probe.cpp with -Igui/core and the octool_core library. Omit --probe to replay only original instructions."
+  },
+  "native_decoder_invocations": 72,
+  "native_decoder_by_mode": {
+    "board": 59,
+    "z790": 2,
+    "x870e": 11
+  },
+  "rea_static": {
+    "view_sha256": "a68c5e930af74b28f8a0fae4ae2821d5d80cc78d51e2537c5175464e238b2bbd",
+    "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "scope": "Original ELF bytes in a sparse, static PE view at identical VAs. PE headers and exports are synthetic. Calling convention and signatures must be assessed against the original ELF.",
+    "provider": {
+      "id": "rea-workflow",
+      "name": "REA composed investigation workflow",
+      "version": "1"
+    },
+    "read_function_instructions": [
+      {
+        "va": "0x3b73f0",
+        "evidence_id": "ev_c28967919e181bcc25351ef94d9f7c6bb4c5df6cfba74a7374c3ffc5a1196b71",
+        "comparisons": [
+          "0x3b7424: CMP AX, 0xc88b",
+          "0x3b7430: CMP AX, 0xc86b",
+          "0x3b743c: CMP AX, 0xc85d",
+          "0x3b7448: CMP AX, 0xc84c",
+          "0x3b7454: CMP AX, 0xc83f",
+          "0x3b7460: CMP AX, 0xc829",
+          "0x3b7469: CMP AX, 0xc814"
+        ]
+      },
+      {
+        "va": "0x3b7490",
+        "evidence_id": "ev_451fa9fbe7d59899465acec755d349c84ba700d42352ace539b7d414c99ce996",
+        "comparisons": [
+          "0x3b74c4: CMP AX, 0xc87f",
+          "0x3b74d0: CMP AX, 0xc858",
+          "0x3b74dc: CMP AX, 0xc849",
+          "0x3b74e8: CMP AX, 0xc83a",
+          "0x3b74f4: CMP AX, 0xc82a",
+          "0x3b7500: CMP AX, 0xc81b",
+          "0x3b7509: CMP AX, 0xc80c"
+        ]
+      },
+      {
+        "va": "0x3b84d0",
+        "evidence_id": "ev_def29a5812616613257f39c42a35bf79131f89641cc0a36c871e76c4e5957341",
+        "comparisons": [
+          "0x3b8504: CMP AX, 0xc999",
+          "0x3b8510: CMP AX, 0xc972",
+          "0x3b851c: CMP AX, 0xc932",
+          "0x3b8528: CMP AX, 0xc8f5",
+          "0x3b8534: CMP AX, 0xc8b7",
+          "0x3b8540: CMP AX, 0xc87a",
+          "0x3b8549: CMP AX, 0xc83c"
+        ]
+      },
+      {
+        "va": "0x3ad020",
+        "evidence_id": "ev_d281c570dab45aed6539003a450bf867785f86eecc30837998c569a61d62bf32",
+        "comparisons": [
+          "0x3ad05b: CMP EAX, 0xc8e0",
+          "0x3ad068: CMP EAX, 0xc8c2",
+          "0x3ad075: CMP EAX, 0xc8a6",
+          "0x3ad082: CMP EAX, 0xc88b",
+          "0x3ad08f: CMP EAX, 0xc86f",
+          "0x3ad09c: CMP EAX, 0xc834",
+          "0x3ad0a6: CMP EAX, 0xc81c"
+        ]
+      }
+    ],
+    "trace_call_path": {
+      "start": "0x3b73f0",
+      "goal": "0x3a4250",
+      "evidence_id": "ev_ecba96de7788babb954f43c2c79ada00dd3490bdf135e66626e6d40d2233400f"
+    }
+  }
+}

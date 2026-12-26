@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #pragma once
 #include "register_update.h"
+#include <array>
 #include <string>
 #include <vector>
 
@@ -29,6 +30,52 @@ struct IntelMemoryValue {
     unsigned encoded = 0;
     int error = 0;
 };
+struct IntelAdlTimingTransaction {
+    std::uint64_t request = 0;
+    std::vector<std::uint64_t> reads;
+    bool readError = false;
+    std::string field;
+};
+struct IntelAdlTimingMmio {
+    enum State { Missing, Read, MappingFailed, ReadError, KmodResult, MappingUnobserved, MappedWordMissing } state = Missing;
+    std::uint32_t offset = 0, raw = 0;
+    enum RequestStatus { NotRecorded, Ok, Error } requestStatus = NotRecorded;
+    std::vector<std::uint64_t> completionReads;
+    std::uint64_t returnedWord = 0;
+    bool hasReturnedWord = false;
+    std::size_t kmodSamplesConsumed() const;
+    bool kmodCompleted() const;
+};
+struct IntelAdlTimingCapture {
+    // Original list order: MC0 CH0, MC0 CH1, MC1 CH0, MC1 CH1.
+    std::array<std::uint64_t, 4> rtl{};
+    unsigned selectedRow = 0;
+    bool hasSelection = true;
+    std::vector<IntelAdlTimingTransaction> transactions;
+    unsigned version = 1;
+    IntelAdlTimingMmio tppdMmio;
+    // Contiguous observations from the selected MMIO timing group.
+    std::vector<IntelAdlTimingMmio> mmioRows;
+    bool mmioCaptureTimedOut = false, mmioSetTextObserved = false;
+    IntelAdlTimingMmio followingMmio;
+    bool hasTrefsbrdSources = false;
+    IntelAdlTimingMmio trefsbrdMmio;
+    std::array<std::uint64_t, 4> trefsbrdMailboxRtl{};
+    bool hasTrefiSources = false;
+    IntelAdlTimingMmio trefiMmio;
+    std::array<std::uint64_t, 4> trefiMailboxRtl{};
+    int madD800Type = -1;
+};
+struct IntelAdlTimingField {
+    const char *name;
+    unsigned index, low, high, displayBias;
+};
+struct IntelAdlTimingResult {
+    std::uint64_t lastReply = 0;
+    bool hasReply = false, originalDisplayReached = false;
+};
+const std::array<IntelAdlTimingField, 2> &intelAdlTimingFields();
+const std::vector<IntelAdlTimingField> &intelAdlTimingFields(unsigned version);
 struct IntelMemorySnapshot {
     int error = 0;
     bool valid = false, offline = true;
@@ -42,7 +89,17 @@ struct IntelMemorySnapshot {
     std::vector<IntelMemoryRegister> registers;
     std::vector<IntelMemoryValue> values;
     std::string detail;
+    bool adlMailbox = false, adlMmioGroup = false;
+    IntelAdlTimingCapture adl;
+    unsigned adlPresenceMask = 0, adlTargetId = 0;
+    std::array<IntelAdlTimingResult, 26> adlResults{};
+    std::uint32_t adlTppdOffset = 0;
+    bool adlTppdPreviousRowIncomplete = false;
 };
+// Compares captured display numbers and their read status across the two windows.
+const char *intelAdlTppdComparison(const IntelMemorySnapshot &snapshot);
+void decodeIntelAdlTimingReply(const IntelAdlTimingTransaction &transaction, const IntelAdlTimingField &field,
+                               IntelMemoryValue &value, IntelAdlTimingResult &result);
 // V1: 12 registers / 30 fields. V2: 14 / 43 adds RTL and power-down.
 // V3: 18 / 57 adds refresh policy, self-refresh and ZQ calibration.
 // V4: 19 / 68 adds DDRIO low-power timing and indication configuration.

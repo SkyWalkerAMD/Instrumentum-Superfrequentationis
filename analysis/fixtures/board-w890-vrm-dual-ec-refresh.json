@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "vrm-dual-refresh",
+  "inputs": {
+    "ec_trace": {
+      "controller_exponents": [-7, -8],
+      "transactions": [
+        {"op": "write-ecram", "bank": 0, "index": 4, "value": 0},
+        {"op": "write-byte", "address": 164, "command": 0, "value": 0},
+        {"op": "read-word", "address": 164, "command": 43, "value": 64},
+        {"op": "read-word", "address": 164, "command": 36, "value": 128},
+        {"op": "write-block", "address": 164, "command": 205, "length": 4, "bytes": [0,7,0,0]},
+        {"op": "read-block", "address": 164, "command": 205, "length": 4, "bytes": [144,7,64,0]},
+        {"op": "write-block", "address": 164, "command": 205, "length": 4, "bytes": [0,1,0,0]},
+        {"op": "read-block", "address": 164, "command": 205, "length": 4, "bytes": [144,1,2,0]},
+        {"op": "write-block", "address": 164, "command": 205, "length": 4, "bytes": [0,2,0,0]},
+        {"op": "read-block", "address": 164, "command": 205, "length": 4, "bytes": [144,2,52,0]},
+        {"op": "write-block", "address": 164, "command": 205, "length": 4, "bytes": [0,5,0,0]},
+        {"op": "read-block", "address": 164, "command": 205, "length": 4, "bytes": [144,5,239,0]},
+        {"op": "write-byte", "address": 164, "command": 0, "value": 1},
+        {"op": "read-word", "address": 164, "command": 43, "value": 32},
+        {"op": "read-word", "address": 164, "command": 36, "value": 192},
+        {"op": "write-block", "address": 164, "command": 205, "length": 4, "bytes": [0,7,0,0]},
+        {"op": "read-block", "address": 164, "command": 205, "length": 4, "bytes": [145,7,128,0]},
+        {"op": "write-block", "address": 164, "command": 205, "length": 4, "bytes": [0,1,0,0]},
+        {"op": "read-block", "address": 164, "command": 205, "length": 4, "bytes": [145,1,1,0]},
+        {"op": "write-block", "address": 164, "command": 205, "length": 4, "bytes": [0,2,0,0]},
+        {"op": "read-block", "address": 164, "command": 205, "length": 4, "bytes": [145,2,1,0]},
+        {"op": "write-block", "address": 164, "command": 205, "length": 4, "bytes": [0,5,0,0]},
+        {"op": "read-block", "address": 164, "command": 205, "length": 4, "bytes": [145,5,182,0]},
+        {"op": "write-ecram", "bank": 0, "index": 4, "value": 2}
+      ]
+    }
+  }
+}

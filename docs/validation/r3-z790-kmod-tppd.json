@@ -1,0 +1,480 @@
+{
+  "replay": {
+    "module": "OCPak_1506/octool-linux/octool",
+    "source_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "hardware_accessed": false,
+    "original_process_executed": false,
+    "scope": "Original userspace Intel Mem Timings tPPD display for the Z790/Raptor Lake-S reference. Corpus inputs provide only known numeric completion observations and optional known return values.",
+    "original_path": {
+      "intel_memtime_timings_adl": "0x8aa9e0",
+      "RW_MMIO_Rd_MMIO": "0x230ea0",
+      "Read_MMIO": "0x36ef70",
+      "label": {
+        "instruction": "0x8ac884",
+        "literal": "0x15d0a42",
+        "text": "tPPD"
+      },
+      "kmod_completion": {
+        "comparison": "0x36e153",
+        "loop": "0x36e157",
+        "test": "Unsigned 64-bit completion observation equals exactly one."
+      },
+      "completed_word": {
+        "low_dword": "0x230eb8",
+        "bits": [
+          23,
+          20
+        ],
+        "bounds": "0x8ac9f9",
+        "print_integer": "0x8acbf7"
+      },
+      "previous_paths": "docs/validation/six-z790-tppd.json"
+    },
+    "initial_completion": {
+      "source": "0x36e136",
+      "before": 1,
+      "after": 0,
+      "scope": "This store initializes the completion indicator alone. The display requires an independently supplied return word."
+    },
+    "kmod_cases": [
+      {
+        "case": "failure reported, no completion available",
+        "completion_runs": [],
+        "given_return_word": null,
+        "completion_reached": false,
+        "samples_consumed": 0,
+        "observed_low_dword": null,
+        "display": null
+      },
+      {
+        "case": "zero completion",
+        "completion_runs": [
+          [
+            "0x0",
+            1
+          ]
+        ],
+        "given_return_word": "0xdeadbeef00b00000",
+        "completion_reached": false,
+        "samples_consumed": 1,
+        "observed_low_dword": null,
+        "display": null
+      },
+      {
+        "case": "nonzero completion other than one",
+        "completion_runs": [
+          [
+            "0x2",
+            1
+          ],
+          [
+            "0xffffffffffffffff",
+            1
+          ]
+        ],
+        "given_return_word": "0xdeadbeef00b00000",
+        "completion_reached": false,
+        "samples_consumed": 2,
+        "observed_low_dword": null,
+        "display": null
+      },
+      {
+        "case": "only low 32 bits equal one",
+        "completion_runs": [
+          [
+            "0x0",
+            1
+          ],
+          [
+            "0x2",
+            1
+          ],
+          [
+            "0x100000001",
+            1
+          ]
+        ],
+        "given_return_word": "0xdeadbeef00b00000",
+        "completion_reached": false,
+        "samples_consumed": 3,
+        "observed_low_dword": null,
+        "display": null
+      },
+      {
+        "case": "complete but word absent",
+        "completion_runs": [
+          [
+            "0x1",
+            1
+          ]
+        ],
+        "given_return_word": null,
+        "completion_reached": true,
+        "samples_consumed": 1,
+        "observed_low_dword": null,
+        "display": null
+      },
+      {
+        "case": "complete with observed zero",
+        "completion_runs": [
+          [
+            "0x1",
+            1
+          ]
+        ],
+        "given_return_word": "0x0",
+        "completion_reached": true,
+        "samples_consumed": 1,
+        "observed_low_dword": 0,
+        "display": 0
+      },
+      {
+        "case": "known upper bits and zero low dword",
+        "completion_runs": [
+          [
+            "0x1",
+            1
+          ]
+        ],
+        "given_return_word": "0xfeedface00000000",
+        "completion_reached": true,
+        "samples_consumed": 1,
+        "observed_low_dword": 0,
+        "display": 0
+      },
+      {
+        "case": "not ready then ready with known word",
+        "completion_runs": [
+          [
+            "0x2",
+            1
+          ],
+          [
+            "0x1",
+            1
+          ]
+        ],
+        "given_return_word": "0xdeadbeef00b00000",
+        "completion_reached": true,
+        "samples_consumed": 2,
+        "observed_low_dword": 11534336,
+        "display": 11
+      },
+      {
+        "case": "first ready exits before next status",
+        "completion_runs": [
+          [
+            "0x1",
+            1
+          ],
+          [
+            "0x2",
+            1
+          ]
+        ],
+        "given_return_word": "0x12345678fff0ffff",
+        "completion_reached": true,
+        "samples_consumed": 1,
+        "observed_low_dword": 4293984255,
+        "display": 15
+      },
+      {
+        "case": "field unaffected by high and neighbouring bits",
+        "completion_runs": [
+          [
+            "0x1",
+            1
+          ]
+        ],
+        "given_return_word": "0x12345678ff0fffff",
+        "completion_reached": true,
+        "samples_consumed": 1,
+        "observed_low_dword": 4279238655,
+        "display": 0
+      },
+      {
+        "case": "unready after 101 observations",
+        "completion_runs": [
+          [
+            "0x0",
+            101
+          ]
+        ],
+        "given_return_word": "0xdeadbeef00b00000",
+        "completion_reached": false,
+        "samples_consumed": 101,
+        "observed_low_dword": null,
+        "display": null
+      },
+      {
+        "case": "ready on observation 103",
+        "completion_runs": [
+          [
+            "0x0",
+            102
+          ],
+          [
+            "0x1",
+            1
+          ]
+        ],
+        "given_return_word": "0xdeadbeef00b00000",
+        "completion_reached": true,
+        "samples_consumed": 103,
+        "observed_low_dword": 11534336,
+        "display": 11
+      }
+    ],
+    "external_diagnostic_controls": [
+      {
+        "fixture_request_status": "ok",
+        "synthetic_prior_accumulator": "0x0",
+        "completion": "0x1",
+        "given_return_word": "0xdeadbeef00b00000",
+        "observed_low_dword": 11534336,
+        "display": 11
+      },
+      {
+        "fixture_request_status": "error",
+        "synthetic_prior_accumulator": "0xffffffffffffffff",
+        "completion": "0x1",
+        "given_return_word": "0xdeadbeef00b00000",
+        "observed_low_dword": 11534336,
+        "display": 11
+      }
+    ],
+    "non_kmod_cases": [
+      {
+        "case": "known null mapping",
+        "mapping_observed": false,
+        "observed_low_dword": 0,
+        "display": 0
+      },
+      {
+        "case": "known mapped zero",
+        "mapping_observed": true,
+        "observed_low_dword": 0,
+        "display": 0
+      },
+      {
+        "case": "known mapped value",
+        "mapping_observed": true,
+        "observed_low_dword": 11534336,
+        "display": 11
+      },
+      {
+        "case": "mapped with no captured word",
+        "mapping_observed": true,
+        "observed_low_dword": null,
+        "display": null
+      }
+    ],
+    "limits": "No timeout or error substitution occurs in the observed completion predicate. Exhausting a fixture means no later completion was observed. A lower-level error report alone establishes neither a display value nor a confirmed read. Even after completion, an uncaptured word remains unknown. The original zeros a null non-kmod mapping. Actual driver responses, physical effects and sample provenance are outside this replay."
+  },
+  "rea": {
+    "source_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "view_sha256": "04376e3a3886ca643ba27be5f73493372896d1a1aaf6936b4d70ff616116be4d",
+    "server": "6.7.0",
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.1.4"
+    },
+    "methods": [
+      "open_binary",
+      "binary_session",
+      "read_function_instructions",
+      "analyze_function",
+      "close_binary"
+    ],
+    "fragment_analysis": [
+      {
+        "fragment": "return_low_dword",
+        "original_va": "0x230eb8",
+        "end_va_exclusive": "0x230ebb",
+        "elf_slice_sha256": "bb36356a9e2df5eeda17b96058ba6c63832c24433b58b50779e3294584502fc9",
+        "rea_evidence_id": "ev_198b08015a56943d27c74efb3e1b34b65555898029660ec82c8883a459bf07ea",
+        "instructions": [
+          {
+            "va": "0x230eb8",
+            "elf_bytes": "89c0",
+            "ghidra": "MOV EAX, EAX"
+          }
+        ]
+      },
+      {
+        "fragment": "clear_completion",
+        "original_va": "0x36e136",
+        "end_va_exclusive": "0x36e13d",
+        "elf_slice_sha256": "fc06760fae139846dd8272978beca6a53cabb01ed7d3dd79d970539bbd0aca5d",
+        "rea_evidence_id": "ev_ad469a4118644ec42733b790665bf175dd6d9075ac82c9c037e8180b66803935",
+        "instructions": [
+          {
+            "va": "0x36e136",
+            "elf_bytes": "48c70000000000",
+            "ghidra": "MOV qword ptr [RAX], 0x0"
+          }
+        ]
+      },
+      {
+        "fragment": "completion_predicate",
+        "original_va": "0x36e150",
+        "end_va_exclusive": "0x36e159",
+        "elf_slice_sha256": "e40d1038eafb11c8d47d034a40ef6250f3bf47b06b2924856520d511fc87fbaf",
+        "rea_evidence_id": "ev_019731299b6fa1de695aca3801b92ad563cd817b1e3c44c287e65a398a3e4ade",
+        "instructions": [
+          {
+            "va": "0x36e150",
+            "elf_bytes": "488b02",
+            "ghidra": "MOV RAX, qword ptr [RDX]"
+          },
+          {
+            "va": "0x36e153",
+            "elf_bytes": "4883f801",
+            "ghidra": "CMP RAX, 0x1"
+          },
+          {
+            "va": "0x36e157",
+            "elf_bytes": "75f7",
+            "ghidra": "JNZ 0x0036e150"
+          }
+        ]
+      },
+      {
+        "fragment": "non_kmod_word_or_null",
+        "original_va": "0x36f039",
+        "end_va_exclusive": "0x36f045",
+        "elf_slice_sha256": "4aac7f30f4766f180514462774598d2cb59cb17e5f26c6e8c894eb15983ba7af",
+        "rea_evidence_id": "ev_f73e939c5b36df206276706fde35e322080df03778703eca5247d257afa9a063",
+        "instructions": [
+          {
+            "va": "0x36f03c",
+            "elf_bytes": "31c0",
+            "ghidra": "XOR EAX, EAX"
+          },
+          {
+            "va": "0x36f03e",
+            "elf_bytes": "4885ff",
+            "ghidra": "TEST RDI, RDI"
+          },
+          {
+            "va": "0x36f041",
+            "elf_bytes": "7491",
+            "ghidra": "JZ 0x0036efd4"
+          },
+          {
+            "va": "0x36f043",
+            "elf_bytes": "8b07",
+            "ghidra": "MOV EAX, dword ptr [RDI]"
+          }
+        ]
+      },
+      {
+        "fragment": "field_mask",
+        "original_va": "0x4b32c0",
+        "end_va_exclusive": "0x4b32d3",
+        "elf_slice_sha256": "2578fa21f4c1dcbbd9e0293c55b1be8de96f86673af18fa094bb18ba74d5ffb3",
+        "rea_evidence_id": "ev_08a4b87ea4a9b42fe468c72648ec0a700409cf9a72613993b3d35d6c779a77c1",
+        "instructions": [
+          {
+            "va": "0x4b32cb",
+            "elf_bytes": "d3e0",
+            "ghidra": "SHL EAX, CL"
+          },
+          {
+            "va": "0x4b32cd",
+            "elf_bytes": "83e801",
+            "ghidra": "SUB EAX, 0x1"
+          }
+        ]
+      },
+      {
+        "fragment": "extract_field",
+        "original_va": "0x4b9dc0",
+        "end_va_exclusive": "0x4b9de5",
+        "elf_slice_sha256": "b8e5f861b27d94288cb22be847e33cd15052af5313a315b3adc274b2f41f57e4",
+        "rea_evidence_id": "ev_d97c248e6e968c7652b387ab863862c2a9fa08f560d4dfd8ce2519fd3b5a5fdc",
+        "instructions": [
+          {
+            "va": "0x4b9dd6",
+            "elf_bytes": "d3e8",
+            "ghidra": "SHR EAX, CL"
+          },
+          {
+            "va": "0x4b9ddc",
+            "elf_bytes": "e8df94ffff",
+            "ghidra": "CALL 0x004b32c0"
+          },
+          {
+            "va": "0x4b9de1",
+            "elf_bytes": "21d8",
+            "ghidra": "AND EAX, EBX"
+          }
+        ]
+      },
+      {
+        "fragment": "tppd_label",
+        "original_va": "0x8ac884",
+        "end_va_exclusive": "0x8ac88b",
+        "elf_slice_sha256": "fe3f9c21c042271ad9ed7280676010742afb1292f5cfadf41d56d56c22b04cd4",
+        "rea_evidence_id": "ev_e56a73929bf61acc4ceac6f7438f9f670d5e9e633c235f8f652512a28a233433",
+        "instructions": [
+          {
+            "va": "0x8ac884",
+            "elf_bytes": "488d35b741d200",
+            "ghidra": "LEA RSI, [0x15d0a42]"
+          }
+        ]
+      },
+      {
+        "fragment": "tppd_bits",
+        "original_va": "0x8ac9f9",
+        "end_va_exclusive": "0x8aca03",
+        "elf_slice_sha256": "13299a847af4b0e4470d43c27229826665a65118583db17b1a1ce66fc4a15ef8",
+        "rea_evidence_id": "ev_87c259d4cacb9338842e077f7b5fa38967c7de12a99b549cba3b1d7e8c0b51df",
+        "instructions": [
+          {
+            "va": "0x8ac9f9",
+            "elf_bytes": "48b81700000014000000",
+            "ghidra": "MOV RAX, 0x1400000017"
+          }
+        ]
+      },
+      {
+        "fragment": "keep_field_value",
+        "original_va": "0x8acbb7",
+        "end_va_exclusive": "0x8acbba",
+        "elf_slice_sha256": "f4c0cf5bc831551eeec819f938aa8918cbf2182038175715b4bbc542ff7dd2f8",
+        "rea_evidence_id": "ev_838f1c14245b977948bc757243aff3df1e2378c4138eba32bd2bd299c166cfef",
+        "instructions": [
+          {
+            "va": "0x8acbb7",
+            "elf_bytes": "4189c5",
+            "ghidra": "MOV R13D, EAX"
+          }
+        ]
+      },
+      {
+        "fragment": "stream_field",
+        "original_va": "0x8acbf4",
+        "end_va_exclusive": "0x8acbfc",
+        "elf_slice_sha256": "8892ad970341d524a6e6d32c8691699cec1337b49152931f1aa3af6bdb6da966",
+        "rea_evidence_id": "ev_4dd2f84695b953a04d8f295fceffcfc27b0931ff6de2ee0a2c64c11dd4255e44",
+        "instructions": [
+          {
+            "va": "0x8acbf4",
+            "elf_bytes": "4489ee",
+            "ghidra": "MOV ESI, R13D"
+          },
+          {
+            "va": "0x8acbf7",
+            "elf_bytes": "e834008aff",
+            "ghidra": "CALL 0x0014cc30"
+          }
+        ]
+      }
+    ],
+    "predicate_dossier": "ev_b9468d5c17904499a072ccf3d29b579f29eb7b040d5c2c98cb8c498c866bb67f",
+    "limits": "The PE is an analysis view of ten original-VA fragments only. Trap padding outside their extents is synthetic. Only instructions inside original ELF extents are reported. The full target and the analysis view were never executed by the operating system."
+  }
+}

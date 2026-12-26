@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "tvb-report",
+  "inputs": {
+    "pci_device": 42752,
+    "hedt_bdf": -1,
+    "rocket_lake": false,
+    "wrapper_ok": false,
+    "reads": ["0x800000fe00000012"]
+  }
+}

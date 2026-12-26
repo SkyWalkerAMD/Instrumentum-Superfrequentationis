@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "ec-rail-telemetry",
+  "inputs": {
+    "source_build": "windows-1506",
+    "profile": "w890-motherboard-rails",
+    "prior_labels": {"label_14": "1060", "label_13": "830", "label_16": "1030", "label_20": "3310", "label_22": "1810"},
+    "reads": [
+      {"control": "label_14", "status": [128], "available_data": [131]},
+      {"control": "label_13", "status": [128], "available_data": [4]},
+      {"control": "label_16", "status": [128], "available_data": [6]},
+      {"control": "label_20", "status": [128], "available_data": [128]},
+      {"control": "label_22", "status": [128], "available_data": [1]}
+    ],
+    "cut": "before-pch-v105-setter"
+  }
+}

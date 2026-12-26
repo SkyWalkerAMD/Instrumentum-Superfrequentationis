@@ -1,0 +1,1086 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#include "r9_d10_ddr5_mem_widget.h"
+#include "core/r9_parity_catalog.h"
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QFile>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QProgressBar>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTabWidget>
+#include <QTableWidget>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QtTest/QtTest>
+
+#include <algorithm>
+#include <array>
+#include <cerrno>
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+using namespace octool::core;
+using namespace octool::gui;
+
+namespace {
+
+class VirtualClock final : public R8Clock {
+public:
+    std::uint64_t now = 0u;
+    std::uint64_t nowUs() const override { return now; }
+    int delayUs(std::uint32_t us) override {
+        now += us;
+        return 0;
+    }
+};
+
+struct IoWriteRec {
+    std::uint16_t port;
+    int width;
+    std::uint32_t value;
+};
+
+struct MemWriteRec {
+    std::uint64_t phys;
+    int width;
+    std::uint64_t value;
+};
+
+class MockLowLevel final : public R8LowLevelBus {
+public:
+    VirtualClock clk;
+    unsigned totalOps = 0u;
+
+    std::map<std::uint64_t, std::uint64_t> mem;
+    std::map<std::uint16_t, std::uint32_t> io;
+    std::map<std::uint64_t, std::uint32_t> pci;
+    std::map<std::uint32_t, std::uint64_t> msr;
+
+    std::vector<IoWriteRec> ioWrites;
+    std::vector<std::uint32_t> cf9Writes;
+    std::vector<MemWriteRec> memWrites;
+    unsigned msrWriteCount = 0u;
+
+    // Intel PCH SMBus + SPD5118 simulator @ 0xEFA0
+    bool simPchSpd = false;
+    std::uint64_t pchBase = 0xEFA0u;
+    bool spdBiosWpLocked = false;
+    std::uint8_t pchLastCmd = 0u;
+    std::uint8_t pchLastD0 = 0u;
+    std::uint8_t spdMr11 = 0u;
+    std::array<std::uint8_t, 64> spdMr;
+    std::array<std::uint8_t, 1024> spdNvm;
+    unsigned spdNvmWrites = 0u;
+
+    // NVL SAGV / MSR 0x150 simulator
+    bool simSagv = false;
+    std::uint64_t sagvMchbar = 0u;
+    std::uint8_t sagvPoint = 0u;
+    std::uint64_t msrPayload = 0u;
+
+    MockLowLevel() {
+        spdMr.fill(0u);
+        spdNvm.fill(0u);
+    }
+
+    int checkpoint() const override { return 0; }
+
+    int ioRead(std::uint16_t port, int width, std::uint32_t &out) override {
+        (void)width;
+        ++totalOps;
+        if (simPchSpd && port >= pchBase && port < pchBase + 0x10u) {
+            out = handlePchRead(static_cast<std::uint8_t>(port - pchBase));
+            return 0;
+        }
+        const auto it = io.find(port);
+        out = (it != io.end()) ? it->second : 0u;
+        return 0;
+    }
+
+    int ioWrite(std::uint16_t port, int width, std::uint32_t value) override {
+        ++totalOps;
+        IoWriteRec rec;
+        rec.port = port;
+        rec.width = width;
+        rec.value = value;
+        ioWrites.push_back(rec);
+        io[port] = value;
+        if (port == 0x0CF9u) {
+            cf9Writes.push_back(value);
+        }
+        if (simPchSpd && port >= pchBase && port < pchBase + 0x10u) {
+            handlePchWrite(static_cast<std::uint8_t>(port - pchBase),
+                           static_cast<std::uint8_t>(value & 0xFFu));
+        }
+        return 0;
+    }
+
+    int ecRead(std::uint8_t, std::uint8_t &out) override {
+        ++totalOps;
+        out = 0u;
+        return 0;
+    }
+
+    int ecWrite(std::uint8_t, std::uint8_t) override {
+        ++totalOps;
+        return 0;
+    }
+
+    int memRead(std::uint64_t phys, int width, std::uint64_t &out) override {
+        (void)width;
+        ++totalOps;
+        if (simSagv && phys == sagvMchbar + 0x5DA4u) {
+            out = 0x00000022ULL;
+            return 0;
+        }
+        if (simSagv && phys == sagvMchbar + 0x5DA0u) {
+            out = sagvPoint;
+            return 0;
+        }
+        const auto it = mem.find(phys);
+        out = (it != mem.end()) ? it->second : 0u;
+        return 0;
+    }
+
+    int memWrite(std::uint64_t phys, int width, std::uint64_t value) override {
+        ++totalOps;
+        MemWriteRec rec;
+        rec.phys = phys;
+        rec.width = width;
+        rec.value = value;
+        memWrites.push_back(rec);
+        mem[phys] = value;
+        if (simSagv && phys == sagvMchbar + 0x5DA4u) {
+            if ((value & 0xFFFFFFFFULL) == 0x80000122ULL) {
+                sagvPoint = static_cast<std::uint8_t>(mem[sagvMchbar + 0x5DA0u] & 0xFFu);
+            }
+        }
+        return 0;
+    }
+
+    int pciRead(unsigned bus, unsigned dev, unsigned fn,
+                std::uint16_t off, int width, std::uint32_t &out) override {
+        (void)width;
+        ++totalOps;
+        const std::uint64_t key =
+            (static_cast<std::uint64_t>(bus) << 24u) |
+            (static_cast<std::uint64_t>(dev) << 19u) |
+            (static_cast<std::uint64_t>(fn) << 16u) | off;
+        const auto it = pci.find(key);
+        out = (it != pci.end()) ? it->second : 0u;
+        return 0;
+    }
+
+    int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override {
+        ++totalOps;
+        return 0;
+    }
+
+    int msrRead(unsigned, std::uint32_t reg, std::uint64_t &out) override {
+        ++totalOps;
+        if (reg == 0x150u) {
+            out = msrPayload & 0x7FFFFFFFFFFFFFFFULL;
+            return 0;
+        }
+        const auto it = msr.find(reg);
+        out = (it != msr.end()) ? it->second : 0u;
+        return 0;
+    }
+
+    int msrWrite(unsigned, std::uint32_t reg, std::uint64_t value) override {
+        ++totalOps;
+        ++msrWriteCount;
+        msr[reg] = value;
+        if (reg == 0x150u) {
+            const std::uint32_t hi = static_cast<std::uint32_t>(value >> 32u);
+            if ((hi & 0xFFu) == 0x1Fu) {
+                msrPayload = value & 0xFFFFFFFFULL;
+            }
+        }
+        return 0;
+    }
+
+    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+        ++totalOps;
+        return CpuIdReply();
+    }
+
+    R8Clock &clock() override { return clk; }
+
+private:
+    std::uint8_t handlePchRead(std::uint8_t off) const {
+        if (off == 0x00u) return 0x02u; // INTR complete
+        if (off == 0x05u) {
+            if ((pchLastCmd & 0x80u) != 0u) {
+                const std::size_t idx =
+                    static_cast<std::size_t>(spdMr11 & 0x07u) * 128u +
+                    static_cast<std::size_t>(pchLastCmd & 0x7Fu);
+                return (idx < spdNvm.size()) ? spdNvm[idx] : 0u;
+            }
+            if (pchLastCmd == 0x0Bu) return spdMr11;
+            return (pchLastCmd < spdMr.size()) ? spdMr[pchLastCmd] : 0u;
+        }
+        return 0u;
+    }
+
+    void handlePchWrite(std::uint8_t off, std::uint8_t val) {
+        if (off == 0x03u) pchLastCmd = val;
+        else if (off == 0x05u) pchLastD0 = val;
+        else if (off == 0x02u && val == 0x50u) {
+            if (spdBiosWpLocked) return;
+            if ((pchLastCmd & 0x80u) != 0u) {
+                const std::size_t idx =
+                    static_cast<std::size_t>(spdMr11 & 0x07u) * 128u +
+                    static_cast<std::size_t>(pchLastCmd & 0x7Fu);
+                if (idx < spdNvm.size()) {
+                    spdNvm[idx] = pchLastD0;
+                    ++spdNvmWrites;
+                }
+            } else if (pchLastCmd == 0x0Bu) {
+                spdMr11 = pchLastD0;
+            } else if (pchLastCmd < spdMr.size()) {
+                spdMr[pchLastCmd] = pchLastD0;
+            }
+        }
+    }
+};
+
+class MockEc final : public R8EcTransport {
+public:
+    unsigned readCount = 0u;
+    unsigned writeCount = 0u;
+    std::map<std::uint16_t, std::uint8_t> ram;
+
+    static std::uint16_t key(std::uint8_t bank, std::uint8_t off) {
+        return static_cast<std::uint16_t>((static_cast<unsigned>(bank) << 8u) | off);
+    }
+
+    int readEcRamByte(std::uint8_t bank, std::uint8_t offset, std::uint8_t &out) override {
+        ++readCount;
+        const auto it = ram.find(key(bank, offset));
+        out = (it != ram.end()) ? it->second : 0u;
+        return 0;
+    }
+
+    int writeEcRamByte(std::uint8_t bank, std::uint8_t offset, std::uint8_t value) override {
+        ++writeCount;
+        ram[key(bank, offset)] = value;
+        return 0;
+    }
+
+    int readEcRamWord(std::uint8_t, std::uint8_t, std::uint16_t &out) override {
+        ++readCount;
+        out = 0u;
+        return -ENOTSUP;
+    }
+    int writeEcRamWord(std::uint8_t, std::uint8_t, std::uint16_t) override {
+        ++writeCount;
+        return -ENOTSUP;
+    }
+    int stopEc() override { return 0; }
+    int startEc() override { return 0; }
+    int readEcI2c(std::uint8_t, std::uint8_t, std::uint8_t *, std::size_t) override { return -ENOTSUP; }
+    int writeEcI2c(std::uint8_t, std::uint8_t, const std::uint8_t *, std::size_t) override { return -ENOTSUP; }
+};
+
+class MockSmbus final : public R8SmbusI2cTransport {
+public:
+    unsigned probeCount = 0u;
+    unsigned readCount = 0u;
+    unsigned writeCount = 0u;
+    std::set<std::uint8_t> presentAddrs;
+    std::map<std::uint16_t, std::uint8_t> regs; // (addr << 8) | cmd
+
+    // Optional AMD SPD5118 simulation on 0xA0..0xAE
+    bool simAmdSpd = false;
+    std::uint8_t amdSpdMr11 = 0u;
+    std::array<std::uint8_t, 64> amdSpdMr;
+    std::array<std::uint8_t, 1024> amdSpdNvm;
+
+    // Optional JESD82-511 RCD simulation on 0xB0..0xBE
+    bool simRcd = false;
+    std::set<std::uint8_t> rcdAddrs;
+    std::map<std::uint32_t, std::array<std::uint8_t, 4>> rcdDwords; // (ch<<16)|(pg<<8)|reg
+    std::uint8_t lastRcdBulkRw04ChA = 0xFFu;
+    std::uint8_t lastRcdExecCmd = 0x00u;
+
+    MockSmbus() {
+        amdSpdMr.fill(0u);
+        amdSpdNvm.fill(0u);
+    }
+
+    static std::uint16_t regKey(std::uint8_t addr, std::uint8_t cmd) {
+        return static_cast<std::uint16_t>((static_cast<unsigned>(addr) << 8u) | cmd);
+    }
+
+    static std::uint32_t rcdKey(std::uint8_t ch, std::uint8_t pg, std::uint8_t reg) {
+        return (static_cast<std::uint32_t>(ch) << 16u) |
+               (static_cast<std::uint32_t>(pg) << 8u) | reg;
+    }
+
+    void setReg(std::uint8_t addr, std::uint8_t cmd, std::uint8_t val) {
+        regs[regKey(addr, cmd)] = val;
+    }
+
+    std::uint8_t getReg(std::uint8_t addr, std::uint8_t cmd) const {
+        const auto it = regs.find(regKey(addr, cmd));
+        return (it != regs.end()) ? it->second : 0u;
+    }
+
+    R8BusProbeStatus probeAddress(std::uint8_t address, R8BusStatus *diag) override {
+        ++probeCount;
+        if (diag) *diag = R8BusStatus();
+        return (presentAddrs.count(address) != 0u) ? R8BusProbeStatus::Hit : R8BusProbeStatus::Miss;
+    }
+
+    int readByte(std::uint8_t address, std::uint8_t command,
+                 std::uint8_t &out, R8BusStatus *diag) override {
+        ++readCount;
+        if (diag) *diag = R8BusStatus();
+        if (simAmdSpd && address >= 0xA0u && address <= 0xAEu) {
+            if ((command & 0x80u) != 0u) {
+                const std::size_t off =
+                    static_cast<std::size_t>(amdSpdMr11 & 0x07u) * 128u +
+                    static_cast<std::size_t>(command & 0x7Fu);
+                out = (off < amdSpdNvm.size()) ? amdSpdNvm[off] : 0u;
+                return 0;
+            }
+            if (command == 0x0Bu) { out = amdSpdMr11; return 0; }
+            out = (command < amdSpdMr.size()) ? amdSpdMr[command] : 0u;
+            return 0;
+        }
+        if (simRcd && rcdAddrs.count(address) != 0u) {
+            return handleRcdRead(command, out);
+        }
+        const auto it = regs.find(regKey(address, command));
+        out = (it != regs.end()) ? it->second : 0u;
+        return 0;
+    }
+
+    int writeByte(std::uint8_t address, std::uint8_t command,
+                  std::uint8_t value, R8BusStatus *diag) override {
+        ++writeCount;
+        if (diag) *diag = R8BusStatus();
+        if (simAmdSpd && address >= 0xA0u && address <= 0xAEu) {
+            if ((command & 0x80u) != 0u) {
+                const std::size_t off =
+                    static_cast<std::size_t>(amdSpdMr11 & 0x07u) * 128u +
+                    static_cast<std::size_t>(command & 0x7Fu);
+                if (off < amdSpdNvm.size()) amdSpdNvm[off] = value;
+                return 0;
+            }
+            if (command == 0x0Bu) { amdSpdMr11 = value; return 0; }
+            if (command < amdSpdMr.size()) amdSpdMr[command] = value;
+            return 0;
+        }
+        if (simRcd && address >= 0xB0u && address <= 0xBEu) {
+            if (rcdAddrs.count(address) == 0u) return -ENXIO;
+            return handleRcdWrite(command, value);
+        }
+        regs[regKey(address, command)] = value;
+        return 0;
+    }
+
+    int readWord(std::uint8_t, std::uint8_t, std::uint16_t &out, R8BusStatus *) override {
+        out = 0u;
+        return -ENOTSUP;
+    }
+    int writeWord(std::uint8_t, std::uint8_t, std::uint16_t, R8BusStatus *) override {
+        return -ENOTSUP;
+    }
+    int readBlock(std::uint8_t, const std::uint8_t *, std::size_t,
+                  std::uint8_t *, std::size_t, R8BusStatus *) override {
+        return -ENOTSUP;
+    }
+    int writeBlock(std::uint8_t, const std::uint8_t *, std::size_t,
+                   const std::uint8_t *, std::size_t, R8BusStatus *) override {
+        return -ENOTSUP;
+    }
+    int resetController() override { return 0; }
+
+private:
+    int rcdReadPhase_ = 0;
+    int rcdWritePhase_ = 0;
+    std::uint8_t rcdCh_ = 0u;
+    std::uint8_t rcdPg_ = 0u;
+    std::uint8_t rcdReg_ = 0u;
+    std::array<std::uint8_t, 4> rcdTmp_{{0u, 0u, 0u, 0u}};
+    std::array<unsigned, 2> dfePinCursor_{{0u, 0u}};
+
+    int handleRcdWrite(std::uint8_t cmd, std::uint8_t val) {
+        // Read setup (0x80 -> 0x00 ch -> 0x00 pg -> 0x40 reg)
+        if (cmd == 0x80u) {
+            rcdReadPhase_ = 1;
+            return 0;
+        }
+        if (cmd == 0x00u && rcdReadPhase_ == 1) {
+            rcdCh_ = val;
+            rcdReadPhase_ = 2;
+            return 0;
+        }
+        if (cmd == 0x00u && rcdReadPhase_ == 2) {
+            rcdPg_ = val;
+            rcdReadPhase_ = 3;
+            return 0;
+        }
+        if (cmd == 0x40u && rcdReadPhase_ == 3) {
+            rcdReg_ = val;
+            rcdReadPhase_ = 4;
+            return 0;
+        }
+        // Write sequence (0x8C -> 0x0C ch -> 0x0C pg -> 0x0C reg -> 3x 0x0C data[3..1] -> 0x4C data[0])
+        if (cmd == 0x8Cu) {
+            rcdWritePhase_ = 1;
+            return 0;
+        }
+        if (cmd == 0x0Cu) {
+            if (rcdWritePhase_ == 1) { rcdCh_ = val; rcdWritePhase_ = 2; }
+            else if (rcdWritePhase_ == 2) { rcdPg_ = val; rcdWritePhase_ = 3; }
+            else if (rcdWritePhase_ == 3) { rcdReg_ = val; rcdWritePhase_ = 4; }
+            else if (rcdWritePhase_ == 4) { rcdTmp_[3] = val; rcdWritePhase_ = 5; }
+            else if (rcdWritePhase_ == 5) { rcdTmp_[2] = val; rcdWritePhase_ = 6; }
+            else if (rcdWritePhase_ == 6) { rcdTmp_[1] = val; rcdWritePhase_ = 7; }
+            return 0;
+        }
+        if (cmd == 0x4Cu && rcdWritePhase_ == 7) {
+            rcdTmp_[0] = val;
+            rcdDwords[rcdKey(rcdCh_, rcdPg_, rcdReg_)] = rcdTmp_;
+            if (rcdCh_ == 0u && rcdPg_ == 0u && rcdReg_ == 0x04u) {
+                lastRcdBulkRw04ChA = val;
+                lastRcdExecCmd = val;
+            }
+            if (rcdPg_ == 0u && rcdReg_ == 0x31u && rcdCh_ < 2u) {
+                dfePinCursor_[rcdCh_] = 0u;
+            }
+            rcdWritePhase_ = 0;
+            return 0;
+        }
+        return 0;
+    }
+
+    int handleRcdRead(std::uint8_t cmd, std::uint8_t &out) {
+        if (cmd == 0x80u) {
+            if (rcdPg_ == 2u && rcdReg_ == 0x60u && rcdCh_ < 2u) {
+                const unsigned pin = dfePinCursor_[rcdCh_]++ % 8u;
+                const std::uint16_t errVal =
+                    static_cast<std::uint16_t>((rcdCh_ == 0u ? 10u : 200u) + pin);
+                rcdTmp_[0] = static_cast<std::uint8_t>(errVal & 0xFFu);
+                rcdTmp_[1] = static_cast<std::uint8_t>((errVal >> 8u) & 0xFFu);
+                rcdTmp_[2] = 0u;
+                rcdTmp_[3] = 0u;
+            } else {
+                const auto it = rcdDwords.find(rcdKey(rcdCh_, rcdPg_, rcdReg_));
+                if (it != rcdDwords.end()) rcdTmp_ = it->second;
+                else rcdTmp_.fill(0u);
+            }
+            out = 0x04u; // byte count header
+            rcdReadPhase_ = 5;
+            return 0;
+        }
+        // JESD82-511 MSB-first wire order: rcdTmp_[3], [2], [1], [0]
+        if (cmd == 0x00u && rcdReadPhase_ == 5) { out = rcdTmp_[3]; rcdReadPhase_ = 6; return 0; }
+        if (cmd == 0x00u && rcdReadPhase_ == 6) { out = rcdTmp_[2]; rcdReadPhase_ = 7; return 0; }
+        if (cmd == 0x00u && rcdReadPhase_ == 7) { out = rcdTmp_[1]; rcdReadPhase_ = 8; return 0; }
+        if (cmd == 0x40u && rcdReadPhase_ == 8) { out = rcdTmp_[0]; rcdReadPhase_ = 0; return 0; }
+        out = 0u;
+        return 0;
+    }
+};
+
+Ddr5SpdImage makeSyntheticDdr5Spd() {
+    Ddr5SpdImage img;
+    auto &e = img.eeprom;
+    e[0] = 0x30u;
+    e[1] = 0x11u;
+    e[2] = 0x12u; // DDR5
+    e[3] = 0x02u; // UDIMM
+    e[4] = 0x04u; // 16Gb monolithic
+    e[6] = 0x20u; // x8
+    e[20] = 0xA0u; e[21] = 0x01u; // tCKavgmin = 416 ps
+    e[24] = 0x81u; e[25] = 0x01u;
+    e[30] = 0x80u; e[31] = 0x3Eu; // tAAmin = 16000 ps
+    e[192] = 0x11u;
+    e[234] = 0x00u;
+    e[235] = 0x22u;
+
+    // XMP 3.0 header + Profile 1 with ';' to exercise H18 safe name decoding
+    e[0x280u] = 0x0Cu;
+    e[0x281u] = 0x4Au;
+    e[0x282u] = 0x30u;
+    e[0x283u] = 0x01u;
+    const char *profName = "XMP;1";
+    for (std::size_t i = 0; i < 5u; ++i) {
+        e[0x28Eu + i] = static_cast<std::uint8_t>(profName[i]);
+    }
+    e[0x2C0u] = 0x30u;
+    e[0x2C5u] = 0x4Bu; e[0x2C6u] = 0x01u; // tCK = 331 ps
+
+    updateDdr5SpdCrcs(img, S06ExecutionPolicy::SafeHardwareWrite, false);
+    return img;
+}
+
+R9PanelLiveContext makeMockContext(std::shared_ptr<MockLowLevel> ll,
+                                   std::shared_ptr<MockEc> ec,
+                                   std::shared_ptr<MockSmbus> mbSmb,
+                                   std::shared_ptr<MockSmbus> ecSmb = std::shared_ptr<MockSmbus>()) {
+    R9PanelLiveContext ctx;
+    ctx.suppressDialogs = true;
+    ctx.transports.lowLevel = ll;
+    ctx.transports.ec = ec;
+    ctx.transports.mbSmb = mbSmb;
+    ctx.transports.ecSmbus = ecSmb ? ecSmb : mbSmb;
+    ctx.transports.clock = std::shared_ptr<R8Clock>(new VirtualClock());
+    return ctx;
+}
+
+} // namespace
+
+class R9D10GuiTest : public QObject {
+    Q_OBJECT
+private slots:
+    void catalogAndZeroIoConstruction() {
+        const R9ParityEntry *entry = findR9ParityByGuiObject("r9D10Ddr5MemPanel");
+        QVERIFY(entry != nullptr);
+        QCOMPARE(QString::fromStdString(entry->domain), QStringLiteral("D10"));
+        QCOMPARE(QString::fromStdString(entry->cliCommand), QStringLiteral("r9-ddr5-mem"));
+        QCOMPARE(static_cast<int>(entry->cliSubcommands.size()), 14);
+        QCOMPARE(entry->safety, R9WriteSafety::ExplicitApplyConfirm);
+
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+        const R9PanelLiveContext ctx = makeMockContext(ll, ec, smb);
+
+        R9D10Ddr5MemPanel panel(ctx);
+        QCOMPARE(panel.objectName(), QStringLiteral("r9D10Ddr5MemPanel"));
+        QCOMPARE(panel.subTabs()->count(), 8);
+
+        // STRICT INVARIANT: ZERO hardware I/O or active timers in constructor!
+        QCOMPARE(ll->totalOps, 0u);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+        QCOMPARE(smb->probeCount, 0u);
+        QCOMPARE(smb->readCount, 0u);
+        QCOMPARE(smb->writeCount, 0u);
+
+        auto *pmicTimer = panel.findChild<QTimer *>(QStringLiteral("d10PmicPollTimer"));
+        auto *rcdTimer = panel.findChild<QTimer *>(QStringLiteral("d10RcdErrPollTimer"));
+        QVERIFY(pmicTimer != nullptr && !pmicTimer->isActive());
+        QVERIFY(rcdTimer != nullptr && !rcdTimer->isActive());
+
+        // Cold reset gate MUST be unchecked & disabled by default!
+        auto *allowCf9 = panel.findChild<QCheckBox *>(QStringLiteral("d10AllowColdResetCheck"));
+        auto *reqCf9 = panel.findChild<QCheckBox *>(QStringLiteral("d10RequestColdResetCheck"));
+        QVERIFY(allowCf9 != nullptr && !allowCf9->isChecked());
+        QCOMPARE(allowCf9->text(), QStringLiteral("Allow Cold Reset (0xCF9)"));
+        QVERIFY(reqCf9 != nullptr && !reqCf9->isChecked() && !reqCf9->isEnabled());
+
+        // Offline empty-context construction must also succeed cleanly
+        R9D10Ddr5MemPanel offlinePanel;
+        QCOMPARE(offlinePanel.objectName(), QStringLiteral("r9D10Ddr5MemPanel"));
+        QVERIFY(offlinePanel.statusText().contains(QStringLiteral("Offline")));
+    }
+
+    void spdReadWriteDecodeAndExport() {
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+
+        const Ddr5SpdImage synth = makeSyntheticDdr5Spd();
+        ll->simPchSpd = true;
+        ll->pchBase = 0xEFA0u;
+        ll->spdMr = synth.mrRegs;
+        ll->spdNvm = synth.eeprom;
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, smb));
+        panel.findChild<QSpinBox *>(QStringLiteral("d10SpdTwrSpin"))->setValue(0);
+
+        // 1. Live spd-read via Intel PCH Process-Call transport (ctx.transports.lowLevel)
+        panel.findChild<QPushButton *>(QStringLiteral("d10SpdReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(panel.spdSession().isLoaded());
+        QCOMPARE(panel.findChild<QProgressBar *>(QStringLiteral("d10SpdProgress"))->value(), 100);
+        auto *spdTable = panel.findChild<QTableWidget *>(QStringLiteral("d10SpdTable"));
+        QVERIFY(spdTable->rowCount() >= 4);
+
+        // Verify H18 safe profile name ("XMP;1", NOT "XMPj1")
+        bool foundSafeXmpName = false;
+        for (int r = 0; r < spdTable->rowCount(); ++r) {
+            if (spdTable->item(r, 1) && spdTable->item(r, 1)->text() == QStringLiteral("XMP;1")) {
+                foundSafeXmpName = true;
+            }
+        }
+        QVERIFY(foundSafeXmpName);
+
+        // 2. spd-write cancel via confirmation hook -> ZERO EEPROM writes
+        int confirmCalls = 0;
+        panel.setConfirmHook([&](const QString &, const QString &) {
+            ++confirmCalls;
+            return false;
+        });
+        panel.findChild<QPushButton *>(QStringLiteral("d10SpdWriteBtn"))->click();
+        QCOMPARE(confirmCalls, 1);
+        QCOMPARE(ll->spdNvmWrites, 0u);
+        QCOMPARE(panel.lastError(), -ECANCELED);
+
+        // 3. spd-write BIOS WP locked -> fails closed (-EACCES), ZERO EEPROM writes
+        ll->spdBiosWpLocked = true;
+        panel.setConfirmHook([&](const QString &, const QString &) {
+            ++confirmCalls;
+            return true;
+        });
+        panel.findChild<QPushButton *>(QStringLiteral("d10SpdWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EACCES);
+        QCOMPARE(ll->spdNvmWrites, 0u);
+
+        // 4. spd-write unlocked & confirmed -> writes all 1024 bytes cleanly
+        ll->spdBiosWpLocked = false;
+        panel.findChild<QPushButton *>(QStringLiteral("d10SpdWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(ll->spdNvmWrites, 1024u);
+
+        // 5. Export 0x450 .bin + offline load & hex spd-decode round-trip
+        QTemporaryDir tmpDir;
+        QVERIFY(tmpDir.isValid());
+        const QString binPath = tmpDir.filePath(QStringLiteral("test_spd.bin"));
+        QVERIFY(panel.exportSpdBinToFile(binPath));
+        QFile f(binPath);
+        QVERIFY(f.exists());
+        QCOMPARE(f.size(), static_cast<qint64>(kDdr5SpdBinFileSize));
+
+        R9D10Ddr5MemPanel offlinePanel;
+        QVERIFY(offlinePanel.loadSpdFromFile(binPath));
+        QVERIFY(offlinePanel.spdSession().isLoaded());
+        const QString hexPreview = offlinePanel.findChild<QPlainTextEdit *>(QStringLiteral("d10SpdHexEdit"))->toPlainText();
+        QVERIFY(!hexPreview.isEmpty());
+        QVERIFY(offlinePanel.decodeSpdHexText(hexPreview));
+        QCOMPARE(offlinePanel.lastError(), 0);
+
+        // 6. AMD SMBus + EC mux release path (AmdSpd5118Transport via ctx.transports.mbSmb + ec)
+        smb->simAmdSpd = true;
+        smb->amdSpdNvm = synth.eeprom;
+        ec->ram[MockEc::key(0u, 0x40u)] = 0x01u;
+        panel.findChild<QComboBox *>(QStringLiteral("d10SpdBusCombo"))->setCurrentIndex(2); // AMD SMBus
+        panel.findChild<QCheckBox *>(QStringLiteral("d10SpdEcMuxCheck"))->setChecked(true);
+        QVERIFY(panel.readSpdLive());
+        QCOMPARE(ec->ram[MockEc::key(0u, 0x40u)], static_cast<std::uint8_t>(0x00u));
+    }
+
+    void pmicReadWriteRawAndMaxout() {
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+        smb->presentAddrs.insert(0x90u);
+        smb->setReg(0x90u, 0x3Cu, 0x80u); // Renesas
+        smb->setReg(0x90u, 0x3Du, 0xB3u);
+        smb->setReg(0x90u, 0x2Fu, 0x04u); // Programmable
+        smb->setReg(0x90u, 0x2Bu, 0x42u); // V18=1800, V10=1000, 5mV step
+        smb->setReg(0x90u, 0x21u, 0x78u); // SWA=1100 mV
+        smb->setReg(0x90u, 0x25u, 0x78u); // SWB=1100 mV
+        smb->setReg(0x90u, 0x27u, 0x78u); // SWC=1800 mV
+        smb->setReg(0x90u, 0x1Au, 0xAAu);
+        smb->setReg(0x90u, 0x1Bu, 0x54u);
+        smb->setReg(0x90u, 0x31u, 0x49u);
+        smb->setReg(0x90u, 0x0Cu, 0x10u); // 2.0 A
+        smb->setReg(0x90u, 0x0Eu, 0x08u); // 1.0 A
+        smb->setReg(0x90u, 0x0Fu, 0x04u); // 0.5 A
+        smb->setReg(0x90u, 0x33u, 0x20u); // 85C
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, smb));
+
+        // 1. pmic-read + verify H06 safe R1B update + D10-BUG-2 JEDEC R1B[1] polarity:
+        //    sum_current(false) SETS bit 1 (individual), then clears bit 6 -> (0x54 | 0x02) & ~0x40 = 0x16.
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.lastPmicSettings().vendor, PmicVendor::Renesas);
+        QCOMPARE(panel.lastPmicSettings().swaMv, 1100u);
+        QCOMPARE(QString::fromStdString(panel.lastPmicTelemetry().tempLabel), QStringLiteral("85C"));
+        QCOMPARE(smb->getReg(0x90u, 0x1Bu), static_cast<std::uint8_t>(0x16u));
+        QCOMPARE(setPmicSumCurrent(*smb, 0x90u, true, S06ExecutionPolicy::SafeHardwareWrite), 0);
+        QCOMPARE(smb->getReg(0x90u, 0x1Bu), static_cast<std::uint8_t>(0x14u));
+        QCOMPARE(setPmicSumCurrent(*smb, 0x90u, false, S06ExecutionPolicy::SafeHardwareWrite), 0);
+        QCOMPARE(smb->getReg(0x90u, 0x1Bu), static_cast<std::uint8_t>(0x16u));
+
+        // 2. pmic-write cancel vs approve
+        panel.findChild<QSpinBox *>(QStringLiteral("d10PmicSwaSpin"))->setValue(1250);
+        const unsigned writesBefore = smb->writeCount;
+        panel.setConfirmHook([](const QString &, const QString &) { return false; });
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicWriteBtn"))->click();
+        QCOMPARE(smb->writeCount, writesBefore);
+        QCOMPARE(panel.lastError(), -ECANCELED);
+
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.lastPmicSettings().swaMv, 1250u);
+
+        // 3. Maxout All Limits blocked unless checkbox AND confirmation both approve
+        const unsigned writesBeforeMaxout = smb->writeCount;
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicMaxoutBtn"))->click();
+        QCOMPARE(panel.lastError(), -EPERM);
+        QCOMPARE(smb->writeCount, writesBeforeMaxout);
+
+        panel.findChild<QCheckBox *>(QStringLiteral("d10PmicMaxoutConfirmCheck"))->setChecked(true);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicMaxoutBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(smb->writeCount > writesBeforeMaxout);
+
+        // 4. pmic-raw read (twice to confirm H12 fix!) + gated raw write
+        panel.findChild<QSpinBox *>(QStringLiteral("d10PmicRawCountSpin"))->setValue(64);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicRawReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.findChild<QTableWidget *>(QStringLiteral("d10PmicRawTable"))->rowCount(), 64);
+
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicRawReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.findChild<QTableWidget *>(QStringLiteral("d10PmicRawTable"))->rowCount(), 64);
+
+        panel.findChild<QLineEdit *>(QStringLiteral("d10PmicRawRegEdit"))->setText(QStringLiteral("0x25"));
+        panel.findChild<QLineEdit *>(QStringLiteral("d10PmicRawValEdit"))->setText(QStringLiteral("0x82"));
+        panel.setConfirmHook([](const QString &, const QString &) { return false; });
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicRawWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -ECANCELED);
+
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicRawWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(smb->getReg(0x90u, 0x25u), static_cast<std::uint8_t>(0x82u));
+    }
+
+    void ecPmic2ColdResetDoubleGate() {
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, smb));
+        auto *allowCf9 = panel.findChild<QCheckBox *>(QStringLiteral("d10AllowColdResetCheck"));
+        auto *reqCf9 = panel.findChild<QCheckBox *>(QStringLiteral("d10RequestColdResetCheck"));
+        auto *applyBtn = panel.findChild<QPushButton *>(QStringLiteral("d10EcPmic2ApplyBtn"));
+
+        // Case A: Forced request while Allow Cold Reset is UNCHECKED -> hard blocked (-EPERM), 0 writes
+        reqCf9->setChecked(true);
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+        applyBtn->click();
+        QCOMPARE(panel.lastError(), -EPERM);
+        QCOMPARE(ec->writeCount, 0u);
+        QCOMPARE(static_cast<int>(ll->cf9Writes.size()), 0);
+        QVERIFY(!reqCf9->isChecked());
+
+        // Case B: Normal EC_PMIC2 write without cold reset -> 1 confirm, RMW EC Bank 1 preserving
+        // untouched bits (D10-BUG-3: 0x73[7:6], 0x74[4,0], 0x75..0x77[0]), 0 CF9 writes
+        ec->ram[MockEc::key(1u, 0x73u)] = 0xC0u;
+        ec->ram[MockEc::key(1u, 0x74u)] = 0x11u;
+        ec->ram[MockEc::key(1u, 0x75u)] = 0x01u;
+        ec->ram[MockEc::key(1u, 0x76u)] = 0x01u;
+        ec->ram[MockEc::key(1u, 0x77u)] = 0x01u;
+        int confirmStep = 0;
+        panel.setConfirmHook([&](const QString &, const QString &) {
+            ++confirmStep;
+            return true;
+        });
+        applyBtn->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x73u)] & 0xC0u), static_cast<std::uint8_t>(0xC0u));
+        QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x74u)] & 0x11u), static_cast<std::uint8_t>(0x11u));
+        QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x75u)] & 0x01u), static_cast<std::uint8_t>(0x01u));
+        QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x76u)] & 0x01u), static_cast<std::uint8_t>(0x01u));
+        QCOMPARE(static_cast<std::uint8_t>(ec->ram[MockEc::key(1u, 0x77u)] & 0x01u), static_cast<std::uint8_t>(0x01u));
+        QCOMPARE(confirmStep, 1);
+        QVERIFY(ec->writeCount > 0u);
+        QCOMPARE(static_cast<int>(ll->cf9Writes.size()), 0);
+
+        // Case C: Allow checked + Request checked, Step 1 approved, Step 2 DENIED -> 0 EC/CF9 writes!
+        const unsigned ecWritesBefore = ec->writeCount;
+        allowCf9->setChecked(true);
+        QVERIFY(reqCf9->isEnabled());
+        reqCf9->setChecked(true);
+        confirmStep = 0;
+        panel.setConfirmHook([&](const QString &, const QString &) {
+            ++confirmStep;
+            return confirmStep == 1; // approve step 1, deny step 2
+        });
+        applyBtn->click();
+        QCOMPARE(confirmStep, 2);
+        QCOMPARE(panel.lastError(), -ECANCELED);
+        QCOMPARE(ec->writeCount, ecWritesBefore);
+        QCOMPARE(static_cast<int>(ll->cf9Writes.size()), 0);
+        QVERIFY(!reqCf9->isChecked());
+
+        // Case D: Suppressed dialogs with NO confirmHook -> defense-in-depth blocks 0xCF9!
+        reqCf9->setChecked(true);
+        panel.setConfirmHook(R9ConfirmHook());
+        panel.setSuppressDialogs(true);
+        panel.setDefaultConfirmWhenSuppressed(true);
+        applyBtn->click();
+        QCOMPARE(panel.lastError(), -ECANCELED);
+        QCOMPARE(static_cast<int>(ll->cf9Writes.size()), 0);
+        QVERIFY(!reqCf9->isChecked());
+
+        // Case E: Allow checked + Request checked + BOTH confirmations approved -> fires outb(0xCF9, 0x0E)
+        reqCf9->setChecked(true);
+        confirmStep = 0;
+        panel.setConfirmHook([&](const QString &, const QString &) {
+            ++confirmStep;
+            return true;
+        });
+        applyBtn->click();
+        QCOMPARE(confirmStep, 2);
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(static_cast<int>(ll->cf9Writes.size()), 1);
+        QCOMPARE(ll->cf9Writes[0], 0x0Eu);
+        QVERIFY(!reqCf9->isChecked());
+
+        // Case F: Unchecking Allow Cold Reset disables & unchecks Request Cold Reset
+        reqCf9->setChecked(true);
+        allowCf9->setChecked(false);
+        QVERIFY(!reqCf9->isEnabled());
+        QVERIFY(!reqCf9->isChecked());
+    }
+
+    void ckdAndRcdReadWriteAndErrors() {
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+
+        // Seed CKD @ 0xB0
+        smb->presentAddrs.insert(0xB0u);
+        for (std::size_t i = 0; i < kDdr5CkdRegCount; ++i) {
+            smb->setReg(0xB0u, kDdr5CkdRegOffsets[i], static_cast<std::uint8_t>(0x10u + i));
+        }
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, smb));
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+
+        // 1. CKD discover, read, edit, gated write
+        QVERIFY(panel.discoverCkdLive());
+        panel.findChild<QPushButton *>(QStringLiteral("d10CkdReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.lastCkdRegs()[0], static_cast<std::uint8_t>(0x10u));
+        QCOMPARE(panel.lastCkdRegs()[24], static_cast<std::uint8_t>(0x28u));
+
+        auto *ckdTable = panel.findChild<QTableWidget *>(QStringLiteral("d10CkdTable"));
+        ckdTable->item(0, 1)->setText(QStringLiteral("0x5A"));
+        panel.setConfirmHook([](const QString &, const QString &) { return false; });
+        panel.findChild<QPushButton *>(QStringLiteral("d10CkdWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -ECANCELED);
+        QCOMPARE(smb->getReg(0xB0u, 0x00u), static_cast<std::uint8_t>(0x10u));
+
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+        panel.findChild<QPushButton *>(QStringLiteral("d10CkdWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(smb->getReg(0xB0u, 0x00u), static_cast<std::uint8_t>(0x5Au));
+
+        // 2. RCD discover, 576B snapshot read, RW04=0x00 bulk-write guard, DWORD & DFE errors
+        smb->simRcd = true;
+        smb->rcdAddrs.insert(0xB0u);
+        std::array<std::uint8_t, 4> rw04Seed{{0xFFu, 0x11u, 0x22u, 0x33u}};
+        smb->rcdDwords[MockSmbus::rcdKey(0u, 0u, 0x04u)] = rw04Seed;
+
+        QVERIFY(panel.discoverRcdLive());
+        panel.findChild<QPushButton *>(QStringLiteral("d10RcdReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.lastRcdSnapshot().chCommon[0][4], static_cast<std::uint8_t>(0xFFu));
+        QVERIFY(panel.findChild<QPlainTextEdit *>(QStringLiteral("d10RcdDumpView"))->toPlainText()
+                    .contains(QStringLiteral("RCD 0xB0")));
+
+        // Bulk write MUST force RW04 = 0x00!
+        panel.findChild<QPushButton *>(QStringLiteral("d10RcdWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(smb->lastRcdBulkRw04ChA, static_cast<std::uint8_t>(0x00u));
+
+        // DWORD write H14 guard: reject != 4 bytes
+        panel.findChild<QLineEdit *>(QStringLiteral("d10RcdDwordEdit"))->setText(QStringLiteral("AA BB"));
+        panel.findChild<QPushButton *>(QStringLiteral("d10RcdDwordWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EINVAL);
+
+        panel.findChild<QLineEdit *>(QStringLiteral("d10RcdRegEdit"))->setText(QStringLiteral("0x10"));
+        panel.findChild<QLineEdit *>(QStringLiteral("d10RcdDwordEdit"))->setText(QStringLiteral("11 22 33 44"));
+        panel.findChild<QPushButton *>(QStringLiteral("d10RcdDwordWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        panel.findChild<QLineEdit *>(QStringLiteral("d10RcdDwordEdit"))->setText(QStringLiteral("00 00 00 00"));
+        panel.findChild<QPushButton *>(QStringLiteral("d10RcdDwordReadBtn"))->click();
+        QCOMPARE(panel.findChild<QLineEdit *>(QStringLiteral("d10RcdDwordEdit"))->text(),
+                 QStringLiteral("11 22 33 44"));
+
+        // RCD explicit RW04 command (D10-BUG-1: RMW must NOT byte-swap RW05..RW07!)
+        panel.findChild<QLineEdit *>(QStringLiteral("d10RcdCmdEdit"))->setText(QStringLiteral("0x07"));
+        panel.findChild<QPushButton *>(QStringLiteral("d10RcdExecCmdBtn"))->click();
+        QCOMPARE(smb->rcdDwords[MockSmbus::rcdKey(0u, 0u, 0x04u)][0], static_cast<std::uint8_t>(0x07u));
+        QCOMPARE(smb->rcdDwords[MockSmbus::rcdKey(0u, 0u, 0x04u)][1], static_cast<std::uint8_t>(0x11u));
+        QCOMPARE(smb->rcdDwords[MockSmbus::rcdKey(0u, 0u, 0x04u)][2], static_cast<std::uint8_t>(0x22u));
+        QCOMPARE(smb->rcdDwords[MockSmbus::rcdKey(0u, 0u, 0x04u)][3], static_cast<std::uint8_t>(0x33u));
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(smb->lastRcdExecCmd, static_cast<std::uint8_t>(0x07u));
+
+        // rcd-errors DFE monitor poll
+        panel.findChild<QPushButton *>(QStringLiteral("d10RcdErrorsBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        auto *errTable = panel.findChild<QTableWidget *>(QStringLiteral("d10RcdErrorsTable"));
+        QCOMPARE(errTable->rowCount(), 8);
+        QCOMPARE(errTable->item(0, 1)->text(), QStringLiteral("10"));
+        QCOMPARE(errTable->item(7, 2)->text(), QStringLiteral("207"));
+    }
+
+    void dimmFlexMemtimeDramTunersAndCaptureExport() {
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+
+        // Seed DIMM Flex (ARL STRIX -> temp reg 0x05)
+        ec->ram[MockEc::key(1u, 0xC1u)] = 1u;
+        ec->ram[MockEc::key(1u, 0xC5u)] = 2u; // active level 3
+        ec->ram[MockEc::key(1u, 0xC6u)] = 44u;
+        ec->ram[MockEc::key(1u, 0xC7u)] = 56u;
+        ec->ram[MockEc::key(1u, 0x05u)] = 49u;
+
+        // Seed Intel MCHBAR, NVL SAGV, Freq, ODT, GNR training regs
+        const std::uint64_t mchbar = 0x00000002FEDC0000ULL;
+        const std::uint64_t pciKey48 = 0x48u;
+        const std::uint64_t pciKey4C = 0x4Cu;
+        ll->pci[pciKey48] = static_cast<std::uint32_t>(mchbar & 0xFFFFFFFFULL) | 1u;
+        ll->pci[pciKey4C] = static_cast<std::uint32_t>(mchbar >> 32u);
+        ll->simSagv = true;
+        ll->sagvMchbar = mchbar;
+        ll->sagvPoint = 1u;
+        ll->mem[mchbar + 0x13D98u] = 0x00001800u;
+        ll->mem[mchbar + 0xE088u] = 0x00000101u; // NVL ODT bit 8 + GDM bit 0
+        ll->msrPayload = 0u; // CR raw = 0 -> R8 display "1"
+
+        for (std::size_t i = 0; i < 4u; ++i) {
+            ll->mem[mchbar + 0x3F10u + 4u * i] = 0x100u + static_cast<std::uint32_t>(i);
+            ll->mem[mchbar + 0x3F30u + 4u * i] = 0x200u + static_cast<std::uint32_t>(i);
+            ll->mem[mchbar + 0x3F40u + 4u * i] = 0x300u + static_cast<std::uint32_t>(i);
+        }
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, smb));
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+
+        // 1. DIMM Flex read, gated apply, CSV decode/encode
+        panel.findChild<QComboBox *>(QStringLiteral("d10FlexGenCombo"))->setCurrentIndex(1); // ARL
+        panel.findChild<QLineEdit *>(QStringLiteral("d10FlexBoardEdit"))->setText(QStringLiteral("ROG STRIX Z890"));
+        panel.findChild<QPushButton *>(QStringLiteral("d10FlexReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.lastDimmFlexStatus().activeLevel, static_cast<std::uint8_t>(3u));
+        QCOMPARE(panel.lastDimmFlexStatus().temperatureC, static_cast<std::uint8_t>(49u));
+
+        panel.findChild<QSpinBox *>(QStringLiteral("d10FlexL1Spin"))->setValue(42);
+        panel.findChild<QSpinBox *>(QStringLiteral("d10FlexL2Spin"))->setValue(58);
+        panel.findChild<QPushButton *>(QStringLiteral("d10FlexApplyBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(ec->ram[MockEc::key(1u, 0xC6u)], static_cast<std::uint8_t>(42u));
+        QCOMPARE(ec->ram[MockEc::key(1u, 0xC7u)], static_cast<std::uint8_t>(58u));
+
+        QVERIFY(panel.decodeDimmFlexCsvText(QStringLiteral("28,34,34,72,106")));
+        QCOMPARE(panel.encodeDimmFlexCsvFromTable(), QStringLiteral("28,34,34,72,106"));
+
+        // 2. memtime: resolve MCHBAR, freq/ODT, SAGV read/write (H01 check!), NVL timing read/write (0x3D skip!), GNR calc & training
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeResolveBarBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.findChild<QLineEdit *>(QStringLiteral("d10MemtimeBarEdit"))->text(),
+                 QStringLiteral("0x2FEDC0000"));
+
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadFreqBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+
+        panel.findChild<QPushButton *>(QStringLiteral("d10SagvReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.findChild<QSpinBox *>(QStringLiteral("d10SagvPointSpin"))->value(), 1);
+
+        panel.findChild<QSpinBox *>(QStringLiteral("d10SagvPointSpin"))->setValue(2);
+        panel.findChild<QPushButton *>(QStringLiteral("d10SagvWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(ll->sagvPoint, static_cast<std::uint8_t>(2u));
+        for (std::size_t i = 0; i < ll->memWrites.size(); ++i) {
+            QVERIFY(ll->memWrites[i].phys >= mchbar); // H01 safe MCHBAR composition!
+        }
+
+        // Read NVL timing index 5 (CR raw=0 -> "1")
+        panel.findChild<QSpinBox *>(QStringLiteral("d10TimingUiIdxSpin"))->setValue(5);
+        panel.findChild<QPushButton *>(QStringLiteral("d10TimingReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(panel.statusText().contains(QStringLiteral("display=1")));
+
+        // Write NVL timing index 0x3D (61 = tRPPB) -> skipped safely with 0 new MSR writes!
+        const unsigned msrWritesBeforeSkip = ll->msrWriteCount;
+        panel.findChild<QSpinBox *>(QStringLiteral("d10TimingUiIdxSpin"))->setValue(0x3D);
+        panel.findChild<QPushButton *>(QStringLiteral("d10TimingWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(ll->msrWriteCount, msrWritesBeforeSkip);
+
+        // Write split tRDPDEN (0x21)
+        panel.findChild<QSpinBox *>(QStringLiteral("d10TimingValSpin"))->setValue(0x5A);
+        panel.findChild<QPushButton *>(QStringLiteral("d10TrdpdenWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(ll->msrWriteCount > msrWritesBeforeSkip);
+
+        // Offline GNR-SP actual timing + live GNR training read
+        panel.findChild<QComboBox *>(QStringLiteral("d10GnrFieldCombo"))->setCurrentText(QStringLiteral("T_RP"));
+        panel.findChild<QSpinBox *>(QStringLiteral("d10GnrRawSpin"))->setValue(20);
+        panel.findChild<QSpinBox *>(QStringLiteral("d10GnrCrSpin"))->setValue(2);
+        panel.findChild<QPushButton *>(QStringLiteral("d10GnrCalcBtn"))->click();
+        QVERIFY(panel.statusText().contains(QStringLiteral("T_RP = 42")));
+
+        panel.findChild<QPushButton *>(QStringLiteral("d10GnrTrainReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.lastGnrTraining().rtl[0], 0x100u);
+        QCOMPARE(panel.lastGnrTraining().iocomp[3], 0x303u);
+
+        // GNR-SP memtime writes MUST fail closed with -EOPNOTSUPP & 0 bus writes (CLI parity)
+        panel.findChild<QComboBox *>(QStringLiteral("d10MemtimeGenCombo"))->setCurrentIndex(2); // GNR-SP
+        const unsigned opsBeforeGnrWrites = ll->totalOps;
+        panel.findChild<QPushButton *>(QStringLiteral("d10SagvWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EOPNOTSUPP);
+        panel.findChild<QPushButton *>(QStringLiteral("d10TimingWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EOPNOTSUPP);
+        panel.findChild<QPushButton *>(QStringLiteral("d10TrdpdenWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EOPNOTSUPP);
+        QCOMPARE(ll->totalOps, opsBeforeGnrWrites);
+        panel.findChild<QComboBox *>(QStringLiteral("d10MemtimeGenCombo"))->setCurrentIndex(0);
+
+        // 3. dram-tuners: H17 path normalization + traversal rejection + MRC #define parsing
+        panel.findChild<QLineEdit *>(QStringLiteral("d10TunerPathEdit"))->setText(QStringLiteral("mrcreg\\adl\\reg1.txt"));
+        panel.findChild<QPushButton *>(QStringLiteral("d10TunerNormalizeBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.findChild<QLabel *>(QStringLiteral("d10TunerPathResult"))->text(),
+                 QStringLiteral("mrcreg/adl/reg1.txt"));
+
+        panel.findChild<QLineEdit *>(QStringLiteral("d10TunerPathEdit"))->setText(QStringLiteral("..\\secret.txt"));
+        panel.findChild<QPushButton *>(QStringLiteral("d10TunerNormalizeBtn"))->click();
+        QCOMPARE(panel.lastError(), -EINVAL);
+
+        panel.findChild<QPushButton *>(QStringLiteral("d10TunerParseBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(static_cast<int>(panel.lastMrcDefines().size()), 3);
+
+        // 4. Offline capture JSON decode + JSON/CSV table export
+        QVERIFY(panel.decodeOfflineCaptureJson(
+            QStringLiteral("{\"schema\":1,\"board\":\"global\",\"action\":\"s06-pmic-telemetry\","
+                           "\"inputs\":{\"policy\":\"safe\",\"r1a\":170,\"r1b\":84,\"ren_hack\":true}}")));
+        QCOMPARE(panel.lastCaptureResult().fields.size(), static_cast<std::size_t>(5u));
+        QVERIFY(!panel.decodeOfflineCaptureJson(QStringLiteral("{bad json")));
+        QCOMPARE(panel.lastError(), -EINVAL);
+
+        QTemporaryDir tmpDir;
+        QVERIFY(tmpDir.isValid());
+        panel.subTabs()->setCurrentIndex(7);
+        const QString jsonOut = tmpDir.filePath(QStringLiteral("d10_capture.json"));
+        const QString csvOut = tmpDir.filePath(QStringLiteral("d10_capture.csv"));
+        QVERIFY(panel.exportActiveTableJson(jsonOut));
+        QVERIFY(panel.exportActiveTableCsv(csvOut));
+        QVERIFY(QFile::exists(jsonOut));
+        QVERIFY(QFile::exists(csvOut));
+    }
+};
+
+QTEST_MAIN(R9D10GuiTest)
+#include "r9_d10_gui_test.moc"

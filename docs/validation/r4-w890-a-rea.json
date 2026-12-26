@@ -1,0 +1,2535 @@
+{
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "module": "original Linux x86-64 OCTool",
+  "address_basis": "Original ELF link-time virtual addresses; ELF minimum PT_LOAD vaddr is zero, so module-relative offsets equal these VAs.",
+  "scope": "Original constructor and refresh before the final MC text destructor. Three earlier controller replies are synthetic. The MC reader executes against synthetic EC and STL boundaries in EC cases; vector cases inject just its return. Setters record requested Qt indices and strings, with the ELF double formatter.",
+  "selector": "0x78f",
+  "controller_address": "0xac",
+  "spans": {
+    "parent_constructor": {
+      "rva": "0x3becb0",
+      "size": 2334,
+      "sha256": "99ee63a919a1f5a9e0ee8456c6fd8d385f0d373f67a6f3562dea79cefa936f42"
+    },
+    "controller_constructor": {
+      "rva": "0x3b3dc0",
+      "size": 1028,
+      "sha256": "0a43285845cfc1078a19aefadb010f1a2b63ecd88921b0513e2bf571541515e0"
+    },
+    "set_address": {
+      "rva": "0x3acc40",
+      "size": 9,
+      "sha256": "32252f1012722a274e97d6d908e9c0b5762ab1b7190af08344ffde0eac0944e3"
+    },
+    "stopec": {
+      "rva": "0x3acd20",
+      "size": 69,
+      "sha256": "ba6c043aecbf847f2617e27d27c38ab633662d9b20c1ed9502801825732e4017"
+    },
+    "startec": {
+      "rva": "0x3acd70",
+      "size": 72,
+      "sha256": "c28ca06c9b9fd2bb8e985231c87748b93146f845e6cf7237263f22d240b52411"
+    },
+    "bind_target": {
+      "rva": "0xa4a5fd",
+      "size": 30,
+      "sha256": "64112382276d53e1d7f3ef6b6be8ba3f49b62a350ecc7109072561e35acb4254"
+    },
+    "derived_constructor": {
+      "rva": "0x3ba1f0",
+      "size": 314,
+      "sha256": "7d2874cac9371b6c6bc9258fb6434c480938682ffb46d2873d28a40790e37857"
+    },
+    "derived_set_address": {
+      "rva": "0x3acd00",
+      "size": 12,
+      "sha256": "5f1cf4b4ec49a740e0e22fedc15c100cd7be32aa77bf83e0f0004db510b19ff1"
+    },
+    "refresh": {
+      "rva": "0xa479d0",
+      "size": 3156,
+      "sha256": "35afb89d802bc22143f54e0296c0965ac346d0d15322c534a8a9628c130ad8c2"
+    },
+    "first_range_errors": {
+      "rva": "0xa489db",
+      "size": 84,
+      "sha256": "790f4e9de00dd8bd86eea9f7b6f2c143e13daa6102dd669728c4dda38d88e89e"
+    },
+    "first_reader": {
+      "rva": "0x3d2200",
+      "size": 208,
+      "sha256": "247bc1b699541b5ee1dd51747c63be2654c6445d96c7a4ffc00b205fe443a452"
+    },
+    "dual_reader": {
+      "rva": "0x3d55a0",
+      "size": 208,
+      "sha256": "51f1e95ba2551cec4a6e4845ad9293d214450144dc806164e5b27856fc24d9f8"
+    },
+    "bounds_a": {
+      "rva": "0xa48910",
+      "size": 159,
+      "sha256": "af5b515b2548f4501fe184fff3253d9842d7d06eaa9a96db8341a0c89959ef23"
+    },
+    "bounds_b": {
+      "rva": "0xa48ab9",
+      "size": 66,
+      "sha256": "e0eba4882bf58ea40f461d068c040350276ada8f69537fb095c30b32eeb808ce"
+    },
+    "reader_78e": {
+      "rva": "0x3d1190",
+      "size": 2175,
+      "sha256": "4abac5aea73a3714d9f565d1e256dbbc6bd8e6c57eab4affd0d2632dd7a4381b"
+    },
+    "ehv_bounds_inner": {
+      "rva": "0xa489af",
+      "size": 44,
+      "sha256": "29276c9a948df445efa443f01e72340e34c466aab82de1d5b549aba2bc6702a9"
+    },
+    "ehv_bounds_begin": {
+      "rva": "0xa48a44",
+      "size": 40,
+      "sha256": "f8f609a84552eb544a039eee63c49975b9006afce42b8e6a9ad342a7cc903a64"
+    },
+    "mc_ranges": {
+      "rva": "0xa4888c",
+      "size": 623,
+      "sha256": "ee5eb1e2422e2e82586924bbe7e5cab0e70acaad9dbe7f9bd2a55d97b126f10e"
+    },
+    "mc_ec_reader": {
+      "rva": "0x3d4070",
+      "size": 2714,
+      "sha256": "8a1d1556f60bf9857091227f83b0a9f5d735897fef470d67c9beb9b0360214d2"
+    }
+  },
+  "instructions": [
+    {
+      "elf_va": "0xa4a607",
+      "bytes": "be8f070000",
+      "instruction": "mov esi, 0x78f"
+    },
+    {
+      "elf_va": "0xa4a612",
+      "bytes": "e8994697ff",
+      "instruction": "call 0x3becb0"
+    },
+    {
+      "elf_va": "0xa4a617",
+      "bytes": "4d896648",
+      "instruction": "mov qword ptr [r14 + 0x48], r12"
+    },
+    {
+      "elf_va": "0x3bf0b4",
+      "bytes": "beac000000",
+      "instruction": "mov esi, 0xac"
+    },
+    {
+      "elf_va": "0x3bf0c0",
+      "bytes": "e83bdcfeff",
+      "instruction": "call 0x3acd00"
+    },
+    {
+      "elf_va": "0x3d55d7",
+      "bytes": "3d89070000",
+      "instruction": "cmp eax, 0x789"
+    },
+    {
+      "elf_va": "0x3d5664",
+      "bytes": "e807eaffff",
+      "instruction": "call 0x3d4070"
+    },
+    {
+      "elf_va": "0x3d4165",
+      "bytes": "e8e6e70d00",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "elf_va": "0x3d4188",
+      "bytes": "e8e305fdff",
+      "instruction": "call 0x3a4770"
+    },
+    {
+      "elf_va": "0x3d4199",
+      "bytes": "e8b200fdff",
+      "instruction": "call 0x3a4250"
+    },
+    {
+      "elf_va": "0x3d4249",
+      "bytes": "e80200fdff",
+      "instruction": "call 0x3a4250"
+    },
+    {
+      "elf_va": "0x3d433f",
+      "bytes": "e83c0bfdff",
+      "instruction": "call 0x3a4e80"
+    },
+    {
+      "elf_va": "0x3d435d",
+      "bytes": "e88e12fdff",
+      "instruction": "call 0x3a55f0"
+    },
+    {
+      "elf_va": "0x3d48dc",
+      "bytes": "e86fe00d00",
+      "instruction": "call 0x4b2950"
+    },
+    {
+      "elf_va": "0xa481a4",
+      "bytes": "488b7348",
+      "instruction": "mov rsi, qword ptr [rbx + 0x48]"
+    },
+    {
+      "elf_va": "0xa481ab",
+      "bytes": "e8f0d398ff",
+      "instruction": "call 0x3d55a0"
+    },
+    {
+      "elf_va": "0xa482c3",
+      "bytes": "0f846b070000",
+      "instruction": "je 0xa48a34"
+    },
+    {
+      "elf_va": "0xa482da",
+      "bytes": "0f84c7070000",
+      "instruction": "je 0xa48aa7"
+    },
+    {
+      "elf_va": "0xa482e9",
+      "bytes": "0f86a5070000",
+      "instruction": "jbe 0xa48a94"
+    },
+    {
+      "elf_va": "0xa48301",
+      "bytes": "0f847b070000",
+      "instruction": "je 0xa48a82"
+    },
+    {
+      "elf_va": "0xa48362",
+      "bytes": "f2440f2c6e20",
+      "instruction": "cvttsd2si r13d, qword ptr [rsi + 0x20]"
+    },
+    {
+      "elf_va": "0xa48372",
+      "bytes": "f20f2c4a20",
+      "instruction": "cvttsd2si ecx, qword ptr [rdx + 0x20]"
+    },
+    {
+      "elf_va": "0xa4837e",
+      "bytes": "c1f904",
+      "instruction": "sar ecx, 4"
+    },
+    {
+      "elf_va": "0xa4838b",
+      "bytes": "83e10f",
+      "instruction": "and ecx, 0xf"
+    },
+    {
+      "elf_va": "0xa48396",
+      "bytes": "0f86f0040000",
+      "instruction": "jbe 0xa4888c"
+    },
+    {
+      "elf_va": "0xa4839c",
+      "bytes": "f20f2c6a28",
+      "instruction": "cvttsd2si ebp, qword ptr [rdx + 0x28]"
+    },
+    {
+      "elf_va": "0xa483c8",
+      "bytes": "83e50f",
+      "instruction": "and ebp, 0xf"
+    },
+    {
+      "elf_va": "0xa483cb",
+      "bytes": "41c1fc04",
+      "instruction": "sar r12d, 4"
+    },
+    {
+      "elf_va": "0xa483d3",
+      "bytes": "e8d8093800",
+      "instruction": "call 0xdc8db0"
+    },
+    {
+      "elf_va": "0xa483e6",
+      "bytes": "e8c5093800",
+      "instruction": "call 0xdc8db0"
+    },
+    {
+      "elf_va": "0xa483fa",
+      "bytes": "e8b1093800",
+      "instruction": "call 0xdc8db0"
+    },
+    {
+      "elf_va": "0xa4840e",
+      "bytes": "e89d093800",
+      "instruction": "call 0xdc8db0"
+    },
+    {
+      "elf_va": "0xa48434",
+      "bytes": "e807443900",
+      "instruction": "call 0xddc840"
+    },
+    {
+      "elf_va": "0xa48484",
+      "bytes": "e8b7433900",
+      "instruction": "call 0xddc840"
+    },
+    {
+      "elf_va": "0xa484db",
+      "bytes": "e860433900",
+      "instruction": "call 0xddc840"
+    },
+    {
+      "elf_va": "0xa48518",
+      "bytes": "e893083800",
+      "instruction": "call 0xdc8db0"
+    },
+    {
+      "elf_va": "0xa4852c",
+      "bytes": "e87f083800",
+      "instruction": "call 0xdc8db0"
+    },
+    {
+      "elf_va": "0xa4853e",
+      "bytes": "e86d083800",
+      "instruction": "call 0xdc8db0"
+    },
+    {
+      "elf_va": "0xa48551",
+      "bytes": "e85a083800",
+      "instruction": "call 0xdc8db0"
+    },
+    {
+      "elf_va": "0xa48578",
+      "bytes": "e8c3423900",
+      "instruction": "call 0xddc840"
+    },
+    {
+      "elf_va": "0xa485c8",
+      "bytes": "e873423900",
+      "instruction": "call 0xddc840"
+    },
+    {
+      "elf_va": "0xa4861f",
+      "bytes": "e81c423900",
+      "instruction": "call 0xddc840"
+    }
+  ],
+  "ui": [
+    {
+      "heading": "MC_VDD0",
+      "heading_at": "0xa41055",
+      "heading_rect": [
+        10,
+        570,
+        130,
+        585
+      ],
+      "layout_rect": [
+        10,
+        590,
+        370,
+        816
+      ],
+      "layout_member": "0x338",
+      "fields": [
+        {
+          "field": "VMin",
+          "ui_offset": "0x358",
+          "object": "lineEdit_13",
+          "name_at": "0xa446f6"
+        },
+        {
+          "field": "VMax",
+          "ui_offset": "0x370",
+          "object": "lineEdit_14",
+          "name_at": "0xa44830"
+        },
+        {
+          "field": "Gamer LL Override MOhms",
+          "ui_offset": "0x388",
+          "object": "lineEdit_15",
+          "name_at": "0xa4496a"
+        },
+        {
+          "field": "IOut Scale",
+          "ui_offset": "0x3a0",
+          "object": "comboBox_17",
+          "name_at": "0xa44aa4",
+          "items": [
+            "100%",
+            "75%",
+            "50%",
+            "25%"
+          ]
+        },
+        {
+          "field": "Temp Scale",
+          "ui_offset": "0x3b8",
+          "object": "comboBox_18",
+          "name_at": "0xa44bde",
+          "items": [
+            "100%",
+            "50%"
+          ]
+        },
+        {
+          "field": "DVID Slew Up",
+          "ui_offset": "0x3d0",
+          "object": "comboBox_19",
+          "name_at": "0xa44d18",
+          "items": [
+            "2.5mV/uS",
+            "5mV/uS",
+            "7.5mV/uS",
+            "10mV/uS",
+            "12.5mV/uS",
+            "15mV/uS",
+            "17.5mV/uS",
+            "20mV/uS",
+            "22.5mV/uS",
+            "25mV/uS",
+            "27.5mV/uS",
+            "30mV/uS",
+            "32.5mV/uS",
+            "35mV/uS",
+            "37.5mV/uS",
+            "40mV/uS"
+          ]
+        },
+        {
+          "field": "DVID Slew Down",
+          "ui_offset": "0x3e8",
+          "object": "comboBox_20",
+          "name_at": "0xa44e52",
+          "items": [
+            "Same as Up",
+            "0.25 of Up",
+            "0.5 of Up",
+            "0.75 of Up",
+            "1 of Up",
+            "1.25 of Up",
+            "1.5 of Up",
+            "1.75 of Up",
+            "2 of Up",
+            "2.25 of Up",
+            "2.5 of Up",
+            "2.75 of Up",
+            "3 of Up",
+            "3.25 of Up",
+            "3.5 of Up",
+            "3.75 of Up"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "MC_VDD1",
+      "heading_at": "0xa4127e",
+      "heading_rect": [
+        500,
+        570,
+        620,
+        585
+      ],
+      "layout_rect": [
+        500,
+        590,
+        860,
+        816
+      ],
+      "layout_member": "0x408",
+      "fields": [
+        {
+          "field": "VMin",
+          "ui_offset": "0x428",
+          "object": "lineEdit_16",
+          "name_at": "0xa4522c"
+        },
+        {
+          "field": "VMax",
+          "ui_offset": "0x440",
+          "object": "lineEdit_17",
+          "name_at": "0xa45366"
+        },
+        {
+          "field": "Gamer LL Override MOhms",
+          "ui_offset": "0x458",
+          "object": "lineEdit_18",
+          "name_at": "0xa454a0"
+        },
+        {
+          "field": "IOut Scale",
+          "ui_offset": "0x470",
+          "object": "comboBox_21",
+          "name_at": "0xa455da",
+          "items": [
+            "100%",
+            "75%",
+            "50%",
+            "25%"
+          ]
+        },
+        {
+          "field": "Temp Scale",
+          "ui_offset": "0x488",
+          "object": "comboBox_22",
+          "name_at": "0xa45714",
+          "items": [
+            "100%",
+            "50%"
+          ]
+        },
+        {
+          "field": "DVID Slew Up",
+          "ui_offset": "0x4a0",
+          "object": "comboBox_23",
+          "name_at": "0xa4584e",
+          "items": [
+            "2.5mV/uS",
+            "5mV/uS",
+            "7.5mV/uS",
+            "10mV/uS",
+            "12.5mV/uS",
+            "15mV/uS",
+            "17.5mV/uS",
+            "20mV/uS",
+            "22.5mV/uS",
+            "25mV/uS",
+            "27.5mV/uS",
+            "30mV/uS",
+            "32.5mV/uS",
+            "35mV/uS",
+            "37.5mV/uS",
+            "40mV/uS"
+          ]
+        },
+        {
+          "field": "DVID Slew Down",
+          "ui_offset": "0x4b8",
+          "object": "comboBox_24",
+          "name_at": "0xa45988",
+          "items": [
+            "Same as Up",
+            "0.25 of Up",
+            "0.5 of Up",
+            "0.75 of Up",
+            "1 of Up",
+            "1.25 of Up",
+            "1.5 of Up",
+            "1.75 of Up",
+            "2 of Up",
+            "2.25 of Up",
+            "2.5 of Up",
+            "2.75 of Up",
+            "3 of Up",
+            "3.25 of Up",
+            "3.5 of Up",
+            "3.75 of Up"
+          ]
+        }
+      ]
+    }
+  ],
+  "constructor": [
+    {
+      "mode_bytes": [
+        183,
+        249,
+        152
+      ],
+      "state": {
+        "selector_class": 1929,
+        "flag": 1,
+        "final_address": 172,
+        "base_exponent": -9,
+        "page_exponents": [
+          -7,
+          -8
+        ],
+        "mode": [
+          7,
+          4
+        ]
+      },
+      "transactions": [
+        [
+          "write-byte",
+          128,
+          0,
+          0
+        ],
+        [
+          "read-byte",
+          128,
+          32
+        ],
+        [
+          "EC::Wr_ECRAM",
+          0,
+          4,
+          0
+        ],
+        [
+          "write-byte",
+          108,
+          0,
+          0
+        ],
+        [
+          "read-byte",
+          108,
+          32
+        ],
+        [
+          "write-byte",
+          108,
+          0,
+          1
+        ],
+        [
+          "read-byte",
+          108,
+          32
+        ],
+        [
+          "EC::Wr_ECRAM",
+          0,
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "mode_bytes": [
+        0,
+        128,
+        127
+      ],
+      "state": {
+        "selector_class": 1929,
+        "flag": 1,
+        "final_address": 172,
+        "base_exponent": -32,
+        "page_exponents": [
+          -32,
+          -1
+        ],
+        "mode": [
+          4,
+          3
+        ]
+      },
+      "transactions": [
+        [
+          "write-byte",
+          128,
+          0,
+          0
+        ],
+        [
+          "read-byte",
+          128,
+          32
+        ],
+        [
+          "EC::Wr_ECRAM",
+          0,
+          4,
+          0
+        ],
+        [
+          "write-byte",
+          108,
+          0,
+          0
+        ],
+        [
+          "read-byte",
+          108,
+          32
+        ],
+        [
+          "write-byte",
+          108,
+          0,
+          1
+        ],
+        [
+          "read-byte",
+          108,
+          32
+        ],
+        [
+          "EC::Wr_ECRAM",
+          0,
+          4,
+          2
+        ]
+      ]
+    }
+  ],
+  "legacy_quirk": [
+    {
+      "behavior": "MC_VDD0 derives both DVID selector requests from its temperature slot 4. Its DVID slot 5 is ignored; MC_VDD1 uses its own slot 5.",
+      "elf_vas": [
+        "0xa48362",
+        "0xa4837e",
+        "0xa4838b",
+        "0xa4839c"
+      ],
+      "cases": [
+        "distinct-sentinel-slots",
+        "row0-ignored-DVID-and-extra-rows",
+        "independent-row1-DVID"
+      ]
+    },
+    {
+      "behavior": "A short EC reply reaches the original vector range exception before the trailing Wr_ECRAM(0,4,2) call and before either MC row setter.",
+      "elf_vas": [
+        "0x3d435d",
+        "0x3d48dc",
+        "0x3d4a5f"
+      ],
+      "cases": "EC-block-*"
+    }
+  ],
+  "nominal_ec_capture": {
+    "derived_from": "board-w890-vrm-dual-ec-refresh.json",
+    "source_sha256": "daefef842d38b0d7e5948b7ccd652df3f11eebf0e0e08483338967e3f6633fe8",
+    "transactions": [
+      {
+        "op": "write-ecram",
+        "bank": 0,
+        "index": 4,
+        "value": 0
+      },
+      {
+        "op": "write-byte",
+        "address": 172,
+        "command": 0,
+        "value": 0
+      },
+      {
+        "op": "read-word",
+        "address": 172,
+        "command": 43,
+        "value": 64
+      },
+      {
+        "op": "read-word",
+        "address": 172,
+        "command": 36,
+        "value": 128
+      },
+      {
+        "op": "write-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          0,
+          7,
+          0,
+          0
+        ]
+      },
+      {
+        "op": "read-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          144,
+          7,
+          64,
+          0
+        ]
+      },
+      {
+        "op": "write-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "op": "read-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          144,
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "op": "write-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          0,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "op": "read-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          144,
+          2,
+          52,
+          0
+        ]
+      },
+      {
+        "op": "write-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          0,
+          5,
+          0,
+          0
+        ]
+      },
+      {
+        "op": "read-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          144,
+          5,
+          239,
+          0
+        ]
+      },
+      {
+        "op": "write-byte",
+        "address": 172,
+        "command": 0,
+        "value": 1
+      },
+      {
+        "op": "read-word",
+        "address": 172,
+        "command": 43,
+        "value": 32
+      },
+      {
+        "op": "read-word",
+        "address": 172,
+        "command": 36,
+        "value": 192
+      },
+      {
+        "op": "write-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          0,
+          7,
+          0,
+          0
+        ]
+      },
+      {
+        "op": "read-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          145,
+          7,
+          128,
+          0
+        ]
+      },
+      {
+        "op": "write-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "op": "read-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          145,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "op": "write-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          0,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "op": "read-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          145,
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "op": "write-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          0,
+          5,
+          0,
+          0
+        ]
+      },
+      {
+        "op": "read-block",
+        "address": 172,
+        "command": 205,
+        "length": 4,
+        "bytes": [
+          145,
+          5,
+          182,
+          0
+        ]
+      },
+      {
+        "op": "write-ecram",
+        "bank": 0,
+        "index": 4,
+        "value": 2
+      }
+    ]
+  },
+  "normal_entry_fixtures": [
+    {
+      "file": "board-w890-vrm-mc-refresh.json",
+      "sha256": "59151696213293955d97345cda422c9c53c797365eb9ba7c0b4ebe202c200d1e"
+    },
+    {
+      "file": "board-w890-vrm-mc-ec-refresh.json",
+      "sha256": "253943a3f8008f9343ffde7f3473065665b9408ded7a2b0ed80e47d64922def3"
+    }
+  ],
+  "case_count": 61,
+  "cases": [
+    {
+      "name": "distinct-sentinel-slots",
+      "outcome": "mc-refreshed",
+      "earlier_setters": 28,
+      "mc_setters": 14,
+      "writes": [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          52
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          4
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          3
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "11"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "-22"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "1.25"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          6
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          11
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "31"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "42"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "2.5"
+        ]
+      ],
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9,
+          52.75,
+          239
+        ],
+        [
+          31.8,
+          42,
+          2.5,
+          1.7,
+          1.25,
+          182.9
+        ]
+      ]
+    },
+    {
+      "name": "row0-ignored-DVID-and-extra-rows",
+      "outcome": "mc-refreshed",
+      "earlier_setters": 28,
+      "mc_setters": 14,
+      "writes": [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          52
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          4
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          3
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "11"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "-22"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "1.25"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          6
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          11
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "31"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "42"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "2.5"
+        ]
+      ],
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9,
+          52.75,
+          128,
+          0
+        ],
+        [
+          31.8,
+          42,
+          2.5,
+          1.7,
+          1.25,
+          182.9
+        ],
+        []
+      ]
+    },
+    {
+      "name": "minimal-matrix",
+      "outcome": "mc-refreshed",
+      "earlier_setters": 28,
+      "mc_setters": 14,
+      "writes": [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          52
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          4
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          3
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "11"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "-22"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "1.25"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          6
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          11
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "31"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "42"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "2.5"
+        ]
+      ],
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9,
+          52.75
+        ],
+        [
+          31.8,
+          42,
+          2.5,
+          1.7,
+          1.25,
+          182.9
+        ]
+      ]
+    },
+    {
+      "name": "independent-row1-DVID",
+      "outcome": "mc-refreshed",
+      "earlier_setters": 28,
+      "mc_setters": 14,
+      "writes": [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          52
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          4
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          3
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "11"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "-22"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "1.25"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          3
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          12
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "31"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "42"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "2.5"
+        ]
+      ],
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9,
+          52.75,
+          239
+        ],
+        [
+          31.8,
+          42,
+          2.5,
+          1.7,
+          1.25,
+          195
+        ]
+      ]
+    },
+    {
+      "name": "integer-overflow-and-signed-truncation",
+      "outcome": "mc-refreshed",
+      "earlier_setters": 28,
+      "mc_setters": 14,
+      "writes": [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          -2
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          -1
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          15
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          15
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "-2147483648"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "-3"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "-123457"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          -2147483648
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          -1
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          0
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          0
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "5"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "6"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "1.25"
+        ]
+      ],
+      "rows": [
+        [
+          2147483648,
+          -3.9,
+          -123456.5,
+          -2.8,
+          -1.9
+        ],
+        [
+          5,
+          6,
+          1.25,
+          2147483648,
+          -1,
+          2147483648
+        ]
+      ]
+    },
+    {
+      "name": "empty-outer-vector",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [],
+      "range_error": {
+        "missing_index": 0,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "empty-first-row-precedes-second-outer-check",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        []
+      ],
+      "range_error": {
+        "missing_index": 0,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "missing-second-row",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9,
+          52.75,
+          239
+        ]
+      ],
+      "range_error": {
+        "missing_index": 1,
+        "vector_size": 1
+      }
+    },
+    {
+      "name": "row-0-length-0",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [],
+        [
+          31.8,
+          42,
+          2.5,
+          1.7,
+          1.25,
+          182.9
+        ]
+      ],
+      "range_error": {
+        "missing_index": 0,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "row-0-length-1",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [
+          11.9
+        ],
+        [
+          31.8,
+          42,
+          2.5,
+          1.7,
+          1.25,
+          182.9
+        ]
+      ],
+      "range_error": {
+        "missing_index": 1,
+        "vector_size": 1
+      }
+    },
+    {
+      "name": "row-0-length-2",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [
+          11.9,
+          -22.8
+        ],
+        [
+          31.8,
+          42,
+          2.5,
+          1.7,
+          1.25,
+          182.9
+        ]
+      ],
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 2
+      }
+    },
+    {
+      "name": "row-0-length-3",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25
+        ],
+        [
+          31.8,
+          42,
+          2.5,
+          1.7,
+          1.25,
+          182.9
+        ]
+      ],
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "row-0-length-4",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9
+        ],
+        [
+          31.8,
+          42,
+          2.5,
+          1.7,
+          1.25,
+          182.9
+        ]
+      ],
+      "range_error": {
+        "missing_index": 4,
+        "vector_size": 4
+      }
+    },
+    {
+      "name": "row-1-length-0",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9,
+          52.75,
+          239
+        ],
+        []
+      ],
+      "range_error": {
+        "missing_index": 0,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "row-1-length-1",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9,
+          52.75,
+          239
+        ],
+        [
+          31.8
+        ]
+      ],
+      "range_error": {
+        "missing_index": 1,
+        "vector_size": 1
+      }
+    },
+    {
+      "name": "row-1-length-2",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9,
+          52.75,
+          239
+        ],
+        [
+          31.8,
+          42
+        ]
+      ],
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 2
+      }
+    },
+    {
+      "name": "row-1-length-3",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9,
+          52.75,
+          239
+        ],
+        [
+          31.8,
+          42,
+          2.5
+        ]
+      ],
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "row-1-length-4",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9,
+          52.75,
+          239
+        ],
+        [
+          31.8,
+          42,
+          2.5,
+          1.7
+        ]
+      ],
+      "range_error": {
+        "missing_index": 4,
+        "vector_size": 4
+      }
+    },
+    {
+      "name": "row-1-length-5",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "rows": [
+        [
+          11.9,
+          -22.8,
+          1.25,
+          2.9,
+          52.75,
+          239
+        ],
+        [
+          31.8,
+          42,
+          2.5,
+          1.7,
+          1.25
+        ]
+      ],
+      "range_error": {
+        "missing_index": 5,
+        "vector_size": 5
+      }
+    },
+    {
+      "name": "complete-two-page-EC",
+      "outcome": "mc-refreshed",
+      "earlier_setters": 28,
+      "mc_setters": 14,
+      "writes": [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          52
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          4
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          3
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "500"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "1000"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "1.25"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          6
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          11
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "125"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "750"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "2.5"
+        ]
+      ],
+      "transactions_consumed": 24,
+      "returned_matrix": [
+        [
+          500.0,
+          1000.0,
+          1.25,
+          2.0,
+          52.0,
+          239.0
+        ],
+        [
+          125.0,
+          750.0,
+          2.5,
+          1.0,
+          1.0,
+          182.0
+        ]
+      ]
+    },
+    {
+      "name": "EC-block-0-length-0",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 6,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "EC-block-0-length-1",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 6,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 1
+      }
+    },
+    {
+      "name": "EC-block-0-length-2",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 6,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 2
+      }
+    },
+    {
+      "name": "EC-block-0-length-3",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 6,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "EC-block-1-length-0",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 8,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "EC-block-1-length-1",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 8,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 1
+      }
+    },
+    {
+      "name": "EC-block-1-length-2",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 8,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 2
+      }
+    },
+    {
+      "name": "EC-block-1-length-3",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 8,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "EC-block-2-length-0",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 10,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "EC-block-2-length-1",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 10,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 1
+      }
+    },
+    {
+      "name": "EC-block-2-length-2",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 10,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 2
+      }
+    },
+    {
+      "name": "EC-block-2-length-3",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 10,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "EC-block-3-length-0",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 12,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "EC-block-3-length-1",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 12,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 1
+      }
+    },
+    {
+      "name": "EC-block-3-length-2",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 12,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 2
+      }
+    },
+    {
+      "name": "EC-block-3-length-3",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 12,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "EC-block-4-length-0",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 17,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "EC-block-4-length-1",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 17,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 1
+      }
+    },
+    {
+      "name": "EC-block-4-length-2",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 17,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 2
+      }
+    },
+    {
+      "name": "EC-block-4-length-3",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 17,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "EC-block-5-length-0",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 19,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "EC-block-5-length-1",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 19,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 1
+      }
+    },
+    {
+      "name": "EC-block-5-length-2",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 19,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 2
+      }
+    },
+    {
+      "name": "EC-block-5-length-3",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 19,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "EC-block-6-length-0",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 21,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "EC-block-6-length-1",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 21,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 1
+      }
+    },
+    {
+      "name": "EC-block-6-length-2",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 21,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 2
+      }
+    },
+    {
+      "name": "EC-block-6-length-3",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 21,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "EC-block-7-length-0",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 23,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 0
+      }
+    },
+    {
+      "name": "EC-block-7-length-1",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 23,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 1
+      }
+    },
+    {
+      "name": "EC-block-7-length-2",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 23,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 2
+      }
+    },
+    {
+      "name": "EC-block-7-length-3",
+      "outcome": "vector-range-error",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 23,
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    },
+    {
+      "name": "overlong-EC-blocks-ignore-tail",
+      "outcome": "mc-refreshed",
+      "earlier_setters": 28,
+      "mc_setters": 14,
+      "writes": [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          52
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          4
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          3
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "500"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "1000"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "1.25"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          6
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          11
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "125"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "750"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "2.5"
+        ]
+      ],
+      "transactions_consumed": 24,
+      "returned_matrix": [
+        [
+          500.0,
+          1000.0,
+          1.25,
+          2.0,
+          52.0,
+          239.0
+        ],
+        [
+          125.0,
+          750.0,
+          2.5,
+          1.0,
+          1.0,
+          182.0
+        ]
+      ]
+    },
+    {
+      "name": "EC-capture-exhausted-0",
+      "outcome": "simulated-capture-exhausted",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 0,
+      "next_original_request": {
+        "op": "write-ecram",
+        "bank": 0,
+        "index": 4,
+        "value": 0
+      }
+    },
+    {
+      "name": "EC-capture-exhausted-1",
+      "outcome": "simulated-capture-exhausted",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 1,
+      "next_original_request": {
+        "op": "write-byte",
+        "address": 172,
+        "command": 0,
+        "value": 0
+      }
+    },
+    {
+      "name": "EC-capture-exhausted-12",
+      "outcome": "simulated-capture-exhausted",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 12,
+      "next_original_request": {
+        "op": "write-byte",
+        "address": 172,
+        "command": 0,
+        "value": 1
+      }
+    },
+    {
+      "name": "EC-capture-exhausted-23",
+      "outcome": "simulated-capture-exhausted",
+      "earlier_setters": 28,
+      "mc_setters": 0,
+      "transactions_consumed": 23,
+      "next_original_request": {
+        "op": "write-ecram",
+        "bank": 0,
+        "index": 4,
+        "value": 2
+      }
+    },
+    {
+      "name": "normal-entry-vector-file",
+      "outcome": "mc-refreshed",
+      "earlier_setters": 28,
+      "mc_setters": 14,
+      "writes": [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          52
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          4
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          3
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "11"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "22"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "1.25"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          6
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          11
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "31"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "42"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "2.5"
+        ]
+      ],
+      "rows": [
+        [
+          11.9,
+          22.7,
+          1.25,
+          2.9,
+          52.75,
+          239
+        ],
+        [
+          31.9,
+          42.7,
+          2.5,
+          1.9,
+          1,
+          182
+        ]
+      ]
+    },
+    {
+      "name": "normal-entry-EC-file",
+      "outcome": "mc-refreshed",
+      "earlier_setters": 28,
+      "mc_setters": 14,
+      "writes": [
+        [
+          "MC_VDD0",
+          "IOut Scale",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "Temp Scale",
+          34
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Up",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "DVID Slew Down",
+          2
+        ],
+        [
+          "MC_VDD0",
+          "VMin",
+          "281"
+        ],
+        [
+          "MC_VDD0",
+          "VMax",
+          "500"
+        ],
+        [
+          "MC_VDD0",
+          "Gamer LL Override MOhms",
+          "5.625"
+        ],
+        [
+          "MC_VDD1",
+          "IOut Scale",
+          3
+        ],
+        [
+          "MC_VDD1",
+          "Temp Scale",
+          1
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Up",
+          7
+        ],
+        [
+          "MC_VDD1",
+          "DVID Slew Down",
+          12
+        ],
+        [
+          "MC_VDD1",
+          "VMin",
+          "500"
+        ],
+        [
+          "MC_VDD1",
+          "VMax",
+          "703"
+        ],
+        [
+          "MC_VDD1",
+          "Gamer LL Override MOhms",
+          "19.98"
+        ]
+      ],
+      "transactions_consumed": 24,
+      "returned_matrix": [
+        [
+          281.25,
+          500.0,
+          5.625,
+          2.0,
+          34.0,
+          254.0
+        ],
+        [
+          500.0,
+          703.125,
+          19.98,
+          3.0,
+          1.0,
+          199.0
+        ]
+      ]
+    }
+  ]
+}

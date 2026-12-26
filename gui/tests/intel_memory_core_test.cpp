@@ -2,6 +2,7 @@
 #include "intel_memory_fixture.h"
 #include <algorithm>
 #include <cassert>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 
@@ -563,6 +564,213 @@ void temperatureLiveCoherency() {
         const auto s = read(d,&stop); assert(s.error == -ECANCELED && d.reads == call && s.registers.empty() && s.values.empty() && !d.writes);
     }
 }
+std::string quotedWord(std::uint64_t value) {
+    std::ostringstream s;
+    s << "\"0x" << std::hex << std::setw(16) << std::setfill('0') << value << '\"';
+    return s.str();
+}
+std::string adlCapture(unsigned mask, unsigned row, const std::string &transactions) {
+    std::string rtl;
+    // The two middle channels exercise a zero low byte and a top-byte-only hit.
+    const std::uint64_t present[] = {0,UINT64_C(0x1919191919191900),UINT64_C(0x2219191919191919),UINT64_C(0xff00ffffffffffff)};
+    for (unsigned i = 0; i < 4; ++i) {
+        if (i) rtl += ',';
+        rtl += quotedWord(mask & (1u << i) ? present[i] : UINT64_C(0xff19ff1919ff19ff));
+    }
+    return "{\"format\":\"octool-intel-adl-timings-v1\",\"cpu\":\"intel-06_b7\",\"host_bridge\":\"8086:a700\",\"rtl\":[" +
+        rtl + "],\"selected_row\":" + std::to_string(row) + ",\"transactions\":[" + transactions + "]}";
+}
+std::string adlCmd(const std::string &reads, bool fail = false) {
+    return "{\"request\":\"0x8003171e00000000\",\"reads\":[" + reads + (fail ? "],\"read_error\":true}" : "]}");
+}
+void adlSelectorAndFields() {
+    const unsigned ids[] = {1,3,2,4};
+    for (unsigned mask = 0; mask < 16; ++mask) {
+        unsigned row = 0;
+        for (unsigned slot = 0; slot < 4; ++slot) {
+            if (!(mask & (1u << slot))) continue;
+            const auto s = parseIntelMemoryCapture(adlCapture(mask,row++,""));
+            assert(s.valid && s.offline && s.adlMailbox && s.adlPresenceMask == mask && s.adlTargetId == ids[slot]);
+            assert(s.target.controller == slot/2 && s.target.channel == slot%2);
+            assert(s.registers.empty() && s.values.size() == 2 && s.values[0].error == -ENODATA && s.values[1].error == -ENODATA);
+        }
+        if (row < 4) assert(parseIntelMemoryCapture(adlCapture(mask,row,"")).error == -ENODEV);
+    }
+    for (unsigned code = 0; code < 4; ++code) for (unsigned ext = 0; ext < 32; ++ext) {
+        const auto other = "{\"request\":\"0x8003061e00000000\",\"reads\":[" + quotedWord(0xffffe0ff | (ext << 8)) + "]}";
+        const auto cmd = adlCmd("\"0x80000000ffffffff\"," + quotedWord(0xffffffe7 | (code << 3)));
+        const auto s = parseIntelMemoryCapture(adlCapture(6,0,other+","+cmd));
+        assert(s.valid && s.adlMailbox && s.adlTargetId == 3);
+        assert(!s.values[0].error && !s.values[1].error && s.values[0].encoded == code && s.values[1].encoded == ext);
+        const auto json = intelMemoryJson(s);
+        assert(json.find("\"display\":"+std::to_string(code+1)+",\"error\":0,\"confirmed\":true") != std::string::npos);
+        assert(json.find("\"display\":"+std::to_string(ext)+",\"error\":0,\"confirmed\":true") != std::string::npos);
+        assert(intelMemoryJson(parseIntelMemoryCapture(json)) == json);
+    }
+}
+void adlTraceErrors() {
+    const std::string busy = "\"0x80000000ffffffff\"", ready = "\"0x0000000000000010\"";
+    std::string polls;
+    for (unsigned i = 0; i < 100; ++i) { if (i) polls += ','; polls += busy; }
+    const auto parse = [](const std::string &tx) { return parseIntelMemoryCapture(adlCapture(6,0,tx)); };
+    const auto lastReady = parse(adlCmd(polls+","+ready));
+    assert(!lastReady.values[0].error && lastReady.values[0].encoded == 2 && lastReady.adlResults[0].originalDisplayReached);
+    const auto partial = parse(adlCmd(polls));
+    assert(partial.values[0].error == -ENODATA && partial.values[0].encoded == 3 && !partial.adlResults[0].originalDisplayReached);
+    const auto timeout = parse(adlCmd(polls+",\"0x8000000000000008\""));
+    assert(timeout.values[0].error == -ETIMEDOUT && timeout.values[0].encoded == 1 && timeout.adlResults[0].originalDisplayReached);
+    const auto denied = parse("{\"request\":\"0x8003061e00000000\",\"reads\":[\"0x0000000300001b00\"]}");
+    assert(denied.values[1].error == -EIO && denied.values[1].encoded == 27 && denied.adlResults[1].originalDisplayReached);
+    const auto deniedJson = intelMemoryJson(denied);
+    assert(deniedJson.find("\"encoded\":27,\"display\":27") != std::string::npos);
+    assert(deniedJson.find("\"confirmed\":false,\"original_display_reached\":true") != std::string::npos);
+    assert(deniedJson.find("\"completion_code\":3") != std::string::npos);
+    assert(parse(adlCmd(polls+","+busy+","+ready)).error == -EINVAL);
+    assert(parse(adlCmd(ready+","+busy)).error == -EINVAL);
+    assert(parse(adlCmd(ready,true)).error == -EINVAL);
+    assert(parse(adlCmd(polls+","+busy,true)).error == -EINVAL);
+    const auto failed = parse(adlCmd(busy,true));
+    assert(failed.valid && failed.values[0].error == -EIO && failed.values[1].error == -ENODATA);
+    assert(failed.adlResults[0].hasReply && !failed.adlResults[0].originalDisplayReached && !failed.adlResults[1].hasReply);
+    assert(intelMemoryJson(failed).find("\"encoded\":3,\"display\":4") != std::string::npos);
+    assert(intelMemoryJson(failed).find("\"encoded\":null,\"display\":null") != std::string::npos);
+    assert(parse(adlCmd(ready)+","+adlCmd(ready)).error == -EINVAL);
+    assert(parseIntelMemoryCapture(adlCapture(6,1,adlCmd(ready))).error == -EINVAL);
+    const auto raw = adlCapture(6,0,adlCmd(ready));
+    assert(parseIntelMemoryCapture(raw.substr(0,raw.size()-1)).error == -EINVAL);
+    for (const auto *id : {"06_b7", "a700"}) {
+        auto wrong = raw; wrong.replace(wrong.find(id), std::string(id).size(), "other");
+        assert(parseIntelMemoryCapture(wrong).error == -ENOTSUP);
+    }
+    for (const auto *from : {"8003171e00000000","8003171e","8003","171e"}) {
+        auto wrong = raw; wrong[wrong.find(from)+std::string(from).size()-1] = 'f';
+        assert(parseIntelMemoryCapture(wrong).error == -EINVAL);
+    }
+    const auto serialized = intelMemoryJson(parseIntelMemoryCapture(raw));
+    auto forged = serialized; forged.replace(forged.find("\"display\":3"),11,"\"display\":9");
+    assert(intelMemoryJson(parseIntelMemoryCapture(forged)) == serialized);
+    const auto wrapped = "{\"schema_version\":1,\"command\":\"intel-memory-decode\",\"ok\":true,\"error\":0,\"data\":{\"memory\":" + serialized + "}}";
+    assert(intelMemoryJson(parseIntelMemoryCapture(wrapped)) == serialized);
+    auto live = wrapped; live.replace(live.find("memory-decode"),13,"memory-read");
+    assert(parseIntelMemoryCapture(live).error == -EINVAL);
+}
+std::string adlTwoWindows(unsigned mask, unsigned row, const std::string &tx, const std::string &mmio) {
+    auto text = adlCapture(mask,row,tx);
+    text.replace(text.find("timings-v1"),10,"timings-v2");
+    if (!mmio.empty()) text.insert(text.size()-1,",\"tppd_mmio\":"+mmio);
+    return text;
+}
+void adlTppdSources() {
+    const std::string ext = "{\"request\":\"0x8003061e00000000\",\"field\":\"tRPab_ext\",\"reads\":[\"0x0000000000401a00\"]}";
+    const std::string ppd = "{\"request\":\"0x8003061e00000000\",\"field\":\"tPPD\",\"reads\":[\"0x80000000ffffffff\",\"0x0000000000701b00\"]}";
+    const std::string mc0 = "{\"offset\":\"0x0000e000\",\"raw\":\"0x00b00000\"}";
+    const std::string mc1 = "{\"offset\":\"0x0001e000\",\"raw\":\"0x00000000\"}";
+    const auto parse = [&](const std::string &tx, const std::string &mmio) { return parseIntelMemoryCapture(adlTwoWindows(6,0,tx,mmio)); };
+    const auto s = parse(ext+","+ppd,mc0);
+    assert(s.valid && s.version == 2 && s.values.size() == 4 && s.adlTargetId == 3 && s.target.channel == 1);
+    assert(s.values[1].encoded == 26 && s.values[2].encoded == 7 && s.values[3].encoded == 11);
+    assert(s.adlResults[1].lastReply == 0x401a00 && s.adlResults[2].lastReply == 0x701b00 && s.adlResults[3].lastReply == 0xb00000);
+    assert(std::string(intelAdlTppdComparison(s)) == "different");
+    const auto json = intelMemoryJson(s);
+    assert(json.find("\"source\":\"intel_adl_memtime::timings_adl3\"") != std::string::npos && json.find("\"source\":\"intel_memtime::timings_adl\"") != std::string::npos);
+    assert(intelMemoryJson(parseIntelMemoryCapture(json)) == json);
+    auto forged = json; forged.replace(forged.find("\"different\""),11,"\"same\"");
+    assert(intelMemoryJson(parseIntelMemoryCapture(forged)) == json);
+    const auto onlyMmio = parse(ext,mc0);
+    assert(onlyMmio.values[2].error == -ENODATA && !onlyMmio.adlResults[2].hasReply && onlyMmio.values[3].encoded == 11);
+    assert(std::string(intelAdlTppdComparison(onlyMmio)) == "missing");
+    auto noMailboxWindow = adlTwoWindows(6,0,"",mc0);
+    const std::string absentWindow = ",\"selected_row\":0,\"transactions\":[]";
+    noMailboxWindow.erase(noMailboxWindow.find(absentWindow),absentWindow.size());
+    const auto unselected = parseIntelMemoryCapture(noMailboxWindow);
+    assert(unselected.valid && !unselected.adl.hasSelection && !unselected.adlTargetId && !unselected.values[3].error && unselected.values[3].encoded == 11);
+    assert(intelMemoryJson(parseIntelMemoryCapture(intelMemoryJson(unselected))) == intelMemoryJson(unselected));
+    const auto onlyMailbox = parse(ppd,"");
+    assert(onlyMailbox.values[1].error == -ENODATA && onlyMailbox.values[2].encoded == 7 && onlyMailbox.values[3].error == -ENODATA);
+    auto incompleteFirst = ext;
+    incompleteFirst.replace(incompleteFirst.find("0000000000401a00"),16,"8000000000401a00");
+    const auto discontinuous = parse(incompleteFirst+","+ppd,mc0);
+    assert(discontinuous.valid && discontinuous.adlTppdPreviousRowIncomplete && !discontinuous.adlResults[2].originalDisplayReached);
+    assert(discontinuous.values[2].error == -EAGAIN && discontinuous.values[2].encoded == 7 && !discontinuous.values[3].error);
+    assert(std::string(intelAdlTppdComparison(discontinuous)) == "unconfirmed");
+    assert(parse(ppd+","+ppd,mc0).error == -EINVAL && parse(ext+","+ext,mc0).error == -EINVAL);
+    assert(parse(ppd,mc1).error == -EINVAL);
+    const auto match = parse(ppd,"{\"offset\":\"0x0000e000\",\"raw\":\"0xff7fffff\"}");
+    assert(std::string(intelAdlTppdComparison(match)) == "same");
+    for (unsigned mask = 0; mask < 16; ++mask) {
+        const auto selected = parseIntelMemoryCapture(adlTwoWindows(mask,0,"",mask & 3u ? mc0 : mc1));
+        assert(selected.valid && selected.adlTppdOffset == (mask & 3u ? 0xe000u : 0x1e000u));
+        assert(selected.values[3].error == 0 && selected.values[3].encoded == (mask & 3u ? 11u : 0u));
+        if (!mask) assert(!selected.adlTargetId && selected.values[2].error == -ENODEV);
+        assert(intelMemoryJson(parseIntelMemoryCapture(intelMemoryJson(selected))) == intelMemoryJson(selected));
+    }
+    assert(parseIntelMemoryCapture(adlTwoWindows(0,0,ppd,mc1)).error == -EINVAL);
+    assert(parse(ppd,"{\"offset\":\"0x0000e800\",\"raw\":\"0x00b00000\"}").error == -EINVAL);
+    auto wrongTx = ppd; wrongTx.replace(wrongTx.find("tPPD"),4,"CMD Rate");
+    assert(parse(wrongTx,mc0).error == -EINVAL);
+    auto failedTx = ppd; failedTx.replace(failedTx.find("0000000000701b00"),16,"0000000300701b00");
+    const auto rejected = parse(failedTx,mc0);
+    assert(rejected.values[2].encoded == 7 && rejected.values[2].error == -EIO && std::string(intelAdlTppdComparison(rejected)) == "unconfirmed");
+    const auto mappingFailure = parse(ppd,"{\"offset\":\"0x0000e000\",\"mapping_failed\":true}");
+    assert(mappingFailure.values[3].error == -EIO && mappingFailure.adlResults[3].hasReply && !mappingFailure.adlResults[3].lastReply);
+    assert(std::string(intelAdlTppdComparison(mappingFailure)) == "unconfirmed");
+    assert(intelMemoryJson(mappingFailure).find("\"raw\":null,\"accessor_return\":\"0x00000000\"") != std::string::npos);
+    const auto readFailure = parse(ppd,"{\"offset\":\"0x0000e000\",\"read_error\":true}");
+    assert(readFailure.values[3].error == -EIO && !readFailure.adlResults[3].hasReply && std::string(intelAdlTppdComparison(readFailure)) == "missing");
+    for (const auto *bad : {"{\"offset\":\"0x0000e000\"}","{\"offset\":\"0x0000e000\",\"raw\":\"0x0000000000000000\"}",
+             "{\"offset\":\"0x0000e000\",\"raw\":\"0x00000000\",\"read_error\":true}"}) assert(parse(ppd,bad).error == -EINVAL);
+}
+void adlKmodTppd() {
+    const auto parse = [](const std::string &record) {
+        return parseIntelMemoryCapture(adlTwoWindows(1,0,"","{\"offset\":\"0x0000e000\",\"kmod_result\":{" + record + "}}"));
+    };
+    const std::string ready = "\"completion_reads\":[\"0x0000000000000001\"]";
+    const std::string explicitWord = ",\"returned_word\":\"0xdeadbeef00b00000\"";
+    const auto failed = parse("\"completion_reads\":[\"0x0000000100000001\",\"0x0000000000000001\"]" + explicitWord + ",\"request_status\":\"error\"");
+    assert(failed.valid && failed.adl.tppdMmio.kmodCompleted() && failed.adlResults[3].originalDisplayReached);
+    assert(failed.values[3].encoded == 11 && failed.values[3].error == -EIO && failed.adlResults[3].lastReply == 0x00b00000);
+    const auto failedJson = intelMemoryJson(failed);
+    assert(failedJson.find("\"raw\":\"0x00b00000\",\"accessor_return\":\"0x00b00000\"") != std::string::npos);
+    assert(failedJson.find("\"backend\":\"kmod\",\"request_status\":\"error\",\"completion_reached\":true") != std::string::npos);
+    assert(intelMemoryJson(parseIntelMemoryCapture(failedJson)) == failedJson);
+    for (unsigned code = 0; code < 16; ++code) {
+        const auto word = UINT64_C(0xfffffffff00fffff) | (std::uint64_t(code) << 20);
+        const auto s = parse(ready + ",\"returned_word\":" + quotedWord(word) + ",\"request_status\":\"ok\"");
+        assert(s.valid && s.adl.tppdMmio.hasReturnedWord && s.values[3].encoded == code && !s.values[3].error);
+        assert(s.adlResults[3].hasReply && s.adlResults[3].lastReply == std::uint32_t(word));
+    }
+    const auto zero = parse(ready + ",\"returned_word\":\"0x0000000000000000\"");
+    assert(zero.valid && !zero.values[3].error && zero.adlResults[3].hasReply && zero.values[3].encoded == 0);
+    const auto unobserved = parse(ready + ",\"returned_word\":null");
+    assert(unobserved.valid && unobserved.adl.tppdMmio.kmodCompleted() && unobserved.values[3].error == -ENODATA);
+    assert(!unobserved.adlResults[3].hasReply && !unobserved.adlResults[3].originalDisplayReached);
+    const auto unknownJson = intelMemoryJson(unobserved);
+    assert(unknownJson.find("\"raw\":null,\"accessor_return\":null,\"encoded\":null,\"display\":null") != std::string::npos);
+    assert(intelMemoryJson(parse(ready)) == unknownJson);
+    const auto noStatus = parse("\"completion_reads\":[]" + explicitWord);
+    assert(noStatus.valid && !noStatus.adlResults[3].hasReply && noStatus.values[3].error == -ENODATA);
+    std::string pending;
+    for (unsigned i = 0; i < 125; ++i) {
+        if (i) pending += ',';
+        pending += quotedWord(i % 3 == 0 ? UINT64_C(0x100000001) : i % 3 == 1 ? 2 : UINT64_MAX);
+    }
+    const auto stillWaiting = parse("\"completion_reads\":["+pending+"]"+explicitWord);
+    assert(stillWaiting.valid && stillWaiting.values[3].error == -EAGAIN && !stillWaiting.adlResults[3].originalDisplayReached);
+    const auto finallyReady = parse("\"completion_reads\":["+pending+",\"0x0000000000000001\"]"+explicitWord);
+    assert(finallyReady.valid && !finallyReady.values[3].error && finallyReady.values[3].encoded == 11);
+    const auto earlyReady = parse("\"completion_reads\":[\"0x0000000000000001\",\"0x0000000000000002\"]"+explicitWord);
+    assert(earlyReady.valid && earlyReady.adl.tppdMmio.kmodSamplesConsumed() == 1 && earlyReady.values[3].encoded == 11);
+    assert(intelMemoryJson(earlyReady).find("\"samples_consumed\":1,\"last_completion\":\"0x0000000000000001\"") != std::string::npos);
+    for (const auto &bad : {ready+",\"request_status\":\"unknown\"", ready+",\"returned_word\":0", ready+",\"returned_word\":\"0x00000000\"",
+                            ready+",\"unrecognized\":false",
+                            std::string("\"completion_reads\":\"0x0000000000000001\"")}) assert(parse(bad).error == -EINVAL);
+    const auto mixed = adlTwoWindows(1,0,"","{\"offset\":\"0x0000e000\",\"mapping_failed\":true,\"kmod_result\":{ "+ready+"}}");
+    assert(parseIntelMemoryCapture(mixed).error == -EINVAL);
+    std::string large;
+    for (unsigned i = 0; i < 3085; ++i) { if (i) large += ','; large += "\"0x0000000000000002\""; }
+    const auto tooLarge = parse("\"completion_reads\":["+large+"]");
+    assert(tooLarge.error == -EINVAL && tooLarge.detail.find("64 KiB") != std::string::npos);
+}
 }
 int main() {
     golden(); routing(); malformedRegisters(); presenceAndType(); zerosAndUnused(); gearEncodings(); roundtrip(); malformedJson();
@@ -572,5 +780,6 @@ int main() {
     ddrioGoldenAndUnits(); ddrioBoundaryAndIsolation(); ddrioCaptureAndFailure();
     odtRanksAndGolden(); odtPinIsolation(); writeDelayBoundariesAndUnits(); odtCaptureIntegrity(); odtLiveFailuresAndCancellation();
     temperatureCodesAndPresence(); temperatureIsolationAndUnits(); temperatureCaptureIntegrity(); temperatureLiveCoherency();
-    std::cout << "35 Intel memory scenario groups passed\n";
+    adlSelectorAndFields(); adlTraceErrors(); adlTppdSources(); adlKmodTppd();
+    std::cout << "39 Intel memory scenario groups passed\n";
 }

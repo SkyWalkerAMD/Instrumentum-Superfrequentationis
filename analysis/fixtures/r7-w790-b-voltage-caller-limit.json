@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "vcore-fivra-voltage-apply",
+  "inputs": {
+    "source_build": "windows-1506",
+    "edits": {"lineEdit_2": "2801"},
+    "readbacks": {"vcore": null, "fivra": null},
+    "include_trace": true
+  }
+}

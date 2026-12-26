@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "tvb-write",
+  "inputs": {
+    "pci_device": 42752,
+    "hedt_bdf": -1,
+    "combo_index": 17,
+    "edit": "1",
+    "reads": [
+      "0x8000000000000100",
+      "0x000000000000abcd",
+      "0x800000fe12345600",
+      "0x0000000011111111",
+      "0x000000feaaaaaaa0"
+    ],
+    "set_accepts": [false, true]
+  }
+}

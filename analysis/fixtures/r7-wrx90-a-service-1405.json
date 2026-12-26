@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "tmc-slot5-service-1405",
+  "inputs": {
+    "firmware": "MBEC-X690-0139",
+    "phase": 3,
+    "active_word": 328,
+    "queued_word": 336,
+    "request_word": 324,
+    "slot4_pending": true
+  }
+}

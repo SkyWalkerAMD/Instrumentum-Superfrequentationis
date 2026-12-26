@@ -1,0 +1,3187 @@
+{
+  "counts": {
+    "by_edition": {
+      "elf": {
+        "executed_original_instructions": 1814,
+        "original_scenarios": 35
+      },
+      "windows": {
+        "executed_original_instructions": 2566,
+        "original_scenarios": 35
+      }
+    },
+    "distinct_single_consumer_inputs": 33,
+    "offline_example_snapshots": 7,
+    "offline_model_cases": 140,
+    "original_instructions": 4380,
+    "original_scenarios": 70,
+    "paired_normal_scenarios": 35,
+    "source_range_digests": 14,
+    "static_instruction_anchors": 44
+  },
+  "findings": [
+    "Both PCI predicates read the 16-bit host vendor first. Only an Intel vendor triggers a separate 16-bit device read. The decision consumes the low word and returns a boolean.",
+    "Each timing row receives one DWORD. Ordinals 2 and 3 use the same offset in the selected bank but have separate calls and samples. tRFC emits bits 30:18 of its sample and tREFi emits bits 17:0 of its own sample. Each row requires its own observation.",
+    "Both thermal getters zero both output words and extract bits 23:16 from the supplied low word. The next instruction after each fixed read loads that word directly. The getter emits the configured default thermal target."
+  ],
+  "fixed_snapshot": {
+    "contract": "Each record identifies one field and provenance (edition, source and bank/ordinal where applicable). captured_le holds explicit contiguous little-endian bytes. native_length is a separately supplied count or null. status is independent from both. complete_ok requires ok plus all fixed-width bytes. value_from_captured_bits is available once all bits used by the field have arrived, even if the full sample remains incomplete or unconfirmed. A failed result with bytes retains those supplied bytes. A pending, unavailable or unattempted read has no completed payload or reported length.",
+    "example_snapshots": [
+      {
+        "edition": "offline model",
+        "name": "Intel identity, second field captured",
+        "records": [
+          {
+            "captured_bytes": 2,
+            "captured_le": "8680",
+            "complete_ok": true,
+            "field": "host_bridge_vendor",
+            "native_extent": "full",
+            "native_length": 2,
+            "payload_coverage": "complete",
+            "reported_short": false,
+            "source": "host PCI identity",
+            "status": "ok",
+            "value_from_captured_bits": 32902
+          },
+          {
+            "captured_bytes": 2,
+            "captured_le": "00a7",
+            "complete_ok": true,
+            "field": "host_bridge_device",
+            "native_extent": "full",
+            "native_length": 2,
+            "payload_coverage": "complete",
+            "reported_short": false,
+            "source": "host PCI identity",
+            "status": "ok",
+            "value_from_captured_bits": 42752
+          }
+        ]
+      },
+      {
+        "edition": "offline model",
+        "name": "AMD identity, comparison skipped device word",
+        "records": [
+          {
+            "captured_bytes": 2,
+            "captured_le": "2210",
+            "complete_ok": true,
+            "field": "host_bridge_vendor",
+            "native_extent": "unreported",
+            "native_length": null,
+            "payload_coverage": "complete",
+            "reported_short": null,
+            "source": "host PCI identity",
+            "status": "ok",
+            "value_from_captured_bits": 4130
+          },
+          {
+            "captured_bytes": 0,
+            "captured_le": "",
+            "complete_ok": false,
+            "field": "host_bridge_device",
+            "native_extent": "unreported",
+            "native_length": null,
+            "payload_coverage": "none",
+            "reported_short": null,
+            "source": "host PCI identity",
+            "status": "not_attempted",
+            "value_from_captured_bits": null
+          }
+        ]
+      },
+      {
+        "bank": 0,
+        "edition": "offline model",
+        "name": "Two independent controller samples",
+        "records": [
+          {
+            "captured_bytes": 4,
+            "captured_le": "c0f30008",
+            "complete_ok": true,
+            "field": "adl_trfc",
+            "native_extent": "unreported",
+            "native_length": null,
+            "payload_coverage": "complete",
+            "reported_short": null,
+            "source": "ADL memory timing report",
+            "status": "ok",
+            "value_from_captured_bits": 512
+          },
+          {
+            "captured_bytes": 4,
+            "captured_le": "e0790006",
+            "complete_ok": true,
+            "field": "adl_trefi",
+            "native_extent": "unreported",
+            "native_length": null,
+            "payload_coverage": "complete",
+            "reported_short": null,
+            "source": "ADL memory timing report",
+            "status": "ok",
+            "value_from_captured_bits": 31200
+          }
+        ]
+      },
+      {
+        "bank": 1,
+        "edition": "offline model",
+        "name": "Second timing result pending after first result",
+        "records": [
+          {
+            "captured_bytes": 4,
+            "captured_le": "c0f30008",
+            "complete_ok": true,
+            "field": "adl_trfc",
+            "native_extent": "unreported",
+            "native_length": null,
+            "payload_coverage": "complete",
+            "reported_short": null,
+            "source": "ADL memory timing report",
+            "status": "ok",
+            "value_from_captured_bits": 512
+          },
+          {
+            "captured_bytes": 0,
+            "captured_le": "",
+            "complete_ok": false,
+            "field": "adl_trefi",
+            "native_extent": "unreported",
+            "native_length": null,
+            "payload_coverage": "none",
+            "reported_short": null,
+            "source": "ADL memory timing report",
+            "status": "pending",
+            "value_from_captured_bits": null
+          }
+        ]
+      },
+      {
+        "edition": "offline model",
+        "name": "Three-byte thermal capture from complete transfer",
+        "records": [
+          {
+            "captured_bytes": 3,
+            "captured_le": "000064",
+            "complete_ok": false,
+            "field": "default_tcc",
+            "native_extent": "full",
+            "native_length": 8,
+            "payload_coverage": "prefix",
+            "reported_short": false,
+            "source": "default TCC target getter",
+            "status": "ok",
+            "value_from_captured_bits": 100
+          }
+        ]
+      },
+      {
+        "edition": "offline model",
+        "name": "Three-byte thermal transfer",
+        "records": [
+          {
+            "captured_bytes": 3,
+            "captured_le": "000064",
+            "complete_ok": false,
+            "field": "default_tcc",
+            "native_extent": "short",
+            "native_length": 3,
+            "payload_coverage": "prefix",
+            "reported_short": true,
+            "source": "default TCC target getter",
+            "status": "ok",
+            "value_from_captured_bits": 100
+          }
+        ]
+      },
+      {
+        "edition": "offline model",
+        "name": "Same complete thermal bytes with error status",
+        "records": [
+          {
+            "captured_bytes": 8,
+            "captured_le": "0000640000000000",
+            "complete_ok": false,
+            "field": "default_tcc",
+            "native_extent": "unreported",
+            "native_length": null,
+            "payload_coverage": "complete",
+            "reported_short": null,
+            "source": "default TCC target getter",
+            "status": "error",
+            "value_from_captured_bits": 100
+          }
+        ]
+      }
+    ],
+    "fields": {
+      "adl_trefi": {
+        "high_bit": 17,
+        "low_bit": 0,
+        "width_bytes": 4
+      },
+      "adl_trfc": {
+        "high_bit": 30,
+        "low_bit": 18,
+        "width_bytes": 4
+      },
+      "default_tcc": {
+        "high_bit": 23,
+        "low_bit": 16,
+        "width_bytes": 8
+      },
+      "host_bridge_device": {
+        "high_bit": 15,
+        "low_bit": 0,
+        "width_bytes": 2
+      },
+      "host_bridge_vendor": {
+        "high_bit": 15,
+        "low_bit": 0,
+        "width_bytes": 2
+      }
+    },
+    "model_cases": [
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "zero",
+        "native_length": 0,
+        "payload_coverage": "none",
+        "reported_short": true,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "full",
+        "native_length": 2,
+        "payload_coverage": "none",
+        "reported_short": false,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "86",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "short",
+        "native_length": 1,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "86",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "full",
+        "native_length": 2,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "86",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "86",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "86",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "8680",
+        "complete_ok": true,
+        "field": "host_bridge_vendor",
+        "native_extent": "full",
+        "native_length": 2,
+        "payload_coverage": "complete",
+        "reported_short": false,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": 32902
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "8680",
+        "complete_ok": true,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": 32902
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "8680",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "unknown",
+        "value_from_captured_bits": 32902
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "8680",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "error",
+        "value_from_captured_bits": 32902
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "not_attempted",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "pending",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_vendor",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "unavailable",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": true,
+        "field": "host_bridge_vendor",
+        "native_extent": "full",
+        "native_length": 2,
+        "payload_coverage": "complete",
+        "reported_short": false,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": 0
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "zero",
+        "native_length": 0,
+        "payload_coverage": "none",
+        "reported_short": true,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "full",
+        "native_length": 2,
+        "payload_coverage": "none",
+        "reported_short": false,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "short",
+        "native_length": 1,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "full",
+        "native_length": 2,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "00a7",
+        "complete_ok": true,
+        "field": "host_bridge_device",
+        "native_extent": "full",
+        "native_length": 2,
+        "payload_coverage": "complete",
+        "reported_short": false,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": 42752
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "00a7",
+        "complete_ok": true,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": 42752
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "00a7",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "unknown",
+        "value_from_captured_bits": 42752
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "00a7",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "error",
+        "value_from_captured_bits": 42752
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "not_attempted",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "pending",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "host_bridge_device",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "host PCI identity",
+        "status": "unavailable",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": true,
+        "field": "host_bridge_device",
+        "native_extent": "full",
+        "native_length": 2,
+        "payload_coverage": "complete",
+        "reported_short": false,
+        "source": "host PCI identity",
+        "status": "ok",
+        "value_from_captured_bits": 0
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "zero",
+        "native_length": 0,
+        "payload_coverage": "none",
+        "reported_short": true,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "none",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "short",
+        "native_length": 1,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "short",
+        "native_length": 2,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "0000c0",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "short",
+        "native_length": 3,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "0000c0",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "0000c0",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "0000c0",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "0000c0",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "0000c008",
+        "complete_ok": true,
+        "field": "adl_trfc",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "complete",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": 560
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "0000c008",
+        "complete_ok": true,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": 560
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "0000c008",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unknown",
+        "value_from_captured_bits": 560
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "0000c008",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "error",
+        "value_from_captured_bits": 560
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "not_attempted",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "pending",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trfc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unavailable",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "00000000",
+        "complete_ok": true,
+        "field": "adl_trfc",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "complete",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": 0
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "zero",
+        "native_length": 0,
+        "payload_coverage": "none",
+        "reported_short": true,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "none",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "c0",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "short",
+        "native_length": 1,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "c0",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "c0",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "c0",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "c0",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "c0f3",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "short",
+        "native_length": 2,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "c0f3",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "c0f3",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "c0f3",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "c0f3",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "c0f300",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "short",
+        "native_length": 3,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": 62400
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "c0f300",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": 62400
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "c0f300",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": 62400
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "c0f300",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unknown",
+        "value_from_captured_bits": 62400
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "c0f300",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "error",
+        "value_from_captured_bits": 62400
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "c0f30000",
+        "complete_ok": true,
+        "field": "adl_trefi",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "complete",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": 62400
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "c0f30000",
+        "complete_ok": true,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": 62400
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "c0f30000",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unknown",
+        "value_from_captured_bits": 62400
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "c0f30000",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "error",
+        "value_from_captured_bits": 62400
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "not_attempted",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "pending",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "adl_trefi",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "ADL memory timing report",
+        "status": "unavailable",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "00000000",
+        "complete_ok": true,
+        "field": "adl_trefi",
+        "native_extent": "full",
+        "native_length": 4,
+        "payload_coverage": "complete",
+        "reported_short": false,
+        "source": "ADL memory timing report",
+        "status": "ok",
+        "value_from_captured_bits": 0
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "zero",
+        "native_length": 0,
+        "payload_coverage": "none",
+        "reported_short": true,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "full",
+        "native_length": 8,
+        "payload_coverage": "none",
+        "reported_short": false,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "short",
+        "native_length": 1,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "full",
+        "native_length": 8,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 1,
+        "captured_le": "00",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "short",
+        "native_length": 2,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "full",
+        "native_length": 8,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "unknown",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 2,
+        "captured_le": "0000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "error",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "000064",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "short",
+        "native_length": 3,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "000064",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "full",
+        "native_length": 8,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "000064",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "000064",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "unknown",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 3,
+        "captured_le": "000064",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "error",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "00006400",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "short",
+        "native_length": 4,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "00006400",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "full",
+        "native_length": 8,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "00006400",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "00006400",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "unknown",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 4,
+        "captured_le": "00006400",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "error",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 5,
+        "captured_le": "0000640000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "short",
+        "native_length": 5,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 5,
+        "captured_le": "0000640000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "full",
+        "native_length": 8,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 5,
+        "captured_le": "0000640000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 5,
+        "captured_le": "0000640000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "unknown",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 5,
+        "captured_le": "0000640000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "error",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 6,
+        "captured_le": "000064000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "short",
+        "native_length": 6,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 6,
+        "captured_le": "000064000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "full",
+        "native_length": 8,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 6,
+        "captured_le": "000064000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 6,
+        "captured_le": "000064000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "unknown",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 6,
+        "captured_le": "000064000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "error",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 7,
+        "captured_le": "00006400000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "short",
+        "native_length": 7,
+        "payload_coverage": "prefix",
+        "reported_short": true,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 7,
+        "captured_le": "00006400000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "full",
+        "native_length": 8,
+        "payload_coverage": "prefix",
+        "reported_short": false,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 7,
+        "captured_le": "00006400000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 7,
+        "captured_le": "00006400000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "unknown",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 7,
+        "captured_le": "00006400000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "prefix",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "error",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 8,
+        "captured_le": "0000640000000000",
+        "complete_ok": true,
+        "field": "default_tcc",
+        "native_extent": "full",
+        "native_length": 8,
+        "payload_coverage": "complete",
+        "reported_short": false,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 8,
+        "captured_le": "0000640000000000",
+        "complete_ok": true,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 8,
+        "captured_le": "0000640000000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "unknown",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 8,
+        "captured_le": "0000640000000000",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "complete",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "error",
+        "value_from_captured_bits": 100
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "not_attempted",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "pending",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 0,
+        "captured_le": "",
+        "complete_ok": false,
+        "field": "default_tcc",
+        "native_extent": "unreported",
+        "native_length": null,
+        "payload_coverage": "none",
+        "reported_short": null,
+        "source": "default TCC target getter",
+        "status": "unavailable",
+        "value_from_captured_bits": null
+      },
+      {
+        "captured_bytes": 8,
+        "captured_le": "0000000000000000",
+        "complete_ok": true,
+        "field": "default_tcc",
+        "native_extent": "full",
+        "native_length": 8,
+        "payload_coverage": "complete",
+        "reported_short": false,
+        "source": "default TCC target getter",
+        "status": "ok",
+        "value_from_captured_bits": 0
+      }
+    ],
+    "status_values": [
+      "ok",
+      "error",
+      "unknown",
+      "pending",
+      "unavailable",
+      "not_attempted"
+    ]
+  },
+  "hardware_accessed": false,
+  "original_cases": {
+    "identity": [
+      {
+        "device": "0xa700",
+        "original": {
+          "elf": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 26,
+            "selected": true
+          },
+          "windows": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 23,
+            "selected": true
+          }
+        },
+        "vendor": "0x8086"
+      },
+      {
+        "device": "0xa703",
+        "original": {
+          "elf": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 26,
+            "selected": true
+          },
+          "windows": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 23,
+            "selected": true
+          }
+        },
+        "vendor": "0x8086"
+      },
+      {
+        "device": "0x4648",
+        "original": {
+          "elf": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 22,
+            "selected": true
+          },
+          "windows": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 21,
+            "selected": true
+          }
+        },
+        "vendor": "0x8086"
+      },
+      {
+        "device": "0x4660",
+        "original": {
+          "elf": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 24,
+            "selected": true
+          },
+          "windows": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 21,
+            "selected": true
+          }
+        },
+        "vendor": "0x8086"
+      },
+      {
+        "device": "0x4668",
+        "original": {
+          "elf": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 22,
+            "selected": true
+          },
+          "windows": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 21,
+            "selected": true
+          }
+        },
+        "vendor": "0x8086"
+      },
+      {
+        "device": "0x3251",
+        "original": {
+          "elf": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 26,
+            "selected": false
+          },
+          "windows": {
+            "consumed": [
+              "host_bridge_vendor",
+              "host_bridge_device"
+            ],
+            "original_instructions": 23,
+            "selected": false
+          }
+        },
+        "vendor": "0x8086"
+      },
+      {
+        "device": "0x14d8",
+        "original": {
+          "elf": {
+            "consumed": [
+              "host_bridge_vendor"
+            ],
+            "original_instructions": 12,
+            "selected": false
+          },
+          "windows": {
+            "consumed": [
+              "host_bridge_vendor"
+            ],
+            "original_instructions": 10,
+            "selected": false
+          }
+        },
+        "vendor": "0x1022"
+      }
+    ],
+    "thermal": [
+      {
+        "fixed_sample_le": "0000550000000000",
+        "original": {
+          "elf": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 17,
+            "value": 85
+          },
+          "windows": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 13,
+            "value": 85
+          }
+        }
+      },
+      {
+        "fixed_sample_le": "00005a0300000000",
+        "original": {
+          "elf": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 17,
+            "value": 90
+          },
+          "windows": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 13,
+            "value": 90
+          }
+        }
+      },
+      {
+        "fixed_sample_le": "00005f0000000000",
+        "original": {
+          "elf": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 17,
+            "value": 95
+          },
+          "windows": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 13,
+            "value": 95
+          }
+        }
+      },
+      {
+        "fixed_sample_le": "00005f0500000000",
+        "original": {
+          "elf": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 17,
+            "value": 95
+          },
+          "windows": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 13,
+            "value": 95
+          }
+        }
+      },
+      {
+        "fixed_sample_le": "0000640000000000",
+        "original": {
+          "elf": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 17,
+            "value": 100
+          },
+          "windows": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 13,
+            "value": 100
+          }
+        }
+      },
+      {
+        "fixed_sample_le": "0000640500000000",
+        "original": {
+          "elf": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 17,
+            "value": 100
+          },
+          "windows": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 13,
+            "value": 100
+          }
+        }
+      },
+      {
+        "fixed_sample_le": "0000690000000000",
+        "original": {
+          "elf": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 17,
+            "value": 105
+          },
+          "windows": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 13,
+            "value": 105
+          }
+        }
+      },
+      {
+        "fixed_sample_le": "00006e0000000000",
+        "original": {
+          "elf": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 17,
+            "value": 110
+          },
+          "windows": {
+            "consumed": [
+              "default_tcc"
+            ],
+            "original_instructions": 13,
+            "value": 110
+          }
+        }
+      }
+    ],
+    "timing": [
+      {
+        "bank": 0,
+        "fixed_sample_le": "e0790006",
+        "ordinal": 2,
+        "original": {
+          "elf": {
+            "label": "tRFC",
+            "original_instructions": 75,
+            "requested_offset": "0xe43c",
+            "value": 384
+          },
+          "windows": {
+            "label": "tRFC",
+            "original_instructions": 115,
+            "requested_offset": "0xe43c",
+            "value": 384
+          }
+        },
+        "sequence": 0
+      },
+      {
+        "bank": 0,
+        "fixed_sample_le": "e0790006",
+        "ordinal": 3,
+        "original": {
+          "elf": {
+            "label": "tREFi",
+            "original_instructions": 77,
+            "requested_offset": "0xe43c",
+            "value": 31200
+          },
+          "windows": {
+            "label": "tREFi",
+            "original_instructions": 117,
+            "requested_offset": "0xe43c",
+            "value": 31200
+          }
+        },
+        "sequence": 0
+      },
+      {
+        "bank": 0,
+        "fixed_sample_le": "c0f3c008",
+        "ordinal": 2,
+        "original": {
+          "elf": {
+            "label": "tRFC",
+            "original_instructions": 75,
+            "requested_offset": "0xe43c",
+            "value": 560
+          },
+          "windows": {
+            "label": "tRFC",
+            "original_instructions": 115,
+            "requested_offset": "0xe43c",
+            "value": 560
+          }
+        },
+        "sequence": 1
+      },
+      {
+        "bank": 0,
+        "fixed_sample_le": "e0790006",
+        "ordinal": 3,
+        "original": {
+          "elf": {
+            "label": "tREFi",
+            "original_instructions": 77,
+            "requested_offset": "0xe43c",
+            "value": 31200
+          },
+          "windows": {
+            "label": "tREFi",
+            "original_instructions": 117,
+            "requested_offset": "0xe43c",
+            "value": 31200
+          }
+        },
+        "sequence": 1
+      },
+      {
+        "bank": 0,
+        "fixed_sample_le": "e0792008",
+        "ordinal": 2,
+        "original": {
+          "elf": {
+            "label": "tRFC",
+            "original_instructions": 75,
+            "requested_offset": "0xe43c",
+            "value": 520
+          },
+          "windows": {
+            "label": "tRFC",
+            "original_instructions": 115,
+            "requested_offset": "0xe43c",
+            "value": 520
+          }
+        },
+        "sequence": 2
+      },
+      {
+        "bank": 0,
+        "fixed_sample_le": "ffffb009",
+        "ordinal": 3,
+        "original": {
+          "elf": {
+            "label": "tREFi",
+            "original_instructions": 77,
+            "requested_offset": "0xe43c",
+            "value": 65535
+          },
+          "windows": {
+            "label": "tREFi",
+            "original_instructions": 117,
+            "requested_offset": "0xe43c",
+            "value": 65535
+          }
+        },
+        "sequence": 2
+      },
+      {
+        "bank": 0,
+        "fixed_sample_le": "20498007",
+        "ordinal": 2,
+        "original": {
+          "elf": {
+            "label": "tRFC",
+            "original_instructions": 75,
+            "requested_offset": "0xe43c",
+            "value": 480
+          },
+          "windows": {
+            "label": "tRFC",
+            "original_instructions": 115,
+            "requested_offset": "0xe43c",
+            "value": 480
+          }
+        },
+        "sequence": 3
+      },
+      {
+        "bank": 0,
+        "fixed_sample_le": "0000c108",
+        "ordinal": 3,
+        "original": {
+          "elf": {
+            "label": "tREFi",
+            "original_instructions": 77,
+            "requested_offset": "0xe43c",
+            "value": 65536
+          },
+          "windows": {
+            "label": "tREFi",
+            "original_instructions": 117,
+            "requested_offset": "0xe43c",
+            "value": 65536
+          }
+        },
+        "sequence": 3
+      },
+      {
+        "bank": 0,
+        "fixed_sample_le": "3812b109",
+        "ordinal": 2,
+        "original": {
+          "elf": {
+            "label": "tRFC",
+            "original_instructions": 75,
+            "requested_offset": "0xe43c",
+            "value": 620
+          },
+          "windows": {
+            "label": "tRFC",
+            "original_instructions": 115,
+            "requested_offset": "0xe43c",
+            "value": 620
+          }
+        },
+        "sequence": 4
+      },
+      {
+        "bank": 0,
+        "fixed_sample_le": "80e78107",
+        "ordinal": 3,
+        "original": {
+          "elf": {
+            "label": "tREFi",
+            "original_instructions": 77,
+            "requested_offset": "0xe43c",
+            "value": 124800
+          },
+          "windows": {
+            "label": "tREFi",
+            "original_instructions": 117,
+            "requested_offset": "0xe43c",
+            "value": 124800
+          }
+        },
+        "sequence": 4
+      },
+      {
+        "bank": 1,
+        "fixed_sample_le": "e0790006",
+        "ordinal": 2,
+        "original": {
+          "elf": {
+            "label": "tRFC",
+            "original_instructions": 75,
+            "requested_offset": "0x1e43c",
+            "value": 384
+          },
+          "windows": {
+            "label": "tRFC",
+            "original_instructions": 115,
+            "requested_offset": "0x1e43c",
+            "value": 384
+          }
+        },
+        "sequence": 0
+      },
+      {
+        "bank": 1,
+        "fixed_sample_le": "e0790006",
+        "ordinal": 3,
+        "original": {
+          "elf": {
+            "label": "tREFi",
+            "original_instructions": 77,
+            "requested_offset": "0x1e43c",
+            "value": 31200
+          },
+          "windows": {
+            "label": "tREFi",
+            "original_instructions": 117,
+            "requested_offset": "0x1e43c",
+            "value": 31200
+          }
+        },
+        "sequence": 0
+      },
+      {
+        "bank": 1,
+        "fixed_sample_le": "c0f3c008",
+        "ordinal": 2,
+        "original": {
+          "elf": {
+            "label": "tRFC",
+            "original_instructions": 75,
+            "requested_offset": "0x1e43c",
+            "value": 560
+          },
+          "windows": {
+            "label": "tRFC",
+            "original_instructions": 115,
+            "requested_offset": "0x1e43c",
+            "value": 560
+          }
+        },
+        "sequence": 1
+      },
+      {
+        "bank": 1,
+        "fixed_sample_le": "e0790006",
+        "ordinal": 3,
+        "original": {
+          "elf": {
+            "label": "tREFi",
+            "original_instructions": 77,
+            "requested_offset": "0x1e43c",
+            "value": 31200
+          },
+          "windows": {
+            "label": "tREFi",
+            "original_instructions": 117,
+            "requested_offset": "0x1e43c",
+            "value": 31200
+          }
+        },
+        "sequence": 1
+      },
+      {
+        "bank": 1,
+        "fixed_sample_le": "e0792008",
+        "ordinal": 2,
+        "original": {
+          "elf": {
+            "label": "tRFC",
+            "original_instructions": 75,
+            "requested_offset": "0x1e43c",
+            "value": 520
+          },
+          "windows": {
+            "label": "tRFC",
+            "original_instructions": 115,
+            "requested_offset": "0x1e43c",
+            "value": 520
+          }
+        },
+        "sequence": 2
+      },
+      {
+        "bank": 1,
+        "fixed_sample_le": "ffffb009",
+        "ordinal": 3,
+        "original": {
+          "elf": {
+            "label": "tREFi",
+            "original_instructions": 77,
+            "requested_offset": "0x1e43c",
+            "value": 65535
+          },
+          "windows": {
+            "label": "tREFi",
+            "original_instructions": 117,
+            "requested_offset": "0x1e43c",
+            "value": 65535
+          }
+        },
+        "sequence": 2
+      },
+      {
+        "bank": 1,
+        "fixed_sample_le": "20498007",
+        "ordinal": 2,
+        "original": {
+          "elf": {
+            "label": "tRFC",
+            "original_instructions": 75,
+            "requested_offset": "0x1e43c",
+            "value": 480
+          },
+          "windows": {
+            "label": "tRFC",
+            "original_instructions": 115,
+            "requested_offset": "0x1e43c",
+            "value": 480
+          }
+        },
+        "sequence": 3
+      },
+      {
+        "bank": 1,
+        "fixed_sample_le": "0000c108",
+        "ordinal": 3,
+        "original": {
+          "elf": {
+            "label": "tREFi",
+            "original_instructions": 77,
+            "requested_offset": "0x1e43c",
+            "value": 65536
+          },
+          "windows": {
+            "label": "tREFi",
+            "original_instructions": 117,
+            "requested_offset": "0x1e43c",
+            "value": 65536
+          }
+        },
+        "sequence": 3
+      },
+      {
+        "bank": 1,
+        "fixed_sample_le": "3812b109",
+        "ordinal": 2,
+        "original": {
+          "elf": {
+            "label": "tRFC",
+            "original_instructions": 75,
+            "requested_offset": "0x1e43c",
+            "value": 620
+          },
+          "windows": {
+            "label": "tRFC",
+            "original_instructions": 115,
+            "requested_offset": "0x1e43c",
+            "value": 620
+          }
+        },
+        "sequence": 4
+      },
+      {
+        "bank": 1,
+        "fixed_sample_le": "80e78107",
+        "ordinal": 3,
+        "original": {
+          "elf": {
+            "label": "tREFi",
+            "original_instructions": 77,
+            "requested_offset": "0x1e43c",
+            "value": 124800
+          },
+          "windows": {
+            "label": "tREFi",
+            "original_instructions": 117,
+            "requested_offset": "0x1e43c",
+            "value": 124800
+          }
+        },
+        "sequence": 4
+      }
+    ]
+  },
+  "original_process_executed": false,
+  "original_scope": [
+    "Both complete PCI predicates and default TCC getters execute with successful fixed-value callbacks.",
+    "For timing ordinals 2 and 3, original application instructions run from row lookup through the numeric stream argument. Descriptor values and label strings come from the same pinned original, materialized in local vector layouts. The stream, clocked hardware and read accessors are boundary callbacks. Window creation, text publication and other rows are outside this replay.",
+    "Original instruction counts exclude synthetic return stubs and stop before the number insertion in timing rows. All original scenarios use ordinary completed reads. Partial and failed captures exercise the separate offline model."
+  ],
+  "previous_evidence": {
+    "archived_source_sha256_lf": {
+      "docs/validation/r6-wrx90-b-rea.json": "be23b26d5b6ed3f9f6e99d24610271f8f9cca694f448120a2c16c22e9061f274",
+      "docs/validation/r6-z790-a-rea.json": "557899eb53cf91a0c23de11320e5249d00fa29e102f1ca8443721ddab61ce81f",
+      "docs/validation/r6-z790-b-rea.json": "9482cb000a4a8b4f36dc017de3cb2df37dbc2de68e24e154013820c9ce87678c"
+    },
+    "baseline_commit": "ef08469",
+    "linux_native_read": {
+      "interpretation": "The archived Linux read returns a byte count or an error. A shorter successful transfer only establishes its returned prefix. The length is absent from the thermal getter's two output arguments.",
+      "prior_evidence": "r6-z790-b-rea.json / wrapper_cases",
+      "recorded_transfer_results": [
+        -1,
+        0,
+        1,
+        4,
+        7,
+        8
+      ]
+    },
+    "linux_timing_prior": "r6-z790-a-rea.json / functions and dual_source_field",
+    "windows_callback": {
+      "interpretation": "The independently recorded Windows FCH clock callback has a status separate from its assigned output. This is a different, named clock path. The timing and identity consumers examined here receive scalars without a returned byte count. The Windows driver's handling of short transfers remains unknown.",
+      "prior_evidence": "r6-wrx90-b-rea.json / readback"
+    }
+  },
+  "schema": "octool.r7.global-registers.v1",
+  "sources": {
+    "elf": {
+      "bytes": 34184360,
+      "code_ranges": [
+        {
+          "name": "ADL identity selector",
+          "rva": "0x378b30",
+          "sha256": "d4249c5e54aa482b71aa1fedbb4819366617b9550cfc30149af9372c5c86a78e",
+          "size": 112
+        },
+        {
+          "name": "default TCC getter",
+          "rva": "0x3712f0",
+          "sha256": "e7e5eea5e7f5b4f3c47b91f1397acdd1b75d7b2c55500218d489dd7a3333915b",
+          "size": 88
+        },
+        {
+          "name": "timing report row slice",
+          "rva": "0x8abbf3",
+          "sha256": "235fbe85477f1e7ad381f71cbde2151bb303866ec01db185acab35b8a1cfb119",
+          "size": 240
+        },
+        {
+          "name": "timings_adl",
+          "rva": "0x8aa9e0",
+          "sha256": "f317c6e07132c7212172f27ee6f8cf94df21d725b8aa9d4385d1fb86242599e8",
+          "size": 25054
+        },
+        {
+          "name": "unsigned field extraction",
+          "rva": "0x4b9dc0",
+          "sha256": "b8e5f861b27d94288cb22be847e33cd15052af5313a315b3adc274b2f41f57e4",
+          "size": 37
+        },
+        {
+          "name": "width mask",
+          "rva": "0x4b32c0",
+          "sha256": "2578fa21f4c1dcbbd9e0293c55b1be8de96f86673af18fa094bb18ba74d5ffb3",
+          "size": 19
+        }
+      ],
+      "image_base": "0x0",
+      "instruction_windows": [
+        {
+          "bytes": "e8df3c0300",
+          "instruction": "call 0x3ac820",
+          "rva": "0x378b3c"
+        },
+        {
+          "bytes": "664181f88680",
+          "instruction": "cmp r8w, 0x8086",
+          "rva": "0x378b4a"
+        },
+        {
+          "bytes": "e8b03c0300",
+          "instruction": "call 0x3ac820",
+          "rva": "0x378b6b"
+        },
+        {
+          "bytes": "6681fa4846",
+          "instruction": "cmp dx, 0x4648",
+          "rva": "0x378b79"
+        },
+        {
+          "bytes": "663d8000",
+          "instruction": "cmp ax, 0x80",
+          "rva": "0x378b94"
+        },
+        {
+          "bytes": "bfa2010000",
+          "instruction": "mov edi, 0x1a2",
+          "rva": "0x3712f8"
+        },
+        {
+          "bytes": "c7042400000000",
+          "instruction": "mov dword ptr [rsp], 0",
+          "rva": "0x371315"
+        },
+        {
+          "bytes": "c744240400000000",
+          "instruction": "mov dword ptr [rsp + 4], 0",
+          "rva": "0x37131c"
+        },
+        {
+          "bytes": "e8a7e4ffff",
+          "instruction": "call 0x36f7d0",
+          "rva": "0x371324"
+        },
+        {
+          "bytes": "0fb6442402",
+          "instruction": "movzx eax, byte ptr [rsp + 2]",
+          "rva": "0x371329"
+        },
+        {
+          "bytes": "488d35c56fd200",
+          "instruction": "lea rsi, [rip + 0xd26fc5]",
+          "rva": "0x8ab848"
+        },
+        {
+          "bytes": "488d35a051d200",
+          "instruction": "lea rsi, [rip + 0xd251a0]",
+          "rva": "0x8ab865"
+        },
+        {
+          "bytes": "48b83ce400003ce40000",
+          "instruction": "movabs rax, 0xe43c0000e43c",
+          "rva": "0x8ab996"
+        },
+        {
+          "bytes": "48b81e00000012000000",
+          "instruction": "movabs rax, 0x120000001e",
+          "rva": "0x8aba8a"
+        },
+        {
+          "bytes": "48c785e0f8ffff11000000",
+          "instruction": "mov qword ptr [rbp - 0x720], 0x11",
+          "rva": "0x8abab3"
+        },
+        {
+          "bytes": "e8905298ff",
+          "instruction": "call 0x230ea0",
+          "rva": "0x8abc0b"
+        },
+        {
+          "bytes": "898530f4ffff",
+          "instruction": "mov dword ptr [rbp - 0xbd0], eax",
+          "rva": "0x8abc10"
+        },
+        {
+          "bytes": "e844e1c0ff",
+          "instruction": "call 0x4b9dc0",
+          "rva": "0x8abc77"
+        },
+        {
+          "bytes": "e873028aff",
+          "instruction": "call 0x14bf50",
+          "rva": "0x8abcd8"
+        },
+        {
+          "bytes": "e8480f8aff",
+          "instruction": "call 0x14cc30",
+          "rva": "0x8abce3"
+        }
+      ],
+      "row_definitions": [
+        {
+          "high_bit": 30,
+          "label": "tRFC",
+          "literal_rva": "0x15d2814",
+          "low_bit": 18,
+          "offset": "0xe43c",
+          "ordinal": 2
+        },
+        {
+          "high_bit": 17,
+          "label": "tREFi",
+          "literal_rva": "0x15d0a0c",
+          "low_bit": 0,
+          "offset": "0xe43c",
+          "ordinal": 3
+        }
+      ],
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10"
+    },
+    "windows": {
+      "bytes": 72948688,
+      "code_ranges": [
+        {
+          "name": "ADL identity selector",
+          "rva": "0x2780a0",
+          "sha256": "5d24ed8150dbacb384cfbdc405344599b9f86f4ef925295e78c552496dd35f09",
+          "size": 97
+        },
+        {
+          "name": "default TCC getter",
+          "rva": "0x25f290",
+          "sha256": "39013df3c500595693fd34154f935dbee47dfce5eddf49c4e0c00b5bf1b13c72",
+          "size": 49
+        },
+        {
+          "name": "timing report row slice",
+          "rva": "0x93a800",
+          "sha256": "7ca1c9fd76e8e1371b225c0d652d8d07315f1b22efe667e9d7078c52007dd389",
+          "size": 274
+        },
+        {
+          "name": "timings_adl counterpart",
+          "rva": "0x938f80",
+          "sha256": "c46360c11d380d2ff9ef57009bccc6e8d80d94702580b820cdb366ec4eb873cd",
+          "size": 21207
+        },
+        {
+          "name": "unsigned field extraction",
+          "rva": "0x4e5e00",
+          "sha256": "a981be9d67d9490a86757bb2a323b395cd5b77377792af81f3e346fcd078a79b",
+          "size": 70
+        },
+        {
+          "name": "outer descriptor lookup",
+          "rva": "0x1dfae0",
+          "sha256": "d2417f1e11f97e8237082149375caacff341b3bcb8746251609af9467cfe0855",
+          "size": 62
+        },
+        {
+          "name": "inner descriptor lookup",
+          "rva": "0x1dfa00",
+          "sha256": "6a85e430b7e76759eabcd24494fe693a9e8575b7578b126023636206d673ba8b",
+          "size": 32
+        },
+        {
+          "name": "row name lookup",
+          "rva": "0x1dfab0",
+          "sha256": "b7efdecb06de487c561ae4f7105ed3e090a943530bc54fd512fb584c340be3ed",
+          "size": 36
+        }
+      ],
+      "image_base": "0x140000000",
+      "instruction_windows": [
+        {
+          "bytes": "e8630cdfff",
+          "instruction": "call 0x68d10",
+          "rva": "0x2780a8"
+        },
+        {
+          "bytes": "663bc1",
+          "instruction": "cmp ax, cx",
+          "rva": "0x2780b2"
+        },
+        {
+          "bytes": "e8500cdfff",
+          "instruction": "call 0x68d10",
+          "rva": "0x2780bb"
+        },
+        {
+          "bytes": "480fa3ca",
+          "instruction": "bt rdx, rcx",
+          "rva": "0x2780db"
+        },
+        {
+          "bytes": "663bc1",
+          "instruction": "cmp ax, cx",
+          "rva": "0x2780ee"
+        },
+        {
+          "bytes": "89442430",
+          "instruction": "mov dword ptr [rsp + 0x30], eax",
+          "rva": "0x25f2a0"
+        },
+        {
+          "bytes": "b9a2010000",
+          "instruction": "mov ecx, 0x1a2",
+          "rva": "0x25f2a4"
+        },
+        {
+          "bytes": "89442438",
+          "instruction": "mov dword ptr [rsp + 0x38], eax",
+          "rva": "0x25f2a9"
+        },
+        {
+          "bytes": "e8de94e0ff",
+          "instruction": "call 0x68790",
+          "rva": "0x25f2ad"
+        },
+        {
+          "bytes": "8b442430",
+          "instruction": "mov eax, dword ptr [rsp + 0x30]",
+          "rva": "0x25f2b2"
+        },
+        {
+          "bytes": "c1e810",
+          "instruction": "shr eax, 0x10",
+          "rva": "0x25f2b6"
+        },
+        {
+          "bytes": "0fb6c0",
+          "instruction": "movzx eax, al",
+          "rva": "0x25f2b9"
+        },
+        {
+          "bytes": "488d15b2156600",
+          "instruction": "lea rdx, [rip + 0x6615b2]",
+          "rva": "0x93a34f"
+        },
+        {
+          "bytes": "488d157e156600",
+          "instruction": "lea rdx, [rip + 0x66157e]",
+          "rva": "0x93a38b"
+        },
+        {
+          "bytes": "c78424a80500003ce40000",
+          "instruction": "mov dword ptr [rsp + 0x5a8], 0xe43c",
+          "rva": "0x93a4fe"
+        },
+        {
+          "bytes": "c78424ac0500003ce40000",
+          "instruction": "mov dword ptr [rsp + 0x5ac], 0xe43c",
+          "rva": "0x93a509"
+        },
+        {
+          "bytes": "c74424481e000000",
+          "instruction": "mov dword ptr [rsp + 0x48], 0x1e",
+          "rva": "0x93a605"
+        },
+        {
+          "bytes": "c744244c12000000",
+          "instruction": "mov dword ptr [rsp + 0x4c], 0x12",
+          "rva": "0x93a60d"
+        },
+        {
+          "bytes": "48c744244011000000",
+          "instruction": "mov qword ptr [rsp + 0x40], 0x11",
+          "rva": "0x93a64a"
+        },
+        {
+          "bytes": "e86aaf89ff",
+          "instruction": "call 0x1d57a0",
+          "rva": "0x93a831"
+        },
+        {
+          "bytes": "89442424",
+          "instruction": "mov dword ptr [rsp + 0x24], eax",
+          "rva": "0x93a836"
+        },
+        {
+          "bytes": "e84ab5baff",
+          "instruction": "call 0x4e5e00",
+          "rva": "0x93a8b1"
+        },
+        {
+          "bytes": "e804ce70ff",
+          "instruction": "call 0x47710",
+          "rva": "0x93a907"
+        },
+        {
+          "bytes": "ff15c0bc6400",
+          "instruction": "call qword ptr [rip + 0x64bcc0]",
+          "rva": "0x93a912"
+        }
+      ],
+      "row_definitions": [
+        {
+          "high_bit": 30,
+          "label": "tRFC",
+          "literal_rva": "0xf9b908",
+          "low_bit": 18,
+          "offset": "0xe43c",
+          "ordinal": 2
+        },
+        {
+          "high_bit": 17,
+          "label": "tREFi",
+          "literal_rva": "0xf9b910",
+          "low_bit": 0,
+          "offset": "0xe43c",
+          "ordinal": 3
+        }
+      ],
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+    }
+  },
+  "task": "Fixed read observations for named PCI selection, MMIO timing and MSR telemetry consumers",
+  "unresolved": [
+    "Windows kernel transfer byte counts and error translation behind the individual accessors.",
+    "A real device's thermal data, memory timing, hardware timeout, or origin of any capture.",
+    "Atomicity between the two MMIO reads. Unobserved bytes and values for unattempted calls."
+  ]
+}

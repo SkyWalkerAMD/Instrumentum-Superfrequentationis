@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "vrm-ehv-refresh",
+  "inputs": {
+    "selector": 1934,
+    "gamer_values": [11.9, 22.7, 1.25, 2.9, 52.75, 186]
+  }
+}

@@ -48,10 +48,11 @@ signature and must meet all of these conditions:
 - First entry begins at or after the 16-byte container header and within the file.
 - Every record has its complete 48-byte header, a length of at least 48,
   and a length within the remaining file, including records after the topology.
-- Exactly one group 3/type 3 record exists. Multiple instances are rejected
-  instead of silently selecting a socket/die; a caller can extract an intended
-  single record separately. The selected record still needs the full 456-byte
-  reference getter span.
+- Exactly one group 3/type 3 record matches. With an explicit raw instance,
+  only records carrying that value can match. The CLI accepts `--apob-instance 0x100`,
+  and the GUI accepts the same value in the APOB instance field. A raw
+  record must carry the requested value too. The selected record still needs
+  the full 456-byte reference getter span.
 
 The decoder walks to the declared end before exposing groups. Invalid trailing
 records therefore discard a previously encountered valid topology. Unknown

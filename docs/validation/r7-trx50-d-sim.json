@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "platform": "TRX50",
+  "shared_platform": "WRX90E",
+  "track": "D",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "panel": "tr5_mb2",
+  "action": "mb2-named-publication",
+  "original_os": "windows",
+  "editable": false,
+  "hardware_accessed": false,
+  "native_executables_launched": false,
+  "scope": "Display of the Windows post-clock cache at a selected native callback boundary. Both named board routes use the publisher that also serves mb2-named-refresh. The full refresh separately models clock and edit-gated acquisition.",
+  "legacy_quirk": ["tr5_named_offset_readouts_initially_say_tmc"],
+  "evidence": {
+    "report": "docs/validation/r7-trx50-d-rea.json",
+    "report_sha256": "19e6db498851413c4b61690fde39ef8ffdc79edc90ba65a5ca1b3cf9e63e193a",
+    "replay": "analysis/tools/replay-r7-trx50-d.py",
+    "pe": {
+      "file": "../octool-windows/Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "symbol": "tr5_mb2::refresh",
+      "slot_0": "0xd9dcc0",
+      "constructor": "0xce5520",
+      "refresh": "0xce67a0",
+      "post_clock_publication": "0xce70ca",
+      "publication_through_return_sha256": "6db4df114ea2cfd053c0061f1656ecaa4586da76077bd3129dacbc71e2717749",
+      "first_last_label_setters": ["0xce70f5", "0xce742e"],
+      "enable_read": "0xce744a",
+      "enable_test": "0xce745d",
+      "enable_setter": "0xce7467",
+      "gate_clear": "0xce746d",
+      "retranslate": "0xce74b0"
+    },
+    "elf": {
+      "file": "dist/octool-linux.zip#octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "refresh": "0x9cd670",
+      "post_clock_publication": "0x9cdb63",
+      "enable_read": "0x9cdf8d",
+      "enable_test": "0x9cdfa0",
+      "edition_comparison": "The archived paired runs show the same 16 destinations for both editions in all 24 pairs. Twelve complete traces differ because the PE retains all or some cached values on later refreshes. The Windows capture schema describes those cached members."
+    },
+    "baseline_gap": "R6 covered the PE clock prefix and a separate Enable/gate tail. This action accepts the actual cache at shared publication and exposes every intermediate widget, Enable-read and setter boundary."
+  },
+  "capture": {
+    "board": "trx50 or wrx90e, with an AMD 0x1022 or 0x1002 vendor and matching case-sensitive DMI. The existing router prioritizes WRX90E when both names occur.",
+    "original_os": "windows",
+    "readings": "Fourteen numeric signed 32-bit integers keyed by the original QLabel object names, taken at entry to the post-clock publisher. JSON member order has no effect on native setter order.",
+    "previous": "Optional object containing the preceding completed publication's readings and Enable return byte. Omitting it selects the translated startup text and an unobserved initial checkbox.",
+    "completed_events": "0..16 inclusive. The first fourteen callbacks publish labels, event 15 returns the fixed Enable byte and event 16 publishes the checkbox and continues through the PE gate clear.",
+    "enable": "An unsigned byte, required once the read has returned. A supplied reply before event 15 remains unobserved. The stored result can show the old checkbox and the new read byte at the same time.",
+    "widget_order": ["label_8", "label_9", "label_10", "label_11", "label_12", "label_14", "label_25", "label_35", "label_40", "label_42", "label_47", "label_48", "label_20", "label_27", "read EC[2,0x5d]", "checkBox"],
+    "checkbox_mask": "0x08",
+    "shared_implementation": ["tr5Mb2InitialView", "tr5Mb2Row", "publishTr5Mb2Readings"],
+    "fields": "Each readout's raw member holds the signed decimal cache value and display holds the current widget text. The Enable raw member becomes available when its read returns. firstEnableReadback is -1 until the current checkbox setter has returned. first_refresh carries the before/after values of the Windows first-refresh gate."
+  },
+  "fixtures": [
+    {
+      "file": "analysis/fixtures/r7-trx50-d-opening.json",
+      "source_step": "open, D2 absent, 0x6c absent",
+      "completed_events": 16,
+      "expected": {"label_40": ["35", "35"], "label_48": ["45", "45"], "label_27": ["3", "3"], "checkBox": ["40", "true"], "first_refresh": ["true", "false"], "firstEnableReadback": 1}
+    },
+    {
+      "file": "analysis/fixtures/r7-trx50-d-offsets-pending.json",
+      "source_step": "open, held at label_35",
+      "completed_events": 7,
+      "expected": {"label_25": ["975", "975"], "label_35": ["2400", "TMC"], "label_40": ["35", "TMC"], "label_42": ["40", "TMC"], "label_47": ["50", "TMC"], "label_48": ["45", "TMC"], "checkBox": ["No current read return", "Unobserved"], "first_refresh": ["true", "true"], "firstEnableReadback": -1}
+    },
+    {
+      "file": "analysis/fixtures/r7-trx50-d-checkbox-pending.json",
+      "source_step": "three-edits after empty, held at checkBox.setChecked",
+      "completed_events": 15,
+      "expected": {"label_12": ["1145", "1145"], "label_42": ["60", "60"], "label_20": ["6", "6"], "checkBox": ["104", "false"], "enable_read_returned": "true", "checkbox_setter_returned": "false", "first_refresh": ["false", "false"], "firstEnableReadback": -1},
+      "after_event_16": {"checkBox": ["104", "true"], "firstEnableReadback": 1}
+    }
+  ],
+  "validation": {
+    "method": "Re-executed the pinned Windows constructor or method 0 on the two named panels using the original replay's six ordinary capture steps and both probe configurations. Input came from the original panel's cached integers at 0xce70ca. Expected strings and checkbox states came independently from the intercepted Qt callbacks and each actual widget snapshot. Each compiled C++ binary decoded all 408 snapshots through the public file parser and board router.",
+    "public_test": "gui/tests/r7_trx50_d_core_test.cpp",
+    "registration_under_test": "Private copies of the ef08469 board registry with both named actions registered. Public APIs used were decodeBoardPanelCapture and simulateBoardPanelEdit. Full product CLI/Qt registration is the integration track.",
+    "compilers": ["LLVM-MinGW Clang -std=c++11 -Wall -Wextra -Werror -Wconversion -Wsign-conversion", "MSVC /std:c++14 /permissive- /W4 /WX"],
+    "unit_per_compiler": {"accepted_public_decodes": 43, "rejected_public_calls": 28, "assertions": 855},
+    "original_per_run": {"pe_refreshes": 24, "pe_constructor_refreshes": 4, "pe_method_0_refreshes": 20, "pe_refresh_instructions": 13110, "pe_distinct_instruction_starts": 830, "pe_label_setters": 336, "pe_enable_reads": 24, "pe_checkbox_setters": 24, "pe_held_and_resumed_callbacks": 24, "pe_pre_callback_views": 384, "pe_completed_views": 24, "pe_menu_routes": 5, "elf_menu_routes": 5, "pe_retranslate_bodies": 1, "elf_retranslate_bodies": 1, "elf_refreshes_in_this_differential": 0},
+    "differential_per_compiler": {"public_decodes": 408, "distinct_capture_inputs": 408, "pre_callback_views": 384, "completed_views": 24, "label_attributes_compared": 28560, "checkbox_attributes_compared": 2040, "status_or_readback_values_compared": 2448, "identity_and_editability_values_compared": 2448},
+    "case_data_sha256": "d98685500464b2030ee39591cd66af5270de3a5e41086cbcf411d360bc279d16",
+    "both_compilers_normalized_output_sha256": "d259b6082a7a5010505672dc32927f84567b317f5b84da6d588c3880a503ecf2",
+    "rejections": ["Linux cache edition, unsupported board/action, lowercase fallback, Intel vendor or DMI mismatch", "Panel edit attempts", "Missing or substituted widget, duplicates, unknown members and invalid previous snapshot", "Fractional or out-of-range signed cache values, invalid event count and missing or invalid Enable byte"]
+  },
+  "limits": [
+    "The cache describes a fixed application callback boundary. It does not establish that Qt painted a held intermediate state.",
+    "These observations concern the pinned original builds and simulated, separately named AMD products. Physical rail association, timing, firmware and real device I/O remain unverified."
+  ]
+}

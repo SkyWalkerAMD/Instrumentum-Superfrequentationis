@@ -1,0 +1,835 @@
+{
+  "schema": 1,
+  "initial_commit": "d85b6a9eb74934a34cf843d200e7ed4c9cc087ec",
+  "product_commit": "0622f9e1e32c00007b153ef80c6169011435de61",
+  "validation_environment": {
+    "guest": "Ubuntu 24.04.5 LTS x86_64, Linux 6.8.0-151-generic, QEMU TCG",
+    "toolchain": "GCC 13.3.0, CMake 3.28.3, qmake 3.1, C.UTF-8 and DejaVu Sans",
+    "guest_network": false,
+    "device_passthrough": false,
+    "board_access": "All recovered board actions were exercised through simulated backends or supplied offline bytes.",
+    "physical_acceptance": {
+      "w790": "pending",
+      "w890": "pending",
+      "wrx90e": "pending",
+      "trx50": "pending",
+      "z790": "pending",
+      "x870e": "pending"
+    }
+  },
+  "frozen_inputs": {
+    "source": "git archive 0622f9e1e32c00007b153ef80c6169011435de61",
+    "entries": 654,
+    "sha256_manifest": {
+      "path": ".tmp-codex/r3-integration/reports/commit-build-inputs.json",
+      "bytes": 68045,
+      "sha256": "bda6a9e5493e4f402a9a83b8d3a0ede597ea5ce2e02eee6c23502246ade9e8cf"
+    },
+    "stages": [
+      "app-final",
+      "cli-final",
+      "qt-final",
+      "legacy",
+      "differential"
+    ],
+    "mismatches": 0
+  },
+  "linux_core": {
+    "build": "CMake Debug, BUILD_TESTING=ON, -O1 -g0",
+    "passed": 47,
+    "failed": 0,
+    "elapsed_seconds": 281.21,
+    "log": {
+      "path": ".tmp-codex/r3-integration/reports/ctest-core.log",
+      "bytes": 5097,
+      "sha256": "228050924fbef3d2df2347d9e2e6a652e1f8cea2818737e3abd27d1a7d8eba5c"
+    }
+  },
+  "linux_cli": {
+    "product": {
+      "path": "dist/six-platform-panel-r3-0622f9e/octool-cli",
+      "bytes": 1619416,
+      "sha256": "933f550a7121ca89f7a4ebac8cad5c922fefcee0c75681f41624d1c05911c5d2"
+    },
+    "needed": [
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "runtime_resolution": {
+      "path": ".tmp-codex/r3-integration/reports/cli-ldd.log",
+      "bytes": 374,
+      "sha256": "fbeb24a7a83cdc57bae75a5224883802b2430686f967163041c4a1c709a2b210"
+    },
+    "installed_examples_compared": 15,
+    "six_platform_subprocesses": 101,
+    "six_platform_trace": {
+      "path": ".tmp-codex/r3-integration/reports/cli-invocations.log",
+      "bytes": 8389,
+      "sha256": "ce7743f59909bf2bff9c4bbfaf42411d6fadcb86277e4b046f2fa18bf37497dd"
+    },
+    "original_instruction_differential": {
+      "total": 112,
+      "by_platform": {
+        "w790": 29,
+        "w890": 16,
+        "wrx90e": 12,
+        "trx50": 19,
+        "z790": 18,
+        "x870e": 18
+      },
+      "native_inputs": {
+        "w790": {
+          "native_report_sha256": "74a5ea8f7bc3a9e5fcf406885ac72fc0ddc6056c3c963827948d33d5b1246657",
+          "documentation": "docs/validation/r3-w790-bc-panel.json"
+        },
+        "w890": {
+          "native_report_sha256": "82b3208406935c30009731a5b6d2c23c47d54dcdd27b9716dbe9ea2b9980aa7e",
+          "documentation": "docs/validation/r3-w890-78e.json"
+        },
+        "wrx90e": {
+          "native_report_sha256": "1126a00f63dc1ace7af879c0f0d797769f0ec46e2a367233f93a0717934cb09f",
+          "documentation": "docs/validation/r3-wrx90-tmc.json"
+        },
+        "trx50": {
+          "native_report_sha256": "03ec577df10edba5879cf74b9568060dea44359755b483cedada880dd7a95a8f",
+          "documentation": "docs/validation/r3-trx50-full-refresh.json"
+        },
+        "z790": {
+          "native_report_sha256": "11e2bfcb9c0a386147beef0daa87e1f9d194c769bd3a8f4069d3914c21065cfe",
+          "documentation": "docs/validation/r3-z790-kmod-tppd.json"
+        },
+        "x870e": {
+          "native_report_sha256": "6f07e79824bd54ffb14b45658c2c7d9b4bb347ac17b6ab06d0d5b8cc48dc3ea4",
+          "documentation": "docs/validation/r3-x870e-hob-pm.json"
+        }
+      },
+      "per_case_outcomes": {
+        "path": ".tmp-codex/r3-integration/reports/differential.json",
+        "bytes": 14925,
+        "sha256": "424850589ae162edec25a77262bdaea34c6ad01158559d4d5039f65c40e1dcfb"
+      },
+      "passed_cases": {
+        "w790": {
+          "W790 read 0xc99a/0xc83c": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 read 0xc83c/0xc99a": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 read 0xc880/0xc880": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 read 0xffff/0x0": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply empty": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply FAON_level_2": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply EHV_level_8": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply both_in_slot_order": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply discarded_F2_and_word": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply discarded_EHV_word": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply invalid_nonempty": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply uint_overflow": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply FAON_maximum_uint": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply FAON_level_1_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply FAON_level_2_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply FAON_level_3_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply FAON_level_4_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply FAON_level_5_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply FAON_level_6_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply FAON_level_7_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply FAON_level_8_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply EHV_level_1_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply EHV_level_2_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply EHV_level_3_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply EHV_level_4_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply EHV_level_5_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply EHV_level_6_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply EHV_level_7_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W790 Apply EHV_level_8_table": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          }
+        },
+        "w890": {
+          "W890 six-slots": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W890 minimum-five": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W890 ignored-slew-word-and-tail": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W890 negative-overflow-and-qt-midpoint": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W890 short-vector-0": {
+            "command": "board-panel-decode",
+            "expected_success": false
+          },
+          "W890 short-vector-1": {
+            "command": "board-panel-decode",
+            "expected_success": false
+          },
+          "W890 short-vector-2": {
+            "command": "board-panel-decode",
+            "expected_success": false
+          },
+          "W890 short-vector-3": {
+            "command": "board-panel-decode",
+            "expected_success": false
+          },
+          "W890 short-vector-4": {
+            "command": "board-panel-decode",
+            "expected_success": false
+          },
+          "W890 unused-page1-exponent--2": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W890 unused-page1-exponent--31": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W890 fractional-values-and-clamped-LL": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "W890 short-block-00070000": {
+            "command": "board-panel-decode",
+            "expected_success": false
+          },
+          "W890 short-block-00010000": {
+            "command": "board-panel-decode",
+            "expected_success": false
+          },
+          "W890 short-block-00020000": {
+            "command": "board-panel-decode",
+            "expected_success": false
+          },
+          "W890 short-block-00050000": {
+            "command": "board-panel-decode",
+            "expected_success": false
+          }
+        },
+        "wrx90e": {
+          "WRX90E both accepted": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "WRX90E high rejected": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "WRX90E low rejected": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "WRX90E both rejected": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "WRX90E grid matching bank and cache": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "WRX90E grid stale cache after another client selects bank 2": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "WRX90E grid changed 16-bit selector with same low byte": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "WRX90E grid discarded high bits before cache comparison": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "WRX90E grid invalid hex resets a nonzero cache": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "WRX90E grid 32-bit overflow clears selection": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "WRX90E grid source never ready at 0x6e; stop after eight observed polls": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "WRX90E grid source never ready at 0x70; stop after eight observed polls": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          }
+        },
+        "trx50": {
+          "TRX50 distinct replies": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 hidden FD0 and alternate VRM": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 mode and arithmetic boundaries": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 constant TMC after original edit": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 refresh slot without first Apply": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 SMBus never signals completion but data window returns": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 pending FD1:e7": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 pending FD0:e0": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 pending S0:07": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 pending S2:08": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 pending S4:05": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 pending SMB:22:01": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 pending SMB:22:02": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 pending SMB:88:28": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 pending SMB:a0:28": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 pending Enable": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 GUI/CLI capture": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 GUI/CLI capture pending S2:08": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          },
+          "TRX50 GUI/CLI capture pending Enable": {
+            "command": "board-panel-decode",
+            "expected_success": true
+          }
+        },
+        "z790": {
+          "Z790 failure reported, no completion available": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 zero completion": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 nonzero completion other than one": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 only low 32 bits equal one": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 complete but word absent": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 complete with observed zero": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 known upper bits and zero low dword": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 not ready then ready with known word": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 first ready exits before next status": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 field unaffected by high and neighbouring bits": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 unready after 101 observations": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 ready on observation 103": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 request ok": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 request error": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 known null mapping": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 known mapped zero": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 known mapped value": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          },
+          "Z790 mapped with no captured word": {
+            "command": "intel-memory-decode",
+            "expected_success": true
+          }
+        },
+        "x870e": {
+          "X870E single-target1": {
+            "command": "amd-core-status-decode",
+            "expected_success": true
+          },
+          "X870E same-length alternate version single-target1": {
+            "command": "amd-core-status-decode",
+            "expected_success": false
+          },
+          "X870E sparse-dual": {
+            "command": "amd-core-status-decode",
+            "expected_success": true
+          },
+          "X870E same-length alternate version sparse-dual": {
+            "command": "amd-core-status-decode",
+            "expected_success": false
+          },
+          "X870E first-has-upper-only": {
+            "command": "amd-core-status-decode",
+            "expected_success": true
+          },
+          "X870E same-length alternate version first-has-upper-only": {
+            "command": "amd-core-status-decode",
+            "expected_success": false
+          },
+          "X870E both-active": {
+            "command": "amd-core-status-decode",
+            "expected_success": true
+          },
+          "X870E same-length alternate version both-active": {
+            "command": "amd-core-status-decode",
+            "expected_success": false
+          },
+          "X870E only-target0": {
+            "command": "amd-core-status-decode",
+            "expected_success": true
+          },
+          "X870E same-length alternate version only-target0": {
+            "command": "amd-core-status-decode",
+            "expected_success": false
+          },
+          "X870E single-target1-image-selectors": {
+            "command": "amd-core-status-decode",
+            "expected_success": true
+          },
+          "X870E same-length alternate version single-target1-image-selectors": {
+            "command": "amd-core-status-decode",
+            "expected_success": false
+          },
+          "X870E single-target1-swapped-selectors": {
+            "command": "amd-core-status-decode",
+            "expected_success": true
+          },
+          "X870E same-length alternate version single-target1-swapped-selectors": {
+            "command": "amd-core-status-decode",
+            "expected_success": false
+          },
+          "X870E list first_sparse": {
+            "command": "amd-core-status-decode",
+            "expected_success": true
+          },
+          "X870E list first_dual": {
+            "command": "amd-core-status-decode",
+            "expected_success": true
+          },
+          "X870E list no_matching_guid": {
+            "command": "amd-core-status-decode",
+            "expected_success": false
+          },
+          "X870E list empty": {
+            "command": "amd-core-status-decode",
+            "expected_success": false
+          }
+        }
+      },
+      "checker": {
+        "path": "analysis/tools/check-r3-platform-cli.py",
+        "bytes": 15615,
+        "sha256": "d22ced64aaebee26e60720b4825103a1fef96ff3b18068479191c1282c2d25fd"
+      },
+      "original_inputs_archive": {
+        "path": ".tmp-codex/r3-integration/original-inputs.tar.gz",
+        "bytes": 22525,
+        "sha256": "b310ce79d2d0a71164f963e372cce7a05a575d2e2d715c90471849b2cdc65acb"
+      },
+      "original_inputs_archive_contents": "Six recorded native replay JSON files and synthetic HOB/PM comparisons and GUID lists.",
+      "scope": [
+        "W790 matches page requests and final word/level for 25 Apply calls plus four refresh captures.",
+        "W890 covers vector and EC capture inputs, reported selection indices, displayed text and rejected truncated data.",
+        "WRX90E compares the two separately accepted writes and independently sampled grid bytes. For the viewer-boundary cases, the captured pair or stall marks the new viewer's input.",
+        "TRX50 compares ordered visible and hidden field updates, retained known values and pending reads. The SMB busy case checks the returned data window; the CLI does not count original delay iterations.",
+        "Z790 compares exact 64-bit completion, samples consumed, known or unknown low DWORD, displayed value and confirmation status.",
+        "X870E verifies every supplied row-2 word in seven file pairs, unsupported same-length metadata variants, and four ordered GUID lists."
+      ]
+    },
+    "legacy_scenario_groups": 98,
+    "legacy_process_json_reports": 1780,
+    "legacy_mock_timing": "QEMU TCG, one vCPU, -icount shift=0,align=off,sleep=off; unchanged product and test timeout",
+    "legacy_logs": [
+      {
+        "path": ".tmp-codex/r3-integration/reports/cli-commands.log",
+        "bytes": 84,
+        "sha256": "b0855a08a3e005b9fb5ca54d13143c73f67a2107b4eb3a0c89f00a171d81ce9f"
+      },
+      {
+        "path": ".tmp-codex/r3-integration/reports/cli-process.log",
+        "bytes": 381,
+        "sha256": "e04bc1f116fd1d093b36bd9b6b19e4b8e1c0de0a363115bff0a126178baf9adb"
+      },
+      {
+        "path": ".tmp-codex/r3-integration/reports/legacy-serial.log",
+        "bytes": 1178,
+        "sha256": "0594d6621475950fca8d901a51b3e01a4c76892dbe913f1c5ff39d899eda7e83"
+      }
+    ]
+  },
+  "system_qt": {
+    "version": "5.15.13 (distribution shared Qt)",
+    "test_project": "gui/tests/regression.pro",
+    "configuration": "qmake Debug -O0 -g0, QT_QPA_PLATFORM=offscreen",
+    "focused": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 1799
+    },
+    "full": {
+      "passed": 284,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 259984
+    },
+    "test_elf_sha256": "fa6b545dfa1ed8499be4840148f731ecc233332c7fdf88c785759d18d9f7d0f2",
+    "logs": [
+      {
+        "path": ".tmp-codex/r3-integration/reports/qt-focused.log",
+        "bytes": 666,
+        "sha256": "8783cf64bc653b7bedca3f874760fdc41d1a05f0880e7478acb7dd1782992849"
+      },
+      {
+        "path": ".tmp-codex/r3-integration/reports/qt-full.log",
+        "bytes": 111101,
+        "sha256": "c021585409e03d91cee99ff1b7b3ba5b9b6bd8bf925e331af5fc83fbd067e808"
+      }
+    ]
+  },
+  "independent_qt": {
+    "version": "5.15.18 static EL8 SDK, original qmake and moc",
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "frozen_files": 654,
+    "source_manifest_sha256": "bda6a9e5493e4f402a9a83b8d3a0ede597ea5ce2e02eee6c23502246ade9e8cf",
+    "source_commit": "0622f9e1e32c00007b153ef80c6169011435de61",
+    "focused": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 1091
+    },
+    "full": {
+      "passed": 284,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 216885
+    },
+    "test_elf_sha256": "8b894842b50544dbe37d8f5be45a9a3cf45c45ae2a748630c4baf65feb07e7cf",
+    "sdk_artifact_id": 16070651687,
+    "sdk_sha256": "83bc2ba0b867df8944e5b27b1f23048d1694c2917a8c89c49f6712860a81f4c4",
+    "summary": {
+      "path": ".tmp-codex/r3-qt-cross/validated/offscreen-qt-5.15.18.json",
+      "bytes": 1536,
+      "sha256": "46300f71035e506d8c55b43ddecc9cfd34956529664863b6e72080888448586f"
+    },
+    "compressed_original_log": {
+      "path": ".tmp-codex/r3-qt-cross/validated/offscreen-qt-5.15.18.log.gz",
+      "bytes": 7207,
+      "sha256": "4e1989307bc7e8b49944405b40f3c7c14e1e159b48a997b9876a51ecf49c0b6b"
+    }
+  },
+  "desktop": {
+    "product": {
+      "path": "dist/six-platform-panel-r3-0622f9e/octool",
+      "bytes": 6079552,
+      "sha256": "1cad452b9cc9d390d8d6a1c584b6f8c453985381378f1dcd7785306035fdd888"
+    },
+    "project": "gui/octool.pro",
+    "configuration": "Independent Ubuntu qmake Debug build with -O0 -g0 and system shared Qt.",
+    "needed": [
+      "libQt5Widgets.so.5",
+      "libQt5Gui.so.5",
+      "libQt5Core.so.5",
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "runtime_resolution": {
+      "path": ".tmp-codex/r3-integration/reports/desktop-ldd.log",
+      "bytes": 2629,
+      "sha256": "08f8b3646d97cf02ca2e8d6f34f295b6ceb518d7075176b07f5887ee9035b286"
+    },
+    "xcb_dependencies": {
+      "path": ".tmp-codex/r3-integration/reports/xcb-ldd.log",
+      "bytes": 5122,
+      "sha256": "95c0852a14d8ae2bea6e2e26fcf6ffd4da87e062321c78821638498550c58b22"
+    },
+    "diagnose": {
+      "affinity_error": 0,
+      "allowed_cpus": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "architecture": "x86_64",
+      "cpu_model": "QEMU TCG CPU version 2.5+",
+      "helper_installed": false,
+      "kernel": "6.8.0-151-generic",
+      "module_loaded": false,
+      "online_cpus": 4,
+      "os": "Ubuntu 24.04.5 LTS",
+      "register_access_tested": false,
+      "version": "2.0.1"
+    },
+    "display": "System Qt xcb plugin, Xvfb 1440x1000x24, TCP disabled, guest UID 65534",
+    "driver": {
+      "path": "analysis/tools/qt-board-file-dialog/driver.cpp",
+      "bytes": 12614,
+      "sha256": "7d69bcee4304f24099ea8ffb957fac2a9bf4203918f9ef0f6c4f1a1ab8516cf1"
+    },
+    "environment": "SIX_DIALOG_SET=round3, SIX_DIALOG_RUN=A or B",
+    "window_runs": [
+      {
+        "config": "/qa/tmp/r3-window-A-LvWhUH/config",
+        "file_selections": [
+          "Open board capture | /qa/fixtures/board-w790-faon-ehv-loadline-apply.json",
+          "Open board capture | /qa/fixtures/board-w890-ehv-ec-refresh.json",
+          "Open board capture | /qa/fixtures/board-wrx90e-tmc-state.json",
+          "Open board capture | /qa/fixtures/board-trx50-first-apply-full-refresh.json",
+          "Open Intel memory snapshot | /qa/fixtures/z790-kmod-tppd-simulated.json",
+          "Open firmware HOB list | /qa/fixtures/granite-hob-pm-target1.hoblist",
+          "Open captured PM table | /qa/fixtures/granite-hob-pm-target1.pm"
+        ],
+        "display_results": [
+          "board-w790-faon-ehv-loadline-apply.json | 8",
+          "board-w890-ehv-ec-refresh.json | 6.25",
+          "board-wrx90e-tmc-state.json | true",
+          "board-trx50-first-apply-full-refresh.json | 200",
+          "z790-kmod-tppd-simulated.json | 7/11",
+          "granite-hob-pm-target1.hoblist + granite-hob-pm-target1.pm | row 2 / target 1 / core 7 / 0x510 = 0x425b8000"
+        ],
+        "simulated_apply": "FAON 4 / Applied! / FAON 4 / EHV 6",
+        "independent_grid": "EC 6e=0xA5 / 6f=0xD4",
+        "log": {
+          "path": ".tmp-codex/r3-integration/reports/dialog-A.log",
+          "bytes": 1965,
+          "sha256": "f1326e534a20eec7d31e649908729467fcdf82036ead47d5999d83a6a7612344"
+        }
+      },
+      {
+        "config": "/qa/tmp/r3-window-B-YqHlis/config",
+        "file_selections": [
+          "Open board capture | /qa/fixtures/board-w790-faon-ehv-loadline-apply.json",
+          "Open board capture | /qa/fixtures/board-w890-ehv-ec-refresh.json",
+          "Open board capture | /qa/fixtures/board-wrx90e-tmc-state.json",
+          "Open board capture | /qa/fixtures/board-trx50-first-apply-full-refresh.json",
+          "Open Intel memory snapshot | /qa/fixtures/z790-kmod-tppd-simulated.json",
+          "Open firmware HOB list | /qa/fixtures/granite-hob-pm-target1.hoblist",
+          "Open captured PM table | /qa/fixtures/granite-hob-pm-target1.pm"
+        ],
+        "display_results": [
+          "board-w790-faon-ehv-loadline-apply.json | 8",
+          "board-w890-ehv-ec-refresh.json | 6.25",
+          "board-wrx90e-tmc-state.json | true",
+          "board-trx50-first-apply-full-refresh.json | 200",
+          "z790-kmod-tppd-simulated.json | 7/11",
+          "granite-hob-pm-target1.hoblist + granite-hob-pm-target1.pm | row 2 / target 1 / core 7 / 0x510 = 0x425b8000"
+        ],
+        "simulated_apply": "FAON 4 / Applied! / FAON 4 / EHV 6",
+        "independent_grid": "EC 6e=0xA5 / 6f=0xD4",
+        "log": {
+          "path": ".tmp-codex/r3-integration/reports/dialog-B.log",
+          "bytes": 1965,
+          "sha256": "fadac452cb7344eaa97ac294e2b08a021b778dfb9f89205f6f35e37df495583d"
+        }
+      }
+    ],
+    "file_selections": 14,
+    "platform_output_checks": 12
+  },
+  "distribution": {
+    "path": "dist/six-platform-panel-r3-0622f9e",
+    "files": 19,
+    "bytes": 7717725,
+    "checksum_manifest": {
+      "path": "dist/six-platform-panel-r3-0622f9e/SHA256SUMS",
+      "bytes": 1836,
+      "sha256": "9d4463853fe3a891262dc5c06323eadba58ec3ff73c2cc6ae7620f9856d5ea7b"
+    },
+    "instructions": "dist/six-platform-panel-r3-0622f9e/README.md"
+  },
+  "reproduction": [
+    "Build the source at product_commit using cmake -S cli -B .tmp-codex/cli -DBUILD_TESTING=ON",
+    "cmake --build .tmp-codex/cli && ctest --test-dir .tmp-codex/cli --output-on-failure",
+    "In a project-local build directory run qmake /absolute/project/gui/tests/regression.pro, make, then LC_ALL=C.UTF-8 QT_QPA_PLATFORM=offscreen ./gui-regression.",
+    "For a repeatable desktop run use analysis/tools/qt-board-file-dialog/README.md with SIX_DIALOG_SET=round3.",
+    "Extract original-inputs.tar.gz inside a project-local scratch directory. Run python3 analysis/tools/check-r3-platform-cli.py --cli dist/six-platform-panel-r3-0622f9e/octool-cli --reports <extracted>/reports --x870e <extracted>/x870e --scratch <scratch> --output <scratch>/differential.json."
+  ],
+  "local_cache": {
+    "verified_guest_and_boot_assets": [
+      {
+        "path": ".tmp-codex/six-integration/vm/ubuntu-noble-qt5.qcow2",
+        "bytes": 545849344,
+        "sha256": "2b055920c22630ed6bd64555fd77e1174c4eb4ac340beb617f455644b0fe893b"
+      },
+      {
+        "path": ".tmp-codex/six-integration/vm/boot-kernel/vmlinuz",
+        "bytes": 15128968,
+        "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+      },
+      {
+        "path": ".tmp-codex/six-integration/vm/boot-kernel/initrd.img",
+        "bytes": 15106048,
+        "sha256": "85548ac86ecc5dbd1b587062d765e298a074ac972d88d0e6a0c918d7ffbf145b"
+      }
+    ],
+    "guest_new_for_this_round": false,
+    "disposable_overlay_count_retained": 0,
+    "integration_directory": ".tmp-codex/r3-integration",
+    "integration_bytes": 284553,
+    "logs": ".tmp-codex/r3-integration/reports"
+  }
+}

@@ -8,6 +8,10 @@
 
 namespace octool { namespace core {
 namespace {
+std::uint32_t littleWord(const std::vector<std::uint8_t> &bytes, std::size_t at) {
+    return std::uint32_t(bytes[at]) | (std::uint32_t(bytes[at + 1]) << 8) |
+        (std::uint32_t(bytes[at + 2]) << 16) | (std::uint32_t(bytes[at + 3]) << 24);
+}
 int checkTarget(HardwareSession &s, const SmuTarget &target) {
     if (target.profile != SmuProfile::Shimada || target.bus || target.device || target.function) return -ENOTSUP;
     const int error = s.checkpoint(); if (error) return error;
@@ -622,26 +626,95 @@ bool decodeAmdCurveShaper(const std::array<std::uint32_t, 5> &raw,
     }
     return true;
 }
-AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &payload) {
+namespace {
+AmdCurveShaperPreview previewShaperConfiguration(const std::uint8_t *payload) {
     AmdCurveShaperPreview out;
-    if (payload.size() != GraniteShaperConfigurationBytes) {
-        out.error = -EINVAL;
-        return out;
-    }
-    constexpr std::size_t baselineOffset = 0x4c0;
-    constexpr std::size_t savedOffset = 0x4cf;
     const auto signedByte = [](unsigned byte) { return byte < 128 ? int(byte) : int(byte) - 256; };
     std::size_t cell = 0;
     for (auto &tier : out.tiers) {
         for (auto &point : tier) {
-            point.baseline = signedByte(payload[baselineOffset + cell]);
-            point.saved = signedByte(payload[savedOffset + cell]);
+            point.baseline = signedByte(payload[GraniteShaperBaselineOffset + cell]);
+            point.saved = signedByte(payload[GraniteShaperSavedOffset + cell]);
             point.normalized = std::max(-50, std::min(30, point.saved));
             const int sum = point.baseline + point.normalized;
-            point.forwarded = signedByte(unsigned(sum) & 0xffu);
+            point.forwarded = signedByte(unsigned(sum) & 0xffu); // legacy_quirk x870e_curve_shaper_forwarded_signed_byte_wrap: the firmware forwards the low byte of the sum as signed.
             point.wrapped = sum != point.forwarded;
             ++cell;
         }
+    }
+    return out;
+}
+}
+AmdCurveShaperPreview previewAmdCurveShaper(const std::vector<std::uint8_t> &payload) {
+    if (payload.size() == GraniteShaperConfigurationBytes) return previewShaperConfiguration(payload.data());
+    AmdCurveShaperPreview invalid;
+    invalid.error = -EINVAL;
+    return invalid;
+}
+const char *graniteShaperBaselineReference() {
+    return "Both DXE templates in ASUS ProArt X870E-CREATOR WIFI BIOS 2503 initialize the 15 baseline bytes to zero. "
+           "During upload, SMU 98.84.0 receives them at the same configuration offset (0x4c0). "
+           "The preview shows the supplied values, which can differ with another configuration or a later restore.";
+}
+AmdCurveShaperPreview previewAmdCurveShaperLocal(const std::vector<std::uint8_t> &image) {
+    if (image.size() < GraniteShaperLocalMinimumBytes || image.size() > GraniteShaperCaptureMaxBytes) {
+        AmdCurveShaperPreview invalid;
+        invalid.error = -EINVAL;
+        return invalid;
+    }
+    auto out = previewShaperConfiguration(image.data() + GraniteShaperLocalConfigOffset);
+    out.callbackGate = image[GraniteShaperLocalGateOffset];
+    out.callbackGateValid = true;
+    return out;
+}
+AmdCurveShaperHostComparison compareAmdCurveShaperHost(const std::vector<std::uint8_t> &host,
+                                                       const std::vector<std::uint8_t> &smuLocal) {
+    AmdCurveShaperHostComparison result;
+    const auto local = previewAmdCurveShaperLocal(smuLocal);
+    if (local.error || (host.size() != GraniteShaperConfigurationBytes &&
+                        host.size() != 0x598 && host.size() != GraniteShaperHostMaxBytes)) {
+        result.error = -EINVAL;
+        return result;
+    }
+    const auto uploaded = previewShaperConfiguration(host.data());
+    result.uploadPrefixMatches = std::equal(host.begin(), host.begin() + GraniteShaperConfigurationBytes,
+                                           smuLocal.begin() + GraniteShaperLocalConfigOffset);
+    for (std::size_t tier = 0; tier < result.tiers.size(); ++tier) {
+        for (std::size_t point = 0; point < result.tiers[tier].size(); ++point) {
+            auto &pair = result.tiers[tier][point];
+            pair.hostBaseline = uploaded.tiers[tier][point].baseline;
+            pair.hostSaved = uploaded.tiers[tier][point].saved;
+            pair.smuBaseline = local.tiers[tier][point].baseline;
+            pair.smuSaved = local.tiers[tier][point].saved;
+            result.matchingBaselines += pair.hostBaseline == pair.smuBaseline;
+            result.matchingSavedOffsets += pair.hostSaved == pair.smuSaved;
+        }
+    }
+    return result;
+}
+AmdCurveShaperPreview previewAmdCurveShaperSaveArea(const std::vector<std::uint8_t> &area) {
+    constexpr std::size_t directory = 0x80220;
+    constexpr std::size_t slotEntry = directory + 4 * GraniteShaperSaveAreaSlot;
+    constexpr std::size_t featureEntry = directory + 4 * 2;
+    constexpr std::size_t featureBlockBytes = 0xc4;
+    constexpr std::size_t cursorEntry = GraniteShaperSaveAreaFirstBlock - 4;
+    AmdCurveShaperPreview invalid;
+    invalid.error = -EINVAL;
+    if (area.size() < GraniteShaperSaveAreaFirstBlock || area.size() > GraniteShaperSaveAreaMaxBytes) return invalid;
+    const std::uint32_t offset = littleWord(area, slotEntry);
+    const std::uint32_t cursor = littleWord(area, cursorEntry);
+    if (cursor > area.size()) return invalid;
+    const auto containsBlock = [cursor](std::uint32_t start, std::size_t size) {
+        return start >= GraniteShaperSaveAreaFirstBlock && start <= cursor && size <= cursor - start;
+    };
+    if (!containsBlock(offset, GraniteShaperConfigurationBytes)) return invalid;
+    auto out = previewShaperConfiguration(area.data() + offset);
+    out.saveAreaOffset = offset;
+    const std::uint32_t feature = littleWord(area, featureEntry);
+    if (containsBlock(feature, featureBlockBytes) &&
+        (feature + featureBlockBytes <= offset || offset + GraniteShaperConfigurationBytes <= feature)) {
+        out.savedFeatureMaskOffset = feature;
+        out.savedFeatureMask = littleWord(area, feature) | (std::uint64_t(littleWord(area, feature + 4)) << 32);
     }
     return out;
 }
@@ -654,8 +727,7 @@ AmdCurveShaperComparison compareAmdCurveShaper(const AmdCurveShaperPreview &prev
     for (std::size_t tier = 0; tier < result.mp5Counts.size(); ++tier) {
         for (std::size_t point = 0; point < result.mp5Counts[tier].size(); ++point) {
             const std::size_t at = 4 * (5 * point + tier);
-            const std::uint32_t bits = std::uint32_t(table[at]) | (std::uint32_t(table[at + 1]) << 8) |
-                (std::uint32_t(table[at + 2]) << 16) | (std::uint32_t(table[at + 3]) << 24);
+            const std::uint32_t bits = littleWord(table, at);
             // The receiver converts signed bytes into canonical binary32 values.
             if ((bits & 0x7f800000u) == 0x7f800000u) return invalid;
             float value = 0;
@@ -667,9 +739,17 @@ AmdCurveShaperComparison compareAmdCurveShaper(const AmdCurveShaperPreview &prev
             std::memcpy(&encodedBits, &encoded, sizeof(encodedBits));
             if (encodedBits != bits) return invalid;
             result.mp5Counts[tier][point] = count;
-            if (count == preview.tiers[tier][point].forwarded) ++result.matchingPoints;
+            if (count == preview.tiers[tier][point].forwarded) {
+                ++result.matchingPoints;
+                result.tierMatchMasks[tier] |= 1u << point;
+            }
         }
+        if (result.maxCompletedPrefix == tier && result.tierMatchMasks[tier] == 7u)
+            ++result.maxCompletedPrefix;
     }
+    // legacy_quirk x870e_mp5_shaper_commit_ignores_tier_history: the MP5
+    // receiver calls both rebuilds on bit 7 alone (0x2a052..0x2a058).
+    // Equal cells therefore provide no evidence that a commit occurred.
     return result;
 }
 AmdCurveShaper readAmdCurveShaper(HardwareSession &s, const SmuTarget &target) {

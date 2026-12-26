@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "platform": "TRX50",
+  "track": "B",
+  "base_commit": "a21e03495347afd0dd85bfb2403a5a41a5436249",
+  "hardware_accessed": false,
+  "action": "fallback-vrm-apply",
+  "panel": "tr5_mb",
+  "source": "OCPak 1.5.06 Linux ELF Qt method 2",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "original_evidence": "docs/validation/r6-trx50-b-rea.json",
+  "original_evidence_sha256": "91d779a76892bd8eb0695cd27f1631fdab3b06dc857878866a70f2d468e4400d",
+  "button": {
+    "symbol": "tr5_mb::on_pushButton_2_clicked",
+    "rva": "0x9c8480",
+    "size": 2643,
+    "sha256": "5245e1b8eddc1546284390da6af7cacd9e02dbb37b6e36bd1dacdbfe60309b93",
+    "qt_metacall_rva": "0xa797a0",
+    "refresh_entry_rva": "0x9c63d0"
+  },
+  "source_sha256": {
+    "gui/core/r6_trx50_b.h": "840b3cddc08803aaf5cbfbf28fd099e03bfea9c7832afc9f27810bc7a3ccf453",
+    "analysis/tools/check-r6-trx50-fallback-vrm.py": "3bb492943409b3c94588a826622bb24f85c2654debce23580b0a5ee8529fbbce",
+    "gui/core/r6_trx50_b.cpp": "27fa1cb8dd22998a7531d229c5d1b1379f36ee4d6fe4e1d541612c729daff010",
+    "gui/tests/r6_trx50_b_core_test.cpp": "c23a3fa5de3520dad3a5bc172a50b4fb30251bdff9d1a2fe7fec30052af06e6c"
+  },
+  "fixture_sha256": {
+    "analysis/fixtures/r6-trx50-fallback-vrm-apply.json": "d6b99d6c28fa5c3716b149438bcd0729b653a2293d206aac2b1fa18d8ed6ece2",
+    "analysis/fixtures/r6-trx50-fallback-vrm-wait.json": "259be97a60b6a69d92f9e4278720138295cef89bfaee9e3807d7c158ffd4f4fa",
+    "analysis/fixtures/r6-trx50-fallback-amd-status.json": "afae1f76fbab0bf341d96fefc73b468fa41e2550b29453bfd117a77229ecb6e3",
+    "analysis/fixtures/r6-trx50-fallback-amd-pending.json": "0c080ab6d6eabdb5bec6708b5976edd4e3709291ad1ede9ebea41f00c8633a4b"
+  },
+  "controls": [
+    "lineEdit_8",
+    "lineEdit_9",
+    "lineEdit_10",
+    "lineEdit_11",
+    "lineEdit_13",
+    "lineEdit_14",
+    "lineEdit_15",
+    "lineEdit_18"
+  ],
+  "gui": "Memory / Motherboard > Original board panel > Open board capture",
+  "cli": "octool-cli board-panel-decode --file analysis/fixtures/r6-trx50-fallback-vrm-apply.json --panel-edit lineEdit_13=2",
+  "legacy_quirk": [
+    "tr5_fallback_ll2_reads_other_edit",
+    "tr5_fallback_loadline_uses_fixed_88_a0",
+    "tr5_fallback_amd_ocp_overflow_writes_zero",
+    "tr5_fallback_amd_status_recheck_reissues_transfer",
+    "tr5_loadline_restore_forces_ec_mode_two"
+  ],
+  "original_comparisons": {
+    "original_button_comparisons": 246,
+    "ordered_transfers": 6366,
+    "waiting_cases": 70,
+    "refusal_cases": 84,
+    "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "original_report_sha256": "91d779a76892bd8eb0695cd27f1631fdab3b06dc857878866a70f2d468e4400d"
+  },
+  "amd_status_review": {
+    "producer": "analysis/tools/check-r6-trx50-adversarial.py",
+    "original_lower_level_scenarios": 28,
+    "original_button_to_public_capture_comparisons": 28,
+    "observed_launches": 86,
+    "scope": "The implementation-side rerun used the independently recovered original status predicates, bit extractor and the complete eight-edit button. These are the AMD subset of the platform review, counted there."
+  },
+  "simulation": {
+    "independent_simulated_cases": 2419,
+    "valid_simulated_cases": 2396,
+    "expected_rejections": 23,
+    "cases_by_group": {
+      "three_device_probes_by_eight_edit_presence_bits": 2048,
+      "initial_untouched_word_with_all_controls": 2,
+      "every_wait_position_for_both_controller_combinations": 68,
+      "every_individually_refused_write_for_both_combinations": 64,
+      "prior_word_or_page_and_truncated_constructor": 4,
+      "public_editor_override_and_shimada_fallback": 2,
+      "rejected_capture_or_override": 16,
+      "amd_page_and_word_each_control_busy_and_done_delays_0_to_20": 84,
+      "amd_page_and_word_each_control_immediate_reissues_0_to_25": 104,
+      "amd_partial_launch_recheck_retry_and_timeout": 20,
+      "rejected_amd_status_inputs": 7
+    },
+    "checks": [
+      "A set of input captures and public override signatures verifies uniqueness.",
+      "Each click first constructs the two local vrm192c, selecting 0x80 page 0 and reading VOUT_MODE register 0x20 twice. The 0x6c, 0x88 and 0xa0 probes from opening the window supply the cached routing state.",
+      "The positive capture writes 0xc835 on EC 0xa0 pages 0 and 1; lineEdit_15 provided text 8 and the fallback gate used lineEdit_13 text 6.",
+      "The interrupted capture refuses the page selection for EC 0x6c, writes 0xc802 to its old page and waits before EC mode restore. AMD 0x40 page 1 OCP receives zero for unsigned 4294967295.",
+      "A wait stops before the indexed helper, preserving accepted words, selected device pages, the gate/source prefix and previous EC mode. A refused write leaves that device state untouched and the slot continues. The modal precedes the call to the independent refresh.",
+      "Optional amd_status for the ordinary AMD page/word helpers at ELF 0x232c70 and 0x232ad0 captures separate samples of the same hardware status register before and after each launch. busy_raw consumes bit 0. done_raw tests whether bits 4:1 equal 1. After the first completion or the twentieth delayed poll, the helper samples the register independently again. A failed recheck before its twentieth delay reissues the command. Both delay counters survive that branch. The capture separately supplies accepted or refused launches and preserves any accepted write before a short status stream."
+    ]
+  },
+  "reproduce": {
+    "unit": "r6_trx50_b_core_test",
+    "differential": "python analysis/tools/check-r6-trx50-fallback-vrm.py --core PATH_TO_r6_trx50_b_core_test --scratch LOCAL_TEMP",
+    "linux_cli": "python analysis/tools/check-r6-trx50-fallback-vrm.py --cli PATH_TO_octool-cli --scratch LOCAL_TEMP"
+  },
+  "r7": "Join the independent tr5_mb refresh after the modal to all actual OCP widgets, including partially accepted writes. Verify the Windows PE lineEdit_15 source independently."
+}

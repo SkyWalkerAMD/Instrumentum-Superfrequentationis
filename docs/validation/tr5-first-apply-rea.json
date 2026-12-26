@@ -1,0 +1,435 @@
+{
+  "module": "OCPak_1506/octool-linux/octool",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "view_sha256": "77cbb86afd01211967330067d493c12d258286ec20ea067285ceded7f1a8d881",
+  "view_derivation": "analysis/tools/rea-tr5-panel-view.py",
+  "view_provenance": "The PE view retains the original ELF addresses and instruction bytes, including Linux SysV operands.",
+  "rea": "7.0.0",
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.2"
+  },
+  "initially_open": false,
+  "opened_view": true,
+  "closed": true,
+  "function": "tr5_mb2::on_pushButton_clicked",
+  "address": "0x9ce3e0",
+  "source_symbol_size": 4841,
+  "source_code_sha256": "01b30a5d1ff3770f7b1b8855e3b575a574e233c811587ccd7d879d4f2775fae3",
+  "ghidra_body_bytes": 4502,
+  "ghidra_instructions": 1037,
+  "instruction_evidence_id": "ev_68a77eb786906405e03cd69b2d072f3e283bfdc938a116580c75ece82be7d638",
+  "groups": {
+    "Vcore0": [
+      {
+        "address": "0x9ce419",
+        "instruction": "CALL 0x00ddc6d0",
+        "elf_hex": "e8b2e24000"
+      },
+      {
+        "address": "0x9ce487",
+        "instruction": "CALL 0x014317a0",
+        "elf_hex": "e81433a600"
+      },
+      {
+        "address": "0x9ce4b1",
+        "instruction": "LEA ECX, [RBX + -0xf5]",
+        "elf_hex": "8d8b0bffffff"
+      },
+      {
+        "address": "0x9ce4de",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e86d44aeff"
+      },
+      {
+        "address": "0x9ce4f3",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e85844aeff"
+      },
+      {
+        "address": "0x9ce50a",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e84144aeff"
+      }
+    ],
+    "VSOC": [
+      {
+        "address": "0x9ce558",
+        "instruction": "MOV ECX, 0x1",
+        "elf_hex": "b901000000"
+      },
+      {
+        "address": "0x9ce591",
+        "instruction": "CALL 0x014317a0",
+        "elf_hex": "e80a32a600"
+      }
+    ],
+    "VDDIO": [
+      {
+        "address": "0x9ce662",
+        "instruction": "MOV ECX, 0x3",
+        "elf_hex": "b903000000"
+      },
+      {
+        "address": "0x9ce69b",
+        "instruction": "CALL 0x014317a0",
+        "elf_hex": "e80031a600"
+      }
+    ],
+    "Vcore1": [
+      {
+        "address": "0x9ce76c",
+        "instruction": "MOV ECX, 0x2",
+        "elf_hex": "b902000000"
+      },
+      {
+        "address": "0x9ce7a5",
+        "instruction": "CALL 0x014317a0",
+        "elf_hex": "e8f62fa600"
+      }
+    ],
+    "MC Volt": [
+      {
+        "address": "0x9ce891",
+        "instruction": "CALL 0x014317a0",
+        "elf_hex": "e80a2fa600"
+      },
+      {
+        "address": "0x9ce8ce",
+        "instruction": "CVTSI2SD XMM0, EBX",
+        "elf_hex": "f20f2ac3"
+      },
+      {
+        "address": "0x9ce8d2",
+        "instruction": "DIVSD XMM0, qword ptr [0x01620910]",
+        "elf_hex": "f20f5e053620c500"
+      },
+      {
+        "address": "0x9ce8e1",
+        "instruction": "CVTTSD2SI EBX, XMM0",
+        "elf_hex": "f20f2cd8"
+      },
+      {
+        "address": "0x9ce929",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e82240aeff"
+      }
+    ],
+    "1.8VPLL": [
+      {
+        "address": "0x9ce992",
+        "instruction": "CALL 0x014317a0",
+        "elf_hex": "e8092ea600"
+      },
+      {
+        "address": "0x9ce9cc",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e87f3faeff"
+      },
+      {
+        "address": "0x9ce9d1",
+        "instruction": "CMP EBX, 0x707",
+        "elf_hex": "81fb07070000"
+      },
+      {
+        "address": "0x9ce9ed",
+        "instruction": "SHR RDX, 0x23",
+        "elf_hex": "48c1ea23"
+      },
+      {
+        "address": "0x9cf57f",
+        "instruction": "SHR RDX, 0x23",
+        "elf_hex": "48c1ea23"
+      },
+      {
+        "address": "0x9cea01",
+        "instruction": "CALL 0x003a4770",
+        "elf_hex": "e86a5d9dff"
+      }
+    ],
+    "C1V0": [
+      {
+        "address": "0x9cea66",
+        "instruction": "CALL 0x014317a0",
+        "elf_hex": "e8352da600"
+      },
+      {
+        "address": "0x9cea90",
+        "instruction": "CMP EBX, 0x3e7",
+        "elf_hex": "81fbe7030000"
+      },
+      {
+        "address": "0x9ceaac",
+        "instruction": "SHR RDX, 0x22",
+        "elf_hex": "48c1ea22"
+      },
+      {
+        "address": "0x9cf16a",
+        "instruction": "SHR RDX, 0x22",
+        "elf_hex": "48c1ea22"
+      },
+      {
+        "address": "0x9ceac0",
+        "instruction": "CALL 0x003a4770",
+        "elf_hex": "e8ab5c9dff"
+      }
+    ],
+    "TMC": [
+      {
+        "address": "0x9ceb29",
+        "instruction": "CALL 0x014317a0",
+        "elf_hex": "e8722ca600"
+      },
+      {
+        "address": "0x9ceb39",
+        "instruction": "CVTSI2SD XMM0, RAX",
+        "elf_hex": "f2480f2ac0"
+      },
+      {
+        "address": "0x9ceb5c",
+        "instruction": "DIVSD XMM0, qword ptr [0x015cd120]",
+        "elf_hex": "f20f5e05bce5bf00"
+      },
+      {
+        "address": "0x9ceb7f",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e8cc3daeff"
+      },
+      {
+        "address": "0x9ceb94",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e8b73daeff"
+      }
+    ],
+    "Core0 Offset": [
+      {
+        "address": "0x9cebfd",
+        "instruction": "CALL 0x01431730",
+        "elf_hex": "e82e2ba600"
+      },
+      {
+        "address": "0x9cec38",
+        "instruction": "CALL 0x00ddc6d0",
+        "elf_hex": "e893da4000"
+      },
+      {
+        "address": "0x9cec64",
+        "instruction": "TEST R13D, R13D",
+        "elf_hex": "4585ed"
+      },
+      {
+        "address": "0x9cec67",
+        "instruction": "JZ 0x009cf4d0",
+        "elf_hex": "0f8463080000"
+      },
+      {
+        "address": "0x9cf4e6",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e86534aeff"
+      },
+      {
+        "address": "0x9cf50d",
+        "instruction": "SUB EBX, EAX",
+        "elf_hex": "29c3"
+      },
+      {
+        "address": "0x9cf512",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e83934aeff"
+      },
+      {
+        "address": "0x9cf527",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e82434aeff"
+      },
+      {
+        "address": "0x9cf53e",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e80d34aeff"
+      }
+    ],
+    "Soc Offset": [
+      {
+        "address": "0x9cecd1",
+        "instruction": "CALL 0x01431730",
+        "elf_hex": "e85a2aa600"
+      },
+      {
+        "address": "0x9ced0c",
+        "instruction": "CALL 0x00ddc6d0",
+        "elf_hex": "e8bfd94000"
+      },
+      {
+        "address": "0x9cf3b9",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e89235aeff"
+      },
+      {
+        "address": "0x9cf411",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e83a35aeff"
+      }
+    ],
+    "Misc Offset": [
+      {
+        "address": "0x9ceda5",
+        "instruction": "CALL 0x01431730",
+        "elf_hex": "e88629a600"
+      },
+      {
+        "address": "0x9cede0",
+        "instruction": "CALL 0x00ddc6d0",
+        "elf_hex": "e8ebd84000"
+      },
+      {
+        "address": "0x9cf451",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e8fa34aeff"
+      },
+      {
+        "address": "0x9cf4a9",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e8a234aeff"
+      }
+    ],
+    "Core1 Offset": [
+      {
+        "address": "0x9cee79",
+        "instruction": "CALL 0x01431730",
+        "elf_hex": "e8b228a600"
+      },
+      {
+        "address": "0x9ceeb4",
+        "instruction": "CALL 0x00ddc6d0",
+        "elf_hex": "e817d84000"
+      },
+      {
+        "address": "0x9cf5a9",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e8a233aeff"
+      },
+      {
+        "address": "0x9cf601",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e84a33aeff"
+      }
+    ],
+    "Enable": [
+      {
+        "address": "0x9ceefd",
+        "instruction": "CALL 0x004b2920",
+        "elf_hex": "e81e3aaeff"
+      },
+      {
+        "address": "0x9cef12",
+        "instruction": "CALL 0x004b2920",
+        "elf_hex": "e8093aaeff"
+      },
+      {
+        "address": "0x9cef24",
+        "instruction": "CALL 0x004b2920",
+        "elf_hex": "e8f739aeff"
+      },
+      {
+        "address": "0x9cef38",
+        "instruction": "CALL 0x004b2920",
+        "elf_hex": "e8e339aeff"
+      },
+      {
+        "address": "0x9cef4b",
+        "instruction": "CALL 0x00dbb350",
+        "elf_hex": "e800c43e00"
+      },
+      {
+        "address": "0x9cef70",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e8db39aeff"
+      },
+      {
+        "address": "0x9cef8b",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e8c039aeff"
+      },
+      {
+        "address": "0x9cefa2",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e8a939aeff"
+      },
+      {
+        "address": "0x9cefb7",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e89439aeff"
+      },
+      {
+        "address": "0x9cf0b2",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e89938aeff"
+      },
+      {
+        "address": "0x9cf0cc",
+        "instruction": "CALL 0x004b2950",
+        "elf_hex": "e87f38aeff"
+      }
+    ],
+    "Notice & refresh": [
+      {
+        "address": "0x9cefdd",
+        "instruction": "LEA RDI, [0x162e2fd]",
+        "elf_hex": "488d3d19f3c500"
+      },
+      {
+        "address": "0x9cefee",
+        "instruction": "LEA RDI, [0x15ea1e4]",
+        "elf_hex": "488d3defb1c100"
+      },
+      {
+        "address": "0x9cf01f",
+        "instruction": "CALL 0x00e97a60",
+        "elf_hex": "e83c8a4c00"
+      },
+      {
+        "address": "0x9cf06d",
+        "instruction": "CALL 0x009cd670",
+        "elf_hex": "e8fee5ffff"
+      }
+    ]
+  },
+  "analyze_function": {
+    "evidence_id": "ev_c9c6c695bb68b254475874ed4a8ce0e3448e8cc92431fb3f36ca3e31becaf21b",
+    "args": {
+      "parent_evidence_id": "ev_4a9089c405518419bede86138117ff07f76d9c042c3e35c08fc4fb76abbeb294",
+      "view": {
+        "kind": "summary"
+      }
+    }
+  },
+  "trace_call_path": {
+    "evidence_id": "ev_6dcdd058555b1b33c06e93dd7f875c52002489cd617df2d7fdf6cc9598f75b43",
+    "args": {
+      "start": "0x9ce3e0",
+      "goal": "0x9cd670",
+      "direction": "forward",
+      "max_depth": 1,
+      "max_nodes": 20
+    },
+    "goal_status": "reached",
+    "traversal_path": [
+      "0x9ce3e0",
+      "0x9cd670"
+    ],
+    "start": "0x9ce3e0"
+  },
+  "trace_native_ui_action": {
+    "evidence_id": "ev_c29c37adb262e4d682c861a60723dec38a4bb82930e121106428032892db8a74",
+    "args": {
+      "max_depth": 1,
+      "max_nodes": 32,
+      "max_edges": 50,
+      "action": "0x9ce3e0"
+    },
+    "start": "native:function:0x9ce3e0",
+    "observed_edges": 0,
+    "unresolved_edges": 50
+  }
+}

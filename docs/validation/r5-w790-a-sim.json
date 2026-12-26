@@ -1,0 +1,69 @@
+{
+  "platform": "W790",
+  "track": "A",
+  "base_commit": "33c1619482f32c0d048db14caeff9a0b892f5286",
+  "hardware_accessed": false,
+  "source_evidence": "docs/validation/r5-w790-a-rea.json",
+  "source_evidence_sha256": "d77a3f30db585a8c73424c1542d1f65bd0ce461fb3aba6f35f74633f2836da30",
+  "original_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "original_pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+  "scope": "The two 0xbe OCP edits on the W790 second Apply and their two refresh labels. Unrelated edits are empty. Unrelated reads after the OCP group complete in this projection. Earlier VCore/FIVRA load-line reads at ELF 0xa2c47c and 0xa2c489 BOTH select page zero. The four later 0xbc controls use a separate device. The combined eight-edit capture shares these OCP byte reads and the 0xbe F2 patch, encoder and decoder.",
+  "loadline_page_replay": {
+    "report": "docs/validation/r5-w790-a-pages.json",
+    "sha256": "17e4e53ba6a9e22a31ee0ab03fc609612ab5e1ba8021fca02cd55cec605acd34",
+    "script": "analysis/tools/replay-r5-w790-vcore-pages.py",
+    "elf_select_rvas": ["0x3b740d","0x3b74ad"],
+    "pe_select_rvas": ["0x438458","0x436d38"],
+    "four_requested_pages": [0,0,0,1],
+    "witness": "Start on page 1, accept only the second LL selector, refuse both OCP selectors. Both OCPs then read page zero, and both labels show 564."
+  },
+  "source": "gui/core/r5_w790_a.cpp",
+  "test": "gui/tests/r5_w790_a_core_test.cpp",
+  "actions": ["vcore-fivra-ocp-refresh", "vcore-fivra-ocp-apply"],
+  "public_cli": "board-panel-decode --file CAPTURE [--vcore-ocp TEXT] [--fivra-ocp TEXT]",
+  "bindings": [
+    {"name":"VCore OCP","address":190,"page":0,"command":70,"edit":"lineEdit_14","label":"label_26","elf_read_rva":"0x3b75d0","elf_write_rva":"0x3b7670","pe_read_rva":"0x439350","pe_write_rva":"0x448f30"},
+    {"name":"FIVRA OCP","address":190,"page":1,"command":70,"edit":"lineEdit_15","label":"label_27","elf_read_rva":"0x3b7620","elf_write_rva":"0x3b76e0","pe_read_rva":"0x439810","pe_write_rva":"0x4494c0"}
+  ],
+  "fixtures": [
+    {"path":"analysis/fixtures/board-w790-vcore-fivra-ocp-windows.json","sha256":"881360355b365a7fce8fccef75d033371e009198446d85365a4633ba894195a6","windows_labels":["2868","3071"],"linux_labels":["564","3071"]},
+    {"path":"analysis/fixtures/board-w790-vcore-fivra-ocp-short.json","sha256":"499dc0b622b949ab7556ce026f8d924ffc5f1d1e30fdfd705ba5b5ebdd716cdd","windows_labels":["71","72"],"windows_high_byte_observed":false,"linux_labels":["564","3071"]}
+  ],
+  "legacy_quirk": {
+    "w790_pe_ocp_read_reuses_ec_bank": "PE RVA 0x28df58 selects bank 0 once per word request. ELF 0x3a42f0 and 0x3a42ff select bank 0 at both byte accesses. Switching to bank 7 after the low byte changes PE raw 0x1234 to 0xab34, with displayed OCP 2868. ELF returns 0x1234 and displays 564. The switch is an injected bus event.",
+    "w790_fivra_loadline_word_writes_page_zero": "In the combined eight-control Apply the FIVRA helper requests page 1 for its F2 block, then explicitly selects page zero for the 0x28 word. The independent VCore and FIVRA thresholds and encodings are retained.",
+    "nonempty_invalid_edit_writes_zero": "Nonempty invalid or overflowing Qt input requests zero. Both writers cap successful conversions at 3071.",
+    "w790_ocp_rejected_select_uses_prior_page": "Refusal leaves the previous page selected and the subsequent register command still executes.",
+    "applied_after_discard": "Both empty or refused edits still reach the notification, which precedes the refresh.",
+    "word_ready_on_poll_51_reissues": "A ready status on sample 51 reissues the word request.",
+    "word_timeout_uses_return_registers": "The original goes on to registers 4 and 5 after 52 busy samples. A missing high byte ends the observation before either label update."
+  },
+  "tests": {
+    "passed": 570,
+    "failed": 0,
+    "by_group": {
+      "original_word_port_switch_poll_and_missing_high_combinations": 78,
+      "second_channel_incomplete_status_observation_windows_and_linux": 104,
+      "qt_conversion_and_overrides": 23,
+      "selector_and_write_acceptance_cross_product_in_both_builds": 256,
+      "preceding_loadline_page_latch_crossed_with_both_ocp_selectors_on_both_builds": 64,
+      "vcore_fivra_encoder_decoder_patch_and_invalid_edit": 26,
+      "invalid_captures_and_route_controls": 19
+    },
+    "windows_compilers": [
+      {"compiler":"MSVC 19.44 x64","options":"/EHsc /std:c++14 /O2 /W4 /WX","passed":570},
+      {"compiler":"LLVM-MinGW Clang 23.1.7 x64","options":"-std=c++11 -O2 -Wall -Wextra -Wpedantic -Werror","passed":570}
+    ],
+    "captured_stdout": "570 W790 VCore/FIVRA simulated cases passed"
+  },
+  "additional_comparisons": {
+    "panel_cases_vs_core_projection": 32,
+    "raw_ec_port_cases_vs_core": 38,
+    "original_ec_to_panel_cases_vs_core": 6,
+    "real_loadline_then_ocp_sequences_vs_core": 64,
+    "loadline_sequence_comparison_argument": "--page-oracle docs/validation/r5-w790-a-pages.json",
+    "fixture_source_variants": 4,
+    "note": "The first 76 original executions matched the C++ module for the two 0xbe labels or the corresponding EC words, selected banks, submissions and polls. For panel cases with unrelated load-line helpers stubbed in the original, both preceding selector outcomes were set to false to preserve the same latch. The separate 64-case matrix executes the real load-line helpers and matches both OCP displays and actual pages against the C++ on MSVC and Clang. The four fixture/source checks are counted separately."
+  },
+  "r6": "Trace independent-window refresh and Apply consumers of the vrm152c device and compare the actual object and data sources with w790_mb."
+}

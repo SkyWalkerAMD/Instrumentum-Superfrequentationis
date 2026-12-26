@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 0,
+  "action": "linux-token-first-read",
+  "inputs": {
+    "edition": "legacy-6.8",
+    "requested_bytes": 4096,
+    "kernel_return": 4096,
+    "captured_le": "0700000000000000"
+  }
+}

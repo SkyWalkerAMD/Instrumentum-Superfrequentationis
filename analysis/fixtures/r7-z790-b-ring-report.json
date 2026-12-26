@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "ocmb-ring-atom-read",
+  "inputs": {
+    "pci_device": 42752,
+    "hedt_bdf": -1,
+    "source_build": "windows-1506",
+    "view": "ring-report",
+    "ring": {"poll": ["0x0000000000004126"], "after_ready": "0x000000000000522e"},
+    "limit_word": "0x0000000000001630"
+  }
+}

@@ -6,6 +6,8 @@
 using namespace octool::core;
 using namespace octool::test;
 namespace {
+constexpr std::uint8_t symmetricRankMask = 0xbf; // Clear rank mix (bit 6) in the module organization byte.
+
 const SpdField *baseField(const SpdSnapshot &s, const std::string &name) {
     const SpdField *found = nullptr;
     for (const auto &f : s.fields) if (f.name == name) { assert(!found); found = &f; }
@@ -610,7 +612,7 @@ void xmp2DimmsRecommendations() {
         if (scenario == 0) b.resize(393);
         if (scenario == 1) b[388] = 1;
         if (scenario == 2) b[396] = b[431] = 0;
-        if (scenario == 3) b[386] &= ~1u;
+        if (scenario == 3) b[386] &= 0xfe; // Clear the first XMP profile enable bit.
         if (scenario == 4) b[387] = 0x21;
         const auto r = decodeSpd(b);
         if (scenario == 4) { assert(r.xmp.profiles.empty()); continue; }
@@ -774,7 +776,7 @@ void asymmetricGatesAndInactiveBytes() {
         assert(bool(baseField(s,"Second SDRAM device width (bits)")) == (rev/16 == 1));
     }
     for (unsigned byte = 0; byte < 256; ++byte) {
-        auto b = spdAsymmetricFixture(); b[234] &= ~0x40; b[8] = std::uint8_t(byte); b[10] = std::uint8_t(255-byte); spdSeal(b,0,510);
+        auto b = spdAsymmetricFixture(); b[234] &= symmetricRankMask; b[8] = std::uint8_t(byte); b[10] = std::uint8_t(255-byte); spdSeal(b,0,510);
         const auto s = decodeSpd(b); assert(baseValue(s,"Module capacity (MiB)") == 294912);
         assert(!baseField(s,"Second SDRAM density (encoded)") && !baseField(s,"Second geometry capacity (MiB)"));
     }
@@ -799,7 +801,7 @@ void asymmetricSecondary3dsRefresh() {
         const auto s = decodeSpd(b);
         assert(bool(baseField(s,"SPD tRFC1 different logical rank minimum (ns)")) == (package >= 2 && package <= 5));
         if (package >= 2 && package <= 5) assert(baseValue(s,"SPD tRFC1 different logical rank minimum (ns)") == 321);
-        b[234] &= ~0x40; spdSeal(b,0,510); assert(!baseField(decodeSpd(b),"SPD tRFC1 different logical rank minimum (ns)"));
+        b[234] &= symmetricRankMask; spdSeal(b,0,510); assert(!baseField(decodeSpd(b),"SPD tRFC1 different logical rank minimum (ns)"));
     }
 }
 void ddr4AsymmetricKnownExamples() {
@@ -878,7 +880,7 @@ void ddr4AsymmetricRevisionAndInactiveBytes() {
         assert(bool(baseField(s,"Second SDRAM package type (encoded)")) == (rev/16 == 1));
     }
     for (unsigned byte = 0; byte < 256; ++byte) {
-        auto b = spdDdr4AsymmetricFixture(); b[12] &= ~0x40; b[10] = std::uint8_t(byte); spdSeal(b,0,126);
+        auto b = spdDdr4AsymmetricFixture(); b[12] &= symmetricRankMask; b[10] = std::uint8_t(byte); spdSeal(b,0,126);
         const auto s = decodeSpd(b); assert(baseValue(s,"Module capacity (MiB)") == 49152);
         assert(!baseField(s,"Second geometry capacity (MiB)") && !baseField(s,"SDRAM density ratio (encoded)"));
     }

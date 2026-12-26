@@ -1,0 +1,6029 @@
+{
+  "schema": "octool.r7.trx50-c.v1",
+  "platform": "TRX50",
+  "track": "C",
+  "hardware_accessed": false,
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "window": "tr5_mb",
+  "method": "Fixed original Qt metacalls, complete second Apply and nested or explicit complete refresh in Unicorn. A constructor slice executes both visibility/presence probes. Mock immutable Qt strings and typed independent LL/OCP getter replies. Both editions execute their own original QString::toUInt at every conversion. Board instruction counts exclude the numeric library and mock boundaries.",
+  "scope": "Normal nonempty decimal operands and omitted edits. Stopping an original UI at a named checkpoint represents an observation boundary. Qt, external controller operations, driver status, device timing and electrical behavior require separate evidence.",
+  "source_paths": {
+    "elf": "dist/octool-linux.zip!octool-linux/octool",
+    "pe": "../octool-windows/Tool.exe"
+  },
+  "numeric_converters": {
+    "elf": {
+      "rva": "0x14317a0",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10"
+    },
+    "pe": {
+      "file": "../octool-windows/Qt5Core.dll",
+      "rva": "0xb68a0",
+      "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+      "entry_hex": "4c8b094c8bd2498b4910418b51044903"
+    }
+  },
+  "windows_parent_followup": {
+    "dispatcher": "0x42ceb0",
+    "verified_endpoint": "0x42d6be",
+    "fixed_parent_constructor_store": "0x3f1d46",
+    "dispatch_calls": [
+      "0x42d316",
+      "0x42d323"
+    ],
+    "source_span_sha256": "a44c4c4bb9d91d2f216cbc3ec983d20ce8f044470ae73989a31fc59c17c80f24",
+    "source_span_bytes": 1150,
+    "independent_dispatch_executions": 2,
+    "rows": [
+      {
+        "field": "lineEdit_10",
+        "constructor_type_site": "0xce0107",
+        "receiver_type": "0x781",
+        "virtual_member_offsets": [
+          "0xa8",
+          "0xb0"
+        ]
+      },
+      {
+        "field": "lineEdit_14",
+        "constructor_type_site": "0xce0128",
+        "receiver_type": "0x781",
+        "virtual_member_offsets": [
+          "0xa8",
+          "0xb0"
+        ]
+      }
+    ]
+  },
+  "legacy_quirks": {
+    "cross_build_reconfirmation": [
+      "tr5_fallback_ll2_reads_other_edit"
+    ],
+    "linux_only_scope_clarified": [
+      "tr5_fallback_loadline_uses_fixed_88_a0"
+    ],
+    "new_witnesses": [
+      "tr5_fallback_pe_local_ll_addresses_follow_6c",
+      "tr5_fallback_vddio_ll_readback_object_differs_by_os",
+      "tr5_fallback_pe_last_offset_overwrites_label_47"
+    ]
+  },
+  "readback_inputs": {
+    "local-A.ll1": 2,
+    "local-A.ll2": 3,
+    "local-B.ll1": 7,
+    "local-B.ll2": 4,
+    "primary.ocp1": 211,
+    "primary.ocp2": 222,
+    "secondary.ocp1": 233,
+    "secondary.ocp2": 244,
+    "secondary.ll2": 6,
+    "auxiliary.ll2": 5,
+    "auxiliary.ocp2": 255,
+    "third.ll": 8,
+    "third.ocp1": 266
+  },
+  "findings": [
+    "Both builds ask all eight edit gates in layout order. Without 0x6c, lineEdit_15 is its own gate but the decimal conversion reads lineEdit_13. With 0x6c, both reads use lineEdit_15.",
+    "The PE picks 0xac/0xb0 for its two local LL controller objects with 0x6c, and 0x88/0xa0 otherwise. The ELF always uses 0x88/0xa0 for those locals. These are object selectors, not observed physical traffic.",
+    "Without 0x6c the PE reads label_32 (VDDIO LL) through its second stack-local LL2 reader, while the ELF uses the persistent secondary parent's LL2 reader. Distinct capture replies display 4 and 6.",
+    "Only the PE button invokes the follow-up helper at RVA 0x42ceb0 immediately after populated lineEdit_10 and lineEdit_14 requests. Its normal parent type 0x781 calls child members +0xa8 and +0xb0 in that order. Display updates occur during refresh.",
+    "Even an empty button input reaches the Write / Applied! modal. Both builds then enter refresh, publish CLK1 and CLK0, sample the eight LL/OCP values before the first QLabel publication, publish the second section as 20,21,22,30,32,23,27,37 and end with Enable. The input edits retain their text.",
+    "With D2 missing the original constructor hides label_45 (CLK0) and d1_6. The hidden d1_6 still receives its new value. Independent slot 0 rereads all four OCP inputs without a modal or an edit request.",
+    "Immediately before the LL/OCP section, the PE publishes the rail offset (15 or 25) to label_47 and then overwrites that same control with the secondary offset (35). The ELF publishes the latter to label_49, the Core1 Offset caption. Both builds leave the adjacent label_48 unchanged."
+  ],
+  "editions": {
+    "elf": {
+      "source_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "spans": {
+        "constructor": {
+          "rva": "0x9c7100",
+          "size": 849,
+          "sha256": "417794e048620a826ecdd6ddf75aa20a72407d216a2ae7ed8fcd4a0200c7e26f"
+        },
+        "second_apply": {
+          "rva": "0x9c8480",
+          "size": 2643,
+          "sha256": "5245e1b8eddc1546284390da6af7cacd9e02dbb37b6e36bd1dacdbfe60309b93"
+        },
+        "refresh": {
+          "rva": "0x9c63d0",
+          "size": 3362,
+          "sha256": "716c5bccf4e42d77c486e13d36dd2635aa4845f64fbf10f6518a7aa5a405d7f0"
+        },
+        "setup": {
+          "rva": "0x9c1a50",
+          "size": 17864,
+          "sha256": "af2054ddd9c89a3682914ff536292ccd03cd134fc54d787b77ab40fbf940d2fb"
+        },
+        "retranslate": {
+          "rva": "0x9c0520",
+          "size": 5422,
+          "sha256": "8dc7325bcc3438030e9aa2dc2297aa9544264c59996f0249a06f2b4aa623ecde"
+        },
+        "static_metacall": {
+          "rva": "0xa797a0",
+          "size": 93,
+          "sha256": "9c25ab0227cb49fe17dcaa3c692f9e5feff36c6f108ef79186712439664ac4b7"
+        }
+      },
+      "controls": {
+        "d1_6": {
+          "offset": "0x8",
+          "setObjectName": [
+            "0x9c1be1",
+            "0x9c1bf6"
+          ]
+        },
+        "label_45": {
+          "offset": "0x10",
+          "setObjectName": [
+            "0x9c1c77",
+            "0x9c1c8c"
+          ],
+          "setCaption": [
+            "0x9c05f9",
+            "0x9c060b"
+          ],
+          "caption": "CLK0"
+        },
+        "checkBox": {
+          "offset": "0x18",
+          "setObjectName": [
+            "0x9c1d0b",
+            "0x9c1d20"
+          ],
+          "setCaption": [
+            "0x9c0645",
+            "0x9c0657"
+          ],
+          "caption": "Enable"
+        },
+        "d1_5": {
+          "offset": "0x30",
+          "setObjectName": [
+            "0x9c1f00",
+            "0x9c1f15"
+          ]
+        },
+        "label_49": {
+          "offset": "0xb8",
+          "setObjectName": [
+            "0x9c2808",
+            "0x9c281d"
+          ],
+          "setCaption": [
+            "0x9c0b41",
+            "0x9c0b5a"
+          ],
+          "caption": "Core1 Offset"
+        },
+        "label_47": {
+          "offset": "0x120",
+          "setObjectName": [
+            "0x9c2f2d",
+            "0x9c2f42"
+          ],
+          "setCaption": [
+            "0x9c09e0",
+            "0x9c0eae"
+          ],
+          "caption": "TMC"
+        },
+        "label_48": {
+          "offset": "0x128",
+          "setObjectName": [
+            "0x9c2fba",
+            "0x9c2fcf"
+          ],
+          "setCaption": [
+            "0x9c09e0",
+            "0x9c0ef9"
+          ],
+          "caption": "TMC"
+        },
+        "label_20": {
+          "offset": "0x200",
+          "setObjectName": [
+            "0x9c3e7e",
+            "0x9c3e93"
+          ],
+          "setCaption": [
+            "0x9c0f30",
+            "0x9c11d3"
+          ],
+          "caption": "VCore0 LL"
+        },
+        "label_21": {
+          "offset": "0x208",
+          "setObjectName": [
+            "0x9c3f0b",
+            "0x9c3f20"
+          ],
+          "setCaption": [
+            "0x9c0f82",
+            "0x9c121e"
+          ],
+          "caption": "VSOC LL"
+        },
+        "label_22": {
+          "offset": "0x210",
+          "setObjectName": [
+            "0x9c3f98",
+            "0x9c3fad"
+          ],
+          "setCaption": [
+            "0x9c125b",
+            "0x9c126d"
+          ],
+          "caption": "VCore OCP"
+        },
+        "label_23": {
+          "offset": "0x218",
+          "setObjectName": [
+            "0x9c4025",
+            "0x9c403a"
+          ],
+          "setCaption": [
+            "0x9c12aa",
+            "0x9c12bc"
+          ],
+          "caption": "VSOC OCP"
+        },
+        "label_27": {
+          "offset": "0x220",
+          "setObjectName": [
+            "0x9c40b2",
+            "0x9c40c7"
+          ],
+          "setCaption": [
+            "0x9c12f9",
+            "0x9c130b"
+          ],
+          "caption": "VCore1 LL"
+        },
+        "label_30": {
+          "offset": "0x228",
+          "setObjectName": [
+            "0x9c413f",
+            "0x9c4154"
+          ],
+          "setCaption": [
+            "0x9c1348",
+            "0x9c135a"
+          ],
+          "caption": "VCore1 OCP"
+        },
+        "label_32": {
+          "offset": "0x230",
+          "setObjectName": [
+            "0x9c41cc",
+            "0x9c41e1"
+          ],
+          "setCaption": [
+            "0x9c1397",
+            "0x9c13a9"
+          ],
+          "caption": "VDDIO LL"
+        },
+        "label_37": {
+          "offset": "0x238",
+          "setObjectName": [
+            "0x9c4259",
+            "0x9c426e"
+          ],
+          "setCaption": [
+            "0x9c115f",
+            "0x9c13f4"
+          ],
+          "caption": "VDDIO OCP"
+        },
+        "lineEdit_8": {
+          "offset": "0x250",
+          "setObjectName": [
+            "0x9c43fd",
+            "0x9c4412"
+          ]
+        },
+        "lineEdit_9": {
+          "offset": "0x258",
+          "setObjectName": [
+            "0x9c4488",
+            "0x9c449d"
+          ]
+        },
+        "lineEdit_10": {
+          "offset": "0x260",
+          "setObjectName": [
+            "0x9c4513",
+            "0x9c4528"
+          ]
+        },
+        "lineEdit_11": {
+          "offset": "0x268",
+          "setObjectName": [
+            "0x9c459e",
+            "0x9c45b3"
+          ]
+        },
+        "lineEdit_13": {
+          "offset": "0x270",
+          "setObjectName": [
+            "0x9c4629",
+            "0x9c463e"
+          ]
+        },
+        "lineEdit_14": {
+          "offset": "0x278",
+          "setObjectName": [
+            "0x9c46b4",
+            "0x9c46c9"
+          ]
+        },
+        "lineEdit_15": {
+          "offset": "0x280",
+          "setObjectName": [
+            "0x9c473f",
+            "0x9c4754"
+          ]
+        },
+        "lineEdit_18": {
+          "offset": "0x288",
+          "setObjectName": [
+            "0x9c47ca",
+            "0x9c47df"
+          ]
+        }
+      },
+      "instruction_sites": {
+        "slot_2_dispatch": [
+          {
+            "rva": "0xa797f8",
+            "hex": "e983ecf4ff",
+            "instruction": "jmp 0x9c8480"
+          }
+        ],
+        "presence_and_visibility": [
+          {
+            "rva": "0x9c71c5",
+            "hex": "e8e6ca9dff",
+            "instruction": "call 0x3a3cb0"
+          },
+          {
+            "rva": "0x9c73b4",
+            "hex": "e817453600",
+            "instruction": "call 0xd2b8d0"
+          },
+          {
+            "rva": "0x9c73c9",
+            "hex": "e802453600",
+            "instruction": "call 0xd2b8d0"
+          },
+          {
+            "rva": "0x9c71dc",
+            "hex": "e8cfca9dff",
+            "instruction": "call 0x3a3cb0"
+          },
+          {
+            "rva": "0x9c71e5",
+            "hex": "c685f000000001",
+            "instruction": "mov byte ptr [rbp + 0xf0], 1"
+          }
+        ],
+        "apply_local_selectors": [
+          {
+            "rva": "0x9c84c6",
+            "hex": "c684248800000088",
+            "instruction": "mov byte ptr [rsp + 0x88], 0x88"
+          },
+          {
+            "rva": "0x9c84df",
+            "hex": "c6842498020000a0",
+            "instruction": "mov byte ptr [rsp + 0x298], 0xa0"
+          }
+        ],
+        "edit_15_gate_own_or_other": [
+          {
+            "rva": "0x9c8898",
+            "hex": "e8333e4100",
+            "instruction": "call 0xddc6d0"
+          },
+          {
+            "rva": "0x9c88cb",
+            "hex": "4585e4",
+            "instruction": "test r12d, r12d"
+          },
+          {
+            "rva": "0x9c88ec",
+            "hex": "e8df3d4100",
+            "instruction": "call 0xddc6d0"
+          },
+          {
+            "rva": "0x9c8b85",
+            "hex": "488bb080020000",
+            "instruction": "mov rsi, qword ptr [rax + 0x280]"
+          },
+          {
+            "rva": "0x9c8b93",
+            "hex": "e8383b4100",
+            "instruction": "call 0xddc6d0"
+          }
+        ],
+        "modal_then_refresh": [
+          {
+            "rva": "0x9c8a3b",
+            "hex": "e820f04c00",
+            "instruction": "call 0xe97a60"
+          },
+          {
+            "rva": "0x9c8a89",
+            "hex": "e842d9ffff",
+            "instruction": "call 0x9c63d0"
+          }
+        ],
+        "refresh_parent_B_ll2_without_6c": [
+          {
+            "rva": "0x9c6d15",
+            "hex": "488b7b38",
+            "instruction": "mov rdi, qword ptr [rbx + 0x38]"
+          },
+          {
+            "rva": "0x9c6d1d",
+            "hex": "e82e5ca0ff",
+            "instruction": "call 0x3cc950"
+          }
+        ],
+        "ocp_getter_calls_with_6c": [
+          {
+            "rva": "0x9c6635",
+            "hex": "e8a6f386ff",
+            "instruction": "call 0x2359e0"
+          },
+          {
+            "rva": "0x9c664f",
+            "hex": "e8ec989fff",
+            "instruction": "call 0x3bff40"
+          },
+          {
+            "rva": "0x9c665c",
+            "hex": "e8df989fff",
+            "instruction": "call 0x3bff40"
+          },
+          {
+            "rva": "0x9c6675",
+            "hex": "e8c6989fff",
+            "instruction": "call 0x3bff40"
+          }
+        ],
+        "ocp_getter_calls_without_6c": [
+          {
+            "rva": "0x9c6d10",
+            "hex": "e81b959fff",
+            "instruction": "call 0x3c0230"
+          },
+          {
+            "rva": "0x9c6d2a",
+            "hex": "e801959fff",
+            "instruction": "call 0x3c0230"
+          },
+          {
+            "rva": "0x9c665c",
+            "hex": "e8df989fff",
+            "instruction": "call 0x3bff40"
+          },
+          {
+            "rva": "0x9c6675",
+            "hex": "e8c6989fff",
+            "instruction": "call 0x3bff40"
+          }
+        ],
+        "offset_publications": [
+          {
+            "rva": "0x9c699e",
+            "hex": "4c8ba820010000",
+            "instruction": "mov r13, qword ptr [rax + 0x120]"
+          },
+          {
+            "rva": "0x9c69b0",
+            "hex": "e85bfc4000",
+            "instruction": "call 0xdd6610"
+          },
+          {
+            "rva": "0x9c69eb",
+            "hex": "4c8ba8b8000000",
+            "instruction": "mov r13, qword ptr [rax + 0xb8]"
+          },
+          {
+            "rva": "0x9c69fd",
+            "hex": "e80efc4000",
+            "instruction": "call 0xdd6610"
+          }
+        ],
+        "ocp_publications": [
+          {
+            "rva": "0x9c6ae4",
+            "hex": "e827fb4000",
+            "instruction": "call 0xdd6610"
+          },
+          {
+            "rva": "0x9c6b31",
+            "hex": "e8dafa4000",
+            "instruction": "call 0xdd6610"
+          },
+          {
+            "rva": "0x9c6bcb",
+            "hex": "e840fa4000",
+            "instruction": "call 0xdd6610"
+          },
+          {
+            "rva": "0x9c6c65",
+            "hex": "e8a6f94000",
+            "instruction": "call 0xdd6610"
+          }
+        ]
+      },
+      "presence": [
+        {
+          "d2": false,
+          "sixc": false,
+          "hidden": [
+            "label_45",
+            "d1_6"
+          ]
+        },
+        {
+          "d2": true,
+          "sixc": false,
+          "hidden": []
+        },
+        {
+          "d2": false,
+          "sixc": true,
+          "hidden": [
+            "label_45",
+            "d1_6"
+          ]
+        },
+        {
+          "d2": true,
+          "sixc": true,
+          "hidden": []
+        }
+      ],
+      "all_eight": [
+        {
+          "sixc": false,
+          "d2": false,
+          "hidden": [
+            "label_45",
+            "d1_6"
+          ],
+          "edits": {
+            "lineEdit_8": "2",
+            "lineEdit_9": "3",
+            "lineEdit_10": "110",
+            "lineEdit_11": "120",
+            "lineEdit_13": "7",
+            "lineEdit_14": "130",
+            "lineEdit_15": "5",
+            "lineEdit_18": "140"
+          },
+          "trace": [
+            [
+              "apply"
+            ],
+            [
+              "gate",
+              "lineEdit_8"
+            ],
+            [
+              "convert",
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "request",
+              "lineEdit_8",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "gate",
+              "lineEdit_9"
+            ],
+            [
+              "convert",
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "request",
+              "lineEdit_9",
+              "local-A.ll2",
+              3,
+              136
+            ],
+            [
+              "gate",
+              "lineEdit_10"
+            ],
+            [
+              "convert",
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "request",
+              "lineEdit_10",
+              "primary.ocp1",
+              110,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_11"
+            ],
+            [
+              "convert",
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "request",
+              "lineEdit_11",
+              "primary.ocp2",
+              120,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_13"
+            ],
+            [
+              "convert",
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_13",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "gate",
+              "lineEdit_14"
+            ],
+            [
+              "convert",
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "request",
+              "lineEdit_14",
+              "secondary.ocp1",
+              130,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_15"
+            ],
+            [
+              "convert",
+              "lineEdit_15",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_15",
+              "local-B.ll2",
+              7,
+              160
+            ],
+            [
+              "gate",
+              "lineEdit_18"
+            ],
+            [
+              "convert",
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ],
+            [
+              "request",
+              "lineEdit_18",
+              "secondary.ocp2",
+              140,
+              null
+            ],
+            [
+              "modal",
+              "Write",
+              "Applied!"
+            ],
+            [
+              "refresh",
+              "after-modal"
+            ],
+            [
+              "publish",
+              "d1_5",
+              "101.5"
+            ],
+            [
+              "publish",
+              "d1_6",
+              "99.25"
+            ],
+            [
+              "read",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "read",
+              "local-A.ll2",
+              3,
+              136
+            ],
+            [
+              "read",
+              "primary.ocp2",
+              222,
+              null
+            ],
+            [
+              "read",
+              "secondary.ll2",
+              6,
+              null
+            ],
+            [
+              "read",
+              "secondary.ocp2",
+              244,
+              null
+            ],
+            [
+              "read",
+              "primary.ocp1",
+              211,
+              null
+            ],
+            [
+              "read",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "read",
+              "secondary.ocp1",
+              233,
+              null
+            ],
+            [
+              "publish",
+              "label_8",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_9",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_10",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_11",
+              "1800"
+            ],
+            [
+              "publish",
+              "label_12",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_14",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_25",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_35",
+              "2400"
+            ],
+            [
+              "publish",
+              "label_40",
+              "0"
+            ],
+            [
+              "publish",
+              "label_42",
+              "0"
+            ],
+            [
+              "publish",
+              "label_47",
+              "15"
+            ],
+            [
+              "publish",
+              "label_49",
+              "35"
+            ],
+            [
+              "publish",
+              "label_20",
+              "2"
+            ],
+            [
+              "publish",
+              "label_21",
+              "3"
+            ],
+            [
+              "publish",
+              "label_22",
+              "211"
+            ],
+            [
+              "publish",
+              "label_30",
+              "233"
+            ],
+            [
+              "publish",
+              "label_32",
+              "6"
+            ],
+            [
+              "publish",
+              "label_23",
+              "222"
+            ],
+            [
+              "publish",
+              "label_27",
+              "7"
+            ],
+            [
+              "publish",
+              "label_37",
+              "244"
+            ],
+            [
+              "publish",
+              "checkBox",
+              true
+            ]
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "6",
+            "label_23": "222",
+            "label_27": "7",
+            "label_37": "244",
+            "checkBox": true
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "hidden": [],
+          "edits": {
+            "lineEdit_8": "2",
+            "lineEdit_9": "3",
+            "lineEdit_10": "110",
+            "lineEdit_11": "120",
+            "lineEdit_13": "7",
+            "lineEdit_14": "130",
+            "lineEdit_15": "5",
+            "lineEdit_18": "140"
+          },
+          "trace": [
+            [
+              "apply"
+            ],
+            [
+              "gate",
+              "lineEdit_8"
+            ],
+            [
+              "convert",
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "request",
+              "lineEdit_8",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "gate",
+              "lineEdit_9"
+            ],
+            [
+              "convert",
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "request",
+              "lineEdit_9",
+              "local-A.ll2",
+              3,
+              136
+            ],
+            [
+              "gate",
+              "lineEdit_10"
+            ],
+            [
+              "convert",
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "request",
+              "lineEdit_10",
+              "primary.ocp1",
+              110,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_11"
+            ],
+            [
+              "convert",
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "request",
+              "lineEdit_11",
+              "primary.ocp2",
+              120,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_13"
+            ],
+            [
+              "convert",
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_13",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "gate",
+              "lineEdit_14"
+            ],
+            [
+              "convert",
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "request",
+              "lineEdit_14",
+              "secondary.ocp1",
+              130,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_15"
+            ],
+            [
+              "convert",
+              "lineEdit_15",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_15",
+              "local-B.ll2",
+              7,
+              160
+            ],
+            [
+              "gate",
+              "lineEdit_18"
+            ],
+            [
+              "convert",
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ],
+            [
+              "request",
+              "lineEdit_18",
+              "secondary.ocp2",
+              140,
+              null
+            ],
+            [
+              "modal",
+              "Write",
+              "Applied!"
+            ],
+            [
+              "refresh",
+              "after-modal"
+            ],
+            [
+              "publish",
+              "d1_5",
+              "101.5"
+            ],
+            [
+              "publish",
+              "d1_6",
+              "99.25"
+            ],
+            [
+              "read",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "read",
+              "local-A.ll2",
+              3,
+              136
+            ],
+            [
+              "read",
+              "primary.ocp2",
+              222,
+              null
+            ],
+            [
+              "read",
+              "secondary.ll2",
+              6,
+              null
+            ],
+            [
+              "read",
+              "secondary.ocp2",
+              244,
+              null
+            ],
+            [
+              "read",
+              "primary.ocp1",
+              211,
+              null
+            ],
+            [
+              "read",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "read",
+              "secondary.ocp1",
+              233,
+              null
+            ],
+            [
+              "publish",
+              "label_8",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_9",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_10",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_11",
+              "1800"
+            ],
+            [
+              "publish",
+              "label_12",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_14",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_25",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_35",
+              "2400"
+            ],
+            [
+              "publish",
+              "label_40",
+              "0"
+            ],
+            [
+              "publish",
+              "label_42",
+              "0"
+            ],
+            [
+              "publish",
+              "label_47",
+              "15"
+            ],
+            [
+              "publish",
+              "label_49",
+              "35"
+            ],
+            [
+              "publish",
+              "label_20",
+              "2"
+            ],
+            [
+              "publish",
+              "label_21",
+              "3"
+            ],
+            [
+              "publish",
+              "label_22",
+              "211"
+            ],
+            [
+              "publish",
+              "label_30",
+              "233"
+            ],
+            [
+              "publish",
+              "label_32",
+              "6"
+            ],
+            [
+              "publish",
+              "label_23",
+              "222"
+            ],
+            [
+              "publish",
+              "label_27",
+              "7"
+            ],
+            [
+              "publish",
+              "label_37",
+              "244"
+            ],
+            [
+              "publish",
+              "checkBox",
+              true
+            ]
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "6",
+            "label_23": "222",
+            "label_27": "7",
+            "label_37": "244",
+            "checkBox": true
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "hidden": [
+            "label_45",
+            "d1_6"
+          ],
+          "edits": {
+            "lineEdit_8": "2",
+            "lineEdit_9": "3",
+            "lineEdit_10": "110",
+            "lineEdit_11": "120",
+            "lineEdit_13": "7",
+            "lineEdit_14": "130",
+            "lineEdit_15": "5",
+            "lineEdit_18": "140"
+          },
+          "trace": [
+            [
+              "apply"
+            ],
+            [
+              "gate",
+              "lineEdit_8"
+            ],
+            [
+              "convert",
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "request",
+              "lineEdit_8",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "gate",
+              "lineEdit_9"
+            ],
+            [
+              "convert",
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "request",
+              "lineEdit_9",
+              "auxiliary.ll2",
+              3,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_10"
+            ],
+            [
+              "convert",
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "request",
+              "lineEdit_10",
+              "primary.ocp1",
+              110,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_11"
+            ],
+            [
+              "convert",
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "request",
+              "lineEdit_11",
+              "auxiliary.ocp2",
+              120,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_13"
+            ],
+            [
+              "convert",
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_13",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "gate",
+              "lineEdit_14"
+            ],
+            [
+              "convert",
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "request",
+              "lineEdit_14",
+              "secondary.ocp1",
+              130,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_15"
+            ],
+            [
+              "convert",
+              "lineEdit_15",
+              "lineEdit_15",
+              5
+            ],
+            [
+              "request",
+              "lineEdit_15",
+              "third.ll",
+              5,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_18"
+            ],
+            [
+              "convert",
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ],
+            [
+              "request",
+              "lineEdit_18",
+              "third.ocp1",
+              140,
+              null
+            ],
+            [
+              "modal",
+              "Write",
+              "Applied!"
+            ],
+            [
+              "refresh",
+              "after-modal"
+            ],
+            [
+              "publish",
+              "d1_5",
+              "101.5"
+            ],
+            [
+              "publish",
+              "d1_6",
+              "99.25"
+            ],
+            [
+              "read",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "read",
+              "auxiliary.ll2",
+              5,
+              null
+            ],
+            [
+              "read",
+              "auxiliary.ocp2",
+              255,
+              null
+            ],
+            [
+              "read",
+              "third.ll",
+              8,
+              null
+            ],
+            [
+              "read",
+              "third.ocp1",
+              266,
+              null
+            ],
+            [
+              "read",
+              "primary.ocp1",
+              211,
+              null
+            ],
+            [
+              "read",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "read",
+              "secondary.ocp1",
+              233,
+              null
+            ],
+            [
+              "publish",
+              "label_8",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_9",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_10",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_11",
+              "1800"
+            ],
+            [
+              "publish",
+              "label_12",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_14",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_25",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_35",
+              "2400"
+            ],
+            [
+              "publish",
+              "label_40",
+              "0"
+            ],
+            [
+              "publish",
+              "label_42",
+              "0"
+            ],
+            [
+              "publish",
+              "label_47",
+              "25"
+            ],
+            [
+              "publish",
+              "label_49",
+              "35"
+            ],
+            [
+              "publish",
+              "label_20",
+              "2"
+            ],
+            [
+              "publish",
+              "label_21",
+              "5"
+            ],
+            [
+              "publish",
+              "label_22",
+              "211"
+            ],
+            [
+              "publish",
+              "label_30",
+              "233"
+            ],
+            [
+              "publish",
+              "label_32",
+              "8"
+            ],
+            [
+              "publish",
+              "label_23",
+              "255"
+            ],
+            [
+              "publish",
+              "label_27",
+              "7"
+            ],
+            [
+              "publish",
+              "label_37",
+              "266"
+            ],
+            [
+              "publish",
+              "checkBox",
+              true
+            ]
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "255",
+            "label_27": "7",
+            "label_37": "266",
+            "checkBox": true
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "hidden": [],
+          "edits": {
+            "lineEdit_8": "2",
+            "lineEdit_9": "3",
+            "lineEdit_10": "110",
+            "lineEdit_11": "120",
+            "lineEdit_13": "7",
+            "lineEdit_14": "130",
+            "lineEdit_15": "5",
+            "lineEdit_18": "140"
+          },
+          "trace": [
+            [
+              "apply"
+            ],
+            [
+              "gate",
+              "lineEdit_8"
+            ],
+            [
+              "convert",
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "request",
+              "lineEdit_8",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "gate",
+              "lineEdit_9"
+            ],
+            [
+              "convert",
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "request",
+              "lineEdit_9",
+              "auxiliary.ll2",
+              3,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_10"
+            ],
+            [
+              "convert",
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "request",
+              "lineEdit_10",
+              "primary.ocp1",
+              110,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_11"
+            ],
+            [
+              "convert",
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "request",
+              "lineEdit_11",
+              "auxiliary.ocp2",
+              120,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_13"
+            ],
+            [
+              "convert",
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_13",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "gate",
+              "lineEdit_14"
+            ],
+            [
+              "convert",
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "request",
+              "lineEdit_14",
+              "secondary.ocp1",
+              130,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_15"
+            ],
+            [
+              "convert",
+              "lineEdit_15",
+              "lineEdit_15",
+              5
+            ],
+            [
+              "request",
+              "lineEdit_15",
+              "third.ll",
+              5,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_18"
+            ],
+            [
+              "convert",
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ],
+            [
+              "request",
+              "lineEdit_18",
+              "third.ocp1",
+              140,
+              null
+            ],
+            [
+              "modal",
+              "Write",
+              "Applied!"
+            ],
+            [
+              "refresh",
+              "after-modal"
+            ],
+            [
+              "publish",
+              "d1_5",
+              "101.5"
+            ],
+            [
+              "publish",
+              "d1_6",
+              "99.25"
+            ],
+            [
+              "read",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "read",
+              "auxiliary.ll2",
+              5,
+              null
+            ],
+            [
+              "read",
+              "auxiliary.ocp2",
+              255,
+              null
+            ],
+            [
+              "read",
+              "third.ll",
+              8,
+              null
+            ],
+            [
+              "read",
+              "third.ocp1",
+              266,
+              null
+            ],
+            [
+              "read",
+              "primary.ocp1",
+              211,
+              null
+            ],
+            [
+              "read",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "read",
+              "secondary.ocp1",
+              233,
+              null
+            ],
+            [
+              "publish",
+              "label_8",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_9",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_10",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_11",
+              "1800"
+            ],
+            [
+              "publish",
+              "label_12",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_14",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_25",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_35",
+              "2400"
+            ],
+            [
+              "publish",
+              "label_40",
+              "0"
+            ],
+            [
+              "publish",
+              "label_42",
+              "0"
+            ],
+            [
+              "publish",
+              "label_47",
+              "25"
+            ],
+            [
+              "publish",
+              "label_49",
+              "35"
+            ],
+            [
+              "publish",
+              "label_20",
+              "2"
+            ],
+            [
+              "publish",
+              "label_21",
+              "5"
+            ],
+            [
+              "publish",
+              "label_22",
+              "211"
+            ],
+            [
+              "publish",
+              "label_30",
+              "233"
+            ],
+            [
+              "publish",
+              "label_32",
+              "8"
+            ],
+            [
+              "publish",
+              "label_23",
+              "255"
+            ],
+            [
+              "publish",
+              "label_27",
+              "7"
+            ],
+            [
+              "publish",
+              "label_37",
+              "266"
+            ],
+            [
+              "publish",
+              "checkBox",
+              true
+            ]
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "255",
+            "label_27": "7",
+            "label_37": "266",
+            "checkBox": true
+          }
+        }
+      ],
+      "checkpoints": [
+        {
+          "sixc": false,
+          "d2": false,
+          "point": "before-request:lineEdit_14",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": false,
+          "point": "modal-open",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": false,
+          "point": "before-read:secondary.ocp1",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": false,
+          "point": "before-publish:label_23",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "6",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": false,
+          "point": "before-enable",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32",
+            "label_23",
+            "label_27",
+            "label_37"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "6",
+            "label_23": "222",
+            "label_27": "7",
+            "label_37": "244",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "point": "before-request:lineEdit_14",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "point": "modal-open",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "point": "before-read:secondary.ocp1",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "point": "before-publish:label_23",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "6",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "point": "before-enable",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32",
+            "label_23",
+            "label_27",
+            "label_37"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "6",
+            "label_23": "222",
+            "label_27": "7",
+            "label_37": "244",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "point": "before-request:lineEdit_14",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "point": "modal-open",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "point": "before-read:secondary.ocp1",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "point": "before-publish:label_23",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "point": "before-enable",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32",
+            "label_23",
+            "label_27",
+            "label_37"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "255",
+            "label_27": "7",
+            "label_37": "266",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "point": "before-request:lineEdit_14",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "point": "modal-open",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "point": "before-read:secondary.ocp1",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "point": "before-publish:label_23",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "point": "before-enable",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32",
+            "label_23",
+            "label_27",
+            "label_37"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "255",
+            "label_27": "7",
+            "label_37": "266",
+            "checkBox": "previous"
+          }
+        }
+      ],
+      "explicit_refresh": [
+        {
+          "sixc": false,
+          "d2": false,
+          "changed_labels": [
+            "label_22",
+            "label_30",
+            "label_23",
+            "label_37"
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "221",
+            "label_30": "243",
+            "label_32": "6",
+            "label_23": "232",
+            "label_27": "7",
+            "label_37": "254",
+            "checkBox": false
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "changed_labels": [
+            "label_22",
+            "label_30",
+            "label_23",
+            "label_37"
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "221",
+            "label_30": "243",
+            "label_32": "6",
+            "label_23": "232",
+            "label_27": "7",
+            "label_37": "254",
+            "checkBox": false
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "changed_labels": [
+            "label_22",
+            "label_30",
+            "label_23",
+            "label_37"
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "221",
+            "label_30": "243",
+            "label_32": "8",
+            "label_23": "265",
+            "label_27": "7",
+            "label_37": "276",
+            "checkBox": false
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "changed_labels": [
+            "label_22",
+            "label_30",
+            "label_23",
+            "label_37"
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "221",
+            "label_30": "243",
+            "label_32": "8",
+            "label_23": "265",
+            "label_27": "7",
+            "label_37": "276",
+            "checkBox": false
+          }
+        }
+      ],
+      "mock_ocp_subsets": [
+        {
+          "sixc": false,
+          "mock_accepts": [],
+          "ocp_values_in_layout_order": [
+            "211",
+            "222",
+            "233",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "222",
+            "233",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_11"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "233",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "233",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "222",
+            "130",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "222",
+            "130",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "130",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "130",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "222",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "222",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "222",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "222",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [],
+          "ocp_values_in_layout_order": [
+            "211",
+            "255",
+            "233",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "255",
+            "233",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_11"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "233",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "233",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "255",
+            "130",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "255",
+            "130",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "130",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "130",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "255",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "255",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "255",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "255",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "130",
+            "140"
+          ]
+        }
+      ],
+      "formatted_decimal_inputs": [
+        {
+          "sixc": false,
+          "edits": {
+            "lineEdit_8": "02",
+            "lineEdit_9": " +003",
+            "lineEdit_10": "\t110",
+            "lineEdit_11": "00120",
+            "lineEdit_13": " +0007 ",
+            "lineEdit_14": "+0130",
+            "lineEdit_15": "05",
+            "lineEdit_18": "140\t"
+          },
+          "original_qstring_results": [
+            [
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "lineEdit_15",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ]
+          ]
+        },
+        {
+          "sixc": true,
+          "edits": {
+            "lineEdit_8": "02",
+            "lineEdit_9": " +003",
+            "lineEdit_10": "\t110",
+            "lineEdit_11": "00120",
+            "lineEdit_13": " +0007 ",
+            "lineEdit_14": "+0130",
+            "lineEdit_15": "05",
+            "lineEdit_18": "140\t"
+          },
+          "original_qstring_results": [
+            [
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "lineEdit_15",
+              "lineEdit_15",
+              5
+            ],
+            [
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ]
+          ]
+        }
+      ],
+      "complete_mask_trace_sha256": "0c3eeede3e15cea73ff2b8897806484053da2f29a6f8e801bed5ff438f308d57",
+      "counts": {
+        "original_constructor_presence_slices": 4,
+        "complete_button_mask_cases": 448,
+        "mask_case_conversions": 1792,
+        "complete_all_eight_witnesses": 4,
+        "zero_status_button_witnesses": 4,
+        "button_checkpoint_executions": 20,
+        "explicit_refresh_executions": 4,
+        "ordinary_formatted_decimal_button_executions": 2,
+        "mock_ocp_subset_button_executions": 32,
+        "original_qstring_toUInt_calls": 2280,
+        "original_unique_instruction_addresses": 941,
+        "original_instruction_visits": 381962,
+        "mock_boundary_invocations": 52158
+      }
+    },
+    "pe": {
+      "source_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "spans": {
+        "constructor": {
+          "rva": "0xce0000",
+          "size": 699,
+          "sha256": "123668c058baf83dbfdd13ec4e0afa7ba8db46283c7927c408813ce7ccfecae4"
+        },
+        "second_apply": {
+          "rva": "0xce03c0",
+          "size": 1503,
+          "sha256": "0c1de3c307fd89c3bbcb1b41f14bd5bd465ea759005787cc994d62174c15ef44"
+        },
+        "refresh": {
+          "rva": "0xce1390",
+          "size": 2083,
+          "sha256": "8fff4fcf45be2e9dc60e65caecca0e19f5f6cec003f508a1fd526b06fa96870f"
+        },
+        "setup": {
+          "rva": "0xce2820",
+          "size": 11508,
+          "sha256": "28a3eab15d7172d40a784be49e45c07c8e2d4243ca21f488d7ff0cf298b4432a"
+        },
+        "retranslate": {
+          "rva": "0xce1bc0",
+          "size": 3167,
+          "sha256": "9e2e1141fd0024c5820d6d43a8c4a04440cc5b7a3750e7a474f42a57f89a44fb"
+        },
+        "static_metacall": {
+          "rva": "0xd9db40",
+          "size": 71,
+          "sha256": "1c383f4a717b736dd67ec862851ca6d805f85e861974abe43e46840543bd97a9"
+        }
+      },
+      "controls": {
+        "d1_6": {
+          "offset": "0x8",
+          "setObjectName": [
+            "0xce298e",
+            "0xce29a9"
+          ]
+        },
+        "label_45": {
+          "offset": "0x10",
+          "setObjectName": [
+            "0xce2a1d",
+            "0xce2a38"
+          ],
+          "setCaption": [
+            "0xce1c60",
+            "0xce1c7f"
+          ],
+          "caption": "CLK0"
+        },
+        "checkBox": {
+          "offset": "0x18",
+          "setObjectName": [
+            "0xce2ab7",
+            "0xce2ad2"
+          ],
+          "setCaption": [
+            "0xce1c9f",
+            "0xce1cbe"
+          ],
+          "caption": "Enable"
+        },
+        "d1_5": {
+          "offset": "0x30",
+          "setObjectName": [
+            "0xce2cd2",
+            "0xce2ced"
+          ]
+        },
+        "label_49": {
+          "offset": "0xb8",
+          "setObjectName": [
+            "0xce35fd",
+            "0xce3618"
+          ],
+          "setCaption": [
+            "0xce20a7",
+            "0xce20c6"
+          ],
+          "caption": "Core1 Offset"
+        },
+        "label_47": {
+          "offset": "0x120",
+          "setObjectName": [
+            "0xce3d2a",
+            "0xce3d43"
+          ],
+          "setCaption": [
+            "0xce237d",
+            "0xce239c"
+          ],
+          "caption": "TMC"
+        },
+        "label_48": {
+          "offset": "0x128",
+          "setObjectName": [
+            "0xce3db4",
+            "0xce3dcd"
+          ],
+          "setCaption": [
+            "0xce23bf",
+            "0xce23de"
+          ],
+          "caption": "TMC"
+        },
+        "label_20": {
+          "offset": "0x200",
+          "setObjectName": [
+            "0xce4bf0",
+            "0xce4c08"
+          ],
+          "setCaption": [
+            "0xce2611",
+            "0xce2630"
+          ],
+          "caption": "VCore0 LL"
+        },
+        "label_21": {
+          "offset": "0x208",
+          "setObjectName": [
+            "0xce4c78",
+            "0xce4c90"
+          ],
+          "setCaption": [
+            "0xce2653",
+            "0xce2672"
+          ],
+          "caption": "VSOC LL"
+        },
+        "label_22": {
+          "offset": "0x210",
+          "setObjectName": [
+            "0xce4d00",
+            "0xce4d18"
+          ],
+          "setCaption": [
+            "0xce2695",
+            "0xce26b4"
+          ],
+          "caption": "VCore OCP"
+        },
+        "label_23": {
+          "offset": "0x218",
+          "setObjectName": [
+            "0xce4d88",
+            "0xce4da0"
+          ],
+          "setCaption": [
+            "0xce26d7",
+            "0xce26f6"
+          ],
+          "caption": "VSOC OCP"
+        },
+        "label_27": {
+          "offset": "0x220",
+          "setObjectName": [
+            "0xce4e10",
+            "0xce4e28"
+          ],
+          "setCaption": [
+            "0xce2719",
+            "0xce2738"
+          ],
+          "caption": "VCore1 LL"
+        },
+        "label_30": {
+          "offset": "0x228",
+          "setObjectName": [
+            "0xce4e98",
+            "0xce4eb0"
+          ],
+          "setCaption": [
+            "0xce275b",
+            "0xce277a"
+          ],
+          "caption": "VCore1 OCP"
+        },
+        "label_32": {
+          "offset": "0x230",
+          "setObjectName": [
+            "0xce4f20",
+            "0xce4f38"
+          ],
+          "setCaption": [
+            "0xce279d",
+            "0xce27bc"
+          ],
+          "caption": "VDDIO LL"
+        },
+        "label_37": {
+          "offset": "0x238",
+          "setObjectName": [
+            "0xce4fa8",
+            "0xce4fc0"
+          ],
+          "setCaption": [
+            "0xce27df",
+            "0xce27fe"
+          ],
+          "caption": "VDDIO OCP"
+        },
+        "lineEdit_8": {
+          "offset": "0x250",
+          "setObjectName": [
+            "0xce513d",
+            "0xce5155"
+          ]
+        },
+        "lineEdit_9": {
+          "offset": "0x258",
+          "setObjectName": [
+            "0xce51b4",
+            "0xce51cc"
+          ]
+        },
+        "lineEdit_10": {
+          "offset": "0x260",
+          "setObjectName": [
+            "0xce522b",
+            "0xce5246"
+          ]
+        },
+        "lineEdit_11": {
+          "offset": "0x268",
+          "setObjectName": [
+            "0xce52a8",
+            "0xce52c3"
+          ]
+        },
+        "lineEdit_13": {
+          "offset": "0x270",
+          "setObjectName": [
+            "0xce5325",
+            "0xce5340"
+          ]
+        },
+        "lineEdit_14": {
+          "offset": "0x278",
+          "setObjectName": [
+            "0xce53a2",
+            "0xce53bd"
+          ]
+        },
+        "lineEdit_15": {
+          "offset": "0x280",
+          "setObjectName": [
+            "0xce541f",
+            "0xce543a"
+          ]
+        },
+        "lineEdit_18": {
+          "offset": "0x288",
+          "setObjectName": [
+            "0xce549c",
+            "0xce54b7"
+          ]
+        }
+      },
+      "instruction_sites": {
+        "slot_2_dispatch": [
+          {
+            "rva": "0xd9db77",
+            "hex": "e94428f4ff",
+            "instruction": "jmp 0x140ce03c0"
+          }
+        ],
+        "presence_and_visibility": [
+          {
+            "rva": "0xce00af",
+            "hex": "e81ced5aff",
+            "instruction": "call 0x14028edd0"
+          },
+          {
+            "rva": "0xce00d0",
+            "hex": "ff15ba982a00",
+            "instruction": "call qword ptr [rip + 0x2a98ba]"
+          },
+          {
+            "rva": "0xce00e3",
+            "hex": "ff15a7982a00",
+            "instruction": "call qword ptr [rip + 0x2a98a7]"
+          },
+          {
+            "rva": "0xce00eb",
+            "hex": "e8e0ec5aff",
+            "instruction": "call 0x14028edd0"
+          },
+          {
+            "rva": "0xce00f4",
+            "hex": "c6473001",
+            "instruction": "mov byte ptr [rdi + 0x30], 1"
+          }
+        ],
+        "apply_local_selectors": [
+          {
+            "rva": "0xce03f8",
+            "hex": "0f45c1",
+            "instruction": "cmovne eax, ecx"
+          },
+          {
+            "rva": "0xce03fb",
+            "hex": "888578010000",
+            "instruction": "mov byte ptr [rbp + 0x178], al"
+          },
+          {
+            "rva": "0xce041a",
+            "hex": "0f45c1",
+            "instruction": "cmovne eax, ecx"
+          },
+          {
+            "rva": "0xce041d",
+            "hex": "88442468",
+            "instruction": "mov byte ptr [rsp + 0x68], al"
+          }
+        ],
+        "edit_15_gate_own_or_other": [
+          {
+            "rva": "0xce0777",
+            "hex": "488b8880020000",
+            "instruction": "mov rcx, qword ptr [rax + 0x280]"
+          },
+          {
+            "rva": "0xce077e",
+            "hex": "ff1514932a00",
+            "instruction": "call qword ptr [rip + 0x2a9314]"
+          },
+          {
+            "rva": "0xce07ad",
+            "hex": "742e",
+            "instruction": "je 0x140ce07dd"
+          },
+          {
+            "rva": "0xce07b3",
+            "hex": "488b8880020000",
+            "instruction": "mov rcx, qword ptr [rax + 0x280]"
+          },
+          {
+            "rva": "0xce07ba",
+            "hex": "ff15d8922a00",
+            "instruction": "call qword ptr [rip + 0x2a92d8]"
+          },
+          {
+            "rva": "0xce07dd",
+            "hex": "488b8870020000",
+            "instruction": "mov rcx, qword ptr [rax + 0x270]"
+          },
+          {
+            "rva": "0xce07e4",
+            "hex": "ff15ae922a00",
+            "instruction": "call qword ptr [rip + 0x2a92ae]"
+          }
+        ],
+        "parent_followups": [
+          {
+            "rva": "0xce05bd",
+            "hex": "e8eec874ff",
+            "instruction": "call 0x14042ceb0"
+          },
+          {
+            "rva": "0xce0764",
+            "hex": "e847c774ff",
+            "instruction": "call 0x14042ceb0"
+          }
+        ],
+        "modal_then_refresh": [
+          {
+            "rva": "0xce093c",
+            "hex": "ff15f68f2a00",
+            "instruction": "call qword ptr [rip + 0x2a8ff6]"
+          },
+          {
+            "rva": "0xce0961",
+            "hex": "e82a0a0000",
+            "instruction": "call 0x140ce1390"
+          }
+        ],
+        "refresh_local_B_ll2_without_6c": [
+          {
+            "rva": "0xce1624",
+            "hex": "488d4c2450",
+            "instruction": "lea rcx, [rsp + 0x50]"
+          },
+          {
+            "rva": "0xce1629",
+            "hex": "e8a25e75ff",
+            "instruction": "call 0x1404374d0"
+          }
+        ],
+        "ocp_getter_calls_with_6c": [
+          {
+            "rva": "0xce15e2",
+            "hex": "e819b354ff",
+            "instruction": "call 0x14022c900"
+          },
+          {
+            "rva": "0xce15fe",
+            "hex": "e89d7875ff",
+            "instruction": "call 0x140438ea0"
+          },
+          {
+            "rva": "0xce1645",
+            "hex": "e8567875ff",
+            "instruction": "call 0x140438ea0"
+          },
+          {
+            "rva": "0xce165d",
+            "hex": "e83e7875ff",
+            "instruction": "call 0x140438ea0"
+          }
+        ],
+        "ocp_getter_calls_without_6c": [
+          {
+            "rva": "0xce161b",
+            "hex": "e8307f75ff",
+            "instruction": "call 0x140439550"
+          },
+          {
+            "rva": "0xce1638",
+            "hex": "e8137f75ff",
+            "instruction": "call 0x140439550"
+          },
+          {
+            "rva": "0xce1645",
+            "hex": "e8567875ff",
+            "instruction": "call 0x140438ea0"
+          },
+          {
+            "rva": "0xce165d",
+            "hex": "e83e7875ff",
+            "instruction": "call 0x140438ea0"
+          }
+        ],
+        "offset_publications": [
+          {
+            "rva": "0xce18e6",
+            "hex": "488b9820010000",
+            "instruction": "mov rbx, qword ptr [rax + 0x120]"
+          },
+          {
+            "rva": "0xce190b",
+            "hex": "ff1567882a00",
+            "instruction": "call qword ptr [rip + 0x2a8867]"
+          },
+          {
+            "rva": "0xce1926",
+            "hex": "488b9820010000",
+            "instruction": "mov rbx, qword ptr [rax + 0x120]"
+          },
+          {
+            "rva": "0xce194b",
+            "hex": "ff1527882a00",
+            "instruction": "call qword ptr [rip + 0x2a8827]"
+          }
+        ],
+        "ocp_publications": [
+          {
+            "rva": "0xce1a0b",
+            "hex": "ff1567872a00",
+            "instruction": "call qword ptr [rip + 0x2a8767]"
+          },
+          {
+            "rva": "0xce1a49",
+            "hex": "ff1529872a00",
+            "instruction": "call qword ptr [rip + 0x2a8729]"
+          },
+          {
+            "rva": "0xce1acb",
+            "hex": "ff15a7862a00",
+            "instruction": "call qword ptr [rip + 0x2a86a7]"
+          },
+          {
+            "rva": "0xce1b4a",
+            "hex": "ff1528862a00",
+            "instruction": "call qword ptr [rip + 0x2a8628]"
+          }
+        ]
+      },
+      "presence": [
+        {
+          "d2": false,
+          "sixc": false,
+          "hidden": [
+            "label_45",
+            "d1_6"
+          ]
+        },
+        {
+          "d2": true,
+          "sixc": false,
+          "hidden": []
+        },
+        {
+          "d2": false,
+          "sixc": true,
+          "hidden": [
+            "label_45",
+            "d1_6"
+          ]
+        },
+        {
+          "d2": true,
+          "sixc": true,
+          "hidden": []
+        }
+      ],
+      "all_eight": [
+        {
+          "sixc": false,
+          "d2": false,
+          "hidden": [
+            "label_45",
+            "d1_6"
+          ],
+          "edits": {
+            "lineEdit_8": "2",
+            "lineEdit_9": "3",
+            "lineEdit_10": "110",
+            "lineEdit_11": "120",
+            "lineEdit_13": "7",
+            "lineEdit_14": "130",
+            "lineEdit_15": "5",
+            "lineEdit_18": "140"
+          },
+          "trace": [
+            [
+              "apply"
+            ],
+            [
+              "gate",
+              "lineEdit_8"
+            ],
+            [
+              "convert",
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "request",
+              "lineEdit_8",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "gate",
+              "lineEdit_9"
+            ],
+            [
+              "convert",
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "request",
+              "lineEdit_9",
+              "local-A.ll2",
+              3,
+              136
+            ],
+            [
+              "gate",
+              "lineEdit_10"
+            ],
+            [
+              "convert",
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "request",
+              "lineEdit_10",
+              "primary.ocp1",
+              110,
+              null
+            ],
+            [
+              "parent-follow-up",
+              "lineEdit_10",
+              "primary"
+            ],
+            [
+              "gate",
+              "lineEdit_11"
+            ],
+            [
+              "convert",
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "request",
+              "lineEdit_11",
+              "primary.ocp2",
+              120,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_13"
+            ],
+            [
+              "convert",
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_13",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "gate",
+              "lineEdit_14"
+            ],
+            [
+              "convert",
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "request",
+              "lineEdit_14",
+              "secondary.ocp1",
+              130,
+              null
+            ],
+            [
+              "parent-follow-up",
+              "lineEdit_14",
+              "secondary"
+            ],
+            [
+              "gate",
+              "lineEdit_15"
+            ],
+            [
+              "convert",
+              "lineEdit_15",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_15",
+              "local-B.ll2",
+              7,
+              160
+            ],
+            [
+              "gate",
+              "lineEdit_18"
+            ],
+            [
+              "convert",
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ],
+            [
+              "request",
+              "lineEdit_18",
+              "secondary.ocp2",
+              140,
+              null
+            ],
+            [
+              "modal",
+              "Write",
+              "Applied!"
+            ],
+            [
+              "refresh",
+              "after-modal"
+            ],
+            [
+              "publish",
+              "d1_5",
+              "101.5"
+            ],
+            [
+              "publish",
+              "d1_6",
+              "99.25"
+            ],
+            [
+              "read",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "read",
+              "local-A.ll2",
+              3,
+              136
+            ],
+            [
+              "read",
+              "primary.ocp2",
+              222,
+              null
+            ],
+            [
+              "read",
+              "local-B.ll2",
+              4,
+              160
+            ],
+            [
+              "read",
+              "secondary.ocp2",
+              244,
+              null
+            ],
+            [
+              "read",
+              "primary.ocp1",
+              211,
+              null
+            ],
+            [
+              "read",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "read",
+              "secondary.ocp1",
+              233,
+              null
+            ],
+            [
+              "publish",
+              "label_8",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_9",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_10",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_11",
+              "1800"
+            ],
+            [
+              "publish",
+              "label_12",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_14",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_25",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_35",
+              "2400"
+            ],
+            [
+              "publish",
+              "label_40",
+              "0"
+            ],
+            [
+              "publish",
+              "label_42",
+              "0"
+            ],
+            [
+              "publish",
+              "label_47",
+              "15"
+            ],
+            [
+              "publish",
+              "label_47",
+              "35"
+            ],
+            [
+              "publish",
+              "label_20",
+              "2"
+            ],
+            [
+              "publish",
+              "label_21",
+              "3"
+            ],
+            [
+              "publish",
+              "label_22",
+              "211"
+            ],
+            [
+              "publish",
+              "label_30",
+              "233"
+            ],
+            [
+              "publish",
+              "label_32",
+              "4"
+            ],
+            [
+              "publish",
+              "label_23",
+              "222"
+            ],
+            [
+              "publish",
+              "label_27",
+              "7"
+            ],
+            [
+              "publish",
+              "label_37",
+              "244"
+            ],
+            [
+              "publish",
+              "checkBox",
+              true
+            ]
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "4",
+            "label_23": "222",
+            "label_27": "7",
+            "label_37": "244",
+            "checkBox": true
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "hidden": [],
+          "edits": {
+            "lineEdit_8": "2",
+            "lineEdit_9": "3",
+            "lineEdit_10": "110",
+            "lineEdit_11": "120",
+            "lineEdit_13": "7",
+            "lineEdit_14": "130",
+            "lineEdit_15": "5",
+            "lineEdit_18": "140"
+          },
+          "trace": [
+            [
+              "apply"
+            ],
+            [
+              "gate",
+              "lineEdit_8"
+            ],
+            [
+              "convert",
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "request",
+              "lineEdit_8",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "gate",
+              "lineEdit_9"
+            ],
+            [
+              "convert",
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "request",
+              "lineEdit_9",
+              "local-A.ll2",
+              3,
+              136
+            ],
+            [
+              "gate",
+              "lineEdit_10"
+            ],
+            [
+              "convert",
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "request",
+              "lineEdit_10",
+              "primary.ocp1",
+              110,
+              null
+            ],
+            [
+              "parent-follow-up",
+              "lineEdit_10",
+              "primary"
+            ],
+            [
+              "gate",
+              "lineEdit_11"
+            ],
+            [
+              "convert",
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "request",
+              "lineEdit_11",
+              "primary.ocp2",
+              120,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_13"
+            ],
+            [
+              "convert",
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_13",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "gate",
+              "lineEdit_14"
+            ],
+            [
+              "convert",
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "request",
+              "lineEdit_14",
+              "secondary.ocp1",
+              130,
+              null
+            ],
+            [
+              "parent-follow-up",
+              "lineEdit_14",
+              "secondary"
+            ],
+            [
+              "gate",
+              "lineEdit_15"
+            ],
+            [
+              "convert",
+              "lineEdit_15",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_15",
+              "local-B.ll2",
+              7,
+              160
+            ],
+            [
+              "gate",
+              "lineEdit_18"
+            ],
+            [
+              "convert",
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ],
+            [
+              "request",
+              "lineEdit_18",
+              "secondary.ocp2",
+              140,
+              null
+            ],
+            [
+              "modal",
+              "Write",
+              "Applied!"
+            ],
+            [
+              "refresh",
+              "after-modal"
+            ],
+            [
+              "publish",
+              "d1_5",
+              "101.5"
+            ],
+            [
+              "publish",
+              "d1_6",
+              "99.25"
+            ],
+            [
+              "read",
+              "local-A.ll1",
+              2,
+              136
+            ],
+            [
+              "read",
+              "local-A.ll2",
+              3,
+              136
+            ],
+            [
+              "read",
+              "primary.ocp2",
+              222,
+              null
+            ],
+            [
+              "read",
+              "local-B.ll2",
+              4,
+              160
+            ],
+            [
+              "read",
+              "secondary.ocp2",
+              244,
+              null
+            ],
+            [
+              "read",
+              "primary.ocp1",
+              211,
+              null
+            ],
+            [
+              "read",
+              "local-B.ll1",
+              7,
+              160
+            ],
+            [
+              "read",
+              "secondary.ocp1",
+              233,
+              null
+            ],
+            [
+              "publish",
+              "label_8",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_9",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_10",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_11",
+              "1800"
+            ],
+            [
+              "publish",
+              "label_12",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_14",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_25",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_35",
+              "2400"
+            ],
+            [
+              "publish",
+              "label_40",
+              "0"
+            ],
+            [
+              "publish",
+              "label_42",
+              "0"
+            ],
+            [
+              "publish",
+              "label_47",
+              "15"
+            ],
+            [
+              "publish",
+              "label_47",
+              "35"
+            ],
+            [
+              "publish",
+              "label_20",
+              "2"
+            ],
+            [
+              "publish",
+              "label_21",
+              "3"
+            ],
+            [
+              "publish",
+              "label_22",
+              "211"
+            ],
+            [
+              "publish",
+              "label_30",
+              "233"
+            ],
+            [
+              "publish",
+              "label_32",
+              "4"
+            ],
+            [
+              "publish",
+              "label_23",
+              "222"
+            ],
+            [
+              "publish",
+              "label_27",
+              "7"
+            ],
+            [
+              "publish",
+              "label_37",
+              "244"
+            ],
+            [
+              "publish",
+              "checkBox",
+              true
+            ]
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "4",
+            "label_23": "222",
+            "label_27": "7",
+            "label_37": "244",
+            "checkBox": true
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "hidden": [
+            "label_45",
+            "d1_6"
+          ],
+          "edits": {
+            "lineEdit_8": "2",
+            "lineEdit_9": "3",
+            "lineEdit_10": "110",
+            "lineEdit_11": "120",
+            "lineEdit_13": "7",
+            "lineEdit_14": "130",
+            "lineEdit_15": "5",
+            "lineEdit_18": "140"
+          },
+          "trace": [
+            [
+              "apply"
+            ],
+            [
+              "gate",
+              "lineEdit_8"
+            ],
+            [
+              "convert",
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "request",
+              "lineEdit_8",
+              "local-A.ll1",
+              2,
+              172
+            ],
+            [
+              "gate",
+              "lineEdit_9"
+            ],
+            [
+              "convert",
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "request",
+              "lineEdit_9",
+              "auxiliary.ll2",
+              3,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_10"
+            ],
+            [
+              "convert",
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "request",
+              "lineEdit_10",
+              "primary.ocp1",
+              110,
+              null
+            ],
+            [
+              "parent-follow-up",
+              "lineEdit_10",
+              "primary"
+            ],
+            [
+              "gate",
+              "lineEdit_11"
+            ],
+            [
+              "convert",
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "request",
+              "lineEdit_11",
+              "auxiliary.ocp2",
+              120,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_13"
+            ],
+            [
+              "convert",
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_13",
+              "local-B.ll1",
+              7,
+              176
+            ],
+            [
+              "gate",
+              "lineEdit_14"
+            ],
+            [
+              "convert",
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "request",
+              "lineEdit_14",
+              "secondary.ocp1",
+              130,
+              null
+            ],
+            [
+              "parent-follow-up",
+              "lineEdit_14",
+              "secondary"
+            ],
+            [
+              "gate",
+              "lineEdit_15"
+            ],
+            [
+              "convert",
+              "lineEdit_15",
+              "lineEdit_15",
+              5
+            ],
+            [
+              "request",
+              "lineEdit_15",
+              "third.ll",
+              5,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_18"
+            ],
+            [
+              "convert",
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ],
+            [
+              "request",
+              "lineEdit_18",
+              "third.ocp1",
+              140,
+              null
+            ],
+            [
+              "modal",
+              "Write",
+              "Applied!"
+            ],
+            [
+              "refresh",
+              "after-modal"
+            ],
+            [
+              "publish",
+              "d1_5",
+              "101.5"
+            ],
+            [
+              "publish",
+              "d1_6",
+              "99.25"
+            ],
+            [
+              "read",
+              "local-A.ll1",
+              2,
+              172
+            ],
+            [
+              "read",
+              "auxiliary.ll2",
+              5,
+              null
+            ],
+            [
+              "read",
+              "auxiliary.ocp2",
+              255,
+              null
+            ],
+            [
+              "read",
+              "third.ll",
+              8,
+              null
+            ],
+            [
+              "read",
+              "third.ocp1",
+              266,
+              null
+            ],
+            [
+              "read",
+              "primary.ocp1",
+              211,
+              null
+            ],
+            [
+              "read",
+              "local-B.ll1",
+              7,
+              176
+            ],
+            [
+              "read",
+              "secondary.ocp1",
+              233,
+              null
+            ],
+            [
+              "publish",
+              "label_8",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_9",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_10",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_11",
+              "1800"
+            ],
+            [
+              "publish",
+              "label_12",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_14",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_25",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_35",
+              "2400"
+            ],
+            [
+              "publish",
+              "label_40",
+              "0"
+            ],
+            [
+              "publish",
+              "label_42",
+              "0"
+            ],
+            [
+              "publish",
+              "label_47",
+              "25"
+            ],
+            [
+              "publish",
+              "label_47",
+              "35"
+            ],
+            [
+              "publish",
+              "label_20",
+              "2"
+            ],
+            [
+              "publish",
+              "label_21",
+              "5"
+            ],
+            [
+              "publish",
+              "label_22",
+              "211"
+            ],
+            [
+              "publish",
+              "label_30",
+              "233"
+            ],
+            [
+              "publish",
+              "label_32",
+              "8"
+            ],
+            [
+              "publish",
+              "label_23",
+              "255"
+            ],
+            [
+              "publish",
+              "label_27",
+              "7"
+            ],
+            [
+              "publish",
+              "label_37",
+              "266"
+            ],
+            [
+              "publish",
+              "checkBox",
+              true
+            ]
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "255",
+            "label_27": "7",
+            "label_37": "266",
+            "checkBox": true
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "hidden": [],
+          "edits": {
+            "lineEdit_8": "2",
+            "lineEdit_9": "3",
+            "lineEdit_10": "110",
+            "lineEdit_11": "120",
+            "lineEdit_13": "7",
+            "lineEdit_14": "130",
+            "lineEdit_15": "5",
+            "lineEdit_18": "140"
+          },
+          "trace": [
+            [
+              "apply"
+            ],
+            [
+              "gate",
+              "lineEdit_8"
+            ],
+            [
+              "convert",
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "request",
+              "lineEdit_8",
+              "local-A.ll1",
+              2,
+              172
+            ],
+            [
+              "gate",
+              "lineEdit_9"
+            ],
+            [
+              "convert",
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "request",
+              "lineEdit_9",
+              "auxiliary.ll2",
+              3,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_10"
+            ],
+            [
+              "convert",
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "request",
+              "lineEdit_10",
+              "primary.ocp1",
+              110,
+              null
+            ],
+            [
+              "parent-follow-up",
+              "lineEdit_10",
+              "primary"
+            ],
+            [
+              "gate",
+              "lineEdit_11"
+            ],
+            [
+              "convert",
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "request",
+              "lineEdit_11",
+              "auxiliary.ocp2",
+              120,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_13"
+            ],
+            [
+              "convert",
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "request",
+              "lineEdit_13",
+              "local-B.ll1",
+              7,
+              176
+            ],
+            [
+              "gate",
+              "lineEdit_14"
+            ],
+            [
+              "convert",
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "request",
+              "lineEdit_14",
+              "secondary.ocp1",
+              130,
+              null
+            ],
+            [
+              "parent-follow-up",
+              "lineEdit_14",
+              "secondary"
+            ],
+            [
+              "gate",
+              "lineEdit_15"
+            ],
+            [
+              "convert",
+              "lineEdit_15",
+              "lineEdit_15",
+              5
+            ],
+            [
+              "request",
+              "lineEdit_15",
+              "third.ll",
+              5,
+              null
+            ],
+            [
+              "gate",
+              "lineEdit_18"
+            ],
+            [
+              "convert",
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ],
+            [
+              "request",
+              "lineEdit_18",
+              "third.ocp1",
+              140,
+              null
+            ],
+            [
+              "modal",
+              "Write",
+              "Applied!"
+            ],
+            [
+              "refresh",
+              "after-modal"
+            ],
+            [
+              "publish",
+              "d1_5",
+              "101.5"
+            ],
+            [
+              "publish",
+              "d1_6",
+              "99.25"
+            ],
+            [
+              "read",
+              "local-A.ll1",
+              2,
+              172
+            ],
+            [
+              "read",
+              "auxiliary.ll2",
+              5,
+              null
+            ],
+            [
+              "read",
+              "auxiliary.ocp2",
+              255,
+              null
+            ],
+            [
+              "read",
+              "third.ll",
+              8,
+              null
+            ],
+            [
+              "read",
+              "third.ocp1",
+              266,
+              null
+            ],
+            [
+              "read",
+              "primary.ocp1",
+              211,
+              null
+            ],
+            [
+              "read",
+              "local-B.ll1",
+              7,
+              176
+            ],
+            [
+              "read",
+              "secondary.ocp1",
+              233,
+              null
+            ],
+            [
+              "publish",
+              "label_8",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_9",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_10",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_11",
+              "1800"
+            ],
+            [
+              "publish",
+              "label_12",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_14",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_25",
+              "1000"
+            ],
+            [
+              "publish",
+              "label_35",
+              "2400"
+            ],
+            [
+              "publish",
+              "label_40",
+              "0"
+            ],
+            [
+              "publish",
+              "label_42",
+              "0"
+            ],
+            [
+              "publish",
+              "label_47",
+              "25"
+            ],
+            [
+              "publish",
+              "label_47",
+              "35"
+            ],
+            [
+              "publish",
+              "label_20",
+              "2"
+            ],
+            [
+              "publish",
+              "label_21",
+              "5"
+            ],
+            [
+              "publish",
+              "label_22",
+              "211"
+            ],
+            [
+              "publish",
+              "label_30",
+              "233"
+            ],
+            [
+              "publish",
+              "label_32",
+              "8"
+            ],
+            [
+              "publish",
+              "label_23",
+              "255"
+            ],
+            [
+              "publish",
+              "label_27",
+              "7"
+            ],
+            [
+              "publish",
+              "label_37",
+              "266"
+            ],
+            [
+              "publish",
+              "checkBox",
+              true
+            ]
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "255",
+            "label_27": "7",
+            "label_37": "266",
+            "checkBox": true
+          }
+        }
+      ],
+      "checkpoints": [
+        {
+          "sixc": false,
+          "d2": false,
+          "point": "before-request:lineEdit_14",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": false,
+          "point": "modal-open",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": false,
+          "point": "before-read:secondary.ocp1",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": false,
+          "point": "before-publish:label_23",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "4",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": false,
+          "point": "before-enable",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32",
+            "label_23",
+            "label_27",
+            "label_37"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "4",
+            "label_23": "222",
+            "label_27": "7",
+            "label_37": "244",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "point": "before-request:lineEdit_14",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "point": "modal-open",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "point": "before-read:secondary.ocp1",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "point": "before-publish:label_23",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "4",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "point": "before-enable",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32",
+            "label_23",
+            "label_27",
+            "label_37"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "4",
+            "label_23": "222",
+            "label_27": "7",
+            "label_37": "244",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "point": "before-request:lineEdit_14",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "point": "modal-open",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "point": "before-read:secondary.ocp1",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "point": "before-publish:label_23",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "point": "before-enable",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32",
+            "label_23",
+            "label_27",
+            "label_37"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "255",
+            "label_27": "7",
+            "label_37": "266",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "point": "before-request:lineEdit_14",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "point": "modal-open",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "previous",
+            "d1_6": "previous",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "point": "before-read:secondary.ocp1",
+          "second_section_published": [],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "previous",
+            "label_21": "previous",
+            "label_22": "previous",
+            "label_30": "previous",
+            "label_32": "previous",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "point": "before-publish:label_23",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "previous",
+            "label_27": "previous",
+            "label_37": "previous",
+            "checkBox": "previous"
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "point": "before-enable",
+          "second_section_published": [
+            "label_20",
+            "label_21",
+            "label_22",
+            "label_30",
+            "label_32",
+            "label_23",
+            "label_27",
+            "label_37"
+          ],
+          "state": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "211",
+            "label_30": "233",
+            "label_32": "8",
+            "label_23": "255",
+            "label_27": "7",
+            "label_37": "266",
+            "checkBox": "previous"
+          }
+        }
+      ],
+      "explicit_refresh": [
+        {
+          "sixc": false,
+          "d2": false,
+          "changed_labels": [
+            "label_22",
+            "label_30",
+            "label_23",
+            "label_37"
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "221",
+            "label_30": "243",
+            "label_32": "4",
+            "label_23": "232",
+            "label_27": "7",
+            "label_37": "254",
+            "checkBox": false
+          }
+        },
+        {
+          "sixc": false,
+          "d2": true,
+          "changed_labels": [
+            "label_22",
+            "label_30",
+            "label_23",
+            "label_37"
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "3",
+            "label_22": "221",
+            "label_30": "243",
+            "label_32": "4",
+            "label_23": "232",
+            "label_27": "7",
+            "label_37": "254",
+            "checkBox": false
+          }
+        },
+        {
+          "sixc": true,
+          "d2": false,
+          "changed_labels": [
+            "label_22",
+            "label_30",
+            "label_23",
+            "label_37"
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "221",
+            "label_30": "243",
+            "label_32": "8",
+            "label_23": "265",
+            "label_27": "7",
+            "label_37": "276",
+            "checkBox": false
+          }
+        },
+        {
+          "sixc": true,
+          "d2": true,
+          "changed_labels": [
+            "label_22",
+            "label_30",
+            "label_23",
+            "label_37"
+          ],
+          "readback": {
+            "d1_5": "101.5",
+            "d1_6": "99.25",
+            "label_20": "2",
+            "label_21": "5",
+            "label_22": "221",
+            "label_30": "243",
+            "label_32": "8",
+            "label_23": "265",
+            "label_27": "7",
+            "label_37": "276",
+            "checkBox": false
+          }
+        }
+      ],
+      "mock_ocp_subsets": [
+        {
+          "sixc": false,
+          "mock_accepts": [],
+          "ocp_values_in_layout_order": [
+            "211",
+            "222",
+            "233",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "222",
+            "233",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_11"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "233",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "233",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "222",
+            "130",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "222",
+            "130",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "130",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "130",
+            "244"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "222",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "222",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "222",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "222",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": false,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [],
+          "ocp_values_in_layout_order": [
+            "211",
+            "255",
+            "233",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "255",
+            "233",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_11"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "233",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "233",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "255",
+            "130",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "255",
+            "130",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "130",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_14"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "130",
+            "266"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "255",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "255",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "233",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "255",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "255",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_11",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "211",
+            "120",
+            "130",
+            "140"
+          ]
+        },
+        {
+          "sixc": true,
+          "mock_accepts": [
+            "lineEdit_10",
+            "lineEdit_11",
+            "lineEdit_14",
+            "lineEdit_18"
+          ],
+          "ocp_values_in_layout_order": [
+            "110",
+            "120",
+            "130",
+            "140"
+          ]
+        }
+      ],
+      "formatted_decimal_inputs": [
+        {
+          "sixc": false,
+          "edits": {
+            "lineEdit_8": "02",
+            "lineEdit_9": " +003",
+            "lineEdit_10": "\t110",
+            "lineEdit_11": "00120",
+            "lineEdit_13": " +0007 ",
+            "lineEdit_14": "+0130",
+            "lineEdit_15": "05",
+            "lineEdit_18": "140\t"
+          },
+          "original_qstring_results": [
+            [
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "lineEdit_15",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ]
+          ]
+        },
+        {
+          "sixc": true,
+          "edits": {
+            "lineEdit_8": "02",
+            "lineEdit_9": " +003",
+            "lineEdit_10": "\t110",
+            "lineEdit_11": "00120",
+            "lineEdit_13": " +0007 ",
+            "lineEdit_14": "+0130",
+            "lineEdit_15": "05",
+            "lineEdit_18": "140\t"
+          },
+          "original_qstring_results": [
+            [
+              "lineEdit_8",
+              "lineEdit_8",
+              2
+            ],
+            [
+              "lineEdit_9",
+              "lineEdit_9",
+              3
+            ],
+            [
+              "lineEdit_10",
+              "lineEdit_10",
+              110
+            ],
+            [
+              "lineEdit_11",
+              "lineEdit_11",
+              120
+            ],
+            [
+              "lineEdit_13",
+              "lineEdit_13",
+              7
+            ],
+            [
+              "lineEdit_14",
+              "lineEdit_14",
+              130
+            ],
+            [
+              "lineEdit_15",
+              "lineEdit_15",
+              5
+            ],
+            [
+              "lineEdit_18",
+              "lineEdit_18",
+              140
+            ]
+          ]
+        }
+      ],
+      "complete_mask_trace_sha256": "c6e4dd19866074c4f956aff60717c224c5166a70ab532872d4fdcab577544b1c",
+      "counts": {
+        "original_constructor_presence_slices": 4,
+        "complete_button_mask_cases": 448,
+        "mask_case_conversions": 1792,
+        "complete_all_eight_witnesses": 4,
+        "zero_status_button_witnesses": 4,
+        "button_checkpoint_executions": 20,
+        "explicit_refresh_executions": 4,
+        "ordinary_formatted_decimal_button_executions": 2,
+        "mock_ocp_subset_button_executions": 32,
+        "original_qstring_toUInt_calls": 2280,
+        "original_unique_instruction_addresses": 834,
+        "original_instruction_visits": 343949,
+        "mock_boundary_invocations": 71624
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "baseline": "a21e03495347afd0dd85bfb2403a5a41a5436249",
+  "platform": "WRX90E",
+  "track": "B",
+  "hardware_accessed": false,
+  "original_evidence": {
+    "path": "docs/validation/r6-wrx90-b-rea.json",
+    "sha256": "be23b26d5b6ed3f9f6e99d24610271f8f9cca694f448120a2c16c22e9061f274",
+    "replay": "analysis/tools/replay-r6-wrx90-b.py",
+    "windows_pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "linux_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "original_replays": 8515,
+    "full_apply_or_refresh": 317,
+    "independent_getters": 8192,
+    "linux_metacall_routes": 6,
+    "windows_rvas": {
+      "tr5_mb2_apply_bclk": "0xce5a30",
+      "shared_fch_setter": "0x240f30",
+      "tr5_mb2_refresh": "0xce67a0",
+      "refresh_clock_gate": "0xce67c6",
+      "refresh_completed_gate_clear": "0xce746d",
+      "fch_clk1_getter": "0x1e2db0",
+      "get_index": "0x1e2de1",
+      "get_fraction": "0x1e2e12"
+    }
+  },
+  "entry_points": {
+    "gui": "Memory / Motherboard > Original board panel > Open board capture",
+    "cli_apply": "octool-cli board-panel-decode --file analysis/fixtures/r6-wrx90-b-fch-apply.json --panel-edit d1_5=150.5",
+    "cli_refresh": "octool-cli board-panel-decode --file analysis/fixtures/r6-wrx90-b-fch-refresh.json",
+    "board_route": "The original AMD vendor and DMI selector must select tr5_mb2 for WRX90E or TRX50. Raw FCH captures require the Windows missing-D2 path. R5 scalar helper captures remain supported.",
+    "shared_core": ["decodeR5Wrx90B", "tr5ProgramInternalClock", "publishTr5FchClock", "decodeTr5FchClockRefresh"]
+  },
+  "fixtures": [
+    {
+      "path": "analysis/fixtures/r6-wrx90-b-fch-apply.json",
+      "sha256": "f9d136c23c242b0c6a676773d7c79dbcaa7ded17b9f50e5c4ddd940b5f790a49",
+      "expected": "Eight FCH writes run. Writes 4 and 6 are refused. Read 1 gives index 5 and read 2, status 0x80000005, supplies fraction 3. CLK1 displays 97.1875; hidden CLK0 retains 87.25."
+    },
+    {
+      "path": "analysis/fixtures/r6-wrx90-b-fch-refresh.json",
+      "sha256": "04a730da51fd012628771f7e96ab2ea91ff2494f4a5bfeb0df76beffc7bd76ed",
+      "expected": "The first returned callback leaves its fresh output zero. The second supplies fraction 15. The raw 100.9375 displays as 100.938, hidden CLK0 is unchanged, and the explicitly observed refresh tail clears the gate."
+    },
+    {
+      "path": "analysis/fixtures/r6-wrx90-b-fch-pending.json",
+      "sha256": "a33704672cb66baa7fe4b0922211def226457dff765944c7c88567f3a51c1973",
+      "expected": "Gate byte 255 enters the FCH getter. The first callback returns index 56. The capture ends before the second callback returns, so the prior displays 144.125 and hidden 91 survive and the tail is unobserved."
+    }
+  ],
+  "capture_rules": {
+    "fch_readback": "Ordered array of zero to two MMIO callbacks at FCH+0x10. Each returned callback supplies the raw DWORD status and optionally a word or device:true. A word can be an exact unsigned decimal or eight-digit hex string. An omitted or null word leaves the pre-cleared output at zero, while an absent callback stops the capture before it returns.",
+    "observed_device": "With fch supplied, device:true reads the simulator's actual register 0x10. Apply uses the same eight FCH writes as the fallback TR5 window. refused_mmio_writes controls individual acceptance. Raw word replies override the sampled value independently for each call.",
+    "format": "First sample bits [12:4] select the constructor table of 56 entries, otherwise whole 151. The second sample contributes bits [28:25]/16 to either result. QString::number(g,6) formats CLK1. CLK0 remains hidden with its previous text.",
+    "refresh": "Any nonzero raw byte at this+0x145 enters the clock read. Zero skips both reads, even with replies prepared. Apply does not consult that flag. refresh_tail_reached=true supplies a separate observation of the late clear at 0xce746d. The clock-prefix result alone cannot establish that later EC and VRM work finished."
+  },
+  "verification": {
+    "test": "gui/tests/r6_wrx90_b_core_test.cpp",
+    "test_sha256": "dfed6102781441e7c99f50063a431ec4c8321bcc8783ccbf0fb987011dfc8a4f",
+    "independent_simulated_cases": 8235,
+    "exhaustive_public_fch_sample_pairs": 8192,
+    "additional_input_route_wait_edit_and_parser_cases": 43,
+    "full_original_cases_compared": 317,
+    "all_eight_write_refusal_subsets_compared": 256,
+    "matrix": {
+      "format": "Little-endian first sample DWORD, second sample DWORD and public decoder binary64 clock. Ordered by the 512 raw indices then 16 fractions.",
+      "records": 8192,
+      "bytes": 131072,
+      "sha256": "45221442c6e5d81164cca70d7aa5c0514e0f228510e8788d9c150396338ec64d",
+      "byte_digest_matches_original_getters": true,
+      "reproduce": "r6_wrx90_b_core_test <r6-wrx90-b-rea.json> <matrix.bin>"
+    },
+    "public_fixture_files_verified": 3,
+    "host_runs": [
+      {"compiler": "LLVM-MinGW Clang 23.1.7 x86_64 Windows", "flags": "-std=c++11 -Wall -Wextra -Werror -pedantic -UNDEBUG", "passed": 8235, "original_comparisons_passed": 317}
+    ]
+  },
+  "legacy_quirk": ["tr5_mb2_fch_clk1_read_mixes_samples", "tr5_mb2_fch_clk1_ignores_read_status"],
+  "reaffirmed_legacy_quirk": ["tr5_windows_clock_button_blank_clk1_reaches_setter"],
+  "r7": "Trace installation of the FCH read callback and its output-width contract. Follow ordinary refresh beyond the clock prefix to establish which downstream stops preserve the nonzero gate."
+}

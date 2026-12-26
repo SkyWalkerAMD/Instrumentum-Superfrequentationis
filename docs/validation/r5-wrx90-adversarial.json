@@ -1,0 +1,2194 @@
+{
+  "platform": "WRX90E",
+  "hardware_accessed": false,
+  "sources": {
+    "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "windows": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "capsule": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+    "mbec_common": "d060c7323472e33b0d40c73a565ad00cad046acefa2ad310ff3b55c9714af44f"
+  },
+  "original_instruction_bytes": {
+    "8051": {
+      "0x340": "e490f043f090f043",
+      "0xd4f": "efd3946f5030120b",
+      "0x2033": "90fdf3e070030220",
+      "0x800b": "02dae67f00222222",
+      "0xb0bd": "12d97712d982e0fd",
+      "0xb2ea": "90fe84e014600f14",
+      "0xb3fe": "90fea412a65190fe",
+      "0xb7a0": "90fe9f12a65190fe",
+      "0xa661": "90fb607420f0e4a3",
+      "0xa776": "606290fb71e0b401",
+      "0xdae6": "c0e0c083c082758a"
+    },
+    "elf_rva": {
+      "0x9ceef0": "ba02000000be5c00",
+      "0xa79978": "83fa03751b488b51",
+      "0xa7d8d4": "ebea909090909090"
+    },
+    "pe_rva": {
+      "0x4d75e0": "48895c2408488974",
+      "0xce5a30": "4c8bdc49895b1049",
+      "0xce661a": "41b002b25c488bce",
+      "0xd9dcf2": "e9397df4ffe9547a"
+    }
+  },
+  "reproducer": "analysis/tools/check-r5-wrx90-adversarial.py --elf ORIGINAL_ELF --windows Tool.exe --cap WRX90E_1405_CAP --probe R3_BOUNDARY_PROBE --check docs/validation/r5-wrx90-adversarial.json",
+  "decoder_adapter": "analysis/tools/r3-boundary-probe.cpp linked to octool_core",
+  "counts": {
+    "mixed_firmware_sessions": 7,
+    "firmware_prefixes_compared": 45,
+    "original_host_cases": 86,
+    "product_decoder_calls": 98
+  },
+  "scope": "Each mixed sequence executes continuously on one original 8051 state. Every prefix is replayed from an identical initial state through decodeBoardPanelCapture. The firmware dispatcher processes only Timer0 event entry 1. The two cross-ordered initialization sequences inject independent entries to distinguish stale state. Clock readbacks and write acceptance are independent simulation inputs.",
+  "legacy_quirk": [
+    "wrx90e_tmc_timer0_pending_bit_coalesces",
+    "wrx90e_tmc_init_equal_active_retains_request",
+    "tr5_enable_input_buffer_wait_has_no_deadline",
+    "tr5_windows_clock_button_blank_clk1_reaches_setter"
+  ],
+  "mixed_firmware": [
+    {
+      "case": "coalesced then redelivered",
+      "initial_phase": 1,
+      "initial_mask": 32,
+      "initial_flags": 128,
+      "initial_active": 336,
+      "initial_queue": 345,
+      "initial_latch": 64,
+      "snapshots": [
+        {
+          "action": "timer0",
+          "request": 43981,
+          "phase": 1,
+          "event_latch": 66,
+          "queued": 345,
+          "active": 336,
+          "flags": 128,
+          "pending": 32,
+          "timer0_irqs": 1,
+          "service_calls": 0,
+          "dispatches": 0,
+          "adjust_writes": 0
+        },
+        {
+          "action": "timer0",
+          "request": 43981,
+          "phase": 1,
+          "event_latch": 66,
+          "queued": 345,
+          "active": 336,
+          "flags": 128,
+          "pending": 32,
+          "timer0_irqs": 2,
+          "service_calls": 0,
+          "dispatches": 0,
+          "adjust_writes": 0
+        },
+        {
+          "action": "dispatch",
+          "request": 43981,
+          "phase": 2,
+          "event_latch": 64,
+          "queued": 345,
+          "active": 344,
+          "flags": 128,
+          "pending": 32,
+          "timer0_irqs": 2,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 0
+        },
+        {
+          "action": {
+            "decrease": 6
+          },
+          "request": 338,
+          "phase": 2,
+          "event_latch": 64,
+          "queued": 345,
+          "active": 338,
+          "flags": 128,
+          "pending": 32,
+          "timer0_irqs": 2,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 1
+        },
+        {
+          "action": "dispatch",
+          "request": 338,
+          "phase": 2,
+          "event_latch": 64,
+          "queued": 345,
+          "active": 338,
+          "flags": 128,
+          "pending": 32,
+          "timer0_irqs": 2,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 1
+        },
+        {
+          "action": "timer0",
+          "request": 338,
+          "phase": 2,
+          "event_latch": 66,
+          "queued": 345,
+          "active": 338,
+          "flags": 128,
+          "pending": 32,
+          "timer0_irqs": 3,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 1
+        },
+        {
+          "action": "dispatch",
+          "request": 338,
+          "phase": 3,
+          "event_latch": 64,
+          "queued": 345,
+          "active": 338,
+          "flags": 128,
+          "pending": 32,
+          "timer0_irqs": 3,
+          "service_calls": 1,
+          "dispatches": 2,
+          "adjust_writes": 1
+        },
+        {
+          "action": "timer0",
+          "request": 338,
+          "phase": 3,
+          "event_latch": 66,
+          "queued": 345,
+          "active": 338,
+          "flags": 128,
+          "pending": 32,
+          "timer0_irqs": 4,
+          "service_calls": 1,
+          "dispatches": 2,
+          "adjust_writes": 1
+        },
+        {
+          "action": "dispatch",
+          "request": 338,
+          "phase": 0,
+          "event_latch": 64,
+          "queued": 345,
+          "active": 345,
+          "flags": 128,
+          "pending": 0,
+          "timer0_irqs": 4,
+          "service_calls": 2,
+          "dispatches": 3,
+          "adjust_writes": 1
+        }
+      ]
+    },
+    {
+      "case": "unsupported phase before folding",
+      "initial_phase": 255,
+      "initial_mask": 32,
+      "initial_flags": 0,
+      "initial_active": 336,
+      "initial_queue": 341,
+      "initial_latch": 18,
+      "snapshots": [
+        {
+          "action": "dispatch",
+          "request": 43981,
+          "phase": 0,
+          "event_latch": 16,
+          "queued": 341,
+          "active": 336,
+          "flags": 0,
+          "pending": 32,
+          "timer0_irqs": 0,
+          "service_calls": 0,
+          "dispatches": 1,
+          "adjust_writes": 0
+        },
+        {
+          "action": "timer0",
+          "request": 43981,
+          "phase": 0,
+          "event_latch": 18,
+          "queued": 341,
+          "active": 336,
+          "flags": 0,
+          "pending": 32,
+          "timer0_irqs": 1,
+          "service_calls": 0,
+          "dispatches": 1,
+          "adjust_writes": 0
+        },
+        {
+          "action": "dispatch",
+          "request": 43981,
+          "phase": 1,
+          "event_latch": 16,
+          "queued": 341,
+          "active": 336,
+          "flags": 0,
+          "pending": 32,
+          "timer0_irqs": 1,
+          "service_calls": 0,
+          "dispatches": 2,
+          "adjust_writes": 0
+        },
+        {
+          "action": "timer0",
+          "request": 43981,
+          "phase": 1,
+          "event_latch": 18,
+          "queued": 341,
+          "active": 336,
+          "flags": 0,
+          "pending": 32,
+          "timer0_irqs": 2,
+          "service_calls": 0,
+          "dispatches": 2,
+          "adjust_writes": 0
+        },
+        {
+          "action": "dispatch",
+          "request": 43981,
+          "phase": 2,
+          "event_latch": 16,
+          "queued": 341,
+          "active": 341,
+          "flags": 0,
+          "pending": 0,
+          "timer0_irqs": 2,
+          "service_calls": 1,
+          "dispatches": 3,
+          "adjust_writes": 0
+        },
+        {
+          "action": "timer0",
+          "request": 43981,
+          "phase": 2,
+          "event_latch": 18,
+          "queued": 341,
+          "active": 341,
+          "flags": 0,
+          "pending": 0,
+          "timer0_irqs": 3,
+          "service_calls": 1,
+          "dispatches": 3,
+          "adjust_writes": 0
+        },
+        {
+          "action": "dispatch",
+          "request": 43981,
+          "phase": 3,
+          "event_latch": 16,
+          "queued": 341,
+          "active": 341,
+          "flags": 0,
+          "pending": 0,
+          "timer0_irqs": 3,
+          "service_calls": 1,
+          "dispatches": 4,
+          "adjust_writes": 0
+        }
+      ]
+    },
+    {
+      "case": "load defaults when already equal",
+      "initial_phase": 3,
+      "initial_mask": 32,
+      "initial_flags": 128,
+      "initial_active": 336,
+      "initial_queue": 344,
+      "initial_latch": 66,
+      "snapshots": [
+        {
+          "action": "load_defaults",
+          "request": 43981,
+          "phase": 3,
+          "event_latch": 66,
+          "queued": 344,
+          "active": 336,
+          "flags": 128,
+          "pending": 32,
+          "timer0_irqs": 0,
+          "service_calls": 0,
+          "dispatches": 0,
+          "adjust_writes": 0,
+          "selector_byte": 65,
+          "output_block": "c305015001ff"
+        },
+        {
+          "action": "dispatch",
+          "request": 43981,
+          "phase": 0,
+          "event_latch": 64,
+          "queued": 344,
+          "active": 344,
+          "flags": 128,
+          "pending": 0,
+          "timer0_irqs": 0,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 0,
+          "selector_byte": 65,
+          "output_block": "c305015801ff"
+        },
+        {
+          "action": "timer0",
+          "request": 43981,
+          "phase": 0,
+          "event_latch": 66,
+          "queued": 344,
+          "active": 344,
+          "flags": 128,
+          "pending": 0,
+          "timer0_irqs": 1,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 0,
+          "selector_byte": 65,
+          "output_block": "c305015801ff"
+        },
+        {
+          "action": "dispatch",
+          "request": 43981,
+          "phase": 1,
+          "event_latch": 64,
+          "queued": 344,
+          "active": 344,
+          "flags": 128,
+          "pending": 0,
+          "timer0_irqs": 1,
+          "service_calls": 1,
+          "dispatches": 2,
+          "adjust_writes": 0,
+          "selector_byte": 65,
+          "output_block": "c305015801ff"
+        },
+        {
+          "action": {
+            "increase": 65535
+          },
+          "request": 511,
+          "phase": 1,
+          "event_latch": 64,
+          "queued": 344,
+          "active": 511,
+          "flags": 128,
+          "pending": 0,
+          "timer0_irqs": 1,
+          "service_calls": 1,
+          "dispatches": 2,
+          "adjust_writes": 1,
+          "selector_byte": 65,
+          "output_block": "c30501ff01ff"
+        }
+      ]
+    },
+    {
+      "case": "fallback storage then runtime defaults",
+      "initial_phase": 3,
+      "initial_mask": 32,
+      "initial_flags": 145,
+      "initial_active": 288,
+      "initial_queue": 336,
+      "initial_latch": 64,
+      "snapshots": [
+        {
+          "action": "init_output",
+          "request": 43981,
+          "phase": 3,
+          "event_latch": 64,
+          "queued": 336,
+          "active": 336,
+          "flags": 145,
+          "pending": 32,
+          "timer0_irqs": 0,
+          "service_calls": 0,
+          "dispatches": 0,
+          "adjust_writes": 0,
+          "selector_byte": 97,
+          "output_block": "c305015001ff"
+        },
+        {
+          "action": "load_defaults",
+          "request": 43981,
+          "phase": 3,
+          "event_latch": 64,
+          "queued": 336,
+          "active": 336,
+          "flags": 145,
+          "pending": 32,
+          "timer0_irqs": 0,
+          "service_calls": 0,
+          "dispatches": 0,
+          "adjust_writes": 0,
+          "selector_byte": 97,
+          "output_block": "c305015001ff"
+        },
+        {
+          "action": "timer0",
+          "request": 43981,
+          "phase": 3,
+          "event_latch": 66,
+          "queued": 336,
+          "active": 336,
+          "flags": 145,
+          "pending": 32,
+          "timer0_irqs": 1,
+          "service_calls": 0,
+          "dispatches": 0,
+          "adjust_writes": 0,
+          "selector_byte": 97,
+          "output_block": "c305015001ff"
+        },
+        {
+          "action": "dispatch",
+          "request": 43981,
+          "phase": 0,
+          "event_latch": 64,
+          "queued": 336,
+          "active": 336,
+          "flags": 129,
+          "pending": 0,
+          "timer0_irqs": 1,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 0,
+          "selector_byte": 97,
+          "output_block": "c305015001ff"
+        },
+        {
+          "action": {
+            "decrease": 0
+          },
+          "request": 336,
+          "phase": 0,
+          "event_latch": 64,
+          "queued": 336,
+          "active": 336,
+          "flags": 129,
+          "pending": 0,
+          "timer0_irqs": 1,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 1,
+          "selector_byte": 97,
+          "output_block": "c305015001ff"
+        }
+      ]
+    },
+    {
+      "case": "runtime defaults then fallback storage",
+      "initial_phase": 3,
+      "initial_mask": 32,
+      "initial_flags": 145,
+      "initial_active": 288,
+      "initial_queue": 336,
+      "initial_latch": 64,
+      "snapshots": [
+        {
+          "action": "load_defaults",
+          "request": 336,
+          "phase": 3,
+          "event_latch": 64,
+          "queued": 336,
+          "active": 336,
+          "flags": 145,
+          "pending": 32,
+          "timer0_irqs": 0,
+          "service_calls": 0,
+          "dispatches": 0,
+          "adjust_writes": 0,
+          "selector_byte": 65,
+          "output_block": "c305015001ff"
+        },
+        {
+          "action": "init_output",
+          "request": 336,
+          "phase": 3,
+          "event_latch": 64,
+          "queued": 336,
+          "active": 336,
+          "flags": 145,
+          "pending": 32,
+          "timer0_irqs": 0,
+          "service_calls": 0,
+          "dispatches": 0,
+          "adjust_writes": 0,
+          "selector_byte": 97,
+          "output_block": "c305015001ff"
+        },
+        {
+          "action": "timer0",
+          "request": 336,
+          "phase": 3,
+          "event_latch": 66,
+          "queued": 336,
+          "active": 336,
+          "flags": 145,
+          "pending": 32,
+          "timer0_irqs": 1,
+          "service_calls": 0,
+          "dispatches": 0,
+          "adjust_writes": 0,
+          "selector_byte": 97,
+          "output_block": "c305015001ff"
+        },
+        {
+          "action": "dispatch",
+          "request": 336,
+          "phase": 0,
+          "event_latch": 64,
+          "queued": 336,
+          "active": 336,
+          "flags": 129,
+          "pending": 0,
+          "timer0_irqs": 1,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 0,
+          "selector_byte": 97,
+          "output_block": "c305015001ff"
+        },
+        {
+          "action": {
+            "decrease": 0
+          },
+          "request": 336,
+          "phase": 0,
+          "event_latch": 64,
+          "queued": 336,
+          "active": 336,
+          "flags": 129,
+          "pending": 0,
+          "timer0_irqs": 1,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 1,
+          "selector_byte": 97,
+          "output_block": "c305015001ff"
+        }
+      ]
+    },
+    {
+      "case": "stale service flag with empty pending mask",
+      "initial_phase": 1,
+      "initial_mask": 0,
+      "initial_flags": 144,
+      "initial_active": 384,
+      "initial_queue": 288,
+      "initial_latch": 98,
+      "snapshots": [
+        {
+          "action": "dispatch",
+          "request": 43981,
+          "phase": 2,
+          "event_latch": 96,
+          "queued": 288,
+          "active": 384,
+          "flags": 144,
+          "pending": 0,
+          "timer0_irqs": 0,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 0
+        },
+        {
+          "action": {
+            "increase": 0
+          },
+          "request": 384,
+          "phase": 2,
+          "event_latch": 96,
+          "queued": 288,
+          "active": 384,
+          "flags": 144,
+          "pending": 0,
+          "timer0_irqs": 0,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 1
+        },
+        {
+          "action": "timer0",
+          "request": 384,
+          "phase": 2,
+          "event_latch": 98,
+          "queued": 288,
+          "active": 384,
+          "flags": 144,
+          "pending": 0,
+          "timer0_irqs": 1,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 1
+        },
+        {
+          "action": "dispatch",
+          "request": 384,
+          "phase": 3,
+          "event_latch": 96,
+          "queued": 288,
+          "active": 384,
+          "flags": 144,
+          "pending": 0,
+          "timer0_irqs": 1,
+          "service_calls": 1,
+          "dispatches": 2,
+          "adjust_writes": 1
+        },
+        {
+          "action": "timer0",
+          "request": 384,
+          "phase": 3,
+          "event_latch": 98,
+          "queued": 288,
+          "active": 384,
+          "flags": 144,
+          "pending": 0,
+          "timer0_irqs": 2,
+          "service_calls": 1,
+          "dispatches": 2,
+          "adjust_writes": 1
+        },
+        {
+          "action": "dispatch",
+          "request": 384,
+          "phase": 0,
+          "event_latch": 96,
+          "queued": 288,
+          "active": 384,
+          "flags": 144,
+          "pending": 0,
+          "timer0_irqs": 2,
+          "service_calls": 2,
+          "dispatches": 3,
+          "adjust_writes": 1
+        }
+      ]
+    },
+    {
+      "case": "reverse movement with disjoint mirror",
+      "initial_phase": 3,
+      "initial_mask": 32,
+      "initial_flags": 0,
+      "initial_active": 495,
+      "initial_queue": 292,
+      "initial_latch": 2,
+      "snapshots": [
+        {
+          "action": {
+            "decrease": 65535
+          },
+          "request": 288,
+          "phase": 3,
+          "event_latch": 2,
+          "queued": 292,
+          "active": 288,
+          "flags": 0,
+          "pending": 32,
+          "timer0_irqs": 0,
+          "service_calls": 0,
+          "dispatches": 0,
+          "adjust_writes": 1
+        },
+        {
+          "action": "dispatch",
+          "request": 288,
+          "phase": 0,
+          "event_latch": 0,
+          "queued": 292,
+          "active": 292,
+          "flags": 0,
+          "pending": 0,
+          "timer0_irqs": 0,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 1
+        },
+        {
+          "action": {
+            "increase": 65535
+          },
+          "request": 511,
+          "phase": 0,
+          "event_latch": 0,
+          "queued": 292,
+          "active": 511,
+          "flags": 0,
+          "pending": 0,
+          "timer0_irqs": 0,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 2
+        },
+        {
+          "action": "timer0",
+          "request": 511,
+          "phase": 0,
+          "event_latch": 2,
+          "queued": 292,
+          "active": 511,
+          "flags": 0,
+          "pending": 0,
+          "timer0_irqs": 1,
+          "service_calls": 1,
+          "dispatches": 1,
+          "adjust_writes": 2
+        },
+        {
+          "action": "dispatch",
+          "request": 511,
+          "phase": 1,
+          "event_latch": 0,
+          "queued": 292,
+          "active": 511,
+          "flags": 0,
+          "pending": 0,
+          "timer0_irqs": 1,
+          "service_calls": 1,
+          "dispatches": 2,
+          "adjust_writes": 2
+        },
+        {
+          "action": "timer0",
+          "request": 511,
+          "phase": 1,
+          "event_latch": 2,
+          "queued": 292,
+          "active": 511,
+          "flags": 0,
+          "pending": 0,
+          "timer0_irqs": 2,
+          "service_calls": 1,
+          "dispatches": 2,
+          "adjust_writes": 2
+        },
+        {
+          "action": "dispatch",
+          "request": 511,
+          "phase": 2,
+          "event_latch": 0,
+          "queued": 292,
+          "active": 511,
+          "flags": 0,
+          "pending": 0,
+          "timer0_irqs": 2,
+          "service_calls": 2,
+          "dispatches": 3,
+          "adjust_writes": 2
+        },
+        {
+          "action": {
+            "increase": 0
+          },
+          "request": 511,
+          "phase": 2,
+          "event_latch": 0,
+          "queued": 292,
+          "active": 511,
+          "flags": 0,
+          "pending": 0,
+          "timer0_irqs": 2,
+          "service_calls": 2,
+          "dispatches": 3,
+          "adjust_writes": 2
+        }
+      ]
+    }
+  ],
+  "enable_both_builds": [
+    {
+      "checked": false,
+      "register": "0x5d",
+      "stage": 0,
+      "released": false,
+      "rejected": [
+        89
+      ],
+      "outputs": [],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "notice": false
+    },
+    {
+      "checked": false,
+      "register": "0x5d",
+      "stage": 0,
+      "released": true,
+      "rejected": [
+        89
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          93
+        ],
+        [
+          98,
+          243
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "notice": true
+    },
+    {
+      "checked": false,
+      "register": "0x59",
+      "stage": 1,
+      "released": false,
+      "rejected": [],
+      "outputs": [
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "notice": false
+    },
+    {
+      "checked": false,
+      "register": "0x59",
+      "stage": 1,
+      "released": true,
+      "rejected": [],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          89
+        ],
+        [
+          98,
+          8
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 8
+      },
+      "notice": true
+    },
+    {
+      "checked": false,
+      "register": "0x5d",
+      "stage": 2,
+      "released": false,
+      "rejected": [
+        93
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 8
+      },
+      "notice": false
+    },
+    {
+      "checked": false,
+      "register": "0x5d",
+      "stage": 2,
+      "released": true,
+      "rejected": [
+        93
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          93
+        ],
+        [
+          98,
+          243
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 8
+      },
+      "notice": true
+    },
+    {
+      "checked": false,
+      "register": "0x59",
+      "stage": 3,
+      "released": false,
+      "rejected": [
+        89
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "notice": false
+    },
+    {
+      "checked": false,
+      "register": "0x59",
+      "stage": 3,
+      "released": true,
+      "rejected": [
+        89
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          89
+        ],
+        [
+          98,
+          8
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "notice": true
+    },
+    {
+      "checked": false,
+      "register": "0x5d",
+      "stage": 4,
+      "released": false,
+      "rejected": [],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 8
+      },
+      "notice": false
+    },
+    {
+      "checked": false,
+      "register": "0x5d",
+      "stage": 4,
+      "released": true,
+      "rejected": [],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          93
+        ],
+        [
+          98,
+          243
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 8
+      },
+      "notice": true
+    },
+    {
+      "checked": false,
+      "register": "0x59",
+      "stage": 5,
+      "released": false,
+      "rejected": [
+        93
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          89
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "notice": false
+    },
+    {
+      "checked": false,
+      "register": "0x59",
+      "stage": 5,
+      "released": true,
+      "rejected": [
+        93
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          89
+        ],
+        [
+          98,
+          8
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 8
+      },
+      "notice": true
+    },
+    {
+      "checked": true,
+      "register": "0x5d",
+      "stage": 0,
+      "released": false,
+      "rejected": [
+        88,
+        93
+      ],
+      "outputs": [],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 8
+      },
+      "notice": false
+    },
+    {
+      "checked": true,
+      "register": "0x5d",
+      "stage": 0,
+      "released": true,
+      "rejected": [
+        88,
+        93
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          93
+        ],
+        [
+          98,
+          251
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 8
+      },
+      "notice": true
+    },
+    {
+      "checked": true,
+      "register": "0x59",
+      "stage": 1,
+      "released": false,
+      "rejected": [
+        89
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "notice": false
+    },
+    {
+      "checked": true,
+      "register": "0x59",
+      "stage": 1,
+      "released": true,
+      "rejected": [
+        89
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          89
+        ],
+        [
+          98,
+          8
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 251,
+        "0x59": 103
+      },
+      "notice": true
+    },
+    {
+      "checked": true,
+      "register": "0x5c",
+      "stage": 2,
+      "released": false,
+      "rejected": [
+        92
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "notice": false
+    },
+    {
+      "checked": true,
+      "register": "0x5c",
+      "stage": 2,
+      "released": true,
+      "rejected": [
+        92
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          92
+        ],
+        [
+          98,
+          165
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 2,
+        "0x5d": 251,
+        "0x59": 8
+      },
+      "notice": true
+    },
+    {
+      "checked": true,
+      "register": "0x58",
+      "stage": 3,
+      "released": false,
+      "rejected": [
+        88,
+        93
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "notice": false
+    },
+    {
+      "checked": true,
+      "register": "0x58",
+      "stage": 3,
+      "released": true,
+      "rejected": [
+        88,
+        93
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          88
+        ],
+        [
+          98,
+          2
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 66,
+        "0x5d": 243,
+        "0x59": 8
+      },
+      "notice": true
+    },
+    {
+      "checked": true,
+      "register": "0x5d",
+      "stage": 4,
+      "released": false,
+      "rejected": [
+        89
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "notice": false
+    },
+    {
+      "checked": true,
+      "register": "0x5d",
+      "stage": 4,
+      "released": true,
+      "rejected": [
+        89
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          93
+        ],
+        [
+          98,
+          251
+        ]
+      ],
+      "bank2": {
+        "0x5c": 165,
+        "0x58": 2,
+        "0x5d": 251,
+        "0x59": 103
+      },
+      "notice": true
+    },
+    {
+      "checked": true,
+      "register": "0x59",
+      "stage": 5,
+      "released": false,
+      "rejected": [
+        92
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          89
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 2,
+        "0x5d": 243,
+        "0x59": 103
+      },
+      "notice": false
+    },
+    {
+      "checked": true,
+      "register": "0x59",
+      "stage": 5,
+      "released": true,
+      "rejected": [
+        92
+      ],
+      "outputs": [
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          255
+        ],
+        [
+          98,
+          2
+        ],
+        [
+          102,
+          129
+        ],
+        [
+          98,
+          89
+        ],
+        [
+          98,
+          8
+        ]
+      ],
+      "bank2": {
+        "0x5c": 167,
+        "0x58": 2,
+        "0x5d": 251,
+        "0x59": 8
+      },
+      "notice": true
+    }
+  ],
+  "rejected_enable_observations": [
+    {
+      "checked": false,
+      "observed_target": "0x58",
+      "earlier_read_wait": null,
+      "rejected_capture": true,
+      "both_originals": {
+        "completed_write_registers": [
+          89,
+          93
+        ]
+      }
+    },
+    {
+      "checked": false,
+      "observed_target": "0x5c",
+      "earlier_read_wait": null,
+      "rejected_capture": true,
+      "both_originals": {
+        "completed_write_registers": [
+          89,
+          93
+        ]
+      }
+    },
+    {
+      "checked": true,
+      "observed_target": "0x58",
+      "earlier_read_wait": 92,
+      "rejected_capture": true,
+      "both_originals": {
+        "read_prefix": [
+          92
+        ],
+        "completed_write_registers": []
+      }
+    },
+    {
+      "checked": true,
+      "observed_target": "0x5d",
+      "earlier_read_wait": 89,
+      "rejected_capture": true,
+      "both_originals": {
+        "read_prefix": [
+          92,
+          88,
+          93,
+          89
+        ],
+        "completed_write_registers": []
+      }
+    }
+  ],
+  "pe_clock": [
+    {
+      "d2": false,
+      "edits": [
+        "",
+        ""
+      ],
+      "selector": 0,
+      "original_setters": [
+        [
+          "clk1",
+          0.0
+        ]
+      ],
+      "accepted": {
+        "clk1": false,
+        "clk0": true,
+        "scratch0": true,
+        "scratch1": false
+      },
+      "original_display": [
+        "101.125",
+        ""
+      ]
+    },
+    {
+      "d2": false,
+      "edits": [
+        "bad",
+        ""
+      ],
+      "selector": 1,
+      "original_setters": [
+        [
+          "clk1",
+          0.0
+        ]
+      ],
+      "accepted": {
+        "clk1": true,
+        "clk0": true,
+        "scratch0": false,
+        "scratch1": true
+      },
+      "original_display": [
+        "101.125",
+        ""
+      ]
+    },
+    {
+      "d2": false,
+      "edits": [
+        "100.125",
+        "bad"
+      ],
+      "selector": 0,
+      "original_setters": [
+        [
+          "clk1",
+          100.125
+        ]
+      ],
+      "accepted": {
+        "clk1": true,
+        "clk0": false,
+        "scratch0": true,
+        "scratch1": true
+      },
+      "original_display": [
+        "101.125",
+        "bad"
+      ]
+    },
+    {
+      "d2": false,
+      "edits": [
+        "1,5",
+        "bad"
+      ],
+      "selector": 1,
+      "original_setters": [
+        [
+          "clk1",
+          0.0
+        ]
+      ],
+      "accepted": {
+        "clk1": false,
+        "clk0": true,
+        "scratch0": true,
+        "scratch1": false
+      },
+      "original_display": [
+        "101.125",
+        "bad"
+      ]
+    },
+    {
+      "d2": false,
+      "edits": [
+        "",
+        " 96.5 "
+      ],
+      "selector": 0,
+      "original_setters": [
+        [
+          "clk1",
+          0.0
+        ]
+      ],
+      "accepted": {
+        "clk1": true,
+        "clk0": true,
+        "scratch0": false,
+        "scratch1": true
+      },
+      "original_display": [
+        "101.125",
+        " 96.5 "
+      ]
+    },
+    {
+      "d2": false,
+      "edits": [
+        "bad",
+        " 96.5 "
+      ],
+      "selector": 1,
+      "original_setters": [
+        [
+          "clk1",
+          0.0
+        ]
+      ],
+      "accepted": {
+        "clk1": true,
+        "clk0": false,
+        "scratch0": true,
+        "scratch1": true
+      },
+      "original_display": [
+        "101.125",
+        " 96.5 "
+      ]
+    },
+    {
+      "d2": true,
+      "edits": [
+        "100.125",
+        ""
+      ],
+      "selector": 0,
+      "original_setters": [
+        [
+          "clk1",
+          100.125
+        ]
+      ],
+      "accepted": {
+        "clk1": false,
+        "clk0": true,
+        "scratch0": true,
+        "scratch1": false
+      },
+      "original_display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "edits": [
+        "1,5",
+        ""
+      ],
+      "selector": 1,
+      "original_setters": [
+        [
+          "clk1",
+          0.0
+        ],
+        [
+          "scratch0",
+          0.0
+        ]
+      ],
+      "accepted": {
+        "clk1": true,
+        "clk0": true,
+        "scratch0": false,
+        "scratch1": true
+      },
+      "original_display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "edits": [
+        "",
+        "bad"
+      ],
+      "selector": 0,
+      "original_setters": [
+        [
+          "clk1",
+          0.0
+        ],
+        [
+          "scratch0",
+          0.0
+        ],
+        [
+          "scratch1",
+          0.0
+        ],
+        [
+          "clk0",
+          0.0
+        ]
+      ],
+      "accepted": {
+        "clk1": true,
+        "clk0": false,
+        "scratch0": true,
+        "scratch1": true
+      },
+      "original_display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "edits": [
+        "bad",
+        "bad"
+      ],
+      "selector": 1,
+      "original_setters": [
+        [
+          "clk1",
+          0.0
+        ],
+        [
+          "clk0",
+          0.0
+        ],
+        [
+          "scratch1",
+          0.0
+        ]
+      ],
+      "accepted": {
+        "clk1": false,
+        "clk0": true,
+        "scratch0": true,
+        "scratch1": false
+      },
+      "original_display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "edits": [
+        "100.125",
+        " 96.5 "
+      ],
+      "selector": 0,
+      "original_setters": [
+        [
+          "clk1",
+          100.125
+        ],
+        [
+          "scratch0",
+          100.125
+        ],
+        [
+          "scratch1",
+          100.125
+        ],
+        [
+          "clk0",
+          96.5
+        ]
+      ],
+      "accepted": {
+        "clk1": true,
+        "clk0": true,
+        "scratch0": false,
+        "scratch1": true
+      },
+      "original_display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    {
+      "d2": true,
+      "edits": [
+        "1,5",
+        " 96.5 "
+      ],
+      "selector": 1,
+      "original_setters": [
+        [
+          "clk1",
+          0.0
+        ],
+        [
+          "scratch0",
+          0.0
+        ],
+        [
+          "clk0",
+          96.5
+        ],
+        [
+          "scratch1",
+          96.5
+        ]
+      ],
+      "accepted": {
+        "clk1": true,
+        "clk0": false,
+        "scratch0": true,
+        "scratch1": true
+      },
+      "original_display": [
+        "102.1",
+        "93.75"
+      ]
+    }
+  ],
+  "pe_clock_cutoffs": [
+    {
+      "d2": false,
+      "missing": "clk1",
+      "original_setters": [
+        "clk1"
+      ],
+      "original_published_controls": [],
+      "cutoff_display": [
+        "bad",
+        " 96.5 "
+      ]
+    },
+    {
+      "d2": true,
+      "missing": "before_clk1",
+      "original_setters": [],
+      "original_published_controls": [],
+      "cutoff_display": [
+        "bad",
+        " 96.5 "
+      ]
+    },
+    {
+      "d2": true,
+      "missing": "clk1",
+      "original_setters": [
+        "clk1",
+        "scratch0",
+        "clk0",
+        "scratch1"
+      ],
+      "original_published_controls": [],
+      "cutoff_display": [
+        "bad",
+        " 96.5 "
+      ]
+    },
+    {
+      "d2": true,
+      "missing": "clk0",
+      "original_setters": [
+        "clk1",
+        "scratch0",
+        "clk0",
+        "scratch1"
+      ],
+      "original_published_controls": [
+        "0xe0"
+      ],
+      "cutoff_display": [
+        "102.1",
+        " 96.5 "
+      ]
+    }
+  ],
+  "linux_dispatch": [
+    {
+      "slot": 3,
+      "call_type": 0,
+      "dispatch": "closeEvent"
+    },
+    {
+      "slot": 4,
+      "call_type": 0,
+      "dispatch": null
+    },
+    {
+      "slot": 3,
+      "call_type": 1,
+      "dispatch": null
+    },
+    {
+      "slot": 0,
+      "call_type": 0,
+      "dispatch": "refresh"
+    },
+    {
+      "slot": 1,
+      "call_type": 0,
+      "dispatch": "first Apply"
+    },
+    {
+      "slot": 2,
+      "call_type": 0,
+      "dispatch": "second Apply"
+    }
+  ],
+  "routes": [
+    {
+      "vendor": "0x1022",
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "board": "wrx90e",
+      "native_panels": [
+        "tr5_mb2"
+      ],
+      "firmware_allowed": true
+    },
+    {
+      "vendor": "0x1002",
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "board": "wrx90e",
+      "native_panels": [
+        "tr5_mb2"
+      ],
+      "firmware_allowed": true
+    },
+    {
+      "vendor": "0x1022",
+      "dmi": "Pro WS WRX90EX-SAGE SE",
+      "board": "wrx90e",
+      "native_panels": [
+        "tr5_mb2"
+      ],
+      "firmware_allowed": false
+    },
+    {
+      "vendor": "0x1022",
+      "dmi": "Pro WS WRX90E-SAGE SE ",
+      "board": "wrx90e",
+      "native_panels": [
+        "tr5_mb2"
+      ],
+      "firmware_allowed": false
+    },
+    {
+      "vendor": "0x1022",
+      "dmi": "TRX50 + WRX90E",
+      "board": "wrx90e",
+      "native_panels": [
+        "tr5_mb2"
+      ],
+      "firmware_allowed": false
+    },
+    {
+      "vendor": "0x1022",
+      "dmi": "TRX50-SAGE",
+      "board": "trx50",
+      "native_panels": [
+        "tr5_mb2"
+      ],
+      "firmware_allowed": false
+    },
+    {
+      "vendor": "0x1022",
+      "dmi": "TRX50-SAGE",
+      "board": "wrx90e",
+      "native_panels": [
+        "tr5_mb2"
+      ],
+      "firmware_allowed": false
+    },
+    {
+      "vendor": "0x8086",
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "board": "wrx90e",
+      "native_panels": [],
+      "firmware_allowed": false
+    }
+  ],
+  "r6": "Pursue the physical slot-5 transfer function and Timer0 source clock from independent evidence. For the PE panel, trace the independent post-write clock getters down to device transactions."
+}

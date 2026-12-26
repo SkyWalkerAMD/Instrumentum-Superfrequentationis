@@ -19,6 +19,8 @@ public:
 private:
     void clear();
     void present(const octool::core::IntelMemorySnapshot &snapshot);
+    void presentAdlTimings(const octool::core::IntelMemorySnapshot &snapshot);
+    void presentAdlMmioRows(const octool::core::IntelMemorySnapshot &snapshot);
     void read();
     std::shared_ptr<HardwareAccess> access_;
     std::shared_ptr<std::atomic<bool>> cancelled_;

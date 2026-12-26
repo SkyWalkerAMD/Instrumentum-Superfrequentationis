@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "mc-vccd-apply",
+  "inputs": {
+    "source_build": "windows-1506",
+    "prior_label": "old MC_VCCD",
+    "edits": {
+      "lineEdit_5": "1210"
+    },
+    "device": {
+      "address": 196,
+      "initial_page": 47,
+      "page_words": [
+        [
+          4369,
+          5120,
+          4660
+        ],
+        [
+          21845,
+          5248,
+          43981
+        ]
+      ],
+      "short_at": 2,
+      "prefix_bytes": 1
+    }
+  }
+}

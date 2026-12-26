@@ -1,0 +1,5114 @@
+{
+  "schema": "octool.r6.z790.adversarial.v1",
+  "platform": "Z790",
+  "hardware_accessed": false,
+  "source": {
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "windows": [
+      {
+        "source": "elf",
+        "rva": "0x8ad348",
+        "bytes": "48b848e4000038e40000",
+        "instruction": "movabs rax, 0xe4380000e448"
+      },
+      {
+        "source": "elf",
+        "rva": "0x8ad359",
+        "bytes": "4883e810",
+        "instruction": "sub rax, 0x10"
+      },
+      {
+        "source": "elf",
+        "rva": "0x8ad364",
+        "bytes": "48b838e4000040e40000",
+        "instruction": "movabs rax, 0xe4400000e438"
+      },
+      {
+        "source": "elf",
+        "rva": "0x8ad94a",
+        "bytes": "e8513598ff",
+        "instruction": "call 0x230ea0"
+      },
+      {
+        "source": "elf",
+        "rva": "0x8ada4f",
+        "bytes": "e8dcf189ff",
+        "instruction": "call 0x14cc30"
+      },
+      {
+        "source": "elf",
+        "rva": "0x8afce4",
+        "bytes": "e887dd5800",
+        "instruction": "call 0xe3da70"
+      },
+      {
+        "source": "elf",
+        "rva": "0x8abc0b",
+        "bytes": "e8905298ff",
+        "instruction": "call 0x230ea0"
+      },
+      {
+        "source": "elf",
+        "rva": "0x3050ab",
+        "bytes": "e8505ff3ff",
+        "instruction": "call 0x23b000"
+      },
+      {
+        "source": "elf",
+        "rva": "0x23b072",
+        "bytes": "792b",
+        "instruction": "jns 0x23b09f"
+      },
+      {
+        "source": "elf",
+        "rva": "0x23b082",
+        "bytes": "741b",
+        "instruction": "je 0x23b09f"
+      },
+      {
+        "source": "elf",
+        "rva": "0x8478b6",
+        "bytes": "83fe05",
+        "instruction": "cmp esi, 5"
+      },
+      {
+        "source": "elf",
+        "rva": "0x8523a7",
+        "bytes": "e8141eb2ff",
+        "instruction": "call 0x3741c0"
+      },
+      {
+        "source": "elf",
+        "rva": "0x37b8fe",
+        "bytes": "e87d3fffff",
+        "instruction": "call 0x36f880"
+      },
+      {
+        "source": "elf",
+        "rva": "0x37b93e",
+        "bytes": "e83d3fffff",
+        "instruction": "call 0x36f880"
+      },
+      {
+        "source": "elf",
+        "rva": "0x36f7d0",
+        "bytes": "f30f1efa",
+        "instruction": "endbr64"
+      },
+      {
+        "source": "elf",
+        "rva": "0x36f880",
+        "bytes": "f30f1efa",
+        "instruction": "endbr64"
+      },
+      {
+        "source": "elf",
+        "rva": "0x36f8ec",
+        "bytes": "e81fe0ddff",
+        "instruction": "call 0x14d910"
+      },
+      {
+        "source": "elf",
+        "rva": "0x37422b",
+        "bytes": "e8a0b5ffff",
+        "instruction": "call 0x36f7d0"
+      },
+      {
+        "source": "elf",
+        "rva": "0x375ba3",
+        "bytes": "e8289cffff",
+        "instruction": "call 0x36f7d0"
+      }
+    ]
+  },
+  "counts": {
+    "original_scenarios": 222,
+    "public_captures": 139,
+    "expected_public_rejections": 9
+  },
+  "legacy_quirk": [
+    "z790_adl_zqcs_label_ignores_dram_type",
+    "z790_adl_times_omits_three_stored_labels",
+    "z790_adl_mailbox_unconfirmed_value_printed",
+    "z790_ratio_override_precedes_core_bounds",
+    "z790_ratio_bad_core_text_converts_to_zero",
+    "z790_ratio_max_per_core_ignores_core_editor",
+    "z790_ratio_bulk_second_get_supplies_payload",
+    "z790_ratio_short_read_copies_stack_suffix"
+  ],
+  "scope": "MMIO, mailbox and wrapper return data are synthetic. Known-stack paths run both the original read wrapper and the original panel/report reader. Unseeded observations keep only the bits shared by the two complementary original stack witnesses. For read=-1 the simulated open and seek also fail; original code still calls seek/read/close with descriptor -1. The captured override SET after a short operand retains the known forced bit even when adjacent bits are unknown.",
+  "cases": {
+    "MC0-target1-later-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "ed6b9126c22de69fc9b61baf1ea82f6da766e992705a0f24068500b0182b23c5",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            26,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1743,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            172,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            6,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            13,
+            null,
+            true
+          ],
+          [
+            "tREFIx9",
+            143,
+            null,
+            true
+          ]
+        ],
+        "mmio": [
+          143943,
+          null,
+          true
+        ],
+        "mailbox": [
+          1,
+          "0x8000000000000541",
+          null,
+          null,
+          false
+        ],
+        "published": false
+      }
+    },
+    "MC0-target1-third-word-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "8220c3e28ac455d572fea8d5b000f2a23922d208d33b83d2d484058434e583ef",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            26,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1743,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            172,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            6,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          143943,
+          null,
+          true
+        ],
+        "mailbox": [
+          1,
+          "0x0000000000023876",
+          145526,
+          145526,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target1-missing-two-words": {
+      "kind": "timing",
+      "original_calls": 3,
+      "capture_sha256": "3811b00d61072596a3cb48845a02f00eb7143e360179552a98d7ff8eb43020a2",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            26,
+            26,
+            true
+          ],
+          [
+            "tZQCS",
+            1743,
+            1743,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            6,
+            6,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            13,
+            13,
+            true
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          143943,
+          143943,
+          true
+        ],
+        "mailbox": [
+          1,
+          "0x0000004700030c21",
+          199713,
+          199713,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target1-last-busy": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "d05f96e7ac7a4aa876f088a6e6a390ea2693847e560b8320e5e2aee512090b57",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            26,
+            26,
+            true
+          ],
+          [
+            "tZQCS",
+            1743,
+            1743,
+            false
+          ],
+          [
+            "oref_ri",
+            172,
+            172,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            6,
+            6,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            13,
+            13,
+            true
+          ],
+          [
+            "tREFIx9",
+            143,
+            143,
+            true
+          ]
+        ],
+        "mmio": [
+          143943,
+          143943,
+          true
+        ],
+        "mailbox": [
+          1,
+          "0x800000000002d510",
+          185616,
+          185616,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target1-earlier-trefi-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "ee995f7a27eff4241d43ac8c8538ace3f6a8e5ebbc808c2d4c6c01a1fad56e3b",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            null,
+            null,
+            false
+          ],
+          [
+            "tZQCS",
+            null,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          null,
+          null,
+          false
+        ],
+        "mailbox": [
+          1,
+          "0x0000000000017522",
+          95522,
+          95522,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target3-later-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "8bc910198039fc2d930e720c7f4d5cf6695876012cbc744f873f9be277ad598a",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            28,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1745,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            174,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            8,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            15,
+            null,
+            true
+          ],
+          [
+            "tREFIx9",
+            145,
+            null,
+            true
+          ]
+        ],
+        "mmio": [
+          144455,
+          null,
+          true
+        ],
+        "mailbox": [
+          3,
+          "0x8000000000000741",
+          null,
+          null,
+          false
+        ],
+        "published": false
+      }
+    },
+    "MC0-target3-third-word-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "e80be911d48d28e1c7a8bf700b022e9783065a796ca58ab49e9fc74d582b6e0a",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            28,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1745,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            174,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            8,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144455,
+          null,
+          true
+        ],
+        "mailbox": [
+          3,
+          "0x0000000000023876",
+          145526,
+          145526,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target3-missing-two-words": {
+      "kind": "timing",
+      "original_calls": 3,
+      "capture_sha256": "51850193fe5421ffe31fc57062a5bcb8f6e4587e00f6b4f46ecf631b75a304b6",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            28,
+            28,
+            true
+          ],
+          [
+            "tZQCS",
+            1745,
+            1745,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            8,
+            8,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            15,
+            15,
+            true
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144455,
+          144455,
+          true
+        ],
+        "mailbox": [
+          3,
+          "0x0000004700030c21",
+          199713,
+          199713,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target3-last-busy": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "bde28f67c34230dd30919231fe493ea63d3bb9fd27736c52c60022da5093174c",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            28,
+            28,
+            true
+          ],
+          [
+            "tZQCS",
+            1745,
+            1745,
+            false
+          ],
+          [
+            "oref_ri",
+            174,
+            174,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            8,
+            8,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            15,
+            15,
+            true
+          ],
+          [
+            "tREFIx9",
+            145,
+            145,
+            true
+          ]
+        ],
+        "mmio": [
+          144455,
+          144455,
+          true
+        ],
+        "mailbox": [
+          3,
+          "0x800000000002d710",
+          186128,
+          186128,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target3-earlier-trefi-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "639a5d6f755090d710171691d25d7f489f9b156d411a5f233e007d943dcaec13",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            null,
+            null,
+            false
+          ],
+          [
+            "tZQCS",
+            null,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          null,
+          null,
+          false
+        ],
+        "mailbox": [
+          3,
+          "0x0000000000017722",
+          96034,
+          96034,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target2-later-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "245b30c2e0d91fb05fa28c499bcbf7bf5c93e34933a21072e9840538d7b3ee30",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            27,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1744,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            173,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            7,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            14,
+            null,
+            true
+          ],
+          [
+            "tREFIx9",
+            144,
+            null,
+            true
+          ]
+        ],
+        "mmio": [
+          144199,
+          null,
+          true
+        ],
+        "mailbox": [
+          2,
+          "0x8000000000000641",
+          null,
+          null,
+          false
+        ],
+        "published": false
+      }
+    },
+    "MC0-target2-third-word-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "2384d6f2f18cb75418ef6cfe6a2a6cb4df96d12afd60b3ef4df7f0e250455662",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            27,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1744,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            173,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            7,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144199,
+          null,
+          true
+        ],
+        "mailbox": [
+          2,
+          "0x0000000000023876",
+          145526,
+          145526,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target2-missing-two-words": {
+      "kind": "timing",
+      "original_calls": 3,
+      "capture_sha256": "e63a7dd8ae23725aa0a9fa3d1b480cd3d7dbef7fcd6585de2063213953453195",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            27,
+            27,
+            true
+          ],
+          [
+            "tZQCS",
+            1744,
+            1744,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            7,
+            7,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            14,
+            14,
+            true
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144199,
+          144199,
+          true
+        ],
+        "mailbox": [
+          2,
+          "0x0000004700030c21",
+          199713,
+          199713,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target2-last-busy": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "aadfd73dd4158003ef3e407b6ab1edcc9bb9996ac603f3a501881858e923bfdf",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            27,
+            27,
+            true
+          ],
+          [
+            "tZQCS",
+            1744,
+            1744,
+            false
+          ],
+          [
+            "oref_ri",
+            173,
+            173,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            7,
+            7,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            14,
+            14,
+            true
+          ],
+          [
+            "tREFIx9",
+            144,
+            144,
+            true
+          ]
+        ],
+        "mmio": [
+          144199,
+          144199,
+          true
+        ],
+        "mailbox": [
+          2,
+          "0x800000000002d610",
+          185872,
+          185872,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target2-earlier-trefi-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "1b90dd71fef85de524fde3b65eb93ed7938cd7ca5a2b7b9a434d1440c39e890a",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            null,
+            null,
+            false
+          ],
+          [
+            "tZQCS",
+            null,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          null,
+          null,
+          false
+        ],
+        "mailbox": [
+          2,
+          "0x0000000000017622",
+          95778,
+          95778,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target4-later-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "3bab6f31554f83ace235a501684ccfde6a876b852e452cc5f077a1c11d44615d",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            29,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1746,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            175,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            9,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            0,
+            null,
+            true
+          ],
+          [
+            "tREFIx9",
+            146,
+            null,
+            true
+          ]
+        ],
+        "mmio": [
+          144711,
+          null,
+          true
+        ],
+        "mailbox": [
+          4,
+          "0x8000000000000841",
+          null,
+          null,
+          false
+        ],
+        "published": false
+      }
+    },
+    "MC0-target4-third-word-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "aa698af932ff2a5887de383d24a819de4ec9ca97b6164f1377293e833d7c5c0b",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            29,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1746,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            175,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            9,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144711,
+          null,
+          true
+        ],
+        "mailbox": [
+          4,
+          "0x0000000000023876",
+          145526,
+          145526,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target4-missing-two-words": {
+      "kind": "timing",
+      "original_calls": 3,
+      "capture_sha256": "b2f2fee60f0a37246095641f34218b75f47c6a9df062d5a8bd3996b7bbcf6ba8",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            29,
+            29,
+            true
+          ],
+          [
+            "tZQCS",
+            1746,
+            1746,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            9,
+            9,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            0,
+            0,
+            true
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144711,
+          144711,
+          true
+        ],
+        "mailbox": [
+          4,
+          "0x0000004700030c21",
+          199713,
+          199713,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target4-last-busy": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "6317b3431fc71e173f62d65fce8476e1bcac7d838e6e935638f298f18c12fd90",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            29,
+            29,
+            true
+          ],
+          [
+            "tZQCS",
+            1746,
+            1746,
+            false
+          ],
+          [
+            "oref_ri",
+            175,
+            175,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            9,
+            9,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            0,
+            0,
+            true
+          ],
+          [
+            "tREFIx9",
+            146,
+            146,
+            true
+          ]
+        ],
+        "mmio": [
+          144711,
+          144711,
+          true
+        ],
+        "mailbox": [
+          4,
+          "0x800000000002d810",
+          186384,
+          186384,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC0-target4-earlier-trefi-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "adbffc06aec86286b630c9793d8e3ae677acd046d5827d29be50248fa2ea6e93",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            null,
+            null,
+            false
+          ],
+          [
+            "tZQCS",
+            null,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          null,
+          null,
+          false
+        ],
+        "mailbox": [
+          4,
+          "0x0000000000017822",
+          96290,
+          96290,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target1-later-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "475e11839cc1982ac17168fe3326cd0b6386f0edd0d8d23be0ed9383519bcf9b",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            27,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1744,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            173,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            7,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            14,
+            null,
+            true
+          ],
+          [
+            "tREFIx9",
+            144,
+            null,
+            true
+          ]
+        ],
+        "mmio": [
+          143975,
+          null,
+          true
+        ],
+        "mailbox": [
+          1,
+          "0x8000000000000561",
+          null,
+          null,
+          false
+        ],
+        "published": false
+      }
+    },
+    "MC1-target1-third-word-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "93ceb27873ba2c6876a0ea06d44318b7c1eee6ce0493126deeb492c994ad53f5",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            27,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1744,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            173,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            7,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          143975,
+          null,
+          true
+        ],
+        "mailbox": [
+          1,
+          "0x0000000000023876",
+          145526,
+          145526,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target1-missing-two-words": {
+      "kind": "timing",
+      "original_calls": 3,
+      "capture_sha256": "c8214083d4131ed45b825213bc810b6e79f9888a5314ea7d308ea60b90c0b670",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            27,
+            27,
+            true
+          ],
+          [
+            "tZQCS",
+            1744,
+            1744,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            7,
+            7,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            14,
+            14,
+            true
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          143975,
+          143975,
+          true
+        ],
+        "mailbox": [
+          1,
+          "0x0000004700030c21",
+          199713,
+          199713,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target1-last-busy": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "710466a17e632134c6e289ad72b1beaa056170dc2d023557bb0f5df1f6d0ca99",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            27,
+            27,
+            true
+          ],
+          [
+            "tZQCS",
+            1744,
+            1744,
+            false
+          ],
+          [
+            "oref_ri",
+            173,
+            173,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            7,
+            7,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            14,
+            14,
+            true
+          ],
+          [
+            "tREFIx9",
+            144,
+            144,
+            true
+          ]
+        ],
+        "mmio": [
+          143975,
+          143975,
+          true
+        ],
+        "mailbox": [
+          1,
+          "0x800000000002d530",
+          185648,
+          185648,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target1-earlier-trefi-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "27323dfc15c2aca25387f7b7734f4ff11f5987e900c29ab05141937c6c479c1f",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            null,
+            null,
+            false
+          ],
+          [
+            "tZQCS",
+            null,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          null,
+          null,
+          false
+        ],
+        "mailbox": [
+          1,
+          "0x0000000000017542",
+          95554,
+          95554,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target3-later-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "e80c14c3eb9facdecac049ab1da11a34daaca10189afb356b52221a4a9863153",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            29,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1746,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            175,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            9,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            0,
+            null,
+            true
+          ],
+          [
+            "tREFIx9",
+            146,
+            null,
+            true
+          ]
+        ],
+        "mmio": [
+          144487,
+          null,
+          true
+        ],
+        "mailbox": [
+          3,
+          "0x8000000000000761",
+          null,
+          null,
+          false
+        ],
+        "published": false
+      }
+    },
+    "MC1-target3-third-word-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "ddbaaa6010a3179644f07a1b8b53a37ef73ee7d5c98a664ad78702b2c0cdff3f",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            29,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1746,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            175,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            9,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144487,
+          null,
+          true
+        ],
+        "mailbox": [
+          3,
+          "0x0000000000023876",
+          145526,
+          145526,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target3-missing-two-words": {
+      "kind": "timing",
+      "original_calls": 3,
+      "capture_sha256": "79732b752dd487186df8f6388669a5313d00f3265ff8ae7d10c092d30905e695",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            29,
+            29,
+            true
+          ],
+          [
+            "tZQCS",
+            1746,
+            1746,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            9,
+            9,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            0,
+            0,
+            true
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144487,
+          144487,
+          true
+        ],
+        "mailbox": [
+          3,
+          "0x0000004700030c21",
+          199713,
+          199713,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target3-last-busy": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "1a3515fad0ac1be85dd61a4b345540e305b36e28c79e9e3382a128faaa564635",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            29,
+            29,
+            true
+          ],
+          [
+            "tZQCS",
+            1746,
+            1746,
+            false
+          ],
+          [
+            "oref_ri",
+            175,
+            175,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            9,
+            9,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            0,
+            0,
+            true
+          ],
+          [
+            "tREFIx9",
+            146,
+            146,
+            true
+          ]
+        ],
+        "mmio": [
+          144487,
+          144487,
+          true
+        ],
+        "mailbox": [
+          3,
+          "0x800000000002d730",
+          186160,
+          186160,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target3-earlier-trefi-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "a191b39ca446ff91b20d3fec2c56adc7c890598df1b107cd90cf84f3edd01e6c",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            null,
+            null,
+            false
+          ],
+          [
+            "tZQCS",
+            null,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          null,
+          null,
+          false
+        ],
+        "mailbox": [
+          3,
+          "0x0000000000017742",
+          96066,
+          96066,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target2-later-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "f95063c485de9d59d8c68399cd03e9aa3642e800ba8e65e3fec64a5bfc5fdb6b",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            28,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1745,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            174,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            8,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            15,
+            null,
+            true
+          ],
+          [
+            "tREFIx9",
+            145,
+            null,
+            true
+          ]
+        ],
+        "mmio": [
+          144231,
+          null,
+          true
+        ],
+        "mailbox": [
+          2,
+          "0x8000000000000661",
+          null,
+          null,
+          false
+        ],
+        "published": false
+      }
+    },
+    "MC1-target2-third-word-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "4fe757ee54cdc508c84c933913dd9a9e57e8ee8fd8c76887a8958f9515f5e5f7",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            28,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1745,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            174,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            8,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144231,
+          null,
+          true
+        ],
+        "mailbox": [
+          2,
+          "0x0000000000023876",
+          145526,
+          145526,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target2-missing-two-words": {
+      "kind": "timing",
+      "original_calls": 3,
+      "capture_sha256": "1eb4fabeda2a66c7562e2e996175c03a5d47d42f47bd164404ef0823c961546a",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            28,
+            28,
+            true
+          ],
+          [
+            "tZQCS",
+            1745,
+            1745,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            8,
+            8,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            15,
+            15,
+            true
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144231,
+          144231,
+          true
+        ],
+        "mailbox": [
+          2,
+          "0x0000004700030c21",
+          199713,
+          199713,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target2-last-busy": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "f3f1642c5b5fba17c135c615587786798a2f944bfc4c8fd88316886c52b93aeb",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            28,
+            28,
+            true
+          ],
+          [
+            "tZQCS",
+            1745,
+            1745,
+            false
+          ],
+          [
+            "oref_ri",
+            174,
+            174,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            8,
+            8,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            15,
+            15,
+            true
+          ],
+          [
+            "tREFIx9",
+            145,
+            145,
+            true
+          ]
+        ],
+        "mmio": [
+          144231,
+          144231,
+          true
+        ],
+        "mailbox": [
+          2,
+          "0x800000000002d630",
+          185904,
+          185904,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target2-earlier-trefi-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "608db83341d630cb44cb02ff34a2301bd3a89157f8b562793e687aef8f01f61a",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            null,
+            null,
+            false
+          ],
+          [
+            "tZQCS",
+            null,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          null,
+          null,
+          false
+        ],
+        "mailbox": [
+          2,
+          "0x0000000000017642",
+          95810,
+          95810,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target4-later-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "421e43918ca98f4c91db135f0b6cd00c04d812d1ac845ebf01393a8d17842302",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            30,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1747,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            176,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            10,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            1,
+            null,
+            true
+          ],
+          [
+            "tREFIx9",
+            147,
+            null,
+            true
+          ]
+        ],
+        "mmio": [
+          144743,
+          null,
+          true
+        ],
+        "mailbox": [
+          4,
+          "0x8000000000000861",
+          null,
+          null,
+          false
+        ],
+        "published": false
+      }
+    },
+    "MC1-target4-third-word-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "23c65b82013fa3ba93fe784e96dfa6775616c4af3f2d16b57fcb94a8cbbfd16c",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            30,
+            null,
+            true
+          ],
+          [
+            "tZQCS",
+            1747,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            176,
+            null,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            10,
+            null,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144743,
+          null,
+          true
+        ],
+        "mailbox": [
+          4,
+          "0x0000000000023876",
+          145526,
+          145526,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target4-missing-two-words": {
+      "kind": "timing",
+      "original_calls": 3,
+      "capture_sha256": "6d9167f2993e4a5be2a3d8b9b7ae282348128739cce34f50267a28422ce8e67d",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            30,
+            30,
+            true
+          ],
+          [
+            "tZQCS",
+            1747,
+            1747,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            10,
+            10,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            1,
+            1,
+            true
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          144743,
+          144743,
+          true
+        ],
+        "mailbox": [
+          4,
+          "0x0000004700030c21",
+          199713,
+          199713,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target4-last-busy": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "389e0754be6c4d2a8d12679c2b398c2bd7949edbd6981ff155a59ef48dfcda80",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            30,
+            30,
+            true
+          ],
+          [
+            "tZQCS",
+            1747,
+            1747,
+            false
+          ],
+          [
+            "oref_ri",
+            176,
+            176,
+            true
+          ],
+          [
+            "refresh_hp_wm",
+            10,
+            10,
+            true
+          ],
+          [
+            "refresh_panic_wm",
+            1,
+            1,
+            true
+          ],
+          [
+            "tREFIx9",
+            147,
+            147,
+            true
+          ]
+        ],
+        "mmio": [
+          144743,
+          144743,
+          true
+        ],
+        "mailbox": [
+          4,
+          "0x800000000002d830",
+          186416,
+          186416,
+          false
+        ],
+        "published": true,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "MC1-target4-earlier-trefi-wait": {
+      "kind": "timing",
+      "original_calls": 2,
+      "capture_sha256": "0f2acc45d2b967492a2dacb48d379f4a6554c993aa36688a8aa31fb45e485080",
+      "observed": {
+        "rows": [
+          [
+            "tAONPD",
+            null,
+            null,
+            false
+          ],
+          [
+            "tZQCS",
+            null,
+            null,
+            false
+          ],
+          [
+            "oref_ri",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_hp_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "refresh_panic_wm",
+            null,
+            null,
+            false
+          ],
+          [
+            "tREFIx9",
+            null,
+            null,
+            false
+          ]
+        ],
+        "mmio": [
+          null,
+          null,
+          false
+        ],
+        "mailbox": [
+          4,
+          "0x0000000000017842",
+          96322,
+          96322,
+          true
+        ],
+        "published": false,
+        "layout": [
+          44,
+          41,
+          [
+            "tRPab_ext",
+            "tPPD",
+            "trefsbrd"
+          ],
+          36,
+          33
+        ]
+      }
+    },
+    "index5-prefix-0": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "22ce31a1151cc805a80ee7ac787532f306dd5abf814bb1e7caacb65fe6b6b811",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ]
+        ],
+        "lookups": [],
+        "boundary": [
+          "capture_end",
+          "override_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index5-prefix-1": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "e7196ebb87aa5bf3e99201bc9c3e26618b0a9f79d51e92240096023a902d43fc",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x8000000000000000",
+            "override_ready"
+          ]
+        ],
+        "lookups": [],
+        "boundary": [
+          "capture_end",
+          "override_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index5-prefix-2": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "a8288443add8d2d6390d7ee5694d131c6829a4215e7fdc8b89e769550e5c5a69",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x8000000000000000",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x0000000022443311",
+            "override_ready"
+          ]
+        ],
+        "lookups": [],
+        "boundary": [
+          "capture_end",
+          "override_operand"
+        ],
+        "notice": null
+      }
+    },
+    "index5-prefix-3": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "f9550e5a97858079366ce28253633f200e8ae1e204cb0674be00c372e4f3bd2e",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x8000000000000000",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x0000000022443311",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000ccf0744d",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015ccf0744d",
+            false
+          ]
+        ],
+        "lookups": [],
+        "boundary": [
+          "capture_end",
+          "override_set_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index5-prefix-4": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "d393ff52c20ed1ad4196f1594e7c127b15266f4015eb5aebcf9613e0ce8ebef1",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x8000000000000000",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x0000000022443311",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000ccf0744d",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015ccf0744d",
+            false
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000087",
+            "override_set_ready"
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            1
+          ],
+          [
+            "target",
+            1
+          ]
+        ],
+        "boundary": [
+          "capture_end",
+          "selected_pre_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index5-prefix-5": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "d934b316b5348f25b00f42f5198dd27526cc5b115d3247d8066c6ba695fabca4",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x8000000000000000",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x0000000022443311",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000ccf0744d",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015ccf0744d",
+            false
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000087",
+            "override_set_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000000000a5",
+            "selected_pre_ready"
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001000000000",
+            null
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            1
+          ],
+          [
+            "target",
+            1
+          ]
+        ],
+        "boundary": [
+          "capture_end",
+          "selected_ratio_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index5-prefix-6": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "791d93951b1b7df42e0fe799a57c6c096c2723de357679925e5931e1dc50e89f",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x8000000000000000",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x0000000022443311",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000ccf0744d",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015ccf0744d",
+            false
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000087",
+            "override_set_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000000000a5",
+            "selected_pre_ready"
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001000000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000e010a7f0",
+            "selected_ratio_ready"
+          ],
+          [
+            "set",
+            4294967294,
+            "0x80000011e010a702",
+            true
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            1
+          ],
+          [
+            "target",
+            1
+          ]
+        ],
+        "boundary": [
+          "capture_end",
+          "selected_set_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index5-prefix-7": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "1184a1d097eb20e7e7114378152c768ceea9b97e4416003e80be88f700e3dec6",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x8000000000000000",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x0000000022443311",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000ccf0744d",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015ccf0744d",
+            false
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000087",
+            "override_set_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000000000a5",
+            "selected_pre_ready"
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001000000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000e010a7f0",
+            "selected_ratio_ready"
+          ],
+          [
+            "set",
+            4294967294,
+            "0x80000011e010a702",
+            true
+          ],
+          [
+            "read",
+            4294967294,
+            "0x8000000000000000",
+            "selected_set_ready"
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            1
+          ],
+          [
+            "target",
+            1
+          ]
+        ],
+        "boundary": [
+          "capture_end",
+          "selected_set_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index5-prefix-8": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "d8ec4c732aa47615b963bf9f8f3b30adc17e374de91eceb415efc18b91df57f4",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x8000000000000000",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x0000000022443311",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000ccf0744d",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015ccf0744d",
+            false
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000087",
+            "override_set_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000000000a5",
+            "selected_pre_ready"
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001000000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000e010a7f0",
+            "selected_ratio_ready"
+          ],
+          [
+            "set",
+            4294967294,
+            "0x80000011e010a702",
+            true
+          ],
+          [
+            "read",
+            4294967294,
+            "0x8000000000000000",
+            "selected_set_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x0000000000000077",
+            "selected_set_ready"
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            1
+          ],
+          [
+            "target",
+            1
+          ]
+        ],
+        "boundary": null,
+        "notice": null
+      }
+    },
+    "index6-prefix-0": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "c3595cae044bc8b75198f25d2cf63eafdfbb2dea703d82d910d66d4bcc15da01",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            0
+          ],
+          [
+            "target",
+            0
+          ]
+        ],
+        "boundary": [
+          "capture_end",
+          "bulk_first_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index6-prefix-1": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "521a9f1e1112c625e58c8b09bc485fbcf1f7661f7be3aa68682d434834919130",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x8000000000000000",
+            "bulk_first_ready"
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            0
+          ],
+          [
+            "target",
+            0
+          ]
+        ],
+        "boundary": [
+          "capture_end",
+          "bulk_first_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index6-prefix-2": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "3eb4e332fa9175af892b9b19e2bbaf641ceee7da5dee2c123c5449882795e149",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x8000000000000000",
+            "bulk_first_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000feedbd09",
+            "bulk_first_ready"
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            0
+          ],
+          [
+            "target",
+            0
+          ]
+        ],
+        "boundary": [
+          "capture_end",
+          "bulk_second_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index6-prefix-3": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "b324f5c969bd77956532a7d9128ba98114b5bf2d37e2e4c861f4f75b1c1b914f",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x8000000000000000",
+            "bulk_first_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000feedbd09",
+            "bulk_first_ready"
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x0000000099772022",
+            "bulk_second_ready"
+          ],
+          [
+            "set",
+            4294967294,
+            "0x8000001d99772002",
+            false
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            0
+          ],
+          [
+            "target",
+            0
+          ],
+          [
+            "group",
+            1
+          ],
+          [
+            "target",
+            1
+          ]
+        ],
+        "boundary": [
+          "capture_end",
+          "bulk_first_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index6-prefix-4": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "7d6542a7930560256af0b3a3101c7b7a49478f4e483022096521fed938e70eae",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x8000000000000000",
+            "bulk_first_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000feedbd09",
+            "bulk_first_ready"
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x0000000099772022",
+            "bulk_second_ready"
+          ],
+          [
+            "set",
+            4294967294,
+            "0x8000001d99772002",
+            false
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x8000000000000a48",
+            "bulk_first_ready"
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            0
+          ],
+          [
+            "target",
+            0
+          ],
+          [
+            "group",
+            1
+          ],
+          [
+            "target",
+            1
+          ]
+        ],
+        "boundary": [
+          "capture_end",
+          "bulk_first_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index6-prefix-5": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "1b2e3686591fef23bf907ea6c8848a7f715031f5e9d10a92f4f5a34303f69e80",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x8000000000000000",
+            "bulk_first_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000feedbd09",
+            "bulk_first_ready"
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x0000000099772022",
+            "bulk_second_ready"
+          ],
+          [
+            "set",
+            4294967294,
+            "0x8000001d99772002",
+            false
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x8000000000000a48",
+            "bulk_first_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x0000000011226688",
+            "bulk_first_ready"
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            0
+          ],
+          [
+            "target",
+            0
+          ],
+          [
+            "group",
+            1
+          ],
+          [
+            "target",
+            1
+          ]
+        ],
+        "boundary": [
+          "capture_end",
+          "bulk_second_ready"
+        ],
+        "notice": null
+      }
+    },
+    "index6-prefix-6": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "2fcc648603318cedfd9310e6e31dafb1fec77045ccdadf965293fb2be9c26e11",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x8000000000000000",
+            "bulk_first_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x00000000feedbd09",
+            "bulk_first_ready"
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x0000000099772022",
+            "bulk_second_ready"
+          ],
+          [
+            "set",
+            4294967294,
+            "0x8000001d99772002",
+            false
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x8000000000000a48",
+            "bulk_first_ready"
+          ],
+          [
+            "read",
+            4294967294,
+            "0x0000000011226688",
+            "bulk_first_ready"
+          ],
+          [
+            "get",
+            4294967294,
+            "0x8000001c00000000",
+            null
+          ],
+          [
+            "read",
+            4294967294,
+            "0x0000000078eabb99",
+            "bulk_second_ready"
+          ],
+          [
+            "set",
+            4294967294,
+            "0x8000001d78eabb02",
+            true
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            0
+          ],
+          [
+            "target",
+            0
+          ],
+          [
+            "group",
+            1
+          ],
+          [
+            "target",
+            1
+          ]
+        ],
+        "boundary": null,
+        "notice": [
+          "Write",
+          "Applied!"
+        ]
+      }
+    },
+    "override-before-bound-1-0": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "320d227fed0cf0e7daa2fe40d3adafb1881596d1c878a432f639afd84fd4d958",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000001",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000e75144ac",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015e75144ac",
+            false
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000501",
+            "override_set_ready"
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            1
+          ]
+        ],
+        "boundary": [
+          "std::out_of_range",
+          "group"
+        ],
+        "notice": null
+      }
+    },
+    "override-before-bound-1-1": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "011e63fb61cfcc8f0e7773dfbd37e37de8e84fb4e67bbb45ca46136cd35bbb68",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000001",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000e75144ac",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015e75144ac",
+            false
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000501",
+            "override_set_ready"
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            1
+          ]
+        ],
+        "boundary": [
+          "std::out_of_range",
+          "group"
+        ],
+        "notice": null
+      }
+    },
+    "override-before-bound-4294967295-0": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "ad0bb15d80ce0cbf1e3dec0e2c0f3ebc1760d79db4fce9f396ef6588ccbba16e",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000001",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000e75144ac",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015e75144ac",
+            false
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000501",
+            "override_set_ready"
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            4294967295
+          ]
+        ],
+        "boundary": [
+          "std::out_of_range",
+          "group"
+        ],
+        "notice": null
+      }
+    },
+    "override-before-bound-4294967295-1": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "99d4824d97ad91f1f8c777afe14bfa3749422bff65390ba9ee657140b5bac3c5",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000001",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000e75144ac",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015e75144ac",
+            false
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000501",
+            "override_set_ready"
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            4294967295
+          ]
+        ],
+        "boundary": [
+          "std::out_of_range",
+          "group"
+        ],
+        "notice": null
+      }
+    },
+    "override-before-bound-not-a-number-0": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "8219a95e2fca790f5de3f6264492af2ee56b4cbd6ddbe2fd8e6be1e4b51971c2",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000001",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000e75144ac",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015e75144ac",
+            false
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000501",
+            "override_set_ready"
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            0
+          ],
+          [
+            "target",
+            0
+          ]
+        ],
+        "boundary": [
+          "std::out_of_range",
+          "target"
+        ],
+        "notice": null
+      }
+    },
+    "override-before-bound-not-a-number-1": {
+      "kind": "write",
+      "original_calls": 1,
+      "capture_sha256": "178e549368253139062cade47d44a83546a3316b36dcb06aabe6d9129cfdb4ab",
+      "observed": {
+        "trace": [
+          [
+            "get",
+            null,
+            "0x8000001400000000",
+            null
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000001",
+            "override_ready"
+          ],
+          [
+            "read",
+            null,
+            "0x00000000e75144ac",
+            "override_operand"
+          ],
+          [
+            "set",
+            null,
+            "0x80000015e75144ac",
+            false
+          ],
+          [
+            "read",
+            null,
+            "0x0000000000000501",
+            "override_set_ready"
+          ],
+          [
+            "read",
+            33,
+            "0x0000000000000000",
+            "selected_pre_ready"
+          ],
+          [
+            "get",
+            33,
+            "0x8000001000000000",
+            null
+          ],
+          [
+            "read",
+            33,
+            "0x000000007c324af9",
+            "selected_ratio_ready"
+          ],
+          [
+            "set",
+            33,
+            "0x800000117c324a01",
+            false
+          ],
+          [
+            "read",
+            33,
+            "0x0000000000000051",
+            "selected_set_ready"
+          ]
+        ],
+        "lookups": [
+          [
+            "group",
+            0
+          ],
+          [
+            "target",
+            0
+          ]
+        ],
+        "boundary": null,
+        "notice": null
+      }
+    },
+    "panel-read-1-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "e39ece8c241cbf3cae0f4afad538be5b03e7d3c25df6c5e149bde0e7a469ca1e",
+      "observed": {
+        "raw": "0x9134567890abcdf5",
+        "known": "0xffffffffffffffff",
+        "boundary": [
+          "capture_end",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read-1-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "624dc89e7d18688e6f4d34ebdbc4748628820bdfcb8ffca90c8096063128b6a1",
+      "observed": {
+        "raw": "0x6ecba9876f54320a",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 10
+      }
+    },
+    "panel-read-1-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "7439ae193d45f5eca2d159c9a8955c65ac915ec2da4aad3da970d03090ac5356",
+      "observed": {
+        "raw": "0x????????????????",
+        "known": "0x0000000000000000",
+        "boundary": [
+          "unconfirmed_busy",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read0-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "861fa5a76951c81a3b96c8d6fefca51e9bfb3c2b3504fd4c0eac75d10d971853",
+      "observed": {
+        "raw": "0x9134567890abcdf5",
+        "known": "0xffffffffffffffff",
+        "boundary": [
+          "capture_end",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read0-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "65c31e582783da65ab1da22357d350b5aaaca04ffacfa52c2d1c4b80916afb77",
+      "observed": {
+        "raw": "0x6ecba9876f54320a",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 10
+      }
+    },
+    "panel-read0-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "d514e08b9d9d762a6f55c0bbe9e21d69dfe3cae68d03da786065e745cc3439eb",
+      "observed": {
+        "raw": "0x????????????????",
+        "known": "0x0000000000000000",
+        "boundary": [
+          "unconfirmed_busy",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read1-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "495dfa657992127cd7c1a1c6e6b71f9c506d5ce445daace9ad265bfb361ddcaa",
+      "observed": {
+        "raw": "0x9134567890abcd6e",
+        "known": "0xffffffffffffffff",
+        "boundary": [
+          "capture_end",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read1-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "7143fd5def783aa18adee5a90f6dd0f4365cf1ec0143c5bd07638870d516f2e9",
+      "observed": {
+        "raw": "0x6ecba9876f54326e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "panel-read1-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "813609b27198cce1dd1c431dd14110d0aeaf2ca99614c10c4642a442892a586d",
+      "observed": {
+        "raw": "0x??????????????6e",
+        "known": "0x00000000000000ff",
+        "boundary": [
+          "unconfirmed_busy",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read2-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "e8fb3772ce567a24ed50996919e5084ba839eaf1c251a94a5bb6d73951c4f09b",
+      "observed": {
+        "raw": "0x9134567890abd66e",
+        "known": "0xffffffffffffffff",
+        "boundary": [
+          "capture_end",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read2-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "231c933812891edcf22bd66deb3fe417a378e60b6798211cd651b8f40e60522a",
+      "observed": {
+        "raw": "0x6ecba9876f54d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "panel-read2-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "51446071630c0cee8c25a6eb608a77663012e053765550e6eb5f58d2a968a591",
+      "observed": {
+        "raw": "0x????????????d66e",
+        "known": "0x000000000000ffff",
+        "boundary": [
+          "unconfirmed_busy",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read3-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "324ed0c8875acfe75c57b5716903fa3d185581e9cbdcb3ef1e681096bd1f0392",
+      "observed": {
+        "raw": "0x913456789011d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": [
+          "capture_end",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read3-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "cb4ee9c4f83de3afd10c8630c77e1a9204f0559473b8742a11f041dc1b5e8514",
+      "observed": {
+        "raw": "0x6ecba9876f11d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "panel-read3-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "35de2aa5c1a44d83b3b9f9301738098c7942d49adaf98588b45c05bb608181be",
+      "observed": {
+        "raw": "0x??????????11d66e",
+        "known": "0x0000000000ffffff",
+        "boundary": [
+          "unconfirmed_busy",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read4-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "e46c5524fb19a37f423f6c129002136d7eb9985885ddf02c73c560964fa6624c",
+      "observed": {
+        "raw": "0x91345678a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": [
+          "capture_end",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read4-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "c3b75c141dc83b9f3d9cfd0891b553acdfbd3e00963a4ec931c2fb9205ab8216",
+      "observed": {
+        "raw": "0x6ecba987a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "panel-read4-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "48ea806775c4724f9ee14bbde27a0cc588caccde95c78c66660125ebb4269be5",
+      "observed": {
+        "raw": "0x????????a511d66e",
+        "known": "0x00000000ffffffff",
+        "boundary": [
+          "unconfirmed_busy",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read5-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "83d014287e1471393042f262cb7fadb53ffc4b0143cbc0c0616dfa67331a412b",
+      "observed": {
+        "raw": "0x91345685a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": [
+          "capture_end",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read5-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "6c2995b65cbda7c02c377215d4811d51d0de66daaeedde4f1e97482247048fc8",
+      "observed": {
+        "raw": "0x6ecba985a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "panel-read5-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "28a2ad6c15640caed352544d1c2212df34ed0159745badfb027655065e963d6a",
+      "observed": {
+        "raw": "0x??????85a511d66e",
+        "known": "0x000000ffffffffff",
+        "boundary": [
+          "unconfirmed_busy",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read6-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "1162cf7a728f541750abe54f609e0121669580412164d1d9121c7df6064d644e",
+      "observed": {
+        "raw": "0x91346385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": [
+          "capture_end",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read6-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "a0573cd0ced6414ed82c8d84cb85fc8bd49aa15b0ec6abad96263beca693ba9f",
+      "observed": {
+        "raw": "0x6ecb6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "panel-read6-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "60275d09966c2cb3e3c373c06afefd5003930614cbcb4fd2b609a5faef6348d3",
+      "observed": {
+        "raw": "0x????6385a511d66e",
+        "known": "0x0000ffffffffffff",
+        "boundary": [
+          "unconfirmed_busy",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read7-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "1bee9239717fdce36a592835b51a8c83cebf2fe994cee46868a7ceb698309cd3",
+      "observed": {
+        "raw": "0x917c6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": [
+          "capture_end",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read7-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "bf12ecece88d447344fe9cad53e1a55839e91e95450023c74e0ff5baef866cc2",
+      "observed": {
+        "raw": "0x6e7c6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "panel-read7-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "98271b12e687bf25252b159b3c2d4389b80c95b86cf86ec843b380566ce89f03",
+      "observed": {
+        "raw": "0x??7c6385a511d66e",
+        "known": "0x00ffffffffffffff",
+        "boundary": [
+          "unconfirmed_busy",
+          "read_per_core_ready"
+        ],
+        "published": null
+      }
+    },
+    "panel-read8-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "65aae6c0c097e120aad3e571dd57b69577fe89c5185d7156de8377294e8cfaa4",
+      "observed": {
+        "raw": "0x457c6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "panel-read8-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "91581aa2e34edd5927d3fd43dea84b50c320d0b28d9cbacf4ebc6e31d3f7d95a",
+      "observed": {
+        "raw": "0x457c6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "panel-read8-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "16911a3d5bcacfd3f44dbe6aa45bd3de883946ed15d7856be7be6cdf1dc759ac",
+      "observed": {
+        "raw": "0x457c6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read-1-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "1eae0df9f07a834dc01fdf34b83ef760eee37891d6280834842aeba330d09e97",
+      "observed": {
+        "raw": "0x9134567890abcdf5",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 245
+      }
+    },
+    "global-refresh-read-1-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "def5ca30d4154ffefc44989eaa2b53b199c7c21e27b1d0d899eec06649354c02",
+      "observed": {
+        "raw": "0x6ecba9876f54320a",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 10
+      }
+    },
+    "global-refresh-read-1-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "1ee7beefd01320f7edc2861867c2d5a7e2c19233659c134f7cecbcdb4ee3d92c",
+      "observed": {
+        "raw": "0x????????????????",
+        "known": "0x0000000000000000",
+        "boundary": [
+          "unconfirmed_payload",
+          "ratio low byte"
+        ],
+        "published": null
+      }
+    },
+    "global-refresh-read0-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "4ad964f2d7b6ed589670485e937d608043ef5b012bb505a3f0909f01707b1004",
+      "observed": {
+        "raw": "0x9134567890abcdf5",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 245
+      }
+    },
+    "global-refresh-read0-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "13421e060f56bd876354924ea855d3dd0023adf7862811ea9b9e5f1465964e80",
+      "observed": {
+        "raw": "0x6ecba9876f54320a",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 10
+      }
+    },
+    "global-refresh-read0-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "8c535f19d72b23c8049612f3c0bc835535cd0d102cb0f01250f23d0d7edd6f2b",
+      "observed": {
+        "raw": "0x????????????????",
+        "known": "0x0000000000000000",
+        "boundary": [
+          "unconfirmed_payload",
+          "ratio low byte"
+        ],
+        "published": null
+      }
+    },
+    "global-refresh-read1-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "717039dacf98076f91809d37ed3b9811d8ac7a096b88437ee3a76ec2db667897",
+      "observed": {
+        "raw": "0x9134567890abcd6e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read1-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "72f5003531c3018e4fb1ca416c58615b9938c32dfbefe995ec0dfae532a6d106",
+      "observed": {
+        "raw": "0x6ecba9876f54326e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read1-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "b1aaf962c8c6a4162d7c5d53fefa8e127a05d2bc2817c2c56b237e6ce7e78dc7",
+      "observed": {
+        "raw": "0x??????????????6e",
+        "known": "0x00000000000000ff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read2-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "03ea0f7fa206286038c64a7876f45292bb66dec613352accf13151324c52cb2b",
+      "observed": {
+        "raw": "0x9134567890abd66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read2-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "fe84eef9cea7799dc8d2e0306575a9c5fc06391e96e0ffa8c1025de30a5d6a51",
+      "observed": {
+        "raw": "0x6ecba9876f54d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read2-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "3771ed9474c8da48895b3f9d534022d17d44877f53a4370a3c96d0e71142f475",
+      "observed": {
+        "raw": "0x????????????d66e",
+        "known": "0x000000000000ffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read3-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "aa170088eda80d0af54cec3d6314788f775ab48d3ee23b53921a15b92ddc5607",
+      "observed": {
+        "raw": "0x913456789011d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read3-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "72ae02c7207b0d7fd9d12ac131376288ff082f47e3903833b2be7d357fb8b79a",
+      "observed": {
+        "raw": "0x6ecba9876f11d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read3-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "39b30214b3d24586363e4796349666d867db8f876faddb270b28b0632e7e3c64",
+      "observed": {
+        "raw": "0x??????????11d66e",
+        "known": "0x0000000000ffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read4-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "7a5c41a99cc0e2505a3cbe7f0d54517c44409182129945c7406de6d50347fa64",
+      "observed": {
+        "raw": "0x91345678a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read4-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "5dc70b14e90207b9c53de18c8ec04056400bd8646b4825aae5f3c99e53818861",
+      "observed": {
+        "raw": "0x6ecba987a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read4-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "04ea5d896eb240fd1b8dc143218c6c0e99950b2ebf4b16672534fc85b9ec4173",
+      "observed": {
+        "raw": "0x????????a511d66e",
+        "known": "0x00000000ffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read5-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "b156e4e29197136cad780c8bc7e5b67b07482db5da6a8a9838a40154f8f487b6",
+      "observed": {
+        "raw": "0x91345685a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read5-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "fdfbc513ecc250a80c01f253f858cd94f8860f6f69c98a1d5c08a681534c9d9f",
+      "observed": {
+        "raw": "0x6ecba985a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read5-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "6d50c422c202797bb67a5a6ac816f0bad690f8d1c2201cf7a3346032c63c6f0c",
+      "observed": {
+        "raw": "0x??????85a511d66e",
+        "known": "0x000000ffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read6-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "d550a1c594e8b34a68b9b66ce14f9020f0f9a7b70688e69f0659ae2b1cda63ee",
+      "observed": {
+        "raw": "0x91346385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read6-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "24bdfa9ce4e8d04254824a962b8cd67558d1322915f5367c8961fecccec56331",
+      "observed": {
+        "raw": "0x6ecb6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read6-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "30b9e473487ace1b35c4a091be07fae66e281c17f26f1ba076c5d607a153f590",
+      "observed": {
+        "raw": "0x????6385a511d66e",
+        "known": "0x0000ffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read7-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "3fbcecc57b98a314053a078a9f3eacaa8885b905970f99e04708e9be98a3af97",
+      "observed": {
+        "raw": "0x917c6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read7-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "347e74a931898e149ac1521e4416d404955c3f63cddcd5daffefd394d77249bd",
+      "observed": {
+        "raw": "0x6e7c6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read7-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "7a2378c46224edec13260d426621fc64e776d4127c61310da578d465741ecb61",
+      "observed": {
+        "raw": "0x??7c6385a511d66e",
+        "known": "0x00ffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read8-seed0": {
+      "kind": "short-read",
+      "original_calls": 3,
+      "capture_sha256": "7d2750d5c422e7820fe32b152abe25750d469e1c14f3bc32eb9801119f824387",
+      "observed": {
+        "raw": "0x457c6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read8-seed1": {
+      "kind": "short-read",
+      "original_calls": 1,
+      "capture_sha256": "a69db3c2ea7e3bd4097afe45c82154187f97b98f550c45776fefca6bb23124b8",
+      "observed": {
+        "raw": "0x457c6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "global-refresh-read8-seed2": {
+      "kind": "short-read",
+      "original_calls": 0,
+      "capture_sha256": "0ea6165191f6b874c05f83a613d48681f173f573214bbef3fbc8b973fca926a5",
+      "observed": {
+        "raw": "0x457c6385a511d66e",
+        "known": "0xffffffffffffffff",
+        "boundary": null,
+        "published": 110
+      }
+    },
+    "operand-suffix-survives-override--1": {
+      "kind": "partial-set",
+      "original_calls": 4,
+      "capture_sha256": "5500e7ea0429f199e4c12bf2c269a54ce701f361eb676e5479469b07291e1df3",
+      "observed": {
+        "operand": [
+          "0x????????????????",
+          "0x0000000000000000"
+        ],
+        "override": [
+          "0x80000015????????",
+          "0xffffffff00000008",
+          "rejected"
+        ],
+        "selected": [
+          "0x800000114532ab1b",
+          "accepted"
+        ],
+        "core": 0,
+        "boundary": null,
+        "notice": null
+      }
+    },
+    "operand-suffix-survives-override-0": {
+      "kind": "partial-set",
+      "original_calls": 4,
+      "capture_sha256": "ffb0f973ebed155a11abea34da81180dce9eb252e4b34eb69ee2fef75f0db7cc",
+      "observed": {
+        "operand": [
+          "0x????????????????",
+          "0x0000000000000000"
+        ],
+        "override": [
+          "0x80000015????????",
+          "0xffffffff00000008",
+          "rejected"
+        ],
+        "selected": [
+          "0x800000114532ab1b",
+          "accepted"
+        ],
+        "core": 0,
+        "boundary": null,
+        "notice": null
+      }
+    },
+    "operand-suffix-survives-override-1": {
+      "kind": "partial-set",
+      "original_calls": 4,
+      "capture_sha256": "afa8b8140ae7808d1c5341935e11df413b4d9277a6b82757c8945e15ac0d5d27",
+      "observed": {
+        "operand": [
+          "0x??????????????6e",
+          "0x00000000000000ff"
+        ],
+        "override": [
+          "0x80000015??????6e",
+          "0xffffffff000000ff",
+          "rejected"
+        ],
+        "selected": [
+          "0x800000114532ab1b",
+          "accepted"
+        ],
+        "core": 0,
+        "boundary": null,
+        "notice": null
+      }
+    },
+    "operand-suffix-survives-override-2": {
+      "kind": "partial-set",
+      "original_calls": 4,
+      "capture_sha256": "6fa98cc8a2c13ca5e190775a9b46bb10c9dba52524f6f160175789492d4aa2ca",
+      "observed": {
+        "operand": [
+          "0x????????????d66e",
+          "0x000000000000ffff"
+        ],
+        "override": [
+          "0x80000015????d66e",
+          "0xffffffff0000ffff",
+          "rejected"
+        ],
+        "selected": [
+          "0x800000114532ab1b",
+          "accepted"
+        ],
+        "core": 0,
+        "boundary": null,
+        "notice": null
+      }
+    },
+    "operand-suffix-survives-override-3": {
+      "kind": "partial-set",
+      "original_calls": 4,
+      "capture_sha256": "c9606f6854bf3ee634db7d191728760ec5b7d636e39098af007887f10314cfcb",
+      "observed": {
+        "operand": [
+          "0x??????????11d66e",
+          "0x0000000000ffffff"
+        ],
+        "override": [
+          "0x80000015??11d66e",
+          "0xffffffff00ffffff",
+          "rejected"
+        ],
+        "selected": [
+          "0x800000114532ab1b",
+          "accepted"
+        ],
+        "core": 0,
+        "boundary": null,
+        "notice": null
+      }
+    },
+    "operand-suffix-survives-override-4": {
+      "kind": "partial-set",
+      "original_calls": 4,
+      "capture_sha256": "9a979633e492844e395bf24d2b423d4f33b666af419808536aad8e0f49e0aada",
+      "observed": {
+        "operand": [
+          "0x????????a511d66e",
+          "0x00000000ffffffff"
+        ],
+        "override": [
+          "0x80000015a511d66e",
+          "0xffffffffffffffff",
+          "rejected"
+        ],
+        "selected": [
+          "0x800000114532ab1b",
+          "accepted"
+        ],
+        "core": 0,
+        "boundary": null,
+        "notice": null
+      }
+    },
+    "operand-suffix-survives-override-7": {
+      "kind": "partial-set",
+      "original_calls": 4,
+      "capture_sha256": "8976e83a08d268a6376df9d87db00cc83f9b23213e7948de27c34663356b77b4",
+      "observed": {
+        "operand": [
+          "0x??7c6385a511d66e",
+          "0x00ffffffffffffff"
+        ],
+        "override": [
+          "0x80000015a511d66e",
+          "0xffffffffffffffff",
+          "rejected"
+        ],
+        "selected": [
+          "0x800000114532ab1b",
+          "accepted"
+        ],
+        "core": 0,
+        "boundary": null,
+        "notice": null
+      }
+    },
+    "operand-suffix-survives-override-8": {
+      "kind": "partial-set",
+      "original_calls": 4,
+      "capture_sha256": "5ba47b04cdb1ad07754d0656daa752ea6fc819a7d4f843f41dc54f1706aa74e3",
+      "observed": {
+        "operand": [
+          "0x457c6385a511d66e",
+          "0xffffffffffffffff"
+        ],
+        "override": [
+          "0x80000015a511d66e",
+          "0xffffffffffffffff",
+          "rejected"
+        ],
+        "selected": [
+          "0x800000114532ab1b",
+          "accepted"
+        ],
+        "core": 0,
+        "boundary": null,
+        "notice": null
+      }
+    },
+    "wrong-duplicate-offset": {
+      "kind": "timing-reject",
+      "original_calls": 0,
+      "capture_sha256": "ed0a574d7a16bfc87ce3d66bb5cfb72a0002490ef33f62e5b8fb8a9fbadaea3b",
+      "observed": {
+        "rejected": true
+      }
+    },
+    "wrong-duplicate-name": {
+      "kind": "timing-reject",
+      "original_calls": 0,
+      "capture_sha256": "627eef24005bf255a3796401acb39473c27a1a08ceee7de2c0784b6184272a88",
+      "observed": {
+        "rejected": true
+      }
+    },
+    "premature-setText": {
+      "kind": "timing-reject",
+      "original_calls": 0,
+      "capture_sha256": "f9bbde2a7a3ef4393263eb8dae7dfadb8228eb00e2a8685f58c289273b6ddc4f",
+      "observed": {
+        "rejected": true
+      }
+    },
+    "102-mailbox-replies": {
+      "kind": "timing-reject",
+      "original_calls": 0,
+      "capture_sha256": "10f565406cf9d9552179c2e22a94ea3cf3f0fa11732aae9503d872d6dac5d953",
+      "observed": {
+        "rejected": true
+      }
+    },
+    "wrong-command-index": {
+      "kind": "timing-reject",
+      "original_calls": 0,
+      "capture_sha256": "a85b107dcc6e6c8e165d5b1cc8168d72b65b7415a753dda07131d9c7f55d4640",
+      "observed": {
+        "rejected": true
+      }
+    },
+    "wrong-target": {
+      "kind": "timing-reject",
+      "original_calls": 0,
+      "capture_sha256": "6534b1c2cfe8f62e8d2f06cc6a68e9e69c4ce54a552643134a23f07105ad2b1c",
+      "observed": {
+        "rejected": true
+      }
+    },
+    "nine-byte-read": {
+      "kind": "board-reject",
+      "original_calls": 0,
+      "capture_sha256": "95005a53c20df22d7bbe3f0c8ff132bff6a6dbd106827cf016e0e25f4e0d66f2",
+      "observed": {
+        "rejected": true
+      }
+    },
+    "malformed-stack": {
+      "kind": "board-reject",
+      "original_calls": 0,
+      "capture_sha256": "2787cdf832d8475387059c41d023c18784a34d3703f2f5f1b98aed0834b2703b",
+      "observed": {
+        "rejected": true
+      }
+    },
+    "foreign-pci-host": {
+      "kind": "board-reject",
+      "original_calls": 0,
+      "capture_sha256": "c69710f167e6b091e0ef342cf16e29f78856f76cf98f98ff4016cc16a75096d9",
+      "observed": {
+        "rejected": true
+      }
+    }
+  }
+}

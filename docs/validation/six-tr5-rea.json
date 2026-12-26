@@ -1,0 +1,464 @@
+{
+  "schema": 1,
+  "module": "OCPak_1506/octool-linux/octool",
+  "original_elf": {
+    "bytes": 34184360,
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "tool": "inspect_artifact",
+    "provider": {
+      "id": "rea-artifact-graph",
+      "name": "REA safe artifact graph provider",
+      "version": "1"
+    },
+    "evidence_id": "ev_651b51111336964bf020bbcd8abe104228beb1dc0e5475f43151a6995b3e0de3",
+    "manifest_id": "agm_46cb5272cb9d767016eb73cefdefb148857a110b9f4a9e21c783b86f5d560faa"
+  },
+  "view": {
+    "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "view_sha256": "77cbb86afd01211967330067d493c12d258286ec20ea067285ceded7f1a8d881",
+    "scope": "Original ELF bytes in a sparse, static PE view at identical VAs. PE headers and exports are synthetic. Calling convention and signatures must be assessed against the original ELF.",
+    "view_image_base": "0x100000",
+    "sections": [
+      {
+        "original_va": "0x3a4000",
+        "bytes": 8192,
+        "view_file_offset": "0x400",
+        "sha256": "8cdd647222f276f8d7ac4ce90f879c049202e7ceeb8c6e7780dee313303a3d6a"
+      },
+      {
+        "original_va": "0x3ad000",
+        "bytes": 4096,
+        "view_file_offset": "0x2400",
+        "sha256": "881eef2f556d0b614203644d573323801ee8827c885cd03ec16e3f2c8dc6cf2a"
+      },
+      {
+        "original_va": "0x9cd000",
+        "bytes": 12288,
+        "view_file_offset": "0x3400",
+        "sha256": "8f83bb435379f09b9a38d564e4230611c7f0a7978e88ef628e038357691cbd1d"
+      },
+      {
+        "original_va": "0xa79000",
+        "bytes": 4096,
+        "view_file_offset": "0x6400",
+        "sha256": "5bce9f8081880e1cdc36037e4d74efaea9b568dcab68fd3ac31009598a627fe8"
+      },
+      {
+        "original_va": "0x1620000",
+        "bytes": 4096,
+        "view_file_offset": "0x7400",
+        "sha256": "75361113047906a4ac2a23c3ed4f2ba6719bc1052684845f4318e54b4bbd0f1b"
+      },
+      {
+        "original_va": "0x1622000",
+        "bytes": 8192,
+        "view_file_offset": "0x8400",
+        "sha256": "c95771223074066ea6031114296829c9b7e10b93d69e50fb9fa48018b52729bc"
+      },
+      {
+        "original_va": "0x1625000",
+        "bytes": 4096,
+        "view_file_offset": "0xa400",
+        "sha256": "d81060298ba2917780521efc9bc5b6351b19d778f8f62629ae0a13984f3f80f7"
+      }
+    ],
+    "functions": {
+      "rd_cg_bclk_fd0": "0x3a51e0",
+      "rd_cg_bclk_fd1": "0x3a52b0",
+      "rd_ecsmb_byte": "0x3a4180",
+      "vrm192c_rd_ll_tr5": "0x3ad020",
+      "vrm192c_wr_ll_tr5": "0x3ad6f0",
+      "tr5_mb2_refresh": "0x9cd670",
+      "tr5_mb2_constructor": "0x9ce260",
+      "tr5_mb2_button1": "0x9ce3e0",
+      "tr5_mb2_button2": "0x9cf6d0",
+      "tr5_mb2_metacall": "0xa79950"
+    }
+  },
+  "functions": {
+    "0x3a51e0": {
+      "name": "rd_cg_bclk_fd0",
+      "evidence_id": "ev_d1664148eef60b69ff6702acb77201290150a32acd2858ba1c2fda9cc1453a5a",
+      "body_bytes": 200,
+      "instruction_count": 51,
+      "anchors": {
+        "0x3a51fd": {
+          "instruction": "CALL 0x003a4770",
+          "original_hex": "e86ef5ffff"
+        },
+        "0x3a520c": {
+          "instruction": "CALL 0x003a4180",
+          "original_hex": "e86fefffff"
+        },
+        "0x3a5254": {
+          "instruction": "MOV ESI, 0xe0",
+          "original_hex": "bee0000000"
+        },
+        "0x3a527c": {
+          "instruction": "FMUL float ptr [0x016239c4]",
+          "original_hex": "d80d42e72701"
+        },
+        "0x3a528d": {
+          "instruction": "FDIVR float ptr [0x01622478]",
+          "original_hex": "d83de5d12701"
+        }
+      },
+      "omitted_anchors": []
+    },
+    "0x3a52b0": {
+      "name": "rd_cg_bclk_fd1",
+      "evidence_id": "ev_038aa66760a340ee5674488b9a66093f5da449d50b34ab1d3faa6c819cdf6954",
+      "body_bytes": 200,
+      "instruction_count": 51,
+      "anchors": {
+        "0x3a52cd": {
+          "instruction": "CALL 0x003a4770",
+          "original_hex": "e89ef4ffff"
+        },
+        "0x3a52dc": {
+          "instruction": "CALL 0x003a4180",
+          "original_hex": "e89feeffff"
+        },
+        "0x3a5324": {
+          "instruction": "MOV ESI, 0xf0",
+          "original_hex": "bef0000000"
+        },
+        "0x3a534c": {
+          "instruction": "FMUL float ptr [0x016239c4]",
+          "original_hex": "d80d72e62701"
+        },
+        "0x3a535d": {
+          "instruction": "FDIVR float ptr [0x01622478]",
+          "original_hex": "d83d15d12701"
+        }
+      },
+      "omitted_anchors": []
+    },
+    "0x9ce260": {
+      "name": "tr5_mb2_constructor",
+      "evidence_id": "ev_81088725f9f5ccafbd11ca169526344c733d2f8d0c485f0ec266856db3a02c59",
+      "body_bytes": 338,
+      "instruction_count": 81,
+      "anchors": {
+        "0x9ce2cf": {
+          "instruction": "CALL 0x009c9ee0",
+          "original_hex": "e80cbcffff"
+        },
+        "0x9ce31d": {
+          "instruction": "CALL 0x003a3cb0",
+          "original_hex": "e88e599dff"
+        },
+        "0x9ce326": {
+          "instruction": "CALL 0x003a50a0",
+          "original_hex": "e8756d9dff"
+        },
+        "0x9ce339": {
+          "instruction": "MOV byte ptr [RBP + 0x30], 0x1",
+          "original_hex": "c6453001"
+        },
+        "0x9ce340": {
+          "instruction": "CALL 0x009cd670",
+          "original_hex": "e82bf3ffff"
+        },
+        "0x9ce367": {
+          "instruction": "MOV byte ptr [RBP + 0xe9], 0x1",
+          "original_hex": "c685e900000001"
+        },
+        "0x9ce37a": {
+          "instruction": "CALL 0x00d2b8d0",
+          "original_hex": "e851d53500"
+        },
+        "0x9ce392": {
+          "instruction": "CALL 0x00d2b8d0",
+          "original_hex": "e839d53500"
+        }
+      },
+      "omitted_anchors": []
+    },
+    "0x9cd670": {
+      "name": "tr5_mb2_refresh",
+      "evidence_id": "ev_5cd8466c752d759a44b6464368aedc0b5543965a0910521ae5af2067a3b79c74",
+      "body_bytes": 2759,
+      "instruction_count": 646,
+      "anchors": {
+        "0x9cd6a3": {
+          "instruction": "CALL 0x003a52b0",
+          "original_hex": "e8087c9dff"
+        },
+        "0x9cd6bc": {
+          "instruction": "MOV RBP, qword ptr [RAX + 0xe0]",
+          "original_hex": "488ba8e0000000"
+        },
+        "0x9cd6c3": {
+          "instruction": "CALL 0x01431e90",
+          "original_hex": "e8c847a600"
+        },
+        "0x9cd6ce": {
+          "instruction": "CALL 0x00ddc840",
+          "original_hex": "e86df14000"
+        },
+        "0x9cd6fc": {
+          "instruction": "CALL 0x003a51e0",
+          "original_hex": "e8df7a9dff"
+        },
+        "0x9cd715": {
+          "instruction": "MOV RBP, qword ptr [RAX + 0x160]",
+          "original_hex": "488ba860010000"
+        },
+        "0x9cd71c": {
+          "instruction": "CALL 0x01431e90",
+          "original_hex": "e86f47a600"
+        },
+        "0x9cd727": {
+          "instruction": "CALL 0x00ddc840",
+          "original_hex": "e814f14000"
+        },
+        "0x9cd76b": {
+          "instruction": "CALL 0x004b2950",
+          "original_hex": "e8e051aeff"
+        },
+        "0x9cd798": {
+          "instruction": "SHL R12D, 0x8",
+          "original_hex": "41c1e408"
+        },
+        "0x9cd7a5": {
+          "instruction": "LEA R14D, [R14 + R14*0x4 + 0xf5]",
+          "original_hex": "478db4b6f5000000"
+        },
+        "0x9cd7d6": {
+          "instruction": "CMOVBE R14D, EAX",
+          "original_hex": "440f46f0"
+        },
+        "0x9cd811": {
+          "instruction": "LEA EAX, [RAX + RAX*0x4]",
+          "original_hex": "8d0480"
+        },
+        "0x9cdb7a": {
+          "instruction": "MOV RAX, qword ptr [RAX + 0x10]",
+          "original_hex": "488b4010"
+        },
+        "0x9cdb90": {
+          "instruction": "CALL 0x00dd6610",
+          "original_hex": "e87b8a4000"
+        },
+        "0x9cddd1": {
+          "instruction": "MOV R13, qword ptr [RAX + 0x50]",
+          "original_hex": "4c8b6850"
+        },
+        "0x9cdde0": {
+          "instruction": "CALL 0x00dd6610",
+          "original_hex": "e82b884000"
+        },
+        "0x9cdf8d": {
+          "instruction": "CALL 0x004b2920",
+          "original_hex": "e88e49aeff"
+        },
+        "0x9cdfa0": {
+          "instruction": "TEST AL, 0x8",
+          "original_hex": "a808"
+        }
+      },
+      "omitted_anchors": []
+    },
+    "0xa79950": {
+      "name": "tr5_mb2_metacall",
+      "evidence_id": "ev_6755d7f1f854d0d477632c9d3d087c903ae61a8eb7a5a48678b5c17eb3384006",
+      "body_bytes": 66,
+      "instruction_count": 23,
+      "anchors": {
+        "0xa79950": {
+          "instruction": "ENDBR64",
+          "original_hex": "f30f1efa"
+        }
+      },
+      "omitted_anchors": []
+    },
+    "0x9cf6d0": {
+      "name": "tr5_mb2_button2",
+      "evidence_id": "ev_9a0fdf85fa390830f8a52a70c185fc83e6b84fe20b27092477d543a3fe866fa4",
+      "body_bytes": 800,
+      "instruction_count": 193,
+      "anchors": {
+        "0x9cf7ab": {
+          "instruction": "CALL 0x003ad6f0",
+          "original_hex": "e840df9dff"
+        },
+        "0x9cf844": {
+          "instruction": "CALL 0x003ad6f0",
+          "original_hex": "e8a7de9dff"
+        },
+        "0x9cf914": {
+          "instruction": "CALL 0x009cd670",
+          "original_hex": "e857ddffff"
+        }
+      },
+      "omitted_anchors": []
+    },
+    "0x3ad020": {
+      "name": "vrm192c_rd_ll_tr5",
+      "evidence_id": "ev_6a31b5bf82a0b38f227dd9761468e4bf9bca674c80fb81021e83716b6795feac",
+      "body_bytes": 171,
+      "instruction_count": 45,
+      "anchors": {
+        "0x3ad053": {
+          "instruction": "CALL 0x003a4250",
+          "original_hex": "e8f871ffff"
+        },
+        "0x3ad05b": {
+          "instruction": "CMP EAX, 0xc8e0",
+          "original_hex": "3de0c80000"
+        },
+        "0x3ad0a6": {
+          "instruction": "CMP EAX, 0xc81c",
+          "original_hex": "3d1cc80000"
+        }
+      },
+      "omitted_anchors": []
+    },
+    "0x3ad6f0": {
+      "name": "vrm192c_wr_ll_tr5",
+      "evidence_id": "ev_765be974fa56552cfd788793dbe25ed44ef2fcf8a7baa30d3564137ea92dec01",
+      "body_bytes": 98,
+      "instruction_count": 29,
+      "anchors": {
+        "0x3ad714": {
+          "instruction": "LEA RAX, [0x1625ff0]",
+          "original_hex": "488d05d5882701"
+        },
+        "0x3ad739": {
+          "instruction": "CALL 0x003a4900",
+          "original_hex": "e8c271ffff"
+        }
+      },
+      "omitted_anchors": []
+    },
+    "0x3a4180": {
+      "name": "rd_ecsmb_byte",
+      "evidence_id": "ev_554d53da659dfc01518b898c1c81e8297d359cd9290979801aebb243926e85e1",
+      "body_bytes": 200,
+      "instruction_count": 58,
+      "anchors": {
+        "0x3a41e2": {
+          "instruction": "CALL 0x004b2950",
+          "original_hex": "e869e71000"
+        },
+        "0x3a420c": {
+          "instruction": "CALL 0x004b2920",
+          "original_hex": "e80fe71000"
+        },
+        "0x3a4215": {
+          "instruction": "CMP EBX, 0x32",
+          "original_hex": "83fb32"
+        },
+        "0x3a422a": {
+          "instruction": "CALL 0x004b2920",
+          "original_hex": "e8f1e61000"
+        }
+      },
+      "omitted_anchors": []
+    }
+  },
+  "queries": {
+    "summary-fd1": {
+      "tool": "inspect_analysis_view",
+      "query": {
+        "parent_evidence_id": "ev_80529db41b75b813543e8b7f780d163da68f6d2b4b0ad1025ac04ffa01affd2a",
+        "view": {
+          "kind": "summary"
+        }
+      },
+      "evidence_id": "ev_353ddd4fe8c03c77719dc0112af4cae6cf3c27f4909ca79aada0e0770b41a778",
+      "status": "derived",
+      "coverage": {
+        "status": "complete",
+        "diagnostics": [
+          "Only resolved Ghidra call references are returned; unresolved computed or indirect calls remain unknown, while function classifications distinguish thunks and externals."
+        ],
+        "discovery": {
+          "callers": {
+            "status": "unknown",
+            "reason": "Recorded incoming references do not establish additional computed callers elsewhere in the program."
+          }
+        }
+      }
+    },
+    "path-fd1": {
+      "tool": "trace_call_path",
+      "query": {
+        "start": "0x9cd670",
+        "goal": "0x3a52b0",
+        "direction": "forward",
+        "max_depth": 1,
+        "max_nodes": 12
+      },
+      "evidence_id": "ev_36a3b28f7f21ab9fc7ce7fe3ac014483eadb3a896a4fede2913c674ce10d585e",
+      "status": "derived",
+      "coverage": null,
+      "goal_status": "reached",
+      "traversal_path": [
+        "0x9cd670",
+        "0x3a52b0"
+      ]
+    },
+    "path-ll": {
+      "tool": "trace_call_path",
+      "query": {
+        "start": "0x9cf6d0",
+        "goal": "0x3ad6f0",
+        "direction": "forward",
+        "max_depth": 1,
+        "max_nodes": 12
+      },
+      "evidence_id": "ev_02a5db67ccf2d9e8ccfb1042a3efd676eecb16db2ea8a0166da116942a66d26e",
+      "status": "derived",
+      "coverage": null,
+      "goal_status": "reached",
+      "traversal_path": [
+        "0x9cf6d0",
+        "0x3ad6f0"
+      ]
+    },
+    "ui-button2": {
+      "tool": "trace_native_ui_action",
+      "query": {
+        "max_depth": 1,
+        "max_nodes": 20,
+        "max_edges": 24,
+        "action": "0x9cf6d0"
+      },
+      "evidence_id": "ev_8a4b2fde36fbca3b212211643e433379202f81e3fd3a6f596b111c84d6984f4c",
+      "status": "derived",
+      "coverage": null,
+      "observed_edges": 1,
+      "unresolved_edges": 23
+    }
+  },
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.2"
+  },
+  "rea_version": "7.0.0",
+  "limitations": "Windows REA/Ghidra imported the derived PE. Raw instructions use the original ELF SysV calling convention. The PE exports name the selected original ELF addresses. The original-byte replay checks GUI captions and per-case outputs.",
+  "qt_metacall_routes": {
+    "0 refresh": {
+      "instruction": "0xa799a0",
+      "decoded": "JMP 0x009cd670"
+    },
+    "1 pushButton": {
+      "instruction": "0xa79968",
+      "decoded": "JMP 0x009ce3e0"
+    },
+    "2 pushButton_2": {
+      "instruction": "0xa79990",
+      "decoded": "JMP 0x009cf6d0"
+    }
+  },
+  "session": {
+    "exclusive_process": true,
+    "initially_open": false,
+    "active_view_confirmed": true,
+    "closed": true
+  },
+  "view_builder": "analysis/tools/rea-tr5-panel-view.py"
+}

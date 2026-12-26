@@ -1,0 +1,2174 @@
+{
+  "source": "octool-linux/octool",
+  "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "address_space": "ELF linked virtual addresses, unrebased",
+  "scope": "Synthetic EC/SMBus and widgets. VCore0 and VCore1 are original labels. Physical core identity and effect remain unverified.",
+  "route": "AMD menu case-sensitive board product substring WRX90E or TRX50; see docs/legacy-menu-routing.md",
+  "ui": {
+    "meta_call": "0xa79950 index 0 refresh, index 2 on_pushButton_2_clicked",
+    "setup": "0x9c9ee0",
+    "auto_connect": "0x9cc2b1 connectSlotsByName",
+    "translate": "0x9c8ee0",
+    "button": "pushButton_2 (Apply), ui+0x1f0",
+    "inputs": [
+      "lineEdit_8 +0x1c0",
+      "lineEdit_13 +0x1c8"
+    ],
+    "outputs": [
+      "label_20 +0x1a0",
+      "label_27 +0x1a8"
+    ],
+    "captions": [
+      "label_16 +0x1e0 VCore0 LL",
+      "label_28 +0x1e8 VCore1 LL"
+    ],
+    "verified_object_names": [
+      {
+        "object": "checkBox",
+        "ui_offset": "0x158",
+        "store": "0x9cb656",
+        "literal": "0x162dc7f",
+        "setObjectName": "0x9cb677"
+      },
+      {
+        "object": "label_20",
+        "ui_offset": "0x1a0",
+        "store": "0x9cbbc6",
+        "literal": "0x162dce1",
+        "setObjectName": "0x9cbbe7"
+      },
+      {
+        "object": "label_27",
+        "ui_offset": "0x1a8",
+        "store": "0x9cbc53",
+        "literal": "0x162de6c",
+        "setObjectName": "0x9cbc74"
+      },
+      {
+        "object": "lineEdit_8",
+        "ui_offset": "0x1c0",
+        "store": "0x9cbdf7",
+        "literal": "0x162dcb1",
+        "setObjectName": "0x9cbe18"
+      },
+      {
+        "object": "lineEdit_13",
+        "ui_offset": "0x1c8",
+        "store": "0x9cbe82",
+        "literal": "0x162decc",
+        "setObjectName": "0x9cbea3"
+      },
+      {
+        "object": "label_16",
+        "ui_offset": "0x1e0",
+        "store": "0x9cc028",
+        "literal": "0x162dbc9",
+        "setObjectName": "0x9cc049"
+      },
+      {
+        "object": "label_28",
+        "ui_offset": "0x1e8",
+        "store": "0x9cc0b5",
+        "literal": "0x162de75",
+        "setObjectName": "0x9cc0d6"
+      },
+      {
+        "object": "pushButton_2",
+        "ui_offset": "0x1f0",
+        "store": "0x9cc13c",
+        "literal": "0x162dc6d",
+        "setObjectName": "0x9cc15d"
+      }
+    ],
+    "enable": "checkBox +0x158, original caption Enable at 0x9c96cc; refresh tests bit 3 of Rd_ECRAM(0x5d, 2), register 0x5d in bank 2, at 0x9cdfa0"
+  },
+  "functions": [
+    {
+      "symbol": "tr5_mb2::qt_static_metacall",
+      "address": "0xa79950",
+      "size": 86,
+      "sha256": "8ffb2125b0c1eefed478ac313383a5a036254312bc2326984832622cfc18977c"
+    },
+    {
+      "symbol": "tr5_mb2::tr5_mb2",
+      "address": "0x9ce260",
+      "size": 381,
+      "sha256": "64f6f9d58cbc263f4f6ecda89d6447a84b8535302f132a236f9bb065bec4aa9f"
+    },
+    {
+      "symbol": "tr5_mb2::refresh",
+      "address": "0x9cd670",
+      "size": 3049,
+      "sha256": "4a2a25a3cebcf7c2eb91bf801493cbb4b6dd5f1f4877fa11e89b37ba714e64d0"
+    },
+    {
+      "symbol": "tr5_mb2::on_pushButton_2_clicked",
+      "address": "0x9cf6d0",
+      "size": 907,
+      "sha256": "753abb74dff3e4ab471ca55a835cc7e8e0df679d358abc8679c27d072721b85b"
+    },
+    {
+      "symbol": "vrm192c::rd_ll_tr5",
+      "address": "0x3ad020",
+      "size": 171,
+      "sha256": "5bdd7a8423848bd3852dc137aed836ceb6c30c6d259f8d90714395ffc7e2eaf5"
+    },
+    {
+      "symbol": "vrm192c::wr_ll_tr5",
+      "address": "0x3ad6f0",
+      "size": 98,
+      "sha256": "181b3bf5769b8cb9be860141b1a175ea601f1b2387734f533e1256d2ebe62e46"
+    },
+    {
+      "symbol": "vrm192c::stopec",
+      "address": "0x3acd20",
+      "size": 69,
+      "sha256": "ba6c043aecbf847f2617e27d27c38ab633662d9b20c1ed9502801825732e4017"
+    },
+    {
+      "symbol": "vrm192c::startec",
+      "address": "0x3acd70",
+      "size": 72,
+      "sha256": "c28ca06c9b9fd2bb8e985231c87748b93146f845e6cf7237263f22d240b52411"
+    },
+    {
+      "symbol": "is_device_ecsmb",
+      "address": "0x3a3cb0",
+      "size": 150,
+      "sha256": "304e1ccb3df978a756f520af88949cb06b3b6bd1943a39e84d108577b5133185"
+    },
+    {
+      "symbol": "Rd_ECSMB_Word",
+      "address": "0x3a4250",
+      "size": 254,
+      "sha256": "9d83cc514a2fe49e30f8d3266202b11b1410a5d2eda6cd0aa780a08870724f32"
+    },
+    {
+      "symbol": "comby::get_16bit",
+      "address": "0x4b15c0",
+      "size": 16,
+      "sha256": "2035c82c26be1bcf692d9e91b502f079ce4a0d85400d4784cf8f1380627389df"
+    },
+    {
+      "symbol": "QString::toUInt",
+      "address": "0x14317a0",
+      "size": 109,
+      "sha256": "596594dbe85831e76ebecff77e80b1e902252728bf8ff0ff8f43fbd63132954c"
+    }
+  ],
+  "simulated_boundaries": {
+    "integer_conversion": "Original QString::toUInt wrapper with synthetic ASCII-decimal locale results; untested locale strings are outside these cases.",
+    "hardware": "EC RAM reads/writes, SMBus write helpers, unrelated clock, byte monitor and delay services; Rd_ECSMB_Word and byte combination execute original instructions",
+    "ui": "Qt construction, strings, displayed text and modal message"
+  },
+  "related_evidence": {
+    "rea_native_functions": "docs/validation/six-tr5-rea.json",
+    "original_qt_integer_conversion": "docs/validation/six-trx50-qt-input.json",
+    "load_line_simulator_fixture": "analysis/fixtures/board-trx50-loadline-apply.json",
+    "enable_simulator_fixture": "analysis/fixtures/board-trx50-enable-refresh.json"
+  },
+  "cases_passed": 29,
+  "cases": [
+    {
+      "case": "constructor-refresh",
+      "events": [
+        [
+          "probe",
+          210,
+          128
+        ],
+        [
+          "probe",
+          108,
+          160
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "read",
+          172,
+          40,
+          0
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "read",
+          176,
+          40,
+          51227
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "8"
+        ],
+        [
+          "label",
+          424,
+          "8"
+        ]
+      ]
+    },
+    {
+      "case": "constructor-refresh",
+      "events": [
+        [
+          "probe",
+          210,
+          31
+        ],
+        [
+          "probe",
+          108,
+          129
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "read",
+          136,
+          40,
+          51228
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "read",
+          160,
+          40,
+          51252
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "7"
+        ],
+        [
+          "label",
+          424,
+          "7"
+        ]
+      ]
+    },
+    {
+      "case": "constructor-refresh",
+      "events": [
+        [
+          "probe",
+          210,
+          128
+        ],
+        [
+          "probe",
+          108,
+          160
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "read",
+          172,
+          40,
+          51253
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "read",
+          176,
+          40,
+          51311
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "6"
+        ],
+        [
+          "label",
+          424,
+          "6"
+        ]
+      ]
+    },
+    {
+      "case": "constructor-refresh",
+      "events": [
+        [
+          "probe",
+          210,
+          31
+        ],
+        [
+          "probe",
+          108,
+          129
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "read",
+          136,
+          40,
+          51312
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "read",
+          160,
+          40,
+          51339
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "5"
+        ],
+        [
+          "label",
+          424,
+          "5"
+        ]
+      ]
+    },
+    {
+      "case": "constructor-refresh",
+      "events": [
+        [
+          "probe",
+          210,
+          128
+        ],
+        [
+          "probe",
+          108,
+          160
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "read",
+          172,
+          40,
+          51340
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "read",
+          176,
+          40,
+          51366
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "4"
+        ],
+        [
+          "label",
+          424,
+          "4"
+        ]
+      ]
+    },
+    {
+      "case": "constructor-refresh",
+      "events": [
+        [
+          "probe",
+          210,
+          31
+        ],
+        [
+          "probe",
+          108,
+          129
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "read",
+          136,
+          40,
+          51367
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "read",
+          160,
+          40,
+          51394
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "3"
+        ],
+        [
+          "label",
+          424,
+          "3"
+        ]
+      ]
+    },
+    {
+      "case": "constructor-refresh",
+      "events": [
+        [
+          "probe",
+          210,
+          128
+        ],
+        [
+          "probe",
+          108,
+          160
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "read",
+          172,
+          40,
+          51395
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "read",
+          176,
+          40,
+          51424
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "2"
+        ],
+        [
+          "label",
+          424,
+          "2"
+        ]
+      ]
+    },
+    {
+      "case": "constructor-refresh",
+      "events": [
+        [
+          "probe",
+          210,
+          31
+        ],
+        [
+          "probe",
+          108,
+          129
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "read",
+          136,
+          40,
+          51425
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "read",
+          160,
+          40,
+          65535
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "1"
+        ],
+        [
+          "label",
+          424,
+          "1"
+        ]
+      ]
+    },
+    {
+      "case": "apply",
+      "fields": [
+        "1",
+        "2"
+      ],
+      "backend_ignores_writes": false,
+      "events": [
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "write",
+          136,
+          40,
+          51425
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "write",
+          160,
+          40,
+          51395
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "read",
+          136,
+          40,
+          51425
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "read",
+          160,
+          40,
+          51395
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "1"
+        ],
+        [
+          "label",
+          424,
+          "2"
+        ]
+      ]
+    },
+    {
+      "case": "apply",
+      "fields": [
+        "3",
+        "4"
+      ],
+      "backend_ignores_writes": false,
+      "events": [
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "write",
+          172,
+          40,
+          51367
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "write",
+          176,
+          40,
+          51340
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "read",
+          172,
+          40,
+          51367
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "read",
+          176,
+          40,
+          51340
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "3"
+        ],
+        [
+          "label",
+          424,
+          "4"
+        ]
+      ]
+    },
+    {
+      "case": "apply",
+      "fields": [
+        "5",
+        "6"
+      ],
+      "backend_ignores_writes": false,
+      "events": [
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "write",
+          136,
+          40,
+          51312
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "write",
+          160,
+          40,
+          51253
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "read",
+          136,
+          40,
+          51312
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "read",
+          160,
+          40,
+          51253
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "5"
+        ],
+        [
+          "label",
+          424,
+          "6"
+        ]
+      ]
+    },
+    {
+      "case": "apply",
+      "fields": [
+        "7",
+        "8"
+      ],
+      "backend_ignores_writes": false,
+      "events": [
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "write",
+          172,
+          40,
+          51228
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "write",
+          176,
+          40,
+          51201
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "read",
+          172,
+          40,
+          51228
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "read",
+          176,
+          40,
+          51201
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "7"
+        ],
+        [
+          "label",
+          424,
+          "8"
+        ]
+      ]
+    },
+    {
+      "case": "apply",
+      "fields": [
+        "",
+        "0007"
+      ],
+      "backend_ignores_writes": false,
+      "events": [
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "write",
+          160,
+          40,
+          51228
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "read",
+          136,
+          40,
+          51340
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "read",
+          160,
+          40,
+          51228
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "4"
+        ],
+        [
+          "label",
+          424,
+          "7"
+        ]
+      ]
+    },
+    {
+      "case": "apply",
+      "fields": [
+        "8",
+        ""
+      ],
+      "backend_ignores_writes": false,
+      "events": [
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "write",
+          172,
+          40,
+          51201
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "read",
+          172,
+          40,
+          51201
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "read",
+          176,
+          40,
+          51253
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "8"
+        ],
+        [
+          "label",
+          424,
+          "6"
+        ]
+      ]
+    },
+    {
+      "case": "apply",
+      "fields": [
+        "",
+        ""
+      ],
+      "backend_ignores_writes": false,
+      "events": [
+        [
+          "message",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "read",
+          136,
+          40,
+          51340
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "read",
+          160,
+          40,
+          51253
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "4"
+        ],
+        [
+          "label",
+          424,
+          "6"
+        ]
+      ]
+    },
+    {
+      "case": "apply",
+      "fields": [
+        "0",
+        "9"
+      ],
+      "backend_ignores_writes": false,
+      "events": [
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "write",
+          172,
+          40,
+          51425
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "write",
+          176,
+          40,
+          51425
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "read",
+          172,
+          40,
+          51425
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "read",
+          176,
+          40,
+          51425
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "1"
+        ],
+        [
+          "label",
+          424,
+          "1"
+        ]
+      ]
+    },
+    {
+      "case": "apply",
+      "fields": [
+        "invalid",
+        "4294967296"
+      ],
+      "backend_ignores_writes": false,
+      "events": [
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "write",
+          136,
+          40,
+          51425
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "write",
+          160,
+          40,
+          51425
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          136,
+          0,
+          0
+        ],
+        [
+          "read",
+          136,
+          40,
+          51425
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          160,
+          0,
+          0
+        ],
+        [
+          "read",
+          160,
+          40,
+          51425
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "1"
+        ],
+        [
+          "label",
+          424,
+          "1"
+        ]
+      ]
+    },
+    {
+      "case": "apply",
+      "fields": [
+        "2",
+        "7"
+      ],
+      "backend_ignores_writes": true,
+      "events": [
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "write",
+          172,
+          40,
+          51395
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "write",
+          176,
+          40,
+          51228
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "read",
+          172,
+          40,
+          51340
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "read",
+          176,
+          40,
+          51253
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "4"
+        ],
+        [
+          "label",
+          424,
+          "6"
+        ]
+      ]
+    },
+    {
+      "case": "enable-checkbox-refresh",
+      "ec_byte": 8,
+      "events": [
+        [
+          "read",
+          93,
+          2
+        ],
+        [
+          "setChecked",
+          344,
+          1
+        ]
+      ]
+    },
+    {
+      "case": "enable-checkbox-refresh",
+      "ec_byte": 128,
+      "events": [
+        [
+          "read",
+          93,
+          2
+        ],
+        [
+          "setChecked",
+          344,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "enable-checkbox-refresh",
+      "ec_byte": 255,
+      "events": [
+        [
+          "read",
+          93,
+          2
+        ],
+        [
+          "setChecked",
+          344,
+          1
+        ]
+      ]
+    },
+    {
+      "case": "enable-checkbox-refresh",
+      "ec_byte": 247,
+      "events": [
+        [
+          "read",
+          93,
+          2
+        ],
+        [
+          "setChecked",
+          344,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "enable-checkbox-refresh",
+      "ec_byte": 0,
+      "events": [
+        [
+          "read",
+          93,
+          2
+        ],
+        [
+          "setChecked",
+          344,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "word-read-polling",
+      "status_pattern": "immediate, lower bits set",
+      "cycles": [
+        {
+          "target": 172,
+          "status_reads": 1,
+          "delays": 0
+        },
+        {
+          "target": 176,
+          "status_reads": 1,
+          "delays": 0
+        }
+      ],
+      "displayed": [
+        "4",
+        "6"
+      ]
+    },
+    {
+      "case": "word-read-polling",
+      "status_pattern": "transient busy",
+      "cycles": [
+        {
+          "target": 172,
+          "status_reads": 3,
+          "delays": 2
+        },
+        {
+          "target": 176,
+          "status_reads": 1,
+          "delays": 0
+        }
+      ],
+      "displayed": [
+        "4",
+        "6"
+      ]
+    },
+    {
+      "case": "word-read-polling",
+      "status_pattern": "never ready",
+      "cycles": [
+        {
+          "target": 172,
+          "status_reads": 52,
+          "delays": 51
+        },
+        {
+          "target": 176,
+          "status_reads": 1,
+          "delays": 0
+        }
+      ],
+      "displayed": [
+        "4",
+        "6"
+      ]
+    },
+    {
+      "case": "word-read-polling",
+      "status_pattern": "ready after 50 delays",
+      "cycles": [
+        {
+          "target": 172,
+          "status_reads": 51,
+          "delays": 50
+        },
+        {
+          "target": 172,
+          "status_reads": 1,
+          "delays": 0
+        },
+        {
+          "target": 176,
+          "status_reads": 1,
+          "delays": 0
+        }
+      ],
+      "displayed": [
+        "4",
+        "6"
+      ]
+    },
+    {
+      "case": "application-capture",
+      "fixture": "board-trx50-loadline-apply.json",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "fixture_sha256": "9378126c471352c484ceeab56c0f7dbb183270b6e2c81bbf8060da1587dd632f",
+      "events": [
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "write",
+          172,
+          40,
+          51395
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "write",
+          176,
+          40,
+          51228
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "message",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          172,
+          0,
+          0
+        ],
+        [
+          "read",
+          172,
+          40,
+          51395
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "ec",
+          0,
+          4,
+          0
+        ],
+        [
+          "page",
+          176,
+          0,
+          0
+        ],
+        [
+          "read",
+          176,
+          40,
+          51253
+        ],
+        [
+          "ec",
+          0,
+          4,
+          2
+        ],
+        [
+          "label",
+          416,
+          "2"
+        ],
+        [
+          "label",
+          424,
+          "6"
+        ]
+      ]
+    },
+    {
+      "case": "application-capture",
+      "fixture": "board-trx50-enable-refresh.json",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "fixture_sha256": "8d41dbcf1dce3ab132741ffe337e2b27cbe9ffa84cd52529aac1479680155b63",
+      "ec_byte": 136,
+      "events": [
+        [
+          "read",
+          93,
+          2
+        ],
+        [
+          "setChecked",
+          344,
+          1
+        ]
+      ]
+    }
+  ]
+}

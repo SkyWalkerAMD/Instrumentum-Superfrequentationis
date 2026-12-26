@@ -1,0 +1,1170 @@
+{
+  "schema": "octool.r7.x870e.d.v1",
+  "platform": "ASUS ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "track": "D",
+  "compared_baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "physical_core_binding_verified": false,
+  "installed_dxe_provider_verified": false,
+  "capsule": {
+    "file": "ProArt-X870E-CREATOR-WIFI-ASUS-2503.CAP",
+    "sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "bytes": 33558528,
+    "compressed_sections": {
+      "pei": {
+        "capsule_section_offsets": [
+          "0x1c02fe8",
+          "0x1e02fe8"
+        ],
+        "guid": "ce3233f5-2cd6-4d87-9152-4a238bb6d1c4",
+        "compression": "zlib",
+        "section_bytes": 1007758,
+        "compressed_data_offset": "0x118",
+        "decompressed_bytes": 6291488,
+        "decompressed_sha256": "bcee415fd283635e2e92118cd0526a8492f862d255f1c1ba9460d4842cddcaa5"
+      },
+      "dxe": {
+        "capsule_section_offsets": [
+          "0x10d1270"
+        ],
+        "guid": "ee4e5898-3914-4259-9d6e-dc7bd79403cf",
+        "compression": "LZMA",
+        "section_bytes": 6456217,
+        "compressed_data_offset": "0x18",
+        "decompressed_bytes": 22102032,
+        "decompressed_sha256": "03a70625773da50b84195a9ed91be3658950a80b2114d30df0f0ab535f020de6"
+      }
+    },
+    "modules": {
+      "core-status-producer": {
+        "family": "pei",
+        "ffs_guid": "F3FDA9D8-4EE5-44D8-8E49-AFAA77B5FC51",
+        "ffs_offset": "0xc63d8",
+        "body_offset": "0xc6430",
+        "file": "uefi-granite-core-status-producer.bin",
+        "bytes": 33584,
+        "sha256": "7464250e2d6f8e3268af5da403997d57c86485ef86b25a23bc2b4af6abc65f1f"
+      },
+      "core-status-consumer": {
+        "family": "pei",
+        "ffs_guid": "C8F6D366-DDF1-4960-9D57-82F2655A1294",
+        "ffs_offset": "0x107ad0",
+        "body_offset": "0x107b28",
+        "file": "uefi-granite-core-status-consumer.bin",
+        "bytes": 20736,
+        "sha256": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6"
+      },
+      "core-status-allocator": {
+        "family": "pei",
+        "ffs_guid": "52C05B14-0B98-496C-BC3B-04B50211D680",
+        "ffs_offset": "0x2e8",
+        "body_offset": "0x304",
+        "file": "uefi-granite-core-status-allocator.bin",
+        "bytes": 27840,
+        "sha256": "7530328588b4a385c8c75d500b59245badc9237c9020a574cc61dcbc8f850a58"
+      },
+      "topology-provider-a": {
+        "family": "dxe",
+        "ffs_guid": "9521A9E1-759B-48F6-96A1-EB7B8997243E",
+        "ffs_offset": "0x1d3f10",
+        "body_offset": "0x1d3f44",
+        "file": "uefi-granite-topology-provider-a.bin",
+        "bytes": 15424,
+        "sha256": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295"
+      },
+      "topology-provider-b": {
+        "family": "dxe",
+        "ffs_guid": "EC052FF7-E33B-484B-BD4D-8C7E4DC9572D",
+        "ffs_offset": "0x1d7b98",
+        "body_offset": "0x1d7bcc",
+        "file": "uefi-granite-topology-provider-b.bin",
+        "bytes": 15456,
+        "sha256": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4"
+      }
+    }
+  },
+  "applications": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "lea_rva": "0x8ea009",
+      "bytes": "488d351f8bd700",
+      "x870_string_rva": "0x1662b2f"
+    },
+    "windows": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "lea_rva": "0xbe4c97",
+      "bytes": "4c8d0d6e2a4900",
+      "x870_string_rva": "0x107770c"
+    }
+  },
+  "app_scope": "The two application anchors identify the X870 VRM label. The HOB evidence comes from the five firmware modules.",
+  "producer": {
+    "guid_publications": {
+      "core_status": {
+        "guid": "0cdfa7da-0d0b-41f0-b98b-0f6359c0857f",
+        "guid_hob_offset": 8,
+        "instructions": [
+          {
+            "rva": "0x7e8",
+            "bytes": "8b0d50ddac09",
+            "text": "mov ecx, dword ptr [0x9acdd50]"
+          },
+          {
+            "rva": "0x7ee",
+            "bytes": "894a08",
+            "text": "mov dword ptr [edx + 8], ecx"
+          },
+          {
+            "rva": "0x7f1",
+            "bytes": "8b0d54ddac09",
+            "text": "mov ecx, dword ptr [0x9acdd54]"
+          },
+          {
+            "rva": "0x7f7",
+            "bytes": "894a0c",
+            "text": "mov dword ptr [edx + 0xc], ecx"
+          },
+          {
+            "rva": "0x7fa",
+            "bytes": "a158ddac09",
+            "text": "mov eax, dword ptr [0x9acdd58]"
+          },
+          {
+            "rva": "0x7ff",
+            "bytes": "894210",
+            "text": "mov dword ptr [edx + 0x10], eax"
+          },
+          {
+            "rva": "0x802",
+            "bytes": "a15cddac09",
+            "text": "mov eax, dword ptr [0x9acdd5c]"
+          },
+          {
+            "rva": "0x807",
+            "bytes": "894214",
+            "text": "mov dword ptr [edx + 0x14], eax"
+          }
+        ]
+      },
+      "apob_descriptor": {
+        "guid": "30b174f3-7712-4cca-bd13-d0b8a8801997",
+        "guid_hob_offset": 8,
+        "instructions": [
+          {
+            "rva": "0x1257",
+            "bytes": "8b0df0dcac09",
+            "text": "mov ecx, dword ptr [0x9acdcf0]"
+          },
+          {
+            "rva": "0x125d",
+            "bytes": "894a08",
+            "text": "mov dword ptr [edx + 8], ecx"
+          },
+          {
+            "rva": "0x1260",
+            "bytes": "8b0df4dcac09",
+            "text": "mov ecx, dword ptr [0x9acdcf4]"
+          },
+          {
+            "rva": "0x1266",
+            "bytes": "894a0c",
+            "text": "mov dword ptr [edx + 0xc], ecx"
+          },
+          {
+            "rva": "0x1269",
+            "bytes": "a1f8dcac09",
+            "text": "mov eax, dword ptr [0x9acdcf8]"
+          },
+          {
+            "rva": "0x126e",
+            "bytes": "894210",
+            "text": "mov dword ptr [edx + 0x10], eax"
+          },
+          {
+            "rva": "0x1271",
+            "bytes": "a1fcdcac09",
+            "text": "mov eax, dword ptr [0x9acdcfc]"
+          },
+          {
+            "rva": "0x1276",
+            "bytes": "894214",
+            "text": "mov dword ptr [edx + 0x14], eax"
+          }
+        ]
+      }
+    },
+    "static_caller_anchors": [
+      {
+        "rva": "0x7d7",
+        "bytes": "ba0c020000",
+        "text": "mov edx, 0x20c"
+      },
+      {
+        "rva": "0x7dd",
+        "bytes": "e8dd000000",
+        "text": "call 0x8bf"
+      },
+      {
+        "rva": "0x819",
+        "bytes": "68f4010000",
+        "text": "push 0x1f4"
+      },
+      {
+        "rva": "0x11d1",
+        "bytes": "b161",
+        "text": "mov cl, 0x61"
+      },
+      {
+        "rva": "0x11d3",
+        "bytes": "e87a330000",
+        "text": "call 0x4552"
+      },
+      {
+        "rva": "0x122b",
+        "bytes": "ba18100000",
+        "text": "mov edx, 0x1018"
+      },
+      {
+        "rva": "0x1247",
+        "bytes": "e873f6ffff",
+        "text": "call 0x8bf"
+      }
+    ],
+    "core_status_entry": "0x66d",
+    "apob_descriptor_entry": "0x118a",
+    "apob_directory_selector": "0x61",
+    "apob_directory_entry": "0x4552"
+  },
+  "original_lookups": {
+    "pei_consumer": {
+      "dynamic_instructions": 12888,
+      "distinct_instruction_addresses": 198,
+      "executed_anchors": [
+        {
+          "rva": "0x1fc2",
+          "bytes": "b928c5b009",
+          "text": "mov ecx, 0x9b0c528"
+        },
+        {
+          "rva": "0x1fce",
+          "bytes": "e877230000",
+          "text": "call 0x434a"
+        },
+        {
+          "rva": "0x1fd3",
+          "bytes": "8bd0",
+          "text": "mov edx, eax"
+        },
+        {
+          "rva": "0x2043",
+          "bytes": "83bc828c00000000",
+          "text": "cmp dword ptr [edx + eax*4 + 0x8c], 0"
+        },
+        {
+          "rva": "0x207b",
+          "bytes": "83bc828c00000001",
+          "text": "cmp dword ptr [edx + eax*4 + 0x8c], 1"
+        },
+        {
+          "rva": "0x434a",
+          "bytes": "56",
+          "text": "push esi"
+        },
+        {
+          "rva": "0x4328",
+          "bytes": "e89d000000",
+          "text": "call 0x43ca"
+        },
+        {
+          "rva": "0x4331",
+          "bytes": "0fb75602",
+          "text": "movzx edx, word ptr [esi + 2]"
+        },
+        {
+          "rva": "0x43e3",
+          "bytes": "3b420c",
+          "text": "cmp eax, dword ptr [edx + 0xc]"
+        }
+      ]
+    },
+    "pei_core_service": {
+      "dynamic_instructions": 174,
+      "distinct_instruction_addresses": 6,
+      "executed_anchors": [
+        {
+          "rva": "0x32af",
+          "bytes": "8b442404",
+          "text": "mov eax, dword ptr [esp + 4]"
+        }
+      ]
+    },
+    "dxe_a": {
+      "dynamic_instructions": 3649,
+      "distinct_instruction_addresses": 94,
+      "executed_anchors": [
+        {
+          "rva": "0x9b8",
+          "bytes": "0fb74802",
+          "text": "movzx ecx, word ptr [rax + 2]"
+        },
+        {
+          "rva": "0x9cf",
+          "bytes": "488b4808",
+          "text": "mov rcx, qword ptr [rax + 8]"
+        },
+        {
+          "rva": "0x9d8",
+          "bytes": "488b4810",
+          "text": "mov rcx, qword ptr [rax + 0x10]"
+        },
+        {
+          "rva": "0x2b7f",
+          "bytes": "488d0dca070000",
+          "text": "lea rcx, [rip + 0x7ca]"
+        },
+        {
+          "rva": "0x2c11",
+          "bytes": "40382f",
+          "text": "cmp byte ptr [rdi], bpl"
+        },
+        {
+          "rva": "0x2c1a",
+          "bytes": "488b7f08",
+          "text": "mov rdi, qword ptr [rdi + 8]"
+        }
+      ]
+    },
+    "dxe_b": {
+      "dynamic_instructions": 3649,
+      "distinct_instruction_addresses": 94,
+      "executed_anchors": [
+        {
+          "rva": "0xa00",
+          "bytes": "0fb74802",
+          "text": "movzx ecx, word ptr [rax + 2]"
+        },
+        {
+          "rva": "0xa17",
+          "bytes": "488b4808",
+          "text": "mov rcx, qword ptr [rax + 8]"
+        },
+        {
+          "rva": "0xa20",
+          "bytes": "488b4810",
+          "text": "mov rcx, qword ptr [rax + 0x10]"
+        },
+        {
+          "rva": "0x2aef",
+          "bytes": "488d0dda070000",
+          "text": "lea rcx, [rip + 0x7da]"
+        },
+        {
+          "rva": "0x2b81",
+          "bytes": "40382f",
+          "text": "cmp byte ptr [rdi], bpl"
+        },
+        {
+          "rva": "0x2b8a",
+          "bytes": "488b7f08",
+          "text": "mov rdi, qword ptr [rdi + 8]"
+        }
+      ]
+    }
+  },
+  "synthetic_records": {
+    "C0": {
+      "file": "granite-hob-pm-dual.hob",
+      "sha256": "a2d1fe6026cd069df531520b9c8378dbbe61fa873d95fbe2a377b1846e2bd1f7",
+      "present_mask": 3,
+      "target_local_states": [
+        [
+          2,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          2
+        ],
+        [
+          0,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          0
+        ]
+      ]
+    },
+    "C1": {
+      "file": "granite-hob-pm-target1.hob",
+      "sha256": "49d1b7a861d74f4af278fd6ae672899cbef8836549e85d730eb3300ed69f7e38",
+      "present_mask": 2,
+      "target_local_states": [
+        null,
+        [
+          0,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ]
+      ]
+    },
+    "A0": {
+      "sha256": "48498bce401b962a871eef2da7b6bb551d7e879e359a97a1c8e0bfe91ca7c528",
+      "bytes": 4120,
+      "supported": 1,
+      "declared_bytes": 488,
+      "recorded_address": "0x23400000"
+    },
+    "A1": {
+      "sha256": "f2fb214f024c72e2555a05984da722c828d6e76309e3ddf2a14312db0a59bd4a",
+      "bytes": 4120,
+      "supported": 1,
+      "declared_bytes": 536,
+      "recorded_address": "0x123400000"
+    },
+    "Aoff": {
+      "sha256": "d28c466cb3b285c2561c1a5281b239d3d8562725f7c3fd0ad6e0fa8dc84521e8",
+      "bytes": 4120,
+      "supported": 0,
+      "declared_bytes": 0,
+      "recorded_address": "0x0"
+    }
+  },
+  "observed_core_projections": {
+    "C0": {
+      "present_mask": 3,
+      "target_local_states": [
+        [
+          2,
+          2,
+          0,
+          2,
+          2,
+          2,
+          0,
+          2
+        ],
+        [
+          0,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          0
+        ]
+      ]
+    },
+    "C1": {
+      "present_mask": 2,
+      "target_local_states": [
+        null,
+        [
+          0,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ]
+      ]
+    }
+  },
+  "observed_apob_projections": {
+    "A0": {
+      "supported": 1,
+      "file_declared_bytes": 488,
+      "file_recorded_address": "0x23400000",
+      "native_loaded_address": "0x23400000"
+    },
+    "A1": {
+      "supported": 1,
+      "file_declared_bytes": 536,
+      "file_recorded_address": "0x123400000",
+      "native_loaded_address": "0x123400000"
+    },
+    "Aoff": {
+      "supported": 0,
+      "file_declared_bytes": 0,
+      "file_recorded_address": "0x0",
+      "native_loaded_address": null
+    }
+  },
+  "legacy_quirk": [
+    {
+      "id": "x870e_apob_descriptor_size_ignored",
+      "status": "R4 reconfirmation",
+      "scope": "Both selectors read support at +24 and load the address at +32 on the supported path. Neither reads the declared size at +28 in the executed lookup."
+    }
+  ],
+  "case_counts": {
+    "complete_hob_lists": 29,
+    "duplicate_orders": 24,
+    "pei_consumer_calls": 29,
+    "dxe_consumer_calls": 58,
+    "original_lookup_calls": 87,
+    "dxe_paired_comparisons": 29,
+    "publisher_guid_copy_slices": 2,
+    "substituted_sidt_operations": 58
+  },
+  "independent_first_matches": [
+    {
+      "core": "C0",
+      "apob": "A0",
+      "orders": 6
+    },
+    {
+      "core": "C0",
+      "apob": "A1",
+      "orders": 6
+    },
+    {
+      "core": "C1",
+      "apob": "A0",
+      "orders": 6
+    },
+    {
+      "core": "C1",
+      "apob": "A1",
+      "orders": 6
+    }
+  ],
+  "cases": [
+    {
+      "name": "C0-C1-A0-A1",
+      "bytes": 9440,
+      "hoblist_sha256": "c271cd487a3e9b230eac2c8f82db6aacf5009a37551477d492837b7a812d8340",
+      "first_core": "C0",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 1192,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664,
+        1192
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "C0-C1-A1-A0",
+      "bytes": 9440,
+      "hoblist_sha256": "68442238a1d32a0bc08ac40a80f5e758436a776c4800e653f46d5b6e78e145e6",
+      "first_core": "C0",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 1192,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664,
+        1192
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "C0-A0-C1-A1",
+      "bytes": 9440,
+      "hoblist_sha256": "36fd97ad33a8ff0fc974bd61eb98f2f92801dee118eaa8e0317031a74d40ec45",
+      "first_core": "C0",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 664,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "C0-A0-A1-C1",
+      "bytes": 9440,
+      "hoblist_sha256": "a071a2e8cbcba97497bd6318fc5e44d73c7dc70a03e5091f2274796a2df102cb",
+      "first_core": "C0",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 664,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "C0-A1-C1-A0",
+      "bytes": 9440,
+      "hoblist_sha256": "3d37b7d3fad257f52bf4f605ddec0695d300292392d994353c1f57b94b3b2322",
+      "first_core": "C0",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 664,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "C0-A1-A0-C1",
+      "bytes": 9440,
+      "hoblist_sha256": "b41219ac18c5fbe3d5b5752dceb781edd8f8218cbc89eef4ad1d4c1b050337b7",
+      "first_core": "C0",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 664,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "C1-C0-A0-A1",
+      "bytes": 9440,
+      "hoblist_sha256": "5b11a3fe3831815d9b33e2ef6fd20d5378997709921d4336555a70142810db2c",
+      "first_core": "C1",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 1192,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664,
+        1192
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "C1-C0-A1-A0",
+      "bytes": 9440,
+      "hoblist_sha256": "4c9d08146cc476e607285d6a18f6b2beb4b0eadf5df60dae8ab3ca74b52dfb79",
+      "first_core": "C1",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 1192,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664,
+        1192
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "C1-A0-C0-A1",
+      "bytes": 9440,
+      "hoblist_sha256": "937b799c4ec8ba0a3c22e819d50633cd07b63f96083f97e67c216b5307270e73",
+      "first_core": "C1",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 664,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "C1-A0-A1-C0",
+      "bytes": 9440,
+      "hoblist_sha256": "6187bb3111e6c18dfd244e68a93eac494b895f84961a7d5a513164d38dd43171",
+      "first_core": "C1",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 664,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "C1-A1-C0-A0",
+      "bytes": 9440,
+      "hoblist_sha256": "f627b59115335d30a5894412e334a0a11b792bd67380ad00db3126b8038a9cb6",
+      "first_core": "C1",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 664,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "C1-A1-A0-C0",
+      "bytes": 9440,
+      "hoblist_sha256": "e5530dbf6b312a18d8b2e25bcddbbac59af09fe372b163f43a524b6187270025",
+      "first_core": "C1",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 664,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "A0-C0-C1-A1",
+      "bytes": 9440,
+      "hoblist_sha256": "90b3ea902e90394c6f5f2848f82ef5c77cec5499cc98d2bb4c46d4c0606d5fd0",
+      "first_core": "C0",
+      "first_core_offset": 4256,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "A0-C0-A1-C1",
+      "bytes": 9440,
+      "hoblist_sha256": "a6d83f7cae8a97917cf7913cf4619bc5ce6654566be42d0040cbe78bc51f503d",
+      "first_core": "C0",
+      "first_core_offset": 4256,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "A0-C1-C0-A1",
+      "bytes": 9440,
+      "hoblist_sha256": "907df4940a7677f3126a7c33232b0f3b76d761beb34ca518a82dea6fb649346c",
+      "first_core": "C1",
+      "first_core_offset": 4256,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "A0-C1-A1-C0",
+      "bytes": 9440,
+      "hoblist_sha256": "59ece05324191a957f4cd3c6b51d81f598706b78a68cfa4b5c9250bda15a1828",
+      "first_core": "C1",
+      "first_core_offset": 4256,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "A0-A1-C0-C1",
+      "bytes": 9440,
+      "hoblist_sha256": "09f2f4bfd7e144ec74809739a396ecfc614614f90433269475984e6f55a82b51",
+      "first_core": "C0",
+      "first_core_offset": 8376,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256,
+        8376
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "A0-A1-C1-C0",
+      "bytes": 9440,
+      "hoblist_sha256": "d8c2a6b202c4da79031c94bed59be78866db8664ca6b16176598795a8b065fd2",
+      "first_core": "C1",
+      "first_core_offset": 8376,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256,
+        8376
+      ],
+      "first_apob": "A0",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x23400000"
+    },
+    {
+      "name": "A1-C0-C1-A0",
+      "bytes": 9440,
+      "hoblist_sha256": "1aa1aea5b14663346e40ca65b3b04399ea95e20a8aeb6c1fa757318464c0ed75",
+      "first_core": "C0",
+      "first_core_offset": 4256,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "A1-C0-A0-C1",
+      "bytes": 9440,
+      "hoblist_sha256": "43c547bd421afff0f3bd0551910d081e3eceaab02c458d37a595c545428e0da6",
+      "first_core": "C0",
+      "first_core_offset": 4256,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "A1-C1-C0-A0",
+      "bytes": 9440,
+      "hoblist_sha256": "90460fdfac88bac4c9db7d26347b020714348474395ca75efaae0a525dad0b9e",
+      "first_core": "C1",
+      "first_core_offset": 4256,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "A1-C1-A0-C0",
+      "bytes": 9440,
+      "hoblist_sha256": "7c6f1ef29585c4c0ea5f6bcfedef670e320bfd0995c3335fd720d4d699adc578",
+      "first_core": "C1",
+      "first_core_offset": 4256,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "A1-A0-C0-C1",
+      "bytes": 9440,
+      "hoblist_sha256": "a629d3bef3198c80f07705aed9875728627a2cf9a0c6db372fb18b5a053b2ef5",
+      "first_core": "C0",
+      "first_core_offset": 8376,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256,
+        8376
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "A1-A0-C1-C0",
+      "bytes": 9440,
+      "hoblist_sha256": "58ad76d3b3423e836621e4331a03051a8747a6478b4b0f5c2776e723a2971aba",
+      "first_core": "C1",
+      "first_core_offset": 8376,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256,
+        8376
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "core-only",
+      "bytes": 1200,
+      "hoblist_sha256": "ad5229d84d20717edfec2531bd660d96a481b7e46b320b7b5f582888911862cf",
+      "first_core": "C1",
+      "first_core_offset": 136,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "first_apob": null,
+      "first_apob_offset": null,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136,
+        664
+      ],
+      "loaded_descriptor_address": null
+    },
+    {
+      "name": "descriptor-only",
+      "bytes": 8384,
+      "hoblist_sha256": "4a77e54345dd664044cd09b64caff0b217fb440297d9178e65a48a900799e0e3",
+      "first_core": null,
+      "first_core_offset": null,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    },
+    {
+      "name": "foreign-guids-only",
+      "bytes": 144,
+      "hoblist_sha256": "eb133b8afa940382c3f67de44705db32e92a698974a7dfe0c1e2523b604a7228",
+      "first_core": null,
+      "first_core_offset": null,
+      "core_guid_comparisons": [
+        56,
+        104
+      ],
+      "first_apob": null,
+      "first_apob_offset": null,
+      "apob_guid_comparisons": [
+        56,
+        104
+      ],
+      "loaded_descriptor_address": null
+    },
+    {
+      "name": "disabled-first",
+      "bytes": 9440,
+      "hoblist_sha256": "1b7501adc4dc1b82d828b46a4ee2059ba603280cd903c5a2ca9c712e4d263cf1",
+      "first_core": "C0",
+      "first_core_offset": 4256,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256
+      ],
+      "first_apob": "Aoff",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": null
+    },
+    {
+      "name": "disabled-later",
+      "bytes": 9440,
+      "hoblist_sha256": "fef77985a0889863b3d7c78b4b7caf25dd33cceba6779411e73735085d721968",
+      "first_core": "C1",
+      "first_core_offset": 4256,
+      "core_guid_comparisons": [
+        56,
+        104,
+        136,
+        4256
+      ],
+      "first_apob": "A1",
+      "first_apob_offset": 136,
+      "apob_guid_comparisons": [
+        56,
+        104,
+        136
+      ],
+      "loaded_descriptor_address": "0x123400000"
+    }
+  ],
+  "evidence_limits": [
+    "Offsets are relative to the first byte of the synthetic PHIT. FC and FA are complete foreign GUID records with a different final byte. CPU is a complete standard CPU HOB.",
+    "Core projection stops at PEI RVA 0x20ee. An absent target leaves eight output marker bytes untouched. Physical CCD, APIC and operating-system CPU identities remain unverified.",
+    "Descriptor support and address loading are observed in both DXE providers. Size is read for the file projection only. The two distinct stored addresses are unmapped and their low 32 bits agree.",
+    "The supported paths stop before external APOB memory is read. Directory acquisition, later topology or diagnostics, confirmed firmware dispatch and boot provenance are outside these observations.",
+    "Current inputs reproduce R3 core projection and R4 descriptor selection on the same complete list. Whether the original PC application joined these records is unresolved."
+  ]
+}

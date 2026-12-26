@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "platform": "W890",
+  "track": "B",
+  "baseline": "ef08469",
+  "action": "board-ec-rails-refresh",
+  "panel": "w890_mb",
+  "editable": false,
+  "hardware_accessed": false,
+  "original_evidence": "docs/validation/r7-w890-b-rea.json",
+  "original_evidence_sha256": "f9c1ec53c8ae86e23ebc48f91ec51f8bfdcff92d7b049b2f1e5d979d23f1b13e",
+  "sources": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "w890_mb::refresh": "0xa3e080",
+      "Rd_ECSMB_Byte": "0x3a4180",
+      "QString::number(int,int)": "0x1431cd0",
+      "ec_observation": "Bank argument 0 at the captured accessors."
+    },
+    "windows": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "w890_mb::refresh": "0xd66680",
+      "Rd_ECSMB_Byte": "0x28db10",
+      "Qt5Core.dll_sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+      "QString::number(int,int)_dll_rva": "0xaec80",
+      "ec_observation": "A register 0xff = 0x00 callback occurs once per byte helper entry, including captures which stop inside that helper. Reissuing the fixed byte command does not repeat this callback."
+    }
+  },
+  "rails_in_input_order": [
+    {"control": "label_14", "caption": "PCH_V105", "address": 34, "command": 1, "base": 1050, "setter": 16},
+    {"control": "label_13", "caption": "PCH_V082", "address": 34, "command": 2, "base": 820, "setter": 15},
+    {"control": "label_16", "caption": "VNN Main", "address": 32, "command": 3, "base": 1020, "setter": 17},
+    {"control": "label_20", "caption": "CPU 3.3V", "address": 32, "command": 2, "base": 3300, "setter": 18},
+    {"control": "label_22", "caption": "PCH_V18A", "address": 32, "command": 1, "base": 1800, "setter": 19}
+  ],
+  "display": "Each returned byte yields base plus ten times its signed-magnitude offset. The original Qt formatter emits a signed decimal integer without a unit suffix. Both sign encodings of zero give the baseline. A label's raw column receives the source byte only when its setter was observed. The staged row separately records every completed byte and its converted integer in read order.",
+  "observation": {
+    "reads": "An ordered prefix of up to five named reads. Each row fixes label, address, command, finite status bytes and data_reg4. A null data byte records a stop at register 4 or before the next required status sample. A later transaction after an incomplete read, extra statuses after reaching register 4 and data ahead of its required status sequence are rejected.",
+    "before_vrm_return": "Optional ordinal 1 through 14, counted after the five byte reads. A stop during any such getter retains all five prior labels.",
+    "after_qt_setters": "Optional number 0 through 18. All fourteen later getter returns precede setter 1. Rail setters are 15 through 19. Earlier rail setters retain their new text, while later setters retain the captured prior text.",
+    "complete": "Five completed bytes with no later cutoff replay all 14 getter returns and 19 setters. A capture may specify at most one later cutoff."
+  },
+  "fixtures": {
+    "analysis/fixtures/r7-w890-b-ec-rails-refresh.json": {
+      "sha256": "6d4c58148f42df1e132e4ce593861f74979f068564e821ebd193733021e78033",
+      "source_build": "linux-1506",
+      "original_case": "ordinary",
+      "projected_raw_in_qt_order": ["129", "1", "255", "2", "131"],
+      "display_in_qt_order": ["810", "1060", "-250", "3320", "1770"],
+      "qt_setters": 19,
+      "selector_writes": 0
+    },
+    "analysis/fixtures/r7-w890-b-ec-rails-partial.json": {
+      "sha256": "1a5664929db76d9dd72e6dcf28dbb8e2fbf955231fe744143df69d5c3ac43163",
+      "source_build": "windows-1506",
+      "original_case": "chained_refreshes.following",
+      "projected_raw_in_qt_order": ["128", "0", "", "", ""],
+      "display_in_qt_order": ["820", "1050", "1350", "2970", "2460"],
+      "qt_setters": 16,
+      "selector_writes": 5
+    }
+  },
+  "implementation_sha256": {
+    "gui/core/r7_w890_b.h": "2112d19aa13dd5ba79c4c5c0f81974055294528b99d87ea7e42ab50fec2c6068",
+    "gui/core/r7_w890_b.cpp": "353ef4b286923ccaf971dbafd04228f44c334bd9ec91cf6410211fe143f5deb5",
+    "gui/tests/r7_w890_b_core_test.cpp": "84b5897eae684d3647a762a941dd93a8c2fd073366caa7b293549a932485286f"
+  },
+  "checks": {
+    "standalone": {
+      "cases": 746,
+      "expected_rejections": 30,
+      "groups": {
+        "fixture_files": 2,
+        "original_named_and_chained": 56,
+        "raw_byte_vectors": 512,
+        "status_and_relaunch_vectors": 108,
+        "getter_setter_and_read_prefixes": 38,
+        "malformed_and_wrong_action_or_edit": 30
+      },
+      "toolchains": ["LLVM-MinGW Clang C++11 -Wall -Wextra -Werror -Wconversion -Wsign-conversion", "MSVC /std:c++14 /W4 /WX"],
+      "count_scope": "One corpus, run successfully with both toolchains."
+    },
+    "public_core": {
+      "normal_entry": "decodeBoardPanelCapture",
+      "rejected_edit_entry": "simulateBoardPanelEdit",
+      "registration": "Project dispatcher at ef08469 with this action registered in a private build.",
+      "original_panel_cases_matched": 568,
+      "by_edition": {"elf": {"raw_domain": 256, "named": 26, "chained": 2}, "windows": {"raw_domain": 256, "named": 26, "chained": 2}},
+      "domain_digest_each_edition": "68372f4cadcac9e42ed8034526035995528d84ff5475bfceaa31f6bf271ba2d2",
+      "domain_projection": "Actual input bytes and status lists, staged integers, visible label texts in read order, and observed rail setters in publication order. All 256 possible data bytes and 128 immediate-ready status bytes occur in each of the five positions.",
+      "additional_invocations": {"fixture_files": 2, "legacy_rails_refresh_fixture_parity": 1, "rejected_envelope_or_sample": 7, "rejected_edits": 2, "same_process_valid_after_rejection": 1},
+      "total_calls": 581
+    },
+    "pinned_original_recheck": {"original_panel_replays": 568, "original_qstring_format_replays": 1034, "existing_report_reproduced": true}
+  },
+  "legacy_quirk": ["w790_rail_ec_byte_timeout"],
+  "limits": "All EC, VRM and QWidget observations use captures or original replay callbacks. Physical units, electrical values, freshness, EC wait duration, driver behavior and physical bus traffic remain unmeasured."
+}

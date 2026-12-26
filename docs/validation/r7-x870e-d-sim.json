@@ -1,0 +1,295 @@
+{
+  "schema": "octool.r7.x870e.d.simulation.v1",
+  "platform": "ASUS ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "track": "D",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "firmware_evidence": "docs/validation/r7-x870e-d-rea.json",
+  "source_identities": {
+    "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "firmware_modules": {
+      "producer": {
+        "sha256": "7464250e2d6f8e3268af5da403997d57c86485ef86b25a23bc2b4af6abc65f1f",
+        "role": "IA32 TE. Replayed core GUID stores 0x7e8..0x80a (exclusive), descriptor GUID stores 0x1257..0x1279. Static checks tie 0x66d and 0x118a publications, selector 0x61 at 0x11d1 and call to directory 0x4552."
+      },
+      "consumer": {
+        "sha256": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6",
+        "role": "IA32 TE 0x1f7b, 0x434a; comparison call 0x4328, selected 0x1fd3, target-local rows projected through 0x20ee."
+      },
+      "pei_core": {
+        "sha256": "7530328588b4a385c8c75d500b59245badc9237c9020a574cc61dcbc8f850a58",
+        "role": "IA32 TE GetHobList service 0x32af called through original table +0x30."
+      },
+      "dxe_a": {
+        "sha256": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295",
+        "role": "x64 PE 0x2bb0 caller, 0x99c GUID walker, support byte at 0x2c11 and address load at 0x2c1a. Stops before 0x2c1e."
+      },
+      "dxe_b": {
+        "sha256": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4",
+        "role": "x64 PE 0x2b20 caller, 0x9e4 GUID walker, support byte at 0x2b81 and address load at 0x2b8a. Stops before 0x2b8e."
+      }
+    },
+    "application": {
+      "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "role": "The X870 panel label is independently referenced by ELF MainWindow::on_actionVRM_triggered at RVA 0x8ea009 and by the Windows handler at RVA 0xbe4c97. Direct application ownership of this HOB combination is unresolved."
+    },
+    "lookup_tool_sha256": "33e3377a3df95b4e9126bf7c1e908edd7e34f8b426b908ed0ed48909da0c8417",
+    "lookup_report_sha256": "02f8c82822fbe872f085dd9ba03140907b99ea771ff03bdf72dd9581233522e8"
+  },
+  "baseline_comparison": "R3 selected the PEI core-status record and R4 selected the DXE APOB descriptor separately. The paired complete-list view records each GUID comparison in order, the first selection of each reader, native target-local rows and the distinct recorded and support-gated descriptor address.",
+  "format": {
+    "file": "binary PI HOB list",
+    "maximum_bytes": 1048576,
+    "initial_handoff_table_bytes": 56,
+    "record_alignment": 8,
+    "final_end_record_bytes": 8,
+    "guid_record_minimum_bytes": 24,
+    "core_record_bytes": 528,
+    "descriptor_minimum_bytes": 40,
+    "traversal": "A complete header walk verifies aligned lengths, reserved words and the final END. Each GUID search stops on its own first full 16-byte match. A missing GUID or zero descriptor support remains observable. Only the selected payloads populate fields.",
+    "guid_core_status": "0cdfa7da-0d0b-41f0-b98b-0f6359c0857f",
+    "guid_apob_descriptor": "30b174f3-7712-4cca-bd13-d0b8a8801997"
+  },
+  "routes": {
+    "cli_hob_list": "amd-core-status-decode --hob-list analysis/fixtures/r7-x870e-d-mixed-target1-first.hoblist",
+    "cli_descriptor_hob": "amd-topology-decode --file analysis/fixtures/granite-apob-pair-r4.apob --apob-instance 0x102 --descriptor-hob analysis/fixtures/r7-x870e-d-mixed-dual-first.hoblist",
+    "gui": "AMD tuning / SMU and curves / HOB list / Open firmware core status…; optional Compare APOB descriptor HOB… can display the same summary",
+    "cli_member": "hob_guid_lookups",
+    "editable": false
+  },
+  "samples": [
+    {
+      "file": "analysis/fixtures/r7-x870e-d-mixed-target1-first.hoblist",
+      "source_order": "C1-A0-C0-A1",
+      "sha256": "937b799c4ec8ba0a3c22e819d50633cd07b63f96083f97e67c216b5307270e73",
+      "captured_bytes": 9440,
+      "end_offset": 9432,
+      "core_status": {
+        "found": true,
+        "record_offset": 136,
+        "guid_comparisons": [
+          56,
+          104,
+          136
+        ],
+        "presence_mask": 2,
+        "target_local_states": [
+          null,
+          [
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            1
+          ]
+        ]
+      },
+      "apob_descriptor": {
+        "found": true,
+        "record_offset": 664,
+        "guid_comparisons": [
+          56,
+          104,
+          136,
+          664
+        ],
+        "support_byte": 1,
+        "declared_bytes": 488,
+        "recorded_address": "0x23400000",
+        "loaded_address": "0x23400000"
+      },
+      "same_boot_verified": false,
+      "mp5_commit_verified": false,
+      "physical_core_binding_verified": false,
+      "installed_dxe_provider_verified": false,
+      "pointer_dereferenced": false,
+      "hardware_accessed": false
+    },
+    {
+      "file": "analysis/fixtures/r7-x870e-d-mixed-dual-first.hoblist",
+      "source_order": "A1-C0-A0-C1",
+      "sha256": "43c547bd421afff0f3bd0551910d081e3eceaab02c458d37a595c545428e0da6",
+      "captured_bytes": 9440,
+      "end_offset": 9432,
+      "core_status": {
+        "found": true,
+        "record_offset": 4256,
+        "guid_comparisons": [
+          56,
+          104,
+          136,
+          4256
+        ],
+        "presence_mask": 3,
+        "target_local_states": [
+          [
+            2,
+            2,
+            0,
+            2,
+            2,
+            2,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0
+          ]
+        ]
+      },
+      "apob_descriptor": {
+        "found": true,
+        "record_offset": 136,
+        "guid_comparisons": [
+          56,
+          104,
+          136
+        ],
+        "support_byte": 1,
+        "declared_bytes": 536,
+        "recorded_address": "0x123400000",
+        "loaded_address": "0x123400000"
+      },
+      "same_boot_verified": false,
+      "mp5_commit_verified": false,
+      "physical_core_binding_verified": false,
+      "installed_dxe_provider_verified": false,
+      "pointer_dereferenced": false,
+      "hardware_accessed": false
+    }
+  ],
+  "original_comparison": {
+    "native_source": "docs/validation/r7-x870e-d-rea.json",
+    "ordinary_complete_files": 29,
+    "independently_permuted_duplicate_orders": 24,
+    "other_native_cases": [
+      "core-only",
+      "descriptor-only",
+      "foreign-guids-only",
+      "disabled-first",
+      "disabled-later"
+    ],
+    "core_guid_comparisons": 105,
+    "apob_guid_comparisons_per_dxe_provider": 103,
+    "independent_first_match_combinations": [
+      {
+        "core": "C0",
+        "apob": "A0",
+        "orders": 6
+      },
+      {
+        "core": "C0",
+        "apob": "A1",
+        "orders": 6
+      },
+      {
+        "core": "C1",
+        "apob": "A0",
+        "orders": 6
+      },
+      {
+        "core": "C1",
+        "apob": "A1",
+        "orders": 6
+      }
+    ],
+    "match_criteria": [
+      "full input SHA-256",
+      "ordered GUID comparison offsets for each lookup",
+      "selected record offsets",
+      "presence mask and projected rows for present targets",
+      "APOB support byte",
+      "file-declared size",
+      "full recorded address",
+      "support-gated address load"
+    ]
+  },
+  "verification": {
+    "source_test": "gui/tests/r7_x870e_d_core_test.cpp",
+    "original_replay": {
+      "command": "python -X utf8 analysis/tools/replay-r7-x870e-d.py --check docs/validation/r7-x870e-d-rea.json",
+      "matched": true,
+      "complete_lists": 29,
+      "pei_lookup_calls": 29,
+      "dxe_lookup_calls": 58,
+      "total_original_lookup_calls": 87,
+      "producer_guid_copy_slices": 2,
+      "dynamic_lookup_instructions": {
+        "pei_core_service": 174,
+        "pei_consumer": 12888,
+        "dxe_a": 3649,
+        "dxe_b": 3649
+      },
+      "scope": "Re-executed the same 87 original lookup cases as track 38. These are not additional distinct native cases."
+    },
+    "strict_cpp11": {
+      "toolchain": "LLVM MinGW clang++",
+      "flags": "-std=c++11 -pedantic-errors -Wall -Wextra -Werror -Wconversion -Wsign-conversion",
+      "exit_code": 0,
+      "projection_cases": 29,
+      "existing_file_core_entry_calls": 4,
+      "canonical_files": 2,
+      "accepted_additional_file_cases": [
+        "disabled descriptor retains recorded address while skipping the load",
+        "later duplicate payload ignored",
+        "complete list exactly 1 MiB"
+      ],
+      "rejected_file_cases": [
+        "empty",
+        "standalone GUID HOB",
+        "larger than 1 MiB",
+        "incomplete final HOB",
+        "trailing byte after END",
+        "nonzero reserved header word",
+        "misaligned HOB length",
+        "short nonmatching GUID header",
+        "first matching core payload inconsistent",
+        "first matching descriptor too short"
+      ]
+    },
+    "file_probe": {
+      "mode": "isolated ordinary binary file entry linked to product core",
+      "subprocesses": 29,
+      "sha256_verified_inputs": 29,
+      "compared": [
+        "full input SHA-256",
+        "ordered GUID comparison offsets for each lookup",
+        "selected record offsets",
+        "presence mask and projected rows for present targets",
+        "APOB support byte",
+        "file-declared size",
+        "full recorded address",
+        "support-gated address load"
+      ],
+      "exit_code": 0
+    }
+  },
+  "legacy_quirk": {
+    "id": "x870e_apob_descriptor_size_ignored",
+    "new_count": 0,
+    "evidence": "Both supported DXE lookup slices read support and the address. The supplied 488-byte APOB container also decodes through the existing topology entry when the selected descriptor reports 536 bytes."
+  },
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "physical_core_binding_verified": false,
+  "installed_dxe_provider_verified": false,
+  "pointer_dereferenced": false,
+  "evidence_limits": [
+    "The retained ordinary files are controlled mixed lists from the replay of BIOS 2503. Boot provenance, installed DXE provider, physical CCD/APIC/OS identity and MP5 completion remain unresolved.",
+    "The two application anchors identify the X870 VRM label. This paired view projects independent firmware lookups. Common ownership in the original desktop application remains unresolved.",
+    "The native lookups stopped before any use of captured external addresses. Additional APOB topology comes from a separate, caller-supplied container at the existing topology entry.",
+    "Shared GUI/CLI registration and final integrated runtime testing belong to the R7 integration tracks."
+  ]
+}

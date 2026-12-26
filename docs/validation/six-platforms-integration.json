@@ -1,0 +1,397 @@
+{
+  "schema": 1,
+  "local_date": "2026-12-08",
+  "source_commit": "269cc5fce1c451a6e83f724c4b7f68d5abb0756a",
+  "architecture": "Linux x86_64",
+  "guest": "Ubuntu 24.04.5 LTS, Linux 6.8.0-151-generic, QEMU 11.1.0 TCG",
+  "test_network": "none",
+  "host_device_passthrough": false,
+  "hardware_tests": "Injected transports or capture files for all six platform actions",
+  "physical_hardware_acceptance": "pending on all six platforms",
+  "source_audit": {
+    "source_commit": "269cc5fce1c451a6e83f724c4b7f68d5abb0756a",
+    "qmake_staged_files_match_committed_git_blobs": 229,
+    "cli_translation_units_checked": [
+      "cli/commands.cpp",
+      "cli/json.cpp",
+      "cli/main.cpp",
+      "cli/tests.cpp"
+    ],
+    "stale_cli_objects": [],
+    "gui_source_tar_sha256": "1c9b030b60bf0162d0305b7226b4d47b47528c1af1a2f99fd81b10b2c49a0b57"
+  },
+  "cli_process": {
+    "binary": {
+      "sha256": "af1073870bbce2e7fa5324ad1c81cc44bd23a54a28e8023f66e9a94ec2b040f7",
+      "bytes": 7287472,
+      "interpreter": "/lib64/ld-linux-x86-64.so.2",
+      "needed": [
+        "libm.so.6",
+        "libpthread.so.0",
+        "libc.so.6",
+        "libdl.so.2",
+        "ld-linux-x86-64.so.2"
+      ]
+    },
+    "build": "Zig 0.15.2 C++11, x86_64-linux-gnu.2.17, -O2 -UNDEBUG -Wall -Wextra -Werror",
+    "clock": "QEMU TCG single vCPU, -icount shift=0,align=off,sleep=off",
+    "six_platform_processes": 36,
+    "six_platform_exit": 0,
+    "test": "cli/test_six_platforms.py",
+    "test_sha256": "6e65edc62255afb0a988f45dbd79ba046ac4b0f09d21feec7da94855297ee2d8",
+    "legacy_test": "cli/test_process.py",
+    "legacy_test_sha256": "f928530da2a7012285f6172277854b53821e05b517bdc90f997d43ddfe052aee",
+    "legacy_script_unchanged": true,
+    "legacy_emitter_timeout_seconds": 60,
+    "legacy_json_reports": 1780,
+    "legacy_exit": 0,
+    "legacy_elapsed_guest_seconds": 59,
+    "umc_boundary_bytes": 65536,
+    "nonblocking_fifo_case": true,
+    "trace": ".tmp-codex/six-integration/reports/full-cli-serial.log",
+    "trace_sha256": "804d4dd1e4531fefe6fe13b46ef65aadc592d6c17dfd7ba135fb0437831837d5"
+  },
+  "linux_core": {
+    "passed_executables": [
+      "board_w790",
+      "board_w890",
+      "board_wrx90e",
+      "board_trx50",
+      "intel_memory",
+      "amd_granite_shaper"
+    ],
+    "intel_memory_groups": 37,
+    "granite_shaper_groups": 23,
+    "exit": 0,
+    "trace": ".tmp-codex/six-integration/reports/core-serial.log",
+    "trace_sha256": "48ea95f8cb0cd6b66478e2d557a51bfabfd500c0f3ebc7c9fae1f12faf4fcd1b"
+  },
+  "ubuntu_qt": {
+    "qt": "Qt 5.15.13 system shared libraries",
+    "compiler": "Ubuntu GCC 13.3.0-6ubuntu2~24.04.1",
+    "qmake": "3.1",
+    "project": "gui/tests/regression.pro",
+    "platform_plugin": "offscreen",
+    "test": "gui/tests/regression.cpp",
+    "test_slot": "sixPlatformOfflineControls",
+    "test_sha256": "44ec7e4e1b83e2d4615c4a8bd74f0deef2de1ecdf063994d2cc65d94154749d2",
+    "regression_elf_sha256": "89e42de61f1247c70ae00dd3be987b87b398f08de7d5eda3aff1b837e9f2cadb",
+    "clean_build_seconds": 285,
+    "focused": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 766
+    },
+    "full_C_locale": {
+      "passed": 276,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 255382
+    },
+    "full_C_UTF_8_locale": {
+      "passed": 276,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 253972
+    },
+    "font": "DejaVu Sans",
+    "full_trace": ".tmp-codex/six-integration/reports/qt-final.log",
+    "full_trace_sha256": "db83efc74fe459974a2f863b944f9a5caba9bf1d95d436e1ab932ac0f519385d"
+  },
+  "el8_qt": {
+    "qt": "Qt 5.15.18 static release SDK, GNU C++ ABI, qoffscreen",
+    "sdk_sha256": "83bc2ba0b867df8944e5b27b1f23048d1694c2917a8c89c49f6712860a81f4c4",
+    "focused": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 3707
+    },
+    "full": {
+      "passed": 276,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "milliseconds": 195631
+    },
+    "full_exit": 0,
+    "full_raw_trace_sha256": "888023d352c6a3a7122e99112266c4e8ff86e3f1545821dc11d315210676591f",
+    "full_gzip_sha256": "6d3386b9053dc721773d2e77da8e853e690dbc553e1dfc2595e28bea8328e71a",
+    "evidence": ".tmp-codex/six-qt-cross/validated/offscreen-qt-5.15.18.json"
+  },
+  "normal_file_dialogs": {
+    "platform_plugin": "offscreen",
+    "control": "Real QPushButton press plus QFileDialog file selection and acceptance",
+    "results": [
+      "w790-rails-refresh = 790",
+      "board-w890-vrm-ec-refresh = 50%",
+      "board-wrx90e-clocks-refresh = 100",
+      "board-trx50-loadline-apply = Accepted by simulation",
+      "z790-adl-timings-simulated = 3 / 18",
+      "x870e = 0x8000000100000100 / bit 8 set / BIOS 2503 / SMU 98.84.0"
+    ],
+    "mock_register_or_cpuid_calls": 0,
+    "exit": 0,
+    "trace": ".tmp-codex/six-integration/reports/gui-open.log",
+    "trace_sha256": "5f230b851fb23848c11af5a6098b597c6644425db60a172e5fd289e262350905",
+    "successful_serial_sha256": "7571816a1c267895d312f9610487c0d29dcfc93802da494e39e8bd22edd57243",
+    "successful_serial": ".tmp-codex/six-integration/reports/xvfb-package-serial.log",
+    "repeated_dialog_driver": {
+      "exit": 124,
+      "diagnostic": "A repeated multi-window test driver timed out while reopening file dialogs in the reused guest. The preceding complete run selected and checked all six fixtures.",
+      "resolution": "The instrumented probe observed Qt reducing an absolute path to its basename and including ancestor directories in selectedFiles(). The persistent driver pastes the full path with QTest, checks the sole regular file after path resolution and presses Open once. Both independent settings directories completed all six reads."
+    },
+    "desktop_recheck": {
+      "executable_sha256": "5e2ed79f5abce5c29b61fe5b10dc30ff2e1f8a42aaca120b2713fd716e3bb050",
+      "qmake_driver_sources": {
+        "analysis/tools/qt-board-file-dialog/driver.cpp": "df15f2206d88206a757dc89806832722191145946776f120223a3fe846850ca1",
+        "analysis/tools/qt-board-file-dialog/driver.pro": "0439da17c4f2779823ccf94520328cde468391922f83665d69e7d5cb8b9b7c58",
+        "analysis/tools/qt-board-file-dialog/metadata.json": "c6d114dbb99dac700c4c035e98ff5f701e690755d1c04801b7981e9d3ea592bc",
+        "analysis/tools/qt-board-file-dialog/README.md": "ca344f74e4b5da73380a6dffbad11ff9a67e4f3601b6269a9187a00f61ac8002"
+      },
+      "qt": "System Qt 5.15.13, QTest on the production desktop ELF",
+      "display": "Xvfb :37 -screen 0 1440x1000x24 -nolisten tcp -ac",
+      "runtime_environment": {
+        "LC_ALL": "C.UTF-8",
+        "QT_QPA_PLATFORM": "xcb",
+        "QT_STYLE_OVERRIDE": "SixQA",
+        "QT_PLUGIN_PATH": "/qa-check/plugins",
+        "SIX_FIXTURE_DIR": "/mnt/fixtures (driver default)",
+        "SIX_DIALOG_RUN": "A or B",
+        "uid": 65534
+      },
+      "build_arguments": [
+        "qmake /mnt/driver.pro DESTDIR=/qa-check/plugins/styles CONFIG-=release CONFIG+=debug QMAKE_CXXFLAGS_DEBUG=-O0 -g0",
+        "make -j2"
+      ],
+      "input": "QTest focus, Ctrl+A, Ctrl+V of an absolute path, then one enabled Open click after canonical file selection",
+      "runs": [
+        {
+          "run": "A",
+          "xdg_config_home": "/qa-check/run-A-2ttUeD/config",
+          "exit": 0,
+          "windows": [
+            {
+              "dialog_title": "Open board capture",
+              "pasted_absolute_path": "/mnt/fixtures/w790-rails-refresh.json",
+              "file_name_editor": "w790-rails-refresh.json",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "790"
+            },
+            {
+              "dialog_title": "Open board capture",
+              "pasted_absolute_path": "/mnt/fixtures/board-w890-vrm-ec-refresh.json",
+              "file_name_editor": "board-w890-vrm-ec-refresh.json",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "50%"
+            },
+            {
+              "dialog_title": "Open board capture",
+              "pasted_absolute_path": "/mnt/fixtures/board-wrx90e-clocks-refresh.json",
+              "file_name_editor": "board-wrx90e-clocks-refresh.json",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "100"
+            },
+            {
+              "dialog_title": "Open board capture",
+              "pasted_absolute_path": "/mnt/fixtures/board-trx50-loadline-apply.json",
+              "file_name_editor": "board-trx50-loadline-apply.json",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "Accepted by simulation"
+            },
+            {
+              "dialog_title": "Open Intel memory snapshot",
+              "pasted_absolute_path": "/mnt/fixtures/z790-adl-timings-simulated.json",
+              "file_name_editor": "z790-adl-timings-simulated.json",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "3/18"
+            },
+            {
+              "dialog_title": "Open Granite Shaper configuration or SMU save area",
+              "pasted_absolute_path": "/mnt/fixtures/x870e-simulated-save-area.bin",
+              "file_name_editor": "x870e-simulated-save-area.bin",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "0x8000000100000100 / bit 8 set / BIOS 2503"
+            }
+          ]
+        },
+        {
+          "run": "B",
+          "xdg_config_home": "/qa-check/run-B-kBgnPo/config",
+          "exit": 0,
+          "windows": [
+            {
+              "dialog_title": "Open board capture",
+              "pasted_absolute_path": "/mnt/fixtures/w790-rails-refresh.json",
+              "file_name_editor": "w790-rails-refresh.json",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "790"
+            },
+            {
+              "dialog_title": "Open board capture",
+              "pasted_absolute_path": "/mnt/fixtures/board-w890-vrm-ec-refresh.json",
+              "file_name_editor": "board-w890-vrm-ec-refresh.json",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "50%"
+            },
+            {
+              "dialog_title": "Open board capture",
+              "pasted_absolute_path": "/mnt/fixtures/board-wrx90e-clocks-refresh.json",
+              "file_name_editor": "board-wrx90e-clocks-refresh.json",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "100"
+            },
+            {
+              "dialog_title": "Open board capture",
+              "pasted_absolute_path": "/mnt/fixtures/board-trx50-loadline-apply.json",
+              "file_name_editor": "board-trx50-loadline-apply.json",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "Accepted by simulation"
+            },
+            {
+              "dialog_title": "Open Intel memory snapshot",
+              "pasted_absolute_path": "/mnt/fixtures/z790-adl-timings-simulated.json",
+              "file_name_editor": "z790-adl-timings-simulated.json",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "3/18"
+            },
+            {
+              "dialog_title": "Open Granite Shaper configuration or SMU save area",
+              "pasted_absolute_path": "/mnt/fixtures/x870e-simulated-save-area.bin",
+              "file_name_editor": "x870e-simulated-save-area.bin",
+              "open_enabled": true,
+              "open_clicks": 1,
+              "display": "0x8000000100000100 / bit 8 set / BIOS 2503"
+            }
+          ]
+        }
+      ],
+      "matched_file_selections": 12,
+      "product_read_failures": 0,
+      "trace": ".tmp-codex/six-integration/reports/desktop-dialog-recheck.log",
+      "trace_sha256": "92c4aadb268f9090495f7603d43cd3b6b08bf7893df11bb23d22e32d0b0095fd",
+      "initial_driver_evidence": [
+        ".tmp-codex/six-integration/reports/desktop-dialog-editor-title.log",
+        ".tmp-codex/six-integration/reports/desktop-dialog-ancestor-selection.log"
+      ]
+    }
+  },
+  "desktop": {
+    "project": "gui/octool.pro",
+    "implementation": "Qt 5.15.13 and Ubuntu GCC 13.3.0, qmake CONFIG+=debug, -O0 -g0",
+    "object_reuse": "Shared production panel and core objects from the same QMake/GCC build; the desktop target compiles main.cpp and links without QtTest",
+    "binary": {
+      "sha256": "5e2ed79f5abce5c29b61fe5b10dc30ff2e1f8a42aaca120b2713fd716e3bb050",
+      "bytes": 5678616,
+      "interpreter": "/lib64/ld-linux-x86-64.so.2",
+      "needed": [
+        "libQt5Widgets.so.5",
+        "libQt5Gui.so.5",
+        "libQt5Core.so.5",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    "path": "dist/six-platform-panel-recovery-269cc5f/octool",
+    "cli_path": "dist/six-platform-panel-recovery-269cc5f/octool-cli",
+    "hash_manifest": "dist/six-platform-panel-recovery-269cc5f/SHA256SUMS",
+    "usage": "dist/six-platform-panel-recovery-269cc5f/README.md",
+    "platform_plugin": "xcb",
+    "display": "Xvfb 1440x1000x24, TCP disabled, guest UID 65534",
+    "actual_window_pngs": 20,
+    "diagnose": {
+      "affinity_error": 0,
+      "allowed_cpus": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "architecture": "x86_64",
+      "cpu_model": "QEMU TCG CPU version 2.5+",
+      "helper_installed": false,
+      "kernel": "6.8.0-151-generic",
+      "module_loaded": false,
+      "online_cpus": 4,
+      "os": "Ubuntu 24.04.5 LTS",
+      "register_access_tested": false,
+      "version": "2.0.1"
+    },
+    "qt_runtime_dependencies": ".tmp-codex/six-integration/reports/desktop-ldd.log",
+    "xcb_runtime_dependencies": ".tmp-codex/six-integration/reports/xcb-ldd.log",
+    "xcb_dependencies_resolved": true
+  },
+  "original_replay_fixtures": {
+    "firmware": "ASUS ProArt X870E-CREATOR WIFI BIOS 2503 / SMU 98.84.0",
+    "generator": "analysis/tools/firmware-granite-shaper-feature-mask.py",
+    "format": "Qt qCompress (4-byte big-endian uncompressed size followed by standard zlib)",
+    "fresh": {
+      "path": "analysis/fixtures/granite-shaper-feature-mask-fresh.qz",
+      "raw_bytes": 534400,
+      "raw_sha256": "b392cd155ddeb786a46931e5ac184b3d90f14a60a95b74904d79537ad4d383d4"
+    },
+    "reversed": {
+      "path": "analysis/fixtures/granite-shaper-feature-mask-reversed.qz",
+      "raw_bytes": 557544,
+      "raw_sha256": "d4612850c5647853426766b710bf72068a852fdc995276a307f34a9d9a59555a"
+    }
+  },
+  "reusable_vm": {
+    "path": ".tmp-codex/six-integration/vm/ubuntu-noble-qt5.qcow2",
+    "bytes": 545849344,
+    "sha256": "2b055920c22630ed6bd64555fd77e1174c4eb4ac340beb617f455644b0fe893b",
+    "standalone_qcow2": true,
+    "backing_file": null,
+    "virtual_bytes": 12884901888,
+    "independent_boot_verified": true,
+    "boot_trace": ".tmp-codex/six-integration/reports/verify-vm-serial.log",
+    "kernel": {
+      "path": ".tmp-codex/six-integration/vm/boot-kernel/vmlinuz",
+      "bytes": 15128968,
+      "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be"
+    },
+    "initrd": {
+      "path": ".tmp-codex/six-integration/vm/boot-kernel/initrd.img",
+      "bytes": 15106048,
+      "sha256": "85548ac86ecc5dbd1b587062d765e298a074ac972d88d0e6a0c918d7ffbf145b"
+    },
+    "retains": "Ubuntu GCC, qmake, system Qt, Xvfb and fonts; test and build workspaces removed"
+  },
+  "reproduce_from_checkout": [
+    "cmake -S cli -B .tmp-codex/cli -DBUILD_TESTING=ON",
+    "cmake --build .tmp-codex/cli",
+    "ctest --test-dir .tmp-codex/cli -R cli_six_platforms --output-on-failure",
+    "ctest --test-dir .tmp-codex/cli -R cli_process --output-on-failure",
+    "In a project-local empty Qt build directory, run qmake against gui/tests/regression.pro and make",
+    "QT_QPA_PLATFORM=offscreen ./gui-regression sixPlatformOfflineControls",
+    "LC_ALL=C.UTF-8 QT_QPA_PLATFORM=offscreen ./gui-regression"
+  ],
+  "other_validation": "six-platforms-local.json",
+  "retained_local_cache": {
+    "root": ".tmp-codex/six-integration",
+    "total_bytes": 576339644,
+    "evidence_directory": ".tmp-codex/six-integration/reports",
+    "evidence_files": 26,
+    "evidence_bytes": 255284,
+    "vm_and_boot_files": "reusable_vm",
+    "disposable_overlays_isos_downloads_and_build_trees_removed": true
+  }
+}

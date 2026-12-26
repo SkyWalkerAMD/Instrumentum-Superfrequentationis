@@ -1,0 +1,511 @@
+{
+  "schema": 1,
+  "baseline": "51135ba0100e2c89391769a1963b26ecea930096",
+  "hardware_accessed": false,
+  "original_file_sha256": {
+    "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "windows": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "wrx90_cap": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+    "mbec": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+    "mec1701": "e4cea57c9e8698226c62e2d5c194965fd83b6ce2f540f228cd6fbb33e3cc8044",
+    "x870e_cap": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "smu": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "mp5": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+    "dxe_a": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295",
+    "dxe_b": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4"
+  },
+  "digest_encoding": "Original binary bytes; tracked text and JSON digests use canonical LF.",
+  "tracks": {
+    "w790-a": {
+      "original_report_sha256": "cbc5bd5dee5747bd6640e38c517df50377b3572103e5d08502def95f5ec88602",
+      "simulation_report_sha256": "37421d8434bde149b95d4d08e3b152c389c626da0a9a54d9f3f9fdce9bb1fb42",
+      "native_replay_cases": 55,
+      "reported_core_simulation_cases": 93,
+      "original_ranges_verified": {
+        "elf": {
+          "byte_windows": 4,
+          "hashed_spans": 10
+        },
+        "windows": {
+          "byte_windows": 4,
+          "hashed_spans": 4
+        }
+      },
+      "fixture_files": [
+        "board-w790-faon-ehv-ocp-apply.json",
+        "board-w790-faon-ehv-ocp-rejected-select.json"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "applied_after_discard": [
+          "r4_w790_a.cpp"
+        ],
+        "mixed_ehv_loadline_page": [
+          "r4_w790_a.cpp"
+        ],
+        "nonempty_invalid_edit_writes_zero": [
+          "r4_w790_a.cpp"
+        ],
+        "w790_ocp_rejected_select_uses_prior_page": [
+          "r4_w790_a.cpp"
+        ],
+        "word_ready_on_poll_51_reissues": [
+          "r4_w790_a.cpp"
+        ],
+        "word_timeout_uses_return_registers": [
+          "r4_w790_a.cpp"
+        ]
+      }
+    },
+    "w790-b": {
+      "original_report_sha256": "9cda99b8dfe9ec7aba7de698b8eeeb2b6dd3957e39afc386707e4f1ccdc3b305",
+      "simulation_report_sha256": "f9d77e964b83930de0c4a0f9e2f2c14e9259a23d48726e406272a7a7412092c2",
+      "native_replay_cases": 78,
+      "reported_core_simulation_cases": 148,
+      "original_ranges_verified": {
+        "elf": {
+          "byte_windows": 0,
+          "hashed_spans": 6
+        },
+        "windows": {
+          "byte_windows": 0,
+          "hashed_spans": 2
+        }
+      },
+      "fixture_files": [
+        "board-w790-rails-apply.json"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "w790_rail_applied_after_refusal": [
+          "r4_w790_b.cpp"
+        ],
+        "w790_rail_ec_byte_timeout": [
+          "r4_w790_b.cpp"
+        ],
+        "w790_rail_offset_byte_wrap": [
+          "r4_w790_b.cpp"
+        ],
+        "w790_rail_unchecked_qt_input": [
+          "r4_w790_b.cpp"
+        ]
+      }
+    },
+    "w890-a": {
+      "original_report_sha256": "b5cebfe91a00501bb16a8c28cc5952c943afdb285921bd82bc2b1a910047efb3",
+      "simulation_report_sha256": "20ba85fef9099c9aae06a91cf63a85cd605af97021fd3affa5fe8fba039f90a4",
+      "native_replay_cases": 61,
+      "reported_core_simulation_cases": 147,
+      "original_ranges_verified": {
+        "elf": {
+          "byte_windows": 42,
+          "hashed_spans": 19
+        }
+      },
+      "fixture_files": [
+        "board-w890-vrm-dual-ec-refresh.json",
+        "board-w890-vrm-mc-ec-refresh.json",
+        "board-w890-vrm-mc-refresh.json"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "temperature slot 4": [
+          "r4_w890_a.cpp"
+        ],
+        "short EC reply": [
+          "board_w890.cpp"
+        ]
+      }
+    },
+    "w890-b": {
+      "original_report_sha256": "6cc22f6728f5897ef290c2a15e891d58d1c9f6c1bc65bdf1c66e25d91b2f7fe5",
+      "simulation_report_sha256": "5548d65da07ef6a20c82065d5f1405f9b3ebaa28cacc96a1d761f32e3f63bc9b",
+      "native_replay_cases": 263,
+      "reported_core_simulation_cases": 325,
+      "original_ranges_verified": {
+        "elf": {
+          "byte_windows": 31,
+          "hashed_spans": 12
+        }
+      },
+      "fixture_files": [
+        "board-w890-vrm-address-probe.json"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "w890_b4_probe_also_routes_b0": [
+          "r4_w890_b.cpp"
+        ],
+        "w890_probe_uses_status_after_unchecked_writes": [
+          "r4_w890_b.cpp"
+        ]
+      }
+    },
+    "wrx90-a": {
+      "original_report_sha256": "4401a950e377f023dc6220294ddb4e2ba5ae5c00447d5128393069f376b00120",
+      "simulation_report_sha256": "acb8a561afc0e33dee81eac9540aaf2fcd63f3fa18d01adcb7c6a88ae89153e0",
+      "native_replay_cases": 17,
+      "reported_core_simulation_cases": 50,
+      "original_ranges_verified": {
+        "elf": {
+          "byte_windows": 7,
+          "hashed_spans": 0
+        },
+        "mbec": {
+          "byte_windows": 31,
+          "hashed_spans": 0
+        }
+      },
+      "fixture_files": [
+        "board-wrx90e-tmc-firmware-1405.json"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "wrx90e_tmc_equal_active_keeps_pending_target": [
+          "r4_wrx90_a.cpp"
+        ],
+        "2400": [
+          "r4_wrx90_a.cpp"
+        ]
+      },
+      "additional_original_host_replays": 14,
+      "firmware_instruction_source": "Ghidra 12.2 8051:BE:16:default SLEIGH"
+    },
+    "wrx90-b": {
+      "original_report_sha256": "9e435b6a562f5436335a14b40292838599dbc838ae4ea34eadcc1da1539c4a66",
+      "simulation_report_sha256": "9b817851d10fc3f0ebe3b56fe2045c081d7d89c4b9386c97e7eaf02d931c582c",
+      "native_replay_cases": 270,
+      "reported_core_simulation_cases": 551,
+      "original_ranges_verified": {
+        "elf": {
+          "byte_windows": 30,
+          "hashed_spans": 13
+        }
+      },
+      "fixture_files": [
+        "board-wrx90e-constructor-probes.json"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "low five bits": [
+          "r4_wrx90_b.cpp"
+        ],
+        "Rejected page": [
+          "r4_trx50_a.cpp"
+        ]
+      }
+    },
+    "trx50-a": {
+      "original_report_sha256": "d3b0e9c0a08c54b6d5c0ae6606ced6e4dc9901ab0ce5ab988f8a51bada84ef56",
+      "simulation_report_sha256": "b3a2bff05d5e1cd6e8c0e25c43d7222b94bbd1bf2ffef85d236a8184bd9442d5",
+      "native_replay_cases": 34,
+      "reported_core_simulation_cases": 138,
+      "original_ranges_verified": {
+        "elf": {
+          "byte_windows": 32,
+          "hashed_spans": 12
+        }
+      },
+      "fixture_files": [
+        "board-trx50-clocks-init-refresh.json"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "rejected selector": [
+          "r4_trx50_a.cpp"
+        ],
+        "hidden CLK0": [
+          "r4_trx50_a.cpp"
+        ],
+        "typed CLK": [
+          "r4_trx50_a.cpp"
+        ],
+        "51 unsuccessful": [
+          "r4_trx50_a.cpp"
+        ]
+      }
+    },
+    "trx50-b": {
+      "original_report_sha256": "593bdee8269efdeb3b8c1cb6f584e154f918e9a0b5321e431bacbb09cb7797a4",
+      "simulation_report_sha256": "e6e3cd29cbf706dcd6241f5cee0022f4deab5d064e867810002629560273ea81",
+      "native_replay_cases": 16,
+      "reported_core_simulation_cases": 45,
+      "original_ranges_verified": {
+        "elf": {
+          "byte_windows": 19,
+          "hashed_spans": 4
+        }
+      },
+      "fixture_files": [
+        "board-trx50-loadline-apply-full-refresh.json"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "tr5_second_apply_unconditional_notice": [
+          "tr5_loadline.cpp"
+        ]
+      }
+    },
+    "z790-a": {
+      "original_report_sha256": "719472f2c379fc7879c9c85e70505209f7b8d3a7884de33bf21dee0c36153f0a",
+      "simulation_report_sha256": "d434957c146b6c365d53b7d988fe3bfd51d481493eba90d6231b0a7627a83e71",
+      "native_replay_cases": 37,
+      "reported_core_simulation_cases": 62,
+      "original_ranges_verified": {
+        "elf": {
+          "byte_windows": 20,
+          "hashed_spans": 1
+        }
+      },
+      "fixture_files": [
+        "z790-adl-mmio-rows-simulated.json"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "null_mapping_streams_zero": [
+          "r4_z790_a.cpp"
+        ],
+        "unbounded_completion_poll": [
+          "r4_z790_a.cpp"
+        ],
+        "z790_adl_settext_restores_only_vertical_scroll": [
+          "r4_z790_a.cpp"
+        ]
+      }
+    },
+    "z790-b": {
+      "original_report_sha256": "bbb1df9fa70b2b419742ecc7cb10b5549226e2f75a955396bb204e54b765ec47",
+      "simulation_report_sha256": "44165dfc6ac8daec9809e8744e6a90d7e6678b3306ae3ba9bf187bb6e4f61efd",
+      "native_replay_cases": 92,
+      "reported_core_simulation_cases": 1292,
+      "original_ranges_verified": {
+        "elf": {
+          "byte_windows": 18,
+          "hashed_spans": 4
+        }
+      },
+      "fixture_files": [
+        "z790-adl-primary-simulated.json"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "z790_adl_mailbox_unconfirmed_value_printed": [
+          "r4_z790_b.cpp"
+        ]
+      }
+    },
+    "x870e-a": {
+      "original_report_sha256": "8588752664d134cc90b775bd5fb7881d53c2c31dc7340ab2e5d9d1b567d0cf45",
+      "simulation_report_sha256": "0684e2fcfb5d29ca1362a314ab1d754f48bce3c7b70aec72cb545d41d98f9b70",
+      "native_replay_cases": 76,
+      "reported_core_simulation_cases": 4333,
+      "original_ranges_verified": {
+        "smu": {
+          "byte_windows": 4,
+          "hashed_spans": 2
+        },
+        "mp5": {
+          "byte_windows": 19,
+          "hashed_spans": 7
+        }
+      },
+      "fixture_files": [
+        "granite-hob-pm-dual.hob",
+        "granite-hob-pm-dual.pm",
+        "granite-hob-pm-target1.hob",
+        "granite-hob-pm-target1.pm"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "granite_mp5_target_row4_retains_disabled_sensor": [
+          "r4_x870e_a.cpp"
+        ]
+      },
+      "independent_static_ranges": 9
+    },
+    "x870e-b": {
+      "original_report_sha256": "6dd9aeac787d50390e263119934dc00d3dd688a1c5b685a59b74210ef893dfb7",
+      "simulation_report_sha256": "0a3f7c28603129abe2cfca6bbd6029dd37b2b3cb10434904efe4b541717c12c8",
+      "native_replay_cases": 78,
+      "reported_core_simulation_cases": 954,
+      "original_ranges_verified": {
+        "dxe_a": {
+          "byte_windows": 9,
+          "hashed_spans": 0
+        },
+        "dxe_b": {
+          "byte_windows": 9,
+          "hashed_spans": 0
+        }
+      },
+      "fixture_files": [
+        "granite-apob-pair-r4.apob",
+        "granite-apob-pair-r4.hoblist"
+      ],
+      "legacy_quirk_source_witnesses": {
+        "x870e_apob_descriptor_size_ignored": [
+          "r4_x870e_b.cpp"
+        ]
+      }
+    }
+  },
+  "review_reports": {
+    "r4-w790-adversarial.json": {
+      "sha256": "c18251ce8b4a3e3e316a807ce4af0747418d08d93c9355375c404a03a5ff58a1",
+      "reported_counts": {
+        "ocp_page_selects": 32,
+        "mixed_ll_ocp": 12,
+        "repeated_retries": 8,
+        "rails_linux": 20,
+        "rails_windows": 20,
+        "original_instruction_cases": 92
+      }
+    },
+    "r4-w890-adversarial.json": {
+      "sha256": "c69ce8730cf1f83abfcdc8931a2dc42969208051ea6d394bea13608d6ab662ed",
+      "reported_counts": {
+        "original_scenario_count": 65,
+        "native_decoder_capture_count": 69
+      }
+    },
+    "r4-wrx90-adversarial.json": {
+      "sha256": "8d252da037ed8786267c78bde7d8515a7b557c9f8bb9de93e64694b3759fa035",
+      "reported_counts": {
+        "original_host_apply": 4,
+        "mbec_and_cpp": 56,
+        "elf_constructor_and_cpp": 40,
+        "cpp_only_routing": 4
+      }
+    },
+    "r4-trx50-adversarial.json": {
+      "sha256": "460f5ea73930289cdab2b55901ac32aae1d307baf53dc2f25f256da72ad98cc3",
+      "reported_counts": {
+        "paired_cases": 38,
+        "original_instruction_cases": 42,
+        "shared_core_cases": 38
+      }
+    },
+    "r4-z790-adversarial.json": {
+      "sha256": "3d8ca1fb1e3aa79070d9a345daddf3445235dd2866fcf7321eee07e34ec473a2",
+      "reported_counts": {
+        "A_row_loop_vs_cpp": 24,
+        "B_original_route_and_rows_vs_cpp": 32,
+        "A_original_publication_tail": 3,
+        "A_invalid_capture_rejected": 8,
+        "B_invalid_capture_rejected": 16
+      }
+    },
+    "r4-x870e-adversarial.json": {
+      "sha256": "7ffc9252c292cb20aa50fbd69a4bc5a84f92787e12cde666c3c115406412e495",
+      "reported_counts": {
+        "firmware_smu_layouts": 3,
+        "firmware_mp5_two_sample_sessions": 4,
+        "firmware_dxe_invocations": 18,
+        "core_pm_row_calls": 36,
+        "core_pm_invalid_inputs": 12,
+        "core_pair_provider_comparisons": 9,
+        "core_pair_truncations": 11
+      }
+    },
+    "r4-boundary-w790-w890.json": {
+      "sha256": "2ecd1580d1fea38d2776c716502f7b81d194c4019801335001eb9edc22177869",
+      "reported_counts": {
+        "original_menu": 40,
+        "original_panel_bodies": 48,
+        "native_capture_by_group": {
+          "menu_and_capture": 160,
+          "interleaved_panel_state": 32,
+          "independent_mc_ec": 24,
+          "transport_exchange": 12,
+          "route_exchange": 8,
+          "missing_and_malformed_route": 36,
+          "valid_after_rejections": 4,
+          "wrong_controller_or_selector": 22,
+          "common_rails_refresh": 4
+        },
+        "native_total": 302
+      }
+    },
+    "r4-boundary-wrx90-trx50.json": {
+      "sha256": "8410f0533997f00b296686b61207c9b06af5829a98369f113059c3e27381d4b6",
+      "reported_counts": {
+        "original_menu": 30,
+        "original_constructor": 4,
+        "original_clock": 5,
+        "original_second_apply": 3,
+        "original_first_apply": 5,
+        "original_mbec": 5,
+        "model_routing": 60,
+        "model_constructor": 8,
+        "model_clock": 10,
+        "model_second_apply": 6,
+        "model_plain_and_firmware": 20,
+        "model_lookalike_with_and_without_firmware": 12
+      }
+    }
+  },
+  "fixture_sha256": {
+    "board-w790-faon-ehv-ocp-apply.json": "c6c0f75411c290602649ac151e9977e10593c4c5a3e399c666a191ae633a9963",
+    "board-w790-faon-ehv-ocp-rejected-select.json": "2b86b5d38bfa24bc01e2d1a121196add887b4d02a46ea5d39b27bd400583cc2e",
+    "board-w790-rails-apply.json": "23689b9138d1a519138b6cc514e0caf15d0498f38e0a6cd61a2df31d56ea303e",
+    "board-w890-vrm-dual-ec-refresh.json": "daefef842d38b0d7e5948b7ccd652df3f11eebf0e0e08483338967e3f6633fe8",
+    "board-w890-vrm-mc-ec-refresh.json": "253943a3f8008f9343ffde7f3473065665b9408ded7a2b0ed80e47d64922def3",
+    "board-w890-vrm-mc-refresh.json": "59151696213293955d97345cda422c9c53c797365eb9ba7c0b4ebe202c200d1e",
+    "board-w890-vrm-address-probe.json": "1d7e12654f5561e99792c427187bff964bbbe72f0844ed3534b48512f9ceee04",
+    "board-wrx90e-tmc-firmware-1405.json": "828c6ef06630ae9bd422e4f603193ce414da5282d6537181e7561cf7a3d7db28",
+    "board-wrx90e-constructor-probes.json": "7734e23a48b3555dc7427f93c2460334646f70944f3abe17b20b92b5a1215f4d",
+    "board-trx50-clocks-init-refresh.json": "f1af38dfce433c3900e70a8e867806922c5ccebd84f04e0f9d6220ed985bd400",
+    "board-trx50-loadline-apply-full-refresh.json": "d929248cfe93e90ca3ab133e0b9122607effc7d5c7429820a1f28eb7c18be37b",
+    "z790-adl-mmio-rows-simulated.json": "a479fe7897f504bf779a39be8af71e31038a3debbaf02ec8ec5c6a9e1064e471",
+    "z790-adl-primary-simulated.json": "9dfba0844c20325e12815543e695f2eaea14006e1956b58a46e32a96d6b2b377",
+    "granite-hob-pm-dual.hob": "a2d1fe6026cd069df531520b9c8378dbbe61fa873d95fbe2a377b1846e2bd1f7",
+    "granite-hob-pm-dual.pm": "070ee6c125a93768efb61bb18ca75cf7c37ce0c39585fac291cecf48ba01b7d8",
+    "granite-hob-pm-target1.hob": "49d1b7a861d74f4af278fd6ae672899cbef8836549e85d730eb3300ed69f7e38",
+    "granite-hob-pm-target1.pm": "f1fa1725e4f68c26865c7935dc29a5fed3d5bbf23086f284b291f4fef6d0b7c1",
+    "granite-apob-pair-r4.apob": "34d688f17d803656c6c09f6278603a52102caf75039b61324ab9b578dccc6d27",
+    "granite-apob-pair-r4.hoblist": "d0c783a55602440de86c85c43a134d67c372d1adfa27fd7bd0904894af8951a4"
+  },
+  "w790_supplementary_core_comparisons": {
+    "sha256": "6a204bcbb0d54165956534c2b50113c7acb0a9a0419e41b5995e8976f4f6c07d",
+    "cases": 92
+  },
+  "shared_rea": {
+    "r4-shared-rea.json": {
+      "report_sha256": "3eb749ce0caf4c0674754b64f355e1defdc300206cf8588066196fa9ff115ef8",
+      "view_sha256": "6950074da29d5dd27ea4ff8d54bed1d7829acd6370b5c1d89db36cd23164ade0",
+      "byte_windows": 20,
+      "listing_decoded": 4,
+      "not_in_listing": 11,
+      "remaining_windows": 5
+    },
+    "r4-adl-times-rea.json": {
+      "report_sha256": "1a60c8dc124d76d00936576bfd01becb7d00597016ffceae65848065ee1b81e9",
+      "view_sha256": "121f447dfdcffd11d416a406e9b61080617c01663ada38404dc923286a6fa562",
+      "byte_windows": 6,
+      "listing_decoded": 2,
+      "not_in_listing": 4,
+      "remaining_windows": 0
+    }
+  },
+  "x870e_supplementary_curve_shaper": {
+    "report": "docs/validation/r4-x870e-shaper-boundary.json",
+    "sha256": "08bb9af56145e1e5dc68bdabf564cfd9d0cada4089849cb39fe89eb284a0ef3d",
+    "input_sha256": {
+      "dxe": "61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963",
+      "smu": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+      "mp5": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+      "synthetic_host_qz": "6b0f6b51b1af45e59237dcf0d83457c976f23d29cd353a5ac2fbe4e3f78d4908"
+    },
+    "verified_byte_windows": {
+      "register_service_dxe": 1,
+      "smu": 3,
+      "mp5": 2
+    },
+    "counts": {
+      "native_timelines": 4,
+      "native_mp5_receives": 24,
+      "cross_capture_comparisons": 4,
+      "offline_length_controls": 14
+    },
+    "same_boot_verified": false,
+    "legacy_quirk": "x870e_curve_shaper_forwarded_signed_byte_wrap",
+    "offline_cli_checker": "analysis/tools/check-r4-x870e-shaper-cli.py",
+    "count_scope": "The MP5 receives occur inside the original timelines. Cross-capture and file-length controls are separate."
+  },
+  "coverage": [
+    "Instruction windows and hashes were compared at file-backed source addresses.",
+    "Byte windows and overlapping functions are evidence, not additional replay cases.",
+    "WRX90E A reports 17 MBEC cases. Fourteen separate original host replays are in the simulation report.",
+    "The X870E A fixture word comparisons and the X870E B paired-provider comparisons overlap their respective evidence.",
+    "Simulation counts, route checks and adversarial reports remain separate from original replay counts."
+  ]
+}

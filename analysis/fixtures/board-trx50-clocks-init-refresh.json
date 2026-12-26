@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "board": "trx50",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS TRX50-SAGE WIFI",
+  "action": "clocks-init-refresh",
+  "inputs": {
+    "probe_statuses": [128, 129],
+    "clock_generator": {
+      "initial_page": 0,
+      "pages": [
+        {"page": 0, "c0": 4388, "c2": 61166, "fd1": [0, 0, 0, 0, 20], "fd0": [0, 0, 0, 0, 40]},
+        {"page": 1, "c0": 40960, "c2": 21064, "fd1": [16, 0, 0, 0, 99], "fd0": [16, 0, 0, 0, 49]},
+        {"page": 2, "c0": 4097, "c2": 17185, "fd1": [0, 0, 0, 0, 25], "fd0": [0, 0, 0, 0, 125]}
+      ],
+      "reject_writes": ["step-c0", "fd1-page"]
+    }
+  }
+}

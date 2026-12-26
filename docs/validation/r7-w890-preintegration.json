@@ -1,0 +1,1166 @@
+{
+  "schema": "octool.r7.w890.preintegration.v1",
+  "platform": "W890",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "owners": [
+    "43_i_w890a",
+    "44_i_w890b",
+    "53_i_w890c",
+    "63_i_w890d",
+    "81_p_w890"
+  ],
+  "delta": "The six A–D action rows compose at the normal board dispatcher. W890 A read-only refresh shares the exported R6 rail refresh/readback with legacy Apply. Product implementation files are owned by A–D.",
+  "routes": [
+    {
+      "track": "A",
+      "decoder": "decodeR7W890A",
+      "action": "board-vcore1-refresh",
+      "editable": false,
+      "panel": "w890_mb",
+      "required_inputs": [
+        "original_os",
+        "b4_probe_status",
+        "prior_labels",
+        "refresh_trace"
+      ]
+    },
+    {
+      "track": "A",
+      "decoder": "decodeR7W890A",
+      "action": "vrm-rail-refresh",
+      "editable": false,
+      "panel": "w890_vrm_module",
+      "required_inputs": [
+        "original_os",
+        "mode_reply_at_80",
+        "refresh_modes",
+        "refresh_trace"
+      ]
+    },
+    {
+      "track": "B",
+      "decoder": "decodeR7W890B",
+      "action": "board-ec-rails-refresh",
+      "editable": false,
+      "panel": "w890_mb",
+      "required_inputs": [
+        "source_build",
+        "prior_labels",
+        "reads"
+      ]
+    },
+    {
+      "track": "C",
+      "decoder": "decodeR7W890C",
+      "action": "board-loadline-refresh",
+      "editable": false,
+      "panel": "w890_mb",
+      "required_inputs": [
+        "source_build",
+        "controller_gnr",
+        "b4_probe_status",
+        "prior_labels",
+        "readbacks"
+      ]
+    },
+    {
+      "track": "C",
+      "decoder": "decodeR7W890C",
+      "action": "board-loadline-apply",
+      "editable": true,
+      "panel": "w890_mb",
+      "required_inputs": [
+        "source_build",
+        "controller_gnr",
+        "b4_probe_status",
+        "prior_labels",
+        "readbacks",
+        "edits"
+      ]
+    },
+    {
+      "track": "D",
+      "decoder": "decodeR7W890D",
+      "action": "board-voltage-apply",
+      "editable": true,
+      "panel": "w890_mb",
+      "required_inputs": [
+        "source_build",
+        "edits",
+        "prior_labels",
+        "readback_mv"
+      ]
+    }
+  ],
+  "public_interface": {
+    "gui": "Memory / Motherboard > Original board panel > Open board capture…",
+    "cli": "octool-cli board-panel-decode --file <fixture> [--panel-edit CONTROL=VALUE ...]",
+    "core": [
+      "decodeBoardPanelCapture",
+      "simulateBoardPanelEdit"
+    ],
+    "common_capture": {
+      "schema": 1,
+      "board": "w890",
+      "pci_vendor": 32902,
+      "gnr_sp": true
+    },
+    "editions": {
+      "original_os": [
+        "linux",
+        "windows"
+      ],
+      "source_build": [
+        "linux-1506",
+        "windows-1506"
+      ]
+    },
+    "identity": "R7 A/C/D require Intel 0x8086. B uses the original shared non-AMD/GNR dispatcher gate. All fixtures use 0x8086. DMI is unused by the local W890 capture branch."
+  },
+  "archive_sources": {
+    "octool.elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "Tool.exe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "Qt5Core.dll": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46"
+  },
+  "original_reports": {
+    "r7-w890-a-rea.json": "2dc1d152c40d69c783e138a876607e2032a4ac351040e5979523e327ba059851",
+    "r7-w890-b-rea.json": "f9c1ec53c8ae86e23ebc48f91ec51f8bfdcff92d7b049b2f1e5d979d23f1b13e",
+    "r7-w890-c-rea.json": "3ee94309a839a641d77b8cfba94d2dbc4da30f4ce58e5148ef553583d5760bc1",
+    "r7-w890-d-rea.json": "976aec9470c60559f29945ac1fbf18600f47b9fffb522de6162c7afb37db62c2",
+    "r7-w890-inventory.json": "7dadf36f46c687e4510facbd9077b36d48472f59027ae031c52a292e082b5e9d"
+  },
+  "fixed_files": {
+    "octool.elf": "dist/octool-linux.zip!octool-linux/octool",
+    "Tool.exe": "../octool-windows/Tool.exe",
+    "Qt5Core.dll": "../octool-windows/Qt5Core.dll"
+  },
+  "source_observers": {
+    "analysis/tools/replay-r7-w890-a.py": "bff7d67e6d2d8d7f6782a2f6aee4ea5acf306265caed908f4ee1407a5b4099d8",
+    "analysis/tools/replay-r7-w890-b.py": "3238c579c3fe3a9eff4bcdb41bd5cbbb115bc555195fe077d737b6af5f32d705",
+    "analysis/tools/replay-r7-w890-c.py": "f1b83cff3a9f729bd263253afdb5c747e182228b649527a4766b1ad0df61c112",
+    "analysis/tools/replay-r7-w890-d.py": "fb1134dca0e670c115c6d1eef0c130001319b36b9800ad86f0d2f2729111fbb9"
+  },
+  "source_coordinates": {
+    "elf_va": {
+      "board_refresh": "0xa3e080",
+      "vrm_refresh": "0xa479d0",
+      "primary_apply": "0xa3ed30",
+      "secondary_apply": "0xa3f9d0",
+      "EC_byte_helper": "0x3a4180"
+    },
+    "pe_rva": {
+      "board_refresh": "0xd66680",
+      "vrm_refresh": "0xd6d570",
+      "primary_apply": "0xd66010",
+      "EC_byte_helper": "0x28db10",
+      "secondary_apply": "0xd65c00"
+    }
+  },
+  "fixtures": [
+    {
+      "file": "analysis/fixtures/r7-w890-a-board-vcore1.json",
+      "bytes": 3380,
+      "sha256": "66200b80f59094536e358d30800d99b66e510912ca3ef3f14e6a1d151a4f4e61",
+      "action": "board-vcore1-refresh",
+      "panel": "w890_mb",
+      "edition": "windows",
+      "editor_count": 0,
+      "checks": [
+        [
+          "label_8",
+          "61696",
+          "3050"
+        ],
+        [
+          "label_10",
+          "61696",
+          "1525"
+        ]
+      ],
+      "purpose": "Six four-byte motherboard replies and the late getter barrier."
+    },
+    {
+      "file": "analysis/fixtures/r7-w890-a-board-prefix.json",
+      "bytes": 1135,
+      "sha256": "b9b28c2a741f41faa9b90650e33a5bba5c47e339bf811c05ab46c30ca446f53d",
+      "action": "board-vcore1-refresh",
+      "panel": "w890_mb",
+      "edition": "linux",
+      "editor_count": 0,
+      "checks": [
+        [
+          "label_9",
+          "",
+          "prior B0 page 1"
+        ],
+        [
+          "returned_mv",
+          "3050",
+          "3050"
+        ]
+      ],
+      "purpose": "Ordinary nine-transfer prefix with the previous label still visible."
+    },
+    {
+      "file": "analysis/fixtures/r7-w890-a-rail-window.json",
+      "bytes": 7050,
+      "sha256": "fc5392c5579c94e37be9e0624b18f9e0a94728f1ee3f5a6a6696685128b18878",
+      "action": "vrm-rail-refresh",
+      "panel": "w890_vrm_module",
+      "edition": "windows",
+      "editor_count": 0,
+      "checks": [
+        [
+          "lineEdit",
+          "64",
+          "125"
+        ],
+        [
+          "lineEdit_15",
+          "288",
+          "5.625"
+        ]
+      ],
+      "purpose": "Independent 42-setter rail window."
+    },
+    {
+      "file": "analysis/fixtures/r7-w890-b-ec-rails-refresh.json",
+      "bytes": 840,
+      "sha256": "6d4c58148f42df1e132e4ce593861f74979f068564e821ebd193733021e78033",
+      "action": "board-ec-rails-refresh",
+      "panel": "w890_mb",
+      "edition": "linux-1506",
+      "editor_count": 0,
+      "checks": [
+        [
+          "label_13",
+          "129",
+          "810"
+        ],
+        [
+          "label_16",
+          "255",
+          "-250"
+        ]
+      ],
+      "purpose": "Signed EC result; PCH read order differs from setter order."
+    },
+    {
+      "file": "analysis/fixtures/r7-w890-b-ec-rails-partial.json",
+      "bytes": 817,
+      "sha256": "1a5664929db76d9dd72e6dcf28dbb8e2fbf955231fe744143df69d5c3ac43163",
+      "action": "board-ec-rails-refresh",
+      "panel": "w890_mb",
+      "edition": "windows-1506",
+      "editor_count": 0,
+      "checks": [
+        [
+          "label_14",
+          "0",
+          "1050"
+        ],
+        [
+          "label_16",
+          "",
+          "1350"
+        ]
+      ],
+      "purpose": "Five returned bytes; only the first two EC labels published."
+    },
+    {
+      "file": "analysis/fixtures/r7-w890-c-board-loadline-refresh.json",
+      "bytes": 553,
+      "sha256": "a868e7f404ecb48ff8b7984c258d7b13d9607d14569f4db70c132695a719090e",
+      "action": "board-loadline-refresh",
+      "panel": "w890_mb",
+      "edition": "windows-1506",
+      "editor_count": 0,
+      "checks": [
+        [
+          "label_24",
+          "55",
+          "3"
+        ],
+        [
+          "label_44",
+          "",
+          "5"
+        ]
+      ],
+      "purpose": "Two published and two retained load-line labels."
+    },
+    {
+      "file": "analysis/fixtures/r7-w890-c-board-loadline-apply.json",
+      "bytes": 652,
+      "sha256": "232fb4f9ea3c3c62eb00c286a9984eeb937031482a68bfe2b8140c5062950bd1",
+      "action": "board-loadline-apply",
+      "panel": "w890_mb",
+      "edition": "linux-1506",
+      "editor_count": 4,
+      "checks": [
+        [
+          "lineEdit_12",
+          "1",
+          "1"
+        ],
+        [
+          "label_24",
+          "51261",
+          "4"
+        ]
+      ],
+      "purpose": "Secondary button requests four levels and reads four independent levels."
+    },
+    {
+      "file": "analysis/fixtures/r7-w890-c-board-loadline-secondary.json",
+      "bytes": 798,
+      "sha256": "5058183f8cfd04e99c5021e7c6da8a19f82713dacd8a512a84a487123459d4a6",
+      "action": "board-loadline-apply",
+      "panel": "w890_mb",
+      "edition": "windows-1506",
+      "editor_count": 4,
+      "checks": [
+        [
+          "lineEdit_12",
+          "  +08 ",
+          "8"
+        ],
+        [
+          "vcore_secondary_gate",
+          "0",
+          "closed"
+        ]
+      ],
+      "purpose": "Second editor reads and a secondary A0 load-line observation."
+    },
+    {
+      "file": "analysis/fixtures/r7-w890-d-board-voltage-apply.json",
+      "bytes": 676,
+      "sha256": "44959f83b6ade5b5a87ee0f453ec1a8492495c86f842409a342428a3912b3019",
+      "action": "board-voltage-apply",
+      "panel": "w890_mb",
+      "edition": "linux-1506",
+      "editor_count": 6,
+      "checks": [
+        [
+          "lineEdit_9",
+          "1120",
+          "1120"
+        ],
+        [
+          "label_18",
+          "1093",
+          "1093"
+        ]
+      ],
+      "purpose": "Primary button requests six voltages before displaying the independent readbacks."
+    },
+    {
+      "file": "analysis/fixtures/r7-w890-d-board-voltage-partial.json",
+      "bytes": 658,
+      "sha256": "7bbc764bab4a007823c35839423eda65b3ecb32ff6a882591d3ff2a04ae7bd8a",
+      "action": "board-voltage-apply",
+      "panel": "w890_mb",
+      "edition": "windows-1506",
+      "editor_count": 6,
+      "checks": [
+        [
+          "label_9",
+          "1827",
+          "1827"
+        ],
+        [
+          "label_10",
+          "",
+          "987"
+        ]
+      ],
+      "purpose": "All six readbacks returned; two labels updated."
+    },
+    {
+      "file": "analysis/fixtures/r6-w890-rail-apply.json",
+      "bytes": 7307,
+      "sha256": "b641b9c735c7ea626420f390e9381113fe8896d65b0bcdfab4ebc056f7df700d",
+      "action": "vrm-rail-apply",
+      "panel": "w890_vrm_module",
+      "edition": "legacy-capture",
+      "editor_count": 7,
+      "checks": [
+        [
+          "rail_write_vmin",
+          "256",
+          "256"
+        ],
+        [
+          "rail_published",
+          "42",
+          "42"
+        ]
+      ],
+      "purpose": "Legacy FAON Apply and the shared 76-transfer window read."
+    },
+    {
+      "file": "analysis/fixtures/r6-w890-rail-modes.json",
+      "bytes": 7331,
+      "sha256": "3b5dbd9ecda74afa2f6fadd427c6fcb11c4bba6b4e15bcbead136f914222a37a",
+      "action": "vrm-rail-apply",
+      "panel": "w890_vrm_module",
+      "edition": "legacy-capture",
+      "editor_count": 7,
+      "checks": [
+        [
+          "rail_vcore_read_exponent",
+          "-7",
+          "-7"
+        ],
+        [
+          "rail_base_exponent",
+          "-9",
+          "-9"
+        ]
+      ],
+      "purpose": "Legacy per-constructor read exponent remains independent of the FAON writer."
+    },
+    {
+      "file": "analysis/fixtures/r6-w890-vcore2-refresh.json",
+      "bytes": 548,
+      "sha256": "25f1053922787fe41799ba38301caa6529fdff3515f0921819af85375a721507",
+      "action": "board-vcore2-refresh",
+      "panel": "w890_mb",
+      "edition": "legacy-capture",
+      "editor_count": 0,
+      "checks": [
+        [
+          "label_9",
+          "3400",
+          "3400"
+        ],
+        [
+          "label_18",
+          "250",
+          "250"
+        ]
+      ],
+      "purpose": "Legacy page-one voltage fixture."
+    }
+  ],
+  "original_oracle": {
+    "method": "Unicorn ran the fixed ELF/PE application instructions with finite in-memory device and Qt callbacks. Original typed read values from A were fed into the primary button runner in D. EC and load-line publication used ordinary source samples at every 0..19 boundary. No original program or driver ran natively.",
+    "primary_and_refresh_entries": 130,
+    "completed_panel_entries": 14,
+    "observation_limited_entries": 116,
+    "counts": {
+      "A_four_controller_constructor_sequences": 3,
+      "A_motherboard_refresh": 6,
+      "A_independent_VRM_refresh": 18,
+      "C_four_controller_constructor_sequences": 2,
+      "D_form_translation": 2,
+      "B_motherboard_EC_refresh": 40,
+      "C_motherboard_loadline_refresh": 40,
+      "C_motherboard_loadline_apply": 2,
+      "D_primary_Apply_router": 24,
+      "D_native_Qt_unsigned_conversions": 136,
+      "C_distinct_native_Qt_unsigned_conversions": 8,
+      "B_C_D_unique_native_Qt_decimal_formats": 84
+    },
+    "voltage": [
+      {
+        "control": "label_8",
+        "editor": "lineEdit",
+        "raw_word": 20595,
+        "requested": 1765,
+        "observed_mv": 1640
+      },
+      {
+        "control": "label_9",
+        "editor": "lineEdit_2",
+        "raw_word": 28809,
+        "requested": 1775,
+        "observed_mv": 1860
+      },
+      {
+        "control": "label_10",
+        "editor": "lineEdit_3",
+        "raw_word": 32921,
+        "requested": 995,
+        "observed_mv": 1010
+      },
+      {
+        "control": "label_11",
+        "editor": "lineEdit_4",
+        "raw_word": 16513,
+        "requested": 1815,
+        "observed_mv": 1780
+      },
+      {
+        "control": "label_12",
+        "editor": "lineEdit_5",
+        "raw_word": 20666,
+        "requested": 1090,
+        "observed_mv": 1175
+      },
+      {
+        "control": "label_18",
+        "editor": "lineEdit_9",
+        "raw_word": 37036,
+        "requested": 1120,
+        "observed_mv": 1105
+      }
+    ],
+    "loadline": [
+      {
+        "control": "label_24",
+        "ordinal": 7,
+        "raw": 51261,
+        "display": "4"
+      },
+      {
+        "control": "label_25",
+        "ordinal": 8,
+        "raw": 75,
+        "display": "2"
+      },
+      {
+        "control": "label_44",
+        "ordinal": 11,
+        "raw": 52,
+        "display": "3"
+      },
+      {
+        "control": "label_45",
+        "ordinal": 12,
+        "raw": 36,
+        "display": "5"
+      }
+    ],
+    "ec": [
+      {
+        "control": "label_13",
+        "ordinal": 15,
+        "raw": 129,
+        "display": "810"
+      },
+      {
+        "control": "label_14",
+        "ordinal": 16,
+        "raw": 1,
+        "display": "1060"
+      },
+      {
+        "control": "label_16",
+        "ordinal": 17,
+        "raw": 255,
+        "display": "-250"
+      },
+      {
+        "control": "label_20",
+        "ordinal": 18,
+        "raw": 2,
+        "display": "3320"
+      },
+      {
+        "control": "label_22",
+        "ordinal": 19,
+        "raw": 131,
+        "display": "1770"
+      }
+    ],
+    "rail_groups": [
+      [
+        0,
+        0
+      ],
+      [
+        13,
+        0
+      ],
+      [
+        14,
+        7
+      ],
+      [
+        37,
+        7
+      ],
+      [
+        38,
+        21
+      ],
+      [
+        51,
+        21
+      ],
+      [
+        52,
+        28
+      ],
+      [
+        75,
+        28
+      ],
+      [
+        76,
+        42
+      ]
+    ],
+    "rail_setters": [
+      [
+        "comboBox",
+        2
+      ],
+      [
+        "comboBox_2",
+        1
+      ],
+      [
+        "comboBox_3",
+        1
+      ],
+      [
+        "comboBox_4",
+        0
+      ],
+      [
+        "lineEdit",
+        "125"
+      ],
+      [
+        "lineEdit_2",
+        "250"
+      ],
+      [
+        "lineEdit_3",
+        "5"
+      ],
+      [
+        "comboBox_13",
+        2
+      ],
+      [
+        "comboBox_5",
+        1
+      ],
+      [
+        "comboBox_14",
+        52
+      ],
+      [
+        "comboBox_6",
+        1
+      ],
+      [
+        "comboBox_15",
+        4
+      ],
+      [
+        "comboBox_7",
+        6
+      ],
+      [
+        "comboBox_16",
+        3
+      ],
+      [
+        "comboBox_8",
+        11
+      ],
+      [
+        "lineEdit_10",
+        "500"
+      ],
+      [
+        "lineEdit_11",
+        "1000"
+      ],
+      [
+        "lineEdit_12",
+        "1.25"
+      ],
+      [
+        "lineEdit_4",
+        "125"
+      ],
+      [
+        "lineEdit_5",
+        "750"
+      ],
+      [
+        "lineEdit_6",
+        "2.5"
+      ],
+      [
+        "comboBox_9",
+        3
+      ],
+      [
+        "comboBox_10",
+        52
+      ],
+      [
+        "comboBox_11",
+        4
+      ],
+      [
+        "comboBox_12",
+        3
+      ],
+      [
+        "lineEdit_7",
+        "562"
+      ],
+      [
+        "lineEdit_8",
+        "1500"
+      ],
+      [
+        "lineEdit_9",
+        "6.25"
+      ],
+      [
+        "comboBox_17",
+        2
+      ],
+      [
+        "comboBox_18",
+        34
+      ],
+      [
+        "comboBox_19",
+        2
+      ],
+      [
+        "comboBox_20",
+        2
+      ],
+      [
+        "lineEdit_13",
+        "562"
+      ],
+      [
+        "lineEdit_14",
+        "1000"
+      ],
+      [
+        "lineEdit_15",
+        "5.625"
+      ],
+      [
+        "comboBox_21",
+        3
+      ],
+      [
+        "comboBox_22",
+        1
+      ],
+      [
+        "comboBox_23",
+        7
+      ],
+      [
+        "comboBox_24",
+        12
+      ],
+      [
+        "lineEdit_16",
+        "250"
+      ],
+      [
+        "lineEdit_17",
+        "351"
+      ],
+      [
+        "lineEdit_18",
+        "19.98"
+      ]
+    ],
+    "motherboard_order": [
+      "label_8",
+      "label_9",
+      "label_10",
+      "label_11",
+      "label_12",
+      "label_18",
+      "label_24",
+      "label_25",
+      "label_26",
+      "label_27",
+      "label_44",
+      "label_45",
+      "label_46",
+      "label_47",
+      "label_13",
+      "label_14",
+      "label_16",
+      "label_20",
+      "label_22"
+    ],
+    "named_form_binding_count": 38,
+    "setter_coordinates": [
+      {
+        "control": "label_8",
+        "elf_store": "0xa3acf6",
+        "elf_name": "0xa3ad02",
+        "elf_setter": "0xa3e25c",
+        "pe_store": "0xd687ac",
+        "pe_name": "0xd687b7",
+        "pe_setter": "0xd66838"
+      },
+      {
+        "control": "label_9",
+        "elf_store": "0xa3abac",
+        "elf_name": "0xa3abb8",
+        "elf_setter": "0xa3e2ac",
+        "pe_store": "0xd691cb",
+        "pe_name": "0xd691d6",
+        "pe_setter": "0xd66871"
+      },
+      {
+        "control": "label_10",
+        "elf_store": "0xa3a3f9",
+        "elf_name": "0xa3a405",
+        "elf_setter": "0xa3e2f5",
+        "pe_store": "0xd68d6b",
+        "pe_name": "0xd68d76",
+        "pe_setter": "0xd668a7"
+      },
+      {
+        "control": "label_11",
+        "elf_store": "0xa3aede",
+        "elf_name": "0xa3aeea",
+        "elf_setter": "0xa3e33e",
+        "pe_store": "0xd68665",
+        "pe_name": "0xd68670",
+        "pe_setter": "0xd668dd"
+      },
+      {
+        "control": "label_12",
+        "elf_store": "0xa3a354",
+        "elf_name": "0xa3a360",
+        "elf_setter": "0xa3e387",
+        "pe_store": "0xd68cc7",
+        "pe_name": "0xd68cd2",
+        "pe_setter": "0xd66913"
+      },
+      {
+        "control": "label_18",
+        "elf_store": "0xa3a545",
+        "elf_name": "0xa3a551",
+        "elf_setter": "0xa3e3d1",
+        "pe_store": "0xd68add",
+        "pe_name": "0xd68ae8",
+        "pe_setter": "0xd66949"
+      },
+      {
+        "control": "label_24",
+        "elf_store": "0xa399eb",
+        "elf_name": "0xa399f4",
+        "elf_setter": "0xa3e418",
+        "pe_store": "0xd67ab1",
+        "pe_name": "0xd67ab9",
+        "pe_setter": "0xd6697c"
+      },
+      {
+        "control": "label_25",
+        "elf_store": "0xa39a67",
+        "elf_name": "0xa39a70",
+        "elf_setter": "0xa3e45f",
+        "pe_store": "0xd67b33",
+        "pe_name": "0xd67b3b",
+        "pe_setter": "0xd669af"
+      },
+      {
+        "control": "label_26",
+        "elf_store": "0xa39ae3",
+        "elf_name": "0xa39aec",
+        "elf_setter": "0xa3e4a6",
+        "pe_store": "0xd67bb5",
+        "pe_name": "0xd67bbd",
+        "pe_setter": "0xd669e2"
+      },
+      {
+        "control": "label_27",
+        "elf_store": "0xa39b5f",
+        "elf_name": "0xa39b68",
+        "elf_setter": "0xa3e4ed",
+        "pe_store": "0xd67c37",
+        "pe_name": "0xd67c3f",
+        "pe_setter": "0xd66a15"
+      },
+      {
+        "control": "label_44",
+        "elf_store": "0xa3b7d3",
+        "elf_name": "0xa3b7df",
+        "elf_setter": "0xa3e537",
+        "pe_store": "0xd698bf",
+        "pe_name": "0xd698ca",
+        "pe_setter": "0xd66a4b"
+      },
+      {
+        "control": "label_45",
+        "elf_store": "0xa3b85e",
+        "elf_name": "0xa3b86a",
+        "elf_setter": "0xa3e581",
+        "pe_store": "0xd69947",
+        "pe_name": "0xd69952",
+        "pe_setter": "0xd66a81"
+      },
+      {
+        "control": "label_46",
+        "elf_store": "0xa3b8e9",
+        "elf_name": "0xa3b8f5",
+        "elf_setter": "0xa3e5cb",
+        "pe_store": "0xd699cf",
+        "pe_name": "0xd699da",
+        "pe_setter": "0xd66ab7"
+      },
+      {
+        "control": "label_47",
+        "elf_store": "0xa3b974",
+        "elf_name": "0xa3b980",
+        "elf_setter": "0xa3e615",
+        "pe_store": "0xd69a57",
+        "pe_name": "0xd69a62",
+        "pe_setter": "0xd66aed"
+      },
+      {
+        "control": "label_13",
+        "elf_store": "0xa3a68f",
+        "elf_name": "0xa3a69b",
+        "elf_setter": "0xa3e65f",
+        "pe_store": "0xd68996",
+        "pe_name": "0xd689a1",
+        "pe_setter": "0xd66b23"
+      },
+      {
+        "control": "label_14",
+        "elf_store": "0xa3b0ca",
+        "elf_name": "0xa3b0d6",
+        "elf_setter": "0xa3e6a9",
+        "pe_store": "0xd68fec",
+        "pe_name": "0xd68ff7",
+        "pe_setter": "0xd66b59"
+      },
+      {
+        "control": "label_16",
+        "elf_store": "0xa3a49e",
+        "elf_name": "0xa3a4aa",
+        "elf_setter": "0xa3e6f3",
+        "pe_store": "0xd6851f",
+        "pe_name": "0xd6852a",
+        "pe_setter": "0xd66b8f"
+      },
+      {
+        "control": "label_20",
+        "elf_store": "0xa3a91e",
+        "elf_name": "0xa3a92a",
+        "elf_setter": "0xa3e73d",
+        "pe_store": "0xd6908c",
+        "pe_name": "0xd69097",
+        "pe_setter": "0xd66bc5"
+      },
+      {
+        "control": "label_22",
+        "elf_store": "0xa3a7d3",
+        "elf_name": "0xa3a7df",
+        "elf_setter": "0xa3e787",
+        "pe_store": "0xd688f2",
+        "pe_name": "0xd688fd",
+        "pe_setter": "0xd66bfb"
+      }
+    ],
+    "note": "Each edition's setupUi member store and RIP-relative object-name reference were checked against fixed bytes for all 19 receivers. Every binned prefix at positions 0 through 19 used those members and their expected setter call sites. Fifteen labels have R7 A–D value projections. The interleaved four OCP names and ordinals are observed independently; their read values belong to the earlier OCP capture.",
+    "symbols": [
+      "w890_mb::refresh()",
+      "w890_mb::on_pushButton_clicked()",
+      "w890_mb::on_pushButton_2_clicked()",
+      "w890_vrm_module::refresh()",
+      "Rd_ECSMB_Byte"
+    ]
+  },
+  "limitations": [
+    "Simulated readbacks are independent of requested writes. Electrical results and exact device behavior are unverified.",
+    "A rail combo expectation records the setCurrentIndex request. An out-of-range request does not establish the eventual displayed selection in the original UI.",
+    "A board-vcore1 trace stops before the publication barrier or completes the refresh. D exposes partial setter positions 0..6; B and C expose later setter positions."
+  ],
+  "risk_tiers": {
+    "offline_read": "Captured positive-length normal replies and ordinary pending boundaries.",
+    "offline_edit": "Fixed named editors and typed application-boundary callbacks inside the simulation.",
+    "hardware": "No credentials, drivers or physical controllers exercised."
+  },
+  "verification": {
+    "packaged_elf": {
+      "file": "dist/octool-linux.zip",
+      "member": "octool-linux/octool",
+      "uncompressed_bytes": 34184360,
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "matches_replayed_image": true
+    },
+    "core_public": {
+      "imports": 202,
+      "panel_edits": 14,
+      "expected_rejections": 51,
+      "successful_calls": 165,
+      "total_calls": 216,
+      "assertions": 3870,
+      "new_test": "gui/tests/r7_w890_platform_core_test.cpp",
+      "sha256": "f504b166e43aefb546b25254d3f2e771dc932dc11f1e494e11be0ff1edbd0eab",
+      "corpus_scope": "One corpus per compiler. Repeated toolchains and earlier exploratory builds are not added. Rejected imports and edits are included in the call counts."
+    },
+    "repository_regression": {
+      "configure": "cmake -S gui/core -B <project-local-build> -DBUILD_TESTING=ON",
+      "build": "cmake --build <project-local-build> --target r7_w890_platform_core_test",
+      "test": "ctest --test-dir <project-local-build> -R '^r7_w890_platform_core$' --output-on-failure"
+    },
+    "integrated_core": {
+      "project_fingerprint": "b153f793d3fa48714e75e9c17f386bb30456a73dcd0727bc3f24747646394fea",
+      "product_and_fixture_files": 394,
+      "fingerprint_unchanged_during_build_and_tests": true,
+      "core_input_sha256_lf": {
+        "gui/core/board_panel.cpp": "de4cc11d352ad4e29dbe890d1dd3519add518020bfa94a3b4c819fc628671ac2",
+        "gui/core/board_panel.h": "00e3e33096fe5fcaf442fd1cfbb31976e407ebe39eceda6874bd35281c17756b",
+        "gui/core/r6_w890_b.cpp": "9e2302457d2c521cdca3712e4c949a83e90518a8141f93fedd291c9fc775aa17",
+        "gui/core/r6_w890_b.h": "fda93ae989b76e9144bb28d667deef1bf3b1e8669aca7415937ae191598e6fc4",
+        "gui/core/r7_w890_a.cpp": "7fc5f834020bcf1d15cddf0469ab74c1b17df94e3078997a2226043ff0c6eb34",
+        "gui/core/r7_w890_a.h": "f2a8155679a9277ddec53d928e9efd05c376059730f753555b263bddcb1d0c4b",
+        "gui/core/r7_w890_b.cpp": "353ef4b286923ccaf971dbafd04228f44c334bd9ec91cf6410211fe143f5deb5",
+        "gui/core/r7_w890_b.h": "2112d19aa13dd5ba79c4c5c0f81974055294528b99d87ea7e42ab50fec2c6068",
+        "gui/core/r7_w890_c.cpp": "d4316f12aac2d798a7f1ad65f8eab470d3bca6287eafefbaf420601f5ddefb3e",
+        "gui/core/r7_w890_c.h": "732dae9f4eb1ac06856398bd71a1e2465ae3f6d25d7b7f87b1f591d66f91ecdd",
+        "gui/core/r7_w890_d.cpp": "89e8268f5d78989bde24831ff01291157c2616d0d54eb9f2be0185e24b89259f",
+        "gui/core/r7_w890_d.h": "1abf5c6a6591abbb17d870dc8870cccde889b966cde42e16f8b70ff34be3d9e0"
+      },
+      "build": "CMake 4.2.3, Windows clang 23.1.7 GNU target, Ninja, Release, C++11, BUILD_TESTING=ON",
+      "build_inputs_sha256_lf": {
+        "gui/core/CMakeLists.txt": "68958aca8013a9730b4b8f51efe5f990c4f2f7fcff22e6aed891d585dd410b2d",
+        "gui/common.pri": "23c28054b5e5d52d72fe666e292b0f6d321363fcfa30683ea715c09d13d6890f",
+        "gui/tests/regression.pro": "6070e8cd9055e8f807491b4f789d0115e2a3ff10631a9de816292881187220c0",
+        "cli/CMakeLists.txt": "44dad174325c2255cddc7a20d89819274ce612ed58a08cc39ffee1aa524176bc"
+      },
+      "ctests": [
+        "r6_w890_a_core",
+        "r6_w890_b_core",
+        "r7_w890_a_core",
+        "r7_w890_b_core",
+        "r7_w890_c_core",
+        "r7_w890_d_core",
+        "r7_w890_platform_core"
+      ],
+      "ctests_passed": 7,
+      "ctest_argv": [
+        "ctest",
+        "--test-dir",
+        ".tmp-codex/r7-81_p_w890/integrated",
+        "-R",
+        "^r[67]_w890_",
+        "-V",
+        "--output-on-failure"
+      ],
+      "ctest_log_sha256": "86cbcfbffe861713df2aa8d6c1cc5d287e9889b429d1cfd544599f700c707e5e",
+      "ctest_log": ".tmp-codex/r7-81_p_w890/integrated-ctest.log",
+      "library_sha256": "eef828e9c232ad9f877f00d41faed4b810e5493856193585617af7cd0de88e84",
+      "executable_sha256": "0e111e8733a9de87c790a660b004b0f5c06553dfe34456b54ccbe93a69ef0421"
+    },
+    "private_registration": {
+      "registry_sha256": "a83f314bd9cbc85c7a43e5fa4418e717c6ba62094d0ea98192148e1e7086241f",
+      "basis": "Unmodified ef08469 seed dispatcher plus the six W890 A鈥揇 actions. The changed R6-B W890 source and four R7 decoders link before the fresh baseline archive.",
+      "compilers": {
+        "clang": {
+          "version": "23.1.7",
+          "flags": "-std=c++11 -pedantic-errors -Wall -Wextra -Werror -Wconversion -Wsign-conversion",
+          "executable_sha256": "c6482f34b4536c5244e435a1b7244411e03416b3945fe8e9b3af1e5da288f2c8"
+        },
+        "msvc": {
+          "toolset_product_version": "14.44.35230.0",
+          "flags": "/EHsc /std:c++14 /W4 /WX /MT /DNDEBUG",
+          "executable_sha256": "58c4be49eb9925634faf44681f7d87157f48aa21e9096c6bcff8e96b72af1283"
+        }
+      },
+      "cli": {
+        "binary_sha256": "dcb9e70eb382374bd25710b5067d8d1970f373434b1fe00cbae88598180e5762",
+        "log": ".tmp-codex/r7-81_p_w890/cli-guest/serial.log",
+        "log_sha256": "2d0fa344d9f8b59631bde27e0ffeac93ea02e29836a566ca936e4725e83b4349",
+        "qemu": "TCG, no network adapter or host device passthrough; guest network interfaces: lo",
+        "gcc": "Ubuntu 13.3.0-6ubuntu2~24.04.1",
+        "exit": 0,
+        "subprocesses": 18,
+        "success": 15,
+        "expected_rejections": 3,
+        "named_display_checks": 31,
+        "distinct_R7_files": 10,
+        "distinct_legacy_files": 3,
+        "scope": "One CLI process per operation with the real bounded file loader. Fixture paths are inside the guest source tree."
+      },
+      "qt": {
+        "binary_sha256": "e785b2bd63e512cbdab94fb22d894ba51dceb34cd62133d2d1caa2dec360ab1f",
+        "log": ".tmp-codex/r7-81_p_w890/qt-guest/serial.log",
+        "log_sha256": "6c4db125100ac4119bfefa49fc7b3bcc804702aa2a7ce5ed76847e049c297592",
+        "qemu": "TCG, no network adapter or host device passthrough; guest network interfaces: lo",
+        "gcc": "Ubuntu 13.3.0-6ubuntu2~24.04.1",
+        "exit": 0,
+        "qt": "5.15.13 QtTest, Xvfb/XCB",
+        "focused_test_methods": 1,
+        "qt_passes_including_init_and_cleanup": 3,
+        "capture_loads": 7,
+        "Apply_clicks": 2,
+        "scope": "The real Open dialog imports the primary capture. All six QLineEdits are changed and Applied, each readback checked. The same visible panel opens the read-only rail window, partial EC report, secondary load-line, R6 rail Apply, partial motherboard voltage and fresh original primary sample."
+      },
+      "first_guest_results": "Both first guest runs reached the R6 fixture and failed because the reduced seed contained no R6 fixture files. Staging the three actual legacy fixtures fixed the CLI and GUI reruns with identical executable hashes."
+    },
+    "commands_from_repository_root": [
+      ". ./.tmp-codex/r7-coordinator/env.ps1 81_p_w890",
+      "& $r7Python .tmp-codex/r7-81_p_w890/original.py",
+      "& $r7Python .tmp-codex/r7-81_p_w890/stage.py",
+      "& ./.tmp-codex/r7-81_p_w890/build.ps1 clang",
+      "& ./.tmp-codex/r7-81_p_w890/build.ps1 msvc",
+      "& ./.tmp-codex/r7-81_p_w890/integrated.ps1",
+      "& $r7Python .tmp-codex/r7-81_p_w890/final-frontends.py",
+      "& $r7Python .tmp-codex/r7-coordinator/vm-run.py .tmp-codex/r7-81_p_w890/cli-input .tmp-codex/r7-81_p_w890/cli-guest --base .tmp-codex/r7-coordinator/cli-seed/guest.qcow2 --cores 3 --memory 1600 --timeout 720",
+      "& $r7Python .tmp-codex/r7-coordinator/vm-run.py .tmp-codex/r7-81_p_w890/integrated-cli-input .tmp-codex/r7-81_p_w890/integrated-cli-guest --base .tmp-codex/r7-81_p_w890/cli-guest/guest.qcow2 --cores 4 --memory 2200 --timeout 1200",
+      "& $r7Python .tmp-codex/r7-coordinator/vm-run.py .tmp-codex/r7-81_p_w890/qt-input .tmp-codex/r7-81_p_w890/qt-guest --base .tmp-codex/r7-coordinator/qt-seed/guest.qcow2 --cores 3 --memory 1600 --timeout 720",
+      "& $r7Python .tmp-codex/r7-coordinator/vm-run.py .tmp-codex/r7-81_p_w890/integrated-qt-input .tmp-codex/r7-81_p_w890/integrated-qt-guest --base .tmp-codex/r7-81_p_w890/qt-guest/guest.qcow2 --cores 4 --memory 2200 --timeout 1200"
+    ],
+    "integrated_frontends": {
+      "project_fingerprint": "b153f793d3fa48714e75e9c17f386bb30456a73dcd0727bc3f24747646394fea",
+      "files": 394,
+      "build_inputs_sha256_lf": {
+        "gui/core/CMakeLists.txt": "68958aca8013a9730b4b8f51efe5f990c4f2f7fcff22e6aed891d585dd410b2d",
+        "gui/common.pri": "23c28054b5e5d52d72fe666e292b0f6d321363fcfa30683ea715c09d13d6890f",
+        "gui/tests/regression.pro": "6070e8cd9055e8f807491b4f789d0115e2a3ff10631a9de816292881187220c0",
+        "cli/CMakeLists.txt": "44dad174325c2255cddc7a20d89819274ce612ed58a08cc39ffee1aa524176bc"
+      },
+      "cli": {
+        "binary_sha256": "ac1d588d9eb638ec474f0ad1bf007273d0fad8597f4431d65f7181dea7d07d7d",
+        "log": ".tmp-codex/r7-81_p_w890/integrated-cli-guest/serial.log",
+        "log_sha256": "1447a60a33c3d4939833f651a8df7aff38f97be16aa318c34a5a64d6195f2107",
+        "qemu": "TCG, no network adapter or host device passthrough; guest network interfaces: lo",
+        "gcc": "Ubuntu 13.3.0-6ubuntu2~24.04.1",
+        "exit": 0,
+        "subprocesses": 18,
+        "success": 15,
+        "expected_rejections": 3,
+        "named_display_checks": 31,
+        "distinct_R7_files": 10,
+        "distinct_legacy_files": 3,
+        "scope": "One CLI process per operation with the real bounded file loader. Fixture paths are inside the guest source tree."
+      },
+      "qt": {
+        "binary_sha256": "654aa97ec23ea8417f69c0af96d4aa6960575f196b6983d507a9093c88a8ce94",
+        "log": ".tmp-codex/r7-81_p_w890/integrated-qt-guest/serial.log",
+        "log_sha256": "ec325c8ddf72dd830d7e3d03c6df426edfce7b06b1d99ff33d3b191c45903e17",
+        "qemu": "TCG, no network adapter or host device passthrough; guest network interfaces: lo",
+        "gcc": "Ubuntu 13.3.0-6ubuntu2~24.04.1",
+        "exit": 0,
+        "qt": "5.15.13 QtTest, Xvfb/XCB",
+        "focused_test_methods": 1,
+        "qt_passes_including_init_and_cleanup": 3,
+        "capture_loads": 7,
+        "Apply_clicks": 2,
+        "scope": "The real Open dialog imports the primary capture. All six QLineEdits are changed and Applied, each readback checked. The same visible panel opens the read-only rail window, partial EC report, secondary load-line, R6 rail Apply, partial motherboard voltage and fresh original primary sample."
+      },
+      "workspace_fingerprint_at_receipt": "b153f793d3fa48714e75e9c17f386bb30456a73dcd0727bc3f24747646394fea",
+      "workspace_files_changed_since_snapshot": [],
+      "scope": "Both guests used a frozen copy of the full shared product and all R7 fixtures. QtTest adds a private test slot; production sources are unchanged. The guest loads each fixture from the staged repository and runs the existing GUI/CLI interfaces."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "faon-ehv-voltage-apply",
+  "inputs": {
+    "source_build": "linux-1506",
+    "edits": {"lineEdit_3": "1004", "lineEdit_4": "1809"},
+    "readbacks": {"faon": [49, 206, 145, 176], "ehv": [88, 167, 131, 224]}
+  }
+}

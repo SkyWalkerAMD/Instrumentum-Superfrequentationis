@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "intel-xoc-window",
+  "inputs": {"edition": "windows", "response": "ignore-then-accept"}
+}

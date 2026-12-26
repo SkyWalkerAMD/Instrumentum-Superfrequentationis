@@ -1,0 +1,94 @@
+{
+  "schema": "octool.r7.w790.b.sim.v1",
+  "board": "w790",
+  "panel": "w790_mb",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "actions": [
+    "vcore-fivra-voltage-apply",
+    "vcore-fivra-voltage-refresh"
+  ],
+  "controls": [
+    {
+      "edit": "lineEdit",
+      "label": "label_8",
+      "caption": "VCore_1.8V_In",
+      "page": 0
+    },
+    {
+      "edit": "lineEdit_2",
+      "label": "label_9",
+      "caption": "FIVRA_1.8V_In",
+      "page": 1
+    }
+  ],
+  "entry": "Original board panel / Open board capture, or board-panel-decode --file FILE. Apply accepts --panel-edit lineEdit=TEXT and --panel-edit lineEdit_2=TEXT.",
+  "original_sha256": {
+    "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "pe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+  },
+  "file_sha256": {
+    "gui/core/r7_w790_b.h": "46646e24724baff2d45a2099d0b225079b84eb7d0e515adcc75403e9eef35111",
+    "gui/core/r7_w790_b.cpp": "b1bcd1a4272fefb797bf654f413302157467ea412a8452e1b7609dde6016c688",
+    "gui/tests/r7_w790_b_core_test.cpp": "735279e77962185da6572f29767bff87369f81a344a6ddd2b2c2a1a280b52595",
+    "analysis/tools/replay-r7-w790-b.py": "a02a65830199fd1344c040a7818c780b50bf12be6bc991216bee7da35cbe1b38",
+    "docs/validation/r7-w790-b-rea.json": "79281b5e1cc2247c1d4506f9404d740b0884629160c070adc0c73a64dde99e12",
+    "analysis/fixtures/r7-w790-b-voltage-apply.json": "f5b51bc9fdcde3cd8dcf4eb9c012f09ed5347ce0a9816e870c25df5960ad8524",
+    "analysis/fixtures/r7-w790-b-voltage-caller-limit.json": "5779cb229c25c0d946e4b770febeeda782771d51b3b5932e616213c2c22c691c",
+    "analysis/fixtures/r7-w790-b-voltage-missing-reply.json": "2f5e958d400acc16615c831ff670087dd95cb526488ee636e8f549bfa017a94e",
+    "analysis/fixtures/r7-w790-b-voltage-refresh.json": "ecb298f6bfee4e5f761d76b992938d95d392485923d611e52f6926b888b69a03"
+  },
+  "core_test": {
+    "direct_accepted": 8743,
+    "direct_rejected": 32,
+    "public_accepted": 5,
+    "public_rejected": 5,
+    "original_slots": 124,
+    "original_events": 1920,
+    "caller_arguments": 20,
+    "scaled_labels": 16384,
+    "normal_arguments": 804
+  },
+  "independent_public_comparison": {
+    "elf": {
+      "source_build": "linux-1506",
+      "original_apply_slots_rerun": 201,
+      "public_apply_captures": 201,
+      "matching_writer_arguments": 402,
+      "matching_ordered_slot_events": 5025,
+      "public_refresh_captures": 4096,
+      "matching_original_numeric_outputs": 8192,
+      "raw_and_display_sha256_by_page": [
+        "a427a637e4a82e45406a4c66bc9be6fd188c53a33fa6ff09e959c0834f8b3993",
+        "46744257f786fe0934098401970b7eed9f754047fd37095652e98223a3bf8bdc"
+      ]
+    },
+    "pe": {
+      "source_build": "windows-1506",
+      "original_apply_slots_rerun": 201,
+      "public_apply_captures": 201,
+      "matching_writer_arguments": 402,
+      "matching_ordered_slot_events": 5025,
+      "public_refresh_captures": 4096,
+      "matching_original_numeric_outputs": 8192,
+      "raw_and_display_sha256_by_page": [
+        "a427a637e4a82e45406a4c66bc9be6fd188c53a33fa6ff09e959c0834f8b3993",
+        "46744257f786fe0934098401970b7eed9f754047fd37095652e98223a3bf8bdc"
+      ]
+    }
+  },
+  "legacy_quirk": [
+    "w790_mb_numeric_caller_limits_differ_by_os"
+  ],
+  "evidence": "The native test matches the 62 fixed original slot cases on both ABIs, including the missing-reply endpoints. A fresh Unicorn run sweeps all ordinary decimal inputs 1700..1900 in opposite order on the two rails. The public board-capture parser reproduces their original ordered events. Separately, it reproduces each original fragment digest over all 4096 raw reply codes per rail and ABI.",
+  "limits": [
+    "The accepted value is the original GUI caller argument. The ordinary writer interval 1700..1900 mV is a capture coverage interval, without electrical validation. The decoder stops at the first caller argument outside this interval and emits no later notice or label updates.",
+    "The two independent reply observations are four bytes or explicit null. Either missing reply retains both prior labels. Other w790_mb getters in the completion witnesses use fixed returns.",
+    "Original Qt unsigned-decimal input conversion in the W790 B replay uses Linux Qt at both ABI boundaries. Live EC behavior, physical voltage and board acceptance remain unverified."
+  ],
+  "reproduce": {
+    "core": "r7_w790_b_core_test",
+    "original": "python analysis/tools/replay-r7-w790-b.py --check docs/validation/r7-w790-b-rea.json",
+    "comparison": "r7_w790_b_core_test --compare-stream accepts one complete board capture per line and emits label_8, label_9, final EC mode and optional ordered trace as TSV. For the normal sweep feed each source_build its 201 cases with edits [value, 3600-value] and independent replies a15b8020,6e348620. For the scale digest feed each source_build 4096 standalone refreshes. Use <HH((code*17+page)&65535, code|(((code+5*page)&15)<<12)) and append the returned display as <I after each page's four raw bytes."
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "source": "ASUS ProArt X870E-CREATOR WIFI BIOS 2503, SMU 98.84.0, and the associated MP5 body",
+  "hardware_accessed": false,
+  "physical_core_binding": false,
+  "same_boot_verified": false,
+  "SMU_SHA256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+  "MP5_SHA256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+  "related_replay": "docs/validation/r3-boundary-crosscheck.json",
+  "provider": {
+    "id": "rea-artifact-comparison",
+    "name": "REA artifact comparison",
+    "version": "1"
+  },
+  "tool": "compare_artifacts",
+  "zip_sha256": {
+    "sparse-dual.zip": "9591378ece5c510e2684c6cd0ebf27e6031517c054b62988126bddfdba6a75d8",
+    "first-has-upper-only.zip": "9591378ece5c510e2684c6cd0ebf27e6031517c054b62988126bddfdba6a75d8",
+    "single-target1.zip": "b0f703ffec7809052e1611e9346794020db8caf2903e50d9344ba648dd79792e"
+  },
+  "comparisons": [
+    {
+      "left": "sparse-dual.zip",
+      "right": "first-has-upper-only.zip",
+      "evidence_id": "ev_a73138f51f741e2bf9051737140621ac7b8d0410742bb78651bf728cef98a3fe",
+      "left_manifest_id": "agm_0a87606c4ccadb701ed17b585d4c4a66d11413a39f50ad03dd11eb3e89e990c7",
+      "right_manifest_id": "agm_0a87606c4ccadb701ed17b585d4c4a66d11413a39f50ad03dd11eb3e89e990c7",
+      "status": "unchanged",
+      "summary": {
+        "unchanged": 3,
+        "added": 0,
+        "removed": 0,
+        "changed": 0,
+        "unknown": 0,
+        "contradiction": 0
+      },
+      "changes": []
+    },
+    {
+      "left": "sparse-dual.zip",
+      "right": "single-target1.zip",
+      "evidence_id": "ev_4d1d0f580b16e999b9014a24d6a1de97fa90120745f16de4f2b57584d6a19c67",
+      "left_manifest_id": "agm_0a87606c4ccadb701ed17b585d4c4a66d11413a39f50ad03dd11eb3e89e990c7",
+      "right_manifest_id": "agm_6c1f67adbf1927f0a5a6415a15e49a770872a663e55c3f6309c0d38acd51628b",
+      "status": "changed",
+      "summary": {
+        "unchanged": 0,
+        "added": 0,
+        "removed": 0,
+        "changed": 3,
+        "unknown": 0,
+        "contradiction": 0
+      },
+      "changes": [
+        {
+          "logical_path": ".",
+          "classification": "changed",
+          "dimensions": [
+            "content",
+            "size"
+          ]
+        },
+        {
+          "logical_path": "capture.hob",
+          "classification": "changed",
+          "dimensions": [
+            "content",
+            "relations"
+          ]
+        },
+        {
+          "logical_path": "capture.pm",
+          "classification": "changed",
+          "dimensions": [
+            "content",
+            "size",
+            "relations"
+          ]
+        }
+      ]
+    }
+  ],
+  "reproduce": [
+    "Run the command in r3-boundary-crosscheck.json with --rea-captures .tmp-codex/r3-cross/rea-inventories to export the simulated HOB and PM bytes in three deterministic uncompressed ZIP files.",
+    "Call REA compare_artifacts with two path inputs to the indicated ZIPs. Each contains only capture.hob and capture.pm. REA compares the root and both entries."
+  ],
+  "scope": "The two equal archives have the same HOB and PM bytes even though the original SMU command indices differ. The single-target capture independently changes both member byte strings. The comparison concerns the two simulated members and their containers; it carries no boot or physical identity."
+}

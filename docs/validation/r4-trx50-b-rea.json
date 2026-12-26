@@ -1,0 +1,1195 @@
+{
+  "schema": 1,
+  "source": "OCPak_1506/octool-linux/octool",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "elf_image_base": "0x0",
+  "functions": [
+    {
+      "function": "tr5_mb2::on_pushButton_2_clicked",
+      "va": "0x9cf6d0",
+      "rva": "0x9cf6d0",
+      "size": 907,
+      "sha256": "753abb74dff3e4ab471ca55a835cc7e8e0df679d358abc8679c27d072721b85b"
+    },
+    {
+      "function": "vrm192c::wr_ll_tr5",
+      "va": "0x3ad6f0",
+      "rva": "0x3ad6f0",
+      "size": 98,
+      "sha256": "181b3bf5769b8cb9be860141b1a175ea601f1b2387734f533e1256d2ebe62e46"
+    },
+    {
+      "function": "Wr_ECSMB_Byte",
+      "va": "0x3a4770",
+      "rva": "0x3a4770",
+      "size": 393,
+      "sha256": "9a4d3e00b66d17ce9a871a78e1bf5d1b3e52059f0715926b3278b6d05d169774"
+    },
+    {
+      "function": "Wr_ECSMB_Word",
+      "va": "0x3a4900",
+      "rva": "0x3a4900",
+      "size": 417,
+      "sha256": "0ea00b86484b2ff8f1f3308fd6c474a4c57d05945236d92d5bb1e6f5ea2517e6"
+    }
+  ],
+  "instructions": [
+    {
+      "va": "0xa79990",
+      "rva": "0xa79990",
+      "bytes": "e93b5df5ff",
+      "instruction": "jmp 0x9cf6d0"
+    },
+    {
+      "va": "0x9cf748",
+      "rva": "0x9cf748",
+      "bytes": "488bb0c0010000",
+      "instruction": "mov rsi, qword ptr [rax + 0x1c0]"
+    },
+    {
+      "va": "0x9cf781",
+      "rva": "0x9cf781",
+      "bytes": "7452",
+      "instruction": "je 0x9cf7d5"
+    },
+    {
+      "va": "0x9cf7ab",
+      "rva": "0x9cf7ab",
+      "bytes": "e840df9dff",
+      "instruction": "call 0x3ad6f0"
+    },
+    {
+      "va": "0x9cf7da",
+      "rva": "0x9cf7da",
+      "bytes": "488bb0c8010000",
+      "instruction": "mov rsi, qword ptr [rax + 0x1c8]"
+    },
+    {
+      "va": "0x9cf818",
+      "rva": "0x9cf818",
+      "bytes": "7456",
+      "instruction": "je 0x9cf870"
+    },
+    {
+      "va": "0x9cf844",
+      "rva": "0x9cf844",
+      "bytes": "e8a7de9dff",
+      "instruction": "call 0x3ad6f0"
+    },
+    {
+      "va": "0x9cf8c8",
+      "rva": "0x9cf8c8",
+      "bytes": "e893814c00",
+      "instruction": "call 0xe97a60"
+    },
+    {
+      "va": "0x9cf914",
+      "rva": "0x9cf914",
+      "bytes": "e857ddffff",
+      "instruction": "call 0x9cd670"
+    },
+    {
+      "va": "0x3ad728",
+      "rva": "0x3ad728",
+      "bytes": "e84370ffff",
+      "instruction": "call 0x3a4770"
+    },
+    {
+      "va": "0x3ad739",
+      "rva": "0x3ad739",
+      "bytes": "e8c271ffff",
+      "instruction": "call 0x3a4900"
+    },
+    {
+      "va": "0x3a47f2",
+      "rva": "0x3a47f2",
+      "bytes": "b906000000",
+      "instruction": "mov ecx, 6"
+    },
+    {
+      "va": "0x3a499d",
+      "rva": "0x3a499d",
+      "bytes": "b908000000",
+      "instruction": "mov ecx, 8"
+    },
+    {
+      "va": "0x3a49d4",
+      "rva": "0x3a49d4",
+      "bytes": "84c0",
+      "instruction": "test al, al"
+    },
+    {
+      "va": "0x3a49d6",
+      "rva": "0x3a49d6",
+      "bytes": "0f888c000000",
+      "instruction": "js 0x3a4a68"
+    },
+    {
+      "va": "0x9cdb4e",
+      "rva": "0x9cdb4e",
+      "bytes": "e8cdf49dff",
+      "instruction": "call 0x3ad020"
+    },
+    {
+      "va": "0x9cdb5a",
+      "rva": "0x9cdb5a",
+      "bytes": "e8c1f49dff",
+      "instruction": "call 0x3ad020"
+    },
+    {
+      "va": "0x9cdf8d",
+      "rva": "0x9cdf8d",
+      "bytes": "e88e49aeff",
+      "instruction": "call 0x4b2920"
+    },
+    {
+      "va": "0x9cdfa0",
+      "rva": "0x9cdfa0",
+      "bytes": "a808",
+      "instruction": "test al, 8"
+    }
+  ],
+  "hardware_accessed": false,
+  "replay": "analysis/tools/replay-r4-trx50-second-apply.py --elf <original ELF>",
+  "simulated_boundaries": [
+    "PCI/DMI source and window construction",
+    "Qt controls, conversions for decimal test inputs and modal",
+    "EC/SMBus target state behind original port instructions",
+    "D2/6c probe outcomes"
+  ],
+  "rea_cross_references": [
+    "docs/validation/r4-shared-rea.json",
+    "docs/validation/r3-trx50-full-refresh-rea.json"
+  ],
+  "legacy_quirk": {
+    "tr5_second_apply_unconditional_notice": "The second Apply shows Write / Applied! even for two empty edits or refused simulated word writes, before reading actual state."
+  },
+  "cases_passed": 16,
+  "cases": [
+    {
+      "case": "two accepted, default addresses",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "4",
+        "8"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51340,
+          true
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51201,
+          true
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc88c",
+        "0xc801"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "hidden_widgets": [],
+      "refresh_wait": null,
+      "published_widgets": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ],
+      "ll_and_enable_display": [
+        "4",
+        "8",
+        false
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "returned",
+      "legacy_quirk": []
+    },
+    {
+      "case": "two accepted, alternate addresses",
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "edits": [
+        "3",
+        "2"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          172,
+          0
+        ],
+        [
+          "write",
+          172,
+          51367,
+          true
+        ],
+        [
+          "page",
+          176,
+          0
+        ],
+        [
+          "write",
+          176,
+          51395,
+          true
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8a7",
+        "0xc8c3"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0xac",
+        "0xb0"
+      ],
+      "hidden_widgets": [],
+      "refresh_wait": null,
+      "published_widgets": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ],
+      "ll_and_enable_display": [
+        "3",
+        "2",
+        false
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "returned",
+      "legacy_quirk": []
+    },
+    {
+      "case": "first accepted, second refused",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "4",
+        "8"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51340,
+          true
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51201,
+          false
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc88c",
+        "0xc835"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "hidden_widgets": [],
+      "refresh_wait": null,
+      "published_widgets": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ],
+      "ll_and_enable_display": [
+        "4",
+        "6",
+        false
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "returned",
+      "legacy_quirk": [
+        "tr5_second_apply_unconditional_notice"
+      ]
+    },
+    {
+      "case": "first refused, second accepted",
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "edits": [
+        "4",
+        "8"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51340,
+          false
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51201,
+          true
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8c3",
+        "0xc801"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "hidden_widgets": [],
+      "refresh_wait": null,
+      "published_widgets": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ],
+      "ll_and_enable_display": [
+        "2",
+        "8",
+        false
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "returned",
+      "legacy_quirk": [
+        "tr5_second_apply_unconditional_notice"
+      ]
+    },
+    {
+      "case": "both refused with completed status 0x9f",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "7",
+        "3"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51228,
+          false
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51367,
+          false
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "hidden_widgets": [],
+      "refresh_wait": null,
+      "published_widgets": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ],
+      "ll_and_enable_display": [
+        "2",
+        "6",
+        false
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "returned",
+      "legacy_quirk": [
+        "tr5_second_apply_unconditional_notice"
+      ]
+    },
+    {
+      "case": "both edits empty",
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "edits": [
+        "",
+        ""
+      ],
+      "page_and_write_before_notice": [
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8c3",
+        "0xc835"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "hidden_widgets": [],
+      "refresh_wait": null,
+      "published_widgets": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ],
+      "ll_and_enable_display": [
+        "2",
+        "6",
+        false
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "returned",
+      "legacy_quirk": [
+        "tr5_second_apply_unconditional_notice"
+      ]
+    },
+    {
+      "case": "first edit empty",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "",
+        "1"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51425,
+          true
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8c3",
+        "0xc8e1"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "hidden_widgets": [],
+      "refresh_wait": null,
+      "published_widgets": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ],
+      "ll_and_enable_display": [
+        "2",
+        "1",
+        false
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "returned",
+      "legacy_quirk": []
+    },
+    {
+      "case": "second edit empty",
+      "dmi": "Pro WS WRX90E-SAGE SE",
+      "edits": [
+        "7",
+        ""
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51228,
+          true
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc81c",
+        "0xc835"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "hidden_widgets": [],
+      "refresh_wait": null,
+      "published_widgets": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ],
+      "ll_and_enable_display": [
+        "7",
+        "6",
+        false
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "returned",
+      "legacy_quirk": []
+    },
+    {
+      "case": "hidden CLK0 is still read",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "2",
+        "1"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51395,
+          true
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51425,
+          true
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8c3",
+        "0xc8e1"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "hidden_widgets": [
+        "label_45",
+        "d1_6"
+      ],
+      "refresh_wait": null,
+      "published_widgets": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ],
+      "ll_and_enable_display": [
+        "2",
+        "1",
+        false
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "returned",
+      "legacy_quirk": []
+    },
+    {
+      "case": "readback blocked at FD1:e7",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "3",
+        "7"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51367,
+          true
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51228,
+          false
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8a7",
+        "0xc835"
+      ],
+      "register_0x28_refresh_addresses": [],
+      "hidden_widgets": [],
+      "refresh_wait": "FD1:e7",
+      "published_widgets": [],
+      "ll_and_enable_display": [
+        "previous label_20",
+        "previous label_27",
+        true
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "waiting for EC data",
+      "legacy_quirk": [
+        "tr5_second_apply_unconditional_notice"
+      ]
+    },
+    {
+      "case": "readback blocked at FD0:e0",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "3",
+        "7"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51367,
+          true
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51228,
+          false
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8a7",
+        "0xc835"
+      ],
+      "register_0x28_refresh_addresses": [],
+      "hidden_widgets": [],
+      "refresh_wait": "FD0:e0",
+      "published_widgets": [
+        "d1_5"
+      ],
+      "ll_and_enable_display": [
+        "previous label_20",
+        "previous label_27",
+        true
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "waiting for EC data",
+      "legacy_quirk": [
+        "tr5_second_apply_unconditional_notice"
+      ]
+    },
+    {
+      "case": "readback blocked at S3:09",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "3",
+        "7"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51367,
+          true
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51228,
+          false
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8a7",
+        "0xc835"
+      ],
+      "register_0x28_refresh_addresses": [],
+      "hidden_widgets": [],
+      "refresh_wait": "S3:09",
+      "published_widgets": [
+        "d1_5",
+        "d1_6"
+      ],
+      "ll_and_enable_display": [
+        "previous label_20",
+        "previous label_27",
+        true
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "waiting for EC data",
+      "legacy_quirk": [
+        "tr5_second_apply_unconditional_notice"
+      ]
+    },
+    {
+      "case": "readback blocked at SMB:22:02",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "3",
+        "7"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51367,
+          true
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51228,
+          false
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8a7",
+        "0xc835"
+      ],
+      "register_0x28_refresh_addresses": [],
+      "hidden_widgets": [],
+      "refresh_wait": "SMB:22:02",
+      "published_widgets": [
+        "d1_5",
+        "d1_6"
+      ],
+      "ll_and_enable_display": [
+        "previous label_20",
+        "previous label_27",
+        true
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "waiting for EC data",
+      "legacy_quirk": [
+        "tr5_second_apply_unconditional_notice"
+      ]
+    },
+    {
+      "case": "readback blocked at SMB:88:28",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "3",
+        "7"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51367,
+          true
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51228,
+          false
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8a7",
+        "0xc835"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0x88"
+      ],
+      "hidden_widgets": [],
+      "refresh_wait": "SMB:88:28",
+      "published_widgets": [
+        "d1_5",
+        "d1_6"
+      ],
+      "ll_and_enable_display": [
+        "previous label_20",
+        "previous label_27",
+        true
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "waiting for EC data",
+      "legacy_quirk": [
+        "tr5_second_apply_unconditional_notice"
+      ]
+    },
+    {
+      "case": "readback blocked at SMB:a0:28",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "3",
+        "7"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51367,
+          true
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51228,
+          false
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8a7",
+        "0xc835"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "hidden_widgets": [],
+      "refresh_wait": "SMB:a0:28",
+      "published_widgets": [
+        "d1_5",
+        "d1_6"
+      ],
+      "ll_and_enable_display": [
+        "previous label_20",
+        "previous label_27",
+        true
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "waiting for EC data",
+      "legacy_quirk": [
+        "tr5_second_apply_unconditional_notice"
+      ]
+    },
+    {
+      "case": "readback blocked at Enable",
+      "dmi": "Pro WS TRX50-SAGE WIFI",
+      "edits": [
+        "3",
+        "7"
+      ],
+      "page_and_write_before_notice": [
+        [
+          "page",
+          136,
+          0
+        ],
+        [
+          "write",
+          136,
+          51367,
+          true
+        ],
+        [
+          "page",
+          160,
+          0
+        ],
+        [
+          "write",
+          160,
+          51228,
+          false
+        ],
+        [
+          "notice"
+        ]
+      ],
+      "device_words_after_apply": [
+        "0xc8a7",
+        "0xc835"
+      ],
+      "register_0x28_refresh_addresses": [
+        "0x88",
+        "0xa0"
+      ],
+      "hidden_widgets": [],
+      "refresh_wait": "Enable",
+      "published_widgets": [
+        "d1_5",
+        "d1_6",
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27"
+      ],
+      "ll_and_enable_display": [
+        "3",
+        "6",
+        true
+      ],
+      "unchanged_edits_checked": 14,
+      "original_outcome": "waiting for EC data",
+      "legacy_quirk": [
+        "tr5_second_apply_unconditional_notice"
+      ]
+    }
+  ]
+}

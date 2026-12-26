@@ -2,6 +2,12 @@
 
 # 无桌面版 OCTool
 
+`board-panel-decode --file FILE` 在模拟后端回放 W790、W890、WRX90E 和 TRX50 原版面板。Z790 邮箱样本使用 `intel-memory-decode`，X870E 保存区使用 `amd-curve-shaper-preview --save-area`。[可打开的示例与结果](original-board-panels.md)
+
+TR5 的 `first-apply` 可用 `--field lineEdit_2=1250`、`--enable on|off` 等选项改变输入。Z790 的 v2 样本同时给出邮箱和 MMIO 的 tPPD。X870E 的 `--smu-local RAM --host-config HOST` 会分别比较 15 个基线、15 个偏移和上传前缀，支持与 `--mp5-file` 并用。[第二轮示例与原指令](original-board-panels.md#第二轮逐项复验)
+
+W790 的 FAON/EHV 编辑框使用 `--faon-ll`、`--ehv-ll`。WRX90E 的 `--read-tmc-grid` 在第一枚 Apply 后读取模拟 EC 网格。TRX50 的 `inputs.full_refresh` 让同一模拟设备完成 Enable 请求后的整页刷新。Z790 的 kmod 快照保留完成状态和载荷来源。X870E 的 `amd-core-status-decode` 可用 `--hob-list` 选取首个匹配记录，配合 `--pm-version`、`--pm-file`、`--pm-row` 比较 18 行中的任意一行。[六条可运行命令和对应 GUI 入口](original-board-panels.md#第三轮逐项复验)
+
 新增 `amd-curve-shaper-read --cpu N --platform granite-ridge`：与 GUI 同步读取
 5×3 个保存的 signed8 计数偏移，保留完整 −128..127；读取失败或上下文变化时
 清空整表。它不包含 fuse 锚点、隐藏 baseline 或实际硬件效果。
@@ -12,15 +18,26 @@ GUI 和 CLI 现同步提供[保存偏移写入](amd-granite-shaper-write.md)：
 应用或电气效果。失败不自动重试或回滚。协议见 [Curve Shaper](amd-granite-curve-shaper.md)。
 
 `amd-curve-shaper-preview --file config.bin` 离线读取 SMU 98.84.0 的 1428 字节参考
-配置块。与 GUI 的 **Open Shaper configuration** 一样，它逐点显示基线、保存值、限幅
+配置块。与 GUI 的 **Open Shaper file** 一样，它逐点显示基线、保存值、限幅
 后的值和最终发送计数，并标出有符号字节回绕。输入文件的来源与真机当前设置需另行确认。
-可追加 `--mp5-file mp5.bin`，用独立提供的 60 字节接收表逐点对照发送计数。MP5
+若提供从 SMU 保存区基址开始的完整已写入前缀，改用 `--save-area save-area.bin`，
+程序会从目录定位槽 5、校验范围并返回文件偏移。最大输入为 1 MiB。
+
+若文件偏移 0 对应 SMU 本地地址 0，使用 `amd-curve-shaper-preview --smu-local smu-local.bin`。
+文件长度须在 `0x13a58` 字节到 1 MiB 之间。程序从同一文件的 `0x134c4` 读取配置，从
+`0x82fd` 读取门控字节并以 `callback_gate_byte` 返回原值。若固件调用特性位 8 对应的回调，
+零值会进入重建分支，非零值会跳过该分支，JSON 用 `rebuild_if_feature_8_callback_runs`
+表示这个条件。回调是否曾运行需要独立的执行记录。
+
+三种输入均可追加 `--mp5-file mp5.bin`，用独立提供的 60 字节接收表逐点对照发送计数。MP5
 文件按温区分列，以小端 binary32 存放 15 个有符号字节计数。即使 15 项全匹配，文件
 也缺少共同采集标记与固件提交标记。
 
 新增 `amd-core-status-decode --file capture.hob`，与 GUI 同步离线解码一份
 528 字节的[参考固件核心状态记录](amd-granite-map-binding.md)：申请 524 字节后按 8 字节对齐，最后 4 字节仅为填充。保留两套独立掩码
-和三种核心状态，缺席目标单独标注；不访问硬件，不据此绑定 PM、物理 CCD 或 OS 核心。
+和三种核心状态，缺席目标单独标注。可加 `--pm-version 0x620105` 或 `--pm-version 0x620205`，
+按 HOB 的存在掩码显示对应参考 PM 布局中的存储槽位。单目标记录中，固件目标 1 也可占用
+PM CCD 槽 0。文件来源、与 PM 捕获是否同一启动及物理 CCD／OS 核心绑定仍需独立核实。
 
 新增 [Granite Ridge 四状态 DPM 策略表](amd-granite-dpm-policy.md)：
 `amd-pm-decode` / `amd-pm-native-read --platform granite-ridge` 与 GUI 同步显示
@@ -29,12 +46,17 @@ GUI 和 CLI 现同步提供[保存偏移写入](amd-granite-shaper-write.md)：
 或已确定的物理 rails。采样占比不是时间驻留率，四个状态编号也不是 CCD 编号。
 
 新增 [APOB 与 OS CPU 核对](amd-apob-os-comparison.md)：
-`amd-topology --all-cpus --apob PATH [--l3]` 与 GUI 的 Compare file with OS CPUs
+`amd-topology --all-cpus --apob PATH [--apob-instance 0] [--l3]` 与 GUI 的 Compare file with OS CPUs
 共用只读逻辑。限定到已核对的 Model 44h / SMT2 拓扑，保留 OS CPU 编号，
 报告参考 APIC 缺项及未匹配 CPU；失败时清空结果。即使完整匹配，文件来源、
 实际固件提供者和 PM／物理核心绑定仍未验证；不会准备或发送调参命令。
 
-新增 [APOB 拓扑离线解码](amd-apob-handoff.md)：`amd-topology-decode --file PATH` 与 GUI 的 Open firmware topology file 共用解析器，接受单条原始记录或只含一条 group 3/type 3 记录的完整 APOB 文件。整张表通过边界检查后才显示枚举序号、存储编号和线程标志；多条拓扑记录会报错。记录头为 48 字节，其中 32 字节 HMAC 不作认证。此功能不访问硬件，也不据此绑定 PM/物理/OS 核心。
+新增 [APOB 拓扑离线解码](amd-apob-handoff.md)：`amd-topology-decode --file PATH`
+与 GUI 的 Open firmware topology file 共用解析器。完整 APOB 容器中有多条
+group 3/type 3 记录时，使用 `--apob-instance 0x100` 等原始实例值选择唯一匹配项。
+同一实例重复时会报错，单条原始记录也须匹配显式指定的实例。整张容器通过边界检查
+后才显示枚举序号、存储编号和线程标志。实例选择只用于离线解码及对照的输入，OS CPU
+对照仍要求实例 0。记录头为 48 字节，其中 32 字节 HMAC 不作认证。
 
 新增 [Granite Ridge Fmax](amd-granite-fmax.md)：`amd-pbo-fmax-read/set --platform granite-ridge` 支持精确 SMU 98.84.0 的保存上限读取、比较旧值与写后回读；GUI 同步提供平台选项。实际运行频率尚未测量。
 
@@ -452,15 +474,16 @@ octool-cli amd-pm-decode --file pm.bin --version 0x730204 --bclk-mhz 102.5
 另有 `original_package` 的 53 项[公共功耗与策略监控](amd-pm-package.md)，按五个 `group` 分组；单位、策略状态和目标仍未核实。
 另有 `original_fabric` 的 27 项[链路与片内时钟监控](amd-pm-fabric.md)，按两个 `group` 分组；单位、实际链路/时钟状态和目标仍未核实。
 另有 `original_arrays` 的 92 个 [GMI/DIMM/PCIe 数组存储值](amd-pm-arrays.md)，每项含 `slot`、`slot_count`；它们不是物理目标编号或已安装设备数量。
-另有 `firmware_core_arrays` / `firmware_ccd_arrays`，提供[已核实边界的逐核 / CCD 存储字](amd-pm-core-ccd.md)；单位和物理映射未认证。GUI 的 Display 现有十六组，包括 Granite 完整存储表和 DPM 策略视图；旧 schema-1 快照会重算派生字段，撤回两项 VDDG 解释。PM JSON 上限为 1 MiB / 65536 个值，包含 CLI 外层；其它格式保持原限制。
+另有 `firmware_core_arrays` / `firmware_ccd_arrays`，提供[已核实边界的逐核 / CCD 存储字](amd-pm-core-ccd.md)；单位和物理映射未认证。GUI 的 Display 有 17 个视图，包括 Granite 完整存储表、DPM 策略和配置镜像。旧 schema-1 快照会重算派生字段，撤回两项 VDDG 解释。PM JSON 上限为 1 MiB / 65536 个值，包含 CLI 外层；其它格式保持原限制。
 
 9950X3D 使用独立的 [Granite Ridge 配置](amd-granite-pm.md)：
 `amd-pm-native-read --cpu 0 --platform granite-ridge`，接受精确 SMU 98.84.0；
 双槽表可加 `--map-ccd` 标出固件目标 0/1，但没有物理 CCD/OS 核心绑定。
-两种 Granite 表的公共 `fields` 有 41 项：20 个 [DPM 策略／采样占比字段](amd-granite-dpm-policy.md)、
+两种 Granite 表的公共 `fields` 现有 56 项。原有 41 项包括 20 个 [DPM 策略／采样占比字段](amd-granite-dpm-policy.md)、
 五个单位未确认的配置镜像、三个软件电压命令镜像、十二个 SVI 遥测字段，以及一个
 [公共电压请求镜像](amd-granite-shared-request.md)。请求位于 PM 索引 19／偏移 0x4c，
-以 V 显示，保留在字段列表末尾。其 `group` 为 `granite_shared_request`，
+以 V 显示，是公共列表的第 41 项。R7 随后追加 15 个 `granite_policy_publication` 字段，分别记录直接策略值、采样均值和采样最大值。[R7 X870E 样本与对照](original-board-panels.md#第七轮操作样例)
+公共电压请求镜像的 `group` 为 `granite_shared_request`，
 `software_request_mirror: true`，`firmware_consumer_channel: 0`；独立 rail 和设备回读标记均为 false。
 命令镜像的 `group` 为 `granite_command_mirror`，并明确给出 `measurement: false`、
 `setting_readback_verified: false`。不要将字段列表下标当作 PM 索引，应使用 `offset` 与 `group`。

@@ -1,0 +1,135 @@
+{
+  "platform": "X870E",
+  "command": "amd-curve-shaper-preview",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "cli_subprocesses": 23,
+  "accepted": 12,
+  "rejected": 11,
+  "collision_receiver_sha256": "a5e3c3ac155abcfccf499ed404e741ebb0397ca89a8eee108c83b01d059e1135",
+  "cases": [
+    {
+      "case": "allocation-tail-594",
+      "baseline_matches": 15,
+      "saved_matches": 15,
+      "upload_prefix_matches": true
+    },
+    {
+      "case": "allocation-tail-598",
+      "baseline_matches": 15,
+      "saved_matches": 15,
+      "upload_prefix_matches": true
+    },
+    {
+      "case": "allocation-tail-59c",
+      "baseline_matches": 15,
+      "saved_matches": 15,
+      "upload_prefix_matches": true
+    },
+    {
+      "case": "callback-gate-independent",
+      "baseline_matches": 15,
+      "saved_matches": 15,
+      "upload_prefix_matches": true
+    },
+    {
+      "case": "last-transferred-byte",
+      "baseline_matches": 15,
+      "saved_matches": 15,
+      "upload_prefix_matches": false
+    },
+    {
+      "case": "maximum-local-image",
+      "baseline_matches": 15,
+      "saved_matches": 15,
+      "upload_prefix_matches": true
+    },
+    {
+      "case": "a-before-rebuild",
+      "baseline_matches": 15,
+      "saved_matches": 15,
+      "upload_prefix_matches": true,
+      "mp5_matches": 15
+    },
+    {
+      "case": "b-before-rebuild",
+      "baseline_matches": 15,
+      "saved_matches": 15,
+      "upload_prefix_matches": true,
+      "mp5_matches": 15
+    },
+    {
+      "case": "a-host-b-local-a-receiver",
+      "baseline_matches": 13,
+      "saved_matches": 13,
+      "upload_prefix_matches": false,
+      "mp5_matches": 15
+    },
+    {
+      "case": "b-host-a-local-b-receiver",
+      "baseline_matches": 13,
+      "saved_matches": 13,
+      "upload_prefix_matches": false,
+      "mp5_matches": 15
+    },
+    {
+      "case": "b-after-rebuild-normalized",
+      "baseline_matches": 15,
+      "saved_matches": 14,
+      "upload_prefix_matches": false,
+      "mp5_matches": 15
+    },
+    {
+      "case": "swapped-receiver-slots",
+      "baseline_matches": 13,
+      "saved_matches": 13,
+      "upload_prefix_matches": false,
+      "mp5_matches": 13
+    },
+    {
+      "case": "invalid-host-length-593",
+      "errno": -22
+    },
+    {
+      "case": "invalid-host-length-595",
+      "errno": -22
+    },
+    {
+      "case": "invalid-host-length-597",
+      "errno": -22
+    },
+    {
+      "case": "invalid-host-length-599",
+      "errno": -22
+    },
+    {
+      "case": "invalid-host-length-59b",
+      "errno": -22
+    },
+    {
+      "case": "invalid-host-length-59d",
+      "errno": -27
+    },
+    {
+      "case": "truncated-local",
+      "errno": -22
+    },
+    {
+      "case": "oversized-local",
+      "errno": -27
+    },
+    {
+      "case": "truncated-mp5",
+      "errno": -22
+    },
+    {
+      "case": "oversized-mp5",
+      "errno": -27
+    },
+    {
+      "case": "noncanonical-negative-zero",
+      "errno": -22
+    }
+  ]
+}

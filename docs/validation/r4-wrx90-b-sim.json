@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "baseline": "51135ba0100e2c89391769a1963b26ecea930096",
+  "board": "WRX90E",
+  "track": "B",
+  "hardware_accessed": false,
+  "source": {
+    "module": "OCPak_1506/octool-linux/octool",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "coordinates": "ELF link-time VA equals RVA because the first PT_LOAD begins at zero.",
+    "board_menu_call_rva": "0x8ee65e",
+    "constructor_rva": "0x9ce260",
+    "presence_helper_rva": "0x3a3cb0",
+    "presence_predicate": {"rva": "0x3a3d25", "bytes": "a81f0f94c0", "decoded": "test al,0x1f / sete al"},
+    "d2_probe_call_rva": "0x9ce31d",
+    "fd1_stepsize_call_rva": "0x9ce326",
+    "probe_6c_call_rva": "0x9ce330",
+    "refresh_call_rva": "0x9ce340",
+    "clk0_hide_calls_rva": ["0x9ce37a", "0x9ce392"],
+    "original_replay": "analysis/tools/replay-r4-wrx90-constructor-probes.py",
+    "original_evidence": "docs/validation/r4-wrx90-b-rea.json"
+  },
+  "fixture": {
+    "path": "analysis/fixtures/board-wrx90e-constructor-probes.json",
+    "sha256": "7734e23a48b3555dc7427f93c2460334646f70944f3abe17b20b92b5a1215f4d",
+    "pci_vendor": "0x1022",
+    "dmi_product": "Pro WS WRX90E-SAGE SE",
+    "action": "constructor-probes",
+    "probe_statuses": [129, 0],
+    "expected": "D2 status 0x81 hides label_45 followed by d1_6. The 6c probe accepts status 0x00 and selects load-line addresses 0xac and 0xb0. Both probes have returned when refresh is called."
+  },
+  "entry_points": {
+    "gui": "Memory / Motherboard > Original board panel > Open board capture",
+    "cli": "octool-cli board-panel-decode --file analysis/fixtures/board-wrx90e-constructor-probes.json",
+    "core": "decodeBoardPanelCapture -> decodeTr5ConstructorProbes",
+    "shared_clock_model": "Tr5ClockSimulation in gui/core/r4_trx50_a.cpp also services clocks-init-refresh."
+  },
+  "simulated_boundaries": {
+    "probe_writes": "Bank 0 writes register 0x28=0, 0x02=target, 0x03=0 and 0x00=7, then reads register 0x01 exactly once.",
+    "return_prefix": "inputs.probe_statuses contains zero, one or two returned bytes in D2, 6c order. Each omitted suffix stops at the first unreturned status and preserves earlier hide or step-size operations.",
+    "prior_display": "A pending D2 or 6c probe preserves both supplied clock texts. Only a completed negative D2 probe hides the CLK0 caption and edit. Capturing these texts before any clock access requires only clock_generator.prior_display. An independent original-instruction cross-check covers [], [0x81] and [0xa0] in docs/validation/r4-trx50-adversarial.json.",
+    "stepsize": "A successful D2 detection enters set_cg_fd1_stepsize before the 6c probe. The same D2 page state supplies the optional subsequent clock reads.",
+    "refresh": "constructor-probes stops at the original refresh call. clocks-init-refresh continues through the two clock reads."
+  },
+  "test": {
+    "path": "gui/tests/r4_wrx90_b_core_test.cpp",
+    "ctest_name": "r4_wrx90_b_core",
+    "toolchain": "Zig 0.15.2 with Clang 20.1.2, x86_64-windows-gnu, C++11, -O2 -Wall -Wextra -Werror -UNDEBUG",
+    "public_input": "Every case enters decodeBoardPanelCapture with a schema-1 board fixture. The test links the same board-panel sources as octool_core.",
+    "exit_code": 0,
+    "cases_passed": 551,
+    "counts": {
+      "constructor_transaction_order": 2,
+      "each_possible_status_on_each_target_with_its_neighbour_fixed": 512,
+      "missing_status_or_word_rejected_write_or_hidden_readback": 8,
+      "retained_clock_text_and_visibility": 11,
+      "malformed_captures": 12,
+      "pci_and_dmi_route_boundaries": 6
+    },
+    "stdout": "551 WRX90E constructor probe simulations and capture checks passed"
+  },
+  "legacy_quirk": [
+    {
+      "rva": "0x3a3d25",
+      "behavior": "A returned status of 0x00, 0x20, 0x40 or 0x60 reports present although bit 7 is clear. The probe never tests that bit.",
+      "code": "gui/core/r4_wrx90_b.cpp"
+    },
+    {
+      "rvas": ["0x3a50dc", "0x3a50f4", "0x9ce330"],
+      "behavior": "Returned C0 and C2 writes can both be rejected by the simulated device and the constructor still reaches the independent 6c probe.",
+      "code": "gui/core/r4_trx50_a.cpp"
+    },
+    {
+      "rvas": ["0x9ce392", "0x9ce340", "0x9cd670"],
+      "behavior": "After the constructor hides CLK0, the original refresh still reads and updates d1_6.",
+      "code": "gui/core/r4_trx50_a.cpp"
+    }
+  ],
+  "next_evidence": "Trace the EC completion and retry paths inside Wr_ECSMB_Byte and Wr_ECSMB_Word on D2 page and step-size writes, then compare stale-page and rejected-write outcomes against the original instructions."
+}

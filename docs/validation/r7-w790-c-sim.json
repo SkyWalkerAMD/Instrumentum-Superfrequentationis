@@ -1,0 +1,132 @@
+{
+  "schema": "octool.r7.w790-c.sim.v1",
+  "platform": "W790",
+  "track": "C",
+  "panel": "w790_vrm_module",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "public_actions": ["vrm-voltage-startup"],
+  "entry_points": {
+    "window": "W790 VRM Tuners",
+    "gui": "Memory / Motherboard > Original board panel > Open board capture…",
+    "cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-w790-c-vrm-startup.json",
+    "editable": false,
+    "board_capture": {"schema": 1, "board": "w790", "pci_vendor": 32902, "gnr_sp": false}
+  },
+  "original_report": {
+    "path": "docs/validation/r7-w790-c-rea.json",
+    "sha256": "faf5674d63cd0e7611178302fad18ebbcc2e0e0e6b5fc56281d75bc0a3af8f24",
+    "replay": "analysis/tools/replay-r7-w790-c.py",
+    "replay_sha256": "2e7e714eba7d42003f210a34bde4945351d16321d4a09e873b66880fac5a8207",
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "dialog": "0xa353f0",
+      "controller_constructors": ["0x3b6da0", "0x3b7e80"],
+      "first_refresh_call": "0xa3695a",
+      "first_refresh": "0xa34860",
+      "voltage_readers": ["0x3d3690", "0x3d2cb0"]
+    },
+    "pe": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "image_base": "0x140000000",
+      "dialog_rva": "0xd5f260",
+      "controller_constructor_rvas": ["0x3f4700", "0x3f4270"],
+      "first_refresh_call_rva": "0xd60467",
+      "first_refresh_rva": "0xd61090",
+      "voltage_reader_rva": "0x441270"
+    }
+  },
+  "delta_from_r6": "R6 standalone load-line captures supplied a controller exponent. This action obtains that member from each named controller's scalar VOUT_MODE return and uses the same controller for the two first-refresh pages.",
+  "capture_inputs": {
+    "source_build": ["linux-1506", "windows-1506"],
+    "devices": ["vrm152c", "vrm1528"],
+    "device_members": {
+      "initial_page": "0 or 1",
+      "select_zero_accepted": "A Boolean refusal retains this simulated controller's initial page.",
+      "busy_before_ready": "Unsigned 32-bit count of busy status observations before the ready status. The decoder represents the count directly.",
+      "vout_mode_by_page": "Exactly two entries in page order. Each entry is an unsigned byte or null. Null on the selected page ends the capture in this scalar reader."
+    },
+    "first_refresh_words": "Four named rails, vcore, fivra, faon and ehv. Each supplies unsigned 16-bit vmin and vmax words. The object may be omitted if a constructor is waiting for its selected mode byte.",
+    "read_commands": {"vmin": "0x2b", "vmax": "0x24"}
+  },
+  "observable_order": [
+    "vrm152c page selection, status poll count, mode format and exponent if the scalar returns",
+    "vrm1528 page selection, status poll count, mode format and exponent if the scalar returns",
+    "First refresh, VCore and FIVRA independent returns, VCore and FIVRA original widgets",
+    "FAON and EHV independent returns, FAON and EHV original widgets, returned state"
+  ],
+  "legacy_quirk": [
+    "w790_dialog_vout_exponent_always_negative",
+    "w790_dialog_single_mode_scales_both_pages",
+    "w790_dialog_bc_rows_display_be"
+  ],
+  "fixtures": [
+    {
+      "path": "analysis/fixtures/r7-w790-c-vrm-startup.json",
+      "sha256": "856a9c3468b185f211b14155acd318f2f7961937fd979f91d423e4f3afd1788b",
+      "build": "linux-1506",
+      "original_case": "normal-distinct",
+      "mode_exponents": [-8, -9],
+      "returned_mV_pairs": [[1000, 1500], [1066.40625, 1800.78125], [976.5625, 1517.578125], [1369.140625, 1585.9375]],
+      "widget_text_pairs": [["1000", "1500"], ["1066", "1800"], ["1000", "1500"], ["1066", "1800"]],
+      "example_fields_raw_display": {"faon_vmin_readback": ["500", "976.5625"], "lineEdit_10": ["256", "1000"]},
+      "outcome": "returned"
+    },
+    {
+      "path": "analysis/fixtures/r7-w790-c-vrm-retained-page.json",
+      "sha256": "32283116ec3463bd4f769bd7b6b95c694a1cde014683b7b3fe27561074c0b796",
+      "build": "windows-1506",
+      "original_case": "page-selection-10",
+      "mode_exponents": [-8, -7],
+      "returned_mV_pairs": [[1000, 1500], [1066.40625, 1800.78125], [3906.25, 6070.3125], [5476.5625, 6343.75]],
+      "widget_text_pairs": [["1000", "1500"], ["1066", "1800"], ["1000", "1500"], ["1066", "1800"]],
+      "example_fields_raw_display": {"vrm1528_mode_page": ["refused", "1"], "faon_vmin_readback": ["500", "3906.25"], "lineEdit_10": ["256", "1000"]},
+      "outcome": "returned"
+    },
+    {
+      "path": "analysis/fixtures/r7-w790-c-vrm-pending.json",
+      "sha256": "0df9a12b4a7758c40da3a39988d7b9ef18dffcf6009587b156ecce6f4d067465",
+      "build": "windows-1506",
+      "original_case": "await-retained-page",
+      "completed_controller_count": 1,
+      "voltage_widget_setters": 0,
+      "example_fields_raw_display": {"capture_state": ["vrm1528/page1", "waiting-mode"]},
+      "outcome": "waiting-mode"
+    }
+  ],
+  "field_units": {
+    "returned": "Each <rail>_<limit>_readback carries the rail's own unsigned word in raw and its independently calibrated millivolts in display.",
+    "widgets": "The eight original widget IDs carry the supplying word in raw and the original truncated integer millivolt text in display. FAON and EHV explicitly label VCore and FIVRA as their display sources.",
+    "widget_order": [["lineEdit", "lineEdit_2"], ["lineEdit_4", "lineEdit_5"], ["lineEdit_10", "lineEdit_11"], ["lineEdit_7", "lineEdit_8"]]
+  },
+  "verification": {
+    "original_recheck": {"builds": 2, "paired_constructor_sweep_cases": 256, "paired_lifecycle_cases": 23, "original_entries": 558, "original_full_returns": 40, "original_waiting": 6},
+    "cpp_compilers": ["Clang 23.1.7 x86_64-w64-windows-gnu, -std=c++11 -pedantic-errors -Wall -Wextra -Werror -Wconversion -Wsign-conversion", "MSVC 19.44.35230.0, /std:c++14 /permissive- /W4 /WX"],
+    "counts_per_compiler": {
+      "direct_unit_accepted": 524,
+      "direct_unit_rejected": 104,
+      "included_mode_sweep_decodes": 512,
+      "direct_unit_assertions": 4866,
+      "dual_original_differential_decodes": 46,
+      "original_returned_mV_compared": 320,
+      "original_widget_strings_compared": 320,
+      "original_differential_assertions": 2462,
+      "public_fixture_imports": 3,
+      "public_edit_rejections": 1,
+      "public_successful_reimports": 1,
+      "public_assertions": 92
+    },
+    "public_test_method": "The shared decodeBoardPanelCapture and simulateBoardPanelEdit entry points were compiled from ef08469 with this action registered in an isolated copy of board_panel.cpp. The default and differential suites call the C++ decoder directly. Both compiler runs passed the same inputs.",
+    "test_source": "gui/tests/r7_w790_c_core_test.cpp",
+    "source_sha256": {
+      "gui/core/r7_w790_c.cpp": "d94af8b216ccd569224df55f59f5f24d95133d1190be51cd9cb97da2aaa66b10",
+      "gui/core/r7_w790_c.h": "c75a7ca27df6581f98120a881cc9bcfef9c4d361168111d841cfeda8d1ca3b95",
+      "gui/tests/r7_w790_c_core_test.cpp": "68161d3c4864f7af3a6b15458111fcbf309f009ebd9692116582f2aed885ede6"
+    }
+  },
+  "limits": [
+    "Calibration and readbacks use typed in-memory callbacks. The physical board's voltage, page-refusal behavior and timing await hardware acceptance.",
+    "The stored upper-three-bit format and low-five-bit exponent are evidenced for these original voltage paths. Other settings can require different interpretation.",
+    "The first-refresh projection exposes the two voltage limits for each rail. Other VRM controls and Apply operations use their existing actions."
+  ]
+}

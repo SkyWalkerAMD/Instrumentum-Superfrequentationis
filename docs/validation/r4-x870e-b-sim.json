@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "platform": "ASUS ProArt X870E-CREATOR WIFI BIOS 2503",
+  "track": "B",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "physical_mapping_verified": false,
+  "pointer_dereferenced": false,
+  "entry": {
+    "gui": "AMD tuning / firmware topology / Compare APOB descriptor HOB…",
+    "cli": "amd-topology-decode --file analysis/fixtures/granite-apob-pair-r4.apob --descriptor-hob analysis/fixtures/granite-apob-pair-r4.hoblist"
+  },
+  "evidence": {
+    "report": "docs/validation/r4-x870e-b-rea.json",
+    "script": "analysis/tools/replay-r4-x870e-apob-pair.py",
+    "original_instruction_runs": 78,
+    "paired_provider_cases": 39,
+    "providers": {
+      "a": {
+        "sha256": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295",
+        "selector_rva": "0x2bb0"
+      },
+      "b": {
+        "sha256": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4",
+        "selector_rva": "0x2b20"
+      }
+    }
+  },
+  "legacy_quirk": [
+    "x870e_apob_descriptor_size_ignored"
+  ],
+  "simulation": {
+    "source": "gui/tests/r4_x870e_b_core_test.cpp",
+    "toolchain": "Windows x86_64 LLVM-MinGW Clang 23.1.7, C++11, -Wall -Wextra -Werror -UNDEBUG",
+    "cases": {
+      "support_and_declared_size": 274,
+      "first_descriptor_order": 6,
+      "hob_length_and_truncation": 82,
+      "container_selections_and_truncations": 592
+    },
+    "passed": 954,
+    "failed": 0,
+    "stdout": "support-size=274 first-match=6 hob-bounds=82 container=592 total=954",
+    "existing_core_status_regression": "13 AMD Granite core status scenario groups passed"
+  },
+  "fixture": {
+    "hob_file": "analysis/fixtures/granite-apob-pair-r4.hoblist",
+    "hob_sha256": "d0c783a55602440de86c85c43a134d67c372d1adfa27fd7bd0904894af8951a4",
+    "container_file": "analysis/fixtures/granite-apob-pair-r4.apob",
+    "container_sha256": "34d688f17d803656c6c09f6278603a52102caf75039b61324ab9b578dccc6d27",
+    "observed_pair": {
+      "error": 0,
+      "descriptor_found": true,
+      "captured_bytes": 488,
+      "same_boot_verified": false,
+      "pointer_dereferenced": false,
+      "descriptor_offset": 8,
+      "support_byte": 128,
+      "declared_bytes": 4294967295,
+      "size_matches": false,
+      "pointer": "0x0000000100310000"
+    },
+    "topology_instance": 258,
+    "container": {
+      "version": 5,
+      "record_count": 1,
+      "selected_record_offset": 32
+    },
+    "selected_record_sha256": "599216e10355dd9276e6d990d2f94a819009943f28f6df2e811c6438b54ad2f6",
+    "agrees_with_both_original_providers": true
+  },
+  "capture_boundary": [
+    "A supported descriptor with a null pointer has no independent firmware address source. The bounded product reports EINVAL without attempting a dereference or predicting the firmware status.",
+    "Capture truncation is an offline input failure. The capture must contain the whole declared HOB and the full container including validated trailing records; duplicate descriptors after a decisive first descriptor are not consulted.",
+    "Distinct files can have equal lengths and stored pointer values. Neither the pointer nor metadata authenticates a same-boot pairing."
+  ],
+  "r5": "Follow the PEI descriptor publisher through the post-publication resource reservation and the cached DXE HOB-list acquisition; compare separately acquired buffers with explicit provenance."
+}

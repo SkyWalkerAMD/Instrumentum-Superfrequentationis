@@ -1,0 +1,18 @@
+{
+  "format": "octool-intel-adl-reset-rows-v1",
+  "cpu": "intel-06_b7",
+  "host_bridge": "8086:a700",
+  "rtl": ["0x1919191919191900", "0xffffffffffffffff", "0xffffffffffffffff", "0xffffffffffffffff"],
+  "trefsbrd_sources": {
+    "mmio": {"offset":"0x0000e008","raw":"0x90000000"},
+    "mailbox": {"rtl":["0x1919191919191900","0xffffffffffffffff","0xffffffffffffffff","0xffffffffffffffff"],"selected_row":0,"request":"0x8001081e00000000","reads":["0x0000000012000000"]}
+  },
+  "mmio_reads": [
+    {"field":"reset_on_command","offset":"0x0000e0bc","raw":"0xffffffeb"},
+    {"field":"reset_delay","offset":"0x0000e0bc","raw":"0xffffff5f"},
+    {"field":"tCAL","offset":"0x0000e088","raw":"0xffd7ffff"},
+    {"field":"tXPDLL","offset":"0x0000e050","raw":"0xffd8bfff"},
+    {"field":"tXP","offset":"0x0000e050","raw":"0xffffcfff"}
+  ],
+  "set_text_observed": true
+}

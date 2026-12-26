@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "baseline": "33c1619482f32c0d048db14caeff9a0b892f5286",
+  "platform": "WRX90E",
+  "track": "B",
+  "hardware_accessed": false,
+  "original_replay": "analysis/tools/replay-r5-wrx90-b.py",
+  "original_evidence": {
+    "path": "docs/validation/r5-wrx90-b-rea.json",
+    "sha256": "be36841cfac4ef03d7dcb86f8ca9f39fe8aeef94c0cdf8ceb5a72ba7a3feed17",
+    "linux_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "windows_pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "windows_qt_sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+    "coordinates": "ELF linked virtual addresses and Windows image-relative virtual addresses.",
+    "anchors": [
+      {"module": "linux", "rva": "0xa79978", "bytes": "83fa03", "role": "Compare Qt slot 3 before dispatch to closeEvent."},
+      {"module": "windows", "rva": "0xd9dcf2", "bytes": "e9397df4ff", "role": "Jump to tr5_mb2 Apply BCLK at 0xce5a30."},
+      {"module": "linux", "rva": "0xa7d8d4", "bytes": "ebea", "role": "Unconditional back edge in the input-buffer wait."},
+      {"module": "windows", "rva": "0x4d7632", "bytes": "75ec", "role": "Repeat the input-buffer status read while busy."}
+    ]
+  },
+  "entry_points": {
+    "gui": "Original board panel capture picker, mb2-apply-bclk and first-apply actions",
+    "cli_windows_clock": "octool-cli board-panel-decode --file analysis/fixtures/board-wrx90e-mb2-apply-bclk-windows.json --panel-edit d1_5=99.25",
+    "cli_enable": "octool-cli board-panel-decode --file analysis/fixtures/board-wrx90e-enable-write-pending.json",
+    "core": ["decodeR5Wrx90B", "decodeTr5FirstApply", "Tr5EnableWriteObservation"]
+  },
+  "fixtures": [
+    {
+      "path": "analysis/fixtures/board-wrx90e-mb2-apply-bclk-windows.json",
+      "sha256": "0f0cb765865f4858af8a203ae0bf057d41202f45b339a34a265a2159b12f3f2f",
+      "expected": "With the unedited capture, CLK1 reaches the setter as 0 and the simulated device refuses it. Independent post-write reads set d1_5 to 102.1 and d1_6 to 93.75. No Applied! dialog occurs in this button."
+    },
+    {
+      "path": "analysis/fixtures/board-wrx90e-enable-write-pending.json",
+      "sha256": "9d46e4d3018a21a6f0560510d41181bc7f26532b8061eaa166a144a20781c1aa",
+      "expected": "Bank 2 register 58 already contains 2. At gate 3 for register 5c, only OUT 66:81, 62:ff and 62:02 have completed. Register 5c retains 167, the prior clock texts remain, and the information dialog has not run."
+    }
+  ],
+  "capture_rules": {
+    "windows_clocks": "The Windows tr5_mb2 constructor's D2 result selects the branch. Without D2 the alternate CLK1 setter and independent CLK1 readback run, while CLK0 stays hidden. With D2 the discarded before_clk1 read, CLK1 setter, scratch signature and selector precede any optional CLK0 setter. Readback publishes CLK1 before reading and publishing CLK0, even when the CLK0 edit is empty. Missing helper returns retain the observed prefix.",
+    "linux_slot": "The Linux tr5_mb2 Qt meta-object's slot 3 dispatches to closeEvent. The separate tr5_mb fallback uses a different button and capture.",
+    "wire_wait": "enable_write_capture selects one original bank-2 write and one of six port gates. busy_replies records observations with bit 1 set. A null ready_status ends the window at that gate. A supplied byte with bit 1 clear resumes the command, including after 10000 busy polls. Only the sixth OUT can deliver the data. Accepted writes update the simulated byte independently of later refusal or waiting.",
+    "reachability": "The original unchecked branch cannot contain an observed 58 or 5c write. A write observation cannot follow an unfinished pre-write read, and a pending write cannot precede an observed refresh wait. Editing a valid capture so its original gate becomes unreachable leaves that gate inactive."
+  },
+  "verification": {
+    "test": "gui/tests/r5_wrx90_b_core_test.cpp",
+    "test_binary": "r5_wrx90_b_core_test",
+    "original_comparison_argument": "docs/validation/r5-wrx90-b-rea.json",
+    "independent_simulated_cases": 201,
+    "clock_and_dispatch": 47,
+    "enable_write_and_input_validation": 154,
+    "additional_original_case_comparisons": 74,
+    "comparison_breakdown": {"paired_linux_windows_enable": 40, "windows_missing_status_byte": 1, "windows_clock_buttons": 32, "linux_close_slot": 1},
+    "host_runs": [
+      {"compiler": "MSVC 19.44.35230.0, /W4 /WX", "passed": 201, "original_comparisons_passed": 74},
+      {"compiler": "LLVM-MinGW Clang 23.1.7, -std=c++11 -Wall -Wextra -Werror -pedantic", "passed": 201, "original_comparisons_passed": 74}
+    ]
+  },
+  "legacy_quirk": ["tr5_windows_clock_button_blank_clk1_reaches_setter", "tr5_enable_input_buffer_wait_has_no_deadline"],
+  "r6": "Execute the PE alternate CLK1 helper's readback source and compare retained clock state across tr5_mb and tr5_mb2 with the same simulated inputs."
+}

@@ -63,6 +63,46 @@ offset 统一保存为 MC0/channel0 的规范偏移：共享的 D800 不加 chan
 一次快照必须包含所声明版本的全部寄存器（v1 为 12，v2 为 14，v3 为 18，v4 为 19，v5 为 21，v6 为 22）；版本与寄存器集合
 不匹配时拒绝导入，不将不完整采样补零成成功结果。
 
+## Z790 原版 ADL 面板的离线时序回放
+
+在 **Intel Controls → Memory timings → Open snapshot** 打开模拟夹具，或执行 `octool-cli intel-memory-decode --file analysis/fixtures/z790-adl-timings-simulated.json`。该夹具选择 MC0 CH1，原页面行号为 0，邮箱目标号为 3。`CMD Rate` 的原编码 2 显示为 3，`tRPab_ext` 的原编码 18 显示为 18。两个字段保留原版名称和显示值，物理单位待确认。[模拟夹具](../analysis/fixtures/z790-adl-timings-simulated.json)
+
+`octool-intel-adl-timings-v1` 使用四份 64 位 RTL 原字，依次对应 MC0 CH0、MC0 CH1、MC1 CH0、MC1 CH1。某通道的八个字节中只要有一项同时异于 `0x19`、`0xff`，原控件就把它加入列表，零也是有效字节。`selected_row` 是该列表的零起始行号，保留的槽位依次对应邮箱目标 1、3、2、4。本期离线输入限定 `cpu=intel-06_b7`、`host_bridge=8086:a700`。原 `isit_adl` 还识别其他 Intel PCI 设备，此处的平台标记由输入方提供。
+
+每条 `transactions` 记录包含原 64 位 MSR 请求及按读取先后排列的 `reads` 原字。索引 `0x17` 的低 DWORD 位 4:3 加 1 得到 `CMD Rate`，索引 `0x06` 的位 12:8 直接显示为 `tRPab_ext`。这两项由模拟邮箱应答提供，与 MCHBAR 快照分别解码。
+
+GUI 的 **Trace status** 和 CLI 的 `confirmed` 标出已取得完成码 0 的模拟读取。原程序首次读取后最多再轮询 100 次，达到上限仍忙、或完成码非零时，也会把最后一个低 DWORD 送进显示函数。在这两种情况下，输出保留 `display`、`last_reply` 和相应错误。对于提前中断但已有应答的记录，`original_display_reached=false` 表示 `display` 仅由最后捕获的原字计算。没有应答时 `encoded` 与 `display` 为 `null`。`read_error=true` 表示最后一次模拟读取失败。该入口全程在文件中回放，真机验收待进行。[原程序指令与回放结果](validation/six-z790.json)
+
+### 比较两个原窗口的 tPPD
+
+在同一 **Open snapshot** 入口打开 `z790-tppd-sources-simulated.json`，或运行 `octool-cli intel-memory-decode --file analysis/fixtures/z790-tppd-sources-simulated.json`。GUI 中的两行 `tPPD` 分别显示 7 和 11。**Original source** 列给出各自的原函数，**Raw word (hex)** 列保留应答或 MMIO 原字，CLI 的 `fields` 给出相同数据。[双窗口模拟夹具](../analysis/fixtures/z790-tppd-sources-simulated.json)
+
+| 原版窗口与函数 | 目标如何选取 | 示例中的原始证据与显示 |
+| --- | --- | --- |
+| `adl_timings` 的 `intel_adl_memtime::timings_adl3` | 在可见列表里选择 MC0 CH1，邮箱目标 3。连续两行都提交 `0x8003061e00000000`，分别取得应答。 | `tRPab_ext` 首次取得 `0x00401a00`，显示 26。标记 `field="tPPD"` 的第二笔取得 `0x00701b00`，位 23:20 显示 7。 |
+| `intel_memtime::timings_adl` | 检查 MC0 CH0 和 CH1 的 16 个 RTL 字节。任一字节同时异于 `0xff` 和 `0x19`，选 `0xe000`，否则选 `0x1e000`。 | 原窗口始终读取所选控制器的通道 0。示例在 `0xe000` 读到 `0x00b00000`，位 23:20 显示 11。即使四个槽位全部缺失，本窗口仍选 `0x1e000`。 |
+
+`octool-intel-adl-timings-v2` 允许为相同请求分别提供 `field="tRPab_ext"` 和 `field="tPPD"` 交易。省略某行交易会保留该行的缺失状态。省略 `tppd_mmio` 时仍显示已捕获的邮箱值，省略邮箱交易时仍显示有来源的 MMIO 值。`tppd_comparison` 为 `same` 或 `different` 时表示两次已确认的模拟读数相同或不同。缺少一侧为 `missing`，有两份数值但读取未确认时为 `unconfirmed`。非 kmod 的原 `Read_MMIO` 映射失败会返回零，`mapping_failed=true` 因此产生 `display=0`、`raw=null` 和 `confirmed=false`。对于只知道读取失败的记载，`read_error=true` 保留未知的显示值。
+
+两笔索引 `0x06` 的交易都提供时，原循环必须先退出 `tRPab_ext` 的轮询，才能提交 `tPPD` 请求。若所给第一笔仍不完整，`previous_row_incomplete=true` 标出这项矛盾，第二笔保留给定的原字与计算值，`original_display_reached=false`。这时仍可独立查看 MMIO 读数。单独提供标记为 `tPPD` 的后续交易，也可以查看该项观测。
+
+两个原窗口都直接输出位域，没有 DDR 类型判断。现有 Raptor Lake-S 寄存器快照按 Intel 规格将 `tPPD` 限定为 DDR4。双窗口回放保留原显示，来源、目标和采样时刻分别以各自的记录为准。物理单位及真机效果仍待验收。[原指令重放与模拟边界](validation/six-z790-tppd.json)
+
+### kmod 完成记录与零值
+
+在 **Intel Controls → Memory timings → Open snapshot** 打开 `z790-kmod-tppd-simulated.json`，或运行 `octool-cli intel-memory-decode --file analysis/fixtures/z790-kmod-tppd-simulated.json`。样本记录了一次请求层错误。随后完整的 64 位完成值达到 1，且本次模拟明确给出 `0x1234567800b00000`。原访问器取低 32 位 `0x00b00000`，窗口显示 `tPPD=11`。GUI 同时显示请求错误，CLI 报告 `completion_reached=true` 和 `confirmed=false`。独立邮箱窗口仍显示 7。[模拟输入](../analysis/fixtures/z790-kmod-tppd-simulated.json)
+
+`tppd_mmio.kmod_result` 适用于 `octool-intel-adl-timings-v2`。`completion_reads` 按顺序提供完整的 64 位状态，本次读取在首个 1 处退出。`samples_consumed` 给出本次实际采用的项数，`last_completion` 保留其中最后一项。`returned_word` 只填写本次模拟读取明确提供的 64 位结果，缺失或 `null` 都表示未知。可选 `request_status` 取 `ok` 或 `error`，单独记录请求诊断。`raw` 和 `accessor_return` 表示从已完成且有明确返回字的记录取得的低 DWORD。
+
+| 离线观察 | 窗口和 CLI 的呈现 |
+| --- | --- |
+| 观察期间只有 `0x0000000100000001`、2 或其他非 1 的值 | 等待尚未结束，`display=null`。 |
+| 状态恰为 1，未记录本次返回字 | `completion_reached=true`，数值未知，`display=null`。 |
+| 状态恰为 1，本次明确返回零，请求成功 | 显示 0，`confirmed=true`。 |
+| 另一个原分支明确记录非 kmod 映射失败 | 原访问器返回 0，`raw=null`、`display=0`、`confirmed=false`。 |
+
+回放文件和包含显示字段的导出文件均沿用 64 KiB 快照上限。取值和完成判断已通过原指令回放验证，真机读取效果待验收。[kmod 回放证据](validation/r3-z790-kmod-tppd.json)
+
 ## 依据和边界
 
 依据 Intel 官方 [743846-001 桌面版手册](https://cdrdv2-public.intel.com/743846/743846-001.pdf)，

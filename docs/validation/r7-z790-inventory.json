@@ -1,0 +1,1676 @@
+{
+  "schema": "octool.r7.z790.inventory.v1",
+  "platform": "Z790",
+  "base": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "original_process_executed": false,
+  "fixed_inputs": {
+    "elf": {
+      "source": "dist/octool-linux.zip!octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10"
+    },
+    "pe": {
+      "source": "../octool-windows/Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "image_base": "0x140000000"
+    }
+  },
+  "source_windows": {
+    "elf": {
+      "Controls menu": {
+        "rva": "0x8ec1e0",
+        "size": 16,
+        "sha256": "1c16edb0633cac942cea754fae973d25ae68db12d12c30d114cac3004df29ef3"
+      },
+      "Write": {
+        "rva": "0x851f80",
+        "size": 16,
+        "sha256": "f89236f7c016341efd11e44a2abe5f37a57a5ac87439521d8d9160f32b95c5e2"
+      },
+      "selector": {
+        "rva": "0x8478a0",
+        "size": 16,
+        "sha256": "3606f27ae1920e3f97d8f51f5b5cec91c2ccb8e442b5169f8bef810ffe3cc41b"
+      },
+      "MMIO formatter": {
+        "rva": "0x8aa9e0",
+        "size": 25054,
+        "sha256": "f317c6e07132c7212172f27ee6f8cf94df21d725b8aa9d4385d1fb86242599e8"
+      },
+      "ADL Times formatter": {
+        "rva": "0x3043b0",
+        "size": 13982,
+        "sha256": "3efb87880b9323a58f804b72159dac9b33605350d81da8ba0e5b19cdc536fe8d"
+      },
+      "ADL Times caller": {
+        "rva": "0x6a7fc3",
+        "size": 5,
+        "sha256": "7f0f88c5aed2e6bc47254fc60a04b1b5232c14008b2ac7790514d95ba8eb9735"
+      },
+      "core V/F enumeration": {
+        "rva": "0x393be0",
+        "size": 16,
+        "sha256": "9752dc2fcd12b1c79a24ee36247501ce5bde359925d6bf924e6ba4f68a6a3379"
+      },
+      "ring V/F enumeration": {
+        "rva": "0x393ee0",
+        "size": 16,
+        "sha256": "9752dc2fcd12b1c79a24ee36247501ce5bde359925d6bf924e6ba4f68a6a3379"
+      },
+      "ratio report accessor": {
+        "rva": "0x381e80",
+        "size": 16,
+        "sha256": "95f0969a4aa20d15d16d5ab34c73fff379c24ffb452c75054b3114c152ba3564"
+      },
+      "V/F Points core show call": {
+        "rva": "0xa0243b",
+        "size": 5,
+        "sha256": "99e7e96eb2e239c2014559bd3e95e7950e7ffccd0272f8d2619d9111044e3d84"
+      },
+      "V/F Points ring show call": {
+        "rva": "0xa03fce",
+        "size": 5,
+        "sha256": "c7b9609b2921f9c319fa118776a3246f28a1548c0047e7dc106d19f16b8c0c4a"
+      }
+    },
+    "pe": {
+      "Controls menu constructor call": {
+        "rva": "0xbddd68",
+        "size": 5,
+        "sha256": "e3f0e10548dc87f64e1c3be15836af99673d841903640fb0db7c890f9a9609e7"
+      },
+      "constructor item preparation": {
+        "rva": "0x7eb89b",
+        "size": 1152,
+        "sha256": "cce1d015233bf53e0919ff6e85602f6719caab3d9904798a24ddb8f28f6b492a"
+      },
+      "constructor item count": {
+        "rva": "0x7ebd26",
+        "size": 11,
+        "sha256": "94d55a508b93f57aa67b941a1b4d6ffd5ce5a741841e0bb2b7e1ce1390543861"
+      },
+      "Write": {
+        "rva": "0x7f43b0",
+        "size": 16,
+        "sha256": "3965edd131428f83d5ec11a6200d62b75ac034893c8f487161743014d2d65827"
+      },
+      "selector": {
+        "rva": "0x7eeb70",
+        "size": 75,
+        "sha256": "1321a0f31e33a76ffe0e9ee913b9ac348831a38ae765523aff9714a5f3f09f1b"
+      },
+      "ADL Times refresh": {
+        "rva": "0x50cf70",
+        "size": 16,
+        "sha256": "910387d611f5f9c79f433b80b3e779542995d6b5cc399da69b3b45f860bce871"
+      },
+      "V/F Points menu": {
+        "rva": "0xbe2200",
+        "size": 16,
+        "sha256": "d99cd5b9eb65e2417b384a55c4e2d378b799ba4cff91d20f62b68a5f5da46922"
+      }
+    }
+  },
+  "source_digest_at_base": {
+    "gui/core/r4_z790_a.cpp": "8a12fda83d7342dd8239b59cdd5275afdf8d66dbe81d1259ffd81e67cf0cd8cf",
+    "gui/core/r4_z790_b.cpp": "ae5ac58973979153d74772bf99421aa29519dfeaf4e187bec2bbc6d50d5e6f7f",
+    "gui/core/r5_z790_a.cpp": "420da23d842441d5a86814138ec327946c3a31ffd8635cfde2d255cabdd2991f",
+    "gui/core/r5_z790_b.cpp": "b9291bacd7bd4e0f3ff9d8a15d69049e303477c22c9bd595a0e9d6e7f6650e92",
+    "gui/core/r6_z790_a.cpp": "32fe943adb13cfc71f636a88366989653320e43eca85e81c2a7f75730f614d5b",
+    "gui/core/r6_z790_b.cpp": "87cc7dca66d39308d1cfad5a96a14dc7bfc6ea655b54b7916ac6154920c3754a",
+    "gui/core/intel_memory.cpp": "be2a2f05c7646a57895cedb9aa7087384ab1abbc5a78d0bd3c6dfdaebb4b5d9e",
+    "gui/core/board_panel.cpp": "25174f6b26ebe80531bd44129a0e637e354b1ca73896d64653ee67251da43a0d",
+    "gui/intelvfpanel.cpp": "e9adc03e61b1d9aaba06d407346234fe63c67231fe951c6d5475d63aee4b1380",
+    "gui/intelocpanel.cpp": "82d63b7267fbcc300069f8d0d8ed59bd5a49130136e0b29abf817db76a333daf",
+    "gui/intelturbopanel.cpp": "e98c5f2a7a596905a9a08074266364a95709cd52d282733124a9fc53232ea50d",
+    "gui/inteluncorepanel.cpp": "e4a0c0bc3ad264ccb3be1c3b3fc65380e3d79d7c8c1461e1db2e2ad8ebf85620",
+    "gui/intelclockpanel.cpp": "2451a4095f7887e2f4d909018bebe14bbb430b0dfd522e5fd74f388c65a6483f",
+    "gui/main.cpp": "b77d759cc85e3069ec3af57025fa65e524d110ab6c555664afd38f96331437a4",
+    "cli/commands.cpp": "e79d17cec42f3dfcb571a10e267b9bf43826c8f5caced0b7220c0f71ab0c822a"
+  },
+  "methods": "Qt5 method descriptors and original dispatch tables, libstdc++/MSVC string constructor witnesses, synthetic setHidden boundaries, native MMIO formatter to Qt setText and native ADL Times loop to its stream. All emulation uses fixed file-backed regions and synthetic local memory. PE slot addresses are RVAs. ELF function names are from its symbol table.",
+  "counts": {
+    "elf_native_scenarios": 26,
+    "pe_native_scenarios": 20,
+    "constructor_witnesses_each_edition": 1,
+    "normal_selections_each_edition": 19,
+    "mmio_complete_pages_elf": 2,
+    "mailbox_complete_formatters_elf": 4,
+    "menu_items_each_edition": 19,
+    "original_index_settings_with_slot_capture_at_base": 4,
+    "original_index_settings_pending_at_base": 15,
+    "original_intel_ctl_pushbutton_caption_slot_pairs": 14,
+    "elf_mmio_numeric_rows_per_observed_page": 109,
+    "elf_mailbox_numeric_rows_per_formatter": 44,
+    "elf_mailbox_stored_names_per_formatter": 41,
+    "public_fixture_scenarios_run_by_inventory": 0
+  },
+  "qt_methods": {
+    "intel_ctl": {
+      "elf_methods": 20,
+      "pe_methods": 20,
+      "pe_qt_metacall": "0xd93e30",
+      "pe_method_table": "0x109a070",
+      "elf_method_table": "0x1678ee0"
+    },
+    "adl_timings": {
+      "elf_methods": 6,
+      "pe_methods": 6,
+      "pe_qt_metacall": "0xd879f0",
+      "pe_method_table": "0x1092660",
+      "elf_method_table": "0x166ab20"
+    },
+    "intel_memtime": {
+      "elf_methods": 1,
+      "pe_methods": 1,
+      "pe_qt_metacall": "0xd90500",
+      "pe_method_table": "0x109bac0",
+      "elf_method_table": "0x167c720"
+    },
+    "intel_vf_curve": {
+      "elf_methods": 25,
+      "pe_methods": 25,
+      "pe_qt_metacall": "0xd96fc0",
+      "pe_method_table": "0x109c3b0",
+      "elf_method_table": "0x167dac0"
+    },
+    "MainWindow": {
+      "elf_methods": 84,
+      "pe_methods": 89,
+      "pe_qt_metacall": "0xd97800",
+      "pe_method_table": "0x109c7a0",
+      "elf_method_table": "0x167ea60"
+    }
+  },
+  "selected_method_routes": {
+    "intel_ctl": [
+      {
+        "method": "wait",
+        "pe_method_index": 0,
+        "pe_case": "0xd93e59",
+        "pe_callback_rva": "0x802e90",
+        "elf_callback_symbol_rva": "0x847540"
+      },
+      {
+        "method": "refresh",
+        "pe_method_index": 1,
+        "pe_case": "0xd93e5e",
+        "pe_callback_rva": "0x7f5f60",
+        "elf_callback_symbol_rva": "0x847900"
+      },
+      {
+        "method": "patchit_out",
+        "pe_method_index": 2,
+        "pe_case": "0xd93e63",
+        "pe_callback_rva": "0x1d1bc0",
+        "elf_callback_symbol_rva": "0x847050"
+      },
+      {
+        "method": "patchit_in",
+        "pe_method_index": 3,
+        "pe_case": "0xd93e68",
+        "pe_callback_rva": "0x1d1bc0",
+        "elf_callback_symbol_rva": "0x847040"
+      },
+      {
+        "method": "closeEvent",
+        "pe_method_index": 4,
+        "pe_case": "0xd93e6d",
+        "pe_callback_rva": null,
+        "elf_callback_symbol_rva": "0x847830",
+        "pe_indirect_dispatch": "qword ptr [rax + 0xf0]"
+      },
+      {
+        "method": "on_pushButton_2_clicked",
+        "pe_method_index": 5,
+        "pe_case": "0xd93e7e",
+        "pe_callback_rva": "0x7f3210",
+        "elf_callback_symbol_rva": "0x84f9b0"
+      },
+      {
+        "method": "on_pushButton_clicked",
+        "pe_method_index": 6,
+        "pe_case": "0xd93e83",
+        "pe_callback_rva": "0x7f5d40",
+        "elf_callback_symbol_rva": "0x850e00"
+      },
+      {
+        "method": "on_pushButton_3_clicked",
+        "pe_method_index": 7,
+        "pe_case": "0xd93e88",
+        "pe_callback_rva": "0x7f4190",
+        "elf_callback_symbol_rva": "0x851100"
+      },
+      {
+        "method": "on_pushButton_5_clicked",
+        "pe_method_index": 8,
+        "pe_case": "0xd93e8d",
+        "pe_callback_rva": "0x7f4b30",
+        "elf_callback_symbol_rva": "0x8513a0"
+      },
+      {
+        "method": "on_pushButton_6_clicked",
+        "pe_method_index": 9,
+        "pe_case": "0xd93e92",
+        "pe_callback_rva": "0x7f4ed0",
+        "elf_callback_symbol_rva": "0x8518d0"
+      },
+      {
+        "method": "on_pushButton_4_clicked",
+        "pe_method_index": 10,
+        "pe_case": "0xd93e97",
+        "pe_callback_rva": "0x7f43b0",
+        "elf_callback_symbol_rva": "0x851f80"
+      },
+      {
+        "method": "on_pushButton_7_clicked",
+        "pe_method_index": 11,
+        "pe_case": "0xd93e9c",
+        "pe_callback_rva": "0x7f5460",
+        "elf_callback_symbol_rva": "0x8492a0"
+      },
+      {
+        "method": "on_pushButton_8_clicked",
+        "pe_method_index": 12,
+        "pe_case": "0xd93ea1",
+        "pe_callback_rva": "0x7f5690",
+        "elf_callback_symbol_rva": "0x84ef60"
+      },
+      {
+        "method": "on_pushButton_9_clicked",
+        "pe_method_index": 13,
+        "pe_case": "0xd93ea6",
+        "pe_callback_rva": "0x7f5ce0",
+        "elf_callback_symbol_rva": "0x847060"
+      },
+      {
+        "method": "on_pushButton_10_clicked",
+        "pe_method_index": 14,
+        "pe_case": "0xd93eab",
+        "pe_callback_rva": "0x7eebc0",
+        "elf_callback_symbol_rva": "0x847450"
+      },
+      {
+        "method": "on_pushButton_11_clicked",
+        "pe_method_index": 15,
+        "pe_case": "0xd93eb0",
+        "pe_callback_rva": "0x7eec10",
+        "elf_callback_symbol_rva": "0x852910"
+      },
+      {
+        "method": "on_pushButton_12_clicked",
+        "pe_method_index": 16,
+        "pe_case": "0xd93eb5",
+        "pe_callback_rva": "0x7f0fc0",
+        "elf_callback_symbol_rva": "0x855e00"
+      },
+      {
+        "method": "on_pushButton_13_clicked",
+        "pe_method_index": 17,
+        "pe_case": "0xd93eba",
+        "pe_callback_rva": "0x7f2f80",
+        "elf_callback_symbol_rva": "0x8474a0"
+      },
+      {
+        "method": "on_pushButton_14_clicked",
+        "pe_method_index": 18,
+        "pe_case": "0xd93ebf",
+        "pe_callback_rva": "0x7f2ff0",
+        "elf_callback_symbol_rva": "0x847560"
+      },
+      {
+        "method": "on_domain_2_currentIndexChanged",
+        "pe_method_index": 19,
+        "pe_case": "0xd93ec4",
+        "pe_callback_rva": "0x7eeb70",
+        "elf_callback_symbol_rva": "0x8478a0"
+      }
+    ],
+    "adl_timings": [
+      {
+        "method": "refresh",
+        "pe_method_index": 0,
+        "pe_case": "0xd87a11",
+        "pe_callback_rva": "0x50cf70",
+        "elf_callback_symbol_rva": "0x6a7ce0"
+      },
+      {
+        "method": "on_comboBox_currentIndexChanged",
+        "pe_method_index": 1,
+        "pe_case": "0xd87a16",
+        "pe_callback_rva": "0x50be00",
+        "elf_callback_symbol_rva": "0x6a89b0"
+      },
+      {
+        "method": "on_pushButton_clicked",
+        "pe_method_index": 2,
+        "pe_case": "0xd87a21",
+        "pe_callback_rva": "0x50cb10",
+        "elf_callback_symbol_rva": "0x6a9130"
+      },
+      {
+        "method": "on_pushButton_2_clicked",
+        "pe_method_index": 3,
+        "pe_case": "0xd87a26",
+        "pe_callback_rva": "0x50be10",
+        "elf_callback_symbol_rva": "0x6a9650"
+      },
+      {
+        "method": "on_pushButton_3_clicked",
+        "pe_method_index": 4,
+        "pe_case": "0xd87a2b",
+        "pe_callback_rva": "0x50c4d0",
+        "elf_callback_symbol_rva": "0x6aa7d0"
+      },
+      {
+        "method": "closeEvent",
+        "pe_method_index": 5,
+        "pe_case": "0xd87a30",
+        "pe_callback_rva": null,
+        "elf_callback_symbol_rva": "0x6a7cd0",
+        "pe_indirect_dispatch": "qword ptr [rax + 0xf0]"
+      }
+    ],
+    "intel_memtime": [
+      {
+        "method": "closeEvent",
+        "pe_method_index": 0,
+        "pe_case": "0xd90500",
+        "pe_callback_rva": null,
+        "elf_callback_symbol_rva": "0x8aa050",
+        "pe_indirect_dispatch": "qword ptr [rax + 0xf0]"
+      }
+    ],
+    "intel_vf_curve": [
+      {
+        "method": "update_pos",
+        "pe_method_index": 0,
+        "pe_case": "0xd96fec",
+        "pe_callback_rva": null,
+        "elf_callback_symbol_rva": "0xa72090",
+        "pe_indirect_dispatch": "qword ptr [rip + 0x1f0c80]"
+      },
+      {
+        "method": "stop_vf_trace",
+        "pe_method_index": 1,
+        "pe_case": "0xd97000",
+        "pe_callback_rva": "0x978460",
+        "elf_callback_symbol_rva": "0x8c7e60"
+      },
+      {
+        "method": "update_vf_trace",
+        "pe_method_index": 2,
+        "pe_case": "0xd97005",
+        "pe_callback_rva": "0x978480",
+        "elf_callback_symbol_rva": "0x8c7e90"
+      },
+      {
+        "method": "percore_core_loop",
+        "pe_method_index": 3,
+        "pe_case": "0xd9700a",
+        "pe_callback_rva": "0x973d10",
+        "elf_callback_symbol_rva": "0x8cc1f0"
+      },
+      {
+        "method": "percore_atom_loop",
+        "pe_method_index": 4,
+        "pe_case": "0xd9700f",
+        "pe_callback_rva": "0x971b30",
+        "elf_callback_symbol_rva": "0x8cbb60"
+      },
+      {
+        "method": "big_loop",
+        "pe_method_index": 5,
+        "pe_case": "0xd97014",
+        "pe_callback_rva": "0x96d080",
+        "elf_callback_symbol_rva": "0x8c9e30"
+      },
+      {
+        "method": "sortit",
+        "pe_method_index": 6,
+        "pe_case": "0xd97021",
+        "pe_callback_rva": "0x977d80",
+        "elf_callback_symbol_rva": "0x8c82c0"
+      },
+      {
+        "method": "on_pushButton_clicked",
+        "pe_method_index": 7,
+        "pe_case": "0xd9702a",
+        "pe_callback_rva": "0x9717c0",
+        "elf_callback_symbol_rva": "0x8c9610"
+      },
+      {
+        "method": "ring_loop",
+        "pe_method_index": 8,
+        "pe_case": "0xd9702f",
+        "pe_callback_rva": "0x974570",
+        "elf_callback_symbol_rva": "0x8c9a40"
+      },
+      {
+        "method": "atom_loop",
+        "pe_method_index": 9,
+        "pe_case": "0xd9703c",
+        "pe_callback_rva": "0x96c380",
+        "elf_callback_symbol_rva": "0x8ca9b0"
+      },
+      {
+        "method": "ceep1b",
+        "pe_method_index": 10,
+        "pe_case": "0xd97049",
+        "pe_callback_rva": "0x96df50",
+        "elf_callback_symbol_rva": "0x8c7af0"
+      },
+      {
+        "method": "arl_percore_core_loop",
+        "pe_method_index": 11,
+        "pe_case": "0xd9705d",
+        "pe_callback_rva": "0x96a400",
+        "elf_callback_symbol_rva": "0x8cc8d0"
+      },
+      {
+        "method": "big_vid_done",
+        "pe_method_index": 12,
+        "pe_case": "0xd97062",
+        "pe_callback_rva": "0x96dcb0",
+        "elf_callback_symbol_rva": "0x8c8810"
+      },
+      {
+        "method": "ring_vid_done",
+        "pe_method_index": 13,
+        "pe_case": "0xd97067",
+        "pe_callback_rva": "0x9748d0",
+        "elf_callback_symbol_rva": "0x8d1a90"
+      },
+      {
+        "method": "atom_vid_done",
+        "pe_method_index": 14,
+        "pe_case": "0xd9706c",
+        "pe_callback_rva": "0x96cf90",
+        "elf_callback_symbol_rva": "0x8d19e0"
+      },
+      {
+        "method": "get_vid_finish",
+        "pe_method_index": 15,
+        "pe_case": "0xd97071",
+        "pe_callback_rva": "0x96e2b0",
+        "elf_callback_symbol_rva": "0x8cfff0"
+      },
+      {
+        "method": "finish_percore",
+        "pe_method_index": 16,
+        "pe_case": "0xd97076",
+        "pe_callback_rva": "0x96dfa0",
+        "elf_callback_symbol_rva": "0x8c8b40"
+      },
+      {
+        "method": "percore_core_loop_done",
+        "pe_method_index": 17,
+        "pe_case": "0xd9707b",
+        "pe_callback_rva": "0x974280",
+        "elf_callback_symbol_rva": "0x8d5ac0"
+      },
+      {
+        "method": "percore_atom_loop_done",
+        "pe_method_index": 18,
+        "pe_case": "0xd97080",
+        "pe_callback_rva": "0x972060",
+        "elf_callback_symbol_rva": "0x8d3d70"
+      },
+      {
+        "method": "arl_percore_core_loop_done",
+        "pe_method_index": 19,
+        "pe_case": "0xd97085",
+        "pe_callback_rva": "0x96ae50",
+        "elf_callback_symbol_rva": "0x8d26a0"
+      },
+      {
+        "method": "stext",
+        "pe_method_index": 20,
+        "pe_case": "0xd9708a",
+        "pe_callback_rva": "0x978410",
+        "elf_callback_symbol_rva": "0x8c7a40"
+      },
+      {
+        "method": "on_pushButton_2_clicked",
+        "pe_method_index": 21,
+        "pe_case": "0xd9708f",
+        "pe_callback_rva": "0x9700f0",
+        "elf_callback_symbol_rva": "0x8d7890"
+      },
+      {
+        "method": "on_pushButton_3_clicked",
+        "pe_method_index": 22,
+        "pe_case": "0xd97094",
+        "pe_callback_rva": "0x970c20",
+        "elf_callback_symbol_rva": "0x8c9070"
+      },
+      {
+        "method": "on_pushButton_4_clicked",
+        "pe_method_index": 23,
+        "pe_case": "0xd97099",
+        "pe_callback_rva": "0x970f90",
+        "elf_callback_symbol_rva": "0x8d1f50"
+      },
+      {
+        "method": "closeEvent",
+        "pe_method_index": 24,
+        "pe_case": "0xd9709e",
+        "pe_callback_rva": null,
+        "elf_callback_symbol_rva": "0x8c7f10",
+        "pe_indirect_dispatch": "qword ptr [rax + 0xf0]"
+      }
+    ],
+    "MainWindow": [
+      {
+        "method": "on_actionVF_Points_triggered",
+        "pe_method_index": 9,
+        "pe_case": "0xd97856",
+        "pe_callback_rva": "0xbe2200",
+        "elf_callback_symbol_rva": "0x8ea930"
+      },
+      {
+        "method": "on_actionIntel_VF_triggered",
+        "pe_method_index": 28,
+        "pe_case": "0xd978bb",
+        "pe_callback_rva": "0xbe07d0",
+        "elf_callback_symbol_rva": "0x8e6110"
+      },
+      {
+        "method": "on_actionMemory_Timings_triggered",
+        "pe_method_index": 37,
+        "pe_case": "0xd978e8",
+        "pe_callback_rva": "0xbe0900",
+        "elf_callback_symbol_rva": "0x8ebd10"
+      },
+      {
+        "method": "on_actionControls_triggered",
+        "pe_method_index": 39,
+        "pe_case": "0xd978f2",
+        "pe_callback_rva": "0xbddae0",
+        "elf_callback_symbol_rva": "0x8ec1e0"
+      },
+      {
+        "method": "on_actionVF_Curve_triggered",
+        "pe_method_index": 40,
+        "pe_case": "0xd978f7",
+        "pe_callback_rva": "0xbe1fd0",
+        "elf_callback_symbol_rva": "0x8ec750"
+      }
+    ]
+  },
+  "intel_controls_buttons": [
+    {
+      "qt_name": "pushButton",
+      "caption": "Apply Voltage",
+      "elf_ui_offset": "0x38",
+      "elf_name_load": "0x83ba57",
+      "elf_caption_load": "0x838789",
+      "elf_slot": "0x850e00",
+      "pe_slot": "0x7f5d40",
+      "base_comparison": "B7 core/cache controls support explicit offset, target/mode and maximum OC ratio. Original six-domain dispatch and cross-domain effects are partially mapped."
+    },
+    {
+      "qt_name": "pushButton_2",
+      "caption": "Apply Ratios",
+      "elf_ui_offset": "0x168",
+      "elf_name_load": "0x83cd92",
+      "elf_caption_load": "0x83890a",
+      "elf_slot": "0x84f9b0",
+      "pe_slot": "0x7f3210",
+      "base_comparison": "B7 Turbo ratio groups exposes two banks of eight entries through individual fields. Original aggregate Apply Ratios slot behavior pending."
+    },
+    {
+      "qt_name": "pushButton_3",
+      "caption": "Maxout All Limits",
+      "elf_ui_offset": "0x178",
+      "elf_name_load": "0x83cecb",
+      "elf_caption_load": "0x838957",
+      "elf_slot": "0x851100",
+      "pe_slot": "0x7f4190",
+      "base_comparison": "Creation and caption verified; aggregate limit button behavior pending."
+    },
+    {
+      "qt_name": "pushButton_4",
+      "caption": "Write",
+      "elf_ui_offset": "0x1a0",
+      "elf_name_load": "0x83d159",
+      "elf_caption_load": "0x838a25",
+      "elf_slot": "0x851f80",
+      "pe_slot": "0x7f43b0",
+      "base_comparison": "R5/R6 original-index capture coverage is listed in settings below."
+    },
+    {
+      "qt_name": "pushButton_5",
+      "caption": "Apply Core",
+      "elf_ui_offset": "0x1c8",
+      "elf_name_load": "0x83d3e7",
+      "elf_caption_load": "0x838ada",
+      "elf_slot": "0x8513a0",
+      "pe_slot": "0x7f4b30",
+      "base_comparison": "Sync all P and Atom clocks is a distinct original slot; the B7 Turbo ratio groups page edits one table field."
+    },
+    {
+      "qt_name": "pushButton_6",
+      "caption": "Apply Ring",
+      "elf_ui_offset": "0x1e8",
+      "elf_name_load": "0x83d626",
+      "elf_caption_load": "0x838b74",
+      "elf_slot": "0x8518d0",
+      "pe_slot": "0x7f4ed0",
+      "base_comparison": "Fixed ring original slot differs from B7 minimum/maximum controls; exact equivalence pending."
+    },
+    {
+      "qt_name": "pushButton_7",
+      "caption": "Apply BCLK",
+      "elf_ui_offset": "0x200",
+      "elf_name_load": "0x83d7ae",
+      "elf_caption_load": "0x838bf5",
+      "elf_slot": "0x8492a0",
+      "pe_slot": "0x7f5460",
+      "base_comparison": "B7 clock page reads only; original Apply BCLK slot behavior pending."
+    },
+    {
+      "qt_name": "pushButton_8",
+      "caption": "Apply",
+      "elf_ui_offset": "0x218",
+      "elf_name_load": "0x83d96b",
+      "elf_caption_load": "0x838c8f",
+      "elf_slot": "0x84ef60",
+      "pe_slot": "0x7f5690",
+      "base_comparison": "The original per-core matrix is visible in the screenshot. Packed per-core voltage/mode, favored masks and selector-to-CPU mapping remain pending."
+    },
+    {
+      "qt_name": "pushButton_9",
+      "caption": "XOC",
+      "elf_ui_offset": "0x248",
+      "elf_name_load": "0x83dc7d",
+      "elf_caption_load": "0x838e10",
+      "elf_slot": "0x847060",
+      "pe_slot": "0x7f5ce0",
+      "base_comparison": "Original XOC control is recorded as present in its UI definition only; active/displayed state for this target is unverified."
+    },
+    {
+      "qt_name": "pushButton_10",
+      "caption": "Toggle Dynamic Mem",
+      "elf_ui_offset": "0x250",
+      "elf_name_load": "0x83dcff",
+      "elf_caption_load": "0x838e5d",
+      "elf_slot": "0x847450",
+      "pe_slot": "0x7eebc0",
+      "base_comparison": "The snapshot and original UI show Toggle Dynamic Mem. State propagation remains pending."
+    },
+    {
+      "qt_name": "pushButton_11",
+      "caption": "Save Profile",
+      "elf_ui_offset": "0x270",
+      "elf_name_load": "0x83df0b",
+      "elf_caption_load": "0x838f91",
+      "elf_slot": "0x852910",
+      "pe_slot": "0x7eec10",
+      "base_comparison": "The original profile exporter is distinct from the B7 single-purpose snapshots. Profile completeness pending."
+    },
+    {
+      "qt_name": "pushButton_12",
+      "caption": "Load Profile",
+      "elf_ui_offset": "0x278",
+      "elf_name_load": "0x83df8d",
+      "elf_caption_load": "0x838fc5",
+      "elf_slot": "0x855e00",
+      "pe_slot": "0x7f0fc0",
+      "base_comparison": "The original profile importer is a separate slot. Imported-field equivalence pending."
+    },
+    {
+      "qt_name": "pushButton_13",
+      "caption": "Synch All Overrides",
+      "elf_ui_offset": "0x280",
+      "elf_name_load": "0x83e00f",
+      "elf_caption_load": "0x838ff9",
+      "elf_slot": "0x8474a0",
+      "pe_slot": "0x7f2f80",
+      "base_comparison": "Per-core Synch All Overrides control is present; full cross-core semantics pending."
+    },
+    {
+      "qt_name": "pushButton_14",
+      "caption": "Loop Boost Curve",
+      "elf_ui_offset": "0x288",
+      "elf_name_load": "0x83e091",
+      "elf_caption_load": "0x839046",
+      "elf_slot": "0x847560",
+      "pe_slot": "0x7f2ff0",
+      "base_comparison": "Loop Boost Curve is its own original slot. Correspondence with VF point reads pending."
+    }
+  ],
+  "settings": [
+    {
+      "index": 0,
+      "label": "PL1",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "Power / performance PL1"
+    },
+    {
+      "index": 1,
+      "label": "PL2",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "Power / performance PL2"
+    },
+    {
+      "index": 2,
+      "label": "TAU",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "Power / performance package time-window field"
+    },
+    {
+      "index": 3,
+      "label": "ICCMAX",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "ICCMax numeric control"
+    },
+    {
+      "index": 4,
+      "label": "ICCMAX Unlimit",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "ICCMax mode/flags; exact original unlimit semantics unverified"
+    },
+    {
+      "index": 5,
+      "label": "OCMB Final VF Ratio",
+      "target_edit_hidden": false,
+      "base_original_slot_status": "original-slot capture available",
+      "related_base_function": "R6 selected VF ratio capture"
+    },
+    {
+      "index": 6,
+      "label": "OCMB Max Per Core Ratio",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "original-slot capture available",
+      "related_base_function": "R6 per-core ratio capture"
+    },
+    {
+      "index": 7,
+      "label": "OCMB Max Ring Ratio",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "Core / cache maximum OC ratio (cache domain)"
+    },
+    {
+      "index": 8,
+      "label": "OCMB Max Atom Ratio",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "No exact client Atom OCMB ratio controller established"
+    },
+    {
+      "index": 9,
+      "label": "Min Ring Ratio",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "Ring / LLC minimum"
+    },
+    {
+      "index": 10,
+      "label": "Max Ring Ratio",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "Ring / LLC maximum"
+    },
+    {
+      "index": 11,
+      "label": "OS Max Ratio",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "Exact OS Max Ratio setting unverified; HWP request is separate"
+    },
+    {
+      "index": 12,
+      "label": "HWP Min Ratio",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "Power / performance HWP minimum"
+    },
+    {
+      "index": 13,
+      "label": "HWP Max Ratio",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "Power / performance HWP maximum"
+    },
+    {
+      "index": 14,
+      "label": "BCLK Aware",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "BCLK adaptive voltage"
+    },
+    {
+      "index": 15,
+      "label": "Disable Ring DownBin",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "Ring DownBin setting"
+    },
+    {
+      "index": 16,
+      "label": "Disable TVB Clipping",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "menu label present; matching original-slot capture pending",
+      "related_base_function": "TVB configuration"
+    },
+    {
+      "index": 17,
+      "label": "Disable TVB V Opt",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "original-slot capture available",
+      "related_base_function": "R5 dual-SET TVB capture"
+    },
+    {
+      "index": 18,
+      "label": "Disable TVB Vmax Stress",
+      "target_edit_hidden": true,
+      "base_original_slot_status": "original-slot capture available",
+      "related_base_function": "R5 Vmax TVB capture"
+    }
+  ],
+  "settings_editor": {
+    "elf": {
+      "selector": "domain_2 +0x188",
+      "value": "lineEdit_2 +0x190",
+      "target": "lineEdit_75 +0x298",
+      "caption": "label_68 +0x290"
+    },
+    "pe": {
+      "panel_ui": "+0x2f8",
+      "target_offset": "+0x720",
+      "caption_offset": "+0x718",
+      "normal_hidden_values_checked": 19,
+      "setHidden_import": "Qt5Widgets.dll ?setHidden@QWidget@@QEAAX_N@Z at PE IAT RVA 0xf89990"
+    },
+    "original_routes_elf_referenced": [
+      {
+        "vendor": "0x8086",
+        "device": "0xa700",
+        "hwloc_count": 24,
+        "hedt_bdf": -1,
+        "panel": "intel_ctl"
+      },
+      {
+        "vendor": "0x8086",
+        "device": "0xa700",
+        "hwloc_count": 32,
+        "hedt_bdf": -1,
+        "panel": "intel_ctl"
+      },
+      {
+        "vendor": "0x8086",
+        "device": "0xa700",
+        "hwloc_count": 32,
+        "hedt_bdf": 0,
+        "panel": "intel_ctl2"
+      },
+      {
+        "vendor": "0x8086",
+        "device": "0xa781",
+        "hwloc_count": 32,
+        "hedt_bdf": -1,
+        "panel": "intel_ctl2"
+      }
+    ],
+    "current_board_capture_actions": [
+      "tvb-write",
+      "tvb-report",
+      "ocmb-ratio-write",
+      "ocmb-ratio-read"
+    ],
+    "scope": "Both constructor name arrays matched. Original Linux insertion loop and both editions’ normal 0..18 selection callbacks ran. PE final QComboBox insertion and full per-index Write equivalence were not replayed."
+  },
+  "voltage_ratio_vf": {
+    "screenshot": "docs/references/platforms/z790-voltage-domains.jpeg",
+    "screenshot_domains": [
+      "0 IA Core",
+      "1 GT",
+      "2 Ring",
+      "3 GT Media",
+      "4 System Agent",
+      "5 L2 Atom"
+    ],
+    "screenshot_controls": "docs/references/platforms/z790-controls.jpeg",
+    "visible_layout": "Three voltage radio modes, eight ratio/active count columns per P/Atom group, 24 specific-core rows (Core0..Core23), favored asterisks on Core4/Core5 in the displayed capture. These indices do not establish OS CPU numbering.",
+    "current_voltage": "IntelOcPanel exposes B7 core/cache, explicit offset/target/mode/maximum ratio. Six screenshot domain names do not establish six implemented transfers.",
+    "current_vf": "IntelVfPanel and intel-vf-read/set expose core/cache candidate points 1..15 and single-point offset. The VF Curve plotting/trace window, per-core matrix and original VF Points displays are distinct.",
+    "current_ratio": "IntelTurboPanel exposes primary/secondary grouped limits and thresholds. IntelUncorePanel edits minimum/maximum; R6 original ratio captures cover selector 5/6.",
+    "vf_enum_path_elf": {
+      "main_menu": "0x8ea930",
+      "core_show_me": "0xa023f0; calls 0x393be0 at 0xa0243b",
+      "ring_show_me": "0xa03b80; calls 0x393ee0 at 0xa03fce",
+      "elf_report_calls": "intel_report::refresh2 calls 0x381e80 at 0x263ff7 and 0x265598, refresh at 0x328e15 and 0x32a126"
+    },
+    "risk_scope": "Profile import, XOC, aggregate writes and per-core write effects are inventory-only. No original write slot was run by this inventory."
+  },
+  "timings_adl_elf": {
+    "function": "intel_memtime::timings_adl",
+    "page_groups_in_original_order": [
+      [
+        "TCL",
+        "tRCD",
+        "tRCD WR",
+        "tRP",
+        "tRAS",
+        "CMD Rate"
+      ],
+      [
+        "tRRD_sg",
+        "tRRD_dg",
+        "tRFC",
+        "tREFi",
+        "tRTP",
+        "tFAW",
+        "tCKE",
+        "tWCL"
+      ],
+      [
+        "tRDRD_sg",
+        "tRDRD_dg",
+        "tRDWR_sg",
+        "tRDWR_dg",
+        "tWRWR_sg",
+        "tWRWR_dg",
+        "tWRRD_sg",
+        "tWRRD_dg",
+        "tRDRD_dr",
+        "tRDRD_dd",
+        "tRDWR_dr",
+        "tRDWR_dd",
+        "tWRWR_dr",
+        "tWRWR_dd",
+        "tWRRD_dr",
+        "tWRRD_dd",
+        "tRDPRE",
+        "tWRPRE",
+        "tPRPDEN",
+        "tRDPDEN",
+        "tWRPDEN",
+        "tCPDED"
+      ],
+      [
+        "tRPab_ext",
+        "tPPD",
+        "trefsbrd_A0",
+        "trefsbrd"
+      ],
+      [
+        "reset_on_command",
+        "reset_delay",
+        "tCAL",
+        "tXPDLL",
+        "tXP",
+        "tAONPD",
+        "tZQCS",
+        "oref_ri",
+        "refresh_hp_wm",
+        "refresh_panic_wm",
+        "tREFIx9",
+        "tXSDLL",
+        "tZQOPER",
+        "tMOD",
+        "Ref_interval",
+        "Ref_stagger_en",
+        "ref_stagger_mode",
+        "Disable_stolen_refresh",
+        "en_ref_type_display",
+        "ODT_Read_Duration",
+        "ODT_Read_Delay",
+        "ODT_Write_Duration",
+        "ODT_Write_Delay",
+        "dis_odt",
+        "dis_async_odt",
+        "Write_Early_ODT"
+      ],
+      [
+        "Dis_Opp_rd",
+        "ACT_Enable",
+        "PRE_Enable",
+        "MAX_RPQ_CAS",
+        "Power Down",
+        "PDWN_idle_counter",
+        "APD",
+        "PPD",
+        "Global_PD",
+        "TT_idle_counter",
+        "dis_cke_tt"
+      ],
+      [
+        "Round Trip Latency MC0 CH0 R0",
+        "Round Trip Latency MC0 CH0 R1",
+        "Round Trip Latency MC0 CH0 R2",
+        "Round Trip Latency MC0 CH0 R3",
+        "Round Trip Latency MC0 CH0 R4",
+        "Round Trip Latency MC0 CH0 R5",
+        "Round Trip Latency MC0 CH0 R6",
+        "Round Trip Latency MC0 CH0 R7",
+        "Round Trip Latency MC0 CH1 R0",
+        "Round Trip Latency MC0 CH1 R1",
+        "Round Trip Latency MC0 CH1 R2",
+        "Round Trip Latency MC0 CH1 R3",
+        "Round Trip Latency MC0 CH1 R4",
+        "Round Trip Latency MC0 CH1 R5",
+        "Round Trip Latency MC0 CH1 R6",
+        "Round Trip Latency MC0 CH1 R7",
+        "Round Trip Latency MC1 CH0 R0",
+        "Round Trip Latency MC1 CH0 R1",
+        "Round Trip Latency MC1 CH0 R2",
+        "Round Trip Latency MC1 CH0 R3",
+        "Round Trip Latency MC1 CH0 R4",
+        "Round Trip Latency MC1 CH0 R5",
+        "Round Trip Latency MC1 CH0 R6",
+        "Round Trip Latency MC1 CH0 R7",
+        "Round Trip Latency MC1 CH1 R0",
+        "Round Trip Latency MC1 CH1 R1",
+        "Round Trip Latency MC1 CH1 R2",
+        "Round Trip Latency MC1 CH1 R3",
+        "Round Trip Latency MC1 CH1 R4",
+        "Round Trip Latency MC1 CH1 R5",
+        "Round Trip Latency MC1 CH1 R6",
+        "Round Trip Latency MC1 CH1 R7"
+      ]
+    ],
+    "published_pages": [
+      {
+        "bank": 0,
+        "mmio_calls": 110,
+        "numeric_rows": 109,
+        "widget_sha256": "d24c3eeee29684348cf5ee0ef71799c98cb53bb6ca0d268f96a8c5dd8b607752"
+      },
+      {
+        "bank": 1,
+        "mmio_calls": 125,
+        "numeric_rows": 109,
+        "widget_sha256": "d24c3eeee29684348cf5ee0ef71799c98cb53bb6ca0d268f96a8c5dd8b607752"
+      }
+    ],
+    "previous_explicit_original_row_groups": {
+      "R4": [
+        "tRPab_ext",
+        "tPPD",
+        "trefsbrd_A0",
+        "trefsbrd"
+      ],
+      "R5": [
+        "reset_on_command",
+        "reset_delay",
+        "tCAL",
+        "tXPDLL",
+        "tXP"
+      ],
+      "R6": [
+        "tAONPD",
+        "tZQCS",
+        "oref_ri",
+        "refresh_hp_wm",
+        "refresh_panic_wm",
+        "tREFIx9"
+      ]
+    },
+    "base_other_mmio_path": "intelMemoryFields(6) contains 83 named B7 register-table records with Intel-documented provenance. Its model and publication differ from timings_adl. E440 tXSDLL already exists in that register decoder; R6 original refresh capture keeps only the pending following_read for it.",
+    "R7_target": "E440/E444 fields following tREFIx9, distinct from the mailbox and the B7 documented snapshot. The supplementary summary was supplied empty in these two runs."
+  },
+  "timings_adl3_elf": {
+    "function": "intel_adl_memtime::timings_adl3",
+    "channel_mapping": "slot order MC0 CH0, MC0 CH1, MC1 CH0, MC1 CH1 maps to targets 1,3,2,4. Targets 1..4 were replayed separately.",
+    "rows_target_1": [
+      {
+        "field": "TCL",
+        "index": 17,
+        "low": 16,
+        "high": 22,
+        "request_site": "0x30467c"
+      },
+      {
+        "field": "tRCD",
+        "index": 7,
+        "low": 19,
+        "high": 26,
+        "request_site": "0x304762"
+      },
+      {
+        "field": "tRP",
+        "index": 6,
+        "low": 0,
+        "high": 7,
+        "request_site": "0x304838"
+      },
+      {
+        "field": "tRAS",
+        "index": 7,
+        "low": 10,
+        "high": 18,
+        "request_site": "0x30490e"
+      },
+      {
+        "field": "CMD Rate",
+        "index": 23,
+        "low": 3,
+        "high": 4,
+        "request_site": "0x3049e7"
+      },
+      {
+        "field": "tRRD_sg",
+        "index": 8,
+        "low": 9,
+        "high": 14,
+        "request_site": "0x3050ab"
+      },
+      {
+        "field": "tRRD_dg",
+        "index": 8,
+        "low": 15,
+        "high": 21,
+        "request_site": "0x3050ab"
+      },
+      {
+        "field": "tRFC",
+        "index": 1,
+        "low": 18,
+        "high": 30,
+        "request_site": "0x3050ab"
+      },
+      {
+        "field": "tREFi",
+        "index": 1,
+        "low": 0,
+        "high": 17,
+        "request_site": "0x3050ab"
+      },
+      {
+        "field": "tRTP",
+        "index": 6,
+        "low": 13,
+        "high": 19,
+        "request_site": "0x3050ab"
+      },
+      {
+        "field": "tFAW",
+        "index": 8,
+        "low": 0,
+        "high": 8,
+        "request_site": "0x3050ab"
+      },
+      {
+        "field": "tCKE",
+        "index": 15,
+        "low": 0,
+        "high": 6,
+        "request_site": "0x3050ab"
+      },
+      {
+        "field": "tWCL",
+        "index": 17,
+        "low": 24,
+        "high": 31,
+        "request_site": "0x3050ab"
+      },
+      {
+        "field": "tRDRD_sg",
+        "index": 9,
+        "low": 0,
+        "high": 6,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tRDRD_dg",
+        "index": 9,
+        "low": 8,
+        "high": 14,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tRDWR_sg",
+        "index": 10,
+        "low": 0,
+        "high": 7,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tRDWR_dg",
+        "index": 10,
+        "low": 8,
+        "high": 15,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tWRWR_sg",
+        "index": 12,
+        "low": 0,
+        "high": 6,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tWRWR_dg",
+        "index": 12,
+        "low": 8,
+        "high": 14,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tWRRD_sg",
+        "index": 11,
+        "low": 0,
+        "high": 8,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tWRRD_dg",
+        "index": 11,
+        "low": 9,
+        "high": 17,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tRDRD_dr",
+        "index": 9,
+        "low": 16,
+        "high": 23,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tRDRD_dd",
+        "index": 9,
+        "low": 24,
+        "high": 31,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tRDWR_dr",
+        "index": 10,
+        "low": 16,
+        "high": 23,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tRDWR_dd",
+        "index": 10,
+        "low": 24,
+        "high": 31,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tWRWR_dr",
+        "index": 12,
+        "low": 16,
+        "high": 22,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tWRWR_dd",
+        "index": 12,
+        "low": 24,
+        "high": 31,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tWRRD_dr",
+        "index": 11,
+        "low": 18,
+        "high": 24,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tWRRD_dd",
+        "index": 11,
+        "low": 25,
+        "high": 31,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tPRPDEN",
+        "index": 16,
+        "low": 27,
+        "high": 31,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tRDPDEN",
+        "index": 15,
+        "low": 21,
+        "high": 28,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tWRPDEN",
+        "index": 16,
+        "low": 0,
+        "high": 9,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tCPDED",
+        "index": 21,
+        "low": 24,
+        "high": 28,
+        "request_site": "0x305b09"
+      },
+      {
+        "field": "tRPab_ext",
+        "index": 6,
+        "low": 8,
+        "high": 12,
+        "request_site": "0x305f30"
+      },
+      {
+        "field": "tPPD",
+        "index": 6,
+        "low": 20,
+        "high": 23,
+        "request_site": "0x305f30"
+      },
+      {
+        "field": "trefsbrd",
+        "index": 8,
+        "low": 24,
+        "high": 31,
+        "request_site": "0x305f30"
+      },
+      {
+        "field": "Round Trip Latency MC0 CH0 R0",
+        "index": 13,
+        "low": 0,
+        "high": 7,
+        "request_site": "0x3069dd"
+      },
+      {
+        "field": "Round Trip Latency MC0 CH0 R1",
+        "index": 13,
+        "low": 8,
+        "high": 15,
+        "request_site": "0x3069dd"
+      },
+      {
+        "field": "Round Trip Latency MC0 CH0 R2",
+        "index": 13,
+        "low": 16,
+        "high": 23,
+        "request_site": "0x3069dd"
+      },
+      {
+        "field": "Round Trip Latency MC0 CH0 R3",
+        "index": 13,
+        "low": 24,
+        "high": 31,
+        "request_site": "0x3069dd"
+      },
+      {
+        "field": "Round Trip Latency MC0 CH0 R4",
+        "index": 14,
+        "low": 0,
+        "high": 7,
+        "request_site": "0x3069dd"
+      },
+      {
+        "field": "Round Trip Latency MC0 CH0 R5",
+        "index": 14,
+        "low": 8,
+        "high": 15,
+        "request_site": "0x3069dd"
+      },
+      {
+        "field": "Round Trip Latency MC0 CH0 R6",
+        "index": 14,
+        "low": 16,
+        "high": 23,
+        "request_site": "0x3069dd"
+      },
+      {
+        "field": "Round Trip Latency MC0 CH0 R7",
+        "index": 14,
+        "low": 24,
+        "high": 31,
+        "request_site": "0x3069dd"
+      }
+    ],
+    "target_specific_rtl": [
+      {
+        "target": 1,
+        "rows": [
+          {
+            "field": "Round Trip Latency MC0 CH0 R0",
+            "index": 13,
+            "low": 0,
+            "high": 7
+          },
+          {
+            "field": "Round Trip Latency MC0 CH0 R1",
+            "index": 13,
+            "low": 8,
+            "high": 15
+          },
+          {
+            "field": "Round Trip Latency MC0 CH0 R2",
+            "index": 13,
+            "low": 16,
+            "high": 23
+          },
+          {
+            "field": "Round Trip Latency MC0 CH0 R3",
+            "index": 13,
+            "low": 24,
+            "high": 31
+          },
+          {
+            "field": "Round Trip Latency MC0 CH0 R4",
+            "index": 14,
+            "low": 0,
+            "high": 7
+          },
+          {
+            "field": "Round Trip Latency MC0 CH0 R5",
+            "index": 14,
+            "low": 8,
+            "high": 15
+          },
+          {
+            "field": "Round Trip Latency MC0 CH0 R6",
+            "index": 14,
+            "low": 16,
+            "high": 23
+          },
+          {
+            "field": "Round Trip Latency MC0 CH0 R7",
+            "index": 14,
+            "low": 24,
+            "high": 31
+          }
+        ]
+      },
+      {
+        "target": 2,
+        "rows": [
+          {
+            "field": "Round Trip Latency MC1 CH0 R0",
+            "index": 13,
+            "low": 0,
+            "high": 7
+          },
+          {
+            "field": "Round Trip Latency MC1 CH0 R1",
+            "index": 13,
+            "low": 8,
+            "high": 15
+          },
+          {
+            "field": "Round Trip Latency MC1 CH0 R2",
+            "index": 13,
+            "low": 16,
+            "high": 23
+          },
+          {
+            "field": "Round Trip Latency MC1 CH0 R3",
+            "index": 13,
+            "low": 24,
+            "high": 31
+          },
+          {
+            "field": "Round Trip Latency MC1 CH0 R4",
+            "index": 14,
+            "low": 0,
+            "high": 7
+          },
+          {
+            "field": "Round Trip Latency MC1 CH0 R5",
+            "index": 14,
+            "low": 8,
+            "high": 15
+          },
+          {
+            "field": "Round Trip Latency MC1 CH0 R6",
+            "index": 14,
+            "low": 16,
+            "high": 23
+          },
+          {
+            "field": "Round Trip Latency MC1 CH0 R7",
+            "index": 14,
+            "low": 24,
+            "high": 31
+          }
+        ]
+      },
+      {
+        "target": 3,
+        "rows": [
+          {
+            "field": "Round Trip Latency MC0 CH1 R0",
+            "index": 13,
+            "low": 0,
+            "high": 7
+          },
+          {
+            "field": "Round Trip Latency MC0 CH1 R1",
+            "index": 13,
+            "low": 8,
+            "high": 15
+          },
+          {
+            "field": "Round Trip Latency MC0 CH1 R2",
+            "index": 13,
+            "low": 16,
+            "high": 23
+          },
+          {
+            "field": "Round Trip Latency MC0 CH1 R3",
+            "index": 13,
+            "low": 24,
+            "high": 31
+          },
+          {
+            "field": "Round Trip Latency MC0 CH1 R4",
+            "index": 14,
+            "low": 0,
+            "high": 7
+          },
+          {
+            "field": "Round Trip Latency MC0 CH1 R5",
+            "index": 14,
+            "low": 8,
+            "high": 15
+          },
+          {
+            "field": "Round Trip Latency MC0 CH1 R6",
+            "index": 14,
+            "low": 16,
+            "high": 23
+          },
+          {
+            "field": "Round Trip Latency MC0 CH1 R7",
+            "index": 14,
+            "low": 24,
+            "high": 31
+          }
+        ]
+      },
+      {
+        "target": 4,
+        "rows": [
+          {
+            "field": "Round Trip Latency MC1 CH1 R0",
+            "index": 13,
+            "low": 0,
+            "high": 7
+          },
+          {
+            "field": "Round Trip Latency MC1 CH1 R1",
+            "index": 13,
+            "low": 8,
+            "high": 15
+          },
+          {
+            "field": "Round Trip Latency MC1 CH1 R2",
+            "index": 13,
+            "low": 16,
+            "high": 23
+          },
+          {
+            "field": "Round Trip Latency MC1 CH1 R3",
+            "index": 13,
+            "low": 24,
+            "high": 31
+          },
+          {
+            "field": "Round Trip Latency MC1 CH1 R4",
+            "index": 14,
+            "low": 0,
+            "high": 7
+          },
+          {
+            "field": "Round Trip Latency MC1 CH1 R5",
+            "index": 14,
+            "low": 8,
+            "high": 15
+          },
+          {
+            "field": "Round Trip Latency MC1 CH1 R6",
+            "index": 14,
+            "low": 16,
+            "high": 23
+          },
+          {
+            "field": "Round Trip Latency MC1 CH1 R7",
+            "index": 14,
+            "low": 24,
+            "high": 31
+          }
+        ]
+      }
+    ],
+    "omitted_stored_label_ordinals": [
+      33,
+      34,
+      35
+    ],
+    "omitted_labels": [
+      "tRPab_ext",
+      "tPPD",
+      "trefsbrd"
+    ],
+    "base_explicit_formats": "Base ADL Times capture renders CMD Rate/tRPab_ext/tPPD, a separate four-row TCL/tRCD/tRP/tRAS prefix and the paired trefsbrd/tREFi sources. The 44 descriptor count and 41 member-name count appear as layout metadata. Their downstream selector behavior remains distinct.",
+    "published_boundary": "44 formatter insertions and 41 names are checked. The parent widget setText for this separate formatter was not executed in the four inventory calls."
+  },
+  "selected_r7": {
+    "platform": "Z790",
+    "base": "ef08469",
+    "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "A": "Read-only timings_adl E440/E444 fields at ELF 0x8aa9e0, and intel_ctl ratio report 0x381e80/command 0x26 as assigned. Keep the MMIO rows and the P/E report's topology identities independent.",
+    "B": "Original 19-item domain_2 index and ordinary controls outside R6 5/6 and R5 17/18. ELF intel_ctl::on_domain_2_currentIndexChanged 0x8478a0 and Write 0x851f80; prioritize original 9/10 min/max ring rows including selection, normal simulation, and independent readback if proven.",
+    "C": "ADL Times window consumer for the stored label/descriptor vectors from intel_adl_memtime::timings_adl3 ELF 0x3043b0, distinct from A's MMIO formatter. Follow the normal Qt row/selection/refresh path using in-bounds indices only; check where or whether 41 stored names affect the 44 formatted rows. Preserve unresolved if no consumer is linked.",
+    "D": "Intel V/F table read-only enumeration, filtering and original display slot. Compare original client core check_vfpt() at ELF 0x393be0 and cache check_vfpt_ring() 0x393ee0 with B7 core/cache IntelVfPanel; trace point order, visibility and UI handling from synthetic successful responses. These enumerators were previously classified static only (docs/intel-vf-recovery.md). Keep separate from B's domain_2 ratio and A's P/E ratio-report path.",
+    "editions": "The anchored ELF chart does not establish PE parity. Verify Windows Qt metaobjects, slots and routing independently when available.",
+    "risk": "Synthetic offline reads, in-range display selections and abstract mock-only control actions. No hardware, drivers or malformed original-target inputs."
+  },
+  "limits": [
+    "PE writes, memory formatter row parity, V/F enumeration semantics and all edition-specific private backends remain independently unverified here. PE ADL Times refresh 0x50cf70 and index-change 0x50be00 are signed by the original native Qt method table.",
+    "Only one fixed Linux executable, one fixed Windows executable, base source and existing Linux UI screenshots were examined. Board BIOS/firmware electrical behavior, physical P/E mapping, live transports and real-board acceptance remain open.",
+    "No conclusion of absence is based solely on a missing original symbol or string. A pending mapping can share a related field in the generic B7 UI."
+  ]
+}

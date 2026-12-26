@@ -1,0 +1,1392 @@
+{
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "counts": {
+    "first_read_instruction_cases": 12,
+    "gui_distinct_executed_rvas": 7,
+    "gui_instruction_cases": 9,
+    "gui_original_instructions_executed": 63,
+    "ko_distinct_executed_module_offsets": 195,
+    "ko_original_instructions_executed": 780,
+    "original_module_objects": 3,
+    "port_source_fixture_cases": {
+      "hal_module_negotiation": 25,
+      "kernel_metadata_query": 6,
+      "kernel_token_read": 6
+    },
+    "verified_null_original_ioctl_slots": 6
+  },
+  "interpretation": [
+    "Each original fops object has a relocated read and two unrelocated null ioctl slots. The packaged metadata version is 1.0.0. No runtime kernel response for an unsupported ioctl was observed.",
+    "An initial index of zero is valid. For an initial file position of zero, both packaged-module read shapes return the requested byte count and publish the LE first u64. The replay initializes the rest of the source page with fixture data.",
+    "The GUI executes seven original instructions at the normal publication site and requests 4096 bytes. Both a full-page reply and a complete eight-byte token from the port model publish only request offset 8.",
+    "GET_CAPS_V1 belongs to the project port. Its success result is zero, while a successful port token read returns eight. A complete token is required before the HAL installs a module transport.",
+    "Port negative kernel returns, libc return/errno pairs and the private module_transport result occupy distinct fields. The public hwio_open may return a handle with fallback families after rejection."
+  ],
+  "limits": [
+    "Original runtime kernel ioctl errno, allocator contents, scheduling and physical hardware remain unmeasured.",
+    "Only offset-zero token reads in the two normal capacities are replayed. No later-position read or original fault path was executed.",
+    "Port failure fixtures concern metadata and token handling with anonymous data. A failed user copy has no complete capture; partial user-buffer bytes are unspecified.",
+    "Embedded srcversion and vermagic describe packaged builds. A capability bit describes implementation, not availability of a particular device."
+  ],
+  "original_gui": {
+    "function": "_Z23initilize_kernel_driverv",
+    "function_rva": "0x36dea0",
+    "function_sha256": "3d6f423f00b2bbad2c10d08d8dd605d40c29680b11307f24c5a646c1e8f7e8a3",
+    "function_size": 615,
+    "instructions": [
+      {
+        "asm": "mov edi, dword ptr [rbx]",
+        "bytes": "8b3b",
+        "rva": "0x36e0dc"
+      },
+      {
+        "asm": "mov edx, 0x1000",
+        "bytes": "ba00100000",
+        "rva": "0x36e0de"
+      },
+      {
+        "asm": "lea rsi, [rsp + 0x10]",
+        "bytes": "488d742410",
+        "rva": "0x36e0e3"
+      },
+      {
+        "asm": "call 0x14d910",
+        "bytes": "e823f8ddff",
+        "rva": "0x36e0e8"
+      },
+      {
+        "asm": "mov rdx, qword ptr [rsp + 0x10]",
+        "bytes": "488b542410",
+        "rva": "0x36e0ed"
+      },
+      {
+        "asm": "lea rax, [rip + 0x190e447]",
+        "bytes": "488d0547e49001",
+        "rva": "0x36e0f2"
+      },
+      {
+        "asm": "mov qword ptr [rax + 8], rdx",
+        "bytes": "48895008",
+        "rva": "0x36e0f9"
+      }
+    ],
+    "normal_publications": [
+      {
+        "gui_requested_bytes": 4096,
+        "mock_read_calls": 1,
+        "original_instructions_executed": 7,
+        "published_token_u64": "0x0000000000000000",
+        "read_return_bytes": 4096,
+        "source": "peter_kernel.ko"
+      },
+      {
+        "gui_requested_bytes": 4096,
+        "mock_read_calls": 1,
+        "original_instructions_executed": 7,
+        "published_token_u64": "0x0000000000000007",
+        "read_return_bytes": 4096,
+        "source": "peter_kernel.ko"
+      },
+      {
+        "gui_requested_bytes": 4096,
+        "mock_read_calls": 1,
+        "original_instructions_executed": 7,
+        "published_token_u64": "0x0000000000000000",
+        "read_return_bytes": 4096,
+        "source": "peter_kernel_new.ko"
+      },
+      {
+        "gui_requested_bytes": 4096,
+        "mock_read_calls": 1,
+        "original_instructions_executed": 7,
+        "published_token_u64": "0x0000000000000007",
+        "read_return_bytes": 4096,
+        "source": "peter_kernel_new.ko"
+      },
+      {
+        "gui_requested_bytes": 4096,
+        "mock_read_calls": 1,
+        "original_instructions_executed": 7,
+        "published_token_u64": "0x0000000000000000",
+        "read_return_bytes": 4096,
+        "source": "peter_kernel_old.ko"
+      },
+      {
+        "gui_requested_bytes": 4096,
+        "mock_read_calls": 1,
+        "original_instructions_executed": 7,
+        "published_token_u64": "0x0000000000000007",
+        "read_return_bytes": 4096,
+        "source": "peter_kernel_old.ko"
+      },
+      {
+        "gui_requested_bytes": 4096,
+        "mock_read_calls": 1,
+        "original_instructions_executed": 7,
+        "published_token_u64": "0x0000000000000000",
+        "read_return_bytes": 8,
+        "source": "port-model-eight-byte-reply"
+      },
+      {
+        "gui_requested_bytes": 4096,
+        "mock_read_calls": 1,
+        "original_instructions_executed": 7,
+        "published_token_u64": "0x0000000000000007",
+        "read_return_bytes": 8,
+        "source": "port-model-eight-byte-reply"
+      },
+      {
+        "gui_requested_bytes": 4096,
+        "mock_read_calls": 1,
+        "original_instructions_executed": 7,
+        "published_token_u64": "0xfedcba9876543210",
+        "read_return_bytes": 8,
+        "source": "port-model-eight-byte-reply"
+      }
+    ],
+    "read_got_rva": "0x1c70388",
+    "read_plt_rva": "0x14d910",
+    "request_rva": "0x1c7c540",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "token_field_offset": 8,
+    "window_end_exclusive": "0x36e0fd",
+    "window_start": "0x36e0dc"
+  },
+  "package": {
+    "member_prefix": "octool-linux/",
+    "path": "dist/octool-linux.zip",
+    "sha256": "02fd2ae0534c86aed23cb5470fb2520b0772f4421c6ed1c966665d171313b53b"
+  },
+  "packaged_modules": {
+    "peter_kernel.ko": {
+      "first_reads": [
+        {
+          "final_position": 8,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 0,
+          "initial_position": 0,
+          "original_instructions_executed": 63,
+          "requested_bytes": 8,
+          "returned_bytes": 8,
+          "returned_token_u64": 0
+        },
+        {
+          "final_position": 8,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 7,
+          "initial_position": 0,
+          "original_instructions_executed": 63,
+          "requested_bytes": 8,
+          "returned_bytes": 8,
+          "returned_token_u64": 7
+        },
+        {
+          "final_position": 4096,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 0,
+          "initial_position": 0,
+          "original_instructions_executed": 63,
+          "requested_bytes": 4096,
+          "returned_bytes": 4096,
+          "returned_token_u64": 0
+        },
+        {
+          "final_position": 4096,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 7,
+          "initial_position": 0,
+          "original_instructions_executed": 63,
+          "requested_bytes": 4096,
+          "returned_bytes": 4096,
+          "returned_token_u64": 7
+        }
+      ],
+      "fops_object": {
+        "fields": {
+          "compat_ioctl": {
+            "bytes": "0000000000000000",
+            "offset": 80,
+            "relocation": null
+          },
+          "read": {
+            "bytes": "0000000000000000",
+            "offset": 16,
+            "relocation": ".text+0x1350"
+          },
+          "unlocked_ioctl": {
+            "bytes": "0000000000000000",
+            "offset": 72,
+            "relocation": null
+          }
+        },
+        "offset": 0,
+        "section": ".rodata",
+        "sha256": "44b8aa4d28701168922acf61435ea4bb442f97b0b14ad7a2510ed68874ee2a72",
+        "size": 264
+      },
+      "modinfo": {
+        "name": "peter_kernel",
+        "srcversion": "598106F2BE0260C240677A8",
+        "vermagic": "6.8.0-94-generic SMP preempt mod_unload modversions",
+        "version": "1.0.0"
+      },
+      "read_function": {
+        "copy_to_user_relocation": "0x1405",
+        "normal_window_end_exclusive": "0x142f",
+        "normal_window_sha256": "d879e4a5681eb35e2091bb856de00a45231da68a176dc89f5701e6c81a61b9c1",
+        "offset": "0x1350",
+        "private_data_offset_from_pinned_dwarf": 200,
+        "section": ".text",
+        "sha256": "ec89ac8e903ab78ec930c20675bc3fffc401ef2dca4dc7628a5c8c6dea8dd019",
+        "size": 262
+      },
+      "sha256": "4538764d874c39641106f8e3b3d97f0e6a6b02f1d27ba538e79dea1472b4a026"
+    },
+    "peter_kernel_new.ko": {
+      "first_reads": [
+        {
+          "final_position": 8,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 0,
+          "initial_position": 0,
+          "original_instructions_executed": 69,
+          "requested_bytes": 8,
+          "returned_bytes": 8,
+          "returned_token_u64": 0
+        },
+        {
+          "final_position": 8,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 7,
+          "initial_position": 0,
+          "original_instructions_executed": 69,
+          "requested_bytes": 8,
+          "returned_bytes": 8,
+          "returned_token_u64": 7
+        },
+        {
+          "final_position": 4096,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 0,
+          "initial_position": 0,
+          "original_instructions_executed": 69,
+          "requested_bytes": 4096,
+          "returned_bytes": 4096,
+          "returned_token_u64": 0
+        },
+        {
+          "final_position": 4096,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 7,
+          "initial_position": 0,
+          "original_instructions_executed": 69,
+          "requested_bytes": 4096,
+          "returned_bytes": 4096,
+          "returned_token_u64": 7
+        }
+      ],
+      "fops_object": {
+        "fields": {
+          "compat_ioctl": {
+            "bytes": "0000000000000000",
+            "offset": 88,
+            "relocation": null
+          },
+          "read": {
+            "bytes": "0000000000000000",
+            "offset": 24,
+            "relocation": ".text+0x1380"
+          },
+          "unlocked_ioctl": {
+            "bytes": "0000000000000000",
+            "offset": 80,
+            "relocation": null
+          }
+        },
+        "offset": 0,
+        "section": ".rodata",
+        "sha256": "e4d879a3407de578f579dfab4366fcea75a6649c683d9efe4f056f6505437574",
+        "size": 272
+      },
+      "modinfo": {
+        "name": "peter_kernel",
+        "srcversion": "598106F2BE0260C240677A8",
+        "vermagic": "6.17.0-14-generic SMP preempt mod_unload modversions",
+        "version": "1.0.0"
+      },
+      "read_function": {
+        "copy_to_user_relocation": "0x143f",
+        "normal_window_end_exclusive": "0x146d",
+        "normal_window_sha256": "1f6a57ca20b3d89406253615aa519d926caae0eb655805de520d0901bae9710f",
+        "offset": "0x1380",
+        "private_data_offset_from_pinned_dwarf": 24,
+        "section": ".text",
+        "sha256": "734057fbaae18e40fd068cd4d6f3953968f0ad797e6d219820a1bdf0744fe721",
+        "size": 284
+      },
+      "sha256": "405b5a59b1a80a21e246f9cae90c112a232574978097a0aeaaafb8f71581322f"
+    },
+    "peter_kernel_old.ko": {
+      "first_reads": [
+        {
+          "final_position": 8,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 0,
+          "initial_position": 0,
+          "original_instructions_executed": 63,
+          "requested_bytes": 8,
+          "returned_bytes": 8,
+          "returned_token_u64": 0
+        },
+        {
+          "final_position": 8,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 7,
+          "initial_position": 0,
+          "original_instructions_executed": 63,
+          "requested_bytes": 8,
+          "returned_bytes": 8,
+          "returned_token_u64": 7
+        },
+        {
+          "final_position": 4096,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 0,
+          "initial_position": 0,
+          "original_instructions_executed": 63,
+          "requested_bytes": 4096,
+          "returned_bytes": 4096,
+          "returned_token_u64": 0
+        },
+        {
+          "final_position": 4096,
+          "fixture_copy_calls": 1,
+          "fixture_next_index": 7,
+          "initial_position": 0,
+          "original_instructions_executed": 63,
+          "requested_bytes": 4096,
+          "returned_bytes": 4096,
+          "returned_token_u64": 7
+        }
+      ],
+      "fops_object": {
+        "fields": {
+          "compat_ioctl": {
+            "bytes": "0000000000000000",
+            "offset": 88,
+            "relocation": null
+          },
+          "read": {
+            "bytes": "0000000000000000",
+            "offset": 16,
+            "relocation": ".text+0x1240"
+          },
+          "unlocked_ioctl": {
+            "bytes": "0000000000000000",
+            "offset": 80,
+            "relocation": null
+          }
+        },
+        "offset": 0,
+        "section": ".rodata",
+        "sha256": "e4d879a3407de578f579dfab4366fcea75a6649c683d9efe4f056f6505437574",
+        "size": 272
+      },
+      "modinfo": {
+        "name": "peter_kernel",
+        "srcversion": "20CB101F4098232D252C707",
+        "vermagic": "6.2.0-20-generic SMP preempt mod_unload modversions",
+        "version": "1.0.0"
+      },
+      "read_function": {
+        "copy_to_user_relocation": "0x12f5",
+        "normal_window_end_exclusive": "0x131f",
+        "normal_window_sha256": "d879e4a5681eb35e2091bb856de00a45231da68a176dc89f5701e6c81a61b9c1",
+        "offset": "0x1240",
+        "private_data_offset_from_pinned_dwarf": 200,
+        "section": ".text",
+        "sha256": "ec89ac8e903ab78ec930c20675bc3fffc401ef2dca4dc7628a5c8c6dea8dd019",
+        "size": 262
+      },
+      "sha256": "955be8f274f831d77ae259cad45a19ad663f3c62de93c0b565c3d35cc2c8d975"
+    }
+  },
+  "port_fixture_method": "The typed expectations can be checked with --check-project-c and --scratch. The verifier compiles only hwio_ioctl, hwio_read and module_transport with anonymous in-memory helpers.",
+  "port_uapi": {
+    "features_bit_order": [
+      "MSR",
+      "MMIO",
+      "IO",
+      "PCI",
+      "EC",
+      "CPU"
+    ],
+    "fields": [
+      {
+        "name": "magic",
+        "offset": 0,
+        "type": "u32le"
+      },
+      {
+        "name": "version",
+        "offset": 4,
+        "type": "u16le"
+      },
+      {
+        "name": "size",
+        "offset": 6,
+        "type": "u16le"
+      },
+      {
+        "name": "features",
+        "offset": 8,
+        "type": "u64le"
+      },
+      {
+        "name": "reserved[0]",
+        "offset": 16,
+        "type": "u64le"
+      },
+      {
+        "name": "reserved[1]",
+        "offset": 24,
+        "type": "u64le"
+      }
+    ],
+    "fixture_errno": {
+      "EACCES": 13,
+      "EFAULT": 14,
+      "EINVAL": 22,
+      "EIO": 5,
+      "ENOTTY": 25,
+      "EPROTO": 71
+    },
+    "module_version": "2.0.1",
+    "operation": "Read-only metadata about implemented command families. No hardware operation is issued.",
+    "packed_length": 32,
+    "schema_version": 1,
+    "source_sha256_lf": {
+      "port/abi/octool_hwio_caps.h": "a23d727f3c1e92611dcf2da13ee36dc3a5c8b9e2bab1e256fce1a019d666fe1d",
+      "port/hal/octool_hwio.c": "0fc53c90c814efcca41be7c86bf2013ab4e3207857080411ae9e5f3d013ba3a1",
+      "port/kmod/octool_hwio.c": "37b2cf6c463b6a182d254969aadf8f988a93c7537ec20e4393f83eb2742bb6e7"
+    },
+    "x86_64_ioctl": "0x80204f80"
+  },
+  "prior_dwarf_evidence": [
+    "docs/validation/legacy-fops-capabilities.json",
+    "docs/validation/legacy-mailbox-analysis.json"
+  ],
+  "schema": 1,
+  "track": "R7 global Linux module metadata and first token",
+  "typed_input_notes": [
+    "HAL ioctl_return and token_read_return are libc return values. The corresponding errno fields carry positive Linux errno only for a negative return. Invalid positive query and short token statuses are injected only into the local port fixture.",
+    "HAL token and reply.features use hex strings to preserve unsigned 64-bit values in JSON readers. The metadata reply is ignored for a failed query. The candidate feature mask is written before token acquisition; published_transport distinguishes an installed transport.",
+    "The metadata copy fixture injects a copy outcome independently of its buffer. A failed copy yields no complete payload. Normal named inputs require no address, register number or device."
+  ],
+  "typed_port_fixtures": {
+    "hal_module_negotiation": [
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token"
+          ],
+          "published_token": "0x0000000000000007",
+          "published_transport": true,
+          "status": 0,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "acpi-off"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token"
+          ],
+          "published_token": "0x0000000000000007",
+          "published_transport": true,
+          "status": 0,
+          "validated_features_before_token": "0x3f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x3f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "acpi-on"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token"
+          ],
+          "published_token": "0x0000000000000000",
+          "published_transport": true,
+          "status": 0,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000000",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "zero-is-a-token"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token"
+          ],
+          "published_token": "0xfedcba9876543210",
+          "published_transport": true,
+          "status": 0,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0xfedcba9876543210",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "full-width-context-token"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token"
+          ],
+          "published_token": "0x0000000000000007",
+          "published_transport": true,
+          "status": 0,
+          "validated_features_before_token": "0x8000000000000002"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x8000000000000002",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "known-and-unknown-features"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -71,
+          "validated_features_before_token": null
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 0,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "bad-magic"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -71,
+          "validated_features_before_token": null
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 2
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "unknown-version"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -71,
+          "validated_features_before_token": null
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 31,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "different-declared-size"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -71,
+          "validated_features_before_token": null
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 1,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "first-reserved-nonzero"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -71,
+          "validated_features_before_token": null
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 1,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "second-reserved-nonzero"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -71,
+          "validated_features_before_token": null
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x0",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "empty-features"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -71,
+          "validated_features_before_token": null
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x8000000000000000",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "unknown-only-features"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -25,
+          "validated_features_before_token": null
+        },
+        "input": {
+          "ioctl_errno": 25,
+          "ioctl_return": -1,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "unsupported-query"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -13,
+          "validated_features_before_token": null
+        },
+        "input": {
+          "ioctl_errno": 13,
+          "ioctl_return": -1,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "denied-query"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -14,
+          "validated_features_before_token": null
+        },
+        "input": {
+          "ioctl_errno": 14,
+          "ioctl_return": -1,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "failed-metadata-copy"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -71,
+          "validated_features_before_token": null
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 1,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 8
+        },
+        "name": "unexpected-positive-ioctl-result"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -13,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 13,
+          "token_read_return": -1
+        },
+        "name": "denied-token-read"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -5,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 0
+        },
+        "name": "short-token-0"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -5,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 1
+        },
+        "name": "short-token-1"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -5,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 2
+        },
+        "name": "short-token-2"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -5,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 3
+        },
+        "name": "short-token-3"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -5,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 4
+        },
+        "name": "short-token-4"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -5,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 5
+        },
+        "name": "short-token-5"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -5,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 6
+        },
+        "name": "short-token-6"
+      },
+      {
+        "expected": {
+          "events": [
+            "open",
+            "caps-query",
+            "map-local-mailbox",
+            "read-token",
+            "close"
+          ],
+          "published_token": null,
+          "published_transport": false,
+          "status": -5,
+          "validated_features_before_token": "0x2f"
+        },
+        "input": {
+          "ioctl_errno": 0,
+          "ioctl_return": 0,
+          "reply": {
+            "features": "0x2f",
+            "magic": 1329812530,
+            "reserved0": 0,
+            "reserved1": 0,
+            "size": 32,
+            "version": 1
+          },
+          "token": "0x0000000000000007",
+          "token_read_errno": 0,
+          "token_read_return": 7
+        },
+        "name": "short-token-7"
+      }
+    ],
+    "kernel_metadata_query": [
+      {
+        "expected": {
+          "capture_complete": true,
+          "copy_attempted": true,
+          "kernel_status": 0,
+          "wire_hex_if_complete": "3254434f010020002f0000000000000000000000000000000000000000000000"
+        },
+        "input": {
+          "command": "caps-v1",
+          "configured_acpi": false,
+          "copy_ok": true
+        }
+      },
+      {
+        "expected": {
+          "capture_complete": false,
+          "copy_attempted": true,
+          "kernel_status": -14,
+          "wire_hex_if_complete": null
+        },
+        "input": {
+          "command": "caps-v1",
+          "configured_acpi": false,
+          "copy_ok": false
+        }
+      },
+      {
+        "expected": {
+          "capture_complete": false,
+          "copy_attempted": false,
+          "kernel_status": -25,
+          "wire_hex_if_complete": null
+        },
+        "input": {
+          "command": "unsupported-metadata-query",
+          "configured_acpi": false,
+          "copy_ok": true
+        }
+      },
+      {
+        "expected": {
+          "capture_complete": true,
+          "copy_attempted": true,
+          "kernel_status": 0,
+          "wire_hex_if_complete": "3254434f010020003f0000000000000000000000000000000000000000000000"
+        },
+        "input": {
+          "command": "caps-v1",
+          "configured_acpi": true,
+          "copy_ok": true
+        }
+      },
+      {
+        "expected": {
+          "capture_complete": false,
+          "copy_attempted": true,
+          "kernel_status": -14,
+          "wire_hex_if_complete": null
+        },
+        "input": {
+          "command": "caps-v1",
+          "configured_acpi": true,
+          "copy_ok": false
+        }
+      },
+      {
+        "expected": {
+          "capture_complete": false,
+          "copy_attempted": false,
+          "kernel_status": -25,
+          "wire_hex_if_complete": null
+        },
+        "input": {
+          "command": "unsupported-metadata-query",
+          "configured_acpi": true,
+          "copy_ok": true
+        }
+      }
+    ],
+    "kernel_token_read": [
+      {
+        "expected": {
+          "complete_token": null,
+          "copy_attempted": false,
+          "kernel_return": -22
+        },
+        "input": {
+          "context_token_u64": 7,
+          "copy_ok": true,
+          "requested_bytes": 0
+        }
+      },
+      {
+        "expected": {
+          "complete_token": null,
+          "copy_attempted": false,
+          "kernel_return": -22
+        },
+        "input": {
+          "context_token_u64": 7,
+          "copy_ok": true,
+          "requested_bytes": 7
+        }
+      },
+      {
+        "expected": {
+          "complete_token": 7,
+          "copy_attempted": true,
+          "kernel_return": 8
+        },
+        "input": {
+          "context_token_u64": 7,
+          "copy_ok": true,
+          "requested_bytes": 8
+        }
+      },
+      {
+        "expected": {
+          "complete_token": 7,
+          "copy_attempted": true,
+          "kernel_return": 8
+        },
+        "input": {
+          "context_token_u64": 7,
+          "copy_ok": true,
+          "requested_bytes": 9
+        }
+      },
+      {
+        "expected": {
+          "complete_token": 7,
+          "copy_attempted": true,
+          "kernel_return": 8
+        },
+        "input": {
+          "context_token_u64": 7,
+          "copy_ok": true,
+          "requested_bytes": 4096
+        }
+      },
+      {
+        "expected": {
+          "complete_token": null,
+          "copy_attempted": true,
+          "kernel_return": -14
+        },
+        "input": {
+          "context_token_u64": 7,
+          "copy_ok": false,
+          "requested_bytes": 8
+        }
+      }
+    ]
+  }
+}

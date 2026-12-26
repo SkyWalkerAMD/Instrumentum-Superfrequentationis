@@ -1,0 +1,104 @@
+{
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "module": "original Linux x86-64 octool",
+  "static_view": {
+    "sha256": "529fc2ad449d038ed8b1bcf826da2edae580d52c60149cd725647a0fabd57b7a",
+    "architecture": "x86_64",
+    "format": "pe",
+    "reproducer": "replay-w890-78e.py --rea-view"
+  },
+  "rea_version": "6.7.0",
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.1.4"
+  },
+  "operations": [
+    "binary_session",
+    "open_binary",
+    "read_function_instructions",
+    "close_binary"
+  ],
+  "run_id": "60de43a7-4cb7-4e6e-9812-1b8e425942ec",
+  "scope": "Selected instruction lines from the REA/Ghidra Windows provider at their original ELF virtual addresses. The static view carries copied ELF pages, with no original symbol table, Qt runtime or complete program image. Symbol names and native branch targets are independently checked in the SHA-pinned ELF.",
+  "functions": [
+    {
+      "role": "reader",
+      "entry": "0x3d1190",
+      "evidence_id": "ev_2091d9f742dc0c6ee220f02ec3d840c54b8d13bc6f0c796f1e97d2b1f02d683a",
+      "instructions": [
+        "0x3d11fd: CALL 0x004b2950",
+        "0x3d120d: MOV R13D, dword ptr [RBP + 0x238]",
+        "0x3d1214: CALL 0x003a4770",
+        "0x3d1225: CALL 0x003a4250",
+        "0x3d129e: CALL 0x003a4250",
+        "0x3d132d: MOV dword ptr [RAX], 0x700",
+        "0x3d136b: CALL 0x003a4e80",
+        "0x3d1386: CALL 0x003a55f0",
+        "0x3d1437: MULSD XMM0, qword ptr [0x015cd110]",
+        "0x3d143f: MULSD XMM0, qword ptr [0x01620a98]",
+        "0x3d1480: MOV dword ptr [RSP + 0xd4], 0x100",
+        "0x3d1595: MOV dword ptr [RSP + 0xd4], 0x200",
+        "0x3d16ad: MOV dword ptr [RSP + 0xd4], 0x500",
+        "0x3d1842: CALL 0x003a4e80",
+        "0x3d186f: CALL 0x004b2950"
+      ]
+    },
+    {
+      "role": "dispatch",
+      "entry": "0x3d2200",
+      "evidence_id": "ev_052eecd3664418d9e7a8c25c89b05866d8b3d88e376435ae0c4ccc4bc16bac11",
+      "instructions": [
+        "0x3d221b: MOV EAX, dword ptr [RSI + 0x4]",
+        "0x3d2237: CMP EAX, 0x789",
+        "0x3d223c: JZ 0x003d22c0",
+        "0x3d22c4: CALL 0x003d1190"
+      ]
+    },
+    {
+      "role": "parent-ctor",
+      "entry": "0x3becb0",
+      "evidence_id": "ev_028ab82d65d21cc8554814c44520e02230800102acc48e1acbe385137123be13",
+      "instructions": [
+        "0x3becbe: MOV dword ptr [RDI + 0x4], ESI",
+        "0x3becd5: CMP ESI, 0x780",
+        "0x3bedc0: SUB ESI, 0x781",
+        "0x3bedcf: LEA RDX, [0x1623b08]",
+        "0x3bedd6: MOVSXD RAX, dword ptr [RDX + RSI*0x4]",
+        "0x3beddd: JMP RAX"
+      ]
+    },
+    {
+      "role": "panel-ctor",
+      "entry": "0xa48bf0",
+      "evidence_id": "ev_e9705c8bbe57739fbf92e99e61a6d2c3abb747b6d09911d11bffe51b6e49b3d2",
+      "instructions": [
+        "0xa4a5e9: MOV ESI, 0x78e",
+        "0xa4a5f4: CALL 0x003becb0",
+        "0xa4a5f9: MOV qword ptr [R14 + 0x40], R12"
+      ]
+    },
+    {
+      "role": "refresh",
+      "entry": "0xa479d0",
+      "evidence_id": "ev_21f5e1f20529c47b13bbb8d1260ee54c277354afb5e35ade0aa95015c0feb86f",
+      "instructions": [
+        "0xa47f6a: MOV RSI, qword ptr [RBX + 0x40]",
+        "0xa47f76: CALL 0x003d2200",
+        "0xa4800e: JZ 0x00a48a5a",
+        "0xa48014: CVTTSD2SI R14D, qword ptr [RDX]",
+        "0xa48033: CVTTSD2SI ESI, qword ptr [RDX + 0x18]",
+        "0xa48042: CVTTSD2SI R12D, qword ptr [RDX + 0x20]",
+        "0xa48059: AND EAX, 0xf",
+        "0xa4805c: SAR EBP, 0x4",
+        "0xa48071: CALL 0x00dc8db0",
+        "0xa48084: CALL 0x00dc8db0",
+        "0xa48098: CALL 0x00dc8db0",
+        "0xa480aa: CALL 0x00dc8db0",
+        "0xa480d0: CALL 0x00ddc840",
+        "0xa4811f: CALL 0x00ddc840",
+        "0xa48176: CALL 0x00ddc840"
+      ]
+    }
+  ]
+}

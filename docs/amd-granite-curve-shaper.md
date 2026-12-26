@@ -188,11 +188,16 @@ The configuration replay executes the handler prefix and original descriptor
 builder before running the original clamp and packing loop. It checks 150
 full payloads, covering all 15 positions with signed boundary values, and
 one unavailable-buffer case. Buffer mapping, DMA, completion and downstream
-packet delivery are fixtures. The replay stops before post-transfer
-initialization. The host-side producer and current runtime baseline remain
-unverified.
+packet delivery are fixtures. The separate callback replay below follows
+post-transfer initialization. In ASUS ProArt X870E-CREATOR WIFI BIOS 2503,
+the two traced DXE initialization paths copy 15 zero bytes from their
+respective templates at configuration offset `0x4c0`. The original built-in
+IDS handler preserves those bytes in the tested paths. The paired host and SMU
+replay transfers them to local address `0x13984` using the same offset.
+Runtime values from other input configurations and restored saves can differ.
+[Host and SMU transfer](validation/six-x870e-upload.json)
 
-Open the 1428-byte configuration payload with **Open Shaper configuration**
+Open the 1428-byte configuration payload with **Open Shaper file**
 in the GUI or run `octool-cli amd-curve-shaper-preview --file config.bin`.
 For example, a supplied baseline of 127 and saved count of 31 produce a
 normalized count of 30 and a forwarded signed count of -99. The preview
@@ -203,7 +208,7 @@ image, pass `--example-config build/reference-shaper.bin` to
 along with `--smu`, `--study` and `--output`. That sample contains reference
 image defaults.
 
-For a paired offline comparison, select **Compare configuration and MP5 table…**
+For a paired offline comparison, select **Compare with MP5 table…**
 or add `--mp5-file receiver.bin` to the command above. The second file is the
 60-byte table at MP5-local `0x19bd4` in the pinned reference. It holds 15
 little-endian binary32 counts, with the five tiers contiguous within each of
@@ -216,6 +221,103 @@ tracks the 1428-byte configuration through SMU slot 5 and executes the MP5
 receiver with successive prefixes of the five data messages. All 15 stored
 counts already match after the fifth data message, before the commit message.
 Transfer completion and downstream rebuild effects are modeled by fixtures.
+
+### Offline SMU save-area import
+
+**Open Shaper file** also accepts a dump whose file byte zero is the SMU
+save-area base for the reference firmware. In the CLI, identify this input
+using `--save-area` in place of `--file`.
+
+```sh
+octool-cli amd-curve-shaper-preview --save-area save-area.bin --mp5-file receiver.bin
+```
+
+The reference directory starts at `0x80220`. Its 32-bit little-endian slot 5
+entry at `0x80234` gives the configuration's file offset. The allocation
+cursor at `0x81560` must be within the file. The selected 1428-byte range must
+begin at or after `0x81564` and end at or before the cursor. The 1 MiB file
+limit allows the written prefix to be supplied without the unused tail of a
+larger dump. Both tools report the selected slot offset. The optional MP5 file
+uses the same format and validation as for a standalone configuration.
+
+The [save-area replay](../analysis/tools/firmware-granite-shaper-save-area.py)
+checks 8 initializations and 112 indexed dispatches with synthetic memory.
+With an empty pointer cache, the save callback returns the first saved block's
+address. The Shaper block is located through the directory.
+The file has no verified capture origin. Neither interface acquires a save
+area from hardware nor triggers firmware save or restore.
+
+```sh
+python3 analysis/tools/firmware-granite-shaper-save-area.py \
+  --smu build/firmware-input/smu-62-54-body.bin \
+  --study build/firmware-evidence/smu/smu-study.json \
+  --output build/firmware-evidence/granite-shaper-save-area.json \
+  --example-area build/firmware-evidence/granite-shaper-save-area-example.bin
+octool-cli amd-curve-shaper-preview --save-area build/firmware-evidence/granite-shaper-save-area-example.bin
+```
+
+### Offline SMU local-memory import
+
+For Granite 98.84.0, select **SMU local memory (base 0)** in the GUI's
+**Shaper file format** selector, or supply `--smu-local` in the CLI. File byte
+zero must correspond to SMU local address zero. The capture must contain at
+least `0x13a58` bytes (80,472) and may contain up to 1 MiB. A save-area file
+has a different address origin, so select the format from the capture's
+provenance. The size ranges overlap.
+
+```sh
+octool-cli amd-curve-shaper-preview --smu-local smu-local.bin --mp5-file receiver.bin
+```
+
+The decoder takes the 1428-byte configuration at `0x134c4` and the raw
+callback gate at `0x82fd` from that file. The fifteen preview points and the
+optional MP5 comparison use the same calculation as a standalone
+configuration. The CLI returns `callback_gate_byte` and
+`rebuild_if_feature_8_callback_runs` for this input.
+
+| Captured gate | Path if the feature 8 callback runs with this byte |
+|---|---|
+| `0x00` | Enters the branch that rebuilds the Shaper table. The reference helper submits five data messages and one commit to the transport. |
+| `0x01` through `0xff` | Skips the Shaper rebuild. The callback still issues the separate configuration message `0x32`. |
+
+The input describes a snapshot. It does not establish whether a callback ran,
+whether a paired MP5 capture came from the same boot, or whether the device
+applied a change.
+
+### How the reference firmware schedules that callback
+
+The dispatcher at `0x1def8` scans 55 entries. Bit 8 selects the pointer at
+`0x6908`, which leads to `0x29b94`. The branch at `0x29ba5` tests the byte
+at `0x82fd`. The firmware's mailbox 3 selector `0x09` copies argument bit 16
+to that byte. A separate path in `0x3cd78` clears it at `0x3ce5d`.
+
+The call at `0x3d0e4` uses the current 64-bit mask at `0x68c8`. The
+deferred handler also considers queued additions and removals. When bit 8
+is already set, a repeated enable request can invoke the callback again or
+skip it. With mode byte `0x8197` nonzero and the word at `0x03210064`
+different from `0x80000000`, the dispatcher filters previously set bits.
+The other path passes the queued mask. Both cases leave bit 8 set. A request
+to remove the bit uses the separate callback at `0x29e2c`.
+
+The [callback replay](../analysis/tools/firmware-granite-shaper-callback.py)
+checks all 256 gate bytes, 24 callback scenarios, 34 mailbox argument words
+and eight upload or slot 5 restore tails. Those eight tails preserve the
+supplied Shaper bytes through `0x1fa28`. The report lists the service calls
+and unresolved jumps at the boundary of that observation. The
+[scheduler replay](../analysis/tools/firmware-granite-shaper-scheduler.py)
+checks 66 initial masks, 264 queue requests and 384 deferred transitions.
+Both tools accept `--smu`, `--study` and `--output`. They check instruction
+bytes against the reference image and use synthetic memory and device replies.
+
+One host-side candidate shares the configuration length literal `0x594`. In
+ASUS 2503 DXE module `060644B6-6A7F-4A97-900C-49645DA956D7`, routine
+`0x1790` locates the PCD protocol. At `0x1353`, its caller supplies
+`0x594` as the token to `Get32` and stores the four-byte result at structure
+offset `0xef`. The `granite_dxe_pcd_token` REA profile exports the locator
+and its caller for inspection. In the traced host path, PEI `C8F6D366` builds
+15 saved offsets for the named token `PcdCurveShaperPsmArray` (`0x520`).
+DXE `AC991242` copies these bytes to `+0x4cf` after template selection.
+[Host initialization replay](validation/six-x870e.json) · [EDK II PCD protocol layout](https://github.com/tianocore/edk2/blob/edk2-stable202411/MdePkg/Include/Protocol/Pcd.h)
 
 ## Reproduction and coverage
 

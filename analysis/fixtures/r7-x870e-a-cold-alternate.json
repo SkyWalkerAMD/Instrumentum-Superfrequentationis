@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "board": "x870e",
+  "pci_vendor": 4130,
+  "dmi_product": "ProArt X870E-CREATOR WIFI",
+  "action": "mp5-cold-calibration",
+  "inputs": {
+    "firmware": "ProArt X870E-CREATOR WIFI 2503 / 98.84.0",
+    "packet_mode": 1,
+    "presence_low16": 0
+  }
+}

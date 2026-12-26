@@ -61,7 +61,7 @@ class Slice:
             self.trace.append(pc)
             if op in ('entry', 'memw', 'nop'):
                 pass
-            elif op == 'call8' and hooks is not None:
+            elif op in ('call8', 'callx8') and hooks is not None:
                 destination = val(a[0])
                 assert destination in hooks, f'Unmodeled call at {pc:x}'
                 hooks[destination](self)
@@ -101,6 +101,8 @@ class Slice:
                 self.r[a[0]] = (min if op=='min' else max)(signed(val(a[1])),signed(val(a[2]))) & 0xffffffff
             elif op in ('and', 'or'):
                 self.r[a[0]] = val(a[1]) & val(a[2]) if op=='and' else val(a[1]) | val(a[2])
+            elif op == 'xor':
+                self.r[a[0]] = val(a[1]) ^ val(a[2])
             elif op == 'mul16u':
                 self.r[a[0]] = (val(a[1]) & 0xffff) * (val(a[2]) & 0xffff)
             elif op == 'ssl':

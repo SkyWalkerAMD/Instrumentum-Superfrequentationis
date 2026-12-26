@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "loadline-refresh",
+  "inputs": {
+    "transactions": [
+      {"op": "write-ec",   "register": 0,  "bank": 4,     "value": 0},
+      {"op": "write-byte", "address": 190, "command": 0,  "value": 0},
+      {"op": "read-word",  "address": 190, "command": 40, "value": 51328},
+      {"op": "write-ec",   "register": 0,  "bank": 4,     "value": 2},
+      {"op": "write-ec",   "register": 0,  "bank": 4,     "value": 0},
+      {"op": "write-byte", "address": 190, "command": 0,  "value": 0},
+      {"op": "read-word",  "address": 190, "command": 40, "value": 51328},
+      {"op": "write-ec",   "register": 0,  "bank": 4,     "value": 2}
+    ]
+  }
+}

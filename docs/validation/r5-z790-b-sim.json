@@ -1,0 +1,85 @@
+{
+  "platform": "Z790",
+  "track": "B",
+  "hardware_accessed": false,
+  "source": {
+    "elf": "octool-linux/octool",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "original_instruction_report": "docs/validation/r5-z790-b-rea.json",
+    "original_instruction_report_sha256": "7eee25ba35da14ff168984640829c63828223317f86a4e1c7e532c6b3159f601",
+    "menu": "MainWindow::on_actionControls_triggered 0x8ec1e0",
+    "write": "intel_ctl::on_pushButton_4_clicked 0x851f80",
+    "helpers": ["disable_volt_opt 0x37fe50", "disable_vmax 0x37ff10"],
+    "separate_report": "intel_report::refresh 0x325150 calls Rd_Misc_Ratio 0x395240 at 0x328363"
+  },
+  "entry": {
+    "gui": "Memory / Board panel capture file picker, original lineEdit_2 editable in tvb-write",
+    "cli": "board-panel-decode --file PATH",
+    "edit": "--panel-edit lineEdit_2=VALUE",
+    "simulated_profile": "Intel PCI 8086:A700, hedt_bdf=-1, representing the Z790 mainstream Intel Controls route. The report's optional rocket_lake value injects the original formatting predicate."
+  },
+  "fixtures": [
+    {
+      "path": "analysis/fixtures/z790-tvb-write.json",
+      "sha256": "67e5917c27c03ef2994a687be21f55bebcddd52b7a09211f08d26e2b55a3b593",
+      "rejected_bit3_set": "0x8000001912345608",
+      "accepted_bit4_set": "0x80000019aaaaaab0",
+      "notice": "Applied!"
+    },
+    {
+      "path": "analysis/fixtures/z790-tvb-write-truncated.json",
+      "sha256": "b592da9086e0a5a59438c506af6207c233a700bab6703b56ba0c361ed15efbcb",
+      "accepted_bit3_set": "0x8000001900000038",
+      "next_read": "bit4.operand",
+      "notice": null
+    },
+    {
+      "path": "analysis/fixtures/z790-tvb-report.json",
+      "sha256": "2f8090b08d6292a873ee6a38882c4796a169d7e18cf98c7b0e91757fe9c40a73",
+      "report_word": "0x800000fe00000012",
+      "original_report_bits_1_to_4": [1, 0, 0, 1],
+      "capture_status": "unconfirmed"
+    }
+  ],
+  "legacy_quirk": [
+    "z790_tvb_voltage_opt_also_writes_vmax",
+    "z790_tvb_second_read_overrides_ready_word",
+    "z790_tvb_rejected_set_still_reports_applied",
+    "z790_tvb_invalid_text_clears_disable_bits",
+    "z790_tvb_report_formats_unconfirmed_word",
+    "z790_tvb_report_vmax_sress_label"
+  ],
+  "simulation": {
+    "core_test": "gui/tests/r5_z790_b_core_test.cpp",
+    "ctest": "r5_z790_b_core",
+    "valid": 437,
+    "expected_rejections": 19,
+    "passed": 456,
+    "failed": 0,
+    "families": {
+      "single_bit_preservation_and_independent_set_acceptance": 128,
+      "qt_unsigned_decimal_and_overrides": 25,
+      "unbounded_poll_prefixes_missing_operand_and_retained_outputs": 26,
+      "separate_report_masks_status_and_rocket_lake_branch": 258,
+      "invalid_captures_and_route_rejections": 19
+    },
+    "toolchains": [
+      "Windows x64 LLVM-MinGW Clang 23.1.7, -std=c++11 -Wall -Wextra -Werror -UNDEBUG",
+      "Windows x64 MSVC 19.44.35230.0, /EHsc /MD /W4 /WX /UNDEBUG"
+    ]
+  },
+  "independent_original_comparison": {
+    "command": "r5_z790_b_core_test docs/validation/r5-z790-b-rea.json",
+    "original_write_cases": 120,
+    "original_report_cases": 35,
+    "original_instructions_executions_for_entire_track_including_route_and_constructor": 160,
+    "zero_mismatches_on_both_toolchains": true,
+    "compared": ["Qt unsigned result", "every poll and independent operand word", "GET/SET payload and acceptance", "exact incomplete read", "modal title and text", "ordered report labels and displayed values"]
+  },
+  "boundaries": [
+    "The capture supplies simulated MSR call results and SET acceptance. Physical Vmax support and changes on actual hardware are unverified.",
+    "A null read models a returning wrapper leaving the output arguments unchanged. Exhaustion of the input array stops at the next read and preserves any earlier SET.",
+    "The separate report performs one GET, one 1000-microsecond delay and one read. Neither option 17 nor 18 calls this report from Apply."
+  ],
+  "r6": "Follow OCMB Max Per Core Ratio from its second text field through selection of the per-core override and its independent readback."
+}

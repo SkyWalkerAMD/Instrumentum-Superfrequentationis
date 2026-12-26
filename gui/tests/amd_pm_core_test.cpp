@@ -33,7 +33,8 @@ int main() {
         if (length == lengths[i]) continue;
         const auto s = decodeAmdPm(std::vector<std::uint8_t>(length), versions[i]);
         assert(s.error == -EMSGSIZE && s.fields.empty() && s.capturedBytes == length);
-    } ++groups;
+    }
+    ++groups;
     for (std::uint32_t v : {0u,0x730u,0x730205u,0x731204u,0xffffffffu}) {
         const auto s = decodeAmdPm(pm_fixture::bytes(), v);
         assert(s.error == -ENOTSUP && s.fields.empty() && s.expectedBytes == 0);
@@ -46,7 +47,8 @@ int main() {
         assert(s.error == -EDOM && s.fields.size() == 22);
         for (const auto &f : s.fields) assert(f.offset == offset ? f.error == -EDOM && f.raw == bits : f.error == 0);
         assert(amdPmJson(s).find("nan") == std::string::npos);
-    } ++groups;
+    }
+    ++groups;
     for (unsigned offset : offsets) for (std::uint32_t bits : {0u,0x80000000u,1u,0x807fffffu,0x00800000u,0x7f7fffffu,0xff7fffffu,0xbf800000u}) {
         auto b = base; pm_fixture::put(b, offset, bits); const auto s = decodeAmdPm(b, 0x730204);
         assert(!s.error);
@@ -54,7 +56,8 @@ int main() {
             assert(f.raw == bits && std::isfinite(f.value));
             if (bits == 0x80000000u) assert(std::signbit(f.value));
         }
-    } ++groups;
+    }
+    ++groups;
     AmdPmOptions options; options.hasBclk = true; options.bclkMHz = 102.5;
     const auto scaled = decodeAmdPm(base, 0x730204, options);
     assert(!scaled.error && scaled.fields[0].value == 2000 && scaled.fields[0].scaledValue == 2050);
@@ -180,7 +183,8 @@ int main() {
         for (const auto &v : s.fields) assert(!v.error);
         const auto text=amdPmJson(s); assert(text.find("\"stored_value\":null")!=std::string::npos);
         const auto parsedLimits=parseAmdPmCapture(text); assert(parsedLimits.error==-EDOM && amdPmJson(parsedLimits)==text);
-    } ++groups;
+    }
+    ++groups;
     auto current=amdPmJson(good); auto forged=current;
     replace(forged,"\"original_limits_units_verified\":false","\"original_limits_units_verified\":true");
     replace(forged,"\"unit\":\"unverified\"","\"unit\":\"W\"");
@@ -232,7 +236,8 @@ int main() {
             if (j<s.fields.size()) assert(s.fields[j].raw==good.fields[j].raw);
             assert(s.originalLimits[j].raw==good.originalLimits[j].raw);
         }
-    } ++groups;
+    }
+    ++groups;
     for (unsigned n=0; n<53; ++n) for (auto bits : {UINT32_C(0x7f800000),UINT32_C(0xff800000),UINT32_C(0x7fc12345),UINT32_C(0x7f800001)}) {
         auto b=base; pm_fixture::put(b,packageOffsets[n],bits);
         const auto s=decodeAmdPm(b,0x730204); assert(s.error==-EDOM && s.originalPackage.size()==53);
@@ -240,7 +245,8 @@ int main() {
         for (unsigned j=0; j<24; ++j) assert(!s.originalLimits[j].error);
         for (const auto &v : s.fields) assert(!v.error);
         const auto text=amdPmJson(s); assert(amdPmJson(parseAmdPmCapture(text))==text);
-    } ++groups;
+    }
+    ++groups;
     auto packageForged=current;
     replace(packageForged,"\"original_package_units_verified\":false","\"original_package_units_verified\":true");
     replace(packageForged,"\"original_package_targets_verified\":false","\"original_package_targets_verified\":true");
@@ -299,7 +305,8 @@ int main() {
             assert(s.originalLimits[j].raw==good.originalLimits[j].raw);
         }
         for (unsigned j=0; j<53; ++j) assert(s.originalPackage[j].raw==good.originalPackage[j].raw);
-    } ++groups;
+    }
+    ++groups;
     for (unsigned n=0; n<27; ++n) for (auto bits : {UINT32_C(0x7f800000),UINT32_C(0xff800000),UINT32_C(0x7fc12345),UINT32_C(0x7f800001)}) {
         auto b=base; pm_fixture::put(b,fabricOffsets[n],bits);
         const auto s=decodeAmdPm(b,0x730204); assert(s.error==-EDOM && s.originalFabric.size()==27);
@@ -308,7 +315,8 @@ int main() {
         for (const auto &f : s.originalLimits) assert(!f.error);
         for (const auto &f : s.originalPackage) assert(!f.error);
         const auto text=amdPmJson(s); assert(amdPmJson(parseAmdPmCapture(text))==text);
-    } ++groups;
+    }
+    ++groups;
     auto fabricForged=current;
     replace(fabricForged,"\"original_fabric_units_verified\":false","\"original_fabric_units_verified\":true");
     replace(fabricForged,"\"original_fabric_targets_verified\":false","\"original_fabric_targets_verified\":true");
@@ -374,7 +382,8 @@ int main() {
         for (unsigned j=0; j<92; ++j) if (j!=n) assert(s.originalArrays[j].value==64+j);
         assert(s.fields[0].value==2000 && s.originalLimits[0].value==400.5);
         assert(s.originalPackage[0].value==10 && s.originalFabric.back().value==33);
-    } ++groups;
+    }
+    ++groups;
     for (unsigned n=0; n<92; ++n)
         for (auto bits : {UINT32_C(0x7f800000),UINT32_C(0xff800000),UINT32_C(0x7fc12345),UINT32_C(0x7f800001)}) {
             auto b=base; pm_fixture::put(b,0x294+4*n,bits);

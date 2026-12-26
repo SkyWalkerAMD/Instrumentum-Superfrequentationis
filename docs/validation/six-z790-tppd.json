@@ -1,0 +1,1160 @@
+{
+  "replay": {
+    "original": "OCPak_1506/octool-linux/octool",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "original_application_executed": false,
+    "hardware_accessed": false,
+    "scope": "ADL predicate path (including 8086:A700), ARL false. No board DMI or DRAM type test around either tPPD display row. The existing stricter DDR4 register-field interpretation is separate.",
+    "original_functions": {
+      "timings_adl3": {
+        "va": "0x3043b0",
+        "bytes": 13982,
+        "sha256": "3efb87880b9323a58f804b72159dac9b33605350d81da8ba0e5b19cdc536fe8d"
+      },
+      "getval_frommem2": {
+        "va": "0x23b000",
+        "bytes": 218,
+        "sha256": "b8be0513e203258a024688f46e79add8f3ee76a234069b56c47d98bc0cdfa4fa"
+      },
+      "intel_memtime_ctor": {
+        "va": "0x8b5390",
+        "bytes": 375,
+        "sha256": "f4e288d671be6c5f02dbdb0df703cefbe900d8a92b7d643249168c2ba70c424d"
+      },
+      "intel_memtime_timings_adl": {
+        "va": "0x8aa9e0",
+        "bytes": 25054,
+        "sha256": "f317c6e07132c7212172f27ee6f8cf94df21d725b8aa9d4385d1fb86242599e8"
+      },
+      "rd_mmio": {
+        "va": "0x230ea0",
+        "bytes": 27,
+        "sha256": "cc19bc51cc75461e86523d026504a503dc9c7ccd920099777716f6aa0295b73a"
+      },
+      "read_mmio": {
+        "va": "0x36ef70",
+        "bytes": 228,
+        "sha256": "ac6e5dfdc0c9b35d342d6dcfd836f5dbbd4153947513b9a64aeb2811c621179b"
+      }
+    },
+    "anchors": {
+      "ADL Times": [
+        "0x6a7fc3 formatter call",
+        "0x305c4e tPPD string",
+        "0x305cb5 second index 6",
+        "0x305d77 second pair [23,20]",
+        "0x305f30 getval_frommem2 for each row",
+        "0x305fc4 numerical stream output",
+        "0x305e9d advance to next row"
+      ],
+      "Intel Mem Timings": [
+        "0x8b5483 ADL initializer call",
+        "0x8ab151 scan MC0 RTL",
+        "0x8ab1c5 and 0x8ab1d0 check ff/19",
+        "0x8ab1d9 bank 0",
+        "0x8b0191 bank 0x10000 after 16 sentinels",
+        "0x8ac884 tPPD label",
+        "0x8ac993 read offset table at 0x16616f0",
+        "0x8ac9f9 second pair [23,20]",
+        "0x8acb40 read 32-bit MMIO",
+        "0x8acbac getval_fromdword",
+        "0x8acbf7 numerical stream output",
+        "0x8afce4 QTextEdit::setText"
+      ],
+      "MMIO failure": [
+        "0x230ea8 and 0x230eac base plus offset",
+        "0x36f02f request four bytes",
+        "0x36f03c..0x36f043 null mapping returns 0; mapped DWORD is loaded"
+      ]
+    },
+    "elf_literal_references": {
+      "0x305c4e": {
+        "address": "0x15d0a42",
+        "text": "tPPD"
+      },
+      "0x8ac884": {
+        "address": "0x15d0a42",
+        "text": "tPPD"
+      },
+      "0x8b53ff": {
+        "address": "0x16616cf",
+        "text": "Intel Mem Timings"
+      }
+    },
+    "mmio_row_offset_table": [
+      "0xe000",
+      "0xe000",
+      "0xe008",
+      "0xe008"
+    ],
+    "mock_mmio_registers": {
+      "0xe000": "0xb00000",
+      "0xe800": "0xf00000",
+      "0x1e000": "0x300000",
+      "0x1e800": "0x800000"
+    },
+    "paired_cases": [
+      {
+        "case": "sparse MC0 CH1 and MC1 CH0",
+        "rtl": [
+          "0xff19ff19ff19ff19",
+          "0xff19ff19ff19ff00",
+          "0x0",
+          "0xff19ff19ff19ff19"
+        ],
+        "dropdown": {
+          "labels": [
+            "MC0 CH1",
+            "MC1 CH0"
+          ],
+          "targets": [
+            3,
+            2
+          ],
+          "row": 0,
+          "selected": 3
+        },
+        "mailbox": [
+          {
+            "request": "0x8003061e00000000",
+            "reads": [
+              "0x401a00"
+            ],
+            "display": 26,
+            "field": "tRPab_ext",
+            "trace_complete": true
+          },
+          {
+            "request": "0x8003061e00000000",
+            "reads": [
+              "0x701b00"
+            ],
+            "display": 7,
+            "field": "tPPD",
+            "trace_complete": true
+          }
+        ],
+        "mmio": {
+          "offset": 57344,
+          "bank": 0,
+          "reads": [
+            57376,
+            57376,
+            57376,
+            57376,
+            57380,
+            57380,
+            57380,
+            57380,
+            59424,
+            57344
+          ],
+          "display": 11,
+          "captured": true,
+          "read_ok": true
+        }
+      },
+      {
+        "case": "MC0 CH1 active but dropdown picks MC1 CH0",
+        "rtl": [
+          "0xff19ff19ff19ff19",
+          "0xff19ff19ff19ff00",
+          "0x0",
+          "0xff19ff19ff19ff19"
+        ],
+        "dropdown": {
+          "labels": [
+            "MC0 CH1",
+            "MC1 CH0"
+          ],
+          "targets": [
+            3,
+            2
+          ],
+          "row": 1,
+          "selected": 2
+        },
+        "mailbox": [
+          {
+            "request": "0x8002061e00000000",
+            "reads": [
+              "0x401a00"
+            ],
+            "display": 26,
+            "field": "tRPab_ext",
+            "trace_complete": true
+          },
+          {
+            "request": "0x8002061e00000000",
+            "reads": [
+              "0x701b00"
+            ],
+            "display": 7,
+            "field": "tPPD",
+            "trace_complete": true
+          }
+        ],
+        "mmio": {
+          "offset": 57344,
+          "bank": 0,
+          "reads": [
+            57376,
+            57376,
+            57376,
+            57376,
+            57380,
+            57380,
+            57380,
+            57380,
+            59424,
+            57344
+          ],
+          "display": 11,
+          "captured": true,
+          "read_ok": true
+        }
+      },
+      {
+        "case": "MC0 final byte only",
+        "rtl": [
+          "0xff19ff19ff19ff19",
+          "0xffffffffffffff",
+          "0xff19ff19ff19ff19",
+          "0x0"
+        ],
+        "dropdown": {
+          "labels": [
+            "MC0 CH1",
+            "MC1 CH1"
+          ],
+          "targets": [
+            3,
+            4
+          ],
+          "row": 1,
+          "selected": 4
+        },
+        "mailbox": [
+          {
+            "request": "0x8004061e00000000",
+            "reads": [
+              "0x401a00"
+            ],
+            "display": 26,
+            "field": "tRPab_ext",
+            "trace_complete": true
+          },
+          {
+            "request": "0x8004061e00000000",
+            "reads": [
+              "0x701b00"
+            ],
+            "display": 7,
+            "field": "tPPD",
+            "trace_complete": true
+          }
+        ],
+        "mmio": {
+          "offset": 57344,
+          "bank": 0,
+          "reads": [
+            57376,
+            57376,
+            57376,
+            57376,
+            57380,
+            57380,
+            57380,
+            57380,
+            59424,
+            59424,
+            59424,
+            59424,
+            59428,
+            59428,
+            59428,
+            59428,
+            57344
+          ],
+          "display": 11,
+          "captured": true,
+          "read_ok": true
+        }
+      },
+      {
+        "case": "MC0 absent, MC1 CH0 available",
+        "rtl": [
+          "0xff19ff19ff19ff19",
+          "0xff19ff19ff19ff19",
+          "0x0",
+          "0xff19ff19ff19ff19"
+        ],
+        "dropdown": {
+          "labels": [
+            "MC1 CH0"
+          ],
+          "targets": [
+            2
+          ],
+          "row": 0,
+          "selected": 2
+        },
+        "mailbox": [
+          {
+            "request": "0x8002061e00000000",
+            "reads": [
+              "0x401a00"
+            ],
+            "display": 26,
+            "field": "tRPab_ext",
+            "trace_complete": true
+          },
+          {
+            "request": "0x8002061e00000000",
+            "reads": [
+              "0x701b00"
+            ],
+            "display": 7,
+            "field": "tPPD",
+            "trace_complete": true
+          }
+        ],
+        "mmio": {
+          "offset": 122880,
+          "bank": 65536,
+          "reads": [
+            57376,
+            57376,
+            57376,
+            57376,
+            57380,
+            57380,
+            57380,
+            57380,
+            59424,
+            59424,
+            59424,
+            59424,
+            59428,
+            59428,
+            59428,
+            59428,
+            122880
+          ],
+          "display": 3,
+          "captured": true,
+          "read_ok": true
+        }
+      },
+      {
+        "case": "MC0 absent, only MC1 CH1 available",
+        "rtl": [
+          "0xff19ff19ff19ff19",
+          "0xff19ff19ff19ff19",
+          "0xff19ff19ff19ff19",
+          "0x0"
+        ],
+        "dropdown": {
+          "labels": [
+            "MC1 CH1"
+          ],
+          "targets": [
+            4
+          ],
+          "row": 0,
+          "selected": 4
+        },
+        "mailbox": [
+          {
+            "request": "0x8004061e00000000",
+            "reads": [
+              "0x401a00"
+            ],
+            "display": 26,
+            "field": "tRPab_ext",
+            "trace_complete": true
+          },
+          {
+            "request": "0x8004061e00000000",
+            "reads": [
+              "0x701b00"
+            ],
+            "display": 7,
+            "field": "tPPD",
+            "trace_complete": true
+          }
+        ],
+        "mmio": {
+          "offset": 122880,
+          "bank": 65536,
+          "reads": [
+            57376,
+            57376,
+            57376,
+            57376,
+            57380,
+            57380,
+            57380,
+            57380,
+            59424,
+            59424,
+            59424,
+            59424,
+            59428,
+            59428,
+            59428,
+            59428,
+            122880
+          ],
+          "display": 3,
+          "captured": true,
+          "read_ok": true
+        }
+      },
+      {
+        "case": "no dropdown targets still reads bank one",
+        "rtl": [
+          "0xff19ff19ff19ff19",
+          "0xff19ff19ff19ff19",
+          "0xff19ff19ff19ff19",
+          "0xff19ff19ff19ff19"
+        ],
+        "dropdown": {
+          "labels": [],
+          "targets": [],
+          "row": 0,
+          "selected": null
+        },
+        "mailbox": [],
+        "mmio": {
+          "offset": 122880,
+          "bank": 65536,
+          "reads": [
+            57376,
+            57376,
+            57376,
+            57376,
+            57380,
+            57380,
+            57380,
+            57380,
+            59424,
+            59424,
+            59424,
+            59424,
+            59428,
+            59428,
+            59428,
+            59428,
+            122880
+          ],
+          "display": 3,
+          "captured": true,
+          "read_ok": true
+        }
+      },
+      {
+        "case": "out of range row leaves independent MMIO path available",
+        "rtl": [
+          "0x0",
+          "0xff19ff19ff19ff19",
+          "0xff19ff19ff19ff19",
+          "0xff19ff19ff19ff19"
+        ],
+        "dropdown": {
+          "labels": [
+            "MC0 CH0"
+          ],
+          "targets": [
+            1
+          ],
+          "row": 1,
+          "selected": null
+        },
+        "mailbox": [],
+        "mmio": {
+          "offset": 57344,
+          "bank": 0,
+          "reads": [
+            57376,
+            57344
+          ],
+          "display": 11,
+          "captured": true,
+          "read_ok": true
+        }
+      }
+    ],
+    "mailbox_state_cases": [
+      {
+        "case": "distinct successive replies",
+        "transactions": [
+          {
+            "request": "0x8003061e00000000",
+            "display": 31,
+            "field": "tRPab_ext",
+            "trace_complete": true,
+            "read_count": 1,
+            "first_reply": "0x1ffe",
+            "last_reply": "0x1ffe"
+          },
+          {
+            "request": "0x8003061e00000000",
+            "display": 7,
+            "field": "tPPD",
+            "trace_complete": true,
+            "read_count": 1,
+            "first_reply": "0xf07f3903",
+            "last_reply": "0xf07f3903"
+          }
+        ]
+      },
+      {
+        "case": "same last value in both fields by coincidence",
+        "transactions": [
+          {
+            "request": "0x8003061e00000000",
+            "display": 7,
+            "field": "tRPab_ext",
+            "trace_complete": true,
+            "read_count": 1,
+            "first_reply": "0x700",
+            "last_reply": "0x700"
+          },
+          {
+            "request": "0x8003061e00000000",
+            "display": 7,
+            "field": "tPPD",
+            "trace_complete": true,
+            "read_count": 1,
+            "first_reply": "0x700000",
+            "last_reply": "0x700000"
+          }
+        ]
+      },
+      {
+        "case": "ready after one busy read",
+        "transactions": [
+          {
+            "request": "0x8003061e00000000",
+            "display": 18,
+            "field": "tRPab_ext",
+            "trace_complete": true,
+            "read_count": 1,
+            "first_reply": "0x1200",
+            "last_reply": "0x1200"
+          },
+          {
+            "request": "0x8003061e00000000",
+            "display": 2,
+            "field": "tPPD",
+            "trace_complete": true,
+            "read_count": 2,
+            "first_reply": "0x8000000000f00000",
+            "last_reply": "0x200000"
+          }
+        ]
+      },
+      {
+        "case": "nonzero completion still printed",
+        "transactions": [
+          {
+            "request": "0x8003061e00000000",
+            "display": 18,
+            "field": "tRPab_ext",
+            "trace_complete": true,
+            "read_count": 1,
+            "first_reply": "0x1200",
+            "last_reply": "0x1200"
+          },
+          {
+            "request": "0x8003061e00000000",
+            "display": 9,
+            "field": "tPPD",
+            "trace_complete": true,
+            "read_count": 1,
+            "first_reply": "0x500900000",
+            "last_reply": "0x500900000"
+          }
+        ]
+      },
+      {
+        "case": "busy at native read limit",
+        "transactions": [
+          {
+            "request": "0x8003061e00000000",
+            "display": 18,
+            "field": "tRPab_ext",
+            "trace_complete": true,
+            "read_count": 1,
+            "first_reply": "0x1200",
+            "last_reply": "0x1200"
+          },
+          {
+            "request": "0x8003061e00000000",
+            "display": 4,
+            "field": "tPPD",
+            "trace_complete": true,
+            "read_count": 101,
+            "first_reply": "0x8000000000400000",
+            "last_reply": "0x8000000000400000"
+          }
+        ]
+      },
+      {
+        "case": "ready on last native read",
+        "transactions": [
+          {
+            "request": "0x8003061e00000000",
+            "display": 18,
+            "field": "tRPab_ext",
+            "trace_complete": true,
+            "read_count": 1,
+            "first_reply": "0x1200",
+            "last_reply": "0x1200"
+          },
+          {
+            "request": "0x8003061e00000000",
+            "display": 3,
+            "field": "tPPD",
+            "trace_complete": true,
+            "read_count": 101,
+            "first_reply": "0x8000000000f00000",
+            "last_reply": "0x300000"
+          }
+        ]
+      },
+      {
+        "case": "truncated trace after one busy reply",
+        "transactions": [
+          {
+            "request": "0x8003061e00000000",
+            "display": 18,
+            "field": "tRPab_ext",
+            "trace_complete": true,
+            "read_count": 1,
+            "first_reply": "0x1200",
+            "last_reply": "0x1200"
+          },
+          {
+            "request": "0x8003061e00000000",
+            "display": null,
+            "field": "tPPD",
+            "trace_complete": false,
+            "read_count": 1,
+            "first_reply": "0x8000000000500000",
+            "last_reply": "0x8000000000500000"
+          }
+        ]
+      },
+      {
+        "case": "no second-row reply recorded",
+        "transactions": [
+          {
+            "request": "0x8003061e00000000",
+            "display": 18,
+            "field": "tRPab_ext",
+            "trace_complete": true,
+            "read_count": 1,
+            "first_reply": "0x1200",
+            "last_reply": "0x1200"
+          },
+          {
+            "request": "0x8003061e00000000",
+            "display": null,
+            "field": "tPPD",
+            "trace_complete": false,
+            "read_count": 0,
+            "first_reply": null,
+            "last_reply": null
+          }
+        ]
+      },
+      {
+        "case": "first row incomplete before second starts",
+        "transactions": [
+          {
+            "request": "0x8003061e00000000",
+            "display": null,
+            "field": "tRPab_ext",
+            "trace_complete": false,
+            "read_count": 1,
+            "first_reply": "0x8000000000000000",
+            "last_reply": "0x8000000000000000"
+          }
+        ]
+      }
+    ],
+    "mmio_read_cases": {
+      "observed_null_mapping": {
+        "offset": 122880,
+        "bank": 65536,
+        "reads": [
+          57376,
+          57376,
+          57376,
+          57376,
+          57380,
+          57380,
+          57380,
+          57380,
+          59424,
+          59424,
+          59424,
+          59424,
+          59428,
+          59428,
+          59428,
+          59428,
+          122880
+        ],
+        "display": 0,
+        "captured": true,
+        "read_ok": false
+      },
+      "valid_zero_word": {
+        "offset": 122880,
+        "bank": 65536,
+        "reads": [
+          57376,
+          57376,
+          57376,
+          57376,
+          57380,
+          57380,
+          57380,
+          57380,
+          59424,
+          59424,
+          59424,
+          59424,
+          59428,
+          59428,
+          59428,
+          59428,
+          122880
+        ],
+        "display": 0,
+        "captured": true,
+        "read_ok": true
+      },
+      "uncaptured_selected_offset": {
+        "offset": 122880,
+        "bank": 65536,
+        "reads": [
+          57376,
+          57376,
+          57376,
+          57376,
+          57380,
+          57380,
+          57380,
+          57380,
+          59424,
+          59424,
+          59424,
+          59424,
+          59428,
+          59428,
+          59428,
+          59428,
+          122880
+        ],
+        "display": null,
+        "captured": false
+      }
+    },
+    "limits": "Within one claimed refresh, a short trace stops at the first missing reply and cannot establish that its next row ran. A separately observed later row does not reconstruct an earlier transaction. A busy or error-coded reply printed by the original is not confirmed. Null-mapping zero is demonstrated specifically for non-kmod Read_MMIO. No synchronization, equivalence, physical units or priority between the two windows was established."
+  },
+  "rea": {
+    "server": "REA 6.7.0",
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.1.4"
+    },
+    "original_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "view_sha256": "4f35de0311161f3516e1ad5a5293038fcc29a6128e7e92e371dfadbf56dfbaac",
+    "method": "Windows REA analyzed a PE view with original ELF bytes at unchanged virtual addresses. Entry functions were seeded from the original ELF symbol table. Qt and external-service calls outside the view are modeled in the separate Unicorn replay.",
+    "view_ranges": [
+      {
+        "start_va": "0x230000",
+        "end_va_exclusive": "0x231000",
+        "view_file_offset": "0x1000",
+        "source_sha256": "3ec40cc723c69053965de609a3ae13a034bd70148266eb56a6c55f5bef60d84f"
+      },
+      {
+        "start_va": "0x23b000",
+        "end_va_exclusive": "0x23c000",
+        "view_file_offset": "0x2000",
+        "source_sha256": "0b6de3034ca8a4e4dbc7c7dd8f9fda30f662c07eac3033631ebf129b8fd8b68b"
+      },
+      {
+        "start_va": "0x290000",
+        "end_va_exclusive": "0x292000",
+        "view_file_offset": "0x3000",
+        "source_sha256": "259dc3ab88a561ad179973bf6e05838036d200601ae500867796239f1b7517f8"
+      },
+      {
+        "start_va": "0x304000",
+        "end_va_exclusive": "0x308000",
+        "view_file_offset": "0x5000",
+        "source_sha256": "a4c2b0c10d092ec9cabe9a573d69f8ff86a6bcea534f7db2f4c112e74cc63091"
+      },
+      {
+        "start_va": "0x36e000",
+        "end_va_exclusive": "0x370000",
+        "view_file_offset": "0x9000",
+        "source_sha256": "c110445dde3d3f8d45f80dc513a14697c6c705835a95cf087723ad308856d823"
+      },
+      {
+        "start_va": "0x4b3000",
+        "end_va_exclusive": "0x4b4000",
+        "view_file_offset": "0xb000",
+        "source_sha256": "9174a8779bdd1825bad349b0891144f2f6692ca7205a0510e21ee00f85521620"
+      },
+      {
+        "start_va": "0x4b9000",
+        "end_va_exclusive": "0x4ba000",
+        "view_file_offset": "0xc000",
+        "source_sha256": "5e2b19a33ba7822e3b6b46b4a8ca53d57954db535f2c280a895f0c8a9623c0ac"
+      },
+      {
+        "start_va": "0x6a7000",
+        "end_va_exclusive": "0x6aa000",
+        "view_file_offset": "0xd000",
+        "source_sha256": "1a7cf8ee308367f3e9dc68bf49f6019022395644ca5930c1cf66742dfbbf5fa8"
+      },
+      {
+        "start_va": "0x8aa000",
+        "end_va_exclusive": "0x8b1000",
+        "view_file_offset": "0x10000",
+        "source_sha256": "3b112a17ce037c612d7fa03ddc28a6a34410d9fd9a494b76ca6b0528fc2ddada"
+      },
+      {
+        "start_va": "0x8b5000",
+        "end_va_exclusive": "0x8b6000",
+        "view_file_offset": "0x17000",
+        "source_sha256": "a92a09dcafb01403908e5a4f0076df795a7cefc7c1cbceede96618a0f3c46351"
+      }
+    ],
+    "read_function_instructions": [
+      {
+        "function": "timings_adl3",
+        "evidence_id": "ev_b8754197b48a785505d82aa990dbc6367a05497231c4dbec58c005ace0057fde",
+        "selected": [
+          {
+            "va": "0x305c4e",
+            "elf_bytes": "488d35edad2c01",
+            "ghidra": "LEA RSI, [0x15d0a42]"
+          },
+          {
+            "va": "0x305cb5",
+            "elf_bytes": "48b80600000006000000",
+            "ghidra": "MOV RAX, 0x600000006"
+          },
+          {
+            "va": "0x305d77",
+            "elf_bytes": "48b91700000014000000",
+            "ghidra": "MOV RCX, 0x1400000017"
+          },
+          {
+            "va": "0x305ed2",
+            "elf_bytes": "428b34a0",
+            "ghidra": "MOV ESI, dword ptr [RAX + R12*0x4]"
+          },
+          {
+            "va": "0x305f15",
+            "elf_bytes": "448b02",
+            "ghidra": "MOV R8D, dword ptr [RDX]"
+          },
+          {
+            "va": "0x305f22",
+            "elf_bytes": "8b4a04",
+            "ghidra": "MOV ECX, dword ptr [RDX + 0x4]"
+          },
+          {
+            "va": "0x305f30",
+            "elf_bytes": "e8cb50f3ff",
+            "ghidra": "CALL 0x0023b000"
+          },
+          {
+            "va": "0x305fbe",
+            "elf_bytes": "8b736c",
+            "ghidra": "MOV ESI, dword ptr [RBX + 0x6c]"
+          },
+          {
+            "va": "0x305fc4",
+            "elf_bytes": "e8676ce4ff",
+            "ghidra": "CALL 0x0014cc30"
+          },
+          {
+            "va": "0x305e9d",
+            "elf_bytes": "4983c401",
+            "ghidra": "ADD R12, 0x1"
+          }
+        ]
+      },
+      {
+        "function": "getval_frommem2",
+        "evidence_id": "ev_619c95c0f598481e67b0ef87dfff74201122514a8901886a0a45222f3f1207d7",
+        "selected": [
+          {
+            "va": "0x23b029",
+            "elf_bytes": "81ca1e000080",
+            "ghidra": "OR EDX, 0x8000001e"
+          },
+          {
+            "va": "0x23b057",
+            "elf_bytes": "e8c4461300",
+            "ghidra": "CALL 0x0036f720"
+          },
+          {
+            "va": "0x23b067",
+            "elf_bytes": "e864471300",
+            "ghidra": "CALL 0x0036f7d0"
+          },
+          {
+            "va": "0x23b074",
+            "elf_bytes": "bb64000000",
+            "ghidra": "MOV EBX, 0x64"
+          },
+          {
+            "va": "0x23b092",
+            "elf_bytes": "e839471300",
+            "ghidra": "CALL 0x0036f7d0"
+          },
+          {
+            "va": "0x23b09f",
+            "elf_bytes": "4529f5",
+            "ghidra": "SUB R13D, R14D"
+          },
+          {
+            "va": "0x23b0b6",
+            "elf_bytes": "21d8",
+            "ghidra": "AND EAX, EBX"
+          }
+        ]
+      },
+      {
+        "function": "intel_memtime_ctor",
+        "evidence_id": "ev_7b21d1b39adbf386a8731432d801a1a3a2ef3634882126cfd19cc2a0974cc5a4",
+        "selected": [
+          {
+            "va": "0x8b53ff",
+            "elf_bytes": "488d3dc9c2da00",
+            "ghidra": "LEA RDI, [0x16616cf]"
+          },
+          {
+            "va": "0x8b5443",
+            "elf_bytes": "e8e836acff",
+            "ghidra": "CALL 0x00378b30"
+          },
+          {
+            "va": "0x8b5451",
+            "elf_bytes": "84c0",
+            "ghidra": "TEST AL, AL"
+          },
+          {
+            "va": "0x8b5483",
+            "elf_bytes": "e85855ffff",
+            "ghidra": "CALL 0x008aa9e0"
+          }
+        ]
+      },
+      {
+        "function": "intel_memtime_timings_adl",
+        "evidence_id": "ev_329f589cfb5b81d71252c19c4c4ed65ebf26a6f318ce48963b16fd1a79473237",
+        "selected": [
+          {
+            "va": "0x8aaa11",
+            "elf_bytes": "48b820e0000020e00000",
+            "ghidra": "MOV RAX, 0xe0200000e020"
+          },
+          {
+            "va": "0x8aaa4a",
+            "elf_bytes": "48b824e0000024e00000",
+            "ghidra": "MOV RAX, 0xe0240000e024"
+          },
+          {
+            "va": "0x8aaa62",
+            "elf_bytes": "48b820e8000020e80000",
+            "ghidra": "MOV RAX, 0xe8200000e820"
+          },
+          {
+            "va": "0x8aaa7a",
+            "elf_bytes": "48b824e8000024e80000",
+            "ghidra": "MOV RAX, 0xe8240000e824"
+          },
+          {
+            "va": "0x8ab13c",
+            "elf_bytes": "4983fc10",
+            "ghidra": "CMP R12, 0x10"
+          },
+          {
+            "va": "0x8ab151",
+            "elf_bytes": "e84a5d98ff",
+            "ghidra": "CALL 0x00230ea0"
+          },
+          {
+            "va": "0x8ab1c5",
+            "elf_bytes": "3dff000000",
+            "ghidra": "CMP EAX, 0xff"
+          },
+          {
+            "va": "0x8ab1d0",
+            "elf_bytes": "83f819",
+            "ghidra": "CMP EAX, 0x19"
+          },
+          {
+            "va": "0x8ab1d9",
+            "elf_bytes": "c78520f4ffff00000000",
+            "ghidra": "MOV dword ptr [RBP + -0xbe0], 0x0"
+          },
+          {
+            "va": "0x8b0191",
+            "elf_bytes": "c78520f4ffff00000100",
+            "ghidra": "MOV dword ptr [RBP + -0xbe0], 0x10000"
+          },
+          {
+            "va": "0x8ac884",
+            "elf_bytes": "488d35b741d200",
+            "ghidra": "LEA RSI, [0x15d0a42]"
+          },
+          {
+            "va": "0x8ac993",
+            "elf_bytes": "660f6f05554ddb00",
+            "ghidra": "MOVDQA XMM0, xmmword ptr [0x016616f0]"
+          },
+          {
+            "va": "0x8ac9f9",
+            "elf_bytes": "48b81700000014000000",
+            "ghidra": "MOV RAX, 0x1400000017"
+          },
+          {
+            "va": "0x8acb36",
+            "elf_bytes": "8bb520f4ffff",
+            "ghidra": "MOV ESI, dword ptr [RBP + -0xbe0]"
+          },
+          {
+            "va": "0x8acb3c",
+            "elf_bytes": "420334a0",
+            "ghidra": "ADD ESI, dword ptr [RAX + R12*0x4]"
+          },
+          {
+            "va": "0x8acb40",
+            "elf_bytes": "e85b4398ff",
+            "ghidra": "CALL 0x00230ea0"
+          },
+          {
+            "va": "0x8acbac",
+            "elf_bytes": "e80fd2c0ff",
+            "ghidra": "CALL 0x004b9dc0"
+          },
+          {
+            "va": "0x8acbf4",
+            "elf_bytes": "4489ee",
+            "ghidra": "MOV ESI, R13D"
+          },
+          {
+            "va": "0x8acbf7",
+            "elf_bytes": "e834008aff",
+            "ghidra": "CALL 0x0014cc30"
+          },
+          {
+            "va": "0x8af512",
+            "elf_bytes": "e819af98ff",
+            "ghidra": "CALL 0x0023a430"
+          },
+          {
+            "va": "0x8afce4",
+            "elf_bytes": "e887dd5800",
+            "ghidra": "CALL 0x00e3da70"
+          }
+        ]
+      },
+      {
+        "function": "rd_mmio",
+        "evidence_id": "ev_2990be17a507fed2f2befbb78afbadaa693596c85091aa3bf7cf6582e359638d",
+        "selected": [
+          {
+            "va": "0x230ea8",
+            "elf_bytes": "488b4f18",
+            "ghidra": "MOV RCX, qword ptr [RDI + 0x18]"
+          },
+          {
+            "va": "0x230eac",
+            "elf_bytes": "4801f1",
+            "ghidra": "ADD RCX, RSI"
+          },
+          {
+            "va": "0x230eaf",
+            "elf_bytes": "e8bce01300",
+            "ghidra": "CALL 0x0036ef70"
+          },
+          {
+            "va": "0x230eb8",
+            "elf_bytes": "89c0",
+            "ghidra": "MOV EAX, EAX"
+          }
+        ]
+      },
+      {
+        "function": "read_mmio",
+        "evidence_id": "ev_55ec9f3ecf7c13c7091f11becba7d656a4c5ac23c620cd223d3f6392048c4bd0",
+        "selected": [
+          {
+            "va": "0x36ef8c",
+            "elf_bytes": "803800",
+            "ghidra": "CMP byte ptr [RAX], 0x0"
+          },
+          {
+            "va": "0x36efcd",
+            "elf_bytes": "7459",
+            "ghidra": "JZ 0x0036f028"
+          },
+          {
+            "va": "0x36f02f",
+            "elf_bytes": "be04000000",
+            "ghidra": "MOV ESI, 0x4"
+          },
+          {
+            "va": "0x36f034",
+            "elf_bytes": "e807faffff",
+            "ghidra": "CALL 0x0036ea40"
+          },
+          {
+            "va": "0x36f03c",
+            "elf_bytes": "31c0",
+            "ghidra": "XOR EAX, EAX"
+          },
+          {
+            "va": "0x36f041",
+            "elf_bytes": "7491",
+            "ghidra": "JZ 0x0036efd4"
+          },
+          {
+            "va": "0x36f043",
+            "elf_bytes": "8b07",
+            "ghidra": "MOV EAX, dword ptr [RDI]"
+          }
+        ]
+      }
+    ],
+    "trace_call_path": {
+      "evidence_id": "ev_1e7c5759afa67b4d4bae6e83e81ab38b8814ee12a63d84d30317cb381305115a",
+      "goal_status": "reached",
+      "path": [
+        "0x8b5390",
+        "0x8aa9e0"
+      ]
+    },
+    "analyze_function": {
+      "evidence_id": "ev_25aced1d0ac8874ecc2a5e9a92a52debf3fb667ca47afdb0985e2c05bb9c89ce",
+      "function": "0x230ea0",
+      "callees": [
+        "0x36ef70"
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "vrm-refresh",
+  "inputs": {
+    "ec_trace": {
+      "controller_exponent": -7,
+      "transactions": [
+        {"op": "write-byte",  "address": 160, "command": 0,   "value": 0},
+        {"op": "read-word",   "address": 160, "command": 43,  "value": 64},
+        {"op": "read-word",   "address": 160, "command": 36,  "value": 128},
+        {"op": "write-block", "address": 160, "command": 205, "length": 4, "bytes": [0, 7, 0, 0]},
+        {"op": "read-block",  "address": 160, "command": 205, "length": 4, "bytes": [165, 5, 0, 1]},
+        {"op": "write-block", "address": 160, "command": 205, "length": 4, "bytes": [0, 1, 0, 0]},
+        {"op": "read-block",  "address": 160, "command": 205, "length": 4, "bytes": [173, 1, 2, 0]},
+        {"op": "write-block", "address": 160, "command": 205, "length": 4, "bytes": [0, 2, 0, 0]},
+        {"op": "read-block",  "address": 160, "command": 205, "length": 4, "bytes": [195, 25, 1, 0]},
+        {"op": "write-block", "address": 160, "command": 205, "length": 4, "bytes": [0, 5, 0, 0]},
+        {"op": "read-block",  "address": 160, "command": 205, "length": 4, "bytes": [89, 4, 186, 0]},
+        {"op": "write-block", "address": 160, "command": 205, "length": 4, "bytes": [0, 0, 0, 0]}
+      ]
+    }
+  }
+}

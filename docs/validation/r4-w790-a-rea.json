@@ -1,0 +1,759 @@
+{
+  "platform": "W790",
+  "track": "A",
+  "hardware_accessed": false,
+  "elf": {
+    "module": "octool-linux/octool",
+    "image_base": "0x0",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "functions": {
+      "vrm1528::rd_ocp1": {
+        "va": "0x3b86c0",
+        "rva": "0x3b86c0",
+        "bytes": 69,
+        "sha256": "3b2ac87d6694c174573fc91ab5c0977c60cf9f2a4b28e0c06b41cc434a381ff1"
+      },
+      "vrm1528::rd_ocp2": {
+        "va": "0x3b8710",
+        "rva": "0x3b8710",
+        "bytes": 72,
+        "sha256": "d09e64e5070e2eb0ea44d2a947e74245a695263ff584a16ca50cbad78ac6734b"
+      },
+      "vrm1528::wr_ocp1": {
+        "va": "0x3b8760",
+        "rva": "0x3b8760",
+        "bytes": 101,
+        "sha256": "d210b02c6eb4a2b0ccabe5b2daf1652d627ba9c622f4fded13cd5ea8812301d2"
+      },
+      "vrm1528::wr_ocp2": {
+        "va": "0x3b87d0",
+        "rva": "0x3b87d0",
+        "bytes": 104,
+        "sha256": "3a630d35d56b55bfdf3df0d7540613af089f3b12f649d8e4679a66233a02e0e8"
+      },
+      "Rd_ECSMB_Word": {
+        "va": "0x3a4250",
+        "rva": "0x3a4250",
+        "bytes": 254,
+        "sha256": "9d83cc514a2fe49e30f8d3266202b11b1410a5d2eda6cd0aa780a08870724f32"
+      },
+      "Wr_ECSMB_Word": {
+        "va": "0x3a4900",
+        "rva": "0x3a4900",
+        "bytes": 417,
+        "sha256": "0ea00b86484b2ff8f1f3308fd6c474a4c57d05945236d92d5bb1e6f5ea2517e6"
+      },
+      "comby::get_16bit": {
+        "va": "0x4b15c0",
+        "rva": "0x4b15c0",
+        "bytes": 16,
+        "sha256": "2035c82c26be1bcf692d9e91b502f079ce4a0d85400d4784cf8f1380627389df"
+      },
+      "meta": {
+        "va": "0xa7c570",
+        "rva": "0xa7c570",
+        "bytes": 93,
+        "sha256": "55cfd0b48aafef2db9090ed32d9cbb1b3773627ca2cbcb60c9265db36a068d15"
+      },
+      "apply": {
+        "va": "0xa2da80",
+        "rva": "0xa2da80",
+        "bytes": 2074,
+        "sha256": "9a391615c1e6f27dd81dd4a18d8f2e549317929956e0e01fb0258a5dfdc0afff"
+      },
+      "refresh": {
+        "va": "0xa2c390",
+        "rva": "0xa2c390",
+        "bytes": 2377,
+        "sha256": "c656124343d5596c0756010ec17fd7a63036c2fd25b539d20f2438f469b866ce"
+      }
+    }
+  },
+  "windows": {
+    "module": "Tool.exe",
+    "image_base": "0x140000000",
+    "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "functions": {
+      "rd_ocp1": {
+        "va": "0x140439350",
+        "rva": "0x439350",
+        "bytes": 168,
+        "sha256": "c17efff9a319bd7c27aff4fddd2cebbda6b62116db8cf0fee2123691358b1e25"
+      },
+      "rd_ocp2": {
+        "va": "0x140439810",
+        "rva": "0x439810",
+        "bytes": 168,
+        "sha256": "22c4ea5ee25d52e3b3577393d0d2b2852faf49a523f7f115b7075059778ca3e2"
+      },
+      "wr_ocp1": {
+        "va": "0x140448f30",
+        "rva": "0x448f30",
+        "bytes": 201,
+        "sha256": "0d1a47f3aa691e25ed0ce6043872aad39a664ad27d1128f645a12788a2564488"
+      },
+      "wr_ocp2": {
+        "va": "0x1404494c0",
+        "rva": "0x4494c0",
+        "bytes": 201,
+        "sha256": "209c8ba5ed20355a29acad28ec49717aa44d3e005d47b9c3145a78d277aab4a4"
+      }
+    }
+  },
+  "bindings": {
+    "elf_calls": [
+      {
+        "call_rva": "0xa2c4ca",
+        "target_rva": "0x3b86c0",
+        "bytes": "e8f1c198ff"
+      },
+      {
+        "call_rva": "0xa2c4d7",
+        "target_rva": "0x3b8710",
+        "bytes": "e834c298ff"
+      },
+      {
+        "call_rva": "0xa2de7a",
+        "target_rva": "0x3b8760",
+        "bytes": "e8e1a898ff"
+      },
+      {
+        "call_rva": "0xa2df10",
+        "target_rva": "0x3b87d0",
+        "bytes": "e8bba898ff"
+      }
+    ],
+    "windows_calls": [
+      {
+        "call_rva": "0xd5bab1",
+        "target_rva": "0x439350",
+        "bytes": "e89ad86dff"
+      },
+      {
+        "call_rva": "0xd5babd",
+        "target_rva": "0x439810",
+        "bytes": "e84edd6dff"
+      },
+      {
+        "call_rva": "0xd5b1be",
+        "target_rva": "0x448f30",
+        "bytes": "e86ddd6eff"
+      },
+      {
+        "call_rva": "0xd5b22d",
+        "target_rva": "0x4494c0",
+        "bytes": "e88ee26eff"
+      }
+    ],
+    "widgets": [
+      {
+        "name": "lineEdit_22",
+        "ui_offset": "0x198",
+        "setup_name_rva": "0xa2a09b"
+      },
+      {
+        "name": "lineEdit_23",
+        "ui_offset": "0x1a0",
+        "setup_name_rva": "0xa2a124"
+      },
+      {
+        "name": "label_46",
+        "ui_offset": "0x1c8",
+        "setup_name_rva": "0xa2a3d8"
+      },
+      {
+        "name": "label_47",
+        "ui_offset": "0x1d0",
+        "setup_name_rva": "0xa2a463"
+      }
+    ]
+  },
+  "scope": "Original ELF Qt metacall, parser, refresh, Apply and vrm1528 helpers; independent PE helper execution. EC and UI plumbing use memory. Both EC return bytes are required to reproduce a word. The native byte-returning accessor has no short-vector branch.",
+  "legacy_quirk": {
+    "applied_after_discard": "Applied! precedes refresh even after the simulated device discards one or both words.",
+    "nonempty_invalid_edit_writes_zero": "Qt returns zero with the ok pointer null; a nonempty invalid edit issues zero.",
+    "word_timeout_uses_return_registers": "After 52 busy polls the reader still returns bytes at 4 and 5; the writer returns without acknowledgement.",
+    "word_ready_on_poll_51_reissues": "Ready on poll 51 starts a new transfer for both the word reader and writer.",
+    "mixed_ehv_loadline_page": "The older EHV 0x28 writer selects page 1 then page 0; the EHV 0x46 writer selects page 1 once."
+  },
+  "panel": {
+    "refresh": [
+      {
+        "words": [
+          41251,
+          62550
+        ],
+        "label_46_47": [
+          291,
+          1110
+        ]
+      },
+      {
+        "words": [
+          62550,
+          41251
+        ],
+        "label_46_47": [
+          1110,
+          291
+        ]
+      },
+      {
+        "words": [
+          65535,
+          4096
+        ],
+        "label_46_47": [
+          4095,
+          0
+        ]
+      },
+      {
+        "words": [
+          3071,
+          3072
+        ],
+        "label_46_47": [
+          3071,
+          3072
+        ]
+      },
+      {
+        "words": [
+          0,
+          65535
+        ],
+        "label_46_47": [
+          0,
+          4095
+        ]
+      }
+    ],
+    "apply": [
+      {
+        "case": "empty",
+        "edits": [
+          "",
+          ""
+        ],
+        "mock_accepts": [
+          true,
+          true
+        ],
+        "issued_by_page": [
+          null,
+          null
+        ],
+        "label_46_47": [
+          291,
+          1110
+        ]
+      },
+      {
+        "case": "page_zero",
+        "edits": [
+          "1",
+          ""
+        ],
+        "mock_accepts": [
+          true,
+          true
+        ],
+        "issued_by_page": [
+          1,
+          null
+        ],
+        "label_46_47": [
+          1,
+          1110
+        ]
+      },
+      {
+        "case": "page_one",
+        "edits": [
+          "",
+          "247"
+        ],
+        "mock_accepts": [
+          true,
+          true
+        ],
+        "issued_by_page": [
+          null,
+          247
+        ],
+        "label_46_47": [
+          291,
+          247
+        ]
+      },
+      {
+        "case": "both_pages",
+        "edits": [
+          "291",
+          "1110"
+        ],
+        "mock_accepts": [
+          true,
+          true
+        ],
+        "issued_by_page": [
+          291,
+          1110
+        ],
+        "label_46_47": [
+          291,
+          1110
+        ]
+      },
+      {
+        "case": "zero_and_maximum",
+        "edits": [
+          "0",
+          "3071"
+        ],
+        "mock_accepts": [
+          true,
+          true
+        ],
+        "issued_by_page": [
+          0,
+          3071
+        ],
+        "label_46_47": [
+          0,
+          3071
+        ]
+      },
+      {
+        "case": "clamp_edge",
+        "edits": [
+          "3072",
+          "3070"
+        ],
+        "mock_accepts": [
+          true,
+          true
+        ],
+        "issued_by_page": [
+          3071,
+          3070
+        ],
+        "label_46_47": [
+          3071,
+          3070
+        ]
+      },
+      {
+        "case": "uint_range",
+        "edits": [
+          "4294967295",
+          "4294967296"
+        ],
+        "mock_accepts": [
+          true,
+          true
+        ],
+        "issued_by_page": [
+          3071,
+          0
+        ],
+        "label_46_47": [
+          3071,
+          0
+        ]
+      },
+      {
+        "case": "decimal_or_negative_text",
+        "edits": [
+          "12.5",
+          "-1"
+        ],
+        "mock_accepts": [
+          true,
+          true
+        ],
+        "issued_by_page": [
+          0,
+          0
+        ],
+        "label_46_47": [
+          0,
+          0
+        ]
+      },
+      {
+        "case": "whitespace",
+        "edits": [
+          " ",
+          "\t+0046\r"
+        ],
+        "mock_accepts": [
+          true,
+          true
+        ],
+        "issued_by_page": [
+          0,
+          46
+        ],
+        "label_46_47": [
+          0,
+          46
+        ]
+      },
+      {
+        "case": "first_discarded",
+        "edits": [
+          "55",
+          "66"
+        ],
+        "mock_accepts": [
+          false,
+          true
+        ],
+        "issued_by_page": [
+          55,
+          66
+        ],
+        "label_46_47": [
+          291,
+          66
+        ]
+      },
+      {
+        "case": "second_discarded",
+        "edits": [
+          "55",
+          "66"
+        ],
+        "mock_accepts": [
+          true,
+          false
+        ],
+        "issued_by_page": [
+          55,
+          66
+        ],
+        "label_46_47": [
+          55,
+          1110
+        ]
+      },
+      {
+        "case": "both_discarded",
+        "edits": [
+          "55",
+          "66"
+        ],
+        "mock_accepts": [
+          false,
+          false
+        ],
+        "issued_by_page": [
+          55,
+          66
+        ],
+        "label_46_47": [
+          291,
+          1110
+        ]
+      }
+    ],
+    "mixed": [
+      {
+        "case": "EHV 0x28 and 0x46",
+        "word_writes": [
+          [
+            "write_word",
+            0,
+            51200
+          ],
+          [
+            "write_ocp",
+            1,
+            12
+          ]
+        ]
+      },
+      {
+        "case": "truncated FAON load-line F2 before OCP",
+        "range_error": [
+          10,
+          10
+        ],
+        "OCP_write_or_dialog": false
+      }
+    ]
+  },
+  "windows_cases": [
+    {
+      "page": 0,
+      "operation": "read",
+      "input": 0,
+      "result": 0
+    },
+    {
+      "page": 0,
+      "operation": "read",
+      "input": 64188,
+      "result": 2748
+    },
+    {
+      "page": 0,
+      "operation": "read",
+      "input": 65535,
+      "result": 4095
+    },
+    {
+      "page": 0,
+      "operation": "write",
+      "input": 0,
+      "result": 0
+    },
+    {
+      "page": 0,
+      "operation": "write",
+      "input": 3070,
+      "result": 3070
+    },
+    {
+      "page": 0,
+      "operation": "write",
+      "input": 3071,
+      "result": 3071
+    },
+    {
+      "page": 0,
+      "operation": "write",
+      "input": 3072,
+      "result": 3071
+    },
+    {
+      "page": 0,
+      "operation": "write",
+      "input": 4294967295,
+      "result": 3071
+    },
+    {
+      "page": 1,
+      "operation": "read",
+      "input": 0,
+      "result": 0
+    },
+    {
+      "page": 1,
+      "operation": "read",
+      "input": 64188,
+      "result": 2748
+    },
+    {
+      "page": 1,
+      "operation": "read",
+      "input": 65535,
+      "result": 4095
+    },
+    {
+      "page": 1,
+      "operation": "write",
+      "input": 0,
+      "result": 0
+    },
+    {
+      "page": 1,
+      "operation": "write",
+      "input": 3070,
+      "result": 3070
+    },
+    {
+      "page": 1,
+      "operation": "write",
+      "input": 3071,
+      "result": 3071
+    },
+    {
+      "page": 1,
+      "operation": "write",
+      "input": 3072,
+      "result": 3071
+    },
+    {
+      "page": 1,
+      "operation": "write",
+      "input": 4294967295,
+      "result": 3071
+    }
+  ],
+  "word_transport": [
+    {
+      "command": "0x46",
+      "direction": "read",
+      "case": "immediate",
+      "submissions": 1,
+      "status_polls": 1,
+      "delays_100us": 0,
+      "word_from_EC_4_5": "0xfa34"
+    },
+    {
+      "command": "0x46",
+      "direction": "read",
+      "case": "ready_on_poll_50",
+      "submissions": 1,
+      "status_polls": 50,
+      "delays_100us": 49,
+      "word_from_EC_4_5": "0xfa34"
+    },
+    {
+      "command": "0x46",
+      "direction": "read",
+      "case": "ready_on_poll_51",
+      "submissions": 2,
+      "status_polls": 52,
+      "delays_100us": 50,
+      "word_from_EC_4_5": "0xfa34"
+    },
+    {
+      "command": "0x46",
+      "direction": "read",
+      "case": "ready_on_poll_52",
+      "submissions": 1,
+      "status_polls": 52,
+      "delays_100us": 51,
+      "word_from_EC_4_5": "0xfa34"
+    },
+    {
+      "command": "0x46",
+      "direction": "read",
+      "case": "no_ready",
+      "submissions": 1,
+      "status_polls": 52,
+      "delays_100us": 51,
+      "word_from_EC_4_5": "0xfa34"
+    },
+    {
+      "command": "0x46",
+      "direction": "write",
+      "case": "immediate",
+      "submissions": 1,
+      "status_polls": 1,
+      "delays_100us": 0
+    },
+    {
+      "command": "0x46",
+      "direction": "write",
+      "case": "ready_on_poll_50",
+      "submissions": 1,
+      "status_polls": 50,
+      "delays_100us": 49
+    },
+    {
+      "command": "0x46",
+      "direction": "write",
+      "case": "ready_on_poll_51",
+      "submissions": 2,
+      "status_polls": 52,
+      "delays_100us": 50
+    },
+    {
+      "command": "0x46",
+      "direction": "write",
+      "case": "ready_on_poll_52",
+      "submissions": 1,
+      "status_polls": 52,
+      "delays_100us": 51
+    },
+    {
+      "command": "0x46",
+      "direction": "write",
+      "case": "no_ready",
+      "submissions": 1,
+      "status_polls": 52,
+      "delays_100us": 51
+    },
+    {
+      "command": "0x28",
+      "direction": "read",
+      "case": "immediate",
+      "submissions": 1,
+      "status_polls": 1,
+      "delays_100us": 0,
+      "word_from_EC_4_5": "0xfa34"
+    },
+    {
+      "command": "0x28",
+      "direction": "read",
+      "case": "ready_on_poll_50",
+      "submissions": 1,
+      "status_polls": 50,
+      "delays_100us": 49,
+      "word_from_EC_4_5": "0xfa34"
+    },
+    {
+      "command": "0x28",
+      "direction": "read",
+      "case": "ready_on_poll_51",
+      "submissions": 2,
+      "status_polls": 52,
+      "delays_100us": 50,
+      "word_from_EC_4_5": "0xfa34"
+    },
+    {
+      "command": "0x28",
+      "direction": "read",
+      "case": "ready_on_poll_52",
+      "submissions": 1,
+      "status_polls": 52,
+      "delays_100us": 51,
+      "word_from_EC_4_5": "0xfa34"
+    },
+    {
+      "command": "0x28",
+      "direction": "read",
+      "case": "no_ready",
+      "submissions": 1,
+      "status_polls": 52,
+      "delays_100us": 51,
+      "word_from_EC_4_5": "0xfa34"
+    },
+    {
+      "command": "0x28",
+      "direction": "write",
+      "case": "immediate",
+      "submissions": 1,
+      "status_polls": 1,
+      "delays_100us": 0
+    },
+    {
+      "command": "0x28",
+      "direction": "write",
+      "case": "ready_on_poll_50",
+      "submissions": 1,
+      "status_polls": 50,
+      "delays_100us": 49
+    },
+    {
+      "command": "0x28",
+      "direction": "write",
+      "case": "ready_on_poll_51",
+      "submissions": 2,
+      "status_polls": 52,
+      "delays_100us": 50
+    },
+    {
+      "command": "0x28",
+      "direction": "write",
+      "case": "ready_on_poll_52",
+      "submissions": 1,
+      "status_polls": 52,
+      "delays_100us": 51
+    },
+    {
+      "command": "0x28",
+      "direction": "write",
+      "case": "no_ready",
+      "submissions": 1,
+      "status_polls": 52,
+      "delays_100us": 51
+    }
+  ],
+  "case_count": 55
+}

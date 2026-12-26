@@ -1,0 +1,714 @@
+{
+  "schema": "octool.r7.w790-d.sim.v1",
+  "platform": "W790",
+  "track": "D",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "panel": "w790_mb",
+  "controls": {
+    "d1_5": "CLK1",
+    "d1_6": "CLK0",
+    "pushButton_7": "Apply BCLK"
+  },
+  "entry_points": {
+    "board_capture": {
+      "schema": 1,
+      "board": "w790",
+      "pci_vendor": 32902,
+      "gnr_sp": false
+    },
+    "registration": [
+      {
+        "board": "w790",
+        "action": "mb-bclk-refresh",
+        "editable": false,
+        "fixture": "analysis/fixtures/r7-w790-d-bclk-refresh.json"
+      },
+      {
+        "board": "w790",
+        "action": "mb-bclk-apply",
+        "editable": true,
+        "fixture": "analysis/fixtures/r7-w790-d-bclk-apply.json"
+      }
+    ],
+    "gui": "Memory / Motherboard > Original board panel > Open board capture…; Simulate Apply submits changed d1_5 and d1_6 values.",
+    "cli": "octool-cli board-panel-decode --file analysis/fixtures/r7-w790-d-bclk-apply.json --panel-edit d1_5=100 --panel-edit d1_6=100",
+    "capture_routing": "Original non-AMD vendor and GNR clear. The supplied Intel examples use 0x8086. Existing clocks-refresh remains the original capture-compatible refresh route."
+  },
+  "source": {
+    "original_report": "docs/validation/r7-w790-d-rea.json",
+    "original_report_sha256": "12dd0d51ea6074a36fc77a814560e22d723e944c609b192b8d3bdd252dccd23a",
+    "original_replay": "analysis/tools/replay-r7-w790-d.py",
+    "original_replay_sha256": "81c5da2744468ea73034e78480a02a1663661eb1913e6a52c6243704656e3042",
+    "menu_inventory": "docs/validation/r7-w790-inventory.json",
+    "existing_refresh_evidence": "docs/validation/six-w790.json",
+    "fixed_inputs": {
+      "elf": {
+        "path": "dist/octool-linux.zip!octool-linux/octool",
+        "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+        "image_base": "0x0",
+        "rvas": {
+          "metacall": "0xa7c570",
+          "apply": "0xa2ce90",
+          "refresh": "0xa2c390",
+          "CLK1": "0x3a52b0",
+          "CLK0": "0x3a51e0"
+        }
+      },
+      "pe": {
+        "path": "../octool-windows/Tool.exe",
+        "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+        "image_base": "0x140000000",
+        "rvas": {
+          "metacall": "0xda2770",
+          "apply": "0xd5b2f0",
+          "refresh": "0xd5b990",
+          "CLK1": "0x28f060",
+          "CLK0": "0x28ee70",
+          "timer": "0x506d20"
+        }
+      },
+      "qt_windows": {
+        "path": "../octool-windows/Qt5Core.dll",
+        "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+        "exports": {
+          "?toDouble@QString@@QEBANPEA_N@Z": "0xb5c30",
+          "?number@QString@@SA?AV1@NDH@Z": "0xaed40"
+        }
+      },
+      "qt_elf": {
+        "toDouble_rva": "0x14318f0",
+        "number_g6_rva": "0x1431e90"
+      },
+      "corroborated_static_read_pairs": {
+        "elf": {
+          "address": "0xa2cefa",
+          "evidence": "ev_9ed58749b03f73890421215df22682ed9635a94e643e95f2c3829b8d74e28629",
+          "sha256": "35c2b70db49025f1648f51986043e7645b3e4625d72ec86a00a26c8f1be393d7"
+        },
+        "pe": {
+          "address": "0x140d5b34b",
+          "evidence": "ev_02c7778c68034c59f63eaa47b59728e107fbe813f345c5053406eb96664b0539",
+          "sha256": "c4ec833e6af5f32ae78eec8f8bce819bb433f0de8bb073bfcf0cddc0cebd32cc"
+        }
+      }
+    }
+  },
+  "capture": {
+    "source_build": [
+      "linux-1506",
+      "windows-1506"
+    ],
+    "fd1": "CLK1’s five unsigned byte replies, E7/E6/E5/E4 then F0, or null at an unavailable reply.",
+    "fd0": "CLK0’s independent five unsigned byte replies, E7/E6/E5/E4 then E0, or null at an unavailable reply.",
+    "edits": "Both named strings are required for Apply. Refresh may include the prior two strings to preserve the unobserved part of the form. Supplying neither leaves an unobserved edit marked Not captured.",
+    "include_trace": "Optional Boolean. True emits ordered bclk_event fields. The label is the event name, raw is its first argument and display is its second. Unused argument slots are empty. Binary64 is printed with max_digits10.",
+    "faults": "Malformed arrays, types, keys and unsupported active Apply values return a capture error through the public API. A typed null produces an awaiting_capture prefix. Re-import starts from the two supplied dividers and editor strings."
+  },
+  "behavior": [
+    "Refresh publishes the CLK1 g/6 edit before reading CLK0. Each source divider belongs to its own lane. The two visible edit fields retain exact raw MHz alongside the rounded display.",
+    "Apply parses d1_5 and reads both clocks before the first simulated request. CLK1 skips equality and steps in either direction by binary64 0.1 MHz. Every intermediate request adds a 10000-microsecond delay request; the last request uses the exact parsed target.",
+    "A blank d1_6 skips CLK0. A nonempty d1_6 is fetched a second time before conversion. Rising CLK0 steps; equal or falling CLK0 requests the target once.",
+    "The method returns with the input text still in both editors. A separate refresh is required to publish another captured divider. Applying the rounded results from the split fixture requests a correction on each lane."
+  ],
+  "examples": {
+    "apply": {
+      "path": "analysis/fixtures/r7-w790-d-bclk-apply.json",
+      "panel_inputs": {
+        "d1_5": "100.2",
+        "d1_6": "100.2"
+      },
+      "fields": {
+        "clk1_requests": {
+          "raw": "100, 100.09999999999999, 100.19999999999999, 100.2",
+          "display": "4"
+        },
+        "clk0_requests": {
+          "raw": "100, 100.09999999999999, 100.19999999999999, 100.2",
+          "display": "4"
+        },
+        "bclk_delay_us": {
+          "raw": "6 x 10000 us",
+          "display": "60000"
+        },
+        "pushButton_7": {
+          "raw": "Qt method 3",
+          "display": "Returned"
+        },
+        "d1_5": {
+          "raw": "Previous edit",
+          "display": "100.2"
+        },
+        "d1_6": {
+          "raw": "Previous edit",
+          "display": "100.2"
+        },
+        "capture_state": {
+          "raw": "pushButton_7",
+          "display": "returned"
+        }
+      }
+    },
+    "refresh": {
+      "path": "analysis/fixtures/r7-w790-d-bclk-refresh.json",
+      "panel_inputs": {},
+      "fields": {
+        "d1_5": {
+          "raw": "100.25062656641605",
+          "display": "100.251"
+        },
+        "d1_6": {
+          "raw": "99.610136931957783",
+          "display": "99.6101"
+        },
+        "capture_state": {
+          "raw": "d1_6",
+          "display": "returned"
+        }
+      }
+    },
+    "pending": {
+      "path": "analysis/fixtures/r7-w790-d-bclk-pending.json",
+      "panel_inputs": {},
+      "fields": {
+        "d1_5": {
+          "raw": "100.25062656641605",
+          "display": "100.251"
+        },
+        "d1_6": {
+          "raw": "Previous edit",
+          "display": "99.875"
+        },
+        "capture_state": {
+          "raw": "CLK0",
+          "display": "awaiting_capture"
+        }
+      }
+    }
+  },
+  "original_coverage": {
+    "base_scenarios": 55,
+    "additional_scenarios": 8,
+    "original_returns": 154,
+    "ordered_events": 2058,
+    "trace_file_sha256": "d98c199463959411c9846e08b838190f5ea508d400bbcbec0f1b2fd62ac99a30",
+    "editions": {
+      "linux-1506": {
+        "instructions_in_panel_dividers_and_pe_timer": 21866,
+        "entries": {
+          "CLK0": 77,
+          "CLK1": 77,
+          "apply": 59,
+          "metacall": 77,
+          "refresh": 18
+        },
+        "callbacks": {
+          "captured_clock_bytes": 770,
+          "clock_edit_publications": 36,
+          "original_qt_double_parses": 109,
+          "original_qt_g6_formats": 36,
+          "read_selectors": 154,
+          "requested_delays": 173,
+          "suppressed_setters": 276
+        }
+      },
+      "windows-1506": {
+        "instructions_in_panel_dividers_and_pe_timer": 25326,
+        "entries": {
+          "CLK0": 77,
+          "CLK1": 77,
+          "apply": 59,
+          "metacall": 77,
+          "refresh": 18,
+          "timer": 173
+        },
+        "callbacks": {
+          "CloseHandle": 173,
+          "CreateWaitableTimerW": 173,
+          "SetWaitableTimer": 173,
+          "WaitForSingleObject": 173,
+          "captured_clock_bytes": 770,
+          "clock_edit_publications": 36,
+          "original_qt_double_parses": 109,
+          "original_qt_g6_formats": 36,
+          "read_selectors": 154,
+          "requested_delays": 173,
+          "suppressed_setters": 276
+        }
+      }
+    }
+  },
+  "fresh_cases": {
+    "existing_case_ids": "All 55 cases in docs/validation/r7-w790-d-rea.json, cases[]",
+    "additional_cases": [
+      {
+        "id": "independent-0",
+        "initial_edits": {
+          "d1_5": " +0100.215 ",
+          "d1_6": "99.7"
+        },
+        "actions": [
+          {
+            "action": "mb-bclk-apply",
+            "fd1": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ],
+            "fd0": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ]
+          }
+        ],
+        "observed_events_per_edition": 20
+      },
+      {
+        "id": "independent-1",
+        "initial_edits": {
+          "d1_5": "9.983e1",
+          "d1_6": ""
+        },
+        "actions": [
+          {
+            "action": "mb-bclk-apply",
+            "fd1": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ],
+            "fd0": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ]
+          }
+        ],
+        "observed_events_per_edition": 15
+      },
+      {
+        "id": "independent-2",
+        "initial_edits": {
+          "d1_5": "100.051",
+          "d1_6": "1.000015e2"
+        },
+        "actions": [
+          {
+            "action": "mb-bclk-apply",
+            "fd1": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ],
+            "fd0": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ]
+          }
+        ],
+        "observed_events_per_edition": 12
+      },
+      {
+        "id": "independent-3",
+        "initial_edits": {
+          "d1_5": "99.77",
+          "d1_6": "100.125"
+        },
+        "actions": [
+          {
+            "action": "mb-bclk-apply",
+            "fd1": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ],
+            "fd0": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ]
+          }
+        ],
+        "observed_events_per_edition": 30
+      },
+      {
+        "id": "independent-refresh-then-apply-0",
+        "initial_edits": {
+          "d1_5": " +0100.215 ",
+          "d1_6": "99.7"
+        },
+        "actions": [
+          {
+            "action": "mb-bclk-refresh",
+            "fd1": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ],
+            "fd0": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ]
+          },
+          {
+            "action": "mb-bclk-apply",
+            "fd1": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ],
+            "fd0": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ]
+          },
+          {
+            "action": "mb-bclk-refresh",
+            "fd1": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ],
+            "fd0": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ]
+          }
+        ],
+        "observed_events_per_edition": 26
+      },
+      {
+        "id": "independent-refresh-then-apply-1",
+        "initial_edits": {
+          "d1_5": "9.983e1",
+          "d1_6": ""
+        },
+        "actions": [
+          {
+            "action": "mb-bclk-refresh",
+            "fd1": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ],
+            "fd0": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ]
+          },
+          {
+            "action": "mb-bclk-apply",
+            "fd1": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ],
+            "fd0": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ]
+          },
+          {
+            "action": "mb-bclk-refresh",
+            "fd1": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ],
+            "fd0": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ]
+          }
+        ],
+        "observed_events_per_edition": 26
+      },
+      {
+        "id": "independent-refresh-then-apply-2",
+        "initial_edits": {
+          "d1_5": "100.051",
+          "d1_6": "1.000015e2"
+        },
+        "actions": [
+          {
+            "action": "mb-bclk-refresh",
+            "fd1": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ],
+            "fd0": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ]
+          },
+          {
+            "action": "mb-bclk-apply",
+            "fd1": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ],
+            "fd0": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ]
+          },
+          {
+            "action": "mb-bclk-refresh",
+            "fd1": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ],
+            "fd0": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ]
+          }
+        ],
+        "observed_events_per_edition": 26
+      },
+      {
+        "id": "independent-refresh-then-apply-3",
+        "initial_edits": {
+          "d1_5": "99.77",
+          "d1_6": "100.125"
+        },
+        "actions": [
+          {
+            "action": "mb-bclk-refresh",
+            "fd1": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ],
+            "fd0": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ]
+          },
+          {
+            "action": "mb-bclk-apply",
+            "fd1": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ],
+            "fd0": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ]
+          },
+          {
+            "action": "mb-bclk-refresh",
+            "fd1": [
+              8,
+              52,
+              18,
+              86,
+              100
+            ],
+            "fd0": [
+              15,
+              18,
+              52,
+              86,
+              99
+            ]
+          }
+        ],
+        "observed_events_per_edition": 26
+      }
+    ]
+  },
+  "comparison": {
+    "method": "Hash-checked original ELF and PE metacalls, clock getters, Qt parse/format functions and PE timer wrapper ran in Unicorn. Frequency setter entries were intercepted before executing. The fresh comparison consumed each actual panel.run result directly without the replay script's Python expected() model. It checked action and event order, binary64 arguments, returned editor text, named button, request totals and requested delays.",
+    "registry_base_sha256": "25174f6b26ebe80531bd44129a0e637e354b1ca73896d64653ee67251da43a0d",
+    "registry_private_copy_sha256": "6166efe5a78e8cbe6c23b09a16390420f32d532af4c6f31ef99731a5e6055ae9",
+    "toolchains": [
+      "clang++ 23.1.7 x86_64-w64-windows-gnu, strict -std=c++11",
+      "MSVC 14.44.35230.0, /std:c++14 /W4 /WX /permissive- /MT"
+    ],
+    "counts": {
+      "clang_strict_direct": {
+        "direct_accepted": 35,
+        "direct_rejected": 42,
+        "archived_witness_actions": 16,
+        "archived_events": 190,
+        "missing_reply_prefixes": 12,
+        "public_accepted": 0,
+        "public_rejected": 0
+      },
+      "clang_fresh_original_compare": {
+        "fresh_original_actions": 154,
+        "fresh_original_events": 2058
+      },
+      "clang_public_style": {
+        "direct_accepted": 35,
+        "direct_rejected": 42,
+        "archived_witness_actions": 16,
+        "archived_events": 190,
+        "missing_reply_prefixes": 12,
+        "public_accepted": 7,
+        "public_rejected": 7
+      },
+      "msvc_public_style": {
+        "direct_accepted": 35,
+        "direct_rejected": 42,
+        "archived_witness_actions": 16,
+        "archived_events": 190,
+        "missing_reply_prefixes": 12,
+        "public_accepted": 7,
+        "public_rejected": 7
+      },
+      "msvc_fresh_original_compare": {
+        "fresh_original_actions": 154,
+        "fresh_original_events": 2058
+      },
+      "public_entry_differential": {
+        "import": {
+          "application_returns": 154,
+          "form_fields": 308,
+          "ordered_events": 2058,
+          "request_summaries": 236
+        },
+        "edit": {
+          "application_returns": 118,
+          "form_fields": 236,
+          "ordered_events": 1806,
+          "request_summaries": 236
+        }
+      }
+    },
+    "counting": "The paired corpus has 63 scenario definitions and 77 actions per edition. The 154 imports check all edition-specific original returns. The 118 edits are separate application calls reusing the same 59 Apply observations per edition with changed seed values. Compiler repetitions and public overrides do not increase original coverage.",
+    "unit_cases": {
+      "archived": "Six full archived witnesses per edition, forming 16 completed actions with 190 events total.",
+      "presence_masks": "Four availability combinations on each of Refresh and Apply in both editions, including 12 partial prefixes.",
+      "additional_direct": [
+        "retry after invalid captures",
+        "display of zero divider from existing W790 evidence",
+        "blank CLK0 skips an unrequested out-of-range readback"
+      ],
+      "expected_direct_rejections": {
+        "channel byte arrays and active zero dividers": 16,
+        "missing mandatory capture keys": 4,
+        "invalid or outside-range edits": 12,
+        "blank CLK1, unknown or oversized overrides, editing refresh": 4,
+        "unknown build, trace type, capture key, edit type, absent edit and active source range": 6
+      },
+      "public_accepted": [
+        "Apply fixture",
+        "Refresh fixture",
+        "existing clocks-refresh compatibility",
+        "non-AMD alternate vendor",
+        "pending fixture",
+        "named edit overrides",
+        "re-import after rejection"
+      ],
+      "public_rejected": [
+        "editing Refresh",
+        "outside-range edit",
+        "unknown control",
+        "AMD vendor",
+        "GNR selected",
+        "wrong board",
+        "truncated envelope"
+      ]
+    }
+  },
+  "reproduce": {
+    "workspace_command": "& ./.tmp-codex/r7-62_i_w790d/reproduce.ps1",
+    "tracked_test": "gui/tests/r7_w790_d_core_test.cpp",
+    "default_test": "Run r7_w790_d_core_test in a build with both registered routes. --direct tests the leaf, while --original-jsonl PATH compares each fresh capture with its observed original return.",
+    "original_replay_only": "python analysis/tools/replay-r7-w790-d.py .tmp-codex/r7-coordinator/octool.elf --check docs/validation/r7-w790-d-rea.json",
+    "result": "Exit 0 from strict Clang direct/public-style tests, independent fresh comparisons and MSVC tests."
+  },
+  "code_and_fixture_sha256": {
+    "gui/core/r7_w790_d.h": "aefae2e6635c67246b8206e5e60e0d31e4bed7c08edc961560a036d00c06baf2",
+    "gui/core/r7_w790_d.cpp": "fe94a949ef3f4f3ad767af5aa70137f5fb1738294ce8f0a77914acf9915d5223",
+    "gui/tests/r7_w790_d_core_test.cpp": "6d20453d1aa62a8037b95a2ad0bbe1a917654671c1304ad5878aa74394405ecf",
+    "analysis/fixtures/r7-w790-d-bclk-apply.json": "f39539b26401af38d69c7524ffa9fa8b69e2aef80d706c924109e0b9019cc7a1",
+    "analysis/fixtures/r7-w790-d-bclk-refresh.json": "1646b5a557ece248267cd371dbd59a7faf88088a937177ce4e789c3e5f551d03",
+    "analysis/fixtures/r7-w790-d-bclk-pending.json": "72d9ab23beed7ed1e5185686c5a9ffa000bb51ece8278cb6343c2cc974fe4144"
+  },
+  "limits": [
+    "Physical oscillator response, hardware write acceptance, settling, elapsed waits and subsequent hardware readback remain unmeasured.",
+    "Apply accepts ordinary finite 98–102 MHz targets and initial readings for active channels. A blank CLK0 suppresses that channel after its captured read. The bound limits simulated step count and describes no hardware limit.",
+    "JSON null models the point where a typed reply was unavailable. The pending fixture and malformed-input tests exercise the application. The R7 original comparisons run complete ordinary captures.",
+    "The public-core runs use a private copy of the baseline board action registry with only the two candidate registrations. This track exercised the GUI/CLI's shared import and edit entry points. Packaged CLI process and rendered Qt window acceptance belong to central integration."
+  ]
+}

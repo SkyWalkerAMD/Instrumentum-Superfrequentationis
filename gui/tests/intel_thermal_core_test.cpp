@@ -25,7 +25,7 @@ struct Test {
 };
 void valuesAndPreservation() {
     const auto mask=UINT64_C(0x3f)<<24;
-    for (unsigned model : {0xb7,0x8f,0xcf}) for (unsigned degrees=0;degrees<=63;++degrees) {
+    for (unsigned model : {0xb7u,0x8fu,0xcfu}) for (unsigned degrees=0;degrees<=63;++degrees) {
         Test t; t.device->model=model; const auto old=t.read(); assert(intelThermalEditable(old));
         const auto out=t.apply(old,degrees); const auto expected=(old.raw & ~mask)|(std::uint64_t(degrees)<<24);
         assert(!out.error && out.verified && out.expectedValid && out.expected==expected && out.after.raw==expected);
@@ -47,7 +47,7 @@ void valuesAndPreservation() {
     }
 }
 void gatesAndInvalidSnapshots() {
-    for (unsigned model : {0xad,0xa5,0xbf,0x97,0}) {
+    for (unsigned model : {0xadu,0xa5u,0xbfu,0x97u,0u}) {
         Test t; t.device->model=model; assert(t.read().error==-ENOTSUP && t.device->requests.empty());
     }
     for (unsigned mode=0;mode<6;++mode) {
@@ -150,7 +150,7 @@ void temperatureSensors() {
             return out;
         }
     };
-    for (unsigned model : {0xb7,0xba,0x8c,0x8d,0x97,0x9a,0x8f,0xcf,0x55}) for (unsigned delta : {0u,20u,127u,128u,255u}) {
+    for (unsigned model : {0xb7u,0xbau,0x8cu,0x8du,0x97u,0x9au,0x8fu,0xcfu,0x55u}) for (unsigned delta : {0u,20u,127u,128u,255u}) {
         auto *device=new Sensors; Test t(device); device->model=model;
         device->regs[0x19c]=device->regs[0x1b1]=(UINT64_C(1)<<31)|(std::uint64_t(delta)<<16);
         IntelSnapshot snapshot;
@@ -184,7 +184,7 @@ void temperatureSensors() {
     }
 }
 void packageEvents() {
-    for (unsigned model : {0xb7,0x8f,0xcf}) for (unsigned bit=0;bit<64;++bit) {
+    for (unsigned model : {0xb7u,0x8fu,0xcfu}) for (unsigned bit=0;bit<64;++bit) {
         auto *device=new IntelPackageThermalFixture; Test t(device); device->model=model;
         device->regs[0x1b1]=UINT64_C(1)<<bit;
         IntelSnapshot result;

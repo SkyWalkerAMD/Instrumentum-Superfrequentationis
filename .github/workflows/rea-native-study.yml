@@ -4,13 +4,66 @@ on:
     paths:
       - '.github/workflows/rea-native-study.yml'
       - 'analysis/tools/rea-native-study.py'
+      - 'analysis/tools/r9_rea_studies.py'
+      - 'analysis/tools/replay-board-*.py'
+      - 'analysis/tools/replay-w790-bc-panel.py'
+      - 'analysis/tools/replay-w890-78e.py'
+      - 'analysis/tools/replay-wrx90-tmc.py'
+      - 'analysis/tools/replay-trx50-full-refresh.py'
+      - 'analysis/tools/replay-z790-kmod-tppd.py'
+      - 'analysis/tools/check-z790-tppd-cli.py'
+      - 'analysis/tools/replay-tr5-qt-loadline-input.py'
+      - 'analysis/tools/replay-tr5-first-*.py'
+      - 'analysis/tools/board-boundary-probe.cpp'
+      - 'analysis/fixtures/legacy-wrx90e-panel.json'
+      - 'analysis/fixtures/legacy-tr5-first-apply.json'
+      - 'docs/validation/six-board-boundaries.json'
   workflow_dispatch:
     inputs:
       study:
         description: Selected, hash-verified original functions
         type: choice
-        options: [baseline, arrays, monitors, percore, pbo_layout, pbo_semantics, pbo_limits, oc_frequency, oc_cores, pm_transport, curve_all, vf_sources, power_adjustment]
+        options:
+          - baseline
+          - arrays
+          - monitors
+          - percore
+          - pbo_layout
+          - pbo_semantics
+          - pbo_limits
+          - oc_frequency
+          - oc_cores
+          - pm_transport
+          - curve_all
+          - vf_sources
+          - power_adjustment
+          - board_panels
+          - r9_d00_dispatch_bus
+          - r9_d01_board_unported
+          - r9_d02_os_devices
+          - r9_d03_rw_debug
+          - r9_d04_vrm_fan_clamp
+          - r9_d05_board_eng
+          - r9_d06_amd_oc
+          - r9_d07_intel_ctl
+          - r9_d08_intel_xoc_pm
+          - r9_d09_octvb_vf
+          - r9_d10a_ddr5_spd_pmic
+          - r9_d10b_ddr5_ckd_rcd_flex
+          - r9_d11_ui_affinity
+          - r9_d12_db_bt
+          - r9_d13_i3c_suite
+          - r9_delta_main_intel
+          - r9_delta_amd_rw
+          - r9_delta_amd_ui
         default: baseline
+      binary_profile:
+        description: Pinned reference ELF profile (legacy_44598dc8 -> asset 600130240; r8_75c193b7 -> asset 943873114)
+        type: choice
+        options:
+          - legacy_44598dc8
+          - r8_75c193b7
+        default: legacy_44598dc8
       startup_timeout_ms:
         description: Ghidra startup deadline in milliseconds
         type: string
@@ -19,6 +72,14 @@ on:
         description: Exact Ghidra analyzer names to disable (comma-separated)
         type: string
         default: 'GCC Exception Handlers,Decompiler Switch Analysis,Call Convention ID'
+      binary_asset_id:
+        description: Optional override release asset ID (leave blank to use binary_profile default)
+        type: string
+        default: ''
+      expected_sha256:
+        description: Optional override pinned SHA-256 (leave blank to use binary_profile default)
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -43,11 +104,41 @@ jobs:
       - name: Fetch and verify the existing reference
         env:
           GH_TOKEN: ${{ github.token }}
+          BINARY_PROFILE: ${{ inputs.binary_profile || 'legacy_44598dc8' }}
+          BINARY_ASSET_ID_OVERRIDE: ${{ inputs.binary_asset_id || '' }}
+          EXPECTED_SHA256_OVERRIDE: ${{ inputs.expected_sha256 || '' }}
         run: |
+          case "$BINARY_PROFILE" in
+            legacy_44598dc8)
+              BINARY_ASSET_ID='600130240'
+              EXPECTED_SHA256='44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10'
+              ;;
+            r8_75c193b7)
+              BINARY_ASSET_ID='943873114'
+              EXPECTED_SHA256='75c193b7cff684d8ccfb5550fbfa66acbebccf036fee338dfb1ee3529f34b5d6'
+              ;;
+            *)
+              echo "Invalid binary_profile: $BINARY_PROFILE" >&2
+              exit 1
+              ;;
+          esac
+          if [ -n "$BINARY_ASSET_ID_OVERRIDE" ]; then
+            BINARY_ASSET_ID="$BINARY_ASSET_ID_OVERRIDE"
+          fi
+          if [ -n "$EXPECTED_SHA256_OVERRIDE" ]; then
+            EXPECTED_SHA256="$EXPECTED_SHA256_OVERRIDE"
+          fi
+          case "$BINARY_ASSET_ID" in
+            ''|*[!0-9]*) echo "Invalid binary_asset_id" >&2; exit 1 ;;
+          esac
+          case "$EXPECTED_SHA256" in
+            *[!0-9a-f]*) echo "Invalid expected_sha256" >&2; exit 1 ;;
+          esac
+          test "${#EXPECTED_SHA256}" -eq 64
           mkdir -p build/rea-input build/rea-evidence build/rea-tools
           gh api -H 'Accept: application/octet-stream' \
-            "repos/$GITHUB_REPOSITORY/releases/assets/600130240" > build/rea-input/octool
-          echo '44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10  build/rea-input/octool' | sha256sum -c -
+            "repos/$GITHUB_REPOSITORY/releases/assets/$BINARY_ASSET_ID" > build/rea-input/octool
+          printf '%s  build/rea-input/octool\n' "$EXPECTED_SHA256" | sha256sum -c -
           chmod 600 build/rea-input/octool
       - name: Install isolated, pinned analysis tools
         run: |
@@ -69,18 +160,60 @@ jobs:
           echo 'ddac49f903da9d5bac833e5cc79395098b9c33cfd3279be5f31bd00387d2d4db  build/rea-tools/ghidra.zip' | sha256sum -c -
           unzip -q build/rea-tools/ghidra.zip -d build/rea-tools
           cp build/rea-tools/package-lock.json build/rea-evidence/
-      - name: Query the static AMD PM implementation
+      - name: Replay original board controls with simulated devices
+        if: ${{ (inputs.binary_profile || 'legacy_44598dc8') == 'legacy_44598dc8' && (inputs.expected_sha256 || '44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10') == '44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10' }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/build/rea-tools/python
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: --no-deps \
+            --target build/rea-tools/python unicorn==2.1.4 capstone==5.0.7
+          elf=build/rea-input/octool
+          cmake -S cli -B build/board-cli -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build build/board-cli --target octool-cli -j 2
+          c++ -std=c++11 -Igui/core analysis/tools/board-boundary-probe.cpp \
+            build/board-cli/core/liboctool_core.a -pthread -o build/rea-tools/board-boundary-probe
+          python3 analysis/tools/replay-board-w790.py --elf "$elf" --output build/rea-evidence/w790.json
+          python3 analysis/tools/replay-board-w890.py "$elf" --check docs/validation/six-w890.json --output build/rea-evidence/w890.json
+          python3 analysis/tools/replay-board-w890.py "$elf" --controller-init --check docs/validation/six-w890-controller-init.json
+          python3 analysis/tools/replay-board-qt-number.py "$elf" --check docs/validation/six-board-qt-number.json
+          python3 analysis/tools/replay-board-wrx90e.py --elf "$elf" --output build/rea-evidence/wrx90e.json
+          python3 analysis/tools/replay-board-trx50.py "$elf" --output build/rea-evidence/trx50.json
+          python3 analysis/tools/replay-tr5-qt-loadline-input.py "$elf" --output build/rea-evidence/trx50-qt-input.json
+          python3 analysis/tools/replay-board-z790.py "$elf" --cli build/board-cli/octool-cli --output build/rea-evidence/z790.json
+          python3 analysis/tools/replay-board-boundaries.py --binary "$elf" --core-probe build/rea-tools/board-boundary-probe --output build/rea-evidence/board-boundaries.json
+          python3 analysis/tools/replay-board-w790-loadline.py --elf "$elf" --output build/rea-evidence/w790-loadline.json
+          python3 analysis/tools/replay-board-w890-dual.py "$elf" --check docs/validation/w890-dual-refresh.json --output build/rea-evidence/w890-dual-refresh.json
+          python3 analysis/tools/replay-board-w890-dual-ec.py "$elf" --check docs/validation/w890-dual-ec.json
+          python3 analysis/tools/replay-tr5-first-apply-fields.py --elf "$elf" --output build/rea-evidence/tr5-first-apply-fields.json
+          python3 analysis/tools/replay-tr5-first-enable.py --elf "$elf" --output build/rea-evidence/tr5-first-enable.json
+          python3 analysis/tools/replay-board-z790-tppd.py "$elf" --check docs/validation/six-z790-tppd.json --output build/rea-evidence/z790-tppd.json
+          python3 analysis/tools/check-z790-tppd-cli.py build/board-cli/octool-cli build/rea-evidence/z790-tppd.json --scratch .tmp-codex/tmp
+          python3 analysis/tools/replay-w790-bc-panel.py --elf "$elf" --check docs/validation/r3-w790-bc-panel.json --output build/rea-evidence/w790-bc.json
+          python3 analysis/tools/replay-w890-78e.py "$elf" --check docs/validation/r3-w890-78e.json
+          python3 analysis/tools/replay-wrx90-tmc.py --elf "$elf" --output build/rea-evidence/wrx90-tmc.json
+          python3 analysis/tools/replay-trx50-full-refresh.py --elf "$elf" --output build/rea-evidence/trx50-full-refresh.json
+          python3 analysis/tools/replay-z790-kmod-tppd.py "$elf" --check docs/validation/r3-z790-kmod-tppd.json
+          cmp build/rea-evidence/wrx90-tmc.json docs/validation/r3-wrx90-tmc.json
+          cmp build/rea-evidence/trx50-full-refresh.json docs/validation/r3-trx50-full-refresh.json
+      - name: Query the selected original functions
         env:
           GHIDRA_INSTALL_DIR: ${{ github.workspace }}/build/rea-tools/ghidra_12.1.4_PUBLIC
           GHIDRA_HEADLESS_MAXMEM: 4G
           REA_GHIDRA_STARTUP_TIMEOUT_MS: ${{ inputs.startup_timeout_ms || '900000' }}
           REA_GHIDRA_DISABLED_ANALYZERS: ${{ inputs.disabled_analyzers || 'GCC Exception Handlers,Decompiler Switch Analysis,Call Convention ID' }}
           REA_STUDY: ${{ inputs.study || 'baseline' }}
+          REA_BINARY_PROFILE: ${{ inputs.binary_profile || 'legacy_44598dc8' }}
+          REA_EXPECTED_SHA256: ${{ inputs.expected_sha256 || '' }}
         run: |
+          extra_args=()
+          if [ -n "$REA_EXPECTED_SHA256" ]; then
+            extra_args+=(--expected-sha256 "$REA_EXPECTED_SHA256")
+          fi
           python3 analysis/tools/rea-native-study.py \
             --binary build/rea-input/octool \
             --rea build/rea-tools/node_modules/rea-agents/scripts/rea.mjs \
-            --output build/rea-evidence --study "$REA_STUDY"
+            --output build/rea-evidence --study "$REA_STUDY" \
+            --binary-profile "$REA_BINARY_PROFILE" "${extra_args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

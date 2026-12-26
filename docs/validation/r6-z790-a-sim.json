@@ -1,0 +1,68 @@
+{
+  "platform": "Z790",
+  "track": "A",
+  "hardware_accessed": false,
+  "original": {
+    "module": "OCPak_1506/octool-linux/octool",
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "report": "docs/validation/r6-z790-a-rea.json",
+    "report_sha256": "557899eb53cf91a0c23de11320e5249d00fa29e102f1ca8443721ddab61ce81f",
+    "native_executions": 175,
+    "mmio": {"function":"intel_memtime::timings_adl","rva":"0x8aa9e0","group_layout":"0x8ad337","getter":"0x8ad94a","widget_set_text":"0x8afce4"},
+    "mailbox": {"function":"intel_adl_memtime::timings_adl3","rva":"0x3043b0","trefi_getter":"0x3050ab","index":1,"low":0,"high":17}
+  },
+  "entry": {
+    "gui": "Intel Controls > Memory timings > Open snapshot...",
+    "cli": "intel-memory-decode --file",
+    "format": "octool-intel-adl-refresh-rows-v1",
+    "fixture": "analysis/fixtures/r6-z790-refresh-rows.json",
+    "fixture_sha256": "fe3c8fb2aa64361be044c1664b642867e1b6f5782a13e43883aa6983089e6720",
+    "wait_fixture": "analysis/fixtures/r6-z790-refresh-wait.json",
+    "wait_fixture_sha256": "4a92616f42c8bbf398a2f34082df255413f9c925acdb7c59468382dd823da3ef",
+    "ordered_row_ordinals": [5,6,7,8,9,10],
+    "ordered_labels": ["tAONPD","tZQCS","oref_ri","refresh_hp_wm","refresh_panic_wm","tREFIx9"],
+    "offsets": ["0xe074","0xe448","0xe438","0xe438","0xe438","0xe438"],
+    "high_low": [[5,0],[20,10],[7,0],[11,8],[15,12],[31,24]],
+    "buffered_normal_and_wait": [11,1365,130,6,11,57],
+    "mmio_display_when_following_e440_is_waiting": [null,null,null,null,null,null],
+    "trefi": {
+      "mmio": {"offset":"0xe43c","word":"0xdeab4567","bits":"17:0","display":214375,"display_scope":"window_set_text"},
+      "mailbox": {"target_id":4,"request":"0x8004011e00000000","last_reply":"0x00000000a7811020","bits":"17:0","formatted":69664,"display_scope":"method_formatter"},
+      "comparison": "different"
+    },
+    "adl_times_layout": {"formatted_rows":44,"descriptor_count":44,"stored_label_count":41,"first_omitted_ordinal":33,"omitted_stored_labels":["tRPab_ext","tPPD","trefsbrd"],"first_rtl_descriptor_ordinal":36,"first_stored_rtl_ordinal":33}
+  },
+  "simulation": {
+    "test": "gui/tests/r6_z790_a_core_test.cpp",
+    "ctest": "r6_z790_a_core",
+    "independent_simulated_cases": 548,
+    "distinct_accepted": 526,
+    "distinct_expected_rejections": 22,
+    "public_decoder": "parseIntelMemoryCapture -> intelMemoryJson -> parseIntelMemoryCapture",
+    "windows_compilers": ["MSVC 19.44 x64 /W4 /WX", "LLVM-MinGW Clang 23.1.7 x64 -Wall -Wextra -Wpedantic -Werror"],
+    "cases_per_compiler": 548,
+    "test_sha256": "b702b6c5ca28aa18194daa934e2f5f780a8a620d484727a4badebd924e60fab6",
+    "coverage": ["All 16 main-window RTL masks and two simulated DRAM types","Six added rows, each individual bit and its inverse","Independently sampled E438 words","Mapping failure, unknown returned word, request error with payload, unfinished completion and unpublished page","All selected rows in all nonempty mailbox RTL masks and both independent MMIO banks","Empty, busy, ready, error and 100/101-poll mailbox boundaries","Wrong source pair, target, index path, following offset, transaction order, and invalid context"],
+    "archive_comparison": {
+      "script": "analysis/tools/check-r6-z790-refresh.py",
+      "sha256": "542d12cf7117d8a97c56d0b54d499f86bef1161cb3d5dc8ad492d72fdf0f3ff8",
+      "compared_cases": 158,
+      "mmio_groups": 137,
+      "dual_source_pairs": 17,
+      "source_layouts": 4,
+      "observed": "Each Windows compiler's public decoder matched all three groups. The same comparison accepts the Linux CLI as its default executable.",
+      "normal_and_wait_fixtures_checked": 2
+    }
+  },
+  "legacy_quirk": [
+    "null_mapping_streams_zero",
+    "unbounded_completion_poll",
+    "z790_adl_settext_restores_only_vertical_scroll",
+    "z790_adl_mailbox_unconfirmed_value_printed",
+    "z790_adl_zqcs_label_ignores_dram_type",
+    "z790_adl_times_omits_three_stored_labels"
+  ],
+  "new_legacy_quirks": ["z790_adl_zqcs_label_ignores_dram_type","z790_adl_times_omits_three_stored_labels"],
+  "scope": "The ADL Times layout summarizes the pinned original function. A capture of a single mailbox request only establishes its own returned words and method-local formatted value. No edit or outer-widget behavior is assigned to the three omitted member names. MMIO hardware measurement, wall-clock timeout and physical timing units remain unverified.",
+  "R7": "Continue the group at E440/E444 and identify consumers of the 41-name and 44-descriptor member vectors."
+}

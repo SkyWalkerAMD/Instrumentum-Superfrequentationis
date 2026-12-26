@@ -1,0 +1,3855 @@
+{
+  "schema": "octool.r7.trx50-inventory.v1",
+  "baseline": "ef08469",
+  "platform": "TRX50",
+  "shared_named_board": "WRX90E",
+  "hardware_accessed": false,
+  "original_inputs": {
+    "elf": {
+      "path": "dist/octool-linux.zip!octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "image_base": "0x0"
+    },
+    "pe": {
+      "path": "../octool-windows/Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "image_base": "0x140000000"
+    }
+  },
+  "method": "Run the original setupUi with its own retranslateUi to completion using Unicorn, from two builds times two panel classes. Allocate distinct synthetic widget addresses, record actual Qt call sites/parents and QVBoxLayout insertion, resolve the final UI member block by pointer identity. Simulate QString and Qt APIs. Verify every registered local method by running its static metacall; stop upon arrival except for all four returning close handlers. For modals, inspect full function instruction ranges. Board menus are separate original replays over synthetic PCI/DMI.",
+  "counts": {
+    "original_setup_and_translation_pairs": 4,
+    "original_nested_translation_calls": 4,
+    "named_QObjects_by_build": {
+      "elf": 148,
+      "pe": 148
+    },
+    "local_qt_methods_executed_to_dispatch": 19,
+    "close_handlers_executed_to_return": 4,
+    "matched_menu_inputs": 9,
+    "original_menu_executions": 18,
+    "static_information_call_sites": 8,
+    "static_warning_menu_sites": 2,
+    "public_fixture_or_live_hardware_runs_in_inventory": 0
+  },
+  "panels": {
+    "tr5_mb": {
+      "counts_per_build": {
+        "QWidget": 7,
+        "QLabel": 43,
+        "QLineEdit": 22,
+        "QCheckBox": 1,
+        "QFrame": 1,
+        "QPushButton": 3,
+        "QVBoxLayout": 6
+      },
+      "named_objects_including_panel": 83,
+      "ui_member_count": 82,
+      "original": {
+        "elf": {
+          "setup": {
+            "rva": "0x9c1a50",
+            "size": 17864,
+            "sha256": "af2054ddd9c89a3682914ff536292ccd03cd134fc54d787b77ab40fbf940d2fb"
+          },
+          "retranslate": {
+            "rva": "0x9c0520",
+            "size": 5422,
+            "sha256": "8dc7325bcc3438030e9aa2dc2297aa9544264c59996f0249a06f2b4aa623ecde"
+          },
+          "connect_slots_by_name": "0x9c483b",
+          "observed_setup_size": [
+            413,
+            856
+          ],
+          "qt_meta": {
+            "static_metaobject": "0x1c29ea0",
+            "string_data": "0x168a140",
+            "method_data": "0x168a080",
+            "revision": 8,
+            "dispatcher": "0xa797a0",
+            "vtable": "0x1c29c98",
+            "close_vtable_offset": "0x108",
+            "methods": [
+              {
+                "index": 0,
+                "name": "refresh",
+                "rva": "0x9c63d0",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 1,
+                "name": "on_pushButton_clicked",
+                "rva": "0x9c7460",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 2,
+                "name": "on_pushButton_2_clicked",
+                "rva": "0x9c8480",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 3,
+                "name": "on_pushButton_7_clicked",
+                "rva": "0x9c6140",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 4,
+                "name": "closeEvent",
+                "rva": "0x9c63c0",
+                "stop": "original closeEvent returned"
+              }
+            ],
+            "dispatcher_bytes": {
+              "rva": "0xa797a0",
+              "size": 93,
+              "sha256": "9c25ab0227cb49fe17dcaa3c692f9e5feff36c6f108ef79186712439664ac4b7"
+            }
+          },
+          "entries": {
+            "constructor": {
+              "function": {
+                "rva": "0x9c7100",
+                "size": 849,
+                "sha256": "417794e048620a826ecdd6ddf75aa20a72407d216a2ae7ed8fcd4a0200c7e26f"
+              },
+              "direct_refresh": [
+                "0x9c7352"
+              ],
+              "notice_calls": [],
+              "literals": {
+                "TR5 MB": "0x9c7181"
+              },
+              "direct_qt_calls": {
+                "QWidget.setHidden": [
+                  "0x9c73b4",
+                  "0x9c73c9"
+                ]
+              }
+            },
+            "refresh": {
+              "function": {
+                "rva": "0x9c63d0",
+                "size": 3362,
+                "sha256": "716c5bccf4e42d77c486e13d36dd2635aa4845f64fbf10f6518a7aa5a405d7f0"
+              },
+              "direct_refresh": [],
+              "notice_calls": [],
+              "literals": {},
+              "direct_qt_calls": {
+                "QLabel.setText": [
+                  "0x9c66ae",
+                  "0x9c66fa",
+                  "0x9c6747",
+                  "0x9c6794",
+                  "0x9c67e1",
+                  "0x9c682e",
+                  "0x9c687b",
+                  "0x9c68c9",
+                  "0x9c6916",
+                  "0x9c6963",
+                  "0x9c69b0",
+                  "0x9c69fd",
+                  "0x9c6a4a",
+                  "0x9c6a97",
+                  "0x9c6ae4",
+                  "0x9c6b31",
+                  "0x9c6b7e",
+                  "0x9c6bcb",
+                  "0x9c6c18",
+                  "0x9c6c65"
+                ],
+                "QLineEdit.setText": [
+                  "0x9c642b",
+                  "0x9c6481"
+                ],
+                "QAbstractButton.setChecked": [
+                  "0x9c6cb9",
+                  "0x9c6d3a"
+                ]
+              }
+            },
+            "first_apply": {
+              "function": {
+                "rva": "0x9c7460",
+                "size": 4128,
+                "sha256": "f2674da3620f567876d7718f6cad97f92b859586560e3be489ef530813dfc0ed"
+              },
+              "direct_refresh": [
+                "0x9c7eee"
+              ],
+              "notice_calls": [
+                "0x9c7ea0"
+              ],
+              "literals": {
+                "Applied!": "0x9c7e5e",
+                "Write": "0x9c7e6f"
+              },
+              "direct_qt_calls": {
+                "QLineEdit.text": [
+                  "0x9c7499",
+                  "0x9c74dd",
+                  "0x9c752a",
+                  "0x9c757b",
+                  "0x9c75c8",
+                  "0x9c7619",
+                  "0x9c7666",
+                  "0x9c76aa",
+                  "0x9c76f7",
+                  "0x9c7737",
+                  "0x9c778e",
+                  "0x9c77d2",
+                  "0x9c7863",
+                  "0x9c78a3",
+                  "0x9c7922",
+                  "0x9c7966",
+                  "0x9c79f3",
+                  "0x9c7a37",
+                  "0x9c7a82",
+                  "0x9c7ac6",
+                  "0x9c7b0a",
+                  "0x9c7b55",
+                  "0x9c7bba",
+                  "0x9c7bfe",
+                  "0x9c7c49",
+                  "0x9c7caa",
+                  "0x9c7cee",
+                  "0x9c7d39",
+                  "0x9c7f67",
+                  "0x9c7fb7"
+                ],
+                "QAbstractButton.isChecked": [
+                  "0x9c7dcc"
+                ]
+              }
+            },
+            "second_apply": {
+              "function": {
+                "rva": "0x9c8480",
+                "size": 2643,
+                "sha256": "5245e1b8eddc1546284390da6af7cacd9e02dbb37b6e36bd1dacdbfe60309b93"
+              },
+              "direct_refresh": [
+                "0x9c8a89"
+              ],
+              "notice_calls": [
+                "0x9c8a3b"
+              ],
+              "literals": {
+                "Applied!": "0x9c8a03",
+                "Write": "0x9c8a14"
+              },
+              "direct_qt_calls": {
+                "QLineEdit.text": [
+                  "0x9c84ee",
+                  "0x9c8533",
+                  "0x9c8582",
+                  "0x9c85d4",
+                  "0x9c8623",
+                  "0x9c866c",
+                  "0x9c86bb",
+                  "0x9c8711",
+                  "0x9c8769",
+                  "0x9c87ae",
+                  "0x9c87fd",
+                  "0x9c8846",
+                  "0x9c8898",
+                  "0x9c88ec",
+                  "0x9c893e",
+                  "0x9c899f",
+                  "0x9c8adc",
+                  "0x9c8b39",
+                  "0x9c8b93",
+                  "0x9c8bec"
+                ]
+              }
+            },
+            "clock_apply": {
+              "function": {
+                "rva": "0x9c6140",
+                "size": 632,
+                "sha256": "bb6e44dfe3eec942a8cbb8fd76c329cc47794ffca568d5afe6cf617a3d779eb5"
+              },
+              "direct_refresh": [],
+              "notice_calls": [],
+              "literals": {},
+              "direct_qt_calls": {
+                "QLineEdit.text": [
+                  "0x9c617c",
+                  "0x9c623e",
+                  "0x9c627d"
+                ]
+              }
+            }
+          }
+        },
+        "pe": {
+          "setup": {
+            "rva": "0xce2820",
+            "size": 11508,
+            "sha256": "28a3eab15d7172d40a784be49e45c07c8e2d4243ca21f488d7ff0cf298b4432a"
+          },
+          "retranslate": {
+            "rva": "0xce1bc0",
+            "size": 3167,
+            "sha256": "9e2e1141fd0024c5820d6d43a8c4a04440cc5b7a3750e7a474f42a57f89a44fb"
+          },
+          "connect_slots_by_name": "0xce550d",
+          "observed_setup_size": [
+            413,
+            856
+          ],
+          "qt_meta": {
+            "static_metaobject": "0x45176f0",
+            "string_data": "0x45175c0",
+            "method_data": "0x10a1050",
+            "revision": 8,
+            "dispatcher": "0xd9db40",
+            "vtable": "0x1084cb8",
+            "close_vtable_offset": "0xf0",
+            "methods": [
+              {
+                "index": 0,
+                "name": "refresh",
+                "rva": "0xce1390",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 1,
+                "name": "on_pushButton_clicked",
+                "rva": "0xce0b10",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 2,
+                "name": "on_pushButton_2_clicked",
+                "rva": "0xce03c0",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 3,
+                "name": "on_pushButton_7_clicked",
+                "rva": "0xce09a0",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 4,
+                "name": "closeEvent",
+                "rva": "0x1d1bc0",
+                "stop": "original closeEvent returned"
+              }
+            ],
+            "dispatcher_bytes": {
+              "rva": "0xd9db40",
+              "size": 71,
+              "sha256": "1c383f4a717b736dd67ec862851ca6d805f85e861974abe43e46840543bd97a9"
+            }
+          },
+          "entries": {
+            "constructor": {
+              "function": {
+                "rva": "0xce0000",
+                "size": 699,
+                "sha256": "123668c058baf83dbfdd13ec4e0afa7ba8db46283c7927c408813ce7ccfecae4"
+              },
+              "direct_refresh": [
+                "0xce02a7"
+              ],
+              "notice_calls": [],
+              "literals": {
+                "TR5 MB": "0xce0081"
+              },
+              "direct_qt_calls": {
+                "QWidget.setHidden": [
+                  "0xce00d0",
+                  "0xce00e3"
+                ]
+              }
+            },
+            "refresh": {
+              "function": {
+                "rva": "0xce1390",
+                "size": 2083,
+                "sha256": "8fff4fcf45be2e9dc60e65caecca0e19f5f6cec003f508a1fd526b06fa96870f"
+              },
+              "direct_refresh": [],
+              "notice_calls": [],
+              "literals": {},
+              "direct_qt_calls": {
+                "QLabel.setText": [
+                  "0xce168d",
+                  "0xce16c8",
+                  "0xce1708",
+                  "0xce1748",
+                  "0xce1788",
+                  "0xce17c8",
+                  "0xce1808",
+                  "0xce1849",
+                  "0xce188b",
+                  "0xce18cb",
+                  "0xce190b",
+                  "0xce194b",
+                  "0xce198b",
+                  "0xce19cd",
+                  "0xce1a0b",
+                  "0xce1a49",
+                  "0xce1a8b",
+                  "0xce1acb",
+                  "0xce1b0a",
+                  "0xce1b4a"
+                ],
+                "QLineEdit.setText": [
+                  "0xce13df",
+                  "0xce1423"
+                ],
+                "QAbstractButton.setChecked": [
+                  "0xce1b81"
+                ]
+              }
+            },
+            "first_apply": {
+              "function": {
+                "rva": "0xce0b10",
+                "size": 2171,
+                "sha256": "e563e5cf6185ab1943ffd771ade5d84baa62c5efb89bca01c21decd0da532eaf"
+              },
+              "direct_refresh": [
+                "0xce1361"
+              ],
+              "notice_calls": [
+                "0xce1342"
+              ],
+              "literals": {
+                "Applied!": "0xce1302",
+                "Write": "0xce1318"
+              },
+              "direct_qt_calls": {
+                "QLineEdit.text": [
+                  "0xce0b3f",
+                  "0xce0b6f",
+                  "0xce0bac",
+                  "0xce0be2",
+                  "0xce0c09",
+                  "0xce0c46",
+                  "0xce0c7c",
+                  "0xce0ca3",
+                  "0xce0ce0",
+                  "0xce0d10",
+                  "0xce0d4d",
+                  "0xce0d79",
+                  "0xce0db8",
+                  "0xce0de8",
+                  "0xce0e74",
+                  "0xce0ea0",
+                  "0xce0f19",
+                  "0xce0f45",
+                  "0xce0fb6",
+                  "0xce0fe2",
+                  "0xce1016",
+                  "0xce104d",
+                  "0xce107d",
+                  "0xce10b1",
+                  "0xce1100",
+                  "0xce112c",
+                  "0xce1160",
+                  "0xce11a7",
+                  "0xce11d3",
+                  "0xce1207"
+                ],
+                "QAbstractButton.isChecked": [
+                  "0xce1279"
+                ]
+              }
+            },
+            "second_apply": {
+              "function": {
+                "rva": "0xce03c0",
+                "size": 1503,
+                "sha256": "0c1de3c307fd89c3bbcb1b41f14bd5bd465ea759005787cc994d62174c15ef44"
+              },
+              "direct_refresh": [
+                "0xce0961"
+              ],
+              "notice_calls": [
+                "0xce093c"
+              ],
+              "literals": {
+                "Applied!": "0xce08f0",
+                "Write": "0xce0909"
+              },
+              "direct_qt_calls": {
+                "QLineEdit.text": [
+                  "0xce0436",
+                  "0xce0468",
+                  "0xce04af",
+                  "0xce04eb",
+                  "0xce050e",
+                  "0xce0555",
+                  "0xce058b",
+                  "0xce05d7",
+                  "0xce0613",
+                  "0xce0642",
+                  "0xce0685",
+                  "0xce06b7",
+                  "0xce06fc",
+                  "0xce0732",
+                  "0xce077e",
+                  "0xce07ba",
+                  "0xce07e4",
+                  "0xce0829",
+                  "0xce0865",
+                  "0xce088c"
+                ]
+              }
+            },
+            "clock_apply": {
+              "function": {
+                "rva": "0xce09a0",
+                "size": 356,
+                "sha256": "984f8e16d33aa930db461a184f76bf99504051647ac0ca988d107cdee232d1b9"
+              },
+              "direct_refresh": [],
+              "notice_calls": [],
+              "literals": {},
+              "direct_qt_calls": {
+                "QLineEdit.text": [
+                  "0xce09ca",
+                  "0xce0a65",
+                  "0xce0a96"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "rows": [
+        {
+          "section": "first_apply",
+          "row": 0,
+          "caption": "Vcore0",
+          "caption_widget": "label",
+          "display_widget": "label_8",
+          "display_initial_text": "Vcore0",
+          "edit_widget": "lineEdit",
+          "through_R6": "First Apply unmapped at baseline. Readback modeled by R6 Linux.",
+          "baseline_reference": "fallback_power"
+        },
+        {
+          "section": "first_apply",
+          "row": 1,
+          "caption": "VSOC",
+          "caption_widget": "label_2",
+          "display_widget": "label_9",
+          "display_initial_text": "VSOC",
+          "edit_widget": "lineEdit_2",
+          "through_R6": "First Apply unmapped at baseline. Readback device source and UI value unresolved at baseline.",
+          "baseline_reference": null
+        },
+        {
+          "section": "first_apply",
+          "row": 2,
+          "caption": "VDDIO",
+          "caption_widget": "label_3",
+          "display_widget": "label_10",
+          "display_initial_text": "VDDIO",
+          "edit_widget": "lineEdit_3",
+          "through_R6": "First Apply unmapped at baseline. Readback device source and UI value unresolved at baseline.",
+          "baseline_reference": null
+        },
+        {
+          "section": "first_apply",
+          "row": 3,
+          "caption": "1.8VPLL",
+          "caption_widget": "label_4",
+          "display_widget": "label_11",
+          "display_initial_text": "1.8VPLL",
+          "edit_widget": "lineEdit_4",
+          "through_R6": "First Apply unmapped at baseline. Readback device source and UI value unresolved at baseline.",
+          "baseline_reference": null
+        },
+        {
+          "section": "first_apply",
+          "row": 4,
+          "caption": "Vcore1",
+          "caption_widget": "label_5",
+          "display_widget": "label_12",
+          "display_initial_text": "Vcore1",
+          "edit_widget": "lineEdit_5",
+          "through_R6": "First Apply unmapped at baseline. Readback device source and UI value unresolved at baseline.",
+          "baseline_reference": null
+        },
+        {
+          "section": "first_apply",
+          "row": 5,
+          "caption": "MC Volt",
+          "caption_widget": "label_6",
+          "display_widget": "label_14",
+          "display_initial_text": "MC Volt",
+          "edit_widget": "lineEdit_7",
+          "through_R6": "First Apply unmapped at baseline. Readback device source and UI value unresolved at baseline.",
+          "baseline_reference": null
+        },
+        {
+          "section": "first_apply",
+          "row": 6,
+          "caption": "C1V0",
+          "caption_widget": "label_24",
+          "display_widget": "label_25",
+          "display_initial_text": "C1V0",
+          "edit_widget": "lineEdit_12",
+          "through_R6": "First Apply unmapped at baseline. Readback device source and UI value unresolved at baseline.",
+          "baseline_reference": null
+        },
+        {
+          "section": "first_apply",
+          "row": 7,
+          "caption": "TMC",
+          "caption_widget": "label_36",
+          "display_widget": "label_35",
+          "display_initial_text": "TMC",
+          "edit_widget": "lineEdit_17",
+          "through_R6": "First Apply unmapped at baseline. Readback device source and UI value unresolved at baseline.",
+          "baseline_reference": null
+        },
+        {
+          "section": "first_apply",
+          "row": 8,
+          "caption": "Core0 Offset",
+          "caption_widget": "label_41",
+          "display_widget": "label_40",
+          "display_initial_text": "TMC",
+          "edit_widget": "lineEdit_20",
+          "through_R6": "First Apply unmapped at baseline. Readback modeled by R6 Linux.",
+          "baseline_reference": "fallback_power"
+        },
+        {
+          "section": "first_apply",
+          "row": 9,
+          "caption": "Soc Offset",
+          "caption_widget": "label_43",
+          "display_widget": "label_42",
+          "display_initial_text": "TMC",
+          "edit_widget": "lineEdit_21",
+          "through_R6": "First Apply unmapped at baseline. Readback device source and UI value unresolved at baseline.",
+          "baseline_reference": null
+        },
+        {
+          "section": "first_apply",
+          "row": 10,
+          "caption": "Misc Offset",
+          "caption_widget": "label_46",
+          "display_widget": "label_47",
+          "display_initial_text": "TMC",
+          "edit_widget": "lineEdit_22",
+          "through_R6": "First Apply unmapped at baseline. Readback device source and UI value unresolved at baseline.",
+          "baseline_reference": null
+        },
+        {
+          "section": "first_apply",
+          "row": 11,
+          "caption": "Core1 Offset",
+          "caption_widget": "label_49",
+          "display_widget": "label_48",
+          "display_initial_text": "TMC",
+          "edit_widget": "lineEdit_23",
+          "through_R6": "First Apply unmapped at baseline. Readback device source and UI value unresolved at baseline.",
+          "baseline_reference": null
+        },
+        {
+          "section": "second_apply",
+          "row": 0,
+          "caption": "VCore0 LL",
+          "caption_widget": "label_16",
+          "display_widget": "label_20",
+          "display_initial_text": "VCore0 LL",
+          "edit_widget": "lineEdit_8",
+          "through_R6": "ELF edit covered. R6-A Linux readback models load-line; 0x6c alternate input for label_21 is supplied.",
+          "baseline_reference": "fallback_eight"
+        },
+        {
+          "section": "second_apply",
+          "row": 1,
+          "caption": "VSOC LL",
+          "caption_widget": "label_17",
+          "display_widget": "label_21",
+          "display_initial_text": "VSOC LL",
+          "edit_widget": "lineEdit_9",
+          "through_R6": "ELF edit covered. R6-A Linux readback models load-line; 0x6c alternate input for label_21 is supplied.",
+          "baseline_reference": "fallback_eight"
+        },
+        {
+          "section": "second_apply",
+          "row": 2,
+          "caption": "VCore OCP",
+          "caption_widget": "label_18",
+          "display_widget": "label_22",
+          "display_initial_text": "VCore OCP",
+          "edit_widget": "lineEdit_10",
+          "through_R6": "ELF second Apply edit covered. Independent refresh value is outside R6 power readback.",
+          "baseline_reference": "fallback_eight"
+        },
+        {
+          "section": "second_apply",
+          "row": 3,
+          "caption": "VSOC OCP",
+          "caption_widget": "label_19",
+          "display_widget": "label_23",
+          "display_initial_text": "VSOC OCP",
+          "edit_widget": "lineEdit_11",
+          "through_R6": "ELF second Apply edit covered. Independent refresh value is outside R6 power readback.",
+          "baseline_reference": "fallback_eight"
+        },
+        {
+          "section": "second_apply",
+          "row": 4,
+          "caption": "VCore1 LL",
+          "caption_widget": "label_28",
+          "display_widget": "label_27",
+          "display_initial_text": "VCore1 LL",
+          "edit_widget": "lineEdit_13",
+          "through_R6": "ELF edit covered. R6-A Linux readback models load-line; 0x6c alternate input for label_21 is supplied.",
+          "baseline_reference": "fallback_eight"
+        },
+        {
+          "section": "second_apply",
+          "row": 5,
+          "caption": "VCore1 OCP",
+          "caption_widget": "label_29",
+          "display_widget": "label_30",
+          "display_initial_text": "VCore1 OCP",
+          "edit_widget": "lineEdit_14",
+          "through_R6": "ELF second Apply edit covered. Independent refresh value is outside R6 power readback.",
+          "baseline_reference": "fallback_eight"
+        },
+        {
+          "section": "second_apply",
+          "row": 6,
+          "caption": "VDDIO LL",
+          "caption_widget": "label_31",
+          "display_widget": "label_32",
+          "display_initial_text": "VDDIO LL",
+          "edit_widget": "lineEdit_15",
+          "through_R6": "ELF second Apply edit covered. Independent refresh value is outside R6 power readback.",
+          "baseline_reference": "fallback_eight"
+        },
+        {
+          "section": "second_apply",
+          "row": 7,
+          "caption": "VDDIO OCP",
+          "caption_widget": "label_26",
+          "display_widget": "label_37",
+          "display_initial_text": "VDDIO OCP",
+          "edit_widget": "lineEdit_18",
+          "through_R6": "ELF second Apply edit covered. Independent refresh value is outside R6 power readback.",
+          "baseline_reference": "fallback_eight"
+        }
+      ],
+      "objects": [
+        {
+          "object": "tr5_mb",
+          "type": "QWidget",
+          "parent": null,
+          "title": "Form",
+          "elf_setObjectName": "0x9c1aca",
+          "pe_setObjectName": "0xce288c"
+        },
+        {
+          "object": "label_44",
+          "type": "QLabel",
+          "parent": "tr5_mb",
+          "offset": "0x0",
+          "caption": "CLK1",
+          "elf_setObjectName": "0x9c1b4a",
+          "pe_setObjectName": "0xce2910",
+          "elf_setCaption": "0x9c05bf",
+          "pe_setCaption": "0xce1c40",
+          "elf_geometry": [
+            280,
+            80,
+            61,
+            21
+          ],
+          "pe_geometry": [
+            270,
+            80,
+            61,
+            21
+          ]
+        },
+        {
+          "object": "d1_6",
+          "type": "QLineEdit",
+          "parent": "tr5_mb",
+          "offset": "0x8",
+          "elf_setObjectName": "0x9c1bf6",
+          "pe_setObjectName": "0xce29a9",
+          "elf_geometry": [
+            320,
+            170,
+            71,
+            21
+          ],
+          "pe_geometry": [
+            310,
+            170,
+            71,
+            21
+          ]
+        },
+        {
+          "object": "label_45",
+          "type": "QLabel",
+          "parent": "tr5_mb",
+          "offset": "0x10",
+          "caption": "CLK0",
+          "elf_setObjectName": "0x9c1c8c",
+          "pe_setObjectName": "0xce2a38",
+          "elf_setCaption": "0x9c060b",
+          "pe_setCaption": "0xce1c7f",
+          "elf_geometry": [
+            280,
+            170,
+            61,
+            21
+          ],
+          "pe_geometry": [
+            270,
+            170,
+            61,
+            21
+          ]
+        },
+        {
+          "object": "checkBox",
+          "type": "QCheckBox",
+          "parent": "tr5_mb",
+          "offset": "0x18",
+          "caption": "Enable",
+          "elf_setObjectName": "0x9c1d20",
+          "pe_setObjectName": "0xce2ad2",
+          "elf_setCaption": "0x9c0657",
+          "pe_setCaption": "0xce1cbe",
+          "elf_geometry": [
+            270,
+            270,
+            105,
+            22
+          ],
+          "pe_geometry": [
+            260,
+            270,
+            105,
+            22
+          ]
+        },
+        {
+          "object": "line",
+          "type": "QFrame",
+          "parent": "tr5_mb",
+          "offset": "0x20",
+          "elf_setObjectName": "0x9c1db6",
+          "pe_setObjectName": "0xce2b6f",
+          "elf_geometry": [
+            0,
+            460,
+            391,
+            20
+          ],
+          "pe_geometry": [
+            0,
+            460,
+            391,
+            20
+          ]
+        },
+        {
+          "object": "pushButton_2",
+          "type": "QPushButton",
+          "parent": "tr5_mb",
+          "offset": "0x28",
+          "caption": "Apply",
+          "elf_setObjectName": "0x9c1e81",
+          "pe_setObjectName": "0xce2c51",
+          "elf_setCaption": "0x9c06a6",
+          "pe_setCaption": "0xce1cfd",
+          "elf_geometry": [
+            290,
+            500,
+            75,
+            23
+          ],
+          "pe_geometry": [
+            300,
+            500,
+            75,
+            23
+          ]
+        },
+        {
+          "object": "d1_5",
+          "type": "QLineEdit",
+          "parent": "tr5_mb",
+          "offset": "0x30",
+          "elf_setObjectName": "0x9c1f15",
+          "pe_setObjectName": "0xce2ced",
+          "elf_geometry": [
+            320,
+            80,
+            71,
+            21
+          ],
+          "pe_geometry": [
+            310,
+            80,
+            71,
+            21
+          ]
+        },
+        {
+          "object": "pushButton",
+          "type": "QPushButton",
+          "parent": "tr5_mb",
+          "offset": "0x38",
+          "caption": "Apply",
+          "elf_setObjectName": "0x9c1fa9",
+          "pe_setObjectName": "0xce2d79",
+          "elf_setCaption": "0x9c06ee",
+          "pe_setCaption": "0xce1d3c",
+          "elf_geometry": [
+            300,
+            40,
+            75,
+            23
+          ],
+          "pe_geometry": [
+            290,
+            40,
+            75,
+            23
+          ]
+        },
+        {
+          "object": "label_15",
+          "type": "QLabel",
+          "parent": "tr5_mb",
+          "offset": "0x40",
+          "caption": "MV",
+          "elf_setObjectName": "0x9c203f",
+          "pe_setObjectName": "0xce2e0f",
+          "elf_setCaption": "0x9c073a",
+          "pe_setCaption": "0xce1d7b",
+          "elf_geometry": [
+            200,
+            10,
+            51,
+            16
+          ],
+          "pe_geometry": [
+            190,
+            10,
+            51,
+            16
+          ]
+        },
+        {
+          "object": "pushButton_7",
+          "type": "QPushButton",
+          "parent": "tr5_mb",
+          "offset": "0x48",
+          "caption": "Apply BCLK",
+          "elf_setObjectName": "0x9c20d3",
+          "pe_setObjectName": "0xce2e9b",
+          "elf_setCaption": "0x9c0786",
+          "pe_setCaption": "0xce1dba",
+          "elf_geometry": [
+            300,
+            120,
+            81,
+            31
+          ],
+          "pe_geometry": [
+            290,
+            120,
+            81,
+            31
+          ]
+        },
+        {
+          "object": "layoutWidget",
+          "type": "QWidget",
+          "parent": "tr5_mb",
+          "offset": "0x50",
+          "elf_setObjectName": "0x9c2169",
+          "pe_setObjectName": "0xce2f38",
+          "elf_geometry": [
+            10,
+            41,
+            91,
+            381
+          ],
+          "pe_geometry": [
+            10,
+            41,
+            71,
+            381
+          ]
+        },
+        {
+          "object": "verticalLayout",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget",
+          "offset": "0x58",
+          "elf_setObjectName": "0x9c21fe",
+          "pe_setObjectName": "0xce2fd1"
+        },
+        {
+          "object": "label",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x60",
+          "caption": "Vcore0",
+          "layout_row": [
+            "verticalLayout",
+            0
+          ],
+          "elf_setObjectName": "0x9c2271",
+          "pe_setObjectName": "0xce3055",
+          "elf_setCaption": "0x9c07d5",
+          "pe_setCaption": "0xce1df9"
+        },
+        {
+          "object": "label_2",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x68",
+          "caption": "VSOC",
+          "layout_row": [
+            "verticalLayout",
+            1
+          ],
+          "elf_setObjectName": "0x9c22ef",
+          "pe_setObjectName": "0xce30d7",
+          "elf_setCaption": "0x9c0824",
+          "pe_setCaption": "0xce1e38"
+        },
+        {
+          "object": "label_3",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x70",
+          "caption": "VDDIO",
+          "layout_row": [
+            "verticalLayout",
+            2
+          ],
+          "elf_setObjectName": "0x9c236d",
+          "pe_setObjectName": "0xce3159",
+          "elf_setCaption": "0x9c0870",
+          "pe_setCaption": "0xce1e77"
+        },
+        {
+          "object": "label_4",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x78",
+          "caption": "1.8VPLL",
+          "layout_row": [
+            "verticalLayout",
+            3
+          ],
+          "elf_setObjectName": "0x9c23eb",
+          "pe_setObjectName": "0xce31db",
+          "elf_setCaption": "0x9c08bc",
+          "pe_setCaption": "0xce1eb6"
+        },
+        {
+          "object": "label_5",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x80",
+          "caption": "Vcore1",
+          "layout_row": [
+            "verticalLayout",
+            4
+          ],
+          "elf_setObjectName": "0x9c246c",
+          "pe_setObjectName": "0xce3260",
+          "elf_setCaption": "0x9c090b",
+          "pe_setCaption": "0xce1ef8"
+        },
+        {
+          "object": "label_6",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x88",
+          "caption": "MC Volt",
+          "layout_row": [
+            "verticalLayout",
+            5
+          ],
+          "elf_setObjectName": "0x9c24f3",
+          "pe_setObjectName": "0xce32e8",
+          "elf_setCaption": "0x9c095a",
+          "pe_setCaption": "0xce1f3a"
+        },
+        {
+          "object": "label_24",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x90",
+          "caption": "C1V0",
+          "layout_row": [
+            "verticalLayout",
+            6
+          ],
+          "elf_setObjectName": "0x9c257a",
+          "pe_setObjectName": "0xce3370",
+          "elf_setCaption": "0x9c09a9",
+          "pe_setCaption": "0xce1f7c"
+        },
+        {
+          "object": "label_36",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x98",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout",
+            7
+          ],
+          "elf_setObjectName": "0x9c2601",
+          "pe_setObjectName": "0xce33f8",
+          "elf_setCaption": "0x9c0a02",
+          "pe_setCaption": "0xce1fbe"
+        },
+        {
+          "object": "label_41",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0xa0",
+          "caption": "Core0 Offset",
+          "layout_row": [
+            "verticalLayout",
+            8
+          ],
+          "elf_setObjectName": "0x9c2688",
+          "pe_setObjectName": "0xce3480",
+          "elf_setCaption": "0x9c0a58",
+          "pe_setCaption": "0xce2000"
+        },
+        {
+          "object": "label_43",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0xa8",
+          "caption": "Soc Offset",
+          "layout_row": [
+            "verticalLayout",
+            9
+          ],
+          "elf_setObjectName": "0x9c270f",
+          "pe_setObjectName": "0xce3508",
+          "elf_setCaption": "0x9c0aae",
+          "pe_setCaption": "0xce2042"
+        },
+        {
+          "object": "label_46",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0xb0",
+          "caption": "Misc Offset",
+          "layout_row": [
+            "verticalLayout",
+            10
+          ],
+          "elf_setObjectName": "0x9c2796",
+          "pe_setObjectName": "0xce3590",
+          "elf_setCaption": "0x9c0b04",
+          "pe_setCaption": "0xce2084"
+        },
+        {
+          "object": "label_49",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0xb8",
+          "caption": "Core1 Offset",
+          "layout_row": [
+            "verticalLayout",
+            11
+          ],
+          "elf_setObjectName": "0x9c281d",
+          "pe_setObjectName": "0xce3618",
+          "elf_setCaption": "0x9c0b5a",
+          "pe_setCaption": "0xce20c6"
+        },
+        {
+          "object": "layoutWidget1",
+          "type": "QWidget",
+          "parent": "tr5_mb",
+          "offset": "0xc0",
+          "elf_setObjectName": "0x9c28a3",
+          "pe_setObjectName": "0xce3698",
+          "elf_geometry": [
+            90,
+            41,
+            61,
+            381
+          ],
+          "pe_geometry": [
+            80,
+            41,
+            61,
+            381
+          ]
+        },
+        {
+          "object": "verticalLayout_2",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget1",
+          "offset": "0xc8",
+          "elf_setObjectName": "0x9c2944",
+          "pe_setObjectName": "0xce372c"
+        },
+        {
+          "object": "label_8",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0xd0",
+          "caption": "Vcore0",
+          "layout_row": [
+            "verticalLayout_2",
+            0
+          ],
+          "elf_setObjectName": "0x9c29c0",
+          "pe_setObjectName": "0xce37b9",
+          "elf_setCaption": "0x9c0bac",
+          "pe_setCaption": "0xce2108"
+        },
+        {
+          "object": "label_9",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0xd8",
+          "caption": "VSOC",
+          "layout_row": [
+            "verticalLayout_2",
+            1
+          ],
+          "elf_setObjectName": "0x9c2a4d",
+          "pe_setObjectName": "0xce3847",
+          "elf_setCaption": "0x9c0bf7",
+          "pe_setCaption": "0xce214a"
+        },
+        {
+          "object": "label_10",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0xe0",
+          "caption": "VDDIO",
+          "layout_row": [
+            "verticalLayout_2",
+            2
+          ],
+          "elf_setObjectName": "0x9c2ada",
+          "pe_setObjectName": "0xce38d5",
+          "elf_setCaption": "0x9c0c46",
+          "pe_setCaption": "0xce218c"
+        },
+        {
+          "object": "label_11",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0xe8",
+          "caption": "1.8VPLL",
+          "layout_row": [
+            "verticalLayout_2",
+            3
+          ],
+          "elf_setObjectName": "0x9c2b67",
+          "pe_setObjectName": "0xce3963",
+          "elf_setCaption": "0x9c0c95",
+          "pe_setCaption": "0xce21ce"
+        },
+        {
+          "object": "label_12",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0xf0",
+          "caption": "Vcore1",
+          "layout_row": [
+            "verticalLayout_2",
+            4
+          ],
+          "elf_setObjectName": "0x9c2bf4",
+          "pe_setObjectName": "0xce39f1",
+          "elf_setCaption": "0x9c0ce4",
+          "pe_setCaption": "0xce2210"
+        },
+        {
+          "object": "label_14",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0xf8",
+          "caption": "MC Volt",
+          "layout_row": [
+            "verticalLayout_2",
+            5
+          ],
+          "elf_setObjectName": "0x9c2c81",
+          "pe_setObjectName": "0xce3a7f",
+          "elf_setCaption": "0x9c0d33",
+          "pe_setCaption": "0xce2252"
+        },
+        {
+          "object": "label_25",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0x100",
+          "caption": "C1V0",
+          "layout_row": [
+            "verticalLayout_2",
+            6
+          ],
+          "elf_setObjectName": "0x9c2d0e",
+          "pe_setObjectName": "0xce3b0d",
+          "elf_setCaption": "0x9c0d82",
+          "pe_setCaption": "0xce2294"
+        },
+        {
+          "object": "label_35",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0x108",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout_2",
+            7
+          ],
+          "elf_setObjectName": "0x9c2d9b",
+          "pe_setObjectName": "0xce3b9b",
+          "elf_setCaption": "0x9c0dcd",
+          "pe_setCaption": "0xce22d6"
+        },
+        {
+          "object": "label_40",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0x110",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout_2",
+            8
+          ],
+          "elf_setObjectName": "0x9c2e28",
+          "pe_setObjectName": "0xce3c29",
+          "elf_setCaption": "0x9c0e18",
+          "pe_setCaption": "0xce2318"
+        },
+        {
+          "object": "label_42",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0x118",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout_2",
+            9
+          ],
+          "elf_setObjectName": "0x9c2eb5",
+          "pe_setObjectName": "0xce3cb7",
+          "elf_setCaption": "0x9c0e63",
+          "pe_setCaption": "0xce235a"
+        },
+        {
+          "object": "label_47",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0x120",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout_2",
+            10
+          ],
+          "elf_setObjectName": "0x9c2f42",
+          "pe_setObjectName": "0xce3d43",
+          "elf_setCaption": "0x9c0eae",
+          "pe_setCaption": "0xce239c"
+        },
+        {
+          "object": "label_48",
+          "type": "QLabel",
+          "parent": "layoutWidget1",
+          "offset": "0x128",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout_2",
+            11
+          ],
+          "elf_setObjectName": "0x9c2fcf",
+          "pe_setObjectName": "0xce3dcd",
+          "elf_setCaption": "0x9c0ef9",
+          "pe_setCaption": "0xce23de"
+        },
+        {
+          "object": "layoutWidget2",
+          "type": "QWidget",
+          "parent": "tr5_mb",
+          "offset": "0x130",
+          "elf_setObjectName": "0x9c3058",
+          "pe_setObjectName": "0xce3e4c",
+          "elf_geometry": [
+            150,
+            40,
+            101,
+            391
+          ],
+          "pe_geometry": [
+            140,
+            40,
+            101,
+            391
+          ]
+        },
+        {
+          "object": "verticalLayout_3",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget2",
+          "offset": "0x138",
+          "elf_setObjectName": "0x9c30f9",
+          "pe_setObjectName": "0xce3ee0"
+        },
+        {
+          "object": "lineEdit",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x140",
+          "layout_row": [
+            "verticalLayout_3",
+            0
+          ],
+          "elf_setObjectName": "0x9c3173",
+          "pe_setObjectName": "0xce3f66"
+        },
+        {
+          "object": "lineEdit_2",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x148",
+          "layout_row": [
+            "verticalLayout_3",
+            1
+          ],
+          "elf_setObjectName": "0x9c31fe",
+          "pe_setObjectName": "0xce3fed"
+        },
+        {
+          "object": "lineEdit_3",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x150",
+          "layout_row": [
+            "verticalLayout_3",
+            2
+          ],
+          "elf_setObjectName": "0x9c3289",
+          "pe_setObjectName": "0xce4074"
+        },
+        {
+          "object": "lineEdit_4",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x158",
+          "layout_row": [
+            "verticalLayout_3",
+            3
+          ],
+          "elf_setObjectName": "0x9c3314",
+          "pe_setObjectName": "0xce40fb"
+        },
+        {
+          "object": "lineEdit_5",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x160",
+          "layout_row": [
+            "verticalLayout_3",
+            4
+          ],
+          "elf_setObjectName": "0x9c339f",
+          "pe_setObjectName": "0xce4181"
+        },
+        {
+          "object": "lineEdit_7",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x168",
+          "layout_row": [
+            "verticalLayout_3",
+            5
+          ],
+          "elf_setObjectName": "0x9c342a",
+          "pe_setObjectName": "0xce4206"
+        },
+        {
+          "object": "lineEdit_12",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x170",
+          "layout_row": [
+            "verticalLayout_3",
+            6
+          ],
+          "elf_setObjectName": "0x9c34b5",
+          "pe_setObjectName": "0xce428b"
+        },
+        {
+          "object": "lineEdit_17",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x178",
+          "layout_row": [
+            "verticalLayout_3",
+            7
+          ],
+          "elf_setObjectName": "0x9c3540",
+          "pe_setObjectName": "0xce4310"
+        },
+        {
+          "object": "lineEdit_20",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x180",
+          "layout_row": [
+            "verticalLayout_3",
+            8
+          ],
+          "elf_setObjectName": "0x9c35cb",
+          "pe_setObjectName": "0xce4395"
+        },
+        {
+          "object": "lineEdit_21",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x188",
+          "layout_row": [
+            "verticalLayout_3",
+            9
+          ],
+          "elf_setObjectName": "0x9c3656",
+          "pe_setObjectName": "0xce441a"
+        },
+        {
+          "object": "lineEdit_22",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x190",
+          "layout_row": [
+            "verticalLayout_3",
+            10
+          ],
+          "elf_setObjectName": "0x9c36e1",
+          "pe_setObjectName": "0xce449f"
+        },
+        {
+          "object": "lineEdit_23",
+          "type": "QLineEdit",
+          "parent": "layoutWidget2",
+          "offset": "0x198",
+          "layout_row": [
+            "verticalLayout_3",
+            11
+          ],
+          "elf_setObjectName": "0x9c376c",
+          "pe_setObjectName": "0xce4524"
+        },
+        {
+          "object": "layoutWidget3",
+          "type": "QWidget",
+          "parent": "tr5_mb",
+          "offset": "0x1a0",
+          "elf_setObjectName": "0x9c37f5",
+          "pe_setObjectName": "0xce45a1",
+          "elf_geometry": [
+            10,
+            502,
+            86,
+            321
+          ],
+          "pe_geometry": [
+            10,
+            502,
+            64,
+            321
+          ]
+        },
+        {
+          "object": "verticalLayout_4",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget3",
+          "offset": "0x1a8",
+          "elf_setObjectName": "0x9c3896",
+          "pe_setObjectName": "0xce4633"
+        },
+        {
+          "object": "label_16",
+          "type": "QLabel",
+          "parent": "layoutWidget3",
+          "offset": "0x1b0",
+          "caption": "VCore0 LL",
+          "layout_row": [
+            "verticalLayout_4",
+            0
+          ],
+          "elf_setObjectName": "0x9c3912",
+          "pe_setObjectName": "0xce46ba",
+          "elf_setCaption": "0x9c0f4b",
+          "pe_setCaption": "0xce2420"
+        },
+        {
+          "object": "label_17",
+          "type": "QLabel",
+          "parent": "layoutWidget3",
+          "offset": "0x1b8",
+          "caption": "VSOC LL",
+          "layout_row": [
+            "verticalLayout_4",
+            1
+          ],
+          "elf_setObjectName": "0x9c399f",
+          "pe_setObjectName": "0xce4742",
+          "elf_setCaption": "0x9c0f9d",
+          "pe_setCaption": "0xce2462"
+        },
+        {
+          "object": "label_18",
+          "type": "QLabel",
+          "parent": "layoutWidget3",
+          "offset": "0x1c0",
+          "caption": "VCore OCP",
+          "layout_row": [
+            "verticalLayout_4",
+            2
+          ],
+          "elf_setObjectName": "0x9c3a2c",
+          "pe_setObjectName": "0xce47ca",
+          "elf_setCaption": "0x9c0fec",
+          "pe_setCaption": "0xce24a4"
+        },
+        {
+          "object": "label_19",
+          "type": "QLabel",
+          "parent": "layoutWidget3",
+          "offset": "0x1c8",
+          "caption": "VSOC OCP",
+          "layout_row": [
+            "verticalLayout_4",
+            3
+          ],
+          "elf_setObjectName": "0x9c3ab9",
+          "pe_setObjectName": "0xce4852",
+          "elf_setCaption": "0x9c103b",
+          "pe_setCaption": "0xce24e6"
+        },
+        {
+          "object": "label_28",
+          "type": "QLabel",
+          "parent": "layoutWidget3",
+          "offset": "0x1d0",
+          "caption": "VCore1 LL",
+          "layout_row": [
+            "verticalLayout_4",
+            4
+          ],
+          "elf_setObjectName": "0x9c3b46",
+          "pe_setObjectName": "0xce48da",
+          "elf_setCaption": "0x9c108a",
+          "pe_setCaption": "0xce2528"
+        },
+        {
+          "object": "label_29",
+          "type": "QLabel",
+          "parent": "layoutWidget3",
+          "offset": "0x1d8",
+          "caption": "VCore1 OCP",
+          "layout_row": [
+            "verticalLayout_4",
+            5
+          ],
+          "elf_setObjectName": "0x9c3bd3",
+          "pe_setObjectName": "0xce4962",
+          "elf_setCaption": "0x9c10d9",
+          "pe_setCaption": "0xce256a"
+        },
+        {
+          "object": "label_31",
+          "type": "QLabel",
+          "parent": "layoutWidget3",
+          "offset": "0x1e0",
+          "caption": "VDDIO LL",
+          "layout_row": [
+            "verticalLayout_4",
+            6
+          ],
+          "elf_setObjectName": "0x9c3c60",
+          "pe_setObjectName": "0xce49ea",
+          "elf_setCaption": "0x9c1128",
+          "pe_setCaption": "0xce25ac"
+        },
+        {
+          "object": "label_26",
+          "type": "QLabel",
+          "parent": "layoutWidget3",
+          "offset": "0x1e8",
+          "caption": "VDDIO OCP",
+          "layout_row": [
+            "verticalLayout_4",
+            7
+          ],
+          "elf_setObjectName": "0x9c3ced",
+          "pe_setObjectName": "0xce4a72",
+          "elf_setCaption": "0x9c1181",
+          "pe_setCaption": "0xce25ee"
+        },
+        {
+          "object": "layoutWidget4",
+          "type": "QWidget",
+          "parent": "tr5_mb",
+          "offset": "0x1f0",
+          "elf_setObjectName": "0x9c3d76",
+          "pe_setObjectName": "0xce4aef",
+          "elf_geometry": [
+            80,
+            502,
+            86,
+            321
+          ],
+          "pe_geometry": [
+            80,
+            502,
+            64,
+            321
+          ]
+        },
+        {
+          "object": "verticalLayout_5",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget4",
+          "offset": "0x1f8",
+          "elf_setObjectName": "0x9c3e17",
+          "pe_setObjectName": "0xce4b81"
+        },
+        {
+          "object": "label_20",
+          "type": "QLabel",
+          "parent": "layoutWidget4",
+          "offset": "0x200",
+          "caption": "VCore0 LL",
+          "layout_row": [
+            "verticalLayout_5",
+            0
+          ],
+          "elf_setObjectName": "0x9c3e93",
+          "pe_setObjectName": "0xce4c08",
+          "elf_setCaption": "0x9c11d3",
+          "pe_setCaption": "0xce2630"
+        },
+        {
+          "object": "label_21",
+          "type": "QLabel",
+          "parent": "layoutWidget4",
+          "offset": "0x208",
+          "caption": "VSOC LL",
+          "layout_row": [
+            "verticalLayout_5",
+            1
+          ],
+          "elf_setObjectName": "0x9c3f20",
+          "pe_setObjectName": "0xce4c90",
+          "elf_setCaption": "0x9c121e",
+          "pe_setCaption": "0xce2672"
+        },
+        {
+          "object": "label_22",
+          "type": "QLabel",
+          "parent": "layoutWidget4",
+          "offset": "0x210",
+          "caption": "VCore OCP",
+          "layout_row": [
+            "verticalLayout_5",
+            2
+          ],
+          "elf_setObjectName": "0x9c3fad",
+          "pe_setObjectName": "0xce4d18",
+          "elf_setCaption": "0x9c126d",
+          "pe_setCaption": "0xce26b4"
+        },
+        {
+          "object": "label_23",
+          "type": "QLabel",
+          "parent": "layoutWidget4",
+          "offset": "0x218",
+          "caption": "VSOC OCP",
+          "layout_row": [
+            "verticalLayout_5",
+            3
+          ],
+          "elf_setObjectName": "0x9c403a",
+          "pe_setObjectName": "0xce4da0",
+          "elf_setCaption": "0x9c12bc",
+          "pe_setCaption": "0xce26f6"
+        },
+        {
+          "object": "label_27",
+          "type": "QLabel",
+          "parent": "layoutWidget4",
+          "offset": "0x220",
+          "caption": "VCore1 LL",
+          "layout_row": [
+            "verticalLayout_5",
+            4
+          ],
+          "elf_setObjectName": "0x9c40c7",
+          "pe_setObjectName": "0xce4e28",
+          "elf_setCaption": "0x9c130b",
+          "pe_setCaption": "0xce2738"
+        },
+        {
+          "object": "label_30",
+          "type": "QLabel",
+          "parent": "layoutWidget4",
+          "offset": "0x228",
+          "caption": "VCore1 OCP",
+          "layout_row": [
+            "verticalLayout_5",
+            5
+          ],
+          "elf_setObjectName": "0x9c4154",
+          "pe_setObjectName": "0xce4eb0",
+          "elf_setCaption": "0x9c135a",
+          "pe_setCaption": "0xce277a"
+        },
+        {
+          "object": "label_32",
+          "type": "QLabel",
+          "parent": "layoutWidget4",
+          "offset": "0x230",
+          "caption": "VDDIO LL",
+          "layout_row": [
+            "verticalLayout_5",
+            6
+          ],
+          "elf_setObjectName": "0x9c41e1",
+          "pe_setObjectName": "0xce4f38",
+          "elf_setCaption": "0x9c13a9",
+          "pe_setCaption": "0xce27bc"
+        },
+        {
+          "object": "label_37",
+          "type": "QLabel",
+          "parent": "layoutWidget4",
+          "offset": "0x238",
+          "caption": "VDDIO OCP",
+          "layout_row": [
+            "verticalLayout_5",
+            7
+          ],
+          "elf_setObjectName": "0x9c426e",
+          "pe_setObjectName": "0xce4fc0",
+          "elf_setCaption": "0x9c13f4",
+          "pe_setCaption": "0xce27fe"
+        },
+        {
+          "object": "layoutWidget5",
+          "type": "QWidget",
+          "parent": "tr5_mb",
+          "offset": "0x240",
+          "elf_setObjectName": "0x9c42f7",
+          "pe_setObjectName": "0xce503d",
+          "elf_geometry": [
+            150,
+            490,
+            101,
+            341
+          ],
+          "pe_geometry": [
+            150,
+            490,
+            101,
+            341
+          ]
+        },
+        {
+          "object": "verticalLayout_6",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget5",
+          "offset": "0x248",
+          "elf_setObjectName": "0x9c4398",
+          "pe_setObjectName": "0xce50d1"
+        },
+        {
+          "object": "lineEdit_8",
+          "type": "QLineEdit",
+          "parent": "layoutWidget5",
+          "offset": "0x250",
+          "layout_row": [
+            "verticalLayout_6",
+            0
+          ],
+          "elf_setObjectName": "0x9c4412",
+          "pe_setObjectName": "0xce5155"
+        },
+        {
+          "object": "lineEdit_9",
+          "type": "QLineEdit",
+          "parent": "layoutWidget5",
+          "offset": "0x258",
+          "layout_row": [
+            "verticalLayout_6",
+            1
+          ],
+          "elf_setObjectName": "0x9c449d",
+          "pe_setObjectName": "0xce51cc"
+        },
+        {
+          "object": "lineEdit_10",
+          "type": "QLineEdit",
+          "parent": "layoutWidget5",
+          "offset": "0x260",
+          "layout_row": [
+            "verticalLayout_6",
+            2
+          ],
+          "elf_setObjectName": "0x9c4528",
+          "pe_setObjectName": "0xce5246"
+        },
+        {
+          "object": "lineEdit_11",
+          "type": "QLineEdit",
+          "parent": "layoutWidget5",
+          "offset": "0x268",
+          "layout_row": [
+            "verticalLayout_6",
+            3
+          ],
+          "elf_setObjectName": "0x9c45b3",
+          "pe_setObjectName": "0xce52c3"
+        },
+        {
+          "object": "lineEdit_13",
+          "type": "QLineEdit",
+          "parent": "layoutWidget5",
+          "offset": "0x270",
+          "layout_row": [
+            "verticalLayout_6",
+            4
+          ],
+          "elf_setObjectName": "0x9c463e",
+          "pe_setObjectName": "0xce5340"
+        },
+        {
+          "object": "lineEdit_14",
+          "type": "QLineEdit",
+          "parent": "layoutWidget5",
+          "offset": "0x278",
+          "layout_row": [
+            "verticalLayout_6",
+            5
+          ],
+          "elf_setObjectName": "0x9c46c9",
+          "pe_setObjectName": "0xce53bd"
+        },
+        {
+          "object": "lineEdit_15",
+          "type": "QLineEdit",
+          "parent": "layoutWidget5",
+          "offset": "0x280",
+          "layout_row": [
+            "verticalLayout_6",
+            6
+          ],
+          "elf_setObjectName": "0x9c4754",
+          "pe_setObjectName": "0xce543a"
+        },
+        {
+          "object": "lineEdit_18",
+          "type": "QLineEdit",
+          "parent": "layoutWidget5",
+          "offset": "0x288",
+          "layout_row": [
+            "verticalLayout_6",
+            7
+          ],
+          "elf_setObjectName": "0x9c47df",
+          "pe_setObjectName": "0xce54b7"
+        }
+      ]
+    },
+    "tr5_mb2": {
+      "counts_per_build": {
+        "QWidget": 7,
+        "QVBoxLayout": 6,
+        "QLabel": 31,
+        "QLineEdit": 16,
+        "QCheckBox": 1,
+        "QPushButton": 3,
+        "QFrame": 1
+      },
+      "named_objects_including_panel": 65,
+      "ui_member_count": 64,
+      "original": {
+        "elf": {
+          "setup": {
+            "rva": "0x9c9ee0",
+            "size": 13958,
+            "sha256": "46eae859fde4004f50a6f775d48086378ea0bc5bf71c6dbd603961e73120097d"
+          },
+          "retranslate": {
+            "rva": "0x9c8ee0",
+            "size": 4082,
+            "sha256": "f8420d56d25b97b7ed8641e201fd6b1c17a0ac5169f4118b65cc858d9c8d8c58"
+          },
+          "connect_slots_by_name": "0x9cc2b1",
+          "observed_setup_size": [
+            407,
+            613
+          ],
+          "qt_meta": {
+            "static_metaobject": "0x1c2a100",
+            "string_data": "0x168a340",
+            "method_data": "0x168a280",
+            "revision": 8,
+            "dispatcher": "0xa79950",
+            "vtable": "0x1c29ef8",
+            "close_vtable_offset": "0x108",
+            "methods": [
+              {
+                "index": 0,
+                "name": "refresh",
+                "rva": "0x9cd670",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 1,
+                "name": "on_pushButton_clicked",
+                "rva": "0x9ce3e0",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 2,
+                "name": "on_pushButton_2_clicked",
+                "rva": "0x9cf6d0",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 3,
+                "name": "closeEvent",
+                "rva": "0x9cd660",
+                "stop": "original closeEvent returned"
+              }
+            ],
+            "dispatcher_bytes": {
+              "rva": "0xa79950",
+              "size": 86,
+              "sha256": "8ffb2125b0c1eefed478ac313383a5a036254312bc2326984832622cfc18977c"
+            }
+          },
+          "entries": {
+            "constructor": {
+              "function": {
+                "rva": "0x9ce260",
+                "size": 381,
+                "sha256": "64f6f9d58cbc263f4f6ecda89d6447a84b8535302f132a236f9bb065bec4aa9f"
+              },
+              "direct_refresh": [
+                "0x9ce340"
+              ],
+              "notice_calls": [],
+              "literals": {
+                "TR5 MB": "0x9ce2d9"
+              },
+              "direct_qt_calls": {
+                "QWidget.setHidden": [
+                  "0x9ce37a",
+                  "0x9ce392"
+                ]
+              }
+            },
+            "refresh": {
+              "function": {
+                "rva": "0x9cd670",
+                "size": 3049,
+                "sha256": "4a2a25a3cebcf7c2eb91bf801493cbb4b6dd5f1f4877fa11e89b37ba714e64d0"
+              },
+              "direct_refresh": [],
+              "notice_calls": [],
+              "literals": {},
+              "direct_qt_calls": {
+                "QLabel.setText": [
+                  "0x9cdb90",
+                  "0x9cdbd9",
+                  "0x9cdc23",
+                  "0x9cdc6d",
+                  "0x9cdcb7",
+                  "0x9cdd01",
+                  "0x9cdd4b",
+                  "0x9cdd96",
+                  "0x9cdde0",
+                  "0x9cde2a",
+                  "0x9cde74",
+                  "0x9cdebe",
+                  "0x9cdf0b",
+                  "0x9cdf58"
+                ],
+                "QLineEdit.setText": [
+                  "0x9cd6ce",
+                  "0x9cd727"
+                ],
+                "QAbstractButton.setChecked": [
+                  "0x9cdfa9",
+                  "0x9cdff2"
+                ]
+              }
+            },
+            "first_apply": {
+              "function": {
+                "rva": "0x9ce3e0",
+                "size": 4841,
+                "sha256": "01b30a5d1ff3770f7b1b8855e3b575a574e233c811587ccd7d879d4f2775fae3"
+              },
+              "direct_refresh": [
+                "0x9cf06d"
+              ],
+              "notice_calls": [
+                "0x9cf01f"
+              ],
+              "literals": {
+                "Applied!": "0x9cefdd",
+                "Write": "0x9cefee"
+              },
+              "direct_qt_calls": {
+                "QLineEdit.text": [
+                  "0x9ce419",
+                  "0x9ce478",
+                  "0x9ce520",
+                  "0x9ce582",
+                  "0x9ce62a",
+                  "0x9ce68c",
+                  "0x9ce734",
+                  "0x9ce796",
+                  "0x9ce83e",
+                  "0x9ce882",
+                  "0x9ce93f",
+                  "0x9ce983",
+                  "0x9cea17",
+                  "0x9cea57",
+                  "0x9cead6",
+                  "0x9ceb1a",
+                  "0x9cebaa",
+                  "0x9cebee",
+                  "0x9cec38",
+                  "0x9cec7e",
+                  "0x9cecc2",
+                  "0x9ced0c",
+                  "0x9ced52",
+                  "0x9ced96",
+                  "0x9cede0",
+                  "0x9cee26",
+                  "0x9cee6a",
+                  "0x9ceeb4"
+                ],
+                "QAbstractButton.isChecked": [
+                  "0x9cef4b"
+                ]
+              }
+            },
+            "second_apply": {
+              "function": {
+                "rva": "0x9cf6d0",
+                "size": 907,
+                "sha256": "753abb74dff3e4ab471ca55a835cc7e8e0df679d358abc8679c27d072721b85b"
+              },
+              "direct_refresh": [
+                "0x9cf914"
+              ],
+              "notice_calls": [
+                "0x9cf8c8"
+              ],
+              "literals": {
+                "Applied!": "0x9cf891",
+                "Write": "0x9cf8a2"
+              },
+              "direct_qt_calls": {
+                "QLineEdit.text": [
+                  "0x9cf74f",
+                  "0x9cf792",
+                  "0x9cf7e4",
+                  "0x9cf82b"
+                ]
+              }
+            }
+          }
+        },
+        "pe": {
+          "setup": {
+            "rva": "0xce7e00",
+            "size": 8815,
+            "sha256": "d5327d13a35e9ba547b48240b07183aabf8953359629b4608b351201c14e9c35"
+          },
+          "retranslate": {
+            "rva": "0xce74b0",
+            "size": 2373,
+            "sha256": "8586e56568880cd0bf7a54e6b271bb7864a6d33c31a8101d886cd761aa1466c5"
+          },
+          "connect_slots_by_name": "0xcea068",
+          "observed_setup_size": [
+            407,
+            613
+          ],
+          "qt_meta": {
+            "static_metaobject": "0x4517850",
+            "string_data": "0x4517720",
+            "method_data": "0x10a1110",
+            "revision": 8,
+            "dispatcher": "0xd9dcc0",
+            "vtable": "0x1084ee8",
+            "close_vtable_offset": "0xf0",
+            "methods": [
+              {
+                "index": 0,
+                "name": "refresh",
+                "rva": "0xce67a0",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 1,
+                "name": "on_pushButton_clicked",
+                "rva": "0xce5c90",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 2,
+                "name": "on_pushButton_2_clicked",
+                "rva": "0xce5750",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 3,
+                "name": "on_pushButton_7_clicked",
+                "rva": "0xce5a30",
+                "stop": "entered original slot"
+              },
+              {
+                "index": 4,
+                "name": "closeEvent",
+                "rva": "0x1d1bc0",
+                "stop": "original closeEvent returned"
+              }
+            ],
+            "dispatcher_bytes": {
+              "rva": "0xd9dcc0",
+              "size": 71,
+              "sha256": "18f442ff2365b65402fa3d87264d67b5c9ac5a31cc598dedf15ff8ffa51c0d0a"
+            }
+          },
+          "entries": {
+            "constructor": {
+              "function": {
+                "rva": "0xce5520",
+                "size": 422,
+                "sha256": "e3c34774fea8901c671d726e914c7d868ba679abfa6f8cfaeca5c9bd67bd8811"
+              },
+              "direct_refresh": [
+                "0xce56b2"
+              ],
+              "notice_calls": [],
+              "literals": {
+                "TR5 MB": "0xce562f"
+              },
+              "direct_qt_calls": {
+                "QWidget.setHidden": [
+                  "0xce5684",
+                  "0xce569a"
+                ]
+              }
+            },
+            "refresh": {
+              "function": {
+                "rva": "0xce67a0",
+                "size": 3336,
+                "sha256": "9c5ab91c6595d36478b0c87b0dcac4d1f81c533bdb95b6c014df0abf9eff8241"
+              },
+              "direct_refresh": [],
+              "notice_calls": [],
+              "literals": {},
+              "direct_qt_calls": {
+                "QLabel.setText": [
+                  "0xce70f5",
+                  "0xce7134",
+                  "0xce7173",
+                  "0xce71b2",
+                  "0xce71f1",
+                  "0xce7230",
+                  "0xce726f",
+                  "0xce72ae",
+                  "0xce72ed",
+                  "0xce732c",
+                  "0xce736b",
+                  "0xce73aa",
+                  "0xce73ec",
+                  "0xce742e"
+                ],
+                "QLineEdit.text": [
+                  "0xce68c2",
+                  "0xce6992",
+                  "0xce6a37",
+                  "0xce6af6",
+                  "0xce6b8a",
+                  "0xce6c4b",
+                  "0xce6ce1",
+                  "0xce6da0",
+                  "0xce6e34",
+                  "0xce6f09",
+                  "0xce6f7e",
+                  "0xce702b",
+                  "0xce7086"
+                ],
+                "QLineEdit.setText": [
+                  "0xce6813",
+                  "0xce6852",
+                  "0xce6899"
+                ],
+                "QAbstractButton.setChecked": [
+                  "0xce7467"
+                ]
+              }
+            },
+            "first_apply": {
+              "function": {
+                "rva": "0xce5c90",
+                "size": 2823,
+                "sha256": "f0ca7ab49ad2ec506d20f8b54f6fca2a01f7f5b3abe3a3de62ed39a7602b9fe1"
+              },
+              "direct_refresh": [
+                "0xce674a"
+              ],
+              "notice_calls": [
+                "0xce672b"
+              ],
+              "literals": {
+                "Applied!": "0xce66eb",
+                "Write": "0xce6701"
+              },
+              "direct_qt_calls": {
+                "QLineEdit.text": [
+                  "0xce5cbd",
+                  "0xce5d0a",
+                  "0xce5d8c",
+                  "0xce5dd2",
+                  "0xce5e54",
+                  "0xce5e94",
+                  "0xce5f16",
+                  "0xce5f58",
+                  "0xce5fda",
+                  "0xce600a",
+                  "0xce60a2",
+                  "0xce60d2",
+                  "0xce615d",
+                  "0xce6189",
+                  "0xce61eb",
+                  "0xce6217",
+                  "0xce6286",
+                  "0xce62b6",
+                  "0xce62eb",
+                  "0xce636f",
+                  "0xce639f",
+                  "0xce63d4",
+                  "0xce6458",
+                  "0xce6488",
+                  "0xce64bd",
+                  "0xce6541",
+                  "0xce6571",
+                  "0xce65a6"
+                ],
+                "QAbstractButton.isChecked": [
+                  "0xce6666"
+                ]
+              }
+            },
+            "second_apply": {
+              "function": {
+                "rva": "0xce5750",
+                "size": 724,
+                "sha256": "6c0a7609e48166dbfba492f1d61b5e127831be56b884c291549735ac2d21d4da"
+              },
+              "direct_refresh": [],
+              "notice_calls": [
+                "0xce59c9"
+              ],
+              "literals": {
+                "Applied!": "0xce597d",
+                "Write": "0xce5996"
+              },
+              "direct_qt_calls": {
+                "QLabel.setText": [
+                  "0xce586a",
+                  "0xce5933"
+                ],
+                "QLineEdit.text": [
+                  "0xce57c6",
+                  "0xce57fc",
+                  "0xce5893",
+                  "0xce58c9"
+                ]
+              }
+            },
+            "clock_apply": {
+              "function": {
+                "rva": "0xce5a30",
+                "size": 593,
+                "sha256": "20d5d3161a63c8b42331e545971598341a499c42d9d085107e669b859ab42333"
+              },
+              "direct_refresh": [],
+              "notice_calls": [],
+              "literals": {},
+              "direct_qt_calls": {
+                "QLineEdit.text": [
+                  "0xce5a5d",
+                  "0xce5b4d",
+                  "0xce5b81"
+                ],
+                "QLineEdit.setText": [
+                  "0xce5acf",
+                  "0xce5bfe",
+                  "0xce5c47"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "rows": [
+        {
+          "section": "first_apply",
+          "row": 0,
+          "caption": "Vcore0",
+          "caption_widget": "label",
+          "display_widget": "label_8",
+          "display_initial_text": "Vcore0",
+          "edit_widget": "lineEdit",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "first_apply",
+          "row": 1,
+          "caption": "VSOC",
+          "caption_widget": "label_2",
+          "display_widget": "label_9",
+          "display_initial_text": "VSOC",
+          "edit_widget": "lineEdit_2",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "first_apply",
+          "row": 2,
+          "caption": "VDDIO",
+          "caption_widget": "label_3",
+          "display_widget": "label_10",
+          "display_initial_text": "VDDIO",
+          "edit_widget": "lineEdit_3",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "first_apply",
+          "row": 3,
+          "caption": "1.8VPLL",
+          "caption_widget": "label_4",
+          "display_widget": "label_11",
+          "display_initial_text": "1.8VPLL",
+          "edit_widget": "lineEdit_4",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "first_apply",
+          "row": 4,
+          "caption": "Vcore1",
+          "caption_widget": "label_5",
+          "display_widget": "label_12",
+          "display_initial_text": "Vcore1",
+          "edit_widget": "lineEdit_5",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "first_apply",
+          "row": 5,
+          "caption": "MC Volt",
+          "caption_widget": "label_6",
+          "display_widget": "label_14",
+          "display_initial_text": "MC Volt",
+          "edit_widget": "lineEdit_7",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "first_apply",
+          "row": 6,
+          "caption": "C1V0",
+          "caption_widget": "label_24",
+          "display_widget": "label_25",
+          "display_initial_text": "C1V0",
+          "edit_widget": "lineEdit_12",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "first_apply",
+          "row": 7,
+          "caption": "TMC",
+          "caption_widget": "label_36",
+          "display_widget": "label_35",
+          "display_initial_text": "TMC",
+          "edit_widget": "lineEdit_17",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "first_apply",
+          "row": 8,
+          "caption": "Core0 Offset",
+          "caption_widget": "label_41",
+          "display_widget": "label_40",
+          "display_initial_text": "TMC",
+          "edit_widget": "lineEdit_20",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "first_apply",
+          "row": 9,
+          "caption": "Soc Offset",
+          "caption_widget": "label_43",
+          "display_widget": "label_42",
+          "display_initial_text": "TMC",
+          "edit_widget": "lineEdit_21",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "first_apply",
+          "row": 10,
+          "caption": "Misc Offset",
+          "caption_widget": "label_46",
+          "display_widget": "label_47",
+          "display_initial_text": "TMC",
+          "edit_widget": "lineEdit_22",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "first_apply",
+          "row": 11,
+          "caption": "Core1 Offset",
+          "caption_widget": "label_49",
+          "display_widget": "label_48",
+          "display_initial_text": "TMC",
+          "edit_widget": "lineEdit_23",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "named_first"
+        },
+        {
+          "section": "second_apply",
+          "row": 0,
+          "caption": "VCore0 LL",
+          "caption_widget": "label_16",
+          "display_widget": "label_20",
+          "display_initial_text": "VCore0 LL",
+          "edit_widget": "lineEdit_8",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "second_ll"
+        },
+        {
+          "section": "second_apply",
+          "row": 1,
+          "caption": "VCore1 LL",
+          "caption_widget": "label_28",
+          "display_widget": "label_27",
+          "display_initial_text": "VCore1 LL",
+          "edit_widget": "lineEdit_13",
+          "through_R6": "ELF edit and label covered. Windows post-clock refresh/edit publication partial at baseline.",
+          "baseline_reference": "second_ll"
+        }
+      ],
+      "objects": [
+        {
+          "object": "tr5_mb2",
+          "type": "QWidget",
+          "parent": null,
+          "title": "Form",
+          "elf_setObjectName": "0x9c9f5a",
+          "pe_setObjectName": "0xce7e6c"
+        },
+        {
+          "object": "layoutWidget",
+          "type": "QWidget",
+          "parent": "tr5_mb2",
+          "offset": "0x0",
+          "elf_setObjectName": "0x9c9fda",
+          "pe_setObjectName": "0xce7ef0",
+          "elf_geometry": [
+            90,
+            41,
+            61,
+            381
+          ],
+          "pe_geometry": [
+            80,
+            41,
+            61,
+            381
+          ]
+        },
+        {
+          "object": "verticalLayout_2",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget",
+          "offset": "0x8",
+          "elf_setObjectName": "0x9ca087",
+          "pe_setObjectName": "0xce7f86"
+        },
+        {
+          "object": "label_8",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x10",
+          "caption": "Vcore0",
+          "layout_row": [
+            "verticalLayout_2",
+            0
+          ],
+          "elf_setObjectName": "0x9ca0fa",
+          "pe_setObjectName": "0xce8009",
+          "elf_setCaption": "0x9c8f83",
+          "pe_setCaption": "0xce7531"
+        },
+        {
+          "object": "label_9",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x18",
+          "caption": "VSOC",
+          "layout_row": [
+            "verticalLayout_2",
+            1
+          ],
+          "elf_setObjectName": "0x9ca178",
+          "pe_setObjectName": "0xce808a",
+          "elf_setCaption": "0x9c8fd2",
+          "pe_setCaption": "0xce7570"
+        },
+        {
+          "object": "label_10",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x20",
+          "caption": "VDDIO",
+          "layout_row": [
+            "verticalLayout_2",
+            2
+          ],
+          "elf_setObjectName": "0x9ca1f6",
+          "pe_setObjectName": "0xce810b",
+          "elf_setCaption": "0x9c901e",
+          "pe_setCaption": "0xce75af"
+        },
+        {
+          "object": "label_11",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x28",
+          "caption": "1.8VPLL",
+          "layout_row": [
+            "verticalLayout_2",
+            3
+          ],
+          "elf_setObjectName": "0x9ca274",
+          "pe_setObjectName": "0xce818c",
+          "elf_setCaption": "0x9c906a",
+          "pe_setCaption": "0xce75ee"
+        },
+        {
+          "object": "label_12",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x30",
+          "caption": "Vcore1",
+          "layout_row": [
+            "verticalLayout_2",
+            4
+          ],
+          "elf_setObjectName": "0x9ca2f2",
+          "pe_setObjectName": "0xce820d",
+          "elf_setCaption": "0x9c90b6",
+          "pe_setCaption": "0xce762d"
+        },
+        {
+          "object": "label_14",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x38",
+          "caption": "MC Volt",
+          "layout_row": [
+            "verticalLayout_2",
+            5
+          ],
+          "elf_setObjectName": "0x9ca370",
+          "pe_setObjectName": "0xce828e",
+          "elf_setCaption": "0x9c9102",
+          "pe_setCaption": "0xce766c"
+        },
+        {
+          "object": "label_25",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x40",
+          "caption": "C1V0",
+          "layout_row": [
+            "verticalLayout_2",
+            6
+          ],
+          "elf_setObjectName": "0x9ca3ee",
+          "pe_setObjectName": "0xce830f",
+          "elf_setCaption": "0x9c914e",
+          "pe_setCaption": "0xce76ab"
+        },
+        {
+          "object": "label_35",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x48",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout_2",
+            7
+          ],
+          "elf_setObjectName": "0x9ca46c",
+          "pe_setObjectName": "0xce8390",
+          "elf_setCaption": "0x9c91a4",
+          "pe_setCaption": "0xce76ea"
+        },
+        {
+          "object": "label_40",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x50",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout_2",
+            8
+          ],
+          "elf_setObjectName": "0x9ca4ea",
+          "pe_setObjectName": "0xce8411",
+          "elf_setCaption": "0x9c91f3",
+          "pe_setCaption": "0xce7729"
+        },
+        {
+          "object": "label_42",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x58",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout_2",
+            9
+          ],
+          "elf_setObjectName": "0x9ca568",
+          "pe_setObjectName": "0xce8492",
+          "elf_setCaption": "0x9c9242",
+          "pe_setCaption": "0xce7768"
+        },
+        {
+          "object": "label_47",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x60",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout_2",
+            10
+          ],
+          "elf_setObjectName": "0x9ca5e6",
+          "pe_setObjectName": "0xce8513",
+          "elf_setCaption": "0x9c9291",
+          "pe_setCaption": "0xce77a7"
+        },
+        {
+          "object": "label_48",
+          "type": "QLabel",
+          "parent": "layoutWidget",
+          "offset": "0x68",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout_2",
+            11
+          ],
+          "elf_setObjectName": "0x9ca664",
+          "pe_setObjectName": "0xce8594",
+          "elf_setCaption": "0x9c92e0",
+          "pe_setCaption": "0xce77e6"
+        },
+        {
+          "object": "layoutWidget_3",
+          "type": "QWidget",
+          "parent": "tr5_mb2",
+          "offset": "0x70",
+          "elf_setObjectName": "0x9ca6e1",
+          "pe_setObjectName": "0xce860e",
+          "elf_geometry": [
+            10,
+            41,
+            91,
+            381
+          ],
+          "pe_geometry": [
+            10,
+            41,
+            71,
+            381
+          ]
+        },
+        {
+          "object": "verticalLayout",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget_3",
+          "offset": "0x78",
+          "elf_setObjectName": "0x9ca776",
+          "pe_setObjectName": "0xce8698"
+        },
+        {
+          "object": "label",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0x80",
+          "caption": "Vcore0",
+          "layout_row": [
+            "verticalLayout",
+            0
+          ],
+          "elf_setObjectName": "0x9ca7ec",
+          "pe_setObjectName": "0xce871f",
+          "elf_setCaption": "0x9c9332",
+          "pe_setCaption": "0xce7828"
+        },
+        {
+          "object": "label_2",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0x88",
+          "caption": "VSOC",
+          "layout_row": [
+            "verticalLayout",
+            1
+          ],
+          "elf_setObjectName": "0x9ca873",
+          "pe_setObjectName": "0xce8799",
+          "elf_setCaption": "0x9c937d",
+          "pe_setCaption": "0xce786a"
+        },
+        {
+          "object": "label_3",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0x90",
+          "caption": "VDDIO",
+          "layout_row": [
+            "verticalLayout",
+            2
+          ],
+          "elf_setObjectName": "0x9ca8fa",
+          "pe_setObjectName": "0xce8813",
+          "elf_setCaption": "0x9c93cc",
+          "pe_setCaption": "0xce78ac"
+        },
+        {
+          "object": "label_4",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0x98",
+          "caption": "1.8VPLL",
+          "layout_row": [
+            "verticalLayout",
+            3
+          ],
+          "elf_setObjectName": "0x9ca981",
+          "pe_setObjectName": "0xce888d",
+          "elf_setCaption": "0x9c941b",
+          "pe_setCaption": "0xce78ee"
+        },
+        {
+          "object": "label_5",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0xa0",
+          "caption": "Vcore1",
+          "layout_row": [
+            "verticalLayout",
+            4
+          ],
+          "elf_setObjectName": "0x9caa08",
+          "pe_setObjectName": "0xce8907",
+          "elf_setCaption": "0x9c946a",
+          "pe_setCaption": "0xce7930"
+        },
+        {
+          "object": "label_6",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0xa8",
+          "caption": "MC Volt",
+          "layout_row": [
+            "verticalLayout",
+            5
+          ],
+          "elf_setObjectName": "0x9caa8f",
+          "pe_setObjectName": "0xce8981",
+          "elf_setCaption": "0x9c94b9",
+          "pe_setCaption": "0xce7972"
+        },
+        {
+          "object": "label_24",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0xb0",
+          "caption": "C1V0",
+          "layout_row": [
+            "verticalLayout",
+            6
+          ],
+          "elf_setObjectName": "0x9cab16",
+          "pe_setObjectName": "0xce89fb",
+          "elf_setCaption": "0x9c9508",
+          "pe_setCaption": "0xce79b4"
+        },
+        {
+          "object": "label_36",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0xb8",
+          "caption": "TMC",
+          "layout_row": [
+            "verticalLayout",
+            7
+          ],
+          "elf_setObjectName": "0x9cab9d",
+          "pe_setObjectName": "0xce8a75",
+          "elf_setCaption": "0x9c9553",
+          "pe_setCaption": "0xce79f6"
+        },
+        {
+          "object": "label_41",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0xc0",
+          "caption": "Core0 Offset",
+          "layout_row": [
+            "verticalLayout",
+            8
+          ],
+          "elf_setObjectName": "0x9cac24",
+          "pe_setObjectName": "0xce8aef",
+          "elf_setCaption": "0x9c95a2",
+          "pe_setCaption": "0xce7a38"
+        },
+        {
+          "object": "label_43",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0xc8",
+          "caption": "Soc Offset",
+          "layout_row": [
+            "verticalLayout",
+            9
+          ],
+          "elf_setObjectName": "0x9cacab",
+          "pe_setObjectName": "0xce8b69",
+          "elf_setCaption": "0x9c95f1",
+          "pe_setCaption": "0xce7a7a"
+        },
+        {
+          "object": "label_46",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0xd0",
+          "caption": "Misc Offset",
+          "layout_row": [
+            "verticalLayout",
+            10
+          ],
+          "elf_setObjectName": "0x9cad32",
+          "pe_setObjectName": "0xce8be3",
+          "elf_setCaption": "0x9c9640",
+          "pe_setCaption": "0xce7abc"
+        },
+        {
+          "object": "label_49",
+          "type": "QLabel",
+          "parent": "layoutWidget_3",
+          "offset": "0xd8",
+          "caption": "Core1 Offset",
+          "layout_row": [
+            "verticalLayout",
+            11
+          ],
+          "elf_setObjectName": "0x9cadb9",
+          "pe_setObjectName": "0xce8c5d",
+          "elf_setCaption": "0x9c968f",
+          "pe_setCaption": "0xce7afe"
+        },
+        {
+          "object": "d1_5",
+          "type": "QLineEdit",
+          "parent": "tr5_mb2",
+          "offset": "0xe0",
+          "elf_setObjectName": "0x9cae3d",
+          "pe_setObjectName": "0xce8ce1",
+          "elf_geometry": [
+            320,
+            80,
+            71,
+            21
+          ],
+          "pe_geometry": [
+            310,
+            80,
+            71,
+            21
+          ]
+        },
+        {
+          "object": "layoutWidget_4",
+          "type": "QWidget",
+          "parent": "tr5_mb2",
+          "offset": "0xe8",
+          "elf_setObjectName": "0x9caedc",
+          "pe_setObjectName": "0xce8d83",
+          "elf_geometry": [
+            150,
+            40,
+            101,
+            391
+          ],
+          "pe_geometry": [
+            140,
+            40,
+            101,
+            391
+          ]
+        },
+        {
+          "object": "verticalLayout_3",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget_4",
+          "offset": "0xf0",
+          "elf_setObjectName": "0x9caf7d",
+          "pe_setObjectName": "0xce8e1f"
+        },
+        {
+          "object": "lineEdit",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0xf8",
+          "layout_row": [
+            "verticalLayout_3",
+            0
+          ],
+          "elf_setObjectName": "0x9caff7",
+          "pe_setObjectName": "0xce8e9b"
+        },
+        {
+          "object": "lineEdit_2",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0x100",
+          "layout_row": [
+            "verticalLayout_3",
+            1
+          ],
+          "elf_setObjectName": "0x9cb082",
+          "pe_setObjectName": "0xce8f18"
+        },
+        {
+          "object": "lineEdit_3",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0x108",
+          "layout_row": [
+            "verticalLayout_3",
+            2
+          ],
+          "elf_setObjectName": "0x9cb10d",
+          "pe_setObjectName": "0xce8f95"
+        },
+        {
+          "object": "lineEdit_4",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0x110",
+          "layout_row": [
+            "verticalLayout_3",
+            3
+          ],
+          "elf_setObjectName": "0x9cb198",
+          "pe_setObjectName": "0xce9012"
+        },
+        {
+          "object": "lineEdit_5",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0x118",
+          "layout_row": [
+            "verticalLayout_3",
+            4
+          ],
+          "elf_setObjectName": "0x9cb223",
+          "pe_setObjectName": "0xce908f"
+        },
+        {
+          "object": "lineEdit_7",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0x120",
+          "layout_row": [
+            "verticalLayout_3",
+            5
+          ],
+          "elf_setObjectName": "0x9cb2ae",
+          "pe_setObjectName": "0xce910c"
+        },
+        {
+          "object": "lineEdit_12",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0x128",
+          "layout_row": [
+            "verticalLayout_3",
+            6
+          ],
+          "elf_setObjectName": "0x9cb339",
+          "pe_setObjectName": "0xce9187"
+        },
+        {
+          "object": "lineEdit_17",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0x130",
+          "layout_row": [
+            "verticalLayout_3",
+            7
+          ],
+          "elf_setObjectName": "0x9cb3c4",
+          "pe_setObjectName": "0xce9200"
+        },
+        {
+          "object": "lineEdit_20",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0x138",
+          "layout_row": [
+            "verticalLayout_3",
+            8
+          ],
+          "elf_setObjectName": "0x9cb44f",
+          "pe_setObjectName": "0xce9279"
+        },
+        {
+          "object": "lineEdit_21",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0x140",
+          "layout_row": [
+            "verticalLayout_3",
+            9
+          ],
+          "elf_setObjectName": "0x9cb4da",
+          "pe_setObjectName": "0xce92f2"
+        },
+        {
+          "object": "lineEdit_22",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0x148",
+          "layout_row": [
+            "verticalLayout_3",
+            10
+          ],
+          "elf_setObjectName": "0x9cb565",
+          "pe_setObjectName": "0xce936b"
+        },
+        {
+          "object": "lineEdit_23",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_4",
+          "offset": "0x150",
+          "layout_row": [
+            "verticalLayout_3",
+            11
+          ],
+          "elf_setObjectName": "0x9cb5f0",
+          "pe_setObjectName": "0xce93e4"
+        },
+        {
+          "object": "checkBox",
+          "type": "QCheckBox",
+          "parent": "tr5_mb2",
+          "offset": "0x158",
+          "caption": "Enable",
+          "elf_setObjectName": "0x9cb677",
+          "pe_setObjectName": "0xce9467",
+          "elf_setCaption": "0x9c96de",
+          "pe_setCaption": "0xce7b40",
+          "elf_geometry": [
+            270,
+            270,
+            105,
+            22
+          ],
+          "pe_geometry": [
+            260,
+            270,
+            105,
+            22
+          ]
+        },
+        {
+          "object": "d1_6",
+          "type": "QLineEdit",
+          "parent": "tr5_mb2",
+          "offset": "0x160",
+          "elf_setObjectName": "0x9cb714",
+          "pe_setObjectName": "0xce94f4",
+          "elf_geometry": [
+            320,
+            170,
+            71,
+            21
+          ],
+          "pe_geometry": [
+            310,
+            170,
+            71,
+            21
+          ]
+        },
+        {
+          "object": "label_44",
+          "type": "QLabel",
+          "parent": "tr5_mb2",
+          "offset": "0x168",
+          "caption": "CLK1",
+          "elf_setObjectName": "0x9cb7b3",
+          "pe_setObjectName": "0xce9592",
+          "elf_setCaption": "0x9c972d",
+          "pe_setCaption": "0xce7b82",
+          "elf_geometry": [
+            280,
+            80,
+            61,
+            21
+          ],
+          "pe_geometry": [
+            270,
+            80,
+            61,
+            21
+          ]
+        },
+        {
+          "object": "pushButton",
+          "type": "QPushButton",
+          "parent": "tr5_mb2",
+          "offset": "0x170",
+          "caption": "Apply",
+          "elf_setObjectName": "0x9cb850",
+          "pe_setObjectName": "0xce962d",
+          "elf_setCaption": "0x9c977f",
+          "pe_setCaption": "0xce7bc4",
+          "elf_geometry": [
+            300,
+            40,
+            75,
+            23
+          ],
+          "pe_geometry": [
+            290,
+            40,
+            75,
+            23
+          ]
+        },
+        {
+          "object": "label_15",
+          "type": "QLabel",
+          "parent": "tr5_mb2",
+          "offset": "0x178",
+          "caption": "MV",
+          "elf_setObjectName": "0x9cb8ef",
+          "pe_setObjectName": "0xce96ca",
+          "elf_setCaption": "0x9c97ce",
+          "pe_setCaption": "0xce7c06",
+          "elf_geometry": [
+            190,
+            10,
+            51,
+            16
+          ],
+          "pe_geometry": [
+            190,
+            10,
+            51,
+            16
+          ]
+        },
+        {
+          "object": "pushButton_7",
+          "type": "QPushButton",
+          "parent": "tr5_mb2",
+          "offset": "0x180",
+          "caption": "Apply BCLK",
+          "elf_setObjectName": "0x9cb98c",
+          "pe_setObjectName": "0xce9755",
+          "elf_setCaption": "0x9c981d",
+          "pe_setCaption": "0xce7c48",
+          "elf_geometry": [
+            300,
+            120,
+            81,
+            31
+          ],
+          "pe_geometry": [
+            290,
+            120,
+            81,
+            31
+          ]
+        },
+        {
+          "object": "label_45",
+          "type": "QLabel",
+          "parent": "tr5_mb2",
+          "offset": "0x188",
+          "caption": "CLK0",
+          "elf_setObjectName": "0x9cba2b",
+          "pe_setObjectName": "0xce97f1",
+          "elf_setCaption": "0x9c986c",
+          "pe_setCaption": "0xce7c8a",
+          "elf_geometry": [
+            280,
+            170,
+            61,
+            21
+          ],
+          "pe_geometry": [
+            270,
+            170,
+            61,
+            21
+          ]
+        },
+        {
+          "object": "layoutWidget_2",
+          "type": "QWidget",
+          "parent": "tr5_mb2",
+          "offset": "0x190",
+          "elf_setObjectName": "0x9cbaca",
+          "pe_setObjectName": "0xce9890",
+          "elf_geometry": [
+            90,
+            482,
+            72,
+            91
+          ],
+          "pe_geometry": [
+            90,
+            482,
+            64,
+            91
+          ]
+        },
+        {
+          "object": "verticalLayout_5",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget_2",
+          "offset": "0x198",
+          "elf_setObjectName": "0x9cbb6b",
+          "pe_setObjectName": "0xce9930"
+        },
+        {
+          "object": "label_20",
+          "type": "QLabel",
+          "parent": "layoutWidget_2",
+          "offset": "0x1a0",
+          "caption": "VCore0 LL",
+          "layout_row": [
+            "verticalLayout_5",
+            0
+          ],
+          "elf_setObjectName": "0x9cbbe7",
+          "pe_setObjectName": "0xce99b7",
+          "elf_setCaption": "0x9c98be",
+          "pe_setCaption": "0xce7ccc"
+        },
+        {
+          "object": "label_27",
+          "type": "QLabel",
+          "parent": "layoutWidget_2",
+          "offset": "0x1a8",
+          "caption": "VCore1 LL",
+          "layout_row": [
+            "verticalLayout_5",
+            1
+          ],
+          "elf_setObjectName": "0x9cbc74",
+          "pe_setObjectName": "0xce9a3f",
+          "elf_setCaption": "0x9c9917",
+          "pe_setCaption": "0xce7d0e"
+        },
+        {
+          "object": "layoutWidget_5",
+          "type": "QWidget",
+          "parent": "tr5_mb2",
+          "offset": "0x1b0",
+          "elf_setObjectName": "0x9cbcfd",
+          "pe_setObjectName": "0xce9ac3",
+          "elf_geometry": [
+            160,
+            470,
+            101,
+            111
+          ],
+          "pe_geometry": [
+            160,
+            470,
+            101,
+            111
+          ]
+        },
+        {
+          "object": "verticalLayout_6",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget_5",
+          "offset": "0x1b8",
+          "elf_setObjectName": "0x9cbd9e",
+          "pe_setObjectName": "0xce9b65"
+        },
+        {
+          "object": "lineEdit_8",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_5",
+          "offset": "0x1c0",
+          "layout_row": [
+            "verticalLayout_6",
+            0
+          ],
+          "elf_setObjectName": "0x9cbe18",
+          "pe_setObjectName": "0xce9be2"
+        },
+        {
+          "object": "lineEdit_13",
+          "type": "QLineEdit",
+          "parent": "layoutWidget_5",
+          "offset": "0x1c8",
+          "layout_row": [
+            "verticalLayout_6",
+            1
+          ],
+          "elf_setObjectName": "0x9cbea3",
+          "pe_setObjectName": "0xce9c60"
+        },
+        {
+          "object": "layoutWidget_6",
+          "type": "QWidget",
+          "parent": "tr5_mb2",
+          "offset": "0x1d0",
+          "elf_setObjectName": "0x9cbf2c",
+          "pe_setObjectName": "0xce9ce4",
+          "elf_geometry": [
+            20,
+            482,
+            72,
+            91
+          ],
+          "pe_geometry": [
+            20,
+            482,
+            64,
+            91
+          ]
+        },
+        {
+          "object": "verticalLayout_4",
+          "type": "QVBoxLayout",
+          "parent": "layoutWidget_6",
+          "offset": "0x1d8",
+          "elf_setObjectName": "0x9cbfcd",
+          "pe_setObjectName": "0xce9d84"
+        },
+        {
+          "object": "label_16",
+          "type": "QLabel",
+          "parent": "layoutWidget_6",
+          "offset": "0x1e0",
+          "caption": "VCore0 LL",
+          "layout_row": [
+            "verticalLayout_4",
+            0
+          ],
+          "elf_setObjectName": "0x9cc049",
+          "pe_setObjectName": "0xce9e0b",
+          "elf_setCaption": "0x9c9969",
+          "pe_setCaption": "0xce7d50"
+        },
+        {
+          "object": "label_28",
+          "type": "QLabel",
+          "parent": "layoutWidget_6",
+          "offset": "0x1e8",
+          "caption": "VCore1 LL",
+          "layout_row": [
+            "verticalLayout_4",
+            1
+          ],
+          "elf_setObjectName": "0x9cc0d6",
+          "pe_setObjectName": "0xce9e8c",
+          "elf_setCaption": "0x9c99b4",
+          "pe_setCaption": "0xce7d92"
+        },
+        {
+          "object": "pushButton_2",
+          "type": "QPushButton",
+          "parent": "tr5_mb2",
+          "offset": "0x1f0",
+          "caption": "Apply",
+          "elf_setObjectName": "0x9cc15d",
+          "pe_setObjectName": "0xce9eff",
+          "elf_setCaption": "0x9c99ff",
+          "pe_setCaption": "0xce7dd4",
+          "elf_geometry": [
+            310,
+            480,
+            75,
+            23
+          ],
+          "pe_geometry": [
+            310,
+            480,
+            75,
+            23
+          ]
+        },
+        {
+          "object": "line",
+          "type": "QFrame",
+          "parent": "tr5_mb2",
+          "offset": "0x1f8",
+          "elf_setObjectName": "0x9cc1fc",
+          "pe_setObjectName": "0xce9fa0",
+          "elf_geometry": [
+            10,
+            440,
+            391,
+            20
+          ],
+          "pe_geometry": [
+            10,
+            440,
+            391,
+            20
+          ]
+        }
+      ]
+    }
+  },
+  "menu": {
+    "symbol": "MainWindow::on_actionAM5_MB_2_triggered",
+    "elf": {
+      "rva": "0x8ee5f0",
+      "size": 1044,
+      "sha256": "51850a05bdca333b84ca8e4dbcb6ee7442c513ecabbbde034267e858a155026c"
+    },
+    "pe": {
+      "rva": "0xbdc3f0",
+      "size": 1089,
+      "sha256": "f7eb746317d2bf92a0a738e73f29b48fc670353654c239463a313e89f293d95d"
+    },
+    "matched_inputs": [
+      {
+        "dmi": "Pro WS TRX50-SAGE WIFI",
+        "host_vendor": "0x1022",
+        "elf_search_bdf": -1,
+        "elf_shimada": false,
+        "pe_host_device": "0x0",
+        "pe_fallback_dword": 0,
+        "elf": [
+          {
+            "name": "tr5_mb2",
+            "call": "0x8ee65e"
+          }
+        ],
+        "pe_first": "tr5_mb2",
+        "pe_construction_rvas": [
+          "0xbdc660"
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE",
+        "host_vendor": "0x1022",
+        "elf_search_bdf": -1,
+        "elf_shimada": false,
+        "pe_host_device": "0x0",
+        "pe_fallback_dword": 0,
+        "elf": [
+          {
+            "name": "tr5_mb2",
+            "call": "0x8ee65e"
+          }
+        ],
+        "pe_first": "tr5_mb2",
+        "pe_construction_rvas": [
+          "0xbdc660"
+        ]
+      },
+      {
+        "dmi": "prefix-TRX50-suffix",
+        "host_vendor": "0x1002",
+        "elf_search_bdf": -1,
+        "elf_shimada": false,
+        "pe_host_device": "0x0",
+        "pe_fallback_dword": 0,
+        "elf": [
+          {
+            "name": "tr5_mb2",
+            "call": "0x8ee65e"
+          }
+        ],
+        "pe_first": "tr5_mb2",
+        "pe_construction_rvas": [
+          "0xbdc660"
+        ]
+      },
+      {
+        "dmi": "WRX90E/TRX50",
+        "host_vendor": "0x1022",
+        "elf_search_bdf": 256,
+        "elf_shimada": true,
+        "pe_host_device": "0x14a4",
+        "pe_fallback_dword": 1,
+        "elf": [
+          {
+            "name": "tr5_mb2",
+            "call": "0x8ee65e"
+          }
+        ],
+        "pe_first": "tr5_mb2",
+        "pe_construction_rvas": [
+          "0xbdc660"
+        ]
+      },
+      {
+        "dmi": "Pro WS trx50-SAGE WIFI",
+        "host_vendor": "0x1022",
+        "elf_search_bdf": 0,
+        "elf_shimada": false,
+        "pe_host_device": "0x14a4",
+        "pe_fallback_dword": 0,
+        "elf": [
+          {
+            "name": "tr5_mb",
+            "call": "0x8ee71b"
+          },
+          {
+            "name": "am5_vrm_module",
+            "call": "0x8ee75e"
+          },
+          {
+            "name": "am5_vrm_module",
+            "call": "0x8ee7d3"
+          }
+        ],
+        "pe_first": "tr5_mb",
+        "pe_construction_rvas": [
+          "0xbdc6a6"
+        ]
+      },
+      {
+        "dmi": "Pro WS trx50-SAGE WIFI",
+        "host_vendor": "0x1022",
+        "elf_search_bdf": 256,
+        "elf_shimada": false,
+        "pe_host_device": "0x0",
+        "pe_fallback_dword": 0,
+        "elf": [
+          {
+            "name": "tr5_mb",
+            "call": "0x8ee71b"
+          },
+          {
+            "name": "am5_vrm_module",
+            "call": "0x8ee75e"
+          },
+          {
+            "name": "am5_vrm_module",
+            "call": "0x8ee7d3"
+          }
+        ],
+        "pe_first": "other AMD menu",
+        "pe_construction_rvas": []
+      },
+      {
+        "dmi": "lowercase-wrx90e",
+        "host_vendor": "0x1002",
+        "elf_search_bdf": -1,
+        "elf_shimada": true,
+        "pe_host_device": "0x0",
+        "pe_fallback_dword": 1,
+        "elf": [
+          {
+            "name": "tr5_mb",
+            "call": "0x8ee71b"
+          },
+          {
+            "name": "am5_vrm_module",
+            "call": "0x8ee75e"
+          },
+          {
+            "name": "am5_vrm_module",
+            "call": "0x8ee7d3"
+          }
+        ],
+        "pe_first": "tr5_mb",
+        "pe_construction_rvas": [
+          "0xbdc6a6"
+        ]
+      },
+      {
+        "dmi": "Pro WS trx50-SAGE WIFI",
+        "host_vendor": "0x1022",
+        "elf_search_bdf": -1,
+        "elf_shimada": false,
+        "pe_host_device": "0x0",
+        "pe_fallback_dword": 0,
+        "elf": [
+          {
+            "name": "am5_mb3",
+            "call": "0x8ee963"
+          }
+        ],
+        "pe_first": "other AMD menu",
+        "pe_construction_rvas": []
+      },
+      {
+        "dmi": "Pro WS TRX50-SAGE WIFI",
+        "host_vendor": "0x8086",
+        "elf_search_bdf": 0,
+        "elf_shimada": true,
+        "pe_host_device": "0x14a4",
+        "pe_fallback_dword": 1,
+        "elf": [],
+        "pe_first": "unsupported vendor",
+        "pe_construction_rvas": []
+      }
+    ],
+    "meaning": "AMD 0x1022/0x1002 and the case-sensitive substring WRX90E or TRX50 enter the same tr5_mb2 constructor. The unmatched spelling can reach tr5_mb on a separate condition. Linux uses FindPciDeviceById2 or GLOBAL_IS_SHIMADA. Windows tests the root device 1022:14a4 or a nonzero fallback dword. Neither spelling alone asserts that the physical board is present.",
+    "fallback_shown_windows": [
+      {
+        "window": "am5_tuners",
+        "opened_by": "tr5_mb constructor",
+        "elf_constructor_call": "0x9c731e",
+        "elf_target": "0x6b9f70",
+        "elf_show": "0x9c7326",
+        "pe_constructor_call": "0xce0271",
+        "pe_target": "0x542030",
+        "pe_show": "0xce027c"
+      },
+      {
+        "window": "am5_vrm_module",
+        "title": "TR5 VCore0 Tuners",
+        "opened_by": "board menu",
+        "elf_constructor_call": "0x8ee75e",
+        "elf_target": "0x6bf170",
+        "elf_show": "0x8ee798",
+        "pe_constructor_call": "0xbdc6ec",
+        "pe_target": "0x545dc0",
+        "pe_show": "0xbdc729"
+      },
+      {
+        "window": "am5_vrm_module",
+        "title": "TR5 VCore1 Tuners",
+        "opened_by": "board menu",
+        "elf_constructor_call": "0x8ee7d3",
+        "elf_target": "0x6bf170",
+        "elf_show": "0x8ee808",
+        "pe_constructor_call": "0xbdc764",
+        "pe_target": "0x545dc0",
+        "pe_show": "0xbdc7a1"
+      }
+    ],
+    "unsupported_modal": {
+      "title": "Error",
+      "message": "Not Supported!",
+      "elf_call": "0x8ee87d",
+      "pe_call": "0xbdc49f"
+    },
+    "attached_window_limit": "These additional tuner entries use QWidget::show. Their own control rows and tuner operations are separate from the two TR5 board panels. PE menu replays stop on entry to the first constructor, then the companion windows are identified from original code and their literal window titles."
+  },
+  "baseline_references": {
+    "named_clock": "docs/validation/r4-trx50-a-rea.json",
+    "named_first": "docs/validation/tr5-first-apply-fields.json",
+    "named_enable": "docs/validation/tr5-first-enable.json",
+    "named_refresh": "docs/validation/r3-trx50-full-refresh.json",
+    "second_ll": "docs/validation/r5-trx50-b-rea.json",
+    "manual": "docs/validation/r5-trx50-a-rea.json",
+    "win_clock_enable": "docs/validation/r5-wrx90-b-rea.json",
+    "win_fch": "docs/validation/r6-wrx90-b-rea.json",
+    "constructor": "docs/validation/r4-wrx90-b-rea.json",
+    "fallback_power": "docs/validation/r6-trx50-a-rea.json",
+    "fallback_eight": "docs/validation/r6-trx50-b-rea.json",
+    "boundary": "docs/validation/r6-boundary-wrx90-trx50.json",
+    "wrx90_fw_only": "docs/validation/r6-wrx90-a-rea.json",
+    "public_registry": "gui/core/board_panel.cpp",
+    "named_core": "gui/core/board_tr5.cpp",
+    "fallback_measurements": "gui/core/r6_trx50_a.cpp",
+    "fallback_write": "gui/core/r6_trx50_b.cpp"
+  },
+  "control_coverage": {
+    "shared_named_menu": "The two original exact-product examples and mixed/literal substring inputs call the same constructor, but captures retain separate board identities. The preserved WRX90E 1405 TMC firmware evidence belongs only to WRX90E.",
+    "named_buttons": "Both original setup functions put a visible Apply BCLK button on the named panel. The Windows class registers method 3 on_pushButton_7_clicked. The Linux class registers closeEvent at method 3 and its original empty body returns; that method cannot serve as a clock setter. The observed setup asks Qt to auto-connect by name. Manually wired callbacks elsewhere were not exhaustively enumerated.",
+    "named_clock": "d1_5 and d1_6 are the CLK1 and CLK0 edits. Baseline captured constructor-probes, clocks-init-refresh, clocks-refresh and Windows mb2-apply-bclk/mb2-bclk-refresh cover selected branches. Existing Windows FCH replay models first refresh clock behavior. The subsequent Windows edit and readout publication belongs to D.",
+    "named_enable": "checkBox is sampled by first Apply, and the refresh sets it. Credits are confined to the recovered banked EC sequence/fixtures. E.g. enable-refresh is a separate capture action, not a Qt checkbox slot in these method tables.",
+    "named_second": "ELF second Apply posts Write / Applied! and calls its full refresh. The inspected Windows function uses two QLabel.setText call sites before 0xce59c9, then destroys the message and both local objects and returns at 0xce5a23. The baseline Linux loadline and paged actions do not reproduce this Windows path.",
+    "fallback_buttons": "The lower-case/alternate tr5_mb route has three registered clicks on both builds. manual-bclk-apply/refresh covers clock edits on both builds. fallback-vrm-apply supports the second Apply on Linux. R6 fallback-power-refresh independently models only d1_5, d1_6, label_8, label_40, label_20, label_21 and label_27. Other power helpers supplied fixed inputs in that prior replay.",
+    "fallback_enable": "The fallback first Apply samples checkBox. It and the 12 upper editing rows belong to B; a same-named tr5_mb2 capture supplies no proof of this implementation.",
+    "modal_scope": "Write / Applied! is the information dialog on the two main Apply buttons in both classes and builds. It is a UI observation. The two BCLK slots on the fallback panels and the Windows named BCLK slot do not contain the same direct QMessageBox::information call in their inspected bodies."
+  },
+  "selected_tracks": {
+    "A": "Fallback tr5_mb::refresh, 0x6c-present second vrm1928 rail/offset or distinct +0x58 backend. Restrict to read-only capture decoding or a bounded device-independent hook.",
+    "B": "Fallback tr5_mb first Apply (Qt slot 1, on_pushButton_clicked). Recover edit/confirmation/refresh UI branches beyond R6, with bounded normal operands only. Leave second Apply, read-only 0x6c rails and named-board panel to A/C/D.",
+    "C": "Windows fallback tr5_mb second Apply (Qt slot 2, PE metacall 0xd9db40). R6 B ran the Linux button only. Compare PE's lineEdit_15/lineEdit_13 source, control labels / which values publish before a modal or during a later separate refresh. Isolate slot UI semantics from A's backend and B's first button.",
+    "D": "Windows exact-name tr5_mb2::refresh (Qt slot 0, PE metacall 0xd9dcc0). Reconstruct normal post-clock Qt label / checkbox publication and whether the initial refresh differs from explicit re-entry. Compare to common Linux 0x9cd670 capture and WRX90E. Skip FCH and clock algorithm, fallback tr5_mb and all writes."
+  },
+  "risk_tiers": {
+    "UI": "Narrow metadata, translations, static slot boundaries, constructed widget state, source identities.",
+    "capture_only": "Rail, clock, OCP and Enable names refer to existing synthetic capture logic or open tracks. No live transaction was issued.",
+    "unresolved": "Physical rail/core identity, real clock/voltage/OCP response, live UI acceptance, controller variants and physical TRX50 firmware behavior."
+  },
+  "remaining": [
+    "Own screens of the three shown companion tuner windows; their constructors were identified, their control semantics were outside this board-panel inventory.",
+    "The Windows named second Apply pre-modal publication differs from the modeled Linux full-refresh path and merits a dedicated comparison after R7.",
+    "PE named post-clock gates, PE fallback second Apply, fallback first Apply and alternate controller reads are selected analyses, not already-recovered behavior.",
+    "Other Qt connections outside these board constructors and setup functions, the physical VRM/silicon meaning of each rail, board firmware behavior and real-device compatibility remain unresolved."
+  ]
+}

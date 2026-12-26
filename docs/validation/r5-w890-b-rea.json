@@ -1,0 +1,7781 @@
+{
+  "schema": 1,
+  "platform": "W890",
+  "track": "B",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "module": "Original OCTool 1.5.06 Linux ELF x86-64, image base zero",
+  "hardware_accessed": false,
+  "functions": [
+    {
+      "name": "w890_mb::refresh",
+      "rva": "0xa3e080",
+      "size": 2565,
+      "sha256": "e321c2df9aff7087a07590a7fd0e07e82d6597f184912a37aa9d18d0c30d485a"
+    },
+    {
+      "name": "w890_mb::on_pushButton_2_clicked",
+      "rva": "0xa3f9d0",
+      "size": 2042,
+      "sha256": "a221f53c224836b1000a8a5ec6d44e13f7b95061829432c5deead301612d588b"
+    },
+    {
+      "name": "VRM_PARENT::rd_ocp1",
+      "rva": "0x3bff40",
+      "size": 665,
+      "sha256": "de6ad63086a3bd4bf0dec9bcacd68f36a88a7ccdafc20059bd081834816aa38a"
+    },
+    {
+      "name": "VRM_PARENT::rd_ocp2",
+      "rva": "0x3c0230",
+      "size": 281,
+      "sha256": "6b162fe6706293208f1a38b01f909cc9e8e96ca7d30d833315603f211e162a03"
+    },
+    {
+      "name": "VRM_PARENT::wr_ocp1",
+      "rva": "0x3c0830",
+      "size": 816,
+      "sha256": "e89c45cc392882d8b70340ba96d81abf031485118a3e2c2b9b3c38b5a3e7a9fb"
+    },
+    {
+      "name": "VRM_PARENT::wr_ocp2",
+      "rva": "0x3c0be0",
+      "size": 393,
+      "sha256": "47c10a766fcdde0fc167c34957c9cf67960644f7c7f20a9b74c98af0f21f00dd"
+    },
+    {
+      "name": "vrm192c::rd_ocp1",
+      "rva": "0x3ad180",
+      "size": 78,
+      "sha256": "d01888050ceb1c03407ea64be4de9690e0ea5929ba871758242563fafb617cbe"
+    },
+    {
+      "name": "vrm192c::wr_ocp1",
+      "rva": "0x3ad890",
+      "size": 88,
+      "sha256": "b0269f89f4ea516dc5f4812e11b869d1213f090f0d9d85c37c39953ce7003b2b"
+    },
+    {
+      "name": "vrm1929::rd_ocp1",
+      "rva": "0x3af1b0",
+      "size": 212,
+      "sha256": "42d1ebdbb4d0274ef297d9a29b744e208ee992c0337f8ba83c48d1e6b98ebbb3"
+    },
+    {
+      "name": "vrm1929::rd_ocp2",
+      "rva": "0x3aecb0",
+      "size": 204,
+      "sha256": "f1eff63a0bebc6642f4c1492dbc5c9cbfc8924b010db07090a486d261d48bed9"
+    },
+    {
+      "name": "vrm1929::wr_ocp1",
+      "rva": "0x3aefd0",
+      "size": 232,
+      "sha256": "be29a1ff96126ed0ac393c7a61a198863df14a7759757cb13ec8fc61e374dd94"
+    },
+    {
+      "name": "vrm1929::wr_ocp2",
+      "rva": "0x3af0c0",
+      "size": 240,
+      "sha256": "043757d0979c802c73248f2a18736b7338cb98c3623141228f43def154f00b23"
+    },
+    {
+      "name": "vrm192c::stopec",
+      "rva": "0x3acd20",
+      "size": 69,
+      "sha256": "ba6c043aecbf847f2617e27d27c38ab633662d9b20c1ed9502801825732e4017"
+    },
+    {
+      "name": "vrm192c::startec",
+      "rva": "0x3acd70",
+      "size": 72,
+      "sha256": "c28ca06c9b9fd2bb8e985231c87748b93146f845e6cf7237263f22d240b52411"
+    },
+    {
+      "name": "Rd_ECSMB_Word",
+      "rva": "0x3a4250",
+      "size": 254,
+      "sha256": "9d83cc514a2fe49e30f8d3266202b11b1410a5d2eda6cd0aa780a08870724f32"
+    },
+    {
+      "name": "comby::get_16bit",
+      "rva": "0x4b15c0",
+      "size": 16,
+      "sha256": "2035c82c26be1bcf692d9e91b502f079ce4a0d85400d4784cf8f1380627389df"
+    },
+    {
+      "name": "VRM_PARENT::rd_vcore2",
+      "rva": "0x3cc420",
+      "size": 350,
+      "sha256": "dd24ae8a0c80f519a90f332bf866abacd9ae489352f8e2e4b2e7270869ac94b9"
+    },
+    {
+      "name": "vrm1929::rd_vcore2",
+      "rva": "0x3cc0e0",
+      "size": 826,
+      "sha256": "4f8616689d14475ebf2ff642572b4a6a5a4f02430dc5ffbdab37c3a1409aaa8c"
+    },
+    {
+      "name": "pushButton_4",
+      "rva": "0xa4b240",
+      "size": 194,
+      "sha256": "6dbe3becaaa16744694c830148fb3fa26290b336704cfe87b1d5dcdd5357b227"
+    },
+    {
+      "name": "pushButton_3",
+      "rva": "0xa4b6a0",
+      "size": 194,
+      "sha256": "7086cb7ebfde2310e0e8bf1a2d9e334a0aaed1986441d4dbc9ebbb683f2448c5"
+    },
+    {
+      "name": "pushButton_2",
+      "rva": "0xa4bf60",
+      "size": 188,
+      "sha256": "b768a2be0b78b324747fffb5b6e49cd75498849b35efb176df13bba89780d8fd"
+    },
+    {
+      "name": "vrm192c::wr_vmin",
+      "rva": "0x3adc90",
+      "size": 141,
+      "sha256": "300ce97f87d496f2115a59776d97df00c1b6d6c381bb7b38c13efa73d0a50dd9"
+    },
+    {
+      "name": "vrm192c::wr_vmin2",
+      "rva": "0x3addb0",
+      "size": 144,
+      "sha256": "14c2eb42140aed92f8445cdd89e28f68e34917d30a357b33b796f15f33144dfa"
+    }
+  ],
+  "instructions": [
+    {
+      "rva": "0xa3ebbd",
+      "bytes": "e8ee5096ff",
+      "instruction": "call 0x3a3cb0"
+    },
+    {
+      "rva": "0xa3ebc6",
+      "bytes": "488b7d38",
+      "instruction": "mov rdi, qword ptr [rbp + 0x38]"
+    },
+    {
+      "rva": "0xa3ebdd",
+      "bytes": "e87ef197ff",
+      "instruction": "call 0x3bdd60"
+    },
+    {
+      "rva": "0xa3e192",
+      "bytes": "e889e298ff",
+      "instruction": "call 0x3cc420"
+    },
+    {
+      "rva": "0x3cc164",
+      "bytes": "e80786fdff",
+      "instruction": "call 0x3a4770"
+    },
+    {
+      "rva": "0x3cc1c0",
+      "bytes": "e8bb8cfdff",
+      "instruction": "call 0x3a4e80"
+    },
+    {
+      "rva": "0x3cc1db",
+      "bytes": "e81094fdff",
+      "instruction": "call 0x3a55f0"
+    },
+    {
+      "rva": "0xa3e203",
+      "bytes": "e8381d98ff",
+      "instruction": "call 0x3bff40"
+    },
+    {
+      "rva": "0xa3e210",
+      "bytes": "e81b2098ff",
+      "instruction": "call 0x3c0230"
+    },
+    {
+      "rva": "0xa3e21d",
+      "bytes": "e81e1d98ff",
+      "instruction": "call 0x3bff40"
+    },
+    {
+      "rva": "0xa3e22a",
+      "bytes": "e8111d98ff",
+      "instruction": "call 0x3bff40"
+    },
+    {
+      "rva": "0xa3e24f",
+      "bytes": "e87c3a9f00",
+      "instruction": "call 0x1431cd0"
+    },
+    {
+      "rva": "0xa3e25c",
+      "bytes": "e8af833900",
+      "instruction": "call 0xdd6610"
+    },
+    {
+      "rva": "0xa3e4a6",
+      "bytes": "e865813900",
+      "instruction": "call 0xdd6610"
+    },
+    {
+      "rva": "0xa3e4ed",
+      "bytes": "e81e813900",
+      "instruction": "call 0xdd6610"
+    },
+    {
+      "rva": "0xa3e5cb",
+      "bytes": "e840803900",
+      "instruction": "call 0xdd6610"
+    },
+    {
+      "rva": "0xa3e615",
+      "bytes": "e8f67f3900",
+      "instruction": "call 0xdd6610"
+    },
+    {
+      "rva": "0x3ad1c6",
+      "bytes": "25ff0f0000",
+      "instruction": "and eax, 0xfff"
+    },
+    {
+      "rva": "0x3af203",
+      "bytes": "e86855ffff",
+      "instruction": "call 0x3a4770"
+    },
+    {
+      "rva": "0x3af214",
+      "bytes": "e83750ffff",
+      "instruction": "call 0x3a4250"
+    },
+    {
+      "rva": "0x3af220",
+      "bytes": "6625ff0f",
+      "instruction": "and ax, 0xfff"
+    },
+    {
+      "rva": "0x3aed06",
+      "bytes": "e8655affff",
+      "instruction": "call 0x3a4770"
+    },
+    {
+      "rva": "0x3aed17",
+      "bytes": "e83455ffff",
+      "instruction": "call 0x3a4250"
+    },
+    {
+      "rva": "0x3aed23",
+      "bytes": "89c3",
+      "instruction": "mov ebx, eax"
+    },
+    {
+      "rva": "0x3aed4b",
+      "bytes": "0fb7c3",
+      "instruction": "movzx eax, bx"
+    },
+    {
+      "rva": "0x3a42c0",
+      "bytes": "83fb33",
+      "instruction": "cmp ebx, 0x33"
+    },
+    {
+      "rva": "0x3a42e5",
+      "bytes": "83fb32",
+      "instruction": "cmp ebx, 0x32"
+    },
+    {
+      "rva": "0x3a42fa",
+      "bytes": "e821e61000",
+      "instruction": "call 0x4b2920"
+    },
+    {
+      "rva": "0x3a430b",
+      "bytes": "e810e61000",
+      "instruction": "call 0x4b2920"
+    },
+    {
+      "rva": "0xa3fb71",
+      "bytes": "e82a1c9f00",
+      "instruction": "call 0x14317a0"
+    },
+    {
+      "rva": "0xa3fb7b",
+      "bytes": "e8b00c98ff",
+      "instruction": "call 0x3c0830"
+    },
+    {
+      "rva": "0xa3fc08",
+      "bytes": "e8d30f98ff",
+      "instruction": "call 0x3c0be0"
+    },
+    {
+      "rva": "0xa3fdaf",
+      "bytes": "e87c0a98ff",
+      "instruction": "call 0x3c0830"
+    },
+    {
+      "rva": "0xa3fe3c",
+      "bytes": "e8ef0998ff",
+      "instruction": "call 0x3c0830"
+    },
+    {
+      "rva": "0x3af03e",
+      "bytes": "f20f2cd1",
+      "instruction": "cvttsd2si edx, xmm1"
+    },
+    {
+      "rva": "0x3af042",
+      "bytes": "0fb7d2",
+      "instruction": "movzx edx, dx"
+    },
+    {
+      "rva": "0x3af045",
+      "bytes": "e8b658ffff",
+      "instruction": "call 0x3a4900"
+    },
+    {
+      "rva": "0x3af131",
+      "bytes": "f20f2cd1",
+      "instruction": "cvttsd2si edx, xmm1"
+    },
+    {
+      "rva": "0x3af135",
+      "bytes": "0fb7d2",
+      "instruction": "movzx edx, dx"
+    },
+    {
+      "rva": "0x3af138",
+      "bytes": "e8c357ffff",
+      "instruction": "call 0x3a4900"
+    },
+    {
+      "rva": "0xa3fec8",
+      "bytes": "e8937b4500",
+      "instruction": "call 0xe97a60"
+    },
+    {
+      "rva": "0xa3ff14",
+      "bytes": "e867e1ffff",
+      "instruction": "call 0xa3e080"
+    },
+    {
+      "rva": "0xa47a04",
+      "bytes": "e8f7a798ff",
+      "instruction": "call 0x3d2200"
+    },
+    {
+      "rva": "0xa47bc0",
+      "bytes": "e8dbd998ff",
+      "instruction": "call 0x3d55a0"
+    },
+    {
+      "rva": "0xa47f76",
+      "bytes": "e885a298ff",
+      "instruction": "call 0x3d2200"
+    },
+    {
+      "rva": "0xa481ab",
+      "bytes": "e8f0d398ff",
+      "instruction": "call 0x3d55a0"
+    },
+    {
+      "rva": "0xa4a61e",
+      "bytes": "e8add3ffff",
+      "instruction": "call 0xa479d0"
+    },
+    {
+      "rva": "0xa4b2f9",
+      "bytes": "e8922996ff",
+      "instruction": "call 0x3adc90"
+    },
+    {
+      "rva": "0xa4b759",
+      "bytes": "e8322596ff",
+      "instruction": "call 0x3adc90"
+    },
+    {
+      "rva": "0xa4c013",
+      "bytes": "e8981d96ff",
+      "instruction": "call 0x3addb0"
+    },
+    {
+      "rva": "0x3adca8",
+      "bytes": "0fb67d08",
+      "instruction": "movzx edi, byte ptr [rbp + 8]"
+    },
+    {
+      "rva": "0x3adcea",
+      "bytes": "0fb67d08",
+      "instruction": "movzx edi, byte ptr [rbp + 8]"
+    },
+    {
+      "rva": "0x3add02",
+      "bytes": "e8f96bffff",
+      "instruction": "call 0x3a4900"
+    },
+    {
+      "rva": "0x3addc8",
+      "bytes": "0fb67d08",
+      "instruction": "movzx edi, byte ptr [rbp + 8]"
+    },
+    {
+      "rva": "0x3ade0d",
+      "bytes": "0fb67d08",
+      "instruction": "movzx edi, byte ptr [rbp + 8]"
+    },
+    {
+      "rva": "0x3ade25",
+      "bytes": "e8d66affff",
+      "instruction": "call 0x3a4900"
+    }
+  ],
+  "bindings": [
+    {
+      "label": "label_26",
+      "edit": "lineEdit_14",
+      "label_offset": "0x28",
+      "edit_offset": "0x278",
+      "label_name_rva": "0xa39aec",
+      "edit_name_rva": "0xa3c50a"
+    },
+    {
+      "label": "label_27",
+      "edit": "lineEdit_15",
+      "label_offset": "0x30",
+      "edit_offset": "0x280",
+      "label_name_rva": "0xa39b68",
+      "edit_name_rva": "0xa3c593"
+    },
+    {
+      "label": "label_46",
+      "edit": "lineEdit_22",
+      "label_offset": "0x1c8",
+      "edit_offset": "0x1f8",
+      "label_name_rva": "0xa3b8f5",
+      "edit_name_rva": "0xa3bc2e"
+    },
+    {
+      "label": "label_47",
+      "edit": "lineEdit_23",
+      "label_offset": "0x1d0",
+      "edit_offset": "0x200",
+      "label_name_rva": "0xa3b980",
+      "edit_name_rva": "0xa3bcb7"
+    }
+  ],
+  "independent_vmin_bindings": [
+    {
+      "button": "pushButton_4",
+      "slot_rva": "0xa4b240",
+      "group": "FAON_1.0v_In",
+      "edit": "lineEdit_10",
+      "edit_offset": "0x120",
+      "title_rva": "0xa40631",
+      "edit_name_rva": "0xa42952",
+      "page": 0
+    },
+    {
+      "button": "pushButton_3",
+      "slot_rva": "0xa4b6a0",
+      "group": "EHV_1.8v_In",
+      "edit": "lineEdit_7",
+      "edit_offset": "0x1d8",
+      "title_rva": "0xa404d9",
+      "edit_name_rva": "0xa432cb",
+      "page": 0
+    },
+    {
+      "button": "pushButton_2",
+      "slot_rva": "0xa4bf60",
+      "group": "FIVRA_1.8V_In",
+      "edit": "lineEdit_4",
+      "edit_offset": "0x28",
+      "title_rva": "0xa405db",
+      "edit_name_rva": "0xa41c02",
+      "page": 1
+    }
+  ],
+  "legacy_quirk": [
+    {
+      "id": "w890_vrm1929_ocp2_retains_high_nibble",
+      "rva": "0x3aed4b",
+      "compared_rva": "0x3af220",
+      "witness": "identical-four-words-0xf123",
+      "observation": "Page 1 returns the complete EC word. Both page-0 readers mask off bit 15:12."
+    },
+    {
+      "id": "w890_dialog_vmin_uses_base_address_80",
+      "rva": "0x3adca8",
+      "page1_rva": "0x3addc8",
+      "observation": "Independent FAON, FIVRA and EHV VMin slots call inherited vrm192c writers that use base member +8 (0x80). Their independent gamer refresh reads +0x20a (A4/A8).",
+      "related": "w890_mc_apply_writes_base_0x80_refreshes_0xac"
+    }
+  ],
+  "constructor_pairs": [
+    {
+      "b4_status": 0,
+      "motherboard": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_vrm": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "board_base_members": [
+        160,
+        128,
+        128,
+        128
+      ],
+      "dialog_base_derived_members": [
+        [
+          128,
+          164
+        ],
+        [
+          128,
+          168
+        ]
+      ]
+    },
+    {
+      "b4_status": 128,
+      "motherboard": [
+        160,
+        176,
+        180,
+        172
+      ],
+      "independent_vrm": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "board_base_members": [
+        160,
+        128,
+        128,
+        128
+      ],
+      "dialog_base_derived_members": [
+        [
+          128,
+          164
+        ],
+        [
+          128,
+          168
+        ]
+      ]
+    },
+    {
+      "b4_status": 1,
+      "motherboard": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_vrm": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "board_base_members": [
+        160,
+        128,
+        128,
+        128
+      ],
+      "dialog_base_derived_members": [
+        [
+          128,
+          164
+        ],
+        [
+          128,
+          168
+        ]
+      ]
+    },
+    {
+      "b4_status": 129,
+      "motherboard": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "independent_vrm": [
+        160,
+        164,
+        168,
+        172
+      ],
+      "board_base_members": [
+        160,
+        128,
+        128,
+        128
+      ],
+      "dialog_base_derived_members": [
+        [
+          128,
+          164
+        ],
+        [
+          128,
+          168
+        ]
+      ]
+    }
+  ],
+  "motherboard_cases": [
+    {
+      "case": "same-words-different-window-0x0",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ]
+      }
+    },
+    {
+      "case": "same-words-different-window-0x80",
+      "b4_probe_status": 128,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ]
+      }
+    },
+    {
+      "case": "same-words-different-window-0x1",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ]
+      }
+    },
+    {
+      "case": "same-words-different-window-0x81",
+      "b4_probe_status": 129,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ]
+      }
+    },
+    {
+      "case": "identical-four-words-0x0",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "identical-four-words-0x1",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "case": "identical-four-words-0xbff",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "3071",
+        "3071",
+        "3071",
+        "3071"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          3071,
+          3071,
+          3071,
+          3071
+        ]
+      }
+    },
+    {
+      "case": "identical-four-words-0xc00",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "3072",
+        "3072",
+        "3072",
+        "3072"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          3072,
+          3072,
+          3072,
+          3072
+        ]
+      }
+    },
+    {
+      "case": "identical-four-words-0xfff",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "4095",
+        "4095",
+        "4095",
+        "4095"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          4095,
+          4095,
+          4095,
+          4095
+        ]
+      }
+    },
+    {
+      "case": "identical-four-words-0x1000",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "0",
+        "4096",
+        "0",
+        "0"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          4096,
+          4096,
+          4096,
+          4096
+        ]
+      }
+    },
+    {
+      "case": "identical-four-words-0x8000",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "0",
+        "32768",
+        "0",
+        "0"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          32768,
+          32768,
+          32768,
+          32768
+        ]
+      }
+    },
+    {
+      "case": "identical-four-words-0xf123",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "61731",
+        "291",
+        "291"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          61731,
+          61731,
+          61731
+        ]
+      }
+    },
+    {
+      "case": "identical-four-words-0xffff",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "4095",
+        "65535",
+        "4095",
+        "4095"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          65535,
+          65535,
+          65535,
+          65535
+        ]
+      }
+    },
+    {
+      "case": "B4-responds-no-B0-voltage-block",
+      "b4_probe_status": 0,
+      "outcome": "capture-ended-before-B0-voltage-block",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "absent_b0": true
+      }
+    },
+    {
+      "case": "cut-0-0-ec4",
+      "b4_probe_status": 0,
+      "outcome": "capture-ended-before-EC-data-4",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "case": "cut-0-0-ec5",
+      "b4_probe_status": 0,
+      "outcome": "capture-ended-before-EC-data-5",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "case": "cut-0-1-ec4",
+      "b4_probe_status": 0,
+      "outcome": "capture-ended-before-EC-data-4",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "case": "cut-0-1-ec5",
+      "b4_probe_status": 0,
+      "outcome": "capture-ended-before-EC-data-5",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          1,
+          5
+        ]
+      }
+    },
+    {
+      "case": "cut-0-2-ec4",
+      "b4_probe_status": 0,
+      "outcome": "capture-ended-before-EC-data-4",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "case": "cut-0-2-ec5",
+      "b4_probe_status": 0,
+      "outcome": "capture-ended-before-EC-data-5",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          2,
+          5
+        ]
+      }
+    },
+    {
+      "case": "cut-0-3-ec4",
+      "b4_probe_status": 0,
+      "outcome": "capture-ended-before-EC-data-4",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "case": "cut-0-3-ec5",
+      "b4_probe_status": 0,
+      "outcome": "capture-ended-before-EC-data-5",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "case": "cut-1-0-ec4",
+      "b4_probe_status": 1,
+      "outcome": "capture-ended-before-EC-data-4",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "case": "cut-1-0-ec5",
+      "b4_probe_status": 1,
+      "outcome": "capture-ended-before-EC-data-5",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "case": "cut-1-1-ec4",
+      "b4_probe_status": 1,
+      "outcome": "capture-ended-before-EC-data-4",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "case": "cut-1-1-ec5",
+      "b4_probe_status": 1,
+      "outcome": "capture-ended-before-EC-data-5",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          1,
+          5
+        ]
+      }
+    },
+    {
+      "case": "cut-1-2-ec4",
+      "b4_probe_status": 1,
+      "outcome": "capture-ended-before-EC-data-4",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "case": "cut-1-2-ec5",
+      "b4_probe_status": 1,
+      "outcome": "capture-ended-before-EC-data-5",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          2,
+          5
+        ]
+      }
+    },
+    {
+      "case": "cut-1-3-ec4",
+      "b4_probe_status": 1,
+      "outcome": "capture-ended-before-EC-data-4",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "case": "cut-1-3-ec5",
+      "b4_probe_status": 1,
+      "outcome": "capture-ended-before-EC-data-5",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "case": "B0-ocp-status-busy-0",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "busy": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "case": "B0-ocp-status-busy-49",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "busy": [
+          1,
+          49
+        ]
+      }
+    },
+    {
+      "case": "B0-ocp-status-busy-50",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "busy": [
+          1,
+          50
+        ]
+      }
+    },
+    {
+      "case": "B0-ocp-status-busy-51",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "busy": [
+          1,
+          51
+        ]
+      }
+    },
+    {
+      "case": "B0-ocp-status-busy-52",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "busy": [
+          1,
+          52
+        ]
+      }
+    },
+    {
+      "case": "read-reject-first-B0-page-select",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62277",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_select": [
+          1
+        ]
+      }
+    },
+    {
+      "case": "read-reject-second-B0-page-select",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "564",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_select": [
+          2
+        ]
+      }
+    },
+    {
+      "case": "write-acceptance-0-00",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "8194",
+        "3",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": []
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-01",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "8194",
+        "3",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-02",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "62004",
+        "3",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          1
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-03",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "3",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          1
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-04",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "8194",
+        "837",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          2
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-05",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "8194",
+        "837",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          2
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-06",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "62004",
+        "837",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          1,
+          2
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-07",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          1,
+          2
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-08",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "8194",
+        "3",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-09",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "8194",
+        "3",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-0a",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "62004",
+        "3",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          1,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-0b",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "3",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          1,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-0c",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "8194",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          2,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-0d",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "8194",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          2,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-0e",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          1,
+          2,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-0-0f",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          176,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          176,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          180,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-00",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "8194",
+        "3",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": []
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-01",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "8194",
+        "3",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-02",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "62004",
+        "3",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          1
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-03",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "3",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          1
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-04",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "8194",
+        "837",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          2
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-05",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "8194",
+        "837",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          2
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-06",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "62004",
+        "837",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          1,
+          2
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-07",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "4"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          1,
+          2
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-08",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "8194",
+        "3",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-09",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "8194",
+        "3",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-0a",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "62004",
+        "3",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          1,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-0b",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "3",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          1,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-0c",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "8194",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          2,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-0d",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "8194",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          2,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-0e",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "1",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          1,
+          2,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "write-acceptance-1-0f",
+      "b4_probe_status": 1,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_write": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "edits": [
+        "8193",
+        "8194",
+        "8195",
+        "8196"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          164,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          164,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          168,
+          70,
+          0,
+          8196,
+          false
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "invalid-uint-and-low16",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "0",
+        "1",
+        "4095",
+        "0"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ]
+      },
+      "edits": [
+        "-1",
+        "65537",
+        "4294967295",
+        "4294967296"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          0,
+          true
+        ],
+        [
+          176,
+          70,
+          1,
+          1,
+          true
+        ],
+        [
+          176,
+          70,
+          0,
+          65535,
+          true
+        ],
+        [
+          180,
+          70,
+          0,
+          0,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "only-second-edit",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "61731",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ]
+      },
+      "edits": [
+        "",
+        " \t+061731 ",
+        "",
+        ""
+      ],
+      "writes": [
+        [
+          176,
+          70,
+          1,
+          61731,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "all-edits-empty",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "837",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ]
+      },
+      "edits": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "writes": [],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "word-written-to-retained-B0-page",
+      "b4_probe_status": 0,
+      "outcome": "returned",
+      "labels": [
+        "291",
+        "62004",
+        "836",
+        "1110"
+      ],
+      "qt_label_writes": 19,
+      "open_ec_gate": false,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "reject_select": [
+          0
+        ]
+      },
+      "edits": [
+        "",
+        "9028",
+        "",
+        ""
+      ],
+      "writes": [
+        [
+          176,
+          70,
+          0,
+          9028,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    },
+    {
+      "case": "writes-acknowledged-then-refresh-cut",
+      "b4_probe_status": 0,
+      "outcome": "capture-ended-before-EC-data-4",
+      "labels": [
+        "prior-label_26",
+        "prior-label_27",
+        "prior-label_46",
+        "prior-label_47"
+      ],
+      "qt_label_writes": 0,
+      "open_ec_gate": true,
+      "input": {
+        "initial_ocp_words": [
+          61731,
+          62004,
+          62277,
+          62550
+        ],
+        "missing": [
+          1,
+          4
+        ]
+      },
+      "edits": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "writes": [
+        [
+          160,
+          70,
+          0,
+          1,
+          true
+        ],
+        [
+          176,
+          70,
+          1,
+          2,
+          true
+        ],
+        [
+          176,
+          70,
+          0,
+          3,
+          true
+        ],
+        [
+          180,
+          70,
+          0,
+          4,
+          true
+        ]
+      ],
+      "information": [
+        "Write",
+        "Applied!"
+      ]
+    }
+  ],
+  "transaction_witnesses": {
+    "same-words-different-window-0x0": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "same-words-different-window-0x80": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "same-words-different-window-0x1": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          164,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          164,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          164,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          164,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          168,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          168,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 164,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 164,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 168,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "same-words-different-window-0x81": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          164,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          164,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          164,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          164,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          168,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          168,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 164,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 164,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 168,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "B4-responds-no-B0-voltage-block": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-block",
+          176,
+          205,
+          [
+            0,
+            0,
+            0,
+            32
+          ]
+        ],
+        [
+          "read-block",
+          176,
+          205,
+          4
+        ]
+      ],
+      "EC_word_reads": []
+    },
+    "cut-0-1-ec5": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4
+          ]
+        }
+      ]
+    },
+    "B0-ocp-status-busy-0": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "B0-ocp-status-busy-49": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 50,
+          "delays": 49,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "B0-ocp-status-busy-50": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 2,
+          "polls": 52,
+          "delays": 50,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "B0-ocp-status-busy-51": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 52,
+          "delays": 51,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "B0-ocp-status-busy-52": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 52,
+          "delays": 51,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "read-reject-first-B0-page-select": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          false,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "write-acceptance-0-00": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          1,
+          8194,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          0,
+          8195,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          180,
+          70,
+          0,
+          8196,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "write-acceptance-0-06": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          160,
+          70,
+          0,
+          8193,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          180,
+          70,
+          0,
+          8196,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "write-acceptance-0-0f": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          160,
+          70,
+          0,
+          8193,
+          false
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          1,
+          8194,
+          false
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          0,
+          8195,
+          false
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          180,
+          70,
+          0,
+          8196,
+          false
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "invalid-uint-and-low16": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          160,
+          70,
+          0,
+          0,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          1,
+          1,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          0,
+          65535,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          180,
+          70,
+          0,
+          0,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "word-written-to-retained-B0-page": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          false,
+          0
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          0,
+          9028,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          180,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "address": 176,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "address": 180,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "writes-acknowledged-then-refresh-cut": {
+      "initial_words": [
+        61731,
+        62004,
+        62277,
+        62550
+      ],
+      "captures": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          160,
+          70,
+          0,
+          1,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          1,
+          2,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          176,
+          70,
+          0,
+          3,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          180,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          180,
+          70,
+          0,
+          4,
+          true
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "information",
+          "Write",
+          "Applied!"
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          160,
+          0,
+          true,
+          0
+        ],
+        [
+          "read-word",
+          160,
+          70,
+          0
+        ],
+        [
+          "gate",
+          2
+        ],
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          176,
+          1,
+          true,
+          1
+        ],
+        [
+          "read-word",
+          176,
+          70,
+          1
+        ]
+      ],
+      "EC_word_reads": [
+        {
+          "index": 0,
+          "address": 160,
+          "page": 0,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "address": 176,
+          "page": 1,
+          "launches": 1,
+          "polls": 1,
+          "delays": 0,
+          "read_bytes": []
+        }
+      ]
+    }
+  },
+  "independent_dialog_cases": [
+    {
+      "file": "board-w890-vrm-dual-ec-refresh.json",
+      "fixture_sha256": "daefef842d38b0d7e5948b7ccd652df3f11eebf0e0e08483338967e3f6633fe8",
+      "case": "valid",
+      "outcome": "returned",
+      "original_request": null,
+      "consumed": 24,
+      "target": "0xa4",
+      "captured_target": "0xa4"
+    },
+    {
+      "file": "board-w890-vrm-dual-ec-refresh.json",
+      "fixture_sha256": "daefef842d38b0d7e5948b7ccd652df3f11eebf0e0e08483338967e3f6633fe8",
+      "case": "truncated-block",
+      "outcome": "vector-range-error",
+      "original_request": null,
+      "consumed": 6,
+      "target": "0xa4",
+      "captured_target": "0xa4"
+    },
+    {
+      "file": "board-w890-vrm-dual-ec-refresh.json",
+      "fixture_sha256": "daefef842d38b0d7e5948b7ccd652df3f11eebf0e0e08483338967e3f6633fe8",
+      "case": "motherboard-reroute",
+      "outcome": "capture-address-mismatch",
+      "original_request": {
+        "op": "write-byte",
+        "address": 164,
+        "command": 0,
+        "value": 0
+      },
+      "consumed": 1,
+      "target": "0xa4",
+      "captured_target": "0xb0"
+    },
+    {
+      "file": "board-w890-ehv-ec-refresh.json",
+      "fixture_sha256": "1f8aeab62aedd13ef247b505c5fd10c8dc9ab5150be3cb23f6039197cfa38b3d",
+      "case": "valid",
+      "outcome": "ehv-refreshed",
+      "original_request": null,
+      "consumed": 14,
+      "target": "0xa8",
+      "captured_target": "0xa8"
+    },
+    {
+      "file": "board-w890-ehv-ec-refresh.json",
+      "fixture_sha256": "1f8aeab62aedd13ef247b505c5fd10c8dc9ab5150be3cb23f6039197cfa38b3d",
+      "case": "truncated-block",
+      "outcome": "vector-range-error",
+      "original_request": null,
+      "consumed": 6,
+      "target": "0xa8",
+      "captured_target": "0xa8"
+    },
+    {
+      "file": "board-w890-ehv-ec-refresh.json",
+      "fixture_sha256": "1f8aeab62aedd13ef247b505c5fd10c8dc9ab5150be3cb23f6039197cfa38b3d",
+      "case": "motherboard-reroute",
+      "outcome": "capture-address-mismatch",
+      "original_request": {
+        "op": "write-byte",
+        "address": 168,
+        "command": 0,
+        "value": 0
+      },
+      "consumed": 1,
+      "target": "0xa8",
+      "captured_target": "0xb4"
+    }
+  ],
+  "independent_vmin_cases": [
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_4",
+      "vmin_edit": "",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": []
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_4",
+      "vmin_edit": "1000",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          256,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_4",
+      "vmin_edit": "901",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          230,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_4",
+      "vmin_edit": "bad",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          0,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_4",
+      "vmin_edit": "2000",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          false,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          512,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_4",
+      "vmin_edit": "125",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          32,
+          false
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_3",
+      "vmin_edit": "",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": []
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_3",
+      "vmin_edit": "1000",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          256,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_3",
+      "vmin_edit": "901",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          230,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_3",
+      "vmin_edit": "bad",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          0,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_3",
+      "vmin_edit": "2000",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          false,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          512,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_3",
+      "vmin_edit": "125",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          32,
+          false
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_2",
+      "vmin_edit": "",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": []
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_2",
+      "vmin_edit": "1000",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          256,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_2",
+      "vmin_edit": "901",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          230,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_2",
+      "vmin_edit": "bad",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          0,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_2",
+      "vmin_edit": "2000",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          1,
+          false,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          512,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 0,
+      "button": "pushButton_2",
+      "vmin_edit": "125",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          32,
+          false
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_4",
+      "vmin_edit": "",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": []
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_4",
+      "vmin_edit": "1000",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          256,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_4",
+      "vmin_edit": "901",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          230,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_4",
+      "vmin_edit": "bad",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          0,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_4",
+      "vmin_edit": "2000",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          false,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          512,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_4",
+      "vmin_edit": "125",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          32,
+          false
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_3",
+      "vmin_edit": "",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": []
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_3",
+      "vmin_edit": "1000",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          256,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_3",
+      "vmin_edit": "901",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          230,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_3",
+      "vmin_edit": "bad",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          0,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_3",
+      "vmin_edit": "2000",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          false,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          512,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_3",
+      "vmin_edit": "125",
+      "derived_refresh_target": 168,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          0,
+          true,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          32,
+          false
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_2",
+      "vmin_edit": "",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": []
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_2",
+      "vmin_edit": "1000",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          256,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_2",
+      "vmin_edit": "901",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          230,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_2",
+      "vmin_edit": "bad",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          0,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_2",
+      "vmin_edit": "2000",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          1,
+          false,
+          0
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          0,
+          512,
+          true
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    },
+    {
+      "b4_probe_status": 1,
+      "button": "pushButton_2",
+      "vmin_edit": "125",
+      "derived_refresh_target": 164,
+      "base_writer_target": 128,
+      "events": [
+        [
+          "gate",
+          0
+        ],
+        [
+          "select-page",
+          128,
+          1,
+          true,
+          1
+        ],
+        [
+          "write-word",
+          128,
+          43,
+          1,
+          32,
+          false
+        ],
+        [
+          "gate",
+          2
+        ]
+      ]
+    }
+  ],
+  "original_instruction_case_count": 124,
+  "count_basis": {
+    "motherboard": 74,
+    "independent_dialog": 6,
+    "independent_vmin": 36,
+    "separate_constructors": 8
+  },
+  "scope": [
+    "Original panel functions, complete parent dispatch, controller OCP routines and read-word polling run on synthetic memory. Non-OCP voltage/load-line callbacks return sentinels except the first missing B0 voltage block, which executes the original rd_vcore2.",
+    "EC page selection and word writes use an explicit accept/discard mock. Word reads execute the original EC RAM work-register loop; missing low/high data is a capture boundary. Physical bank 4, index 0 is logged as gate; other commands use work registers in bank 0.",
+    "Apply executes original QString::toUInt and both board functions. QLabel formatting, message display and Qt object storage are simulated. Each independent dialog case runs the A4 dual reader or the A8 refresh/reader with its original symbols and mock EC input.",
+    "Each independent-window VMin button runs from the original slot entry to the next control with the controller bytes produced by the original constructor, original QString::toUInt and a pow mock restricted to 2**-8. The lower board OCP mock and these VMin runs use separate simulated devices."
+  ],
+  "r6": "Follow w890_mb rd_vcore2 past the first page-1 0xcd block: compare its short vector and alternate VOUT_MODE branch against the later independent OCP reads."
+}

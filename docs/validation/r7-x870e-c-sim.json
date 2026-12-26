@@ -1,0 +1,192 @@
+{
+  "schema": "octool.r7.x870e-c.sim.v1",
+  "platform": "ASUS ProArt X870E-CREATOR WIFI",
+  "track": "R7 C",
+  "compared_baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "bios": "2503",
+  "smu": "98.84.0",
+  "source_sha256": {
+    "capsule_2503": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "smu": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "mp5": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+    "mp5_listing": "08135dd0d1359241fbd0b8cd8c1ecaf3e98fa4c5de3f1fcf94f85516a82ab7bf",
+    "application_elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "application_pe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+  },
+  "original_evidence": [
+    "docs/validation/r7-x870e-c-rea.json",
+    "analysis/tools/replay-r7-x870e-c.py",
+    "analysis/tools/firmware-granite-producers.py",
+    "analysis/tools/firmware-granite-counter-reset.py"
+  ],
+  "coordinates": {
+    "smu_compact_layout": "0x1d8aa and 0x1d8e7",
+    "core_acquire": "MP5 0x2c1f4, 0x2c258 and 0x2c2d0",
+    "core_elapsed_gate": "MP5 0x2c474..0x2c4b6 and 0x2c61a",
+    "core_stores": "MP5 0x2c569 and 0x2c5ea",
+    "target_latch_and_row6": "MP5 0x2d59c, 0x2cae8..0x2cb6a",
+    "collect_and_scatter": "MP5 0x2f370..0x2f536 and 0x2f54c..0x2f657",
+    "application_context": "ELF RVA 0x259a7f and PE RVA 0x71a74 reference the monitor constructor label. The physical identity of these three rows remains open."
+  },
+  "product_route": {
+    "gui": "AMD tuning > PM telemetry > Open PM snapshot...",
+    "cli": "amd-pm-decode --file CAPTURE",
+    "capture": "octool-amd-pm schema 1",
+    "input": "granite_counter_rates_input",
+    "comparison": "granite_counter_rates_comparison",
+    "core_channels": [
+      "core_row4[local_slot]",
+      "core_row12[local_slot]"
+    ],
+    "target_channel": "target_row6",
+    "read_only": true,
+    "physical_unit": "unverified"
+  },
+  "original_behavior": {
+    "core4": "binary32(delta of response word 10 * (reciprocal(elapsed) * 100)) multiplied by binary32 0.001 before collection",
+    "core12": "binary32(delta of response word 12 * (reciprocal(elapsed) * 100))",
+    "target6": "binary32(delta of the latched target counter * binary32 0.1) multiplied by reciprocal(elapsed)",
+    "collection": "Accumulate each interval rate separately in binary32. Scatter the sum multiplied by the common inverse sample count.",
+    "gate": "Either completion bit 27/28 or a fully zero 30-word response clears both core rates but retains accepted counters, accumulated ticks and carry. The zero contributes one sample.",
+    "carry": "An ungated elapsed carry clears the carry flag, retaining the low pending word, previous accepted counters and both prior rate words.",
+    "target_zero_elapsed": "A repeated target timer retains the target counter baseline and row 6. The core gates have no effect on the independent target latch."
+  },
+  "fixtures": [
+    {
+      "file": "analysis/fixtures/r7-x870e-c-counter-rates-gated.json",
+      "sha256": "07477ac69ebfe82e9275821c30571e0b23e2b9c403249bb718302261cb620507",
+      "raw_pm_sha256": "5936f91b255574a38dfa813e9c383decf87d895793eee57376a5d508c99dc87d",
+      "version": "0x00620105",
+      "bytes": 1828,
+      "presence_mask": 2,
+      "target": 1,
+      "compact_ordinal": 0,
+      "sample_count": 2,
+      "matched_words": 17,
+      "local_slot0_row4": {
+        "offset": "0x534",
+        "captured_word": "0x3d133334",
+        "simulated_word": "0x3d133334",
+        "display": 0.035937503
+      },
+      "local_slot0_row12": {
+        "offset": "0x634",
+        "captured_word": "0x42898000",
+        "simulated_word": "0x42898000",
+        "display": 68.75
+      },
+      "target_row6": {
+        "offset": "0x70c",
+        "captured_word": "0x3e000000",
+        "simulated_word": "0x3e000000",
+        "display": 0.125
+      },
+      "first_slot0_action": "gated_zero",
+      "slot0_pending_ticks": [
+        16,
+        0
+      ],
+      "slot0_rate_ticks": [
+        0,
+        32
+      ],
+      "slot0_accepted_word10": [
+        64,
+        87
+      ],
+      "slot0_accepted_word12": [
+        64,
+        108
+      ],
+      "target_actions": [
+        "updated",
+        "updated"
+      ]
+    },
+    {
+      "file": "analysis/fixtures/r7-x870e-c-counter-rates-retained.json",
+      "sha256": "540ae4be98df6dda035d9822570b5ed368519571fdf35d360fb8c075ec1c8f15",
+      "raw_pm_sha256": "9edd650b36400a332904fe8a4ef16b33e01e8d9e5639863fd4fa452bf1877bbd",
+      "version": "0x00620105",
+      "bytes": 1828,
+      "presence_mask": 1,
+      "target": 0,
+      "compact_ordinal": 0,
+      "sample_count": 1,
+      "matched_words": 17,
+      "local_slot0_row4": {
+        "offset": "0x534",
+        "captured_word": "0x3fa00000",
+        "simulated_word": "0x3fa00000",
+        "display": 1.25
+      },
+      "local_slot0_row12": {
+        "offset": "0x634",
+        "captured_word": "0x40d00000",
+        "simulated_word": "0x40d00000",
+        "display": 6.5
+      },
+      "target_row6": {
+        "offset": "0x70c",
+        "captured_word": "0x3e800000",
+        "simulated_word": "0x3e800000",
+        "display": 0.25
+      },
+      "first_slot0_action": "retained_elapsed_carry",
+      "slot0_pending_ticks": [
+        8
+      ],
+      "slot0_rate_ticks": [
+        0
+      ],
+      "slot0_accepted_word10": [
+        64
+      ],
+      "slot0_accepted_word12": [
+        64
+      ],
+      "target_actions": [
+        "retained_zero_elapsed"
+      ]
+    }
+  ],
+  "verification": {
+    "native_fixture_count": 2,
+    "valid_core_comparisons_per_unit_run": 20,
+    "rejected_core_inputs_per_unit_run": 23,
+    "expectations_per_unit_run": 181,
+    "malformed_native_fixture_rejects_per_unit_run": 2,
+    "strict_clang_cpp11_exit": 0,
+    "msvc_w4_wx_exit": 0,
+    "original_mp5_two_sample_sequences_reexecuted": 180,
+    "additional_retained_consumer_sequence": 1,
+    "unique_presence_masks": 3,
+    "public_imports": 181,
+    "matched_pm_words": 3077,
+    "matched_offsets": 3077,
+    "matched_producer_words": 6137,
+    "matched_rate_ticks": 2888,
+    "matched_verification_flags": 1448,
+    "native_cli_command_dispatch_mock_os_processes": 3,
+    "native_cli_file_cases": 2,
+    "native_cli_reimport_cases": 1,
+    "qt_ui_processes_in_this_track": 0,
+    "linux_cli_processes_in_this_track": 0,
+    "physical_hardware_runs": 0
+  },
+  "evidence_method": "The source generator supplied matching 30-word responses to the original bounded MP5 instruction replay and C++ capture parser. Each case compared all 17 exported PM words and offsets, each collected producer word and each slot elapsed count. The additional carry/target retention case ran the corresponding original branches through the collector and scatter. CLI process checks ran the repository command dispatcher and parser with a file reader and unavailable hardware backends on Windows.",
+  "legacy_quirks": [
+    "x870e_mp5_core_counter_recovery_averages_gated_zero"
+  ],
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "physical_units_verified": false,
+  "unresolved": [
+    "File-only comparison for BIOS 2503 / SMU 98.84.0 reference data and exact Granite PM versions 0x00620105 (1828 bytes) and 0x00620205 (2452 bytes). The presence mask is supplied separately. A complete PM file alone does not recover acquisition history.",
+    "The fixed-input model accepts eight completed 30-word responses and an independent latched timer/counter for a present target per sample. Counter arithmetic is unsigned modulo 2^32. The initial accepted counters, pending elapsed ticks, carry and prior rates are explicit.",
+    "One to sixteen complete windows are supported. Non-power-of-two elapsed/count reciprocals require captured positive finite binary32 bits. The zero-divisor reciprocal on an otherwise valid core response remains unverified. A repeated target-latch time instead takes its observed retain branch.",
+    "Physical event identity, units, timer frequency, DMA/cache coherence, physical/OS core binding, same-boot provenance and an actual MP5 commit remain unverified. No live hardware, firmware modification or writes were used.",
+    "Implementation checks used private registration overlays on the fixed baseline. Shared Qt GUI and final integrated Linux CLI acceptance belong to the integration owners."
+  ]
+}

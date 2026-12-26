@@ -110,3 +110,55 @@ The new REA profile `granite_register_service` retains function evidence for
 provider A's study adds `0x1250`. Static publication evidence and synthetic
 read results establish an inspectable acquisition candidate. Runtime provider
 selection, matching core-mask semantics and physical/OS identity remain open.
+
+## Core-selection protocol candidates
+
+The same capsule contains two publication sites for core-selection protocol
+`8e169307-a77c-4785-a37f-c5248456a33f`. This GUID identifies a separate
+interface from the presence query's read service. The publication replay
+checks each original instruction and stops before the installer call.
+
+| Capsule driver | Published table / `+0x08` entry | Register coordinate in the checked path |
+|---|---|---|
+| `AC991242-FBB0-42FA-AEF4-AA9746FD68E1` | `0x80c0` / `0x497c` | `uint32(0x203c0020 + (stored_group_id << 23))` for the checked Granite signature. The other checked CPU branch uses `uint32(0x30081018 + (stored_group_id << 25))`. |
+| `50578334-FCFD-4DCA-B3AF-47DD76E946CF` | `0x1aef0` / `0x3890` | Fixed `0x5a818` for group ordinal 0. The tested group ordinal 1 is rejected before the register read. |
+
+The replay also checks both pinned DXE dependency expressions. The reference
+driver requires six protocol GUIDs, including socket metadata protocol
+`756db75c-bb9d-4289-813a-df2105c4f80e`. The alternate requires seven, four in
+common with the reference, and looks up that metadata protocol when its
+core-selection member runs. Each expression is a conjunction of its
+prerequisites. Actual dispatch, publication success and the runtime interface
+selected by a caller still require observation of a booted system.
+
+Both REA traces select the socket descriptor by its socket byte and look up
+the group-3/type-3 APOB record using `(socket << 8) | die`. Both derive the
+bit as `(first_core_flag_prefix * core_ordinal + 8 * subgroup_ordinal +
+thread_ordinal) & 31`, where the prefix counts consecutive `1` flags from the
+first core in the record. They test and modify the low 16 bits of the read
+word. For prefix 2, subgroup 0/core 4/thread 0 and subgroup 1/core 0/thread 0
+can select the same bit on the same coordinate. Changing a stored core ID
+while retaining a valid entry leaves the ordinal calculation unchanged.
+
+The original-byte replay covers 3,792 reference cases and 2,912 alternate
+cases with synthetic socket metadata, APOB, CPU signature and PCI replies.
+The fixtures vary the socket and hold the die argument at zero.
+It checks the exact matched APOB record, observes the restored index and
+captures the proposed update arguments at the call boundary. Register effects
+and the association between PM slots, physical CCDs, APIC IDs and OS CPUs
+remain open.
+
+```sh
+PYTHONPATH=build/firmware-tools/python python3 analysis/tools/firmware-granite-register-core-selection.py \
+  --reference build/firmware-input/uefi-granite-register-service.bin \
+  --reference-depex build/firmware-input/uefi-granite-register-service.depex.bin \
+  --alternate build/firmware-input/uefi-granite-register-service-alternate.bin \
+  --alternate-depex build/firmware-input/uefi-granite-register-service-alternate.depex.bin \
+  --output build/firmware-evidence/granite-register-core-selection.json
+```
+
+To select a topology record from a supplied file in the GUI, enter its raw
+instance in **APOB instance** before opening the file. The field accepts
+decimal or `0x` hexadecimal values. A blank field selects the sole topology
+record. Changing the field clears the loaded selection. Reference comparison
+against OS CPUs requires instance `0`.

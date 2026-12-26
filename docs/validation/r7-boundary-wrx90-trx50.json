@@ -1,0 +1,1633 @@
+{
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "counts": {
+    "base_accepted": 283,
+    "base_rejected": 127,
+    "distinct_case_names": 410,
+    "distinct_probe_inputs": 393,
+    "fields_per_common_publisher_pair": 19,
+    "fresh_process_reference_calls": 21,
+    "full_result_comparisons": 84,
+    "hardware_transactions": 0,
+    "mixed_sequence_calls": 63,
+    "named_native_callbacks": {
+      "elf_checked": 6,
+      "elf_label": 84,
+      "elf_read": 6,
+      "pe_checked": 6,
+      "pe_label": 84,
+      "pe_read": 6
+    },
+    "normal_type2_profiles": 15,
+    "original_invalid_inputs": 0,
+    "original_scenarios": 179,
+    "original_scenarios_by_operation": {
+      "elf_admission": 15,
+      "elf_fallback_refresh": 2,
+      "elf_fallback_visibility": 2,
+      "elf_menu_attachment": 1,
+      "elf_menu_filter": 15,
+      "elf_named_constructor": 2,
+      "elf_named_refresh": 4,
+      "elf_retranslate": 1,
+      "elf_smbios_getter": 30,
+      "elf_visible_board_menu": 14,
+      "linux_host_packing": 1,
+      "mbec_apply_readback_service": 2,
+      "mbec_checked_startup": 1,
+      "mbec_legacy_timer_return": 1,
+      "mbec_pending_service": 1,
+      "pe_admission": 15,
+      "pe_fallback_refresh": 2,
+      "pe_fallback_visibility": 2,
+      "pe_menu_attachment": 1,
+      "pe_menu_filter": 15,
+      "pe_named_constructor": 2,
+      "pe_named_refresh": 4,
+      "pe_retranslate": 1,
+      "pe_smbios_getter": 30,
+      "pe_visible_board_menu": 14,
+      "windows_host_packing": 1
+    },
+    "public_accepted": 351,
+    "public_captures": 494,
+    "public_common_publisher_pairs": 102,
+    "public_field_observations": 12823,
+    "public_probe_processes": 23,
+    "public_rejected": 143,
+    "reused_original_scenarios": 0
+  },
+  "fallback_refreshes": [
+    {
+      "edition": "elf",
+      "last_two_offsets": [
+        [
+          "label_47",
+          "15"
+        ],
+        [
+          "label_49",
+          "35"
+        ]
+      ],
+      "publications": 23,
+      "reads": 8,
+      "responds_at_6c": false,
+      "responds_at_d2": false,
+      "trace_sha256": "f0c2d27001e4a0fb20843d43175eb8a4f7013d60ec0044fadf2cbda9d82a5e41"
+    },
+    {
+      "edition": "elf",
+      "last_two_offsets": [
+        [
+          "label_47",
+          "25"
+        ],
+        [
+          "label_49",
+          "35"
+        ]
+      ],
+      "publications": 23,
+      "reads": 8,
+      "responds_at_6c": true,
+      "responds_at_d2": true,
+      "trace_sha256": "abc315912cb3be611872ee5a096e3dab789b00c883a8c8becce8d4b33ee82b1e"
+    },
+    {
+      "edition": "pe",
+      "last_two_offsets": [
+        [
+          "label_47",
+          "15"
+        ],
+        [
+          "label_47",
+          "35"
+        ]
+      ],
+      "publications": 23,
+      "reads": 8,
+      "responds_at_6c": false,
+      "responds_at_d2": false,
+      "trace_sha256": "a309e45430f88d8afc9a0956d466bce1ee776edc0ad3a442cf5fbe12963852b3"
+    },
+    {
+      "edition": "pe",
+      "last_two_offsets": [
+        [
+          "label_47",
+          "25"
+        ],
+        [
+          "label_47",
+          "35"
+        ]
+      ],
+      "publications": 23,
+      "reads": 8,
+      "responds_at_6c": true,
+      "responds_at_d2": true,
+      "trace_sha256": "9f53893894d38b807c6c5a6f8694bbe81dd02772cbd308ecc899378bf0a26fc9"
+    }
+  ],
+  "firmware_cases": [
+    {
+      "action": "tmc-startup-1405",
+      "case": "firmware/startup",
+      "expected": {
+        "tmc_gpio_0004": "0x20",
+        "tmc_gpio_0014": "0x00",
+        "tmc_gpio_0024": "0x00",
+        "tmc_gpio_0034": "0x98",
+        "tmc_gpio_0044": "0x00",
+        "tmc_gpio_0054": "0x00",
+        "tmc_gpio_0064": "0xDF",
+        "tmc_gpio_0074": "0x00",
+        "tmc_gpio_0104": "0x01",
+        "tmc_gpio_0114": "0x52",
+        "tmc_gpio_0124": "0x01",
+        "tmc_gpio_0134": "0x00",
+        "tmc_gpio_0144": "0x01",
+        "tmc_slot_active": "0x0150",
+        "tmc_startup_stop": "0x9A42"
+      }
+    },
+    {
+      "action": "tmc-slot5-service-1405",
+      "case": "firmware/service",
+      "expected": {
+        "tmc_pending_mask": "0x10",
+        "tmc_request_word": "0x0144",
+        "tmc_service_writes": "0xFDF3=0x10 0x1052=0x01 0x1053=0x50",
+        "tmc_slot_active": "0x0150",
+        "tmc_slot_target": "0x0150"
+      }
+    },
+    {
+      "action": "tmc-slot5-apply-1405",
+      "case": "firmware/apply-linux",
+      "expected": {
+        "tmc_boot_active": "0x0150",
+        "tmc_host_high": "0x01",
+        "tmc_host_low": "0x58",
+        "tmc_pending_mask": "0x00",
+        "tmc_readback": "0x0158",
+        "tmc_request_word": "0x0158",
+        "tmc_service_flags": "0x00",
+        "tmc_slot_active": "0x0158",
+        "tmc_slot_target": "0x0158"
+      }
+    },
+    {
+      "action": "tmc-slot5-apply-1405",
+      "case": "firmware/apply-windows",
+      "expected": {
+        "tmc_boot_active": "0x0150",
+        "tmc_host_high": "0x01",
+        "tmc_host_low": "0x58",
+        "tmc_pending_mask": "0x00",
+        "tmc_readback": "0x0158",
+        "tmc_request_word": "0x0158",
+        "tmc_service_flags": "0x00",
+        "tmc_slot_active": "0x0158",
+        "tmc_slot_target": "0x0158"
+      }
+    },
+    {
+      "action": "first-apply",
+      "case": "firmware/legacy-preserved-inputs",
+      "expected": {
+        "tmc_firmware_1405.active": "0x0149",
+        "tmc_firmware_1405.flags": "0x91",
+        "tmc_firmware_1405.pending": "0x20",
+        "tmc_firmware_1405.queued": "0x0155"
+      }
+    },
+    {
+      "action": "first-apply",
+      "case": "firmware/legacy-timer",
+      "expected": {
+        "tmc_peripherals_1405.counter": "0x0007",
+        "tmc_peripherals_1405.ie": "0x83",
+        "tmc_peripherals_1405.sfr86": "0x82",
+        "tmc_peripherals_1405.tcon": "0xB7",
+        "tmc_peripherals_1405.tmod": "0xA7"
+      }
+    }
+  ],
+  "limits": [
+    "Synthetic complete SMBIOS strings and captured bus observations drive original code. SKU suffixes and both-token strings test literal selection and do not establish a shipped board identity. The shared native constructor exposes one window type. The public envelope assigns a both-token string to WRX90E.",
+    "The x86-64 archive ledger checks strong definitions (T), external references (U) and disassembled direct call/jump relocations from both action objects to the same publisher. The public comparison additionally covers a same-index editor override on each board and the actual dual-board publisher outputs. Full-result comparisons cover the fields exported by the named probe.",
+    "No TRX50 firmware image, live device, driver, hardware write, physical rail mapping, paint timing or cross-board physical applicability was observed. Missing, mismatched and otherwise invalid inputs are tested solely on the public application model."
+  ],
+  "menu": [
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        -1,
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS WRX90E-SAGE SE",
+      "profile": "wrx90-canonical",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0x8ee65e"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        -1,
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS TRX50-SAGE WIFI",
+      "profile": "trx50-canonical",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0x8ee65e"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        262,
+        true
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS WRX90E-SAGE SE",
+      "profile": "wrx90-before-fallback",
+      "reachable": true,
+      "vendor": "0x1002",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0x8ee65e"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        0,
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS TRX50-SAGE WIFI",
+      "profile": "trx50-before-fallback",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0x8ee65e"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        -1,
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS WRX90E-SAGE SE Rev 1",
+      "profile": "wrx90-sku-suffix",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0x8ee65e"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        -1,
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS TRX50-SAGE WIFI A",
+      "profile": "trx50-sku-suffix",
+      "reachable": true,
+      "vendor": "0x1002",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0x8ee65e"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        -1,
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "TRX50 / WRX90E",
+      "profile": "both-tokens",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0x8ee65e"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        -1,
+        false
+      ],
+      "manufacturer": "asustek computer inc.",
+      "product": "ROG Pro WS TRX50-SAGE WIFI",
+      "profile": "brand-in-product",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 0,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0x8ee65e"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        -1,
+        false
+      ],
+      "manufacturer": "ROG",
+      "product": "Pro WS WRX90E-SAGE SE",
+      "profile": "brand-in-manufacturer",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0x8ee65e"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        262,
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS trx50-SAGE WIFI",
+      "profile": "lower-bdf-device",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb",
+          null,
+          null,
+          "0x8ee71b"
+        ],
+        [
+          "am5_vrm_module",
+          "TR5 VCore0 Tuners",
+          132,
+          "0x8ee75e"
+        ],
+        [
+          "am5_vrm_module",
+          "TR5 VCore1 Tuners",
+          144,
+          "0x8ee7d3"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        -1,
+        true
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS WrX90E-SAGE SE",
+      "profile": "mixed-shimada-flag",
+      "reachable": true,
+      "vendor": "0x1002",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb",
+          null,
+          null,
+          "0x8ee71b"
+        ],
+        [
+          "am5_vrm_module",
+          "TR5 VCore0 Tuners",
+          132,
+          "0x8ee75e"
+        ],
+        [
+          "am5_vrm_module",
+          "TR5 VCore1 Tuners",
+          144,
+          "0x8ee7d3"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        262,
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS TrX50-SAGE WIFI",
+      "profile": "mixed-device-vendor",
+      "reachable": true,
+      "vendor": "0x1002",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb",
+          null,
+          null,
+          "0x8ee71b"
+        ],
+        [
+          "am5_vrm_module",
+          "TR5 VCore0 Tuners",
+          132,
+          "0x8ee75e"
+        ],
+        [
+          "am5_vrm_module",
+          "TR5 VCore1 Tuners",
+          144,
+          "0x8ee7d3"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        -1,
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS WRX90-SAGE SE",
+      "profile": "short-token",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "am5_mb3",
+          null,
+          null,
+          "0x8ee963"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        -1,
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "ProArt X870E-CREATOR WIFI",
+      "profile": "other-amd",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "am5_mb3",
+          null,
+          null,
+          "0x8ee963"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "elf",
+      "fallback_observations": [
+        -1,
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS W790-ACE",
+      "profile": "intel-normal-menu",
+      "reachable": false,
+      "vendor": "0x8086",
+      "vrm_probes": 1,
+      "windows": []
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x0",
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS WRX90E-SAGE SE",
+      "profile": "wrx90-canonical",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0xbdc660"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x0",
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS TRX50-SAGE WIFI",
+      "profile": "trx50-canonical",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0xbdc660"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x14a4",
+        true
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS WRX90E-SAGE SE",
+      "profile": "wrx90-before-fallback",
+      "reachable": true,
+      "vendor": "0x1002",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0xbdc660"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x14a4",
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS TRX50-SAGE WIFI",
+      "profile": "trx50-before-fallback",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0xbdc660"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x0",
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS WRX90E-SAGE SE Rev 1",
+      "profile": "wrx90-sku-suffix",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0xbdc660"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x0",
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS TRX50-SAGE WIFI A",
+      "profile": "trx50-sku-suffix",
+      "reachable": true,
+      "vendor": "0x1002",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0xbdc660"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x0",
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "TRX50 / WRX90E",
+      "profile": "both-tokens",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0xbdc660"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x0",
+        false
+      ],
+      "manufacturer": "asustek computer inc.",
+      "product": "ROG Pro WS TRX50-SAGE WIFI",
+      "profile": "brand-in-product",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 0,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0xbdc660"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x0",
+        false
+      ],
+      "manufacturer": "ROG",
+      "product": "Pro WS WRX90E-SAGE SE",
+      "profile": "brand-in-manufacturer",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb2",
+          null,
+          null,
+          "0xbdc660"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x14a4",
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS trx50-SAGE WIFI",
+      "profile": "lower-bdf-device",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb",
+          null,
+          null,
+          "0xbdc6a6"
+        ],
+        [
+          "am5_vrm_module",
+          "TR5 VCore0 Tuners",
+          132,
+          "0xbdc6ec"
+        ],
+        [
+          "am5_vrm_module",
+          "TR5 VCore1 Tuners",
+          144,
+          "0xbdc764"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x0",
+        true
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS WrX90E-SAGE SE",
+      "profile": "mixed-shimada-flag",
+      "reachable": true,
+      "vendor": "0x1002",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "tr5_mb",
+          null,
+          null,
+          "0xbdc6a6"
+        ],
+        [
+          "am5_vrm_module",
+          "TR5 VCore0 Tuners",
+          132,
+          "0xbdc6ec"
+        ],
+        [
+          "am5_vrm_module",
+          "TR5 VCore1 Tuners",
+          144,
+          "0xbdc764"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x14a4",
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS TrX50-SAGE WIFI",
+      "profile": "mixed-device-vendor",
+      "reachable": true,
+      "vendor": "0x1002",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "am5_mb3",
+          null,
+          null,
+          "0xbdc683"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x0",
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS WRX90-SAGE SE",
+      "profile": "short-token",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "am5_mb3",
+          null,
+          null,
+          "0xbdc683"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x14d8",
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "ProArt X870E-CREATOR WIFI",
+      "profile": "other-amd",
+      "reachable": true,
+      "vendor": "0x1022",
+      "vrm_probes": 1,
+      "windows": [
+        [
+          "am5_mb3",
+          null,
+          null,
+          "0xbdc683"
+        ]
+      ]
+    },
+    {
+      "admission_reads": [
+        "product",
+        "manufacturer"
+      ],
+      "edition": "pe",
+      "fallback_observations": [
+        "0x0",
+        false
+      ],
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "product": "Pro WS W790-ACE",
+      "profile": "intel-normal-menu",
+      "reachable": false,
+      "vendor": "0x8086",
+      "vrm_probes": 1,
+      "windows": []
+    }
+  ],
+  "method": [
+    "Original menu attachment, Type 2 getters, admission, constructor visibility and each reachable AMD board slot run on pinned original instructions with ordinary complete inputs. Each routine is counted once per invocation. An admitted Intel system exercises a normally hidden AMD action without invoking it.",
+    "Each named board keeps its own ELF and PE window across three refreshes. The original Qt callback snapshots supply the sixteen publication events and all seventeen prefix states. PE uses a gated cache. ELF uses fresh acquisition through its existing full-refresh action. The explicit PE publication and the whole PE refresh both run through the registered public decoder on each board.",
+    "The full AMD fallback refresh receives complete readbacks and returns from its original Qt slot. The firmware comparisons use the fixed WRX90E 1405 capsule, normal host operands, and completed MCU service paths. The legacy no-request, no-service case checks preservation of supplied input.",
+    "An original scenario here is a freshly executed routine or bounded session. A firmware Apply runs one host-packing session and one MCU session. Stored output scenarios are never counted. Callback snapshots, source anchors, cross-board reuse, model refusals and public field checks have separate counts."
+  ],
+  "named_window_sessions": [
+    {
+      "board": "wrx90e",
+      "checked": true,
+      "edits": {},
+      "elf_labels": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3"
+      ],
+      "enable_byte": 40,
+      "pe_callback_states_sha256": "aa0cfc98750a0cf70f9117ff5b520792c715403f407eadb1e7b9b90e9249e4a0",
+      "pe_labels": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3"
+      ],
+      "pe_sampled_edits": [
+        "lineEdit",
+        "lineEdit_20",
+        "lineEdit_2",
+        "lineEdit_21",
+        "lineEdit_5",
+        "lineEdit_23",
+        "lineEdit_3",
+        "lineEdit_22",
+        "lineEdit_7",
+        "lineEdit_12",
+        "lineEdit_4",
+        "lineEdit_8",
+        "lineEdit_13"
+      ],
+      "responds_at_6c": false,
+      "responds_at_d2": true,
+      "sample": "a",
+      "step": 0
+    },
+    {
+      "board": "trx50",
+      "checked": false,
+      "edits": {},
+      "elf_labels": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "8",
+        "1"
+      ],
+      "enable_byte": 96,
+      "pe_callback_states_sha256": "16a32fbc9dacae10538c2c0b082b7c18f66dcf85cd95c424d335854475baa175",
+      "pe_labels": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "8",
+        "1"
+      ],
+      "pe_sampled_edits": [
+        "lineEdit",
+        "lineEdit_20",
+        "lineEdit_2",
+        "lineEdit_21",
+        "lineEdit_5",
+        "lineEdit_23",
+        "lineEdit_3",
+        "lineEdit_22",
+        "lineEdit_7",
+        "lineEdit_12",
+        "lineEdit_4",
+        "lineEdit_8",
+        "lineEdit_13"
+      ],
+      "responds_at_6c": true,
+      "responds_at_d2": false,
+      "sample": "b",
+      "step": 0
+    },
+    {
+      "board": "wrx90e",
+      "checked": false,
+      "edits": {},
+      "elf_labels": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7"
+      ],
+      "enable_byte": 96,
+      "pe_callback_states_sha256": "50ad490e69462eb9de32f5db9eb0537387802ae54b3fa6a6b6b71987fab158bd",
+      "pe_labels": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3"
+      ],
+      "pe_sampled_edits": [],
+      "responds_at_6c": false,
+      "responds_at_d2": true,
+      "sample": "b",
+      "step": 1
+    },
+    {
+      "board": "trx50",
+      "checked": true,
+      "edits": {
+        "lineEdit_5": "1100",
+        "lineEdit_8": "6"
+      },
+      "elf_labels": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "4",
+        "5"
+      ],
+      "enable_byte": 40,
+      "pe_callback_states_sha256": "8ed71a51f7f3a73bafa27777ed8acf17d3e9f110a350d952d35e84484fc0ee6c",
+      "pe_labels": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1080",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "4",
+        "1"
+      ],
+      "pe_sampled_edits": [
+        "lineEdit_5",
+        "lineEdit_8"
+      ],
+      "responds_at_6c": true,
+      "responds_at_d2": false,
+      "sample": "a",
+      "step": 1
+    },
+    {
+      "board": "wrx90e",
+      "checked": false,
+      "edits": {
+        "lineEdit_13": "4",
+        "lineEdit_21": "12"
+      },
+      "elf_labels": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7"
+      ],
+      "enable_byte": 96,
+      "pe_callback_states_sha256": "a0ef9c86dfeae781d1596cc654d00f991cf81cacf178876bf738bf34e20cd8bb",
+      "pe_labels": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "60",
+        "50",
+        "45",
+        "2",
+        "7"
+      ],
+      "pe_sampled_edits": [
+        "lineEdit_21",
+        "lineEdit_13"
+      ],
+      "responds_at_6c": false,
+      "responds_at_d2": true,
+      "sample": "b",
+      "step": 2
+    },
+    {
+      "board": "trx50",
+      "checked": false,
+      "edits": {
+        "lineEdit_13": "7"
+      },
+      "elf_labels": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "8",
+        "1"
+      ],
+      "enable_byte": 96,
+      "pe_callback_states_sha256": "ff0ffd60ab398da225e4aeb4a643e3bb9e2060cfa247ba9c91fafc01f628f469",
+      "pe_labels": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1080",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "4",
+        "1"
+      ],
+      "pe_sampled_edits": [
+        "lineEdit_13"
+      ],
+      "responds_at_6c": true,
+      "responds_at_d2": false,
+      "sample": "b",
+      "step": 2
+    }
+  ],
+  "platforms": [
+    "WRX90E",
+    "TRX50"
+  ],
+  "public": {
+    "alternation": {
+      "anchors": [
+        "named/wrx90e/0/pe-16",
+        "named/trx50/0/pe-0",
+        "fallback/elf/0",
+        "firmware/service",
+        "publisher/trx50/2/14",
+        "route/elf/mixed-device-vendor",
+        "publisher/wrx90e/1/15",
+        "edit/trx50/last-rail",
+        "fallback/pe/1",
+        "firmware/startup/suffix",
+        "named/trx50/2/elf",
+        "edit/wrx90e/last-rail",
+        "firmware/apply-windows",
+        "invalid/trx50/missing-enable",
+        "route/pe/mixed-device-vendor",
+        "named/wrx90e/2/pe-8",
+        "publisher/trx50/0/16",
+        "firmware/legacy-timer/other-named",
+        "named/wrx90e/1/elf",
+        "firmware/unprofiled/trx50",
+        "invalid/wrx90e/cross-window-editor"
+      ],
+      "compared": "entire serialized fields, captions, panel, status and public edit map",
+      "second_sequence": "reverse",
+      "sequence_lengths": [
+        21,
+        21,
+        21
+      ],
+      "third_sequence": "rotate left by 8"
+    },
+    "base_case_groups": {
+      "dispatch": {
+        "accepted": 23,
+        "rejected": 67
+      },
+      "edit": {
+        "accepted": 2,
+        "rejected": 0
+      },
+      "fallback": {
+        "accepted": 4,
+        "rejected": 0
+      },
+      "firmware": {
+        "accepted": 14,
+        "rejected": 44
+      },
+      "invalid": {
+        "accepted": 0,
+        "rejected": 16
+      },
+      "named": {
+        "accepted": 108,
+        "rejected": 0
+      },
+      "publisher": {
+        "accepted": 102,
+        "rejected": 0
+      },
+      "route": {
+        "accepted": 30,
+        "rejected": 0
+      }
+    },
+    "base_transcript_sha256": "0e5e526ff6a93b2d400e95f420644db5ff5dcd5f0335ae57dc0e03df4dc77373",
+    "mixed_transcript_sha256": "ecadbc9e32d8119c52c71287a834b18abb6a19deadbb121cc818dd80779bb1b4",
+    "source_paired_shared_fields": [
+      "checkBox",
+      "checkbox_setter_returned",
+      "enable_read_returned",
+      "first_refresh",
+      "label_10",
+      "label_11",
+      "label_12",
+      "label_14",
+      "label_20",
+      "label_25",
+      "label_27",
+      "label_35",
+      "label_40",
+      "label_42",
+      "label_47",
+      "label_48",
+      "label_8",
+      "label_9",
+      "published_labels"
+    ]
+  },
+  "registered_archive_symbols": {
+    "direct_native_calls_to_publisher_from": [
+      "r7_wrx90_c.cpp",
+      "r7_trx50_d.cpp"
+    ],
+    "external_symbols": {
+      "decodeR7Trx50D": [
+        [
+          "board_panel.cpp",
+          "U"
+        ],
+        [
+          "r7_trx50_d.cpp",
+          "T"
+        ]
+      ],
+      "decodeR7Wrx90C": [
+        [
+          "board_panel.cpp",
+          "U"
+        ],
+        [
+          "r7_wrx90_c.cpp",
+          "T"
+        ]
+      ],
+      "publishTr5Mb2Readings": [
+        [
+          "r7_trx50_d.cpp",
+          "U"
+        ],
+        [
+          "r7_wrx90_c.cpp",
+          "T"
+        ]
+      ]
+    }
+  },
+  "schema": "octool.r7.boundary-wrx90-trx50.v1",
+  "sources": {
+    "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "fallback_refresh_rva": {
+      "elf": "0x9c63d0",
+      "pe": "0xce1390"
+    },
+    "firmware_CODE": {
+      "checked_startup": "0x2030",
+      "legacy_timer": "0xd01d",
+      "slot_service": "0x2033",
+      "timer0": "0x800b"
+    },
+    "mbec_sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+    "menu_slot_rva": {
+      "elf": "0x8ee5f0",
+      "pe": "0xbdc3f0"
+    },
+    "named_publication": {
+      "enable": {
+        "elf_read": "0x9cdf8d",
+        "elf_set_false": "0x9cdff2",
+        "elf_set_true": "0x9cdfa9",
+        "elf_test": "0x9cdfa0",
+        "pe_read": "0xce744a",
+        "pe_set": "0xce7467",
+        "pe_test": "0xce745d"
+      },
+      "order": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_35",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27",
+        "checkBox"
+      ],
+      "published_label_sites": [
+        {
+          "elf_set": "0x9cdb90",
+          "pe_set": "0xce70f5",
+          "widget": "label_8"
+        },
+        {
+          "elf_set": "0x9cdbd9",
+          "pe_set": "0xce7134",
+          "widget": "label_9"
+        },
+        {
+          "elf_set": "0x9cdc23",
+          "pe_set": "0xce7173",
+          "widget": "label_10"
+        },
+        {
+          "elf_set": "0x9cdc6d",
+          "pe_set": "0xce71b2",
+          "widget": "label_11"
+        },
+        {
+          "elf_set": "0x9cdcb7",
+          "pe_set": "0xce71f1",
+          "widget": "label_12"
+        },
+        {
+          "elf_set": "0x9cdd01",
+          "pe_set": "0xce7230",
+          "widget": "label_14"
+        },
+        {
+          "elf_set": "0x9cdd4b",
+          "pe_set": "0xce726f",
+          "widget": "label_25"
+        },
+        {
+          "elf_set": "0x9cdd96",
+          "pe_set": "0xce72ae",
+          "widget": "label_35"
+        },
+        {
+          "elf_set": "0x9cdde0",
+          "pe_set": "0xce72ed",
+          "widget": "label_40"
+        },
+        {
+          "elf_set": "0x9cde2a",
+          "pe_set": "0xce732c",
+          "widget": "label_42"
+        },
+        {
+          "elf_set": "0x9cde74",
+          "pe_set": "0xce736b",
+          "widget": "label_47"
+        },
+        {
+          "elf_set": "0x9cdebe",
+          "pe_set": "0xce73aa",
+          "widget": "label_48"
+        },
+        {
+          "elf_set": "0x9cdf0b",
+          "pe_set": "0xce73ec",
+          "widget": "label_20"
+        },
+        {
+          "elf_set": "0x9cdf58",
+          "pe_set": "0xce742e",
+          "widget": "label_27"
+        }
+      ],
+      "spans": {
+        "elf_constructor": {
+          "rva": "0x9ce260",
+          "sha256": "64f6f9d58cbc263f4f6ecda89d6447a84b8535302f132a236f9bb065bec4aa9f",
+          "size": 381
+        },
+        "elf_menu_named_constructor_call": {
+          "rva": "0x8ee65e",
+          "sha256": "34ffaa652821d1adb70e2aedf104c745fa242718c08823b5fb41725e1ac891b6",
+          "size": 5
+        },
+        "elf_meta": {
+          "rva": "0xa79950",
+          "sha256": "8ffb2125b0c1eefed478ac313383a5a036254312bc2326984832622cfc18977c",
+          "size": 86
+        },
+        "elf_publication_and_cleanup": {
+          "rva": "0x9cdb63",
+          "sha256": "5490bca289e53ce4245e5fd6c778b1e988873d68f18e31fbcfc3765e1f4726a7",
+          "size": 1782
+        },
+        "elf_refresh": {
+          "rva": "0x9cd670",
+          "sha256": "4a2a25a3cebcf7c2eb91bf801493cbb4b6dd5f1f4877fa11e89b37ba714e64d0",
+          "size": 3049
+        },
+        "pe_menu_named_constructor_call": {
+          "rva": "0xbdc660",
+          "sha256": "a0a21cd08d39d58bcd2f13a9d00efaffd70ccae42468ec073cff7295239e03cc",
+          "size": 5
+        },
+        "pe_publication_through_return": {
+          "rva": "0xce70ca",
+          "sha256": "6db4df114ea2cfd053c0061f1656ecaa4586da76077bd3129dacbc71e2717749",
+          "size": 990
+        },
+        "pe_refresh": {
+          "rva": "0xce67a0",
+          "sha256": "9c5ab91c6595d36478b0c87b0dcac4d1f81c533bdb95b6c014df0abf9eff8241",
+          "size": 3336
+        }
+      }
+    },
+    "pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "wrx90e_1405_capsule_sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db"
+  }
+}

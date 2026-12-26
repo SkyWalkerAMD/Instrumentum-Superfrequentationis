@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "board": "tr5",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS trx50-SAGE WIFI",
+  "action": "fallback-vrm-apply",
+  "inputs": {
+    "source": "linux",
+    "tr5_bdf": 262,
+    "shimada": false,
+    "probe_6c": true,
+    "probe_88": false,
+    "probe_a0": false,
+    "initial_page": 0,
+    "initial_ec_mode": 165,
+    "vout_modes": {
+      "0": 28,
+      "1": 27
+    },
+    "edits": {
+      "lineEdit_8": "",
+      "lineEdit_9": "",
+      "lineEdit_10": "",
+      "lineEdit_11": "70000",
+      "lineEdit_13": "",
+      "lineEdit_14": "",
+      "lineEdit_15": "",
+      "lineEdit_18": ""
+    },
+    "amd_status": {
+      "lineEdit_11": {
+        "word": {
+          "busy_raw": [128, 0],
+          "done_raw": [2, 0, 2],
+          "refused_launches": [1]
+        }
+      }
+    }
+  }
+}

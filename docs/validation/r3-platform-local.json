@@ -1,0 +1,324 @@
+{
+  "schema": 1,
+  "local_date": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "base_commit": "d85b6a9eb74934a34cf843d200e7ed4c9cc087ec",
+  "implementation_commit": "0622f9e1e32c00007b153ef80c6169011435de61",
+  "branch": "codex/six-platform-panel-recovery",
+  "agents": {
+    "rea": 6,
+    "implementation_and_mock_tests": 6,
+    "cross_platform": 1,
+    "integration": 1,
+    "distinct_reused_agents": 14
+  },
+  "hardware_accessed": false,
+  "real_board_acceptance": "pending for all six platforms",
+  "reference_inputs": {
+    "linux_zip": {
+      "path": "../octool-linux.zip",
+      "bytes": 54688888,
+      "sha256": "02fd2ae0534c86aed23cb5470fb2520b0772f4421c6ed1c966665d171313b53b",
+      "member": "octool-linux/octool",
+      "elf_bytes": 34184360,
+      "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10"
+    },
+    "windows": {
+      "path": "../octool-windows/Tool.exe",
+      "bytes": 72948688,
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+    },
+    "granite": {
+      "board": "ASUS ProArt X870E-CREATOR WIFI",
+      "bios": "2503",
+      "smu_mp5": "98.84.0",
+      "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+      "module_sha256": {
+        "producer": "7464250e2d6f8e3268af5da403997d57c86485ef86b25a23bc2b4af6abc65f1f",
+        "consumer": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6",
+        "allocator": "7530328588b4a385c8c75d500b59245badc9237c9020a574cc61dcbc8f850a58",
+        "smu": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+        "mp5": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556"
+      }
+    }
+  },
+  "original_instruction_replays": {
+    "w790": {
+      "report": "docs/validation/r3-w790-bc-panel.json",
+      "fresh_output_sha256": "74a5ea8f7bc3a9e5fcf406885ac72fc0ddc6056c3c963827948d33d5b1246657",
+      "complete_json_equal": true
+    },
+    "w890": {
+      "report": "docs/validation/r3-w890-78e.json",
+      "fresh_output_sha256": "82b3208406935c30009731a5b6d2c23c47d54dcdd27b9716dbe9ea2b9980aa7e",
+      "complete_json_equal": true
+    },
+    "wrx90e": {
+      "report": "docs/validation/r3-wrx90-tmc.json",
+      "fresh_output_sha256": "1126a00f63dc1ace7af879c0f0d797769f0ec46e2a367233f93a0717934cb09f",
+      "complete_json_equal": true
+    },
+    "trx50": {
+      "report": "docs/validation/r3-trx50-full-refresh.json",
+      "fresh_output_sha256": "03ec577df10edba5879cf74b9568060dea44359755b483cedada880dd7a95a8f",
+      "complete_json_equal": true
+    },
+    "z790": {
+      "report": "docs/validation/r3-z790-kmod-tppd.json",
+      "fresh_output_sha256": "11e2bfcb9c0a386147beef0daa87e1f9d194c769bd3a8f4069d3914c21065cfe",
+      "complete_json_equal": true
+    },
+    "cross": {
+      "report": "docs/validation/r3-boundary-crosscheck.json",
+      "fresh_output_sha256": "c76598cd95d9c6b82536d6d8ed8e9be94f0ce4e45f11246e29e37f5dcf399867",
+      "complete_json_equal": true
+    },
+    "x870e": {
+      "report": "docs/validation/r3-x870e-hob-pm.json",
+      "whole_replay_sha256": "6f07e79824bd54ffb14b45658c2c7d9b4bb347ac17b6ab06d0d5b8cc48dc3ea4",
+      "generated_fixture_files": [
+        [
+          "analysis/fixtures/granite-hob-pm-target1.hob",
+          528,
+          "49d1b7a861d74f4af278fd6ae672899cbef8836549e85d730eb3300ed69f7e38"
+        ],
+        [
+          "analysis/fixtures/granite-hob-pm-target1.pm",
+          1828,
+          "f1fa1725e4f68c26865c7935dc29a5fed3d5bbf23086f284b291f4fef6d0b7c1"
+        ],
+        [
+          "analysis/fixtures/granite-hob-pm-dual.hob",
+          528,
+          "a2d1fe6026cd069df531520b9c8378dbbe61fa873d95fbe2a377b1846e2bd1f7"
+        ],
+        [
+          "analysis/fixtures/granite-hob-pm-dual.pm",
+          2452,
+          "070ee6c125a93768efb61bb18ca75cf7c37ce0c39585fac291cecf48ba01b7d8"
+        ],
+        [
+          "analysis/fixtures/granite-hob-pm-target1.hoblist",
+          1656,
+          "4240d81197cc2bd4b70d77a61196c9dda186eb07e89269f49825e01177e26266"
+        ]
+      ],
+      "stable_utf8_lf": true
+    }
+  },
+  "replay_case_counts": {
+    "w790": {
+      "linux_classifier_outputs": 131072,
+      "windows_classifier_outputs": 131072,
+      "panel_refresh": 4,
+      "panel_apply": 25,
+      "injected_block_lengths": 8,
+      "native_block_transports": 6
+    },
+    "w890": {
+      "selector_constructors": 2,
+      "callback_vectors": 9,
+      "ec_transactions_cases": 7,
+      "total_body_cases": 16,
+      "imported_examples": 3
+    },
+    "wrx90e": {
+      "viewer_and_tmc_cases": 12,
+      "formatter_inputs": 256
+    },
+    "trx50": {
+      "complete_panel_cases": 19,
+      "original_qt_object_ids": 32,
+      "entry_boxes_retained": 14
+    },
+    "z790": {
+      "kmod_observation_cases": 12,
+      "separate_diagnostic_controls": 2,
+      "non_kmod_controls": 4,
+      "initial_completion_reset": 1
+    },
+    "x870e": {
+      "pei_smu_mp5_configurations": 5,
+      "original_hob_list_searches": 4,
+      "sensor_selector_controls": 2,
+      "per_target_scatter_word_comparisons": 1560,
+      "direct_pm_row_comparisons": 1152,
+      "supported_pm_versions": [
+        "0x00620105",
+        "0x00620205"
+      ],
+      "physical_core_binding_verified": false,
+      "same_boot_verified": false
+    }
+  },
+  "cross_platform": {
+    "native_comparisons": {
+      "board": 65,
+      "grid": 6,
+      "z790": 9,
+      "x870e": 14,
+      "hob-list": 5
+    },
+    "total": 99,
+    "check_command": "python -B analysis/tools/replay-r3-boundary.py --elf ORIGINAL_ELF --probe NATIVE_PROBE --scratch .tmp-codex/r3-check --check docs/validation/r3-boundary-crosscheck.json",
+    "probe_source": "analysis/tools/r3-boundary-probe.cpp",
+    "firmware_comparison": "docs/validation/r3-boundary-rea.json"
+  },
+  "windows_core": {
+    "toolchain": "Zig 0.15.2 / Clang 20.1.2, x86_64-windows-gnu, CMake Release and Ninja",
+    "command": "ctest --test-dir <project-local-build> -C Release -j 6 --output-on-failure --output-junit <project-local-reports>/windows-frozen.xml",
+    "suite_seconds": 716.0,
+    "passed": 47,
+    "failures": 0,
+    "skipped": 0,
+    "names": [
+      "board_w790_core",
+      "board_w890_core",
+      "board_wrx90e_core",
+      "board_trx50_core",
+      "pstates_core",
+      "hardware_core",
+      "helper_protocol_core",
+      "platform_core",
+      "memory_core",
+      "amd_apob_core",
+      "intel_oc_core",
+      "intel_turbo_core",
+      "intel_uncore_core",
+      "intel_energy_core",
+      "intel_thermal_core",
+      "intel_limits_core",
+      "intel_avx_core",
+      "intel_bclk_voltage_core",
+      "intel_iccmax_core",
+      "intel_pl4_core",
+      "intel_vf_core",
+      "intel_tvb_core",
+      "intel_tvb_table_core",
+      "intel_tvb_table_edit_core",
+      "amd_curve_core",
+      "amd_curve_all_core",
+      "amd_pbo_core",
+      "amd_pbo_query_core",
+      "amd_power_adjustment_core",
+      "amd_pbo_fmax_core",
+      "amd_granite_fmax_core",
+      "amd_granite_scalar_core",
+      "amd_granite_mapping_core",
+      "amd_granite_core_status_core",
+      "amd_granite_controls_core",
+      "amd_granite_curve_core",
+      "amd_granite_shaper_core",
+      "amd_pbo_limits_core",
+      "amd_oc_core",
+      "amd_oc_cores_core",
+      "amd_pm_core",
+      "amd_pm_native_core",
+      "amd_granite_pm_core",
+      "umc_capture_core",
+      "spd_core",
+      "intel_memory_core",
+      "intel_clock_core"
+    ],
+    "junit_sha256": "2369f2216f3018a9068c29a1ccb4cbf5ff861ee9f091dc85faf01ff58b1f4656",
+    "test_compile_note": "Two pre-existing PM test translation units use -Wno-error=misleading-indentation under Clang. All tests ran."
+  },
+  "source_packaging": {
+    "implementation_commit": "0622f9e1e32c00007b153ef80c6169011435de61",
+    "source_command": "python -B port/tools/make_source.py --require-gui --output <project-local output>",
+    "git_archive_source": true,
+    "entry_count": 1282,
+    "archive_name": "octool-2.0.1-src.tar.gz",
+    "bytes": 10486499,
+    "sha256": "29fe0b9c02d5e1a42188e9e999237f1fdc57d33216be7eeb2acf7f291d3c8506",
+    "changed_files_compared": 55,
+    "fixtures_compared": [
+      "analysis/fixtures/board-trx50-first-apply-full-refresh.json",
+      "analysis/fixtures/board-trx50-full-refresh-wait.json",
+      "analysis/fixtures/board-w790-faon-ehv-loadline-apply-rejected.json",
+      "analysis/fixtures/board-w790-faon-ehv-loadline-apply.json",
+      "analysis/fixtures/board-w790-faon-ehv-loadline-refresh.json",
+      "analysis/fixtures/board-w890-ehv-ec-refresh.json",
+      "analysis/fixtures/board-w890-ehv-ec-short.json",
+      "analysis/fixtures/board-w890-ehv-refresh.json",
+      "analysis/fixtures/board-wrx90e-tmc-state.json",
+      "analysis/fixtures/granite-hob-pm-dual.hob",
+      "analysis/fixtures/granite-hob-pm-dual.pm",
+      "analysis/fixtures/granite-hob-pm-target1.hob",
+      "analysis/fixtures/granite-hob-pm-target1.hoblist",
+      "analysis/fixtures/granite-hob-pm-target1.pm",
+      "analysis/fixtures/z790-kmod-tppd-simulated.json"
+    ],
+    "forbidden_paths_and_suffixes_checked": true
+  },
+  "linux_delivery": {
+    "path": "dist/six-platform-panel-r3-0622f9e",
+    "sha256sum_file": "9d4463853fe3a891262dc5c06323eadba58ec3ff73c2cc6ae7620f9856d5ea7b",
+    "sha256_entries": 18,
+    "total_files": 19,
+    "frozen_fixture_files_verified": 15,
+    "bytes": 7717725,
+    "executables": {
+      "octool": "1cad452b9cc9d390d8d6a1c584b6f8c453985381378f1dcd7785306035fdd888",
+      "octool-cli": "933f550a7121ca89f7a4ebac8cad5c922fefcee0c75681f41624d1c05911c5d2"
+    }
+  },
+  "linux_cli_against_original_outputs": {
+    "cases": {
+      "w790": 29,
+      "w890": 16,
+      "wrx90e": 12,
+      "trx50": 19,
+      "z790": 18,
+      "x870e": 18
+    },
+    "total": 112,
+    "cli_sha256": "933f550a7121ca89f7a4ebac8cad5c922fefcee0c75681f41624d1c05911c5d2",
+    "reference_report_sha256": {
+      "w790": "74a5ea8f7bc3a9e5fcf406885ac72fc0ddc6056c3c963827948d33d5b1246657",
+      "w890": "82b3208406935c30009731a5b6d2c23c47d54dcdd27b9716dbe9ea2b9980aa7e",
+      "wrx90e": "1126a00f63dc1ace7af879c0f0d797769f0ec46e2a367233f93a0717934cb09f",
+      "trx50": "03ec577df10edba5879cf74b9568060dea44359755b483cedada880dd7a95a8f",
+      "z790": "11e2bfcb9c0a386147beef0daa87e1f9d194c769bd3a8f4069d3914c21065cfe",
+      "x870e": "6f07e79824bd54ffb14b45658c2c7d9b4bb347ac17b6ab06d0d5b8cc48dc3ea4"
+    }
+  },
+  "workflow_syntax": [
+    {
+      "file": ".github/workflows/rea-native-study.yml",
+      "shell_blocks": 4,
+      "python_heredocs": 1
+    },
+    {
+      "file": ".github/workflows/rea-granite-study.yml",
+      "shell_blocks": 17,
+      "python_heredocs": 4
+    }
+  ],
+  "linux_regression": "docs/validation/r3-platform-integration.json",
+  "raw_output_directory": ".tmp-codex/r3-root/reports",
+  "limits": [
+    "Board register access and firmware external services were simulated. The recovery checks used no physical board or board-control driver.",
+    "The independent HOB/PM comparison is conditional on these firmware images and declared PM version. Physical identities and a same-boot pairing require separate evidence.",
+    "Two local workflow definitions passed syntax validation. This round was tested locally."
+  ],
+  "retained_project_storage": {
+    "round_three_sha_records_replay_tools_and_logs": {
+      ".tmp-codex/r3-cross": 1223680,
+      ".tmp-codex/r3-integration": 284553,
+      ".tmp-codex/r3-qt-cross": 8743,
+      ".tmp-codex/r3-root": 241742,
+      ".tmp-codex/r3-w790-rea": 5639426,
+      ".tmp-codex/r3-w890-rea": 565035,
+      ".tmp-codex/r3-x870-impl": 935,
+      ".tmp-codex/r3-x870-rea": 3446645,
+      ".tmp-codex/r3-z790-rea": 425647
+    },
+    "round_three_total_bytes": 11836406,
+    "new_vm_overlays_retained": 0,
+    "reused_existing_vm_and_boot_files": {
+      "path": ".tmp-codex/six-integration/vm",
+      "bytes": 576084360
+    }
+  }
+}

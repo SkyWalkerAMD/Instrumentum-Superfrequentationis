@@ -1,0 +1,774 @@
+{
+  "schema": "octool.r7.w890.edition.v1",
+  "platform": "W890",
+  "track": "edition differential",
+  "status": "passed",
+  "baseline": "ef08469",
+  "hardware_accessed": false,
+  "actions": [
+    "board-ec-rails-refresh",
+    "board-loadline-apply",
+    "board-loadline-refresh",
+    "board-vcore1-refresh",
+    "board-voltage-apply",
+    "vrm-rail-refresh"
+  ],
+  "probe_interface": "decodeBoardPanelCapture and simulateBoardPanelEdit via the board result serializer in r7-trx50-state-probe.cpp",
+  "routing_evidence": "The original comparison build uses the baseline public parser with the six new registrations staged in a private copy of board_panel.cpp. A build with the integrated registry can run --check against the same report. Packaged GUI and CLI acceptance is a separate check.",
+  "sources": {
+    "linux": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "base": "0x0",
+      "function_or_slice_anchors": {
+        "motherboard refresh": {
+          "rva": "0xa3e080",
+          "length": 2565,
+          "sha256": "e321c2df9aff7087a07590a7fd0e07e82d6597f184912a37aa9d18d0c30d485a"
+        },
+        "board EC byte": {
+          "rva": "0x3a4180",
+          "length": 207,
+          "sha256": "93a1551f14b7bbed20427c20bfc864f8e4a6e4bc83534eb730baea2818ad8b49"
+        },
+        "independent VRM window refresh": {
+          "rva": "0xa479d0",
+          "length": 4635,
+          "sha256": "f4bfc78c3297ab14b72add3677a37932dfa5ee4acb466b417a77fae4e50b6044"
+        },
+        "load-line apply": {
+          "rva": "0xa3f9d0",
+          "length": 2042,
+          "sha256": "a221f53c224836b1000a8a5ec6d44e13f7b95061829432c5deead301612d588b"
+        },
+        "voltage apply router": {
+          "rva": "0xa7c910",
+          "length": 85,
+          "sha256": "c78ba1e7b41df9344c3bb7958c5f14dbb6386641be7d60d91e94a0e15a57909d"
+        },
+        "voltage edit branch range": {
+          "rva": "0xa3ed30",
+          "length": 939,
+          "sha256": "56fc4aa147ffb1f510b02762090daf24c3c54b1be09aa377d481d87b257de615"
+        },
+        "form translation": {
+          "rva": "0xa382f0",
+          "length": 5236,
+          "sha256": "e186976ed8e79b19e5032683d2358f5defcd55be2eaac413d663736fb06805f4"
+        }
+      }
+    },
+    "windows": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "base": "0x140000000",
+      "function_or_slice_anchors": {
+        "motherboard refresh": {
+          "rva": "0xd66680",
+          "length": 1437,
+          "sha256": "d270d2e25058bf34921cdf4ba56f3075fc2061ccb84dec238701fa0d40d222bf"
+        },
+        "board EC byte": {
+          "rva": "0x28db10",
+          "length": 235,
+          "sha256": "9a53312216754a3a61dce6ce191adde8793b985cbd3ba8d565d95209747cdb0d"
+        },
+        "independent VRM window refresh": {
+          "rva": "0xd6d570",
+          "length": 3091,
+          "sha256": "73a97d5a61a1fcf7557837687d90ef78c399c31c6200526fb3f399743f3b2a59"
+        },
+        "load-line apply": {
+          "rva": "0xd65c00",
+          "length": 1023,
+          "sha256": "1b729e918e384e0b43a4e3cf5b6a0dad89b4f9c3da2ac6419cf0b445ddeaadbd"
+        },
+        "voltage apply router": {
+          "rva": "0xda29f0",
+          "length": 76,
+          "sha256": "8af1cb2fd8b95bb4be26a4f756283f265d5027f87d98ccb1702f8abf5ef2586c"
+        },
+        "voltage edit branch range": {
+          "rva": "0xd66010",
+          "length": 641,
+          "sha256": "c2c1130b4d35e24cd1473971bb66ffb70fd176e2397366f15bd5cbae6e04b55a"
+        },
+        "form translation": {
+          "rva": "0xd66c20",
+          "length": 3057,
+          "sha256": "d4000d72bf9a02746e8cdd9fe751b3dee4e3cfc0869133c822bd5f8375911a4f"
+        }
+      }
+    },
+    "windows_qt5core": {
+      "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+      "general_double_export": "0xaed40",
+      "unsigned_parser_export": "0xb68a0",
+      "integer_export": "0xaec80"
+    }
+  },
+  "original_entry_and_nested_counts": {
+    "A/linux/board_constructor_sequences": 2,
+    "A/linux/board_refresh_entries": 6,
+    "A/linux/rail_constructor_sequences": 2,
+    "A/linux/rail_refresh_entries": 6,
+    "A/windows/Qt_general_format_invocations": 36,
+    "A/windows/board_probe_entries": 6,
+    "A/windows/board_refresh_entries": 6,
+    "A/windows/four_controller_constructor_sequences": 2,
+    "A/windows/rail_refresh_entries": 6,
+    "B/linux/EC_byte_helpers_returned": 80,
+    "B/linux/board_refresh_entries": 16,
+    "B/windows/EC_byte_helpers_returned": 80,
+    "B/windows/board_refresh_entries": 16,
+    "C/linux/button_entries": 10,
+    "C/linux/controller_constructor_sequences": 2,
+    "C/linux/direct_refresh_entries": 4,
+    "C/linux/loadline_getter_returns": 56,
+    "C/linux/ordinary_level_requests": 34,
+    "C/windows/button_entries": 10,
+    "C/windows/controller_constructor_sequences": 2,
+    "C/windows/direct_refresh_entries": 4,
+    "C/windows/loadline_getter_returns": 56,
+    "C/windows/ordinary_level_requests": 34,
+    "D/linux/QString_toUInt_invocations": 30,
+    "D/linux/form_translation_entries": 1,
+    "D/linux/ordinary_voltage_requests": 30,
+    "D/linux/router_button_entries": 12,
+    "D/windows/QString_toUInt_invocations": 30,
+    "D/windows/form_translation_entries": 1,
+    "D/windows/ordinary_voltage_requests": 30,
+    "D/windows/router_button_entries": 12,
+    "linux/distinct_signed_decimal_formatter_calls": 175,
+    "windows/distinct_signed_decimal_formatter_calls": 214
+  },
+  "source_only_count_definition": "Fourteen separately hashed panel/helper byte windows. Qt widget bindings are listed separately. The source runs below are counted by invocation and need not visit every byte in a hash range.",
+  "hashed_function_or_slice_anchors": 14,
+  "verified_static_widget_bindings": {
+    "A": {
+      "linux": {
+        "board_labels": 6,
+        "rail_controls": 42
+      },
+      "windows": {
+        "board_labels": 6,
+        "rail_controls": 42
+      }
+    },
+    "B": {
+      "linux": 5,
+      "windows": 5
+    }
+  },
+  "original_execution": "Every positive input runs the corresponding pinned ELF or PE code to return before the public C++ comparison. The six actions use in-memory fixed callbacks. The independent PE rail path uses its packaged Qt5Core general double formatter, including the six-digit precision from the original caller.",
+  "edition_findings": [
+    "The six board getter values and 42 independent VRM setter requests agree in name, order and value. VCore1 page zero of the shared controller scales differently from its page one on the GNR route.",
+    "Both editions read five EC rails, stage signed-magnitude adjustments, and emit the labels in the same order after fourteen VRM getter returns. The PE issues one explicit bank-zero selector write per EC reader. The ELF supplies its bank as a helper argument.",
+    "Load-line requests, independent raw readbacks, getter levels and four label values agree. The selected ordinary non-GNR A0 low-code cases execute the additional word read and distinguish its two returns.",
+    "Both primary voltage buttons preserve six typed routes and independently refresh the six labels, including a joint blank Apply. The third original form caption is FAON_1.0v_In on Linux and FAON_0.77v_In on Windows. The C++ edit and readback captions preserve that difference."
+  ],
+  "limits": [
+    "Fixed 1506 software observations. The supplied controller selection, numeric responses and Qt widget objects are synthetic. The low-code load-line cases set the captured controller GNR flag to false. Electrical calibration, device acceptance, physical writes and persistence were not measured.",
+    "The independent VRM comparison checks QComboBox setter indices. The eventual rendered choice after an out-of-range index, signal delivery and full window painting are unresolved.",
+    "For the board voltage action the source stops at typed helper callbacks and uses independent readback returns. Later direct-EC edits are blank. This comparison uses ordinary decimal editor values.",
+    "Only the new bounded C++ model receives the short, denied and timeout captures. Those cases provide no original-program error-recovery evidence."
+  ],
+  "examples": {
+    "board_readback_mv": {
+      "linux": {
+        "label_8": "1770",
+        "label_9": "1800",
+        "label_10": "1020",
+        "label_11": "1780",
+        "label_12": "990",
+        "label_18": "1025"
+      },
+      "windows": {
+        "label_8": "1770",
+        "label_9": "1800",
+        "label_10": "1020",
+        "label_11": "1780",
+        "label_12": "990",
+        "label_18": "1025"
+      }
+    },
+    "rail_window": {
+      "linux": {
+        "setter_count": 42,
+        "ordered_setter_values_sha256": "4ba50f91404d51ad9613b1a91d6830381c0d3be0e9da1a0df166789602dc2a18",
+        "first_seven": [
+          [
+            "comboBox",
+            2
+          ],
+          [
+            "comboBox_2",
+            1
+          ],
+          [
+            "comboBox_3",
+            1
+          ],
+          [
+            "comboBox_4",
+            0
+          ],
+          [
+            "lineEdit",
+            "125"
+          ],
+          [
+            "lineEdit_2",
+            "250"
+          ],
+          [
+            "lineEdit_3",
+            "5"
+          ]
+        ]
+      },
+      "windows": {
+        "setter_count": 42,
+        "ordered_setter_values_sha256": "4ba50f91404d51ad9613b1a91d6830381c0d3be0e9da1a0df166789602dc2a18",
+        "first_seven": [
+          [
+            "comboBox",
+            2
+          ],
+          [
+            "comboBox_2",
+            1
+          ],
+          [
+            "comboBox_3",
+            1
+          ],
+          [
+            "comboBox_4",
+            0
+          ],
+          [
+            "lineEdit",
+            "125"
+          ],
+          [
+            "lineEdit_2",
+            "250"
+          ],
+          [
+            "lineEdit_3",
+            "5"
+          ]
+        ]
+      }
+    },
+    "EC_signed_bytes": {
+      "linux": {
+        "raw": [
+          0,
+          128,
+          129,
+          1,
+          127
+        ],
+        "display_in_read_order": [
+          "1050",
+          "820",
+          "1010",
+          "3310",
+          "3070"
+        ],
+        "publication_order": [
+          "label_13",
+          "label_14",
+          "label_16",
+          "label_20",
+          "label_22"
+        ],
+        "explicit_bank_selector_writes": 0
+      },
+      "windows": {
+        "raw": [
+          0,
+          128,
+          129,
+          1,
+          127
+        ],
+        "display_in_read_order": [
+          "1050",
+          "820",
+          "1010",
+          "3310",
+          "3070"
+        ],
+        "publication_order": [
+          "label_13",
+          "label_14",
+          "label_16",
+          "label_20",
+          "label_22"
+        ],
+        "explicit_bank_selector_writes": 5
+      }
+    },
+    "loadline-01": {
+      "linux": {
+        "requested": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "levels": [
+          2,
+          4,
+          7,
+          3
+        ],
+        "displayed": [
+          "2",
+          "4",
+          "7",
+          "3"
+        ],
+        "secondary_word28": null,
+        "secondary_gate": null
+      },
+      "windows": {
+        "requested": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "levels": [
+          2,
+          4,
+          7,
+          3
+        ],
+        "displayed": [
+          "2",
+          "4",
+          "7",
+          "3"
+        ],
+        "secondary_word28": null,
+        "secondary_gate": null
+      }
+    },
+    "loadline-10": {
+      "linux": {
+        "requested": [],
+        "levels": [
+          8,
+          3,
+          2,
+          5
+        ],
+        "displayed": [
+          "8",
+          "3",
+          "2",
+          "5"
+        ],
+        "secondary_word28": 53266,
+        "secondary_gate": 0
+      },
+      "windows": {
+        "requested": [],
+        "levels": [
+          8,
+          3,
+          2,
+          5
+        ],
+        "displayed": [
+          "8",
+          "3",
+          "2",
+          "5"
+        ],
+        "secondary_word28": 53266,
+        "secondary_gate": 0
+      }
+    },
+    "loadline-11": {
+      "linux": {
+        "requested": [],
+        "levels": [
+          7,
+          1,
+          2,
+          4
+        ],
+        "displayed": [
+          "7",
+          "1",
+          "2",
+          "4"
+        ],
+        "secondary_word28": 53267,
+        "secondary_gate": 2
+      },
+      "windows": {
+        "requested": [],
+        "levels": [
+          7,
+          1,
+          2,
+          4
+        ],
+        "displayed": [
+          "7",
+          "1",
+          "2",
+          "4"
+        ],
+        "secondary_word28": 53267,
+        "secondary_gate": 2
+      }
+    },
+    "voltage-00": {
+      "linux": {
+        "captions": {
+          "label_8": "VCore_1.8V_In",
+          "label_9": "FIVRA_1.8V_In",
+          "label_10": "FAON_1.0v_In",
+          "label_11": "EHV_1.8v_In",
+          "label_12": "MC_VCCD0",
+          "label_18": "MC_VCCD1"
+        },
+        "requested_mv": {
+          "lineEdit": 1765,
+          "lineEdit_2": 1775,
+          "lineEdit_3": 995,
+          "lineEdit_4": 1815,
+          "lineEdit_5": 1090,
+          "lineEdit_9": 1120
+        },
+        "readback_mv": [
+          "1770",
+          "1800",
+          "1020",
+          "1780",
+          "990",
+          "1025"
+        ],
+        "notice": "Applied!",
+        "qt_setters": 19
+      },
+      "windows": {
+        "captions": {
+          "label_8": "VCore_1.8V_In",
+          "label_9": "FIVRA_1.8V_In",
+          "label_10": "FAON_0.77v_In",
+          "label_11": "EHV_1.8v_In",
+          "label_12": "MC_VCCD0",
+          "label_18": "MC_VCCD1"
+        },
+        "requested_mv": {
+          "lineEdit": 1765,
+          "lineEdit_2": 1775,
+          "lineEdit_3": 995,
+          "lineEdit_4": 1815,
+          "lineEdit_5": 1090,
+          "lineEdit_9": 1120
+        },
+        "readback_mv": [
+          "1770",
+          "1800",
+          "1020",
+          "1780",
+          "990",
+          "1025"
+        ],
+        "notice": "Applied!",
+        "qt_setters": 19
+      }
+    },
+    "voltage-01": {
+      "linux": {
+        "captions": {
+          "label_8": "VCore_1.8V_In",
+          "label_9": "FIVRA_1.8V_In",
+          "label_10": "FAON_1.0v_In",
+          "label_11": "EHV_1.8v_In",
+          "label_12": "MC_VCCD0",
+          "label_18": "MC_VCCD1"
+        },
+        "requested_mv": {},
+        "readback_mv": [
+          "1742",
+          "1754",
+          "988",
+          "1800",
+          "1080",
+          "1104"
+        ],
+        "notice": "Applied!",
+        "qt_setters": 19
+      },
+      "windows": {
+        "captions": {
+          "label_8": "VCore_1.8V_In",
+          "label_9": "FIVRA_1.8V_In",
+          "label_10": "FAON_0.77v_In",
+          "label_11": "EHV_1.8v_In",
+          "label_12": "MC_VCCD0",
+          "label_18": "MC_VCCD1"
+        },
+        "requested_mv": {},
+        "readback_mv": [
+          "1742",
+          "1754",
+          "988",
+          "1800",
+          "1080",
+          "1104"
+        ],
+        "notice": "Applied!",
+        "qt_setters": 19
+      }
+    }
+  },
+  "groups": [
+    {
+      "action": "board-ec-rails-refresh",
+      "basis": "bounded_model_only",
+      "model_runs": 12,
+      "model_assertions": 132,
+      "cases_and_verified_outputs_sha256": "fbab2a0959dde864f35c1635b29d62a6a1621c06b2922c51017c425c38d8e3ae"
+    },
+    {
+      "action": "board-ec-rails-refresh",
+      "basis": "completed_original",
+      "model_runs": 32,
+      "model_assertions": 1056,
+      "cases_and_verified_outputs_sha256": "434227629bcc8e83da5a43a92971a1a7ce720cfbbc65903ed757f94e488a2279"
+    },
+    {
+      "action": "board-loadline-apply",
+      "basis": "bounded_model_only",
+      "model_runs": 10,
+      "model_assertions": 146,
+      "cases_and_verified_outputs_sha256": "b7e12a6e5da223ac2db9aa4b80c57c962c9d36e6373b6d85133599ca489156b8"
+    },
+    {
+      "action": "board-loadline-apply",
+      "basis": "completed_original",
+      "model_runs": 20,
+      "model_assertions": 1100,
+      "cases_and_verified_outputs_sha256": "53797b7f175373e5df818758ca7128b448e9618a1f42aacc102bc75ea2041dbd"
+    },
+    {
+      "action": "board-loadline-refresh",
+      "basis": "bounded_model_only",
+      "model_runs": 12,
+      "model_assertions": 114,
+      "cases_and_verified_outputs_sha256": "ab722525b27895905938f78b67f323cb2c6d2d192caf52a8bd8eb4a7ee1c21c9"
+    },
+    {
+      "action": "board-loadline-refresh",
+      "basis": "completed_original",
+      "model_runs": 8,
+      "model_assertions": 264,
+      "cases_and_verified_outputs_sha256": "b790cec600e247ba3fc68948ef291ce4a9fe8fa0da9b75d3f7f25aeb7b41c16c"
+    },
+    {
+      "action": "board-vcore1-refresh",
+      "basis": "bounded_model_only",
+      "model_runs": 12,
+      "model_assertions": 104,
+      "cases_and_verified_outputs_sha256": "4942bd2125e3f27c2848c82d4afaa7fc4f00cf0d1494417d32fe9c1b3138b57f"
+    },
+    {
+      "action": "board-vcore1-refresh",
+      "basis": "completed_original",
+      "model_runs": 12,
+      "model_assertions": 312,
+      "cases_and_verified_outputs_sha256": "1fde22288c6031f0a035f8111ae28aeeb8992d0a1f8b66f5655f6ab0d62b52f0"
+    },
+    {
+      "action": "board-voltage-apply",
+      "basis": "bounded_model_only",
+      "model_runs": 10,
+      "model_assertions": 200,
+      "cases_and_verified_outputs_sha256": "933d0e68835aff150585fecec96527d9689f5025d30e0e2ff43198c7070bb3e1"
+    },
+    {
+      "action": "board-voltage-apply",
+      "basis": "completed_original",
+      "model_runs": 24,
+      "model_assertions": 1620,
+      "cases_and_verified_outputs_sha256": "23f90d295a33f7f01d9ab172102af0c7a0f192e4690e4504c8c3437582d66b54"
+    },
+    {
+      "action": "vrm-rail-refresh",
+      "basis": "bounded_model_only",
+      "model_runs": 12,
+      "model_assertions": 228,
+      "cases_and_verified_outputs_sha256": "29a24c9442cac007c6c56bdba869003e72c87c6e4df383eef0d6e2a8feb800ad"
+    },
+    {
+      "action": "vrm-rail-refresh",
+      "basis": "completed_original",
+      "model_runs": 12,
+      "model_assertions": 624,
+      "cases_and_verified_outputs_sha256": "f9e9447d09eb565dcd7f1ce6a0ae06372d7b0b033b9cffe8cd1dd90d50de6ec4"
+    }
+  ],
+  "edition_comparisons": [
+    {
+      "action": "board-ec-rails-refresh",
+      "paired_cases": 16,
+      "equal_output_items": 1136,
+      "differing_output_items": {
+        "display/selector_writes": 16,
+        "display/source_build": 16,
+        "raw/selector_writes": 16,
+        "raw/source_build": 16
+      }
+    },
+    {
+      "action": "board-loadline-apply",
+      "paired_cases": 10,
+      "equal_output_items": 1070,
+      "differing_output_items": {}
+    },
+    {
+      "action": "board-loadline-refresh",
+      "paired_cases": 4,
+      "equal_output_items": 264,
+      "differing_output_items": {}
+    },
+    {
+      "action": "board-vcore1-refresh",
+      "paired_cases": 6,
+      "equal_output_items": 414,
+      "differing_output_items": {
+        "display/original_os": 6,
+        "raw/original_os": 6
+      }
+    },
+    {
+      "action": "board-voltage-apply",
+      "paired_cases": 12,
+      "equal_output_items": 1333,
+      "differing_output_items": {
+        "caption/label_10": 12,
+        "caption/label_10_readback": 12,
+        "caption/lineEdit_3": 5,
+        "caption/lineEdit_3_first": 1,
+        "caption/lineEdit_3_parsed": 5,
+        "editor_caption/lineEdit_3": 12
+      }
+    },
+    {
+      "action": "vrm-rail-refresh",
+      "paired_cases": 6,
+      "equal_output_items": 1158,
+      "differing_output_items": {
+        "display/original_os": 6,
+        "raw/original_os": 6
+      }
+    }
+  ],
+  "board_refresh_and_apply_readback": [
+    [
+      "linux",
+      "label_8",
+      "1770"
+    ],
+    [
+      "linux",
+      "label_9",
+      "1800"
+    ],
+    [
+      "linux",
+      "label_10",
+      "1020"
+    ],
+    [
+      "linux",
+      "label_11",
+      "1780"
+    ],
+    [
+      "linux",
+      "label_12",
+      "990"
+    ],
+    [
+      "linux",
+      "label_18",
+      "1025"
+    ],
+    [
+      "windows",
+      "label_8",
+      "1770"
+    ],
+    [
+      "windows",
+      "label_9",
+      "1800"
+    ],
+    [
+      "windows",
+      "label_10",
+      "1020"
+    ],
+    [
+      "windows",
+      "label_11",
+      "1780"
+    ],
+    [
+      "windows",
+      "label_12",
+      "990"
+    ],
+    [
+      "windows",
+      "label_18",
+      "1025"
+    ]
+  ],
+  "counts": {
+    "source_backed_cpp_runs": 108,
+    "paired_healthy_scenarios": 54,
+    "model_only_cpp_runs": 68,
+    "expected_rejections": 42,
+    "total_cpp_runs": 176,
+    "cpp_assertions": 5900,
+    "source_backed_cpp_assertions": 4976,
+    "model_only_cpp_assertions": 924,
+    "additional_full_output_edition_comparisons": 54,
+    "cross_action_display_comparisons": 12
+  }
+}

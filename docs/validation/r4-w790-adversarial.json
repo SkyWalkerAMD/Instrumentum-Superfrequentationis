@@ -1,0 +1,1652 @@
+{
+  "schema": 1,
+  "platform": "W790",
+  "hardware_accessed": false,
+  "command": "python -B analysis/tools/check-r4-w790-adversarial.py --elf ORIGINAL_ELF --windows ORIGINAL_PE --check docs/validation/r4-w790-adversarial.json",
+  "source_sha256": {
+    "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "windows": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+  },
+  "scope": "Original x86 instructions with memory-backed EC and Qt hooks. The Windows rail slot uses the pinned Linux Qt decimal parser at the imported Qt boundary. F2 sizes are injected at the vector interface. Page selection and acceptance of word writes are independent inputs.",
+  "ocp_selector_anchors": [
+    {
+      "call_rva": "0x3b87a0",
+      "bytes": "e8cbbffeff",
+      "target_rva": "0x3a4770"
+    },
+    {
+      "call_rva": "0x3b8813",
+      "bytes": "e858bffeff",
+      "target_rva": "0x3a4770"
+    },
+    {
+      "call_rva": "0x3b86da",
+      "bytes": "e891c0feff",
+      "target_rva": "0x3a4770"
+    },
+    {
+      "call_rva": "0x3b872d",
+      "bytes": "e83ec0feff",
+      "target_rva": "0x3a4770"
+    }
+  ],
+  "counts": {
+    "ocp_page_selects": 32,
+    "mixed_ll_ocp": 12,
+    "repeated_retries": 8,
+    "rails_linux": 20,
+    "rails_windows": 20,
+    "original_instruction_cases": 92
+  },
+  "rejected_select": [
+    {
+      "initial_page": 0,
+      "accepts_mask": 0,
+      "actual_pages": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "labels": [
+        1110,
+        1110
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 1,
+      "actual_pages": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "labels": [
+        1110,
+        1110
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 2,
+      "actual_pages": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 3,
+      "actual_pages": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 4,
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 5,
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 6,
+      "actual_pages": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "labels": [
+        123,
+        123
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 7,
+      "actual_pages": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "labels": [
+        123,
+        123
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 8,
+      "actual_pages": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "labels": [
+        1110,
+        1110
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 9,
+      "actual_pages": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "labels": [
+        1110,
+        1110
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 10,
+      "actual_pages": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 11,
+      "actual_pages": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 12,
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "labels": [
+        456,
+        1110
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 13,
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "labels": [
+        456,
+        1110
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 14,
+      "actual_pages": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "labels": [
+        123,
+        456
+      ]
+    },
+    {
+      "initial_page": 0,
+      "accepts_mask": 15,
+      "actual_pages": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "labels": [
+        123,
+        456
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 0,
+      "actual_pages": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 1,
+      "actual_pages": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "labels": [
+        1110,
+        1110
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 2,
+      "actual_pages": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 3,
+      "actual_pages": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 4,
+      "actual_pages": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "labels": [
+        291,
+        291
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 5,
+      "actual_pages": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 6,
+      "actual_pages": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "labels": [
+        291,
+        291
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 7,
+      "actual_pages": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "labels": [
+        123,
+        123
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 8,
+      "actual_pages": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 9,
+      "actual_pages": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "labels": [
+        1110,
+        1110
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 10,
+      "actual_pages": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 11,
+      "actual_pages": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "labels": [
+        456,
+        456
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 12,
+      "actual_pages": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "labels": [
+        291,
+        456
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 13,
+      "actual_pages": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "labels": [
+        456,
+        1110
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 14,
+      "actual_pages": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "labels": [
+        291,
+        456
+      ]
+    },
+    {
+      "initial_page": 1,
+      "accepts_mask": 15,
+      "actual_pages": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "labels": [
+        123,
+        456
+      ]
+    }
+  ],
+  "mixed_f2": [
+    {
+      "f2_return_length": 0,
+      "first_missing_index": 10,
+      "issued_word_writes": 0,
+      "dialog_shown": false
+    },
+    {
+      "f2_return_length": 1,
+      "first_missing_index": 10,
+      "issued_word_writes": 0,
+      "dialog_shown": false
+    },
+    {
+      "f2_return_length": 9,
+      "first_missing_index": 10,
+      "issued_word_writes": 0,
+      "dialog_shown": false
+    },
+    {
+      "f2_return_length": 10,
+      "first_missing_index": 10,
+      "issued_word_writes": 0,
+      "dialog_shown": false
+    },
+    {
+      "f2_return_length": 11,
+      "first_missing_index": 11,
+      "issued_word_writes": 0,
+      "dialog_shown": false
+    },
+    {
+      "f2_return_length": 12,
+      "first_missing_index": 12,
+      "issued_word_writes": 0,
+      "dialog_shown": false
+    },
+    {
+      "f2_return_length": 13,
+      "first_missing_index": 13,
+      "issued_word_writes": 0,
+      "dialog_shown": false
+    },
+    {
+      "f2_return_length": 14,
+      "first_missing_index": null,
+      "issued_word_writes": 4,
+      "dialog_shown": true
+    },
+    {
+      "f2_return_length": 15,
+      "first_missing_index": null,
+      "issued_word_writes": 4,
+      "dialog_shown": true
+    },
+    {
+      "f2_return_length": 19,
+      "first_missing_index": null,
+      "issued_word_writes": 4,
+      "dialog_shown": true
+    },
+    {
+      "f2_return_length": 20,
+      "first_missing_index": null,
+      "issued_word_writes": 4,
+      "dialog_shown": true
+    },
+    {
+      "f2_return_length": 21,
+      "first_missing_index": null,
+      "issued_word_writes": 4,
+      "dialog_shown": true
+    }
+  ],
+  "repeated_ec_retries": [
+    {
+      "width_bytes": 1,
+      "direction": "read",
+      "last_status_ready": false,
+      "submissions": 3,
+      "samples": 154,
+      "delays": 151,
+      "returned": 248
+    },
+    {
+      "width_bytes": 1,
+      "direction": "read",
+      "last_status_ready": true,
+      "submissions": 3,
+      "samples": 103,
+      "delays": 100,
+      "returned": 248
+    },
+    {
+      "width_bytes": 1,
+      "direction": "write",
+      "last_status_ready": false,
+      "submissions": 3,
+      "samples": 154,
+      "delays": 151,
+      "returned": null
+    },
+    {
+      "width_bytes": 1,
+      "direction": "write",
+      "last_status_ready": true,
+      "submissions": 3,
+      "samples": 103,
+      "delays": 100,
+      "returned": null
+    },
+    {
+      "width_bytes": 2,
+      "direction": "read",
+      "last_status_ready": false,
+      "submissions": 3,
+      "samples": 154,
+      "delays": 151,
+      "returned": 45816
+    },
+    {
+      "width_bytes": 2,
+      "direction": "read",
+      "last_status_ready": true,
+      "submissions": 3,
+      "samples": 103,
+      "delays": 100,
+      "returned": 45816
+    },
+    {
+      "width_bytes": 2,
+      "direction": "write",
+      "last_status_ready": false,
+      "submissions": 3,
+      "samples": 154,
+      "delays": 151,
+      "returned": null
+    },
+    {
+      "width_bytes": 2,
+      "direction": "write",
+      "last_status_ready": true,
+      "submissions": 3,
+      "samples": 103,
+      "delays": 100,
+      "returned": null
+    }
+  ],
+  "rail_edits": [
+    {
+      "edits": [
+        "2101",
+        "1809",
+        ""
+      ],
+      "accepts_mask": 0,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            128
+          ],
+          [
+            2,
+            75
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "2101",
+        "1809",
+        ""
+      ],
+      "accepts_mask": 3,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            128
+          ],
+          [
+            2,
+            75
+          ]
+        ],
+        "readback_bytes": [
+          128,
+          75,
+          255
+        ],
+        "display_values": [
+          820,
+          1800,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          255
+        ],
+        "display_values": [
+          1800,
+          1800,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "2101",
+        "1809",
+        ""
+      ],
+      "accepts_mask": 5,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            128
+          ],
+          [
+            2,
+            75
+          ]
+        ],
+        "readback_bytes": [
+          128,
+          4,
+          255
+        ],
+        "display_values": [
+          820,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          4,
+          255
+        ],
+        "display_values": [
+          1800,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "2101",
+        "1809",
+        ""
+      ],
+      "accepts_mask": 7,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            128
+          ],
+          [
+            2,
+            75
+          ]
+        ],
+        "readback_bytes": [
+          128,
+          75,
+          255
+        ],
+        "display_values": [
+          820,
+          1800,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          255
+        ],
+        "display_values": [
+          1800,
+          1800,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "",
+        "2331",
+        "1809"
+      ],
+      "accepts_mask": 0,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            2,
+            128
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "",
+        "2331",
+        "1809"
+      ],
+      "accepts_mask": 3,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            2,
+            128
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          128,
+          255
+        ],
+        "display_values": [
+          790,
+          1050,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          75,
+          255
+        ],
+        "display_values": [
+          790,
+          1800,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "",
+        "2331",
+        "1809"
+      ],
+      "accepts_mask": 5,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            2,
+            128
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          78
+        ],
+        "display_values": [
+          790,
+          1090,
+          1800
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          78
+        ],
+        "display_values": [
+          790,
+          1090,
+          1800
+        ]
+      }
+    },
+    {
+      "edits": [
+        "",
+        "2331",
+        "1809"
+      ],
+      "accepts_mask": 7,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            2,
+            128
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          128,
+          78
+        ],
+        "display_values": [
+          790,
+          1050,
+          1800
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          75,
+          78
+        ],
+        "display_values": [
+          790,
+          1800,
+          1800
+        ]
+      }
+    },
+    {
+      "edits": [
+        "3371",
+        "",
+        "2301"
+      ],
+      "accepts_mask": 0,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            255
+          ],
+          [
+            3,
+            128
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "3371",
+        "",
+        "2301"
+      ],
+      "accepts_mask": 3,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            255
+          ],
+          [
+            3,
+            128
+          ]
+        ],
+        "readback_bytes": [
+          255,
+          4,
+          255
+        ],
+        "display_values": [
+          -450,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          4,
+          255
+        ],
+        "display_values": [
+          1800,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "3371",
+        "",
+        "2301"
+      ],
+      "accepts_mask": 5,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            255
+          ],
+          [
+            3,
+            128
+          ]
+        ],
+        "readback_bytes": [
+          255,
+          4,
+          128
+        ],
+        "display_values": [
+          -450,
+          1090,
+          1020
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          4,
+          78
+        ],
+        "display_values": [
+          1800,
+          1090,
+          1800
+        ]
+      }
+    },
+    {
+      "edits": [
+        "3371",
+        "",
+        "2301"
+      ],
+      "accepts_mask": 7,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            255
+          ],
+          [
+            3,
+            128
+          ]
+        ],
+        "readback_bytes": [
+          255,
+          4,
+          128
+        ],
+        "display_values": [
+          -450,
+          1090,
+          1020
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          4,
+          78
+        ],
+        "display_values": [
+          1800,
+          1090,
+          1800
+        ]
+      }
+    },
+    {
+      "edits": [
+        "2147483648",
+        "4294967295",
+        "4294967296"
+      ],
+      "accepts_mask": 0,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            158
+          ],
+          [
+            2,
+            233
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "2147483648",
+        "4294967295",
+        "4294967296"
+      ],
+      "accepts_mask": 3,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            158
+          ],
+          [
+            2,
+            233
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          158,
+          233,
+          255
+        ],
+        "display_values": [
+          520,
+          0,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          255
+        ],
+        "display_values": [
+          1800,
+          1800,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "2147483648",
+        "4294967295",
+        "4294967296"
+      ],
+      "accepts_mask": 5,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            158
+          ],
+          [
+            2,
+            233
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          158,
+          4,
+          230
+        ],
+        "display_values": [
+          520,
+          1090,
+          0
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          4,
+          230
+        ],
+        "display_values": [
+          1800,
+          1090,
+          0
+        ]
+      }
+    },
+    {
+      "edits": [
+        "2147483648",
+        "4294967295",
+        "4294967296"
+      ],
+      "accepts_mask": 7,
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            158
+          ],
+          [
+            2,
+            233
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          158,
+          233,
+          230
+        ],
+        "display_values": [
+          520,
+          0,
+          0
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          230
+        ],
+        "display_values": [
+          1800,
+          1800,
+          0
+        ]
+      }
+    },
+    {
+      "edits": [
+        "",
+        "",
+        ""
+      ],
+      "accepts_mask": 0,
+      "linux": {
+        "register_bytes_requested": [],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "",
+        "",
+        ""
+      ],
+      "accepts_mask": 3,
+      "linux": {
+        "register_bytes_requested": [],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "",
+        "",
+        ""
+      ],
+      "accepts_mask": 5,
+      "linux": {
+        "register_bytes_requested": [],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "edits": [
+        "",
+        "",
+        ""
+      ],
+      "accepts_mask": 7,
+      "linux": {
+        "register_bytes_requested": [],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      }
+    }
+  ],
+  "legacy_quirk": {
+    "w790_ocp_rejected_select_uses_prior_page": "The four OCP helpers continue on the previously selected page when their simulated byte-write page select is discarded.",
+    "applied_after_discard": "The second Apply shows its notice after a discarded OCP page selection.",
+    "mixed_ehv_loadline_page": "EHV 0x28 first selects page 1 then writes page 0. The EHV 0x46 writer requests page 1 once. Both live in the same second Apply slot.",
+    "word_ready_on_poll_51_reissues": "Two consecutive late completions submit the word request three times.",
+    "word_timeout_uses_return_registers": "The word path still consumes EC registers 4 and 5 on timeout.",
+    "w790_rail_ec_byte_timeout": "The byte reader still consumes register 4 when both late retries time out.",
+    "w790_rail_offset_byte_wrap": "Linux rail offsets wrap at the low byte; the Windows slot caps at 1800.",
+    "w790_rail_applied_after_refusal": "An empty rail edit issues no write, and the Apply notice still appears."
+  },
+  "r5": "Model all four 0xbc load-line/OCP edits in one second Apply, with F2 vector failure stopping later writes and the notice; test the physical page after a discarded load-line selection."
+}

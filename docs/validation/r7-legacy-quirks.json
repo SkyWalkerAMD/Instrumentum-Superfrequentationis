@@ -1,0 +1,1625 @@
+{
+  "schema": "octool.r7.legacy-quirks.v1",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "new_original_executions_by_this_review": 0,
+  "input_sha256": {
+    "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "windows": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "wrx90_cap": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db",
+    "mbec": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+    "x870e_cap": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "smu": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "mp5": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556"
+  },
+  "scope": {
+    "classification": "display_only covers observable UI, file-status, readback or firmware-projection discrepancies. write_hazard requires a changed setting-request argument, unintended setting request, or a changed controller protocol state. Physical outcomes are unmeasured.",
+    "history": "new requires a distinct R7 observation beyond the prior source record. A second build, another shared caller or a direct consequence of an existing mechanism is recorded with its historical relation.",
+    "evidence": "Each record gives the inspected original report and, where applicable, a simulator or edition/state witness. JSON suffixes are RFC 6901 pointers. An original report can contain instruction replay with named typed callbacks; a model result alone does not establish an original or physical effect.",
+    "credit": "credited_once uses one owner per canonical mechanism. applies_to counts that mechanism on each evidenced platform, so these platform totals can overlap. global is a menu/profile contract without allocation to each physical board. TR5 fallback windows are scoped to the tested route.",
+    "counting_boundaries": "The marker index includes distinct named report markers and direct R7 core comment markers. Independent source-backed witnesses can receive a name here. Dispositions remain outside all risk totals. The historical R1–R6 tables retain other records that R7 did not revisit.",
+    "cross_files": "The fixed X870E files have no verified same-boot relationship, MP5 commit, physical units or live controller identity.",
+    "peer_review": "docs/validation/r7-write-hazards.json",
+    "source_digest": "SHA-256 over UTF-8 report bytes with LF line endings. The original binary digests are over exact bytes."
+  },
+  "counts": {
+    "distinct": {
+      "new_display_only": 29,
+      "new_write_hazard": 6,
+      "previous_display_only": 12,
+      "previous_write_hazard": 2,
+      "distinct_records": 49
+    },
+    "credited_once": {
+      "wrx90": {
+        "new_display_only": 4,
+        "new_write_hazard": 0,
+        "previous_display_only": 1,
+        "previous_write_hazard": 0,
+        "distinct_records": 5
+      },
+      "w790": {
+        "new_display_only": 2,
+        "new_write_hazard": 3,
+        "previous_display_only": 6,
+        "previous_write_hazard": 0,
+        "distinct_records": 11
+      },
+      "w890": {
+        "new_display_only": 3,
+        "new_write_hazard": 2,
+        "previous_display_only": 3,
+        "previous_write_hazard": 0,
+        "distinct_records": 8
+      },
+      "trx50": {
+        "new_display_only": 3,
+        "new_write_hazard": 0,
+        "previous_display_only": 1,
+        "previous_write_hazard": 2,
+        "distinct_records": 6
+      },
+      "z790": {
+        "new_display_only": 8,
+        "new_write_hazard": 1,
+        "previous_display_only": 0,
+        "previous_write_hazard": 0,
+        "distinct_records": 9
+      },
+      "x870e": {
+        "new_display_only": 4,
+        "new_write_hazard": 0,
+        "previous_display_only": 1,
+        "previous_write_hazard": 0,
+        "distinct_records": 5
+      },
+      "global": {
+        "new_display_only": 5,
+        "new_write_hazard": 0,
+        "previous_display_only": 0,
+        "previous_write_hazard": 0,
+        "distinct_records": 5
+      }
+    },
+    "applies_to": {
+      "wrx90": {
+        "new_display_only": 5,
+        "new_write_hazard": 0,
+        "previous_display_only": 1,
+        "previous_write_hazard": 0,
+        "distinct_records": 6
+      },
+      "w790": {
+        "new_display_only": 2,
+        "new_write_hazard": 3,
+        "previous_display_only": 6,
+        "previous_write_hazard": 0,
+        "distinct_records": 11
+      },
+      "w890": {
+        "new_display_only": 3,
+        "new_write_hazard": 2,
+        "previous_display_only": 5,
+        "previous_write_hazard": 0,
+        "distinct_records": 10
+      },
+      "trx50": {
+        "new_display_only": 4,
+        "new_write_hazard": 0,
+        "previous_display_only": 2,
+        "previous_write_hazard": 2,
+        "distinct_records": 8
+      },
+      "z790": {
+        "new_display_only": 8,
+        "new_write_hazard": 1,
+        "previous_display_only": 0,
+        "previous_write_hazard": 0,
+        "distinct_records": 9
+      },
+      "x870e": {
+        "new_display_only": 4,
+        "new_write_hazard": 0,
+        "previous_display_only": 1,
+        "previous_write_hazard": 0,
+        "distinct_records": 5
+      },
+      "global": {
+        "new_display_only": 5,
+        "new_write_hazard": 0,
+        "previous_display_only": 0,
+        "previous_write_hazard": 0,
+        "distinct_records": 5
+      }
+    }
+  },
+  "name_accounting": {
+    "explicit_report_names": 48,
+    "additional_core_comment_names": 1,
+    "declared_names_resolved_as_aliases": [
+      "tr5_fallback_pe_last_offset_overwrites_label_47",
+      "tr5_fallback_pe_local_ll_addresses_follow_6c",
+      "w890_board_primary_blank_apply_still_notifies_and_reads",
+      "z790_vf_refresh_from_empty_ends_empty"
+    ],
+    "declared_names_outside_risk_count": [
+      "startup_missing_sdk_files_skip_invalid_dll_diagnostic",
+      "tr5_fallback_6c_offset_write_read_methods_differ",
+      "wrx90e_gpio_startup_replaces_listed_group_bytes",
+      "wrx90e_tmc_service_clears_pending_before_active_pair",
+      "z790_legacy_ring_limit_read_keeps_eight_bits"
+    ],
+    "independently_sourced_records_without_an_explicit_r7_marker": [
+      "ccx_profile_flush_failure_has_no_notice",
+      "ccx_profile_zero_row_retains_prior_edit",
+      "profile_cancel_shows_file_error",
+      "rw_ecram_linux_title_rw_ioport",
+      "tr5_fallback_zero_offset_displays_out_of_range_vcore",
+      "w790_board_bclk_rounded_readback_changes_request",
+      "w790_pe_ocp_read_reuses_ec_bank",
+      "w890_cd_block_ready_on_poll_51_reissues",
+      "w890_cd_block_timeout_reads_four"
+    ]
+  },
+  "records": [
+    {
+      "id": "rw_ecram_first_byte_seeds_value_once",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "wrx90"
+      ],
+      "count_owner": "wrx90",
+      "title_zh": "Value Hex 可先于第一张完整网格变化",
+      "observable_effect_zh": "独立 EC 查看器把首次可用字节填入 Value Hex。Linux 等待其余字节时，旧网格与新编辑值可并存。以后切换银行也保留已有编辑值。",
+      "evidence": [
+        "docs/validation/r7-wrx90-b-rea.json#/original_behavior/value",
+        "docs/validation/r7-wrx90-b-sim.json"
+      ]
+    },
+    {
+      "id": "rw_ecram_windows_grid_can_mix_bank_captures",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "wrx90"
+      ],
+      "count_owner": "wrx90",
+      "title_zh": "Windows 网格可同时含两轮采样",
+      "observable_effect_zh": "后台逐字节覆盖同一缓冲区。窗口在两笔采样之间刷新，可在新选中的银行下显示新前缀及旧后缀，直至本轮读完整页。",
+      "evidence": [
+        "docs/validation/r7-wrx90-b-rea.json#/original_behavior/windows",
+        "docs/validation/r7-wrx90-b-sim.json",
+        "docs/validation/r7-wrx90-state.json"
+      ]
+    },
+    {
+      "id": "rw_ecram_windows_reopen_keeps_reader_stopped",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "wrx90"
+      ],
+      "count_owner": "wrx90",
+      "title_zh": "关闭查看器会影响重开或仍打开的另一扇窗口",
+      "observable_effect_zh": "Windows 查看器共用进程内的读取标志。一次正常关闭后，重开时窗口和定时器仍启动，读取线程会在首轮采样前返回。另一扇已打开的窗口也可只剩刷新回调。",
+      "evidence": [
+        "docs/validation/r7-wrx90-d-rea.json#/lifecycle_facts",
+        "docs/validation/r7-wrx90-d-sim.json",
+        "docs/validation/r7-wrx90-edition.json"
+      ]
+    },
+    {
+      "id": "rw_ecram_linux_title_rw_ioport",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "wrx90"
+      ],
+      "count_owner": "wrx90",
+      "title_zh": "RW ECRAM 菜单打开的 Linux 窗口标题为 RW IOPort",
+      "observable_effect_zh": "同一菜单在 Windows 打开标题为 RW ECRAM 的窗口。R3 已记录 Linux 菜单、窗口和网格的这组名称。",
+      "evidence": [
+        "docs/validation/r7-wrx90-b-rea.json#/original_behavior/entry",
+        "docs/validation/r7-wrx90-b-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r3-wrx90-tmc.json#/grid_widget"
+      ]
+    },
+    {
+      "id": "tr5_windows_refresh_samples_only_nonempty_edits_after_first",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "wrx90",
+        "trx50"
+      ],
+      "count_owner": "wrx90",
+      "title_zh": "Windows TR5 后续刷新按编辑框内容决定是否取样",
+      "observable_effect_zh": "主窗口首次取齐 13 个字段。后续刷新只为有文本的字段采样，随后仍发布所有缓存值。清空编辑框后，对应标签可继续显示上一次的读数。",
+      "evidence": [
+        "docs/validation/r7-wrx90-c-rea.json#/results",
+        "docs/validation/r7-trx50-d-rea.json#/overlap",
+        "docs/validation/r7-wrx90-edition.json",
+        "docs/validation/r7-trx50-state.json",
+        "docs/validation/r7-boundary-wrx90-trx50.json"
+      ],
+      "limits_or_history_zh": "WRX90E 与 TRX50 的完整大写板名均进入 tr5_mb2。R6 已知首轮时钟门控，本条新证据覆盖后续各编辑框的取样条件。",
+      "related_prior_sources": [
+        "docs/validation/r6-wrx90-b-rea.json"
+      ]
+    },
+    {
+      "id": "tr5_named_offset_readouts_initially_say_tmc",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "wrx90",
+        "trx50"
+      ],
+      "count_owner": "trx50",
+      "title_zh": "TR5 主窗口的四个偏移读数初值均为 TMC",
+      "observable_effect_zh": "两版布局为四个不同的偏移读数填入相同文本 TMC。首次刷新的中途，Qt 控件仍保留这些文本，随后分别改为各自的数值。",
+      "evidence": [
+        "docs/validation/r7-trx50-d-rea.json#/quirk_evidence",
+        "docs/validation/r7-trx50-d-rea.json#/contract",
+        "docs/validation/r7-wrx90-c-sim.json",
+        "docs/validation/r7-trx50-d-sim.json",
+        "docs/validation/r7-boundary-wrx90-trx50.json"
+      ],
+      "limits_or_history_zh": "证据是构造函数返回前的控件内容。正常桌面是否绘出这段中间状态尚未测量。"
+    },
+    {
+      "id": "w790_mb_numeric_caller_limits_differ_by_os",
+      "status": "new",
+      "classification": "write_hazard",
+      "platforms": [
+        "w790"
+      ],
+      "count_owner": "w790",
+      "title_zh": "W790 首枚 Apply 的四路电压在两版使用不同输入上限",
+      "observable_effect_zh": "四个编辑框中，Windows 在调用设置函数前按路限幅，Linux 将转换结果传给函数。相同文本可以形成不同的设置请求。A、B 两轨分别覆盖其中两路。",
+      "evidence": [
+        "docs/validation/r7-w790-a-rea.json#/caller_boundary_only",
+        "docs/validation/r7-w790-b-rea.json#/semantics/caller_ceiling",
+        "docs/validation/r7-w790-edition.json",
+        "docs/validation/r7-boundary-w790-w890.json"
+      ],
+      "limits_or_history_zh": "与 R6 的 MC_VCCD、R4 的三路 EC 编辑采用不同控件与调用点。本条只确认传入参数。",
+      "related_prior_sources": [
+        "docs/validation/r6-w790-b-rea.json",
+        "docs/validation/r4-w790-b-rea.json"
+      ],
+      "write_effect": "setting_request_value",
+      "write_grade": "moderate"
+    },
+    {
+      "id": "w790_board_bclk_clk0_equal_and_falling_single_request",
+      "status": "new",
+      "classification": "write_hazard",
+      "platforms": [
+        "w790"
+      ],
+      "count_owner": "w790",
+      "title_zh": "CLK0 和 CLK1 对相等或下降目标采取不同动作",
+      "observable_effect_zh": "相等时 CLK1 跳过设置，CLK0 仍提出一次请求。方向向下时 CLK1 使用分步请求，CLK0 只提出一次目标请求。模拟记录了调用次序。",
+      "evidence": [
+        "docs/validation/r7-w790-d-rea.json#/findings",
+        "docs/validation/r7-w790-d-sim.json",
+        "docs/validation/r7-w790-edition.json"
+      ],
+      "limits_or_history_zh": "物理时钟、稳定时间和设备是否接受均待实板验证。",
+      "write_effect": "setting_request_sequence",
+      "write_grade": "moderate"
+    },
+    {
+      "id": "w790_board_bclk_rounded_readback_changes_request",
+      "status": "new",
+      "classification": "write_hazard",
+      "platforms": [
+        "w790"
+      ],
+      "count_owner": "w790",
+      "title_zh": "重新提交原样显示的时钟文本可改变请求值",
+      "observable_effect_zh": "刷新把读数格式化为六位有效数字。用户直接点击 Apply 时，原版重新解析这段文本，与首次读取的完整精度值比较，可产生微小的校正请求。",
+      "evidence": [
+        "docs/validation/r7-w790-d-rea.json#/paired_witness_traces/refresh-then-apply-rounded-edits",
+        "docs/validation/r7-w790-d-sim.json"
+      ],
+      "limits_or_history_zh": "本条归因于显示精度。计算斜坡时出现的相邻浮点数另列为执行细节。",
+      "write_effect": "setting_request_value",
+      "write_grade": "moderate"
+    },
+    {
+      "id": "w790_dialog_vout_exponent_always_negative",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "w790"
+      ],
+      "count_owner": "w790",
+      "title_zh": "独立 VRM 窗口将模式字的指数一律解释为负数",
+      "observable_effect_zh": "构造阶段把低五位转换为 −32 至 −1，再用该值从原始字换算电压。改变模式字的高三位而保留低五位，所得指数及换算结果相同。",
+      "evidence": [
+        "docs/validation/r7-w790-c-rea.json#/mode_probe",
+        "docs/validation/r7-w790-c-rea.json#/differential_witnesses",
+        "docs/validation/r7-w790-c-sim.json"
+      ]
+    },
+    {
+      "id": "w790_dialog_single_mode_scales_both_pages",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "w790"
+      ],
+      "count_owner": "w790",
+      "title_zh": "同一 VRM 器件的两页共用一次模式采样",
+      "observable_effect_zh": "原窗口为每个器件只采集一次模式，两页的最小和最大电压都使用该指数。在独立输入中只改变另一页的模式，两个显示值均不会重新标定。",
+      "evidence": [
+        "docs/validation/r7-w790-c-rea.json#/mode_probe",
+        "docs/validation/r7-w790-c-rea.json#/differential_witnesses",
+        "docs/validation/r7-w790-c-sim.json"
+      ]
+    },
+    {
+      "id": "w790_dialog_bc_rows_display_be",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "w790"
+      ],
+      "count_owner": "w790",
+      "title_zh": "独立 VRM 窗口后两行重新显示前一器件的数据",
+      "observable_effect_zh": "FAON、EHV 的实际读取已经完成，发布控件时却再次选取 VCore、FIVRA 所用的值，因而两组显示可重复。R7 将两个控制器的首次构造读数接入同一刷新。",
+      "evidence": [
+        "docs/validation/r7-w790-c-rea.json#/first_refresh",
+        "docs/validation/r7-w790-c-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r6-w790-a-rea.json"
+      ]
+    },
+    {
+      "id": "applied_after_discard",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "w790",
+        "w890",
+        "trx50"
+      ],
+      "count_owner": "w790",
+      "title_zh": "Apply 通知与实际接收、独立回读分开",
+      "observable_effect_zh": "W790 空编辑或 R4 模拟拒绝仍出现 Applied!。W890 主板首枚 Apply 与 TR5 备用窗口第二枚 Apply 在全空时也先给出通知，再跑读回。W890 的六路回读可各自更新。",
+      "evidence": [
+        "docs/validation/r7-w790-a-rea.json",
+        "docs/validation/r7-w890-d-rea.json#/publication",
+        "docs/validation/r7-trx50-c-rea.json#/findings",
+        "docs/validation/r7-global-dialogs-rea.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r4-w790-a-rea.json",
+        "docs/validation/r6-trx50-b-rea.json"
+      ],
+      "aliases": [
+        "w890_board_primary_blank_apply_still_notifies_and_reads"
+      ],
+      "limits_or_history_zh": "W890 D 的全部编辑为空。这组输入没有提交设置。三处按用户可见的同一无条件通知归并，原按钮和回读目标各自保留。"
+    },
+    {
+      "id": "w890_a4_b0_page0_gnr_vcore_half_page1",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "w890"
+      ],
+      "count_owner": "w890",
+      "title_zh": "GNR 读回在部分控制器的两页采用不同倍数",
+      "observable_effect_zh": "A4、B0 的两页接收相同非零代码时，页 0 的显示电压为页 1 的一半。同一组例子中 AC 的两页显示一致。实际电源轨标定仍待测量。",
+      "evidence": [
+        "docs/validation/r7-w890-a-rea.json#/quirk_example",
+        "docs/validation/r7-w890-a-sim.json",
+        "docs/validation/r7-w890-edition.json"
+      ]
+    },
+    {
+      "id": "w890_board_a0_ll_quantization_changes_levels_one_and_two",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "w890"
+      ],
+      "count_owner": "w890",
+      "title_zh": "A0 的两个负载线档位编码后会显示为下一档",
+      "observable_effect_zh": "在非 GNR 的普通路径，原按钮产生的斜率代码经整数截断。将这两个代码作为独立读回分别提供给原显示函数，档位 1 和 2 分别显示为 2 和 3。",
+      "evidence": [
+        "docs/validation/r7-w890-c-rea.json#/legacy_quirk/w890_board_a0_ll_quantization_changes_levels_one_and_two",
+        "docs/validation/r7-w890-c-sim.json"
+      ],
+      "limits_or_history_zh": "独立供给的回字验证显示换算。实板接受、保存及随后返回的数值均未测量。"
+    },
+    {
+      "id": "w890_board_a0_low_ll_extra_read_can_leave_gate_closed",
+      "status": "new",
+      "classification": "write_hazard",
+      "platforms": [
+        "w890"
+      ],
+      "count_owner": "w890",
+      "title_zh": "A0 负载线读取可留下已关闭的控制器访问状态",
+      "observable_effect_zh": "同一额外读取在不同正常回复下走不同返回路径。其中一条返回时尚未恢复本次访问状态，须到后续行自己的处理阶段再观察。",
+      "evidence": [
+        "docs/validation/r7-w890-c-rea.json#/legacy_quirk/w890_board_a0_low_ll_extra_read_can_leave_gate_closed",
+        "docs/validation/r7-w890-c-sim.json",
+        "docs/validation/r7-w890-edition.json"
+      ],
+      "limits_or_history_zh": "风险来自读取器改变并留下控制器协议状态。对电压设定与物理电源轨的影响尚无证据。",
+      "write_effect": "protocol_state",
+      "write_grade": "moderate"
+    },
+    {
+      "id": "w890_board_primary_faon_caption_depends_on_edition",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "w890"
+      ],
+      "count_owner": "w890",
+      "title_zh": "FAON 第三个编辑框的标称电压随版本变化",
+      "observable_effect_zh": "Linux 标为 FAON_1.0v_In，Windows 标为 FAON_0.77v_In。两版的编辑位置、设置调用、输入上限与读回标签相同，实际电压名称仍需板级证据。",
+      "evidence": [
+        "docs/validation/r7-w890-d-rea.json#/legacy_quirks/w890_board_primary_faon_caption_depends_on_edition",
+        "docs/validation/r7-w890-d-sim.json"
+      ]
+    },
+    {
+      "id": "w890_board_primary_nonempty_parse_failure_reaches_zero_argument",
+      "status": "new",
+      "classification": "write_hazard",
+      "platforms": [
+        "w890"
+      ],
+      "count_owner": "w890",
+      "title_zh": "W890 非空文字转换失败时仍形成零值设置请求",
+      "observable_effect_zh": "原主板首枚 Apply 先检查文本长度，再次取文本并转换。转换失败时，所选行的设置函数仍收到数值零。空框则跳过该行。",
+      "evidence": [
+        "docs/validation/r7-w890-d-rea.json#/legacy_quirks/w890_board_primary_nonempty_parse_failure_reaches_zero_argument",
+        "docs/validation/r7-w890-d-sim.json"
+      ],
+      "limits_or_history_zh": "本按钮使用六个具名调用边界，记录止于参数。R4 的 W790 OCP 老标记属于另一按钮和设置路径。",
+      "related_prior_sources": [
+        "docs/validation/r4-w790-a-rea.json"
+      ],
+      "write_effect": "setting_request_value",
+      "write_grade": "high"
+    },
+    {
+      "id": "tr5_fallback_core1_offset_overwrites_caption",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "trx50"
+      ],
+      "count_owner": "trx50",
+      "title_zh": "TR5 备用窗口把最后一个偏移数值送给了别的控件",
+      "observable_effect_zh": "Linux 将该值填入 Core1 Offset 标题。Windows 将它再次填入刚显示另一偏移值的控件。两版都保留了相邻数值控件先前的内容。",
+      "evidence": [
+        "docs/validation/r7-trx50-b-rea.json#/source_conclusions",
+        "docs/validation/r7-trx50-c-rea.json#/findings",
+        "docs/validation/r7-trx50-c-sim.json"
+      ],
+      "aliases": [
+        "tr5_fallback_pe_last_offset_overwrites_label_47"
+      ],
+      "limits_or_history_zh": "B 的初始及提交后刷新和 C 的跨版本刷新均可区分最终接收控件。"
+    },
+    {
+      "id": "tr5_fallback_vddio_ll_readback_object_differs_by_os",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "trx50"
+      ],
+      "count_owner": "trx50",
+      "title_zh": "备用窗口的 VDDIO LL 读回选用不同对象",
+      "observable_effect_zh": "同一探测结果下，Linux 从长期存在的第二个父对象读取，Windows 从局部对象读取。两份独立回复分别使同一 VDDIO LL 标签显示 6 和 4。",
+      "evidence": [
+        "docs/validation/r7-trx50-c-rea.json#/findings",
+        "docs/validation/r7-trx50-c-sim.json",
+        "docs/validation/r7-trx50-state.json"
+      ]
+    },
+    {
+      "id": "tr5_fallback_ll2_reads_other_edit",
+      "status": "previously_observed",
+      "classification": "write_hazard",
+      "platforms": [
+        "trx50"
+      ],
+      "count_owner": "trx50",
+      "title_zh": "备用窗口的一路负载线使用相邻编辑框的值",
+      "observable_effect_zh": "该路检查自身输入框是否有文字，但在已证实的设备分支上，从另一个输入框取得设置参数。R7 在两个版本的备用窗口均确认同一关系。",
+      "evidence": [
+        "docs/validation/r7-trx50-c-rea.json#/findings",
+        "docs/validation/r7-trx50-c-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r6-trx50-b-rea.json"
+      ],
+      "write_effect": "setting_request_source",
+      "write_grade": "high"
+    },
+    {
+      "id": "tr5_fallback_loadline_uses_fixed_88_a0",
+      "status": "previously_observed",
+      "classification": "write_hazard",
+      "platforms": [
+        "trx50"
+      ],
+      "count_owner": "trx50",
+      "title_zh": "备用窗口的负载线目标选择具有版本差异",
+      "observable_effect_zh": "R6 确认 Linux 的两个局部负载线对象使用固定选择。Windows 的相应选择随探测结果变化。R7 将此前的固定选择限定为 Linux，并保留 Windows 的对应分支。",
+      "evidence": [
+        "docs/validation/r7-trx50-c-rea.json#/legacy_quirks",
+        "docs/validation/r7-trx50-c-sim.json",
+        "docs/validation/r7-trx50-edition.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r6-trx50-a-rea.json",
+        "docs/validation/r6-trx50-b-rea.json"
+      ],
+      "aliases": [
+        "tr5_fallback_pe_local_ll_addresses_follow_6c"
+      ],
+      "limits_or_history_zh": "观察止于所选对象。实际设备身份与物理寻址结果仍待确认。",
+      "write_effect": "setting_request_route",
+      "write_grade": "moderate"
+    },
+    {
+      "id": "tr5_fallback_zero_offset_displays_out_of_range_vcore",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "trx50"
+      ],
+      "count_owner": "trx50",
+      "title_zh": "备用窗口的偏移为零时可显示超出检查范围的电压",
+      "observable_effect_zh": "R6 以第一对电压及偏移控件观察到该选择规则。R7 的 VSOC 读回也会在偏移为零时显示电压，即使它超出同一显示检查区间。",
+      "evidence": [
+        "docs/validation/r7-trx50-a-rea.json#/findings/display",
+        "docs/validation/r7-trx50-a-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r6-trx50-a-rea.json"
+      ]
+    },
+    {
+      "id": "z790_granular_minus_changes_sign_by_core_class",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "z790"
+      ],
+      "count_owner": "z790",
+      "title_zh": "相同修正字在 P 核与 E 核形成相反的修正方向",
+      "observable_effect_zh": "以相同倍率和相同修正回复计算，P 核报告可显示 60.5，E 核报告显示 59.5。来源是原程序按核心类别选择的符号规则。",
+      "evidence": [
+        "docs/validation/r7-z790-a-rea.json#/observations/legacy_quirks/z790_granular_minus_changes_sign_by_core_class",
+        "docs/validation/r7-z790-a-sim.json"
+      ]
+    },
+    {
+      "id": "z790_granular_zero_remainder_selector_zero",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "z790"
+      ],
+      "count_owner": "z790",
+      "title_zh": "相同步长在整除边界仍因选择器而得到不同结果",
+      "observable_effect_zh": "在已执行的 P 核行，两个选择器对应相同的 100 MHz 步长。相同的计数经各自分支分别给出 −100 MHz 和负零，报告中的修正倍率随之变化。",
+      "evidence": [
+        "docs/validation/r7-z790-a-rea.json#/observations/legacy_quirks/z790_granular_zero_remainder_selector_zero",
+        "docs/validation/r7-z790-a-sim.json"
+      ]
+    },
+    {
+      "id": "z790_ratio_report_granular_read_gates_differ",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "z790"
+      ],
+      "count_owner": "z790",
+      "title_zh": "详细倍率报告与总频率表在不同条件下读取修正值",
+      "observable_effect_zh": "详细报告逐个核心读取修正，总表还要求处理器分支标志及第一个配置字同时满足条件。同一组核心的两处显示可因少一次修正而不同。",
+      "evidence": [
+        "docs/validation/r7-z790-a-rea.json#/observations/legacy_quirks/z790_ratio_report_granular_read_gates_differ",
+        "docs/validation/r7-z790-a-sim.json"
+      ]
+    },
+    {
+      "id": "z790_ocmb_ring_atom_pe_reads_after_ready",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "z790"
+      ],
+      "count_owner": "z790",
+      "title_zh": "Ring 与 Atom 倍率报告在 Windows 采用就绪后的下一次读取",
+      "observable_effect_zh": "Linux 发布首个就绪回复的低字节，Windows 再读取一次。即使收到相同的初次就绪回复，两个报告也可显示不同倍率。",
+      "evidence": [
+        "docs/validation/r7-z790-b-rea.json#/legacy_quirk/z790_ocmb_ring_atom_pe_reads_after_ready",
+        "docs/validation/r7-z790-b-sim.json",
+        "docs/validation/r7-z790-state.json"
+      ]
+    },
+    {
+      "id": "z790_ring_limits_pe_uses_hidden_core",
+      "status": "new",
+      "classification": "write_hazard",
+      "platforms": [
+        "z790"
+      ],
+      "count_owner": "z790",
+      "title_zh": "Windows 的两项 Ring 设置使用隐藏的核心选择",
+      "observable_effect_zh": "这两项显示时第二编辑框已经隐藏。Windows 仍读取其中的核心编号并用于对应的具名读写请求。Linux 同一行采用无核心编号的调用。",
+      "evidence": [
+        "docs/validation/r7-z790-b-rea.json#/legacy_quirk/z790_ring_limits_pe_uses_hidden_core",
+        "docs/validation/r7-z790-b-sim.json",
+        "docs/validation/r7-z790-edition.json"
+      ],
+      "limits_or_history_zh": "R6 记录的是另一选项忽略核心输入。R7 在正常有效编号上确认请求目标，实际写入与持久化未测量。",
+      "related_prior_sources": [
+        "docs/validation/r6-z790-b-rea.json"
+      ],
+      "write_effect": "setting_request_route",
+      "write_grade": "high"
+    },
+    {
+      "id": "z790_vf_ready_sample_depends_on_edition_and_domain",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "z790"
+      ],
+      "count_owner": "z790",
+      "title_zh": "V/F 点列表随域及版本使用不同的就绪回复",
+      "observable_effect_zh": "Linux Core 取首个就绪回复。Linux Ring 和 Windows 的两张表还读取下一次回复，并用这次状态和数据发布列表。两次回复不同时，会改变显示的点。",
+      "evidence": [
+        "docs/validation/r7-z790-d-rea.json#/legacy_quirks/z790_vf_ready_sample_depends_on_edition_and_domain",
+        "docs/validation/r7-z790-d-sim.json"
+      ]
+    },
+    {
+      "id": "z790_vf_negative_one_step_displayed_positive",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "z790"
+      ],
+      "count_owner": "z790",
+      "title_zh": "最小负 V/F 偏移可显示成正 1 mV",
+      "observable_effect_zh": "同一个负一格偏移在 Linux Ring 和两张 Windows 表中显示 +1 mV，Linux Core 显示 0 mV。既有资料记载了整数舍入差异，R7 执行了这项符号反例并补齐 Windows。",
+      "evidence": [
+        "docs/validation/r7-z790-d-rea.json#/legacy_quirks/z790_vf_negative_one_step_displayed_positive",
+        "docs/validation/r7-z790-d-sim.json"
+      ],
+      "limits_or_history_zh": "以前版本的静态资料已说明 Core 与 Cache 的整数舍入不同，尚未给出此跨版本正号显示的对照。",
+      "related_prior_sources": [
+        "docs/intel-vf-recovery.md",
+        "docs/validation/legacy-intel-vf-static.json"
+      ]
+    },
+    {
+      "id": "z790_vf_points_menu_resamples_before_display",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "z790"
+      ],
+      "count_owner": "z790",
+      "title_zh": "V/F 菜单决定开窗后会重新采样列表",
+      "observable_effect_zh": "菜单判断有可用行后，列表取数仍使用独立采样。两域均打开时 Linux 进行四轮，Windows 进行五轮。最终显示可以不同于令菜单开窗的取样。",
+      "evidence": [
+        "docs/validation/r7-z790-d-rea.json#/legacy_quirks/z790_vf_points_menu_resamples_before_display",
+        "docs/validation/r7-z790-d-sim.json"
+      ]
+    },
+    {
+      "id": "z790_vf_points_refresh_uses_two_show_calls",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "z790"
+      ],
+      "count_owner": "z790",
+      "title_zh": "V/F 连续两次更新列表，空表刷新后仍为空",
+      "observable_effect_zh": "对于已有行的列表，首次调用清空，第二次重新填充。对于初始空表，首次调用填入并选择行，第二次立即清空，最后没有选中项。两版的 Core 和 Ring 都有这一结果。",
+      "evidence": [
+        "docs/validation/r7-z790-d-rea.json#/findings",
+        "docs/validation/r7-z790-d-sim.json#/additional_normal_differential",
+        "docs/validation/r7-z790-state.json#/findings"
+      ],
+      "aliases": [
+        "z790_vf_refresh_from_empty_ends_empty"
+      ]
+    },
+    {
+      "id": "x870e_smu_selector_first_match_shadows_alias",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "x870e"
+      ],
+      "count_owner": "x870e",
+      "title_zh": "SMU 的首个匹配遮住后面的两个别名",
+      "observable_effect_zh": "同一标识同时满足较早的范围与较后的别名时，五行查找先选到前面的行。两组见证分别产生行 0、1，后列出的行 3、4 未被这两个输入选中。",
+      "evidence": [
+        "docs/validation/r7-x870e-a-rea.json#/original_quirk_witness",
+        "docs/validation/r7-x870e-a-sim.json"
+      ]
+    },
+    {
+      "id": "x870e_smu_pending_reply_uses_current_selector",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "x870e"
+      ],
+      "count_owner": "x870e",
+      "title_zh": "待处理回复采用返回时的选择器",
+      "observable_effect_zh": "请求等待期间改变选择，返回时内部后备读数来自新行。选择失效也可以与上一笔仍待处理的回调并存。",
+      "evidence": [
+        "docs/validation/r7-x870e-a-rea.json#/original_quirk_witness",
+        "docs/validation/r7-x870e-a-sim.json",
+        "docs/validation/r7-x870e-state.json"
+      ],
+      "limits_or_history_zh": "仅证实 SMU 内部选择与镜像来源。物理对象身份和实际电压均未测量。"
+    },
+    {
+      "id": "granite_pm_policy_direct_word_can_postdate_companion_samples",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "x870e"
+      ],
+      "count_owner": "x870e",
+      "title_zh": "同一 PM 表的直接值与邻项可能来自不同采样时刻",
+      "observable_effect_zh": "最后一次采样与发布之间发生更新时，直接发布的策略字可已为 20，而按先前采样发布的配对字仍为 16。仅凭同一表无法证明两者在同一时刻测得。",
+      "evidence": [
+        "docs/validation/r7-x870e-b-rea.json#/legacy_quirk/0/effect",
+        "docs/validation/r7-x870e-b-sim.json"
+      ],
+      "limits_or_history_zh": "这里的数值用于识别来源，相关物理单位与实板设定回读仍未确认。"
+    },
+    {
+      "id": "x870e_mp5_core_counter_recovery_averages_gated_zero",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "x870e"
+      ],
+      "count_owner": "x870e",
+      "title_zh": "核心计数恢复后，平均值仍包括前一轮的门控零值",
+      "observable_effect_zh": "被门控时两项计数输出零，但保留上次有效计数及累积间隔。恢复后的数值使用跨两轮的间隔，平均结果还包含先前的零。目标汇总行有自己的锁存状态。",
+      "evidence": [
+        "docs/validation/r7-x870e-c-rea.json#/legacy_quirk/0/effect",
+        "docs/validation/r7-x870e-c-sim.json"
+      ],
+      "limits_or_history_zh": "核心事件、计时频率和物理单位仍待确认。R5 的目标行 8 保留计数是另一项历史记录。",
+      "related_prior_sources": [
+        "docs/validation/r5-x870e-a-rea.json"
+      ]
+    },
+    {
+      "id": "x870e_apob_descriptor_size_ignored",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "x870e"
+      ],
+      "count_owner": "x870e",
+      "title_zh": "DXE 的描述符查找没有用声明长度限定独立 APOB 文件",
+      "observable_effect_zh": "两个原提供者先选择符合条件的描述符。离线对照可看到描述符的声明长度与另行提供的完整容器不同。解析按实际文件长度检查，保留跨文件来源。",
+      "evidence": [
+        "docs/validation/r7-x870e-d-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-x870e-d-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r4-x870e-b-rea.json"
+      ],
+      "limits_or_history_zh": "仅核对受支持的查找片段与已提供的容器。指针不解引用，安装中的提供者和同次开机状态仍未确认。"
+    },
+    {
+      "id": "w790_rail_ec_byte_timeout",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "w790",
+        "w890"
+      ],
+      "count_owner": "w790",
+      "title_zh": "同一 EC 字节读取器在到期后仍可返回并显示数值",
+      "observable_effect_zh": "W790 与 W890 的具名电压行共用这一读取器。到期仍可取得旧数据，特定的就绪次序还会重发请求。未取得载荷则保留此前显示。",
+      "evidence": [
+        "docs/validation/r7-w890-b-rea.json#/shared_quirk_basis",
+        "docs/validation/r7-global-ec-rea.json#/shared_behavior",
+        "docs/validation/r7-global-smbus-rea.json#/findings",
+        "docs/validation/r7-global-bus-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r4-w790-b-rea.json"
+      ],
+      "limits_or_history_zh": "R7 只观察固定读事务。R4 同时记录了另一写入路径，不能将它当成本轮的实体写入。"
+    },
+    {
+      "id": "word_ready_on_poll_51_reissues",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "w790"
+      ],
+      "count_owner": "w790",
+      "title_zh": "W790 的字读取器可在已经就绪时重新请求",
+      "observable_effect_zh": "在已证实的轮询边界，字读取器重新发起同一读取。后续来自新一轮请求的结果可以进入具名回读行。",
+      "evidence": [
+        "docs/validation/r7-global-ec-rea.json#/shared_behavior",
+        "docs/validation/r7-global-smbus-rea.json#/findings",
+        "docs/validation/r7-global-bus-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r4-w790-a-rea.json"
+      ],
+      "limits_or_history_zh": "历史标记同时涉及读写。R7 的新观察只覆盖读。块与字节有各自实际执行的函数。"
+    },
+    {
+      "id": "word_timeout_uses_return_registers",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "w790"
+      ],
+      "count_owner": "w790",
+      "title_zh": "W790 的字读取器可在超时后显示数据寄存器中的值",
+      "observable_effect_zh": "两字节都已到达时，窗口仍可发布数值，完成状态却未被确认。缺少高字节时，依赖这次读回的标签继续显示旧值。",
+      "evidence": [
+        "docs/validation/r7-global-ec-rea.json#/shared_behavior",
+        "docs/validation/r7-global-ec-rea.json#/board_behavior",
+        "docs/validation/r7-global-bus-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r4-w790-a-rea.json"
+      ]
+    },
+    {
+      "id": "w790_pe_ocp_read_reuses_ec_bank",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "w790"
+      ],
+      "count_owner": "w790",
+      "title_zh": "Windows 的 OCP 字读取器只在入口选择一次银行",
+      "observable_effect_zh": "Linux 在各寄存器访问时携带银行选择，Windows 在同一次读字中复用入口选择。R5 的独立字节来源可产生不同显示。R7 复核了具名读取器的选择时机。",
+      "evidence": [
+        "docs/validation/r7-global-smbus-rea.json#/findings",
+        "docs/validation/r7-global-bus-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r5-w790-a-rea.json"
+      ],
+      "limits_or_history_zh": "本轮没有重建外部切换银行的过程。"
+    },
+    {
+      "id": "w890_cd_block_ready_ignores_status_code",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "w890"
+      ],
+      "count_owner": "w890",
+      "title_zh": "W890 块读取可在状态仍带错误码时发布数值",
+      "observable_effect_zh": "就绪位和其余状态位独立。原读取器只测试就绪位，仍收取四字节并可用于 FIVRA 读数。",
+      "evidence": [
+        "docs/validation/r7-global-smbus-rea.json#/findings",
+        "docs/validation/r7-global-bus-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r6-w890-a-rea.json"
+      ]
+    },
+    {
+      "id": "w890_cd_block_ready_on_poll_51_reissues",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "w890"
+      ],
+      "count_owner": "w890",
+      "title_zh": "W890 块读取也可在就绪边界重发",
+      "observable_effect_zh": "固定四字节块读取器在该次就绪时开始新一轮。其控制流与字读取器相似，源码是另一函数，R6 已独立建档。",
+      "evidence": [
+        "docs/validation/r7-global-smbus-rea.json#/findings",
+        "docs/validation/r7-global-bus-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r6-w890-a-rea.json"
+      ]
+    },
+    {
+      "id": "w890_cd_block_timeout_reads_four",
+      "status": "previously_observed",
+      "classification": "display_only",
+      "platforms": [
+        "w890"
+      ],
+      "count_owner": "w890",
+      "title_zh": "W890 的块读取超时后仍消费四字节",
+      "observable_effect_zh": "固定块读取器耗尽轮询后仍尝试读取四字节。依赖该返回的电压标签可得到具有完整外观的数值，数据的新鲜度仍未知。",
+      "evidence": [
+        "docs/validation/r7-global-smbus-rea.json#/findings",
+        "docs/validation/r7-global-bus-sim.json"
+      ],
+      "prior_evidence": [
+        "docs/validation/r6-w890-a-rea.json"
+      ]
+    },
+    {
+      "id": "startup_remove_action_targets_central_widget",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "global"
+      ],
+      "count_owner": "global",
+      "title_zh": "启动时移除动作的对象与菜单所有者不同",
+      "observable_effect_zh": "启动筛选把移除请求交给中央控件，菜单仍保留该动作的归属。是否出现在菜单中还取决于独立的可见性操作。Windows 的私有 QAction 最终状态未读取。",
+      "evidence": [
+        "docs/validation/r7-global-init-rea.json#/editions/elf/qwidget_remove_action",
+        "docs/validation/r7-global-init-rea.json#/editions/windows/initial_setup/common_filter",
+        "docs/validation/r7-global-route-sim.json#/scope"
+      ]
+    },
+    {
+      "id": "windows_nvl_asus_manufacturer_skips_vrm",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "global"
+      ],
+      "count_owner": "global",
+      "title_zh": "Windows 的 NVL 品牌判断可跳过 VRM 识别",
+      "observable_effect_zh": "当产品名未命中较早规则，Windows 的已缓存 NVL 分支可凭厂商字段中的 ASUS 产生肯定判断。相邻品牌分支仍需要独立的 VRM 回复，因而相似的机器信息可走不同菜单路径。",
+      "evidence": [
+        "docs/validation/r7-global-route-rea.json#/interpretation",
+        "docs/validation/r7-global-route-sim.json#/legacy_quirks"
+      ],
+      "limits_or_history_zh": "这是原程序的菜单准入条件。六块板的真实身份字段和 VRM 响应均未在硬件上测量。"
+    },
+    {
+      "id": "ccx_profile_zero_row_retains_prior_edit",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "global"
+      ],
+      "count_owner": "global",
+      "title_zh": "CCX 配置中的零不能清掉已有编辑值",
+      "observable_effect_zh": "保存时空框写成零。加载到已有非零值的表单时，零行、空行、无效行或缺行都会保留该位置旧文字。后续行仍按原位置读取。故一次存取可留下旧设置文本。",
+      "evidence": [
+        "docs/validation/r7-global-profiles-rea.json#/behavior",
+        "docs/validation/r7-global-profiles-rea.json#/fixtures/load-into-different-edits",
+        "docs/validation/r7-global-profiles-sim.json#/captures/ccx-profile-session"
+      ],
+      "limits_or_history_zh": "这里只涉及内存文件与编辑框。未提交实际 CCX 设置。"
+    },
+    {
+      "id": "profile_cancel_shows_file_error",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "global"
+      ],
+      "count_owner": "global",
+      "title_zh": "取消配置文件选择也会显示文件错误",
+      "observable_effect_zh": "AMD CCX 的保存/加载和 Intel Controls 的加载均将取消产生的空路径交给文件打开操作。随后分别出现 File not saved 或 Profile not loaded，需要关闭提示。",
+      "evidence": [
+        "docs/validation/r7-global-profiles-rea.json#/behavior",
+        "docs/validation/r7-global-dialogs-rea.json#/cases",
+        "docs/validation/r7-global-profiles-sim.json#/captures/intel-profile-picker"
+      ],
+      "limits_or_history_zh": "三处有独立的原槽。这里归并的是同一取消操作对用户产生的相同错误提示，保留 AMD 和 Intel 各自的文件格式与来源。"
+    },
+    {
+      "id": "ccx_profile_flush_failure_has_no_notice",
+      "status": "new",
+      "classification": "display_only",
+      "platforms": [
+        "global"
+      ],
+      "count_owner": "global",
+      "title_zh": "CCX 配置保存遇到刷新失败时直接关闭文件",
+      "observable_effect_zh": "在独立的文件接口返回刷新失败时，原槽仍关闭文件并返回，没有显示无法保存提示。用户仅凭窗口反馈无法确认这次保存结果。",
+      "evidence": [
+        "docs/validation/r7-global-profiles-rea.json#/behavior",
+        "docs/validation/r7-global-profiles-rea.json#/fixtures/flush-error-at-mock-device",
+        "docs/validation/r7-global-profiles-sim.json#/captures/ccx-profile-session"
+      ],
+      "limits_or_history_zh": "观察覆盖文件接口返回值与界面提示，未测量真实文件的落盘结果。"
+    }
+  ],
+  "dispositions": [
+    {
+      "id": "wrx90e_gpio_startup_replaces_listed_group_bytes",
+      "disposition": "expected_contract",
+      "title_zh": "WRX90E 启动写入 GPIO 初始化表",
+      "reason_zh": "固件在正常启动时按表替换列出的寄存器字节，未列出的字节在该路径上保留。R6 已涵盖第一组，R7 补齐第二组。引脚用途和实际板级后果仍待验证。",
+      "evidence": [
+        "docs/validation/r7-wrx90-a-rea.json#/startup",
+        "docs/validation/r7-wrx90-a-sim.json#/observations/boot",
+        "docs/validation/r6-wrx90-a-rea.json"
+      ]
+    },
+    {
+      "id": "wrx90e_tmc_service_clears_pending_before_active_pair",
+      "disposition": "unconfirmed_effect",
+      "title_zh": "WRX90E 服务先清待处理位，再完成活动字",
+      "reason_zh": "固件在单次服务中确有这项顺序。尚无外部观察者在两条操作之间读取状态、产生错误完成提示或得到错误活动值的证据。队列、镜像与活动字各自保留。",
+      "evidence": [
+        "docs/validation/r7-wrx90-a-rea.json#/replay",
+        "docs/validation/r7-wrx90-a-sim.json#/observations/service"
+      ]
+    },
+    {
+      "id": "tr5_fallback_6c_offset_write_read_methods_differ",
+      "disposition": "unconfirmed_effect",
+      "title_zh": "TR5 备用窗口的一对设置、读取方法名不同",
+      "reason_zh": "原调用名及所属对象已核对。读写方法名的尾号不同，尚不足以证明实际寄存器或电源轨错配。独立供给的回读不能证实发生了误写。",
+      "evidence": [
+        "docs/validation/r7-trx50-b-rea.json#/source_conclusions",
+        "docs/validation/r7-trx50-b-sim.json"
+      ]
+    },
+    {
+      "id": "z790_legacy_ring_limit_read_keeps_eight_bits",
+      "disposition": "expected_contract",
+      "title_zh": "Z790 原报告显示完整八位 Ring 限值",
+      "reason_zh": "该具名旧报告与项目通用 Uncore 页各自具有已知的八位及七位显示契约。高位可使两处数值不同。证据未表明原报告复制错位或实际倍率错误。",
+      "evidence": [
+        "docs/validation/r7-z790-b-rea.json#/legacy_quirk/z790_legacy_ring_limit_read_keeps_eight_bits",
+        "docs/validation/r7-z790-b-sim.json"
+      ]
+    },
+    {
+      "id": "startup_missing_sdk_files_skip_invalid_dll_diagnostic",
+      "disposition": "expected_contract",
+      "title_zh": "缺少 SDK 文件和缺少初始化入口有不同诊断",
+      "reason_zh": "Windows 区分文件不存在和 DLL 缺少入口。Invalid DLL 仅在后一路写到标准输出。系统是否附有可见控制台及随后实际启动结果均未确认。",
+      "evidence": [
+        "docs/validation/r7-global-init-rea.json#/editions/windows/missing_sdk_init_method",
+        "docs/validation/r7-global-init-rea.json#/scope"
+      ]
+    },
+    {
+      "id": "w790_bclk_near_final_binary64_step",
+      "disposition": "expected_contract",
+      "title_zh": "W790 斜坡末步和精确目标可为相邻浮点数",
+      "reason_zh": "反复加法及末尾单独提交精确目标解释了相邻数值。已有时钟风险记录分别跟踪方向不对称和显示精度。这里没有额外的用户可见误差或实板后果。",
+      "evidence": [
+        "docs/validation/r7-w790-d-rea.json#/findings",
+        "docs/validation/r7-w790-d-sim.json"
+      ]
+    },
+    {
+      "id": "z790_adl_times_row_metadata",
+      "disposition": "unconfirmed_effect",
+      "title_zh": "Z790 的四份 Linux 成功页无法验证 Windows 的所有行",
+      "reason_zh": "176 个 Linux 标签和值有旧捕获和固定输入。R7 另核对两版的文本发布点。Windows 各行含义、数值编辑器及成员名称的后续用途均待证。",
+      "evidence": [
+        "docs/validation/r7-z790-c-rea.json#/scope",
+        "docs/validation/r7-z790-c-rea.json#/outstanding",
+        "docs/validation/r7-z790-c-sim.json",
+        "docs/validation/r6-z790-a-rea.json"
+      ]
+    },
+    {
+      "id": "shared_io_protocol_and_dialog_order",
+      "disposition": "expected_contract",
+      "title_zh": "通用模块、身份识别和对话框的正常返回顺序",
+      "reason_zh": "固定模块的版本与令牌、PCI 身份谓词、独立采样、QMessageBox 的模态返回及正常子窗口关闭均有契约证据。模块的真实 errno、内核执行、板级 I/O 与设备设置结果并未验证。",
+      "evidence": [
+        "docs/validation/r7-global-ioctl-rea.json#/interpretation",
+        "docs/validation/r7-global-registers-rea.json#/findings",
+        "docs/validation/r7-global-dialogs-rea.json#/scope",
+        "docs/validation/r7-global-host-sim.json"
+      ]
+    }
+  ],
+  "marker_index": {
+    "applied_after_discard": {
+      "canonical": "applied_after_discard",
+      "declared_in": [
+        "docs/validation/r7-w790-a-rea.json#/legacy_quirk/1",
+        "docs/validation/r7-w790-a-sim.json#/legacy_quirk/1",
+        "gui/core/r7_w790_a.cpp:122"
+      ]
+    },
+    "granite_pm_policy_direct_word_can_postdate_companion_samples": {
+      "canonical": "granite_pm_policy_direct_word_can_postdate_companion_samples",
+      "declared_in": [
+        "docs/validation/r7-x870e-b-rea.json#/legacy_quirk/0/id",
+        "docs/validation/r7-x870e-b-sim.json#/legacy_quirks/0/id",
+        "gui/core/r7_x870e_b.cpp:19"
+      ]
+    },
+    "rw_ecram_first_byte_seeds_value_once": {
+      "canonical": "rw_ecram_first_byte_seeds_value_once",
+      "declared_in": [
+        "docs/validation/r7-wrx90-b-sim.json#/legacy_quirk/0",
+        "gui/core/r7_wrx90_b.cpp:176"
+      ]
+    },
+    "rw_ecram_windows_grid_can_mix_bank_captures": {
+      "canonical": "rw_ecram_windows_grid_can_mix_bank_captures",
+      "declared_in": [
+        "docs/validation/r7-wrx90-b-sim.json#/legacy_quirk/1",
+        "gui/core/r7_wrx90_b.cpp:101"
+      ]
+    },
+    "rw_ecram_windows_reopen_keeps_reader_stopped": {
+      "canonical": "rw_ecram_windows_reopen_keeps_reader_stopped",
+      "declared_in": [
+        "docs/validation/r7-wrx90-d-rea.json#/new_quirk_ids/0",
+        "docs/validation/r7-wrx90-d-sim.json#/legacy_quirks/0/id",
+        "gui/core/r7_wrx90_d.cpp:113"
+      ]
+    },
+    "startup_missing_sdk_files_skip_invalid_dll_diagnostic": {
+      "canonical": "startup_missing_sdk_files_skip_invalid_dll_diagnostic",
+      "declared_in": [
+        "docs/validation/r7-global-init-rea.json#/legacy_quirk/1"
+      ]
+    },
+    "startup_remove_action_targets_central_widget": {
+      "canonical": "startup_remove_action_targets_central_widget",
+      "declared_in": [
+        "docs/validation/r7-global-init-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-global-route-sim.json#/legacy_quirks/1",
+        "gui/core/r7_global_route.cpp:558"
+      ]
+    },
+    "tr5_fallback_6c_offset_write_read_methods_differ": {
+      "canonical": "tr5_fallback_6c_offset_write_read_methods_differ",
+      "declared_in": [
+        "docs/validation/r7-trx50-b-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-trx50-b-sim.json#/legacy_quirks/0",
+        "gui/core/r7_trx50_b.cpp:53"
+      ]
+    },
+    "tr5_fallback_core1_offset_overwrites_caption": {
+      "canonical": "tr5_fallback_core1_offset_overwrites_caption",
+      "declared_in": [
+        "docs/validation/r7-trx50-b-rea.json#/legacy_quirk/1",
+        "docs/validation/r7-trx50-b-sim.json#/legacy_quirks/1",
+        "gui/core/r7_trx50_b.cpp:124"
+      ]
+    },
+    "tr5_fallback_ll2_reads_other_edit": {
+      "canonical": "tr5_fallback_ll2_reads_other_edit",
+      "declared_in": [
+        "docs/validation/r7-trx50-c-rea.json#/legacy_quirks/cross_build_reconfirmation/0",
+        "gui/core/r7_trx50_c.cpp:255"
+      ]
+    },
+    "tr5_fallback_loadline_uses_fixed_88_a0": {
+      "canonical": "tr5_fallback_loadline_uses_fixed_88_a0",
+      "declared_in": [
+        "docs/validation/r7-trx50-c-rea.json#/legacy_quirks/linux_only_scope_clarified/0"
+      ]
+    },
+    "tr5_fallback_pe_last_offset_overwrites_label_47": {
+      "canonical": "tr5_fallback_core1_offset_overwrites_caption",
+      "declared_in": [
+        "docs/validation/r7-trx50-c-rea.json#/legacy_quirks/new_witnesses/2",
+        "gui/core/r7_trx50_c.cpp:300"
+      ]
+    },
+    "tr5_fallback_pe_local_ll_addresses_follow_6c": {
+      "canonical": "tr5_fallback_loadline_uses_fixed_88_a0",
+      "declared_in": [
+        "docs/validation/r7-trx50-c-rea.json#/legacy_quirks/new_witnesses/0",
+        "gui/core/r7_trx50_c.cpp:242"
+      ]
+    },
+    "tr5_fallback_vddio_ll_readback_object_differs_by_os": {
+      "canonical": "tr5_fallback_vddio_ll_readback_object_differs_by_os",
+      "declared_in": [
+        "docs/validation/r7-trx50-c-rea.json#/legacy_quirks/new_witnesses/1",
+        "gui/core/r7_trx50_c.cpp:237"
+      ]
+    },
+    "tr5_named_offset_readouts_initially_say_tmc": {
+      "canonical": "tr5_named_offset_readouts_initially_say_tmc",
+      "declared_in": [
+        "docs/validation/r7-trx50-d-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-trx50-d-sim.json#/legacy_quirk/0",
+        "gui/core/r7_wrx90_c.cpp:36"
+      ]
+    },
+    "tr5_windows_refresh_samples_only_nonempty_edits_after_first": {
+      "canonical": "tr5_windows_refresh_samples_only_nonempty_edits_after_first",
+      "declared_in": [
+        "docs/validation/r7-wrx90-c-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-wrx90-c-sim.json#/legacy_quirk/0",
+        "gui/core/r7_wrx90_c.cpp:219"
+      ]
+    },
+    "w790_board_bclk_clk0_equal_and_falling_single_request": {
+      "canonical": "w790_board_bclk_clk0_equal_and_falling_single_request",
+      "declared_in": [
+        "gui/core/r7_w790_d.cpp:110"
+      ]
+    },
+    "w790_dialog_bc_rows_display_be": {
+      "canonical": "w790_dialog_bc_rows_display_be",
+      "declared_in": [
+        "docs/validation/r7-w790-c-rea.json#/legacy_quirk/2",
+        "docs/validation/r7-w790-c-sim.json#/legacy_quirk/2",
+        "gui/core/r7_w790_c.cpp:130"
+      ]
+    },
+    "w790_dialog_single_mode_scales_both_pages": {
+      "canonical": "w790_dialog_single_mode_scales_both_pages",
+      "declared_in": [
+        "docs/validation/r7-w790-c-rea.json#/legacy_quirk/1",
+        "docs/validation/r7-w790-c-sim.json#/legacy_quirk/1",
+        "gui/core/r7_w790_c.cpp:116"
+      ]
+    },
+    "w790_dialog_vout_exponent_always_negative": {
+      "canonical": "w790_dialog_vout_exponent_always_negative",
+      "declared_in": [
+        "docs/validation/r7-w790-c-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-w790-c-sim.json#/legacy_quirk/0",
+        "gui/core/r7_w790_c.cpp:39"
+      ]
+    },
+    "w790_mb_numeric_caller_limits_differ_by_os": {
+      "canonical": "w790_mb_numeric_caller_limits_differ_by_os",
+      "declared_in": [
+        "docs/validation/r7-w790-a-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-w790-a-sim.json#/legacy_quirk/0",
+        "docs/validation/r7-w790-b-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-w790-b-sim.json#/legacy_quirk/0",
+        "gui/core/r7_w790_a.cpp:107",
+        "gui/core/r7_w790_b.cpp:126"
+      ]
+    },
+    "w790_rail_ec_byte_timeout": {
+      "canonical": "w790_rail_ec_byte_timeout",
+      "declared_in": [
+        "docs/validation/r7-global-bus-sim.json#/legacy_quirks/2",
+        "docs/validation/r7-w890-b-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-w890-b-sim.json#/legacy_quirk/0",
+        "gui/core/r7_w890_b.cpp:47"
+      ]
+    },
+    "w890_a4_b0_page0_gnr_vcore_half_page1": {
+      "canonical": "w890_a4_b0_page0_gnr_vcore_half_page1",
+      "declared_in": [
+        "docs/validation/r7-w890-a-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-w890-a-sim.json#/legacy_quirk/0",
+        "gui/core/r7_w890_a.cpp:40"
+      ]
+    },
+    "w890_board_a0_ll_quantization_changes_levels_one_and_two": {
+      "canonical": "w890_board_a0_ll_quantization_changes_levels_one_and_two",
+      "declared_in": [
+        "docs/validation/r7-w890-c-rea.json#/legacy_quirk/w890_board_a0_ll_quantization_changes_levels_one_and_two",
+        "docs/validation/r7-w890-c-sim.json#/legacy_quirk/1",
+        "gui/core/r7_w890_c.cpp:38"
+      ]
+    },
+    "w890_board_a0_low_ll_extra_read_can_leave_gate_closed": {
+      "canonical": "w890_board_a0_low_ll_extra_read_can_leave_gate_closed",
+      "declared_in": [
+        "docs/validation/r7-w890-c-rea.json#/legacy_quirk/w890_board_a0_low_ll_extra_read_can_leave_gate_closed",
+        "docs/validation/r7-w890-c-sim.json#/legacy_quirk/0",
+        "gui/core/r7_w890_c.cpp:105"
+      ]
+    },
+    "w890_board_primary_blank_apply_still_notifies_and_reads": {
+      "canonical": "applied_after_discard",
+      "declared_in": [
+        "docs/validation/r7-w890-d-rea.json#/legacy_quirks/w890_board_primary_blank_apply_still_notifies_and_reads",
+        "docs/validation/r7-w890-d-sim.json#/legacy_quirk/1",
+        "gui/core/r7_w890_d.cpp:176"
+      ]
+    },
+    "w890_board_primary_faon_caption_depends_on_edition": {
+      "canonical": "w890_board_primary_faon_caption_depends_on_edition",
+      "declared_in": [
+        "docs/validation/r7-w890-d-rea.json#/legacy_quirks/w890_board_primary_faon_caption_depends_on_edition",
+        "docs/validation/r7-w890-d-sim.json#/legacy_quirk/0",
+        "gui/core/r7_w890_d.cpp:27"
+      ]
+    },
+    "w890_board_primary_nonempty_parse_failure_reaches_zero_argument": {
+      "canonical": "w890_board_primary_nonempty_parse_failure_reaches_zero_argument",
+      "declared_in": [
+        "docs/validation/r7-w890-d-rea.json#/legacy_quirks/w890_board_primary_nonempty_parse_failure_reaches_zero_argument",
+        "docs/validation/r7-w890-d-sim.json#/legacy_quirk/2",
+        "gui/core/r7_w890_d.cpp:168"
+      ]
+    },
+    "w890_cd_block_ready_ignores_status_code": {
+      "canonical": "w890_cd_block_ready_ignores_status_code",
+      "declared_in": [
+        "docs/validation/r7-global-bus-sim.json#/legacy_quirks/3"
+      ]
+    },
+    "windows_nvl_asus_manufacturer_skips_vrm": {
+      "canonical": "windows_nvl_asus_manufacturer_skips_vrm",
+      "declared_in": [
+        "docs/validation/r7-global-route-sim.json#/legacy_quirks/0",
+        "gui/core/r7_global_route.cpp:59"
+      ]
+    },
+    "word_ready_on_poll_51_reissues": {
+      "canonical": "word_ready_on_poll_51_reissues",
+      "declared_in": [
+        "docs/validation/r7-global-bus-sim.json#/legacy_quirks/0",
+        "gui/core/r7_global_bus.cpp:126"
+      ]
+    },
+    "word_timeout_uses_return_registers": {
+      "canonical": "word_timeout_uses_return_registers",
+      "declared_in": [
+        "docs/validation/r7-global-bus-sim.json#/legacy_quirks/1",
+        "gui/core/r7_global_bus.cpp:132"
+      ]
+    },
+    "wrx90e_gpio_startup_replaces_listed_group_bytes": {
+      "canonical": "wrx90e_gpio_startup_replaces_listed_group_bytes",
+      "declared_in": [
+        "docs/validation/r7-wrx90-a-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-wrx90-a-sim.json#/legacy_quirk/0",
+        "gui/core/r7_wrx90_a.cpp:59"
+      ]
+    },
+    "wrx90e_tmc_service_clears_pending_before_active_pair": {
+      "canonical": "wrx90e_tmc_service_clears_pending_before_active_pair",
+      "declared_in": [
+        "docs/validation/r7-wrx90-a-rea.json#/legacy_quirk/1",
+        "docs/validation/r7-wrx90-a-sim.json#/legacy_quirk/1",
+        "gui/core/r7_wrx90_a.cpp:143"
+      ]
+    },
+    "x870e_apob_descriptor_size_ignored": {
+      "canonical": "x870e_apob_descriptor_size_ignored",
+      "declared_in": [
+        "docs/validation/r7-x870e-d-rea.json#/legacy_quirk/0/id",
+        "docs/validation/r7-x870e-d-sim.json#/legacy_quirk/id"
+      ]
+    },
+    "x870e_mp5_core_counter_recovery_averages_gated_zero": {
+      "canonical": "x870e_mp5_core_counter_recovery_averages_gated_zero",
+      "declared_in": [
+        "docs/validation/r7-x870e-c-rea.json#/legacy_quirk/0/id",
+        "docs/validation/r7-x870e-c-sim.json#/legacy_quirks/0"
+      ]
+    },
+    "x870e_smu_pending_reply_uses_current_selector": {
+      "canonical": "x870e_smu_pending_reply_uses_current_selector",
+      "declared_in": [
+        "docs/validation/r7-x870e-a-rea.json#/legacy_quirk/1",
+        "docs/validation/r7-x870e-a-sim.json#/legacy_quirk/1",
+        "gui/core/r7_x870e_a.cpp:198"
+      ]
+    },
+    "x870e_smu_selector_first_match_shadows_alias": {
+      "canonical": "x870e_smu_selector_first_match_shadows_alias",
+      "declared_in": [
+        "docs/validation/r7-x870e-a-rea.json#/legacy_quirk/0",
+        "docs/validation/r7-x870e-a-sim.json#/legacy_quirk/0",
+        "gui/core/r7_x870e_a.cpp:99"
+      ]
+    },
+    "z790_granular_minus_changes_sign_by_core_class": {
+      "canonical": "z790_granular_minus_changes_sign_by_core_class",
+      "declared_in": [
+        "docs/validation/r7-z790-a-rea.json#/observations/legacy_quirks/z790_granular_minus_changes_sign_by_core_class",
+        "docs/validation/r7-z790-a-sim.json#/legacy_quirks/0",
+        "gui/core/r7_z790_a.cpp:116"
+      ]
+    },
+    "z790_granular_zero_remainder_selector_zero": {
+      "canonical": "z790_granular_zero_remainder_selector_zero",
+      "declared_in": [
+        "docs/validation/r7-z790-a-rea.json#/observations/legacy_quirks/z790_granular_zero_remainder_selector_zero",
+        "docs/validation/r7-z790-a-sim.json#/legacy_quirks/1",
+        "gui/core/r7_z790_a.cpp:119"
+      ]
+    },
+    "z790_legacy_ring_limit_read_keeps_eight_bits": {
+      "canonical": "z790_legacy_ring_limit_read_keeps_eight_bits",
+      "declared_in": [
+        "docs/validation/r7-z790-b-rea.json#/legacy_quirk/z790_legacy_ring_limit_read_keeps_eight_bits",
+        "docs/validation/r7-z790-b-sim.json#/legacy_quirk/2"
+      ]
+    },
+    "z790_ocmb_ring_atom_pe_reads_after_ready": {
+      "canonical": "z790_ocmb_ring_atom_pe_reads_after_ready",
+      "declared_in": [
+        "docs/validation/r7-z790-b-rea.json#/legacy_quirk/z790_ocmb_ring_atom_pe_reads_after_ready",
+        "docs/validation/r7-z790-b-sim.json#/legacy_quirk/1"
+      ]
+    },
+    "z790_ratio_report_granular_read_gates_differ": {
+      "canonical": "z790_ratio_report_granular_read_gates_differ",
+      "declared_in": [
+        "docs/validation/r7-z790-a-rea.json#/observations/legacy_quirks/z790_ratio_report_granular_read_gates_differ",
+        "docs/validation/r7-z790-a-sim.json#/legacy_quirks/2",
+        "gui/core/r7_z790_a.cpp:195"
+      ]
+    },
+    "z790_ring_limits_pe_uses_hidden_core": {
+      "canonical": "z790_ring_limits_pe_uses_hidden_core",
+      "declared_in": [
+        "docs/validation/r7-z790-b-rea.json#/legacy_quirk/z790_ring_limits_pe_uses_hidden_core",
+        "docs/validation/r7-z790-b-sim.json#/legacy_quirk/0"
+      ]
+    },
+    "z790_vf_negative_one_step_displayed_positive": {
+      "canonical": "z790_vf_negative_one_step_displayed_positive",
+      "declared_in": [
+        "docs/validation/r7-z790-d-rea.json#/legacy_quirks/z790_vf_negative_one_step_displayed_positive",
+        "docs/validation/r7-z790-d-sim.json#/legacy_quirks/z790_vf_negative_one_step_displayed_positive"
+      ]
+    },
+    "z790_vf_points_menu_resamples_before_display": {
+      "canonical": "z790_vf_points_menu_resamples_before_display",
+      "declared_in": [
+        "docs/validation/r7-z790-d-rea.json#/legacy_quirks/z790_vf_points_menu_resamples_before_display",
+        "docs/validation/r7-z790-d-sim.json#/legacy_quirks/z790_vf_points_menu_resamples_before_display"
+      ]
+    },
+    "z790_vf_points_refresh_uses_two_show_calls": {
+      "canonical": "z790_vf_points_refresh_uses_two_show_calls",
+      "declared_in": [
+        "docs/validation/r7-z790-d-rea.json#/legacy_quirks/z790_vf_points_refresh_uses_two_show_calls",
+        "docs/validation/r7-z790-d-sim.json#/legacy_quirks/z790_vf_points_refresh_uses_two_show_calls"
+      ]
+    },
+    "z790_vf_ready_sample_depends_on_edition_and_domain": {
+      "canonical": "z790_vf_ready_sample_depends_on_edition_and_domain",
+      "declared_in": [
+        "docs/validation/r7-z790-d-rea.json#/legacy_quirks/z790_vf_ready_sample_depends_on_edition_and_domain",
+        "docs/validation/r7-z790-d-sim.json#/legacy_quirks/z790_vf_ready_sample_depends_on_edition_and_domain"
+      ]
+    },
+    "z790_vf_refresh_from_empty_ends_empty": {
+      "canonical": "z790_vf_points_refresh_uses_two_show_calls",
+      "declared_in": [
+        "docs/validation/r7-z790-d-sim.json#/legacy_quirks/z790_vf_refresh_from_empty_ends_empty"
+      ]
+    }
+  },
+  "reviewed_sources": {
+    "platform_original": {
+      "docs/validation/r7-trx50-a-rea.json": "bce5a9e05475dfa160f2eca1ee07d4924d690e0a00f55f6f39849fec5b55460f",
+      "docs/validation/r7-trx50-b-rea.json": "3826b1df9dc5220aa126611aaacaff72ac9e3a20b7224ba65ddcf43fd434e8ec",
+      "docs/validation/r7-trx50-c-rea.json": "c27a567d4a485da45d45d55005763056b34ebabeec9d6f1ba3bf5563d0b7c446",
+      "docs/validation/r7-trx50-d-rea.json": "19e6db498851413c4b61690fde39ef8ffdc79edc90ba65a5ca1b3cf9e63e193a",
+      "docs/validation/r7-w790-a-rea.json": "bedbb3dacc778cd576cf8b6671d34c682c8210321f6f77481bbd5b8f81999abb",
+      "docs/validation/r7-w790-b-rea.json": "79281b5e1cc2247c1d4506f9404d740b0884629160c070adc0c73a64dde99e12",
+      "docs/validation/r7-w790-c-rea.json": "faf5674d63cd0e7611178302fad18ebbcc2e0e0e6b5fc56281d75bc0a3af8f24",
+      "docs/validation/r7-w790-d-rea.json": "12dd0d51ea6074a36fc77a814560e22d723e944c609b192b8d3bdd252dccd23a",
+      "docs/validation/r7-w890-a-rea.json": "2dc1d152c40d69c783e138a876607e2032a4ac351040e5979523e327ba059851",
+      "docs/validation/r7-w890-b-rea.json": "f9c1ec53c8ae86e23ebc48f91ec51f8bfdcff92d7b049b2f1e5d979d23f1b13e",
+      "docs/validation/r7-w890-c-rea.json": "3ee94309a839a641d77b8cfba94d2dbc4da30f4ce58e5148ef553583d5760bc1",
+      "docs/validation/r7-w890-d-rea.json": "976aec9470c60559f29945ac1fbf18600f47b9fffb522de6162c7afb37db62c2",
+      "docs/validation/r7-wrx90-a-rea.json": "a4a9702f85e7eef78cd5d7134f63b6e8f44d6bb8315b8f4db80805f5ade1ae7a",
+      "docs/validation/r7-wrx90-b-rea.json": "aa3449e4e584245844292e060ef0dccb0bdd9f8452c78c888ebf2abc40fb108f",
+      "docs/validation/r7-wrx90-c-rea.json": "0523180ee3447038fe09c78fc2d16d145fec461b089922765b52b868c3298c15",
+      "docs/validation/r7-wrx90-d-rea.json": "f0e1cb6584b864dde9c22964df2db492fa52324484540b7665f1aabf554432c6",
+      "docs/validation/r7-x870e-a-rea.json": "502c5e0ea5fd4b2d7a1f54ed305da636aa0b0cc698894b52f10d85a63a0c3ace",
+      "docs/validation/r7-x870e-b-rea.json": "d8dc6bdeb08d30b210c3c4e02b5592250f6c43b34d62131b2576b99cd46be5c1",
+      "docs/validation/r7-x870e-c-rea.json": "2b7f4f280a9decbb6a4d57c04eeeb5f1ad1b985383c55300dcf4bffb05587930",
+      "docs/validation/r7-x870e-d-rea.json": "02f8c82822fbe872f085dd9ba03140907b99ea771ff03bdf72dd9581233522e8",
+      "docs/validation/r7-z790-a-rea.json": "4afe7cd330818732e82b9dd05fdc623a2d24f93080c14e5509c2d7b2d5a31059",
+      "docs/validation/r7-z790-b-rea.json": "2d1415420ff5c1eaa191a7816102b79039f29780274a0196f2eb2555f1dbf197",
+      "docs/validation/r7-z790-c-rea.json": "b142d2e50b1feaa3b6d8320053a890cfae7d128138b221cdf9e734a16da72245",
+      "docs/validation/r7-z790-d-rea.json": "67559d568d26364d4464dbb363e6b994a404a01c72e1d7973bc47908487a35cb"
+    },
+    "global_original": {
+      "docs/validation/r7-global-dialogs-rea.json": "96da8624076467b02ea4557ed222a508899110e6bfad5960e499cc70b9251e81",
+      "docs/validation/r7-global-ec-rea.json": "59afbcf30021bad8073be03c447a6577f6e687f7fdb66c8f2922b68a36cfddb0",
+      "docs/validation/r7-global-init-rea.json": "317483e6b30fe48b1e45a0598049132866b4528a0fc2d8a689bb6bd9e16f2c3b",
+      "docs/validation/r7-global-ioctl-rea.json": "92ad19caa18f0feca1db38ae8b751d633308f74ee6c13ee1aae5b005f50f14aa",
+      "docs/validation/r7-global-profiles-rea.json": "e8c41ab0514166a0e37d3a96763726e6e1ab2d5bd2dc1562210b720c26869cbc",
+      "docs/validation/r7-global-registers-rea.json": "75fef60bb1c0b5528903769426c16d2c0d22117a28e869199a1e1e6a8f9e616e",
+      "docs/validation/r7-global-route-rea.json": "19d64190a46113b9795b64ee3fd7d0c8f8e56056ef59105241bf8fc52b321af2",
+      "docs/validation/r7-global-smbus-rea.json": "0de4dbe0f47133e734e51371fa81c5abc98a8cbcaa5d33e5baa08cfe1bb7ee8d"
+    },
+    "platform_simulator": {
+      "docs/validation/r7-trx50-a-sim.json": "4f2b5ae9c81d07981a32f0df6af16c4a3bf5e899840deb8804454fff69afb847",
+      "docs/validation/r7-trx50-b-sim.json": "33b96149342503d9fb6d02e80c03ced3d76a910082ea8db583a01d8e5f31d389",
+      "docs/validation/r7-trx50-c-sim.json": "cce0b41b331d1420dc7e18ff953f6ed7e0675cc75af75cc991b8292085740fb6",
+      "docs/validation/r7-trx50-d-sim.json": "44a19b069a94e1db732af3235e5ba1778b3d12c22f738d28b02692b46d32a4e5",
+      "docs/validation/r7-w790-a-sim.json": "c388a3a7038ec5dbf324cf5b348ee9b62f4291b2a872a4c63ae25f33121b190d",
+      "docs/validation/r7-w790-b-sim.json": "898bf7594083f82049631ccbf1001bb3fbcaa0d55272e7d9abe7ff6d7687b3a0",
+      "docs/validation/r7-w790-c-sim.json": "828fbf6676b1c94ce988526c1592ede38518ada8b7eab25974853108cd8832ac",
+      "docs/validation/r7-w790-d-sim.json": "8aea667e1868f1572a855b3ab7c905e323ed84c02b4b92e7dce5fe50c7e24482",
+      "docs/validation/r7-w890-a-sim.json": "7141e73c165f376dfb1d66f859ad73218eed99afb7f6030275393013cdce2766",
+      "docs/validation/r7-w890-b-sim.json": "2410d99a98c465cbe49e4d89e755a5c7331b81779f055bf5b5d2e5dfc96090e3",
+      "docs/validation/r7-w890-c-sim.json": "8665ed2c93b2ef090787cccc65503585ced6f6e6df899b3213f8d54aee1f9815",
+      "docs/validation/r7-w890-d-sim.json": "3b5fe888611b4fabdc5f40979cea2653d3a7782abc8a122aa0f33c40b6012240",
+      "docs/validation/r7-wrx90-a-sim.json": "876c23d2f1de575164c253f08e33f91053492e964ffaf0a337a6609cd9adfe02",
+      "docs/validation/r7-wrx90-b-sim.json": "04f94c8e8db409d07c992e42263e977abcdd69e7af53dc820faef52525a596c9",
+      "docs/validation/r7-wrx90-c-sim.json": "fbedc5c795cf354aa583cfd65276921b368d2122d0627796ae5dda2f5ff06063",
+      "docs/validation/r7-wrx90-d-sim.json": "6f0f27ecd868fd62bb34f1fcdb873e7ae610baa14ad597ae5c7e47e246ccd682",
+      "docs/validation/r7-x870e-a-sim.json": "b9d5e42bac66a046d14bdc7f3402a142abbb4cff42a15718f80da586431300ee",
+      "docs/validation/r7-x870e-b-sim.json": "8180b3b5c887cd9dc339c767858b5de06fa0c4b648ea5b499d556a1847bc781c",
+      "docs/validation/r7-x870e-c-sim.json": "1c5bf0dbd2ccb40b4b2368ea5354d1069a76e3614b273f2703ac95c686a93ba9",
+      "docs/validation/r7-x870e-d-sim.json": "4b86d27df13db73270a686443b1baba777f1d1aa5dee5ee375264353bd07e974",
+      "docs/validation/r7-z790-a-sim.json": "cf3686fa33413580eccb7d79b655485a10d02c2e9cb2b89a96d9cd3c98f8a667",
+      "docs/validation/r7-z790-b-sim.json": "65d227ca80cdb8bba0d3fde109dd4455fe4618342718b1de9c8db2d8c36a7b75",
+      "docs/validation/r7-z790-c-sim.json": "e2c2e39c4873674d9b6e26e3d87499441d855cfdbeed7b642b0bd29d5bdd403f",
+      "docs/validation/r7-z790-d-sim.json": "86da3678b76d90d163bac95ccb92b78f6c1b50c04ec2193dc1e08f02c2e42f78"
+    },
+    "global_simulator": {
+      "docs/validation/r7-global-bus-sim.json": "865984d9f629dd5902b7c80ee6e6d6052bb4bfb8d7b90aa87e782391205b6853",
+      "docs/validation/r7-global-host-sim.json": "5e974644bd62c370c7e10dce3f7548b4a52dd36329c71a97f2c39db569d97349",
+      "docs/validation/r7-global-profiles-sim.json": "9edc8adde94cfa797a3dbb24530d36b637cb79c09c56672e54b1444f92fc7491",
+      "docs/validation/r7-global-route-sim.json": "903bde2de79c7f4762a6a3b6f9c26072f7ceadf953ccd5bbb803a56fd3ea203e"
+    },
+    "inventory": {
+      "docs/validation/r7-trx50-inventory.json": "669891e7b347c34037ba11610f079315c843a0f3e5686604e256f3bc16278147",
+      "docs/validation/r7-w790-inventory.json": "4317eab9a5cfe2ca95b7ebb4e89eed02e56f08234c2202740e1a012d6065359a",
+      "docs/validation/r7-w890-inventory.json": "7dadf36f46c687e4510facbd9077b36d48472f59027ae031c52a292e082b5e9d",
+      "docs/validation/r7-wrx90-inventory.json": "cfbf27dbe2d786c5ee2e1224a291d383b89fea501a1fc43678eb74db851db4a7",
+      "docs/validation/r7-x870e-inventory.json": "af9e82d28d22c17fc2c68a063bc5650d35e3551dd211859f601b940214bdd959",
+      "docs/validation/r7-z790-inventory.json": "b5b9fe2329829b5a9358dc31ea8f230da4354130ce18c0ea765a0f1e28859826"
+    },
+    "edition": {
+      "docs/validation/r7-trx50-edition.json": "dd2b18f407608541305751569391ad37bdf18548da966c5facff2096be5f0120",
+      "docs/validation/r7-w790-edition.json": "4295aad5359a7b25531292a710e824fde2e171dddd7b8d1dcfe070fd0b1e57c6",
+      "docs/validation/r7-w890-edition.json": "37ed0c1432584bae89f27e820cef8e91b3c5a70a2f5fed0b20d72d176a5669e5",
+      "docs/validation/r7-wrx90-edition.json": "471b7b89c5eeb542c4d4fcff90dae34859015c3bbe032eb3d86f0de00bd5439c",
+      "docs/validation/r7-x870e-edition.json": "bbdd79e56dcb5af2eac0aa6581d5cbb05411ce7d80b717d175db5a576389da5b",
+      "docs/validation/r7-z790-edition.json": "8efe594d5ac3aa6cd2a62a74d68e98aad0ae8e00e0b076d62447faf55f4746cb"
+    },
+    "state": {
+      "docs/validation/r7-trx50-state.json": "632490a79af96a0ae83ca44a860fecea15b1654a6f0b8f6ce458fe39ebb669f5",
+      "docs/validation/r7-w790-state.json": "b5bcbc38acf233fe09a279a487f2a9b39d194e1daddc363ce76fce2ab41d9350",
+      "docs/validation/r7-w890-state.json": "6c8326126c0b117df251991ddfd6acfc851945f95919d03b8c5517a7a650637e",
+      "docs/validation/r7-wrx90-state.json": "8bed89e1884a29901bebe001d676a0c992db8fc395e3b0244bbead94ba319cc7",
+      "docs/validation/r7-x870e-state.json": "4751673bfd2fdd76215ee382d50214887771bf3216fa059b7a990ff0b9a0b9b0",
+      "docs/validation/r7-z790-state.json": "58ccbe34ca23813044393c9844207116442b5ca40e0a5812a1003393c8a09948"
+    }
+  },
+  "historical_sources": [
+    "docs/validation/r4-evidence-audit.json",
+    "docs/validation/r5-evidence-audit.json",
+    "docs/validation/r6-evidence-audit.json",
+    "docs/validation/r4-platform-summary.md",
+    "docs/validation/r5-platform-summary.md",
+    "docs/validation/r6-platform-summary.md"
+  ],
+  "corroborating_sources": [
+    "docs/validation/r7-wrx90-preintegration.json",
+    "docs/validation/r7-w790-preintegration.json",
+    "docs/validation/r7-w890-preintegration.json",
+    "docs/validation/r7-trx50-preintegration.json",
+    "docs/validation/r7-z790-preintegration.json",
+    "docs/validation/r7-x870e-preintegration.json",
+    "docs/validation/r7-boundary-amd.json",
+    "docs/validation/r7-boundary-intel.json",
+    "docs/validation/r7-boundary-w790-w890.json",
+    "docs/validation/r7-boundary-wrx90-trx50.json"
+  ]
+}

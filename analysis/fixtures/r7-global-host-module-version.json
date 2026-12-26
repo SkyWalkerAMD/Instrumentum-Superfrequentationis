@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 0,
+  "action": "linux-module-version",
+  "inputs": {
+    "edition": "legacy-6.17"
+  }
+}

@@ -18,13 +18,14 @@ def main():
     scripts = list((ROOT / "port").rglob("*.py"))
     for path in scripts:
         ast.parse(path.read_text(encoding="utf-8"), filename=str(path), feature_version=(3, 8))
-    # Canonical ABI matches the input archive. HAL implementation/header hashes
-    # pin the fixes in docs/review-2026-10-08.md , docs/bus-coordination.md and docs/module-capabilities.md;
-    # these are source-integrity checks, not a substitute for wire regressions.
+    # Canonical ABI + HAL hashes pin the fixes in docs/review-2026-10-08.md,
+    # docs/bus-coordination.md, docs/module-capabilities.md, and R8.2 kmod/HAL
+    # extensions in docs/r8-kmod-45func-matrix.md; these are source-integrity
+    # checks, not a substitute for wire regressions.
     expected = {
-        "port/abi/octool_hwio_abi.h": "5f07bfefd2a96519756cad1567dfdf4b0c878db142f670e1b208cf39523800d8",
-        "port/hal/octool_hwio.c": "0fc53c90c814efcca41be7c86bf2013ab4e3207857080411ae9e5f3d013ba3a1",
-        "port/hal/octool_hwio.h": "b1689882bb6c0bdb74a20f21ca44e2d96c9b05045bf248594da3b9daa9b64033",
+        "port/abi/octool_hwio_abi.h": "4abad24eb457c568a4cb974854e5d62ea0e0c14b80ccdc46c17a2688a5146a39",
+        "port/hal/octool_hwio.c": "7ff929604775230565a6b8d982275878fdb389b925a43ed54714c74deee3a6a3",
+        "port/hal/octool_hwio.h": "1ab9d304432d86d375e2e801995e534cfaca136159296dcd816a7082aa40803d",
     }
     # Normalize only CRLF introduced by a checkout, not any source tokens.
     for file, digest in expected.items():
@@ -45,7 +46,7 @@ def main():
             names = tar.getnames()
             assert any(x.endswith("/.github/workflows/portability.yml") for x in names)
             assert any(x.endswith("/docs/hardware-acceptance.md") for x in names)
-            assert not any("/build/" in x or "/dist/" in x or "__pycache__" in x for x in names)
+            assert not any("/build/" in x or "/dist/" in x or "/octool-linux/" in x or "/.tmp-codex/" in x or "__pycache__" in x for x in names)
             assert not any(".git" in Path(x).parts for x in names)
             assert not any(x.endswith((".key", ".ko", ".zip")) for x in names)
             for entry in tar:

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "base": "51135ba0100e2c89391769a1963b26ecea930096",
+  "platform": "TRX50",
+  "shared_panel": "tr5_mb2 on matching TRX50 and WRX90E PCI vendor / DMI",
+  "track": "A",
+  "hardware_accessed": false,
+  "original": {
+    "source": "OCPak_1506/octool-linux/octool",
+    "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "rvas": {
+      "menu_call_to_tr5_mb2": "0x8ee65e",
+      "constructor": "0x9ce260",
+      "constructor_step_call": "0x9ce326",
+      "fd1_stepsize": "0x3a50a0",
+      "step_c0_word_reader": "0x3a4250",
+      "stepsize_c0_write": "0x3a50dc",
+      "stepsize_c2_tail_write": "0x3a50f4",
+      "clock_refresh": "0x9cd670",
+      "fd1_reader": "0x3a52b0",
+      "fd0_reader": "0x3a51e0",
+      "other_panel_tr5_mb_frequency_button": "0x9c6140"
+    },
+    "original_instruction_evidence": "docs/validation/r4-trx50-a-rea.json"
+  },
+  "entry_points": {
+    "fixture": "analysis/fixtures/board-trx50-clocks-init-refresh.json",
+    "action": "clocks-init-refresh",
+    "gui": "Board panel simulated capture import",
+    "cli": "octool-cli board-panel-decode --file analysis/fixtures/board-trx50-clocks-init-refresh.json",
+    "shared_constructor": "gui/core/r4_wrx90_b.cpp",
+    "clock_register_model": "gui/core/r4_trx50_a.cpp",
+    "constructor_stop": "After the two clock fields at the start of the constructor's refresh"
+  },
+  "fixture_observations": {
+    "original_board_caption_and_clock_entry": ["label_45", "d1_6"],
+    "initial_D2_page": 0,
+    "step_c0_requested": "0x1281",
+    "step_c0_stored_after_refusal": "0x1001",
+    "step_c2_stored_after_acceptance": "0x0060",
+    "fd1_page_when_select_ignored": 2,
+    "fd0_page_when_select_accepted": 1,
+    "display_d1_5_d1_6": ["400", "200"],
+    "c0_or_c2_confirmation_reads": 0,
+    "frequency_setting_button_in_this_panel": false
+  },
+  "local_native_tests": {
+    "toolchain": "Zig 0.15.2 clang C++11 x86_64-windows-gnu, assertions enabled, -Wall -Wextra -Werror",
+    "test": "gui/tests/r4_trx50_a_core_test.cpp",
+    "status": "passed",
+    "distinct_case_counts": {
+      "five_write_acceptance_masks_for_each_D2_result": 64,
+      "pending_truncated_or_split_data": 44,
+      "completion_and_preexisting_clock_text": 11,
+      "malformed_or_incomplete_configuration": 19
+    },
+    "total": 138
+  },
+  "original_to_public_core_differential": {
+    "runner": "Native Windows driver through decodeBoardPanelCapture and both board identity gates",
+    "expected_values": "All 23 clock_cases in r4-trx50-a-rea.json",
+    "comparisons": ["last text and visibility of both Qt controls", "Applied! presence", "ordered page and word requests with acceptance", "stored C0/C2 on the addressed simulated page"],
+    "counts_per_original_route": {"trx50": 23, "wrx90e": 23},
+    "passed": 46,
+    "unique_original_scenarios": 23,
+    "reusable_cli_comparator": "analysis/tools/check-r4-trx50-clocks.py"
+  },
+  "legacy_quirk": [
+    "The step helper ignores all write results. Rejecting FD=2 redirects the C0 read and both writes to the previous simulated page. Rejecting the first word does not suppress the second.",
+    "The negative D2 probe hides CLK0 and its caption. Refresh still reads FD0 and updates hidden d1_6.",
+    "The C0 reader reissues the command if completion arrives after delay 50. After delay 51 another busy response still leads to both EC data bytes. An undelivered EC data byte leaves subsequent operations pending.",
+    "Neither tr5_mb2 Apply reads typed frequency edits. Applied! precedes refresh. Only a returned channel value replaces that channel's text."
+  ],
+  "remaining_evidence": "Locate and compare the independent Windows constructor and clock helper instruction ranges."
+}

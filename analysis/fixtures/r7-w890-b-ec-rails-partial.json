@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "board-ec-rails-refresh",
+  "inputs": {
+    "source_build": "windows-1506",
+    "prior_labels": {
+      "label_14": "1020", "label_13": "650", "label_16": "1350",
+      "label_20": "2970", "label_22": "2460"
+    },
+    "reads": [
+      {"label": "label_14", "address": 34, "command": 1, "status": [128], "data_reg4": 0},
+      {"label": "label_13", "address": 34, "command": 2, "status": [128], "data_reg4": 128},
+      {"label": "label_16", "address": 32, "command": 3, "status": [128], "data_reg4": 255},
+      {"label": "label_20", "address": 32, "command": 2, "status": [128], "data_reg4": 0},
+      {"label": "label_22", "address": 32, "command": 1, "status": [128], "data_reg4": 1}
+    ],
+    "after_qt_setters": 16
+  }
+}

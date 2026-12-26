@@ -1,5 +1,51 @@
 # CHANGELOG
 
+<!-- r9-full-parity-integration-2026-12-26 -->
+## 未发布 — 2026-12-26（R9 全量 13 域 GUI ↔ CLI 1:1 对齐、实时硬件接线与 Deep REA 总集成）
+
+- **13 域 27 项权威对齐目录与实时传输底座（Wave 0）**：新增 `gui/core/r9_parity_catalog.{h,cpp}`（13 域 `D01`–`D13`、27 项 GUI ↔ CLI 1:1 映射）、`gui/core/r9_live_transport.{h,cpp}`、`gui/platform/linux_r9_devices.{h,cpp}`（惰性 POSIX 串口/Cryo/I3C UART、`/dev/i2c-*`、`/sys` MCE/EDAC、`dlopen("libigcl.so")` + DRM `hwmon`、`sched_setaffinity`，零构造 syscall、仅增量 `-ldl`）、`gui/r9_common_ui.h`（纯 `QPainter` 曲线控件 `R9SimpleCurveWidget` + 显式写确认 `r9ConfirmHardwareWrite`）与 `cli/r9_cli_common.{h,cpp}`。
+- **全量 GUI 挂载、顶栏菜单与 Qt 5.12 安全加固（Wave 1–3）**：
+  - `gui/r8_panels_mount.{h,cpp}` 保留既有 Tab `0`–`8` 100% 不动，挂载 Tab `9`（`R8 Live Panels`：`D01` 9 面板 + `D02` 4 面板 = 13 子页）与 Tab `10`（`R9 Full Suite`：`D03`–`D13` 14 交互工作台），27/27 `guiObjectName` 完整挂载，构造期 0 硬件 I/O、0 活动定时器、0 弹窗。
+  - 新增 `gui/r9_mainwindow_menus.{h,cpp}` 安装原版 5 组顶栏 `QMenuBar`（`Board Functions`、`CPU`、`Intel`、`DB Query`、`Others`），一键切换 Tab `0`–`10` 与全部 27 子面板。
+  - 更新 `gui/r9_gui.pri` 注册全部 13 组 `gui/r9_d01..d13_*_widget.{h,cpp}` 与 `gui/r9_mainwindow_menus.{h,cpp}`；`gui/tests/regression.cpp` 增量加入 `r9MountedWindowParityAndMenus()` 回归。
+  - 修复 `gui/r8_unported_panels_widget.cpp:857` 重复 `.lighter(108)` 与 `:877` `-Wvexing-parse`，并在 `gui/core/r8_amd_gaps.h:435` 为 `slots` 成员增加 `#pragma push_macro("slots")` 保护以消除 Qt 头文件宏冲突。
+- **全量 Linux CLI 接线与对齐门禁（Wave 1–3）**：
+  - `cli/r8_commands.cpp` 完整路由 `cli/r9_d01_cmd.cpp`–`cli/r9_d13_cmd.cpp` 全部 27 条新命令与 `--help`（0 工厂调用）并拼入 `r8HelpAppendix()`，`cli/commands.cpp::parse()` 与 71 条既有命令 100% 不动。
+  - 更新 `cli/r9_cli.cmake` 与 `cli/CMakeLists.txt` 注册全部 13 域 CLI 源码、13 项域 CLI 单测及新增 `cli/tests/r9_parity_gate_test.cpp`（校验 27/27 命令、0 工厂调用 `--help`、H01 `r9-flashec --apply`/`flash` 返回退出码 3 / `-EPERM` 及 `octool-cli --help` 附录）。
+- **Deep REA 35 项 ELF 实证修复与双固件深度工具（Wave 2 / 2.5）**：
+  - 新增 `analysis/tools/replay-r9-board-vrm.py`、`replay-r9-cpu-mem.py`、`replay-r9-delta46-i3c.py`（Unicorn 2.1.4 + Capstone 5.0.7 实跑 `75c193b7` / `44598dc8` 机器码），实证并修复 D01–D13 共 **35** 项核心寄存器/位域/极性/缩放/协议差异（含 `ASUS_FAN_CTL` 13 项 HWM 寄存器、Nuvoton SIO SMBus/SB-RMI/PECI、`v_clamp2`/`v_clamp3` 隔离、AMD FCH BCLK & Strix Halo TDC/THM & Zen 5 12-bit FID & `1250 mV` 安全 VID、Intel OCMB `0x1c/1d`/`0x28/29`/`0x14/15` & ARL PCode `0x22` & NVL P/E 核过滤、DieSense 回归模型、DDR5 RCD 字节序 / PMIC `R1B[1]` 极性 / `EC_PMIC2` RMW、I3C `0x98` 字节 `+0x80` 对齐及 `update_bus` 帧字节）。
+  - 新增 `analysis/tools/r9_rea_studies.py`（18 项 GitHub Ghidra 12.1.4 研究：`legacy_44598dc8` 233 函数 / `r8_75c193b7` 235 函数，覆盖 46/46 语义变更回调）、`analysis/tools/firmware-granite-pm241-sweep.py`（X870E BIOS 2503 301/301 导出路径分解、276/301 静态生产者，0 臆造单位）与 `analysis/tools/firmware-wrx90-8051-deep.py`（WRX90E BIOS 1405 8051 五 Bank 深度分析器）。
+- **文档与本地多工具链验证**：新增 [docs/r9-gui-cli-parity.md](docs/r9-gui-cli-parity.md) 并更新 [docs/recovery-status.md](docs/recovery-status.md)。本地验证通过 MSVC 19.44 Release（`/W4 /WX`）**136/136**、静态 Clang 23.1.7（`-static`）**136/136**（`bad_dynamic=0`）+ **14/14** R9 CLI 单测、`zig c++` Linux x86_64 glibc 2.28 **37/37** CLI/OS 单元与 **17/17** 严格 Qt 5.12 桩 GUI 单元、以及 **13/13** 仓库/REA 门禁脚本。Linux 实机 Qt `gui-regression`、11 发行版打包矩阵及云端 Ghidra 研究**未运行，等 CI**；物理主板实机读写及 H01 EC 刷写边界保持不变。
+<!-- /r9-full-parity-integration-2026-12-26 -->
+
+<!-- r8-recovery-integration-2026-12-26 -->
+## 未发布 — 2026-12-26（R8.0–R8.5 全量还原、总集成与云端 CI 44/44 全绿）
+
+- **R8.1 启动路由、Raw VRM 与平台探测**：新增 `gui/core/r8_route_actions.{h,cpp}` 并扩展 `r7_global_route.{h,cpp}`，补齐 Strix Halo / GPT（`1022:1507`）、GNR-SP（`09a0..09b0`）、NVL `checkvrm`（`0x15..0x18`）、fail-closed SMBus `0x20` 状态评估、只读 Raw VRM 分数缩放与 Force Sensor 4/8 区规格分派；详见 [docs/r8-routing-and-actions.md](docs/r8-routing-and-actions.md)。
+- **R8.2 内核模块 45 函数矩阵、HAL 与总线/VRM 传输层**：扩展 `port/abi/octool_hwio_abi.h`、`port/kmod/octool_hwio.c`、`port/hal/octool_hwio.{c,h}`、`Space::{Io,Ec}`、`helper_protocol`、`linux_hwio` 及 `gui/core/r8_bus_vrm.{h,cpp}`，覆盖 6.2/6.8/6.17 三版内核模块接口并更新 `port/ci/validate-local.py` 的三份 LF SHA-256 锁定指纹；详见 [docs/r8-kmod-45func-matrix.md](docs/r8-kmod-45func-matrix.md) 与 [docs/r8-bus-vrm-transport.md](docs/r8-bus-vrm-transport.md)。
+- **R8.3 新增主板面板、8 个原未动功能本体与 6 板遗留缺口**：
+  - 新增 `gui/core/r8_new_panels.{h,cpp}` 与纯 `QPainter` Qt5 控件 `gui/r8_new_panels_widget.{h,cpp}`（`gpt_mb`、`nvl_mb3` 双模式含 `.vro` 存取、8 区 `NVLPressureChartWidget` “Mount Compass” 零 `QtCharts` 依赖）。
+  - 新增 `gui/core/r8_unported_panels.{h,cpp}` 与 `gui/r8_unported_panels_widget.{h,cpp}`，完整还原 8 个 R7 未移植本体（ARC Monitor、Cryo Cooler、DRAM RGB、Serial Monitor、WHEA Monitor、Force Sensor 4/8 区兼容视图、TRX50 `am5_tuners`、`am5_vrm_module` VCore0/VCore1）。
+  - 新增 `gui/core/r8_intel_gaps.{h,cpp}`（W790/W890/Z790）与 `gui/core/r8_amd_gaps.{h,cpp}`（WRX90E/TRX50/X870E），严格保留 X870E `same_boot_verified=false` / `mp5_commit_verified=false` 与 WRX90E 1405 硬件未知项。
+- **R8.4 363 个原未评分回调与长尾模块（S01–S10）**：新增 11 个核心模块（`r84_s01_rw_debug` 至 `r84_s10_i3c`）及配套文档与单测，覆盖 RW 调试、主板 VRM/工程控制、AMD OC、Intel 控制、XOC/PM 工具、OCTVB/VF、DDR5 内存、UI 工具、数据库/蓝牙边界与 I3C 协议层；补齐 `r84_s04b_xoc_pm_tools.cpp` C++11 `-O0` `static constexpr` 类外定义及 `r84_s07_core_test.cpp` GCC `-Werror=type-limits` 修复。
+- **R8.5 打包/策略合规与总集成接线**：
+  - `gui/core/board_panel.cpp` 汇入全部 18 个 R8 注册入口（**181** 个 R8 动作 = `119` 可编辑 + `62` 只读，与 R7 既有表 0 冲突）；`r8_core_sources.cmake`、`r8_core_tests.cmake` 与 `gui/r8_gui.pri` 保持 1:1 双向同步（113 核心 `.cpp`），CTest 扩展至 **135** 项（含新增 `r8_registry_integration_core_test`）。
+  - `gui/main.cpp` 通过 `gui/r8_panels_mount.{h,cpp}` 在既有 0–8 页后挂载 `"R8 Panels"`（13 个离线安全子页）；`cli/r8_commands.{h,cpp}` 在 `cli/commands.cpp::run()` 中新增离线只读子命令 `r8-actions`，71 条既有 CLI 命令与 `check-r7-coverage.py --check` 100% 保持原样。
+  - 新增总览文档 [docs/r8-recovery-completion.md](docs/r8-recovery-completion.md) 并更新 [docs/recovery-status.md](docs/recovery-status.md)。
+- **Round 1 -> Round 2 云端 CI 收口修复（`459acbaf` -> `62cf10e8`）**：
+  - 修复 GCC 15（`ubuntu26.04`）`-Werror=stringop-overflow=`（`gui/core/r84_s02b_board_eng.cpp:761` 改用栈数组 `out[4]` + `assign`）。
+  - 修复 GCC 14/15（`el10`/`debian13`/`ubuntu26.04`）`-Werror=dangling-reference`（6 文件 9 处 `{std::make_pair}` / `{qMakePair}` 花括号范围循环改为具名局部数组：`r7_w890_platform_core_test.cpp`、`intel_uncore_core_test.cpp`、`cli/commands.cpp`、`cli/tests.cpp`、`gui/platformpanels.cpp`、`gui/tests/regression.cpp`）。
+  - 修复静态 Qt 5.15.18 `-no-icu` `QFileDialog` `directoryLoaded` 竞态（`gui/tests/regression.cpp` 新增共享 `selectAndAcceptFileDialog()` 接入 `openTestFile` 与 `r7OpenFilePair`）。
+- **本地 / 离线 VM / GitHub Actions CI 全矩阵验证（`62cf10e8`，44/44 全绿）**：
+  - 本地与离线 Ubuntu 24.04.5 LTS VM：MSVC 19.44 **135/135**、静态 Clang 23.1.7 **135/135**（PE `135/135 bad_dynamic=0`、`-O0` ODR 链接全通）、GCC 13.3 **135/135**、GCC ASan+UBSan **21/21**、Qt 5.15.13 双后端 **634/634**、静态 Qt 5.15.18 EL8 SDK（Tab 9 13/13 子页）、`port/hal`+6/6 多内核桩（含 RHEL 9.5）及 Linux `verify_r85_packaging.py`（59/59、50 ELF、`PK-01..08` 8/8、15/15 变异）全部通过。
+  - GitHub Actions CI（`codex/six-platform-panel-recovery` 提交 `62cf10e8`）：
+    - [`portable core`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51817244824) **4/4 PASS**（`ubuntu-22.04` `135/135`、`ubuntu-24.04` `135/135` + `14/14` ASan/UBSan、`macos-15` `135/135`、`windows-2022` `135/135`）。
+    - [`headless CLI`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51817244754) **13/13 PASS**（11/11 发行版 `el7..10`、`ubuntu20.04..26.04`、`debian11..13` + `matrix` + `gate`）。
+    - [`portability`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51817244784) **26/26 PASS**（Rocky 8 `baseline` `301/301` `74,048ms`、OL7 `baseline_el7` `301/301` `95,896ms`、11/11 真实 Kbuild `.ko` + QEMU `insmod`、11/11 原生桌面打包 + `polkitd`/`pkexec` + `window-probe` + `check_elf`、确定性 `dist/octool-2.0.1-src.tar.gz`）。
+    - [`controlled kmod duplicate-load probe`](https://github.com/SkyWalkerAMD/Instrumentum-Superfrequentationis/actions/runs/51820593635)（`kmod-eexist.yml`）**1/1 PASS**（`Linux 7.0.0-1020-azure` Kbuild `octool_hwio.ko` + `insmod` + `-EEXIST` + `caps_valid: true` + `rmmod`）。
+- **物理硬件未验证边界**：真实主板 VRM/EC/SMU/PCIe/I3C/SVID/PMIC 事务与实板调参均未验收，实机 SPI EC 刷写保持物理拦截边界；X870E `same_boot_verified=false` / `mp5_commit_verified=false` 及 WRX90E BIOS 1405 外部固件未知项保持不变。
+<!-- /r8-recovery-integration-2026-12-26 -->
+
 <!-- el7-recovery-bc30c4f -->
 2026-10-13：本批已验证提交 `bc30c4f`，新增 **EL7（Oracle Linux 7.9 x86_64）**，并同步恢复 GUI / CLI 的 AVX2 偏移、TCC 温控、限频原因与历史清除、最大非睿频倍率和封装热事件。
 

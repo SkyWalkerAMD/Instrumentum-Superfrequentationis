@@ -1,0 +1,3362 @@
+{
+  "schema": 1,
+  "round": "R7",
+  "platform": "TRX50",
+  "shared_platform": "WRX90E",
+  "track": "D",
+  "panel": "tr5_mb2",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "sources": {
+    "pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "rows": [
+      {
+        "widget": "label_8",
+        "caption": "Vcore0",
+        "setup_text": "Vcore0",
+        "edit": "lineEdit",
+        "ui_offset": "0x10",
+        "pe_member": "0x148",
+        "pe_load": "0xce70db",
+        "pe_number": "0xce70e8",
+        "pe_set": "0xce70f5",
+        "elf_number": "0x9cdb83",
+        "elf_set": "0x9cdb90",
+        "pe_binding": {
+          "store": "0xce7fe6",
+          "literal": "0xffde20",
+          "setObjectName": "0xce8009"
+        },
+        "elf_binding": {
+          "object": "label_8",
+          "ui_offset": "0x10",
+          "store": "0x9ca0dc",
+          "name_literal": "0x162dd3e",
+          "setObjectName": "0x9ca0fa"
+        }
+      },
+      {
+        "widget": "label_9",
+        "caption": "VSOC",
+        "setup_text": "VSOC",
+        "edit": "lineEdit_2",
+        "ui_offset": "0x18",
+        "pe_member": "0x150",
+        "pe_load": "0xce711a",
+        "pe_number": "0xce7127",
+        "pe_set": "0xce7134",
+        "elf_number": "0x9cdbce",
+        "elf_set": "0x9cdbd9",
+        "pe_binding": {
+          "store": "0xce8067",
+          "literal": "0xffde28",
+          "setObjectName": "0xce808a"
+        },
+        "elf_binding": {
+          "object": "label_9",
+          "ui_offset": "0x18",
+          "store": "0x9ca15a",
+          "name_literal": "0x162dd46",
+          "setObjectName": "0x9ca178"
+        }
+      },
+      {
+        "widget": "label_10",
+        "caption": "VDDIO",
+        "setup_text": "VDDIO",
+        "edit": "lineEdit_3",
+        "ui_offset": "0x20",
+        "pe_member": "0x154",
+        "pe_load": "0xce7159",
+        "pe_number": "0xce7166",
+        "pe_set": "0xce7173",
+        "elf_number": "0x9cdc18",
+        "elf_set": "0x9cdc23",
+        "pe_binding": {
+          "store": "0xce80e8",
+          "literal": "0xffde38",
+          "setObjectName": "0xce810b"
+        },
+        "elf_binding": {
+          "object": "label_10",
+          "ui_offset": "0x20",
+          "store": "0x9ca1d8",
+          "name_literal": "0x162dd4e",
+          "setObjectName": "0x9ca1f6"
+        }
+      },
+      {
+        "widget": "label_11",
+        "caption": "1.8VPLL",
+        "setup_text": "1.8VPLL",
+        "edit": "lineEdit_4",
+        "ui_offset": "0x28",
+        "pe_member": "0x158",
+        "pe_load": "0xce7198",
+        "pe_number": "0xce71a5",
+        "pe_set": "0xce71b2",
+        "elf_number": "0x9cdc62",
+        "elf_set": "0x9cdc6d",
+        "pe_binding": {
+          "store": "0xce8169",
+          "literal": "0xffde50",
+          "setObjectName": "0xce818c"
+        },
+        "elf_binding": {
+          "object": "label_11",
+          "ui_offset": "0x28",
+          "store": "0x9ca256",
+          "name_literal": "0x162dd57",
+          "setObjectName": "0x9ca274"
+        }
+      },
+      {
+        "widget": "label_12",
+        "caption": "Vcore1",
+        "setup_text": "Vcore1",
+        "edit": "lineEdit_5",
+        "ui_offset": "0x30",
+        "pe_member": "0x14c",
+        "pe_load": "0xce71d7",
+        "pe_number": "0xce71e4",
+        "pe_set": "0xce71f1",
+        "elf_number": "0x9cdcac",
+        "elf_set": "0x9cdcb7",
+        "pe_binding": {
+          "store": "0xce81ea",
+          "literal": "0xffde68",
+          "setObjectName": "0xce820d"
+        },
+        "elf_binding": {
+          "object": "label_12",
+          "ui_offset": "0x30",
+          "store": "0x9ca2d4",
+          "name_literal": "0x162de40",
+          "setObjectName": "0x9ca2f2"
+        }
+      },
+      {
+        "widget": "label_14",
+        "caption": "MC Volt",
+        "setup_text": "MC Volt",
+        "edit": "lineEdit_7",
+        "ui_offset": "0x38",
+        "pe_member": "0x15c",
+        "pe_load": "0xce7216",
+        "pe_number": "0xce7223",
+        "pe_set": "0xce7230",
+        "elf_number": "0x9cdcf6",
+        "elf_set": "0x9cdd01",
+        "pe_binding": {
+          "store": "0xce826b",
+          "literal": "0xffde98",
+          "setObjectName": "0xce828e"
+        },
+        "elf_binding": {
+          "object": "label_14",
+          "ui_offset": "0x38",
+          "store": "0x9ca352",
+          "name_literal": "0x162dd60",
+          "setObjectName": "0x9ca370"
+        }
+      },
+      {
+        "widget": "label_25",
+        "caption": "C1V0",
+        "setup_text": "C1V0",
+        "edit": "lineEdit_12",
+        "ui_offset": "0x40",
+        "pe_member": "0x160",
+        "pe_load": "0xce7255",
+        "pe_number": "0xce7262",
+        "pe_set": "0xce726f",
+        "elf_number": "0x9cdd40",
+        "elf_set": "0x9cdd4b",
+        "pe_binding": {
+          "store": "0xce82ec",
+          "literal": "0xffdeb8",
+          "setObjectName": "0xce830f"
+        },
+        "elf_binding": {
+          "object": "label_25",
+          "ui_offset": "0x40",
+          "store": "0x9ca3d0",
+          "name_literal": "0x162de63",
+          "setObjectName": "0x9ca3ee"
+        }
+      },
+      {
+        "widget": "label_35",
+        "caption": "TMC",
+        "setup_text": "TMC",
+        "edit": "lineEdit_17",
+        "ui_offset": "0x48",
+        "pe_member": "0x164",
+        "pe_load": "0xce7294",
+        "pe_number": "0xce72a1",
+        "pe_set": "0xce72ae",
+        "elf_number": "0x9cdd8b",
+        "elf_set": "0x9cdd96",
+        "pe_binding": {
+          "store": "0xce836d",
+          "literal": "0x10134e8",
+          "setObjectName": "0xce8390"
+        },
+        "elf_binding": {
+          "object": "label_35",
+          "ui_offset": "0x48",
+          "store": "0x9ca44e",
+          "name_literal": "0x162dd69",
+          "setObjectName": "0x9ca46c"
+        }
+      },
+      {
+        "widget": "label_40",
+        "caption": "Core0 Offset",
+        "setup_text": "TMC",
+        "edit": "lineEdit_20",
+        "ui_offset": "0x50",
+        "pe_member": "0x180",
+        "pe_load": "0xce72d3",
+        "pe_number": "0xce72e0",
+        "pe_set": "0xce72ed",
+        "elf_number": "0x9cddd5",
+        "elf_set": "0x9cdde0",
+        "pe_binding": {
+          "store": "0xce83ee",
+          "literal": "0x1013568",
+          "setObjectName": "0xce8411"
+        },
+        "elf_binding": {
+          "object": "label_40",
+          "ui_offset": "0x50",
+          "store": "0x9ca4cc",
+          "name_literal": "0x162dd72",
+          "setObjectName": "0x9ca4ea"
+        }
+      },
+      {
+        "widget": "label_42",
+        "caption": "Soc Offset",
+        "setup_text": "TMC",
+        "edit": "lineEdit_21",
+        "ui_offset": "0x58",
+        "pe_member": "0x188",
+        "pe_load": "0xce7312",
+        "pe_number": "0xce731f",
+        "pe_set": "0xce732c",
+        "elf_number": "0x9cde1f",
+        "elf_set": "0x9cde2a",
+        "pe_binding": {
+          "store": "0xce846f",
+          "literal": "0x1013598",
+          "setObjectName": "0xce8492"
+        },
+        "elf_binding": {
+          "object": "label_42",
+          "ui_offset": "0x58",
+          "store": "0x9ca54a",
+          "name_literal": "0x162dd7b",
+          "setObjectName": "0x9ca568"
+        }
+      },
+      {
+        "widget": "label_47",
+        "caption": "Misc Offset",
+        "setup_text": "TMC",
+        "edit": "lineEdit_22",
+        "ui_offset": "0x60",
+        "pe_member": "0x18c",
+        "pe_load": "0xce7351",
+        "pe_number": "0xce735e",
+        "pe_set": "0xce736b",
+        "elf_number": "0x9cde69",
+        "elf_set": "0x9cde74",
+        "pe_binding": {
+          "store": "0xce84f0",
+          "literal": "0x1013618",
+          "setObjectName": "0xce8513"
+        },
+        "elf_binding": {
+          "object": "label_47",
+          "ui_offset": "0x60",
+          "store": "0x9ca5c8",
+          "name_literal": "0x162dd84",
+          "setObjectName": "0x9ca5e6"
+        }
+      },
+      {
+        "widget": "label_48",
+        "caption": "Core1 Offset",
+        "setup_text": "TMC",
+        "edit": "lineEdit_23",
+        "ui_offset": "0x68",
+        "pe_member": "0x184",
+        "pe_load": "0xce7390",
+        "pe_number": "0xce739d",
+        "pe_set": "0xce73aa",
+        "elf_number": "0x9cdeb3",
+        "elf_set": "0x9cdebe",
+        "pe_binding": {
+          "store": "0xce8571",
+          "literal": "0x1015a68",
+          "setObjectName": "0xce8594"
+        },
+        "elf_binding": {
+          "object": "label_48",
+          "ui_offset": "0x68",
+          "store": "0x9ca646",
+          "name_literal": "0x164094d",
+          "setObjectName": "0x9ca664"
+        }
+      },
+      {
+        "widget": "label_20",
+        "caption": "VCore0 LL",
+        "setup_text": "VCore0 LL",
+        "edit": "lineEdit_8",
+        "ui_offset": "0x1a0",
+        "pe_member": "0x168",
+        "pe_load": "0xce73d2",
+        "pe_number": "0xce73df",
+        "pe_set": "0xce73ec",
+        "elf_number": "0x9cdf00",
+        "elf_set": "0x9cdf0b",
+        "pe_binding": {
+          "store": "0xce9994",
+          "literal": "0xffdce8",
+          "setObjectName": "0xce99b7"
+        },
+        "elf_binding": {
+          "object": "label_20",
+          "ui_offset": "0x1a0",
+          "store": "0x9cbbc6",
+          "name_literal": "0x162dce1",
+          "setObjectName": "0x9cbbe7"
+        }
+      },
+      {
+        "widget": "label_27",
+        "caption": "VCore1 LL",
+        "setup_text": "VCore1 LL",
+        "edit": "lineEdit_13",
+        "ui_offset": "0x1a8",
+        "pe_member": "0x16c",
+        "pe_load": "0xce7414",
+        "pe_number": "0xce7421",
+        "pe_set": "0xce742e",
+        "elf_number": "0x9cdf4d",
+        "elf_set": "0x9cdf58",
+        "pe_binding": {
+          "store": "0xce9a1c",
+          "literal": "0xffdec8",
+          "setObjectName": "0xce9a3f"
+        },
+        "elf_binding": {
+          "object": "label_27",
+          "ui_offset": "0x1a8",
+          "store": "0x9cbc53",
+          "name_literal": "0x162de6c",
+          "setObjectName": "0x9cbc74"
+        }
+      }
+    ],
+    "checkbox": {
+      "widget": "checkBox",
+      "caption": "Enable",
+      "ui_offset": "0x158",
+      "bank": 2,
+      "register": "0x5d",
+      "mask": "0x08",
+      "pe_binding": {
+        "store": "0xce9443",
+        "literal": "0xffe8b0",
+        "setObjectName": "0xce9467"
+      },
+      "elf_binding": {
+        "object": "checkBox",
+        "ui_offset": "0x158",
+        "store": "0x9cb656",
+        "name_literal": "0x162dc7f",
+        "setObjectName": "0x9cb677"
+      },
+      "pe_read": "0xce744a",
+      "pe_test": "0xce745d",
+      "pe_set": "0xce7467",
+      "elf_read": "0x9cdf8d",
+      "elf_test": "0x9cdfa0",
+      "elf_set_true": "0x9cdfa9",
+      "elf_set_false": "0x9cdff2"
+    },
+    "initial_retranslate": {
+      "pe": {
+        "span": {
+          "rva": "0xce74b0",
+          "size": 2373,
+          "sha256": "8586e56568880cd0bf7a54e6b271bb7864a6d33c31a8101d886cd761aa1466c5"
+        },
+        "returned": true,
+        "translations": 36,
+        "setters": 36,
+        "controls": {
+          "label_8": {
+            "text": "Vcore0",
+            "literal": "0x1013890",
+            "setter": "0xce7531"
+          },
+          "label_9": {
+            "text": "VSOC",
+            "literal": "0x101363c",
+            "setter": "0xce7570"
+          },
+          "label_10": {
+            "text": "VDDIO",
+            "literal": "0x1077604",
+            "setter": "0xce75af"
+          },
+          "label_11": {
+            "text": "1.8VPLL",
+            "literal": "0x1013650",
+            "setter": "0xce75ee"
+          },
+          "label_12": {
+            "text": "Vcore1",
+            "literal": "0x1084e68",
+            "setter": "0xce762d"
+          },
+          "label_14": {
+            "text": "MC Volt",
+            "literal": "0x1013658",
+            "setter": "0xce766c"
+          },
+          "label_25": {
+            "text": "C1V0",
+            "literal": "0x1084e70",
+            "setter": "0xce76ab"
+          },
+          "label_35": {
+            "text": "TMC",
+            "literal": "0x1013660",
+            "setter": "0xce76ea"
+          },
+          "label_40": {
+            "text": "TMC",
+            "literal": "0x1013660",
+            "setter": "0xce7729"
+          },
+          "label_42": {
+            "text": "TMC",
+            "literal": "0x1013660",
+            "setter": "0xce7768"
+          },
+          "label_47": {
+            "text": "TMC",
+            "literal": "0x1013660",
+            "setter": "0xce77a7"
+          },
+          "label_48": {
+            "text": "TMC",
+            "literal": "0x1013660",
+            "setter": "0xce77e6"
+          },
+          "checkBox": {
+            "text": "Enable",
+            "literal": "0x1013664",
+            "setter": "0xce7b40"
+          },
+          "label_20": {
+            "text": "VCore0 LL",
+            "literal": "0x1084e88",
+            "setter": "0xce7ccc"
+          },
+          "label_27": {
+            "text": "VCore1 LL",
+            "literal": "0x1084e98",
+            "setter": "0xce7d0e"
+          }
+        }
+      },
+      "elf": {
+        "span": {
+          "rva": "0x9c8ee0",
+          "size": 4082,
+          "sha256": "f8420d56d25b97b7ed8641e201fd6b1c17a0ac5169f4118b65cc858d9c8d8c58"
+        },
+        "returned": true,
+        "translations": 36,
+        "setters": 36,
+        "controls": {
+          "label_8": {
+            "text": "Vcore0",
+            "literal": "0x162db54",
+            "setter": "0x9c8f83"
+          },
+          "label_9": {
+            "text": "VSOC",
+            "literal": "0x162db5b",
+            "setter": "0x9c8fd2"
+          },
+          "label_10": {
+            "text": "VDDIO",
+            "literal": "0x1662b23",
+            "setter": "0x9c901e"
+          },
+          "label_11": {
+            "text": "1.8VPLL",
+            "literal": "0x162db66",
+            "setter": "0x9c906a"
+          },
+          "label_12": {
+            "text": "Vcore1",
+            "literal": "0x16662e7",
+            "setter": "0x9c90b6"
+          },
+          "label_14": {
+            "text": "MC Volt",
+            "literal": "0x162db6e",
+            "setter": "0x9c9102"
+          },
+          "label_25": {
+            "text": "C1V0",
+            "literal": "0x16662ee",
+            "setter": "0x9c914e"
+          },
+          "label_35": {
+            "text": "TMC",
+            "literal": "0x162db76",
+            "setter": "0x9c91a4"
+          },
+          "label_40": {
+            "text": "TMC",
+            "literal": "0x162db76",
+            "setter": "0x9c91f3"
+          },
+          "label_42": {
+            "text": "TMC",
+            "literal": "0x162db76",
+            "setter": "0x9c9242"
+          },
+          "label_47": {
+            "text": "TMC",
+            "literal": "0x162db76",
+            "setter": "0x9c9291"
+          },
+          "label_48": {
+            "text": "TMC",
+            "literal": "0x162db76",
+            "setter": "0x9c92e0"
+          },
+          "checkBox": {
+            "text": "Enable",
+            "literal": "0x162ece6",
+            "setter": "0x9c96de"
+          },
+          "label_20": {
+            "text": "VCore0 LL",
+            "literal": "0x1666300",
+            "setter": "0x9c98be"
+          },
+          "label_27": {
+            "text": "VCore1 LL",
+            "literal": "0x166631b",
+            "setter": "0x9c9917"
+          }
+        }
+      }
+    },
+    "byte_windows": {
+      "pe": [
+        {
+          "rva": "0xce55bc",
+          "size": 16,
+          "hex": "c7876401000060090000c78768010000"
+        },
+        {
+          "rva": "0xce70ca",
+          "size": 16,
+          "hex": "488b8790010000488b581041b80a0000"
+        },
+        {
+          "rva": "0xce7294",
+          "size": 16,
+          "hex": "8b9764010000488d8d60030000ff1571"
+        },
+        {
+          "rva": "0xce7390",
+          "size": 16,
+          "hex": "8b9784010000488d8d60030000ff1575"
+        },
+        {
+          "rva": "0xce7442",
+          "size": 16,
+          "hex": "41b002b25d488bcee821b97eff488b8f"
+        },
+        {
+          "rva": "0xce745d",
+          "size": 16,
+          "hex": "a8087404b201eb0233d2ff1523222a00"
+        },
+        {
+          "rva": "0xce7467",
+          "size": 16,
+          "hex": "ff1523222a00c6874501000000488d4c"
+        }
+      ],
+      "elf": [
+        {
+          "rva": "0x9ce340",
+          "size": 16,
+          "hex": "e82bf3ffff488b44240864482b042528"
+        },
+        {
+          "rva": "0x9cdb63",
+          "size": 16,
+          "hex": "4c8d642448ba0a0000004489f6488b83"
+        },
+        {
+          "rva": "0x9cdd7f",
+          "size": 16,
+          "hex": "be600900004c89e74c8b6848e8403fa6"
+        },
+        {
+          "rva": "0x9cdf80",
+          "size": 16,
+          "hex": "ba02000000be5d0000004889efe88e49"
+        },
+        {
+          "rva": "0x9cdfa0",
+          "size": 16,
+          "hex": "a808744cbe01000000e8e2e33e004c89"
+        },
+        {
+          "rva": "0x9cdff0",
+          "size": 16,
+          "hex": "31f6e899e33e00ebb50f1f8000000000"
+        }
+      ]
+    },
+    "tmc": {
+      "pe_constructor_2400": "0xce55bc",
+      "pe_cached_int_load": "0xce7294",
+      "elf_immediate_2400": "0x9cdd7f"
+    },
+    "pe_imports": {
+      "0xf87718": [
+        "Qt5Core.dll",
+        "?number@QString@@SA?AV1@HH@Z"
+      ],
+      "0xf87978": [
+        "Qt5Core.dll",
+        "?setObjectName@QObject@@QEAAXAEBVQString@@@Z"
+      ],
+      "0xf89690": [
+        "Qt5Widgets.dll",
+        "?setChecked@QAbstractButton@@QEAAX_N@Z"
+      ],
+      "0xf8a178": [
+        "Qt5Widgets.dll",
+        "?setText@QLabel@@QEAAXAEBVQString@@@Z"
+      ]
+    },
+    "spans": {
+      "pe_refresh": {
+        "rva": "0xce67a0",
+        "size": 3336,
+        "sha256": "9c5ab91c6595d36478b0c87b0dcac4d1f81c533bdb95b6c014df0abf9eff8241"
+      },
+      "pe_publication_through_return": {
+        "rva": "0xce70ca",
+        "size": 990,
+        "sha256": "6db4df114ea2cfd053c0061f1656ecaa4586da76077bd3129dacbc71e2717749"
+      },
+      "pe_menu_named_constructor_call": {
+        "rva": "0xbdc660",
+        "size": 5,
+        "sha256": "a0a21cd08d39d58bcd2f13a9d00efaffd70ccae42468ec073cff7295239e03cc"
+      },
+      "elf_refresh": {
+        "rva": "0x9cd670",
+        "size": 3049,
+        "sha256": "4a2a25a3cebcf7c2eb91bf801493cbb4b6dd5f1f4877fa11e89b37ba714e64d0"
+      },
+      "elf_constructor": {
+        "rva": "0x9ce260",
+        "size": 381,
+        "sha256": "64f6f9d58cbc263f4f6ecda89d6447a84b8535302f132a236f9bb065bec4aa9f"
+      },
+      "elf_publication_and_cleanup": {
+        "rva": "0x9cdb63",
+        "size": 1782,
+        "sha256": "5490bca289e53ce4245e5fd6c778b1e988873d68f18e31fbcfc3765e1f4726a7"
+      },
+      "elf_meta": {
+        "rva": "0xa79950",
+        "size": 86,
+        "sha256": "8ffb2125b0c1eefed478ac313383a5a036254312bc2326984832622cfc18977c"
+      },
+      "elf_menu_named_constructor_call": {
+        "rva": "0x8ee65e",
+        "size": 5,
+        "sha256": "34ffaa652821d1adb70e2aedf104c745fa242718c08823b5fb41725e1ac891b6"
+      }
+    }
+  },
+  "baseline_gap": "R3 covered the Linux readout list and delayed Enable. R6 covered the Windows clock prefix and an isolated checkbox/gate tail. This run observes every Windows QLabel recipient, decimal argument and relative call site after actual constructor or method-0 acquisition and compares every callback to the full original ELF on matching inputs.",
+  "contract": [
+    "The native named-board menus on both builds send either product to one tr5_mb2 constructor. Keep the original product as capture identity. Lowercase tr5_mb and unsupported-vendor branches have separate behavior.",
+    "After the acquisition implemented in WRX90E C, format each of the 14 cached Windows members as signed int in base 10 and call the QLabel in sources.rows order. First and later calls always issue all fourteen setters, including unchanged values. The four offset readouts initially say TMC and are replaced at positions 9 through 12.",
+    "After the last load-line label, request bank 2, register 0x5d once. Its low-byte mask 0x08 selects the checked state of checkBox. Until the captured read and checkbox setter return, the 14 newly supplied labels can coexist with the earlier checkbox state. The Windows first-refresh gate clears after setChecked returns.",
+    "On subsequent empty or partly populated Windows edits, old numeric texts and a newly toggled Enable can be published together. The ELF recomputes its labels from its current inputs and supplies 2400 directly for TMC, while the PE loads TMC from +0x164. Clocks/edit acquisition remain specific to the build."
+  ],
+  "publication_order": [
+    "label_8",
+    "label_9",
+    "label_10",
+    "label_11",
+    "label_12",
+    "label_14",
+    "label_25",
+    "label_35",
+    "label_40",
+    "label_42",
+    "label_47",
+    "label_48",
+    "label_20",
+    "label_27",
+    "read EC[2,0x5d]",
+    "checkBox"
+  ],
+  "legacy_quirk": [
+    "tr5_named_offset_readouts_initially_say_tmc"
+  ],
+  "quirk_evidence": "The four left captions name the separate offsets in the layout inventory. Both original retranslateUi bodies send the default source string TMC to label_40, label_42, label_47 and label_48. All four still contain TMC at the held first-refresh label_35 callback. The normal return replaces each with its own numeric value. The observation concerns widget contents before the constructor returns.",
+  "overlap": "Credit the four startup placeholder texts once across the inventory and the two original replays. WRX90E C owns tr5_windows_refresh_samples_only_nonempty_edits_after_first. The already known Linux late Enable read is independently confirmed on Windows.",
+  "method": "The pinned PE and ELF execute in Unicorn. Qt APIs, both probes, clock/sensor replies and two temporary controller services use bounded local callbacks. Menu selection and selected constructor/refresh are separately replayed. The ABI observers record the native return address for each actual QLabel call, Enable read and checkbox call. A single oracle independently checks fixed text, recipient order and all preceding synthetic widget states for both products. Held callbacks resume on the same CPU and stack.",
+  "input_profile": {
+    "selectors": "five [voltage word, offset word, mode] observations",
+    "smb": "device 0x22 commands 1,2",
+    "loadline": "fixed helper replies in order 0x88,0xa0,0xac,0xb0",
+    "clocks": "fixed helper replies external1/external0/internal1",
+    "enable": "returned byte of EC bank 2 register 0x5d"
+  },
+  "captures": {
+    "display-a": {
+      "selectors": [
+        [
+          160,
+          7,
+          0
+        ],
+        [
+          153,
+          8,
+          1
+        ],
+        [
+          167,
+          9,
+          0
+        ],
+        [
+          181,
+          10,
+          1
+        ],
+        [
+          285,
+          0,
+          1
+        ]
+      ],
+      "smb": [
+        133,
+        3
+      ],
+      "loadline": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "clocks": [
+        100.5,
+        100,
+        101
+      ],
+      "enable": 40
+    },
+    "display-b": {
+      "selectors": [
+        [
+          170,
+          11,
+          1
+        ],
+        [
+          155,
+          12,
+          0
+        ],
+        [
+          180,
+          13,
+          1
+        ],
+        [
+          164,
+          14,
+          0
+        ],
+        [
+          293,
+          0,
+          0
+        ]
+      ],
+      "smb": [
+        6,
+        131
+      ],
+      "loadline": [
+        6,
+        7,
+        8,
+        1
+      ],
+      "clocks": [
+        101.5,
+        102,
+        103
+      ],
+      "enable": 96
+    },
+    "display-a-clear": {
+      "selectors": [
+        [
+          160,
+          7,
+          0
+        ],
+        [
+          153,
+          8,
+          1
+        ],
+        [
+          167,
+          9,
+          0
+        ],
+        [
+          181,
+          10,
+          1
+        ],
+        [
+          285,
+          0,
+          1
+        ]
+      ],
+      "smb": [
+        133,
+        3
+      ],
+      "loadline": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "clocks": [
+        100.5,
+        100,
+        101
+      ],
+      "enable": 32
+    },
+    "display-b-set": {
+      "selectors": [
+        [
+          170,
+          11,
+          1
+        ],
+        [
+          155,
+          12,
+          0
+        ],
+        [
+          180,
+          13,
+          1
+        ],
+        [
+          164,
+          14,
+          0
+        ],
+        [
+          293,
+          0,
+          0
+        ]
+      ],
+      "smb": [
+        6,
+        131
+      ],
+      "loadline": [
+        6,
+        7,
+        8,
+        1
+      ],
+      "clocks": [
+        101.5,
+        102,
+        103
+      ],
+      "enable": 104
+    }
+  },
+  "menu_routes": [
+    {
+      "product": "Pro WS TRX50-SAGE WIFI",
+      "vendor": "0x1022",
+      "pe_root_device": "0x0",
+      "elf_search_bdf": -1,
+      "selected": "tr5_mb2",
+      "elf_constructor_calls": [
+        "0x8ee65e"
+      ],
+      "pe_constructor_calls": [
+        "0xbdc660"
+      ],
+      "publication_case": true
+    },
+    {
+      "product": "Pro WS WRX90E-SAGE SE",
+      "vendor": "0x1022",
+      "pe_root_device": "0x0",
+      "elf_search_bdf": -1,
+      "selected": "tr5_mb2",
+      "elf_constructor_calls": [
+        "0x8ee65e"
+      ],
+      "pe_constructor_calls": [
+        "0xbdc660"
+      ],
+      "publication_case": true
+    },
+    {
+      "product": "WRX90E/TRX50",
+      "vendor": "0x1002",
+      "pe_root_device": "0x0",
+      "elf_search_bdf": -1,
+      "selected": "tr5_mb2",
+      "elf_constructor_calls": [
+        "0x8ee65e"
+      ],
+      "pe_constructor_calls": [
+        "0xbdc660"
+      ],
+      "publication_case": false
+    },
+    {
+      "product": "Pro WS trx50-SAGE WIFI",
+      "vendor": "0x1022",
+      "pe_root_device": "0x14a4",
+      "elf_search_bdf": 0,
+      "selected": "tr5_mb",
+      "elf_constructor_calls": [
+        "0x8ee71b",
+        "0x8ee75e",
+        "0x8ee7d3"
+      ],
+      "pe_constructor_calls": [
+        "0xbdc6a6"
+      ],
+      "publication_case": false
+    },
+    {
+      "product": "Pro WS TRX50-SAGE WIFI",
+      "vendor": "0x8086",
+      "pe_root_device": "0x14a4",
+      "elf_search_bdf": 0,
+      "selected": "unsupported vendor",
+      "elf_constructor_calls": [],
+      "pe_constructor_calls": [],
+      "publication_case": false
+    }
+  ],
+  "counts": {
+    "all_native_scenarios": 60,
+    "cross_board_equal_trace_pairs_per_build": 12,
+    "dual_build_different_complete_traces": 12,
+    "dual_build_equal_complete_traces": 12,
+    "dual_build_order_comparisons": 24,
+    "elf_checkbox_setters": 24,
+    "elf_constructors_including_refresh": 4,
+    "elf_distinct_original_instruction_starts": 615,
+    "elf_enable_reads": 24,
+    "elf_label_setters": 336,
+    "elf_method_0_dispatches": 20,
+    "elf_original_instructions": 13156,
+    "elf_resumed_mock_callbacks": 24,
+    "elf_returned_refreshes": 24,
+    "elf_verified_callback_prefixes": 384,
+    "menu_runs_per_build": 5,
+    "native_menu_or_refresh_scenarios": 58,
+    "original_retranslate_bodies": 2,
+    "pe_checkbox_setters": 24,
+    "pe_constructors_including_refresh": 4,
+    "pe_distinct_original_instruction_starts": 830,
+    "pe_enable_reads": 24,
+    "pe_label_setters": 336,
+    "pe_method_0_dispatches": 20,
+    "pe_original_instructions": 13110,
+    "pe_resumed_mock_callbacks": 24,
+    "pe_returned_refreshes": 24,
+    "pe_verified_callback_prefixes": 384,
+    "public_decoder_calls": 0,
+    "total_original_refreshes": 48
+  },
+  "examples": [
+    {
+      "step": "open",
+      "edits": {},
+      "pe_gate_before_checkbox_return": 1,
+      "labels_pe": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3"
+      ],
+      "labels_elf": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3"
+      ],
+      "enable_byte": 40,
+      "final_checked": true,
+      "pe_clock_setters": [
+        "d1_5"
+      ],
+      "elf_clock_setters": [
+        "d1_5",
+        "d1_6"
+      ],
+      "pe_pauses": [
+        {
+          "before": "label/label_35",
+          "completed_events": 7,
+          "view": [
+            "1045",
+            "1010",
+            "1150",
+            "1830",
+            "1080",
+            "1113",
+            "975",
+            "TMC",
+            "TMC",
+            "TMC",
+            "TMC",
+            "TMC",
+            "VCore0 LL",
+            "VCore1 LL",
+            null
+          ]
+        }
+      ],
+      "elf_pauses": [
+        {
+          "before": "label/label_35",
+          "completed_events": 7,
+          "view": [
+            "1045",
+            "1010",
+            "1150",
+            "1830",
+            "1080",
+            "1113",
+            "975",
+            "TMC",
+            "TMC",
+            "TMC",
+            "TMC",
+            "TMC",
+            "VCore0 LL",
+            "VCore1 LL",
+            null
+          ]
+        }
+      ],
+      "pe_initial_view": [
+        "Vcore0",
+        "VSOC",
+        "VDDIO",
+        "1.8VPLL",
+        "Vcore1",
+        "MC Volt",
+        "C1V0",
+        "TMC",
+        "TMC",
+        "TMC",
+        "TMC",
+        "TMC",
+        "VCore0 LL",
+        "VCore1 LL",
+        null
+      ],
+      "elf_initial_view": [
+        "Vcore0",
+        "VSOC",
+        "VDDIO",
+        "1.8VPLL",
+        "Vcore1",
+        "MC Volt",
+        "C1V0",
+        "TMC",
+        "TMC",
+        "TMC",
+        "TMC",
+        "TMC",
+        "VCore0 LL",
+        "VCore1 LL",
+        null
+      ]
+    },
+    {
+      "step": "empty",
+      "edits": {},
+      "pe_gate_before_checkbox_return": 0,
+      "labels_pe": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3"
+      ],
+      "labels_elf": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7"
+      ],
+      "enable_byte": 96,
+      "final_checked": false,
+      "pe_clock_setters": [],
+      "elf_clock_setters": [
+        "d1_5",
+        "d1_6"
+      ],
+      "pe_pauses": [
+        {
+          "before": "checkbox/read",
+          "completed_events": 14,
+          "view": [
+            "1045",
+            "1010",
+            "1150",
+            "1830",
+            "1080",
+            "1113",
+            "975",
+            "2400",
+            "35",
+            "40",
+            "50",
+            "45",
+            "2",
+            "3",
+            true
+          ]
+        }
+      ],
+      "elf_pauses": [
+        {
+          "before": "checkbox/read",
+          "completed_events": 14,
+          "view": [
+            "1095",
+            "1020",
+            "1065",
+            "1770",
+            "1145",
+            "1144",
+            "1030",
+            "2400",
+            "55",
+            "60",
+            "70",
+            "65",
+            "6",
+            "7",
+            true
+          ]
+        }
+      ],
+      "pe_initial_view": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3",
+        true
+      ],
+      "elf_initial_view": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3",
+        true
+      ]
+    },
+    {
+      "step": "three-edits",
+      "edits": {
+        "lineEdit_5": "1100",
+        "lineEdit_21": "12",
+        "lineEdit_8": "6"
+      },
+      "pe_gate_before_checkbox_return": 0,
+      "labels_pe": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1145",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "60",
+        "50",
+        "45",
+        "6",
+        "3"
+      ],
+      "labels_elf": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7"
+      ],
+      "enable_byte": 104,
+      "final_checked": true,
+      "pe_clock_setters": [],
+      "elf_clock_setters": [
+        "d1_5",
+        "d1_6"
+      ],
+      "pe_pauses": [
+        {
+          "before": "checkbox/set",
+          "completed_events": 15,
+          "view": [
+            "1045",
+            "1010",
+            "1150",
+            "1830",
+            "1145",
+            "1113",
+            "975",
+            "2400",
+            "35",
+            "60",
+            "50",
+            "45",
+            "6",
+            "3",
+            false
+          ]
+        }
+      ],
+      "elf_pauses": [
+        {
+          "before": "checkbox/set",
+          "completed_events": 15,
+          "view": [
+            "1095",
+            "1020",
+            "1065",
+            "1770",
+            "1145",
+            "1144",
+            "1030",
+            "2400",
+            "55",
+            "60",
+            "70",
+            "65",
+            "6",
+            "7",
+            false
+          ]
+        }
+      ],
+      "pe_initial_view": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3",
+        false
+      ],
+      "elf_initial_view": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7",
+        false
+      ]
+    },
+    {
+      "step": "all-b",
+      "edits": {
+        "lineEdit": "1",
+        "lineEdit_20": "1",
+        "lineEdit_2": "1",
+        "lineEdit_21": "1",
+        "lineEdit_5": "1",
+        "lineEdit_23": "1",
+        "lineEdit_3": "1",
+        "lineEdit_22": "1",
+        "lineEdit_7": "1",
+        "lineEdit_12": "1",
+        "lineEdit_4": "1",
+        "lineEdit_8": "1",
+        "lineEdit_13": "1"
+      },
+      "pe_gate_before_checkbox_return": 0,
+      "labels_pe": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7"
+      ],
+      "labels_elf": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7"
+      ],
+      "enable_byte": 96,
+      "final_checked": false,
+      "pe_clock_setters": [],
+      "elf_clock_setters": [
+        "d1_5",
+        "d1_6"
+      ],
+      "pe_pauses": [
+        {
+          "before": "label/label_47",
+          "completed_events": 10,
+          "view": [
+            "1095",
+            "1020",
+            "1065",
+            "1770",
+            "1145",
+            "1144",
+            "1030",
+            "2400",
+            "55",
+            "60",
+            "50",
+            "45",
+            "6",
+            "3",
+            true
+          ]
+        }
+      ],
+      "elf_pauses": [
+        {
+          "before": "label/label_47",
+          "completed_events": 10,
+          "view": [
+            "1095",
+            "1020",
+            "1065",
+            "1770",
+            "1145",
+            "1144",
+            "1030",
+            "2400",
+            "55",
+            "60",
+            "70",
+            "65",
+            "6",
+            "7",
+            true
+          ]
+        }
+      ],
+      "pe_initial_view": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1145",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "60",
+        "50",
+        "45",
+        "6",
+        "3",
+        true
+      ],
+      "elf_initial_view": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7",
+        true
+      ]
+    },
+    {
+      "step": "tmc-edit-only",
+      "edits": {
+        "lineEdit_17": "2600"
+      },
+      "pe_gate_before_checkbox_return": 0,
+      "labels_pe": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7"
+      ],
+      "labels_elf": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3"
+      ],
+      "enable_byte": 32,
+      "final_checked": false,
+      "pe_clock_setters": [],
+      "elf_clock_setters": [
+        "d1_5",
+        "d1_6"
+      ],
+      "pe_pauses": [
+        {
+          "before": "label/label_8",
+          "completed_events": 0,
+          "view": [
+            "1095",
+            "1020",
+            "1065",
+            "1770",
+            "1145",
+            "1144",
+            "1030",
+            "2400",
+            "55",
+            "60",
+            "70",
+            "65",
+            "6",
+            "7",
+            false
+          ]
+        }
+      ],
+      "elf_pauses": [
+        {
+          "before": "label/label_8",
+          "completed_events": 0,
+          "view": [
+            "1095",
+            "1020",
+            "1065",
+            "1770",
+            "1145",
+            "1144",
+            "1030",
+            "2400",
+            "55",
+            "60",
+            "70",
+            "65",
+            "6",
+            "7",
+            false
+          ]
+        }
+      ],
+      "pe_initial_view": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7",
+        false
+      ],
+      "elf_initial_view": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7",
+        false
+      ]
+    },
+    {
+      "step": "all-a",
+      "edits": {
+        "lineEdit": "1",
+        "lineEdit_20": "1",
+        "lineEdit_2": "1",
+        "lineEdit_21": "1",
+        "lineEdit_5": "1",
+        "lineEdit_23": "1",
+        "lineEdit_3": "1",
+        "lineEdit_22": "1",
+        "lineEdit_7": "1",
+        "lineEdit_12": "1",
+        "lineEdit_4": "1",
+        "lineEdit_8": "1",
+        "lineEdit_13": "1"
+      },
+      "pe_gate_before_checkbox_return": 0,
+      "labels_pe": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3"
+      ],
+      "labels_elf": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3"
+      ],
+      "enable_byte": 40,
+      "final_checked": true,
+      "pe_clock_setters": [],
+      "elf_clock_setters": [
+        "d1_5",
+        "d1_6"
+      ],
+      "pe_pauses": [
+        {
+          "before": "label/label_27",
+          "completed_events": 13,
+          "view": [
+            "1045",
+            "1010",
+            "1150",
+            "1830",
+            "1080",
+            "1113",
+            "975",
+            "2400",
+            "35",
+            "40",
+            "50",
+            "45",
+            "2",
+            "7",
+            false
+          ]
+        }
+      ],
+      "elf_pauses": [
+        {
+          "before": "label/label_27",
+          "completed_events": 13,
+          "view": [
+            "1045",
+            "1010",
+            "1150",
+            "1830",
+            "1080",
+            "1113",
+            "975",
+            "2400",
+            "35",
+            "40",
+            "50",
+            "45",
+            "2",
+            "3",
+            false
+          ]
+        }
+      ],
+      "pe_initial_view": [
+        "1095",
+        "1020",
+        "1065",
+        "1770",
+        "1145",
+        "1144",
+        "1030",
+        "2400",
+        "55",
+        "60",
+        "70",
+        "65",
+        "6",
+        "7",
+        false
+      ],
+      "elf_initial_view": [
+        "1045",
+        "1010",
+        "1150",
+        "1830",
+        "1080",
+        "1113",
+        "975",
+        "2400",
+        "35",
+        "40",
+        "50",
+        "45",
+        "2",
+        "3",
+        false
+      ]
+    }
+  ],
+  "example_key": "Each ordered labels array corresponds to sources.rows. The last member in a held or initial view is the previous checkBox state. Null marks the synthetic widget before its first refresh publication.",
+  "cases": [
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": false,
+      "probe_6c": false,
+      "step": "open",
+      "capture": "display-a",
+      "different_widgets": [],
+      "pe_trace_sha256": "e8feaa727a74372eab29031abee3b6d8c77064cec5b2e713d28038fa5141da5c",
+      "elf_trace_sha256": "e8feaa727a74372eab29031abee3b6d8c77064cec5b2e713d28038fa5141da5c"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": false,
+      "probe_6c": false,
+      "step": "open",
+      "capture": "display-a",
+      "different_widgets": [],
+      "pe_trace_sha256": "e8feaa727a74372eab29031abee3b6d8c77064cec5b2e713d28038fa5141da5c",
+      "elf_trace_sha256": "e8feaa727a74372eab29031abee3b6d8c77064cec5b2e713d28038fa5141da5c"
+    },
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": false,
+      "probe_6c": false,
+      "step": "empty",
+      "capture": "display-b",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27"
+      ],
+      "pe_trace_sha256": "e7db1de4aed14e8336d76dd4ca2b215c932c11b7135d3f5fd34e43b0a555b012",
+      "elf_trace_sha256": "a5e60dbaa8b35696c4a81b8d9b537f256466f76eb74865e830d71025dc61e58a"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": false,
+      "probe_6c": false,
+      "step": "empty",
+      "capture": "display-b",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27"
+      ],
+      "pe_trace_sha256": "e7db1de4aed14e8336d76dd4ca2b215c932c11b7135d3f5fd34e43b0a555b012",
+      "elf_trace_sha256": "a5e60dbaa8b35696c4a81b8d9b537f256466f76eb74865e830d71025dc61e58a"
+    },
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": false,
+      "probe_6c": false,
+      "step": "three-edits",
+      "capture": "display-b-set",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_47",
+        "label_48",
+        "label_27"
+      ],
+      "pe_trace_sha256": "b7cd69fac019c511a5f4191ec214e38f55959616caec22b48e9922e1495471fe",
+      "elf_trace_sha256": "1f6f6d19e88cb5fab112ebf609287e20dbb85ec982d807cfc68836f8de687d29"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": false,
+      "probe_6c": false,
+      "step": "three-edits",
+      "capture": "display-b-set",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_47",
+        "label_48",
+        "label_27"
+      ],
+      "pe_trace_sha256": "b7cd69fac019c511a5f4191ec214e38f55959616caec22b48e9922e1495471fe",
+      "elf_trace_sha256": "1f6f6d19e88cb5fab112ebf609287e20dbb85ec982d807cfc68836f8de687d29"
+    },
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": false,
+      "probe_6c": false,
+      "step": "all-b",
+      "capture": "display-b",
+      "different_widgets": [],
+      "pe_trace_sha256": "a5e60dbaa8b35696c4a81b8d9b537f256466f76eb74865e830d71025dc61e58a",
+      "elf_trace_sha256": "a5e60dbaa8b35696c4a81b8d9b537f256466f76eb74865e830d71025dc61e58a"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": false,
+      "probe_6c": false,
+      "step": "all-b",
+      "capture": "display-b",
+      "different_widgets": [],
+      "pe_trace_sha256": "a5e60dbaa8b35696c4a81b8d9b537f256466f76eb74865e830d71025dc61e58a",
+      "elf_trace_sha256": "a5e60dbaa8b35696c4a81b8d9b537f256466f76eb74865e830d71025dc61e58a"
+    },
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": false,
+      "probe_6c": false,
+      "step": "tmc-edit-only",
+      "capture": "display-a-clear",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27"
+      ],
+      "pe_trace_sha256": "0350c7ae637eae08b7f9f129b3ab4b3bbe850d843c2b6ac8ca9610270d99d97b",
+      "elf_trace_sha256": "b0430c646c15ac704c899c52b716b0c49f319a73915b70c05cb22881a7b1225d"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": false,
+      "probe_6c": false,
+      "step": "tmc-edit-only",
+      "capture": "display-a-clear",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27"
+      ],
+      "pe_trace_sha256": "0350c7ae637eae08b7f9f129b3ab4b3bbe850d843c2b6ac8ca9610270d99d97b",
+      "elf_trace_sha256": "b0430c646c15ac704c899c52b716b0c49f319a73915b70c05cb22881a7b1225d"
+    },
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": false,
+      "probe_6c": false,
+      "step": "all-a",
+      "capture": "display-a",
+      "different_widgets": [],
+      "pe_trace_sha256": "e8feaa727a74372eab29031abee3b6d8c77064cec5b2e713d28038fa5141da5c",
+      "elf_trace_sha256": "e8feaa727a74372eab29031abee3b6d8c77064cec5b2e713d28038fa5141da5c"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": false,
+      "probe_6c": false,
+      "step": "all-a",
+      "capture": "display-a",
+      "different_widgets": [],
+      "pe_trace_sha256": "e8feaa727a74372eab29031abee3b6d8c77064cec5b2e713d28038fa5141da5c",
+      "elf_trace_sha256": "e8feaa727a74372eab29031abee3b6d8c77064cec5b2e713d28038fa5141da5c"
+    },
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": true,
+      "probe_6c": true,
+      "step": "open",
+      "capture": "display-a",
+      "different_widgets": [],
+      "pe_trace_sha256": "cfedcd99c2fee4561965c1cbc5bc2991202563e4932cfd82f62be69e5d91be2f",
+      "elf_trace_sha256": "cfedcd99c2fee4561965c1cbc5bc2991202563e4932cfd82f62be69e5d91be2f"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": true,
+      "probe_6c": true,
+      "step": "open",
+      "capture": "display-a",
+      "different_widgets": [],
+      "pe_trace_sha256": "cfedcd99c2fee4561965c1cbc5bc2991202563e4932cfd82f62be69e5d91be2f",
+      "elf_trace_sha256": "cfedcd99c2fee4561965c1cbc5bc2991202563e4932cfd82f62be69e5d91be2f"
+    },
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": true,
+      "probe_6c": true,
+      "step": "empty",
+      "capture": "display-b",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27"
+      ],
+      "pe_trace_sha256": "6b67dae1bcc918197520ee73de9217bd6f1da0ed64d9ccca63dd64140953237f",
+      "elf_trace_sha256": "a096c5e9c611b36c1149e94cad51cd269b8e6239f320e622463c1501413f730e"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": true,
+      "probe_6c": true,
+      "step": "empty",
+      "capture": "display-b",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27"
+      ],
+      "pe_trace_sha256": "6b67dae1bcc918197520ee73de9217bd6f1da0ed64d9ccca63dd64140953237f",
+      "elf_trace_sha256": "a096c5e9c611b36c1149e94cad51cd269b8e6239f320e622463c1501413f730e"
+    },
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": true,
+      "probe_6c": true,
+      "step": "three-edits",
+      "capture": "display-b-set",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_47",
+        "label_48",
+        "label_27"
+      ],
+      "pe_trace_sha256": "89b73608854a0238a0323f729621ba9a25a8fef27c0bf77fdee468741fe2e94c",
+      "elf_trace_sha256": "493da1a0623556f44f6f75e1603f3fa8797db73dc995a31982f0c6e5d0fcf600"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": true,
+      "probe_6c": true,
+      "step": "three-edits",
+      "capture": "display-b-set",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_47",
+        "label_48",
+        "label_27"
+      ],
+      "pe_trace_sha256": "89b73608854a0238a0323f729621ba9a25a8fef27c0bf77fdee468741fe2e94c",
+      "elf_trace_sha256": "493da1a0623556f44f6f75e1603f3fa8797db73dc995a31982f0c6e5d0fcf600"
+    },
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": true,
+      "probe_6c": true,
+      "step": "all-b",
+      "capture": "display-b",
+      "different_widgets": [],
+      "pe_trace_sha256": "a096c5e9c611b36c1149e94cad51cd269b8e6239f320e622463c1501413f730e",
+      "elf_trace_sha256": "a096c5e9c611b36c1149e94cad51cd269b8e6239f320e622463c1501413f730e"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": true,
+      "probe_6c": true,
+      "step": "all-b",
+      "capture": "display-b",
+      "different_widgets": [],
+      "pe_trace_sha256": "a096c5e9c611b36c1149e94cad51cd269b8e6239f320e622463c1501413f730e",
+      "elf_trace_sha256": "a096c5e9c611b36c1149e94cad51cd269b8e6239f320e622463c1501413f730e"
+    },
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": true,
+      "probe_6c": true,
+      "step": "tmc-edit-only",
+      "capture": "display-a-clear",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27"
+      ],
+      "pe_trace_sha256": "6812ab7e2bf75ecc5b1db20a9f710364c2752b7bb42f40563b5b60524a983a11",
+      "elf_trace_sha256": "fc067f1b0d7de520ce499000403dc6b1c27378792d178ca709d1e510a8916ed4"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": true,
+      "probe_6c": true,
+      "step": "tmc-edit-only",
+      "capture": "display-a-clear",
+      "different_widgets": [
+        "label_8",
+        "label_9",
+        "label_10",
+        "label_11",
+        "label_12",
+        "label_14",
+        "label_25",
+        "label_40",
+        "label_42",
+        "label_47",
+        "label_48",
+        "label_20",
+        "label_27"
+      ],
+      "pe_trace_sha256": "6812ab7e2bf75ecc5b1db20a9f710364c2752b7bb42f40563b5b60524a983a11",
+      "elf_trace_sha256": "fc067f1b0d7de520ce499000403dc6b1c27378792d178ca709d1e510a8916ed4"
+    },
+    {
+      "board": "Pro WS TRX50-SAGE WIFI",
+      "d2": true,
+      "probe_6c": true,
+      "step": "all-a",
+      "capture": "display-a",
+      "different_widgets": [],
+      "pe_trace_sha256": "cfedcd99c2fee4561965c1cbc5bc2991202563e4932cfd82f62be69e5d91be2f",
+      "elf_trace_sha256": "cfedcd99c2fee4561965c1cbc5bc2991202563e4932cfd82f62be69e5d91be2f"
+    },
+    {
+      "board": "Pro WS WRX90E-SAGE SE",
+      "d2": true,
+      "probe_6c": true,
+      "step": "all-a",
+      "capture": "display-a",
+      "different_widgets": [],
+      "pe_trace_sha256": "cfedcd99c2fee4561965c1cbc5bc2991202563e4932cfd82f62be69e5d91be2f",
+      "elf_trace_sha256": "cfedcd99c2fee4561965c1cbc5bc2991202563e4932cfd82f62be69e5d91be2f"
+    }
+  ],
+  "traces_by_sha256": {
+    "e8feaa727a74372eab29031abee3b6d8c77064cec5b2e713d28038fa5141da5c": [
+      [
+        "label",
+        "label_8",
+        "1045"
+      ],
+      [
+        "label",
+        "label_9",
+        "1010"
+      ],
+      [
+        "label",
+        "label_10",
+        "1150"
+      ],
+      [
+        "label",
+        "label_11",
+        "1830"
+      ],
+      [
+        "label",
+        "label_12",
+        "1080"
+      ],
+      [
+        "label",
+        "label_14",
+        "1113"
+      ],
+      [
+        "label",
+        "label_25",
+        "975"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "35"
+      ],
+      [
+        "label",
+        "label_42",
+        "40"
+      ],
+      [
+        "label",
+        "label_47",
+        "50"
+      ],
+      [
+        "label",
+        "label_48",
+        "45"
+      ],
+      [
+        "label",
+        "label_20",
+        "2"
+      ],
+      [
+        "label",
+        "label_27",
+        "3"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        40
+      ],
+      [
+        "checked",
+        "checkBox",
+        true
+      ]
+    ],
+    "e7db1de4aed14e8336d76dd4ca2b215c932c11b7135d3f5fd34e43b0a555b012": [
+      [
+        "label",
+        "label_8",
+        "1045"
+      ],
+      [
+        "label",
+        "label_9",
+        "1010"
+      ],
+      [
+        "label",
+        "label_10",
+        "1150"
+      ],
+      [
+        "label",
+        "label_11",
+        "1830"
+      ],
+      [
+        "label",
+        "label_12",
+        "1080"
+      ],
+      [
+        "label",
+        "label_14",
+        "1113"
+      ],
+      [
+        "label",
+        "label_25",
+        "975"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "35"
+      ],
+      [
+        "label",
+        "label_42",
+        "40"
+      ],
+      [
+        "label",
+        "label_47",
+        "50"
+      ],
+      [
+        "label",
+        "label_48",
+        "45"
+      ],
+      [
+        "label",
+        "label_20",
+        "2"
+      ],
+      [
+        "label",
+        "label_27",
+        "3"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        96
+      ],
+      [
+        "checked",
+        "checkBox",
+        false
+      ]
+    ],
+    "a5e60dbaa8b35696c4a81b8d9b537f256466f76eb74865e830d71025dc61e58a": [
+      [
+        "label",
+        "label_8",
+        "1095"
+      ],
+      [
+        "label",
+        "label_9",
+        "1020"
+      ],
+      [
+        "label",
+        "label_10",
+        "1065"
+      ],
+      [
+        "label",
+        "label_11",
+        "1770"
+      ],
+      [
+        "label",
+        "label_12",
+        "1145"
+      ],
+      [
+        "label",
+        "label_14",
+        "1144"
+      ],
+      [
+        "label",
+        "label_25",
+        "1030"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "55"
+      ],
+      [
+        "label",
+        "label_42",
+        "60"
+      ],
+      [
+        "label",
+        "label_47",
+        "70"
+      ],
+      [
+        "label",
+        "label_48",
+        "65"
+      ],
+      [
+        "label",
+        "label_20",
+        "6"
+      ],
+      [
+        "label",
+        "label_27",
+        "7"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        96
+      ],
+      [
+        "checked",
+        "checkBox",
+        false
+      ]
+    ],
+    "b7cd69fac019c511a5f4191ec214e38f55959616caec22b48e9922e1495471fe": [
+      [
+        "label",
+        "label_8",
+        "1045"
+      ],
+      [
+        "label",
+        "label_9",
+        "1010"
+      ],
+      [
+        "label",
+        "label_10",
+        "1150"
+      ],
+      [
+        "label",
+        "label_11",
+        "1830"
+      ],
+      [
+        "label",
+        "label_12",
+        "1145"
+      ],
+      [
+        "label",
+        "label_14",
+        "1113"
+      ],
+      [
+        "label",
+        "label_25",
+        "975"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "35"
+      ],
+      [
+        "label",
+        "label_42",
+        "60"
+      ],
+      [
+        "label",
+        "label_47",
+        "50"
+      ],
+      [
+        "label",
+        "label_48",
+        "45"
+      ],
+      [
+        "label",
+        "label_20",
+        "6"
+      ],
+      [
+        "label",
+        "label_27",
+        "3"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        104
+      ],
+      [
+        "checked",
+        "checkBox",
+        true
+      ]
+    ],
+    "1f6f6d19e88cb5fab112ebf609287e20dbb85ec982d807cfc68836f8de687d29": [
+      [
+        "label",
+        "label_8",
+        "1095"
+      ],
+      [
+        "label",
+        "label_9",
+        "1020"
+      ],
+      [
+        "label",
+        "label_10",
+        "1065"
+      ],
+      [
+        "label",
+        "label_11",
+        "1770"
+      ],
+      [
+        "label",
+        "label_12",
+        "1145"
+      ],
+      [
+        "label",
+        "label_14",
+        "1144"
+      ],
+      [
+        "label",
+        "label_25",
+        "1030"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "55"
+      ],
+      [
+        "label",
+        "label_42",
+        "60"
+      ],
+      [
+        "label",
+        "label_47",
+        "70"
+      ],
+      [
+        "label",
+        "label_48",
+        "65"
+      ],
+      [
+        "label",
+        "label_20",
+        "6"
+      ],
+      [
+        "label",
+        "label_27",
+        "7"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        104
+      ],
+      [
+        "checked",
+        "checkBox",
+        true
+      ]
+    ],
+    "0350c7ae637eae08b7f9f129b3ab4b3bbe850d843c2b6ac8ca9610270d99d97b": [
+      [
+        "label",
+        "label_8",
+        "1095"
+      ],
+      [
+        "label",
+        "label_9",
+        "1020"
+      ],
+      [
+        "label",
+        "label_10",
+        "1065"
+      ],
+      [
+        "label",
+        "label_11",
+        "1770"
+      ],
+      [
+        "label",
+        "label_12",
+        "1145"
+      ],
+      [
+        "label",
+        "label_14",
+        "1144"
+      ],
+      [
+        "label",
+        "label_25",
+        "1030"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "55"
+      ],
+      [
+        "label",
+        "label_42",
+        "60"
+      ],
+      [
+        "label",
+        "label_47",
+        "70"
+      ],
+      [
+        "label",
+        "label_48",
+        "65"
+      ],
+      [
+        "label",
+        "label_20",
+        "6"
+      ],
+      [
+        "label",
+        "label_27",
+        "7"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        32
+      ],
+      [
+        "checked",
+        "checkBox",
+        false
+      ]
+    ],
+    "b0430c646c15ac704c899c52b716b0c49f319a73915b70c05cb22881a7b1225d": [
+      [
+        "label",
+        "label_8",
+        "1045"
+      ],
+      [
+        "label",
+        "label_9",
+        "1010"
+      ],
+      [
+        "label",
+        "label_10",
+        "1150"
+      ],
+      [
+        "label",
+        "label_11",
+        "1830"
+      ],
+      [
+        "label",
+        "label_12",
+        "1080"
+      ],
+      [
+        "label",
+        "label_14",
+        "1113"
+      ],
+      [
+        "label",
+        "label_25",
+        "975"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "35"
+      ],
+      [
+        "label",
+        "label_42",
+        "40"
+      ],
+      [
+        "label",
+        "label_47",
+        "50"
+      ],
+      [
+        "label",
+        "label_48",
+        "45"
+      ],
+      [
+        "label",
+        "label_20",
+        "2"
+      ],
+      [
+        "label",
+        "label_27",
+        "3"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        32
+      ],
+      [
+        "checked",
+        "checkBox",
+        false
+      ]
+    ],
+    "cfedcd99c2fee4561965c1cbc5bc2991202563e4932cfd82f62be69e5d91be2f": [
+      [
+        "label",
+        "label_8",
+        "1045"
+      ],
+      [
+        "label",
+        "label_9",
+        "1010"
+      ],
+      [
+        "label",
+        "label_10",
+        "1150"
+      ],
+      [
+        "label",
+        "label_11",
+        "1830"
+      ],
+      [
+        "label",
+        "label_12",
+        "1080"
+      ],
+      [
+        "label",
+        "label_14",
+        "1113"
+      ],
+      [
+        "label",
+        "label_25",
+        "975"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "35"
+      ],
+      [
+        "label",
+        "label_42",
+        "40"
+      ],
+      [
+        "label",
+        "label_47",
+        "50"
+      ],
+      [
+        "label",
+        "label_48",
+        "45"
+      ],
+      [
+        "label",
+        "label_20",
+        "4"
+      ],
+      [
+        "label",
+        "label_27",
+        "5"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        40
+      ],
+      [
+        "checked",
+        "checkBox",
+        true
+      ]
+    ],
+    "6b67dae1bcc918197520ee73de9217bd6f1da0ed64d9ccca63dd64140953237f": [
+      [
+        "label",
+        "label_8",
+        "1045"
+      ],
+      [
+        "label",
+        "label_9",
+        "1010"
+      ],
+      [
+        "label",
+        "label_10",
+        "1150"
+      ],
+      [
+        "label",
+        "label_11",
+        "1830"
+      ],
+      [
+        "label",
+        "label_12",
+        "1080"
+      ],
+      [
+        "label",
+        "label_14",
+        "1113"
+      ],
+      [
+        "label",
+        "label_25",
+        "975"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "35"
+      ],
+      [
+        "label",
+        "label_42",
+        "40"
+      ],
+      [
+        "label",
+        "label_47",
+        "50"
+      ],
+      [
+        "label",
+        "label_48",
+        "45"
+      ],
+      [
+        "label",
+        "label_20",
+        "4"
+      ],
+      [
+        "label",
+        "label_27",
+        "5"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        96
+      ],
+      [
+        "checked",
+        "checkBox",
+        false
+      ]
+    ],
+    "a096c5e9c611b36c1149e94cad51cd269b8e6239f320e622463c1501413f730e": [
+      [
+        "label",
+        "label_8",
+        "1095"
+      ],
+      [
+        "label",
+        "label_9",
+        "1020"
+      ],
+      [
+        "label",
+        "label_10",
+        "1065"
+      ],
+      [
+        "label",
+        "label_11",
+        "1770"
+      ],
+      [
+        "label",
+        "label_12",
+        "1145"
+      ],
+      [
+        "label",
+        "label_14",
+        "1144"
+      ],
+      [
+        "label",
+        "label_25",
+        "1030"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "55"
+      ],
+      [
+        "label",
+        "label_42",
+        "60"
+      ],
+      [
+        "label",
+        "label_47",
+        "70"
+      ],
+      [
+        "label",
+        "label_48",
+        "65"
+      ],
+      [
+        "label",
+        "label_20",
+        "8"
+      ],
+      [
+        "label",
+        "label_27",
+        "1"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        96
+      ],
+      [
+        "checked",
+        "checkBox",
+        false
+      ]
+    ],
+    "89b73608854a0238a0323f729621ba9a25a8fef27c0bf77fdee468741fe2e94c": [
+      [
+        "label",
+        "label_8",
+        "1045"
+      ],
+      [
+        "label",
+        "label_9",
+        "1010"
+      ],
+      [
+        "label",
+        "label_10",
+        "1150"
+      ],
+      [
+        "label",
+        "label_11",
+        "1830"
+      ],
+      [
+        "label",
+        "label_12",
+        "1145"
+      ],
+      [
+        "label",
+        "label_14",
+        "1113"
+      ],
+      [
+        "label",
+        "label_25",
+        "975"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "35"
+      ],
+      [
+        "label",
+        "label_42",
+        "60"
+      ],
+      [
+        "label",
+        "label_47",
+        "50"
+      ],
+      [
+        "label",
+        "label_48",
+        "45"
+      ],
+      [
+        "label",
+        "label_20",
+        "8"
+      ],
+      [
+        "label",
+        "label_27",
+        "5"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        104
+      ],
+      [
+        "checked",
+        "checkBox",
+        true
+      ]
+    ],
+    "493da1a0623556f44f6f75e1603f3fa8797db73dc995a31982f0c6e5d0fcf600": [
+      [
+        "label",
+        "label_8",
+        "1095"
+      ],
+      [
+        "label",
+        "label_9",
+        "1020"
+      ],
+      [
+        "label",
+        "label_10",
+        "1065"
+      ],
+      [
+        "label",
+        "label_11",
+        "1770"
+      ],
+      [
+        "label",
+        "label_12",
+        "1145"
+      ],
+      [
+        "label",
+        "label_14",
+        "1144"
+      ],
+      [
+        "label",
+        "label_25",
+        "1030"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "55"
+      ],
+      [
+        "label",
+        "label_42",
+        "60"
+      ],
+      [
+        "label",
+        "label_47",
+        "70"
+      ],
+      [
+        "label",
+        "label_48",
+        "65"
+      ],
+      [
+        "label",
+        "label_20",
+        "8"
+      ],
+      [
+        "label",
+        "label_27",
+        "1"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        104
+      ],
+      [
+        "checked",
+        "checkBox",
+        true
+      ]
+    ],
+    "6812ab7e2bf75ecc5b1db20a9f710364c2752b7bb42f40563b5b60524a983a11": [
+      [
+        "label",
+        "label_8",
+        "1095"
+      ],
+      [
+        "label",
+        "label_9",
+        "1020"
+      ],
+      [
+        "label",
+        "label_10",
+        "1065"
+      ],
+      [
+        "label",
+        "label_11",
+        "1770"
+      ],
+      [
+        "label",
+        "label_12",
+        "1145"
+      ],
+      [
+        "label",
+        "label_14",
+        "1144"
+      ],
+      [
+        "label",
+        "label_25",
+        "1030"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "55"
+      ],
+      [
+        "label",
+        "label_42",
+        "60"
+      ],
+      [
+        "label",
+        "label_47",
+        "70"
+      ],
+      [
+        "label",
+        "label_48",
+        "65"
+      ],
+      [
+        "label",
+        "label_20",
+        "8"
+      ],
+      [
+        "label",
+        "label_27",
+        "1"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        32
+      ],
+      [
+        "checked",
+        "checkBox",
+        false
+      ]
+    ],
+    "fc067f1b0d7de520ce499000403dc6b1c27378792d178ca709d1e510a8916ed4": [
+      [
+        "label",
+        "label_8",
+        "1045"
+      ],
+      [
+        "label",
+        "label_9",
+        "1010"
+      ],
+      [
+        "label",
+        "label_10",
+        "1150"
+      ],
+      [
+        "label",
+        "label_11",
+        "1830"
+      ],
+      [
+        "label",
+        "label_12",
+        "1080"
+      ],
+      [
+        "label",
+        "label_14",
+        "1113"
+      ],
+      [
+        "label",
+        "label_25",
+        "975"
+      ],
+      [
+        "label",
+        "label_35",
+        "2400"
+      ],
+      [
+        "label",
+        "label_40",
+        "35"
+      ],
+      [
+        "label",
+        "label_42",
+        "40"
+      ],
+      [
+        "label",
+        "label_47",
+        "50"
+      ],
+      [
+        "label",
+        "label_48",
+        "45"
+      ],
+      [
+        "label",
+        "label_20",
+        "4"
+      ],
+      [
+        "label",
+        "label_27",
+        "5"
+      ],
+      [
+        "read",
+        "EC[2,0x5d]",
+        32
+      ],
+      [
+        "checked",
+        "checkBox",
+        false
+      ]
+    ]
+  },
+  "limits": [
+    "Qt formatting and widget state are simulated. Native conversion signature, requested base, native integer, destination pointer, call sites and order are observed. Startup captures use the default translated source text. A callback snapshot makes no claim that Qt painted the panel during construction.",
+    "The two named products run the same application code under synthetic identities. Physical rail association, real bus timing, Qt reentrancy, FCH internals, TRX50 board firmware and WRX90E firmware effects were not measured.",
+    "The two startup retranslateUi bodies are independently replayed to seed the initial text. The constructor/refresh and menu counts each cover their own listed entry points. The read helpers supplied fixed data. Public integration is tracked separately."
+  ]
+}

@@ -1,0 +1,1048 @@
+{
+  "schema": "octool.r7.w790.edition.v1",
+  "platform": "W790",
+  "baseline": "ef08469",
+  "status": "passed",
+  "entry": "decodeR7W790A/B/C/D in one standalone C++ process",
+  "hardware_accessed": false,
+  "sources": {
+    "elf": {
+      "software": "linux-1506",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "coordinate": "RVA",
+      "image_base": "0x0",
+      "regions": {
+        "voltage/qt_metacall": {
+          "rva": "0xa7c570",
+          "size": 93,
+          "sha256": "55cfd0b48aafef2db9090ed32d9cbb1b3773627ca2cbcb60c9265db36a068d15"
+        },
+        "voltage/apply": {
+          "rva": "0xa2d180",
+          "size": 2290,
+          "sha256": "f9f94a7792ee59b947f612fb5166dc1205a6629dad8c4171cd0bb50169779e0e"
+        },
+        "voltage/refresh": {
+          "rva": "0xa2c390",
+          "size": 2377,
+          "sha256": "c656124343d5596c0756010ec17fd7a63036c2fd25b539d20f2438f469b866ce"
+        },
+        "voltage/read_vcore": {
+          "rva": "0x3c8170",
+          "size": 413,
+          "sha256": "7dd9afe0623bf8faa1c5acdda29232ca0ff45543981ef1562c5deb5b5cb53779"
+        },
+        "voltage/read_fivra": {
+          "rva": "0x3c84b0",
+          "size": 416,
+          "sha256": "9d7ca8e9fce039ab31bb895ba45e47290a9c465251b45ac43d36b845cf746fde"
+        },
+        "voltage/read_faon": {
+          "rva": "0x3c7fd0",
+          "size": 409,
+          "sha256": "1763654c75ac6a750edcdb92be5c6623d5defbe2dc4a263ada48b0f003016b18"
+        },
+        "voltage/read_ehv": {
+          "rva": "0x3c8310",
+          "size": 416,
+          "sha256": "0a36d321f02310ddcc57318b5afda413534203ee972cc2957626058bf437d46a"
+        },
+        "vcore_fivra/wr0": {
+          "rva": "0x3c6290",
+          "size": 286,
+          "sha256": "5fff645a242ef116fcdb98ea4a23c6b0b2741533bcce90a39f93341d67539e91"
+        },
+        "vcore_fivra/wr1": {
+          "rva": "0x3c63b0",
+          "size": 286,
+          "sha256": "410cbf40f4b439aaaa1d9b1af503fc9304d0577c6ac6fc8d231f53fb649842bc"
+        },
+        "vcore_fivra/rd0": {
+          "rva": "0x3c8170",
+          "size": 413,
+          "sha256": "7dd9afe0623bf8faa1c5acdda29232ca0ff45543981ef1562c5deb5b5cb53779"
+        },
+        "vcore_fivra/rd1": {
+          "rva": "0x3c84b0",
+          "size": 416,
+          "sha256": "9d7ca8e9fce039ab31bb895ba45e47290a9c465251b45ac43d36b845cf746fde"
+        },
+        "caller_argument/faon": {
+          "rva": "0xa2d30f",
+          "size": 5,
+          "sha256": "c25fdce22f0020bb07cf8fcfd73a23159f0a15fe28ad4b4ce9332a6ea5bc972b"
+        },
+        "caller_argument/ehv": {
+          "rva": "0xa2d394",
+          "size": 5,
+          "sha256": "c25fdce22f0020bb07cf8fcfd73a23159f0a15fe28ad4b4ce9332a6ea5bc972b"
+        },
+        "caller_argument/vcore": {
+          "rva": "0xa2d205",
+          "size": 5,
+          "sha256": "c25fdce22f0020bb07cf8fcfd73a23159f0a15fe28ad4b4ce9332a6ea5bc972b"
+        },
+        "caller_argument/fivra": {
+          "rva": "0xa2d28a",
+          "size": 5,
+          "sha256": "c25fdce22f0020bb07cf8fcfd73a23159f0a15fe28ad4b4ce9332a6ea5bc972b"
+        },
+        "dialog/dialog": {
+          "rva": "0xa353f0",
+          "size": 7526,
+          "sha256": "a8d25e5af240195b4de61322a1402c2b1029894d38f9beb6f766a1c6825b2e03"
+        },
+        "dialog/vrm152c": {
+          "rva": "0x3b6da0",
+          "size": 1026,
+          "sha256": "7c91a15be45dc85b7f8b6816e70d32ea08077666d5b67d861c261f584a970c2e"
+        },
+        "dialog/vrm1528": {
+          "rva": "0x3b7e80",
+          "size": 1026,
+          "sha256": "8c7dfef0f2865ab1e01b81e9fdf7cc0f858922dcc3c1bfbdfc7df9ce8053aba1"
+        },
+        "dialog/mode_byte_reader": {
+          "rva": "0x3a4180",
+          "size": 207,
+          "sha256": "93a1551f14b7bbed20427c20bfc864f8e4a6e4bc83534eb730baea2818ad8b49"
+        },
+        "dialog/refresh": {
+          "rva": "0xa34860",
+          "size": 2959,
+          "sha256": "95c79ba537b60b84be3b9d670df5d0f2543115cc142a751c81010e882ea5734f"
+        },
+        "dialog/read_settings_152c": {
+          "rva": "0x3d3690",
+          "size": 2523,
+          "sha256": "972daf4a8eff0ed02f8e1038fa0275b4b0cdb147cf0d5745e2600d8ab617d03c"
+        },
+        "dialog/read_settings_1528": {
+          "rva": "0x3d2cb0",
+          "size": 2523,
+          "sha256": "e01b4c691ed8fcd196b96f483182ec3b577a3b7b9927975521faff4e5c030cab"
+        },
+        "clock/metacall": {
+          "rva": "0xa7c570",
+          "size": 93,
+          "sha256": "55cfd0b48aafef2db9090ed32d9cbb1b3773627ca2cbcb60c9265db36a068d15"
+        },
+        "clock/apply": {
+          "rva": "0xa2ce90",
+          "size": 729,
+          "sha256": "3f81430d2e2b4350fffc647ab7c5ac369bb2c59f6eefb60a8894b653e9816f05"
+        },
+        "clock/refresh": {
+          "rva": "0xa2c390",
+          "size": 2377,
+          "sha256": "c656124343d5596c0756010ec17fd7a63036c2fd25b539d20f2438f469b866ce"
+        },
+        "clock/CLK1": {
+          "rva": "0x3a52b0",
+          "size": 200,
+          "sha256": "a9963f5a9f3a01e650e1a1fd48d5c0af90381ce63d4b2592c5e912c29e17a3f4"
+        },
+        "clock/CLK0": {
+          "rva": "0x3a51e0",
+          "size": 200,
+          "sha256": "030caff01df19a21041ce3c0c9db3a43ed2d2bf3c695bd16bc330b4c60cf78a8"
+        }
+      },
+      "measured_clock_function_entries": {
+        "CLK0": 61,
+        "CLK1": 61,
+        "apply": 51,
+        "metacall": 61,
+        "refresh": 10
+      }
+    },
+    "pe": {
+      "software": "windows-1506",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "coordinate": "RVA",
+      "image_base": "0x140000000",
+      "regions": {
+        "voltage/qt_metacall": {
+          "rva": "0xda2770",
+          "size": 71,
+          "sha256": "ca69728fa2c174d6a96e094fc6e593d272d10cef4f856bb1a0897caea20350d0"
+        },
+        "voltage/apply": {
+          "rva": "0xd5b490",
+          "size": 1276,
+          "sha256": "268fd142a084c16f109018a3b7cae408ad79652c0ae45b5d0e84e7c4c5b279c7"
+        },
+        "voltage/refresh": {
+          "rva": "0xd5b990",
+          "size": 1318,
+          "sha256": "a8229d9deeb09275973aa5e7e0767271fb348c5150d0f31dc7f1c34e5eab608b"
+        },
+        "voltage/read_vcore": {
+          "rva": "0x43e040",
+          "size": 536,
+          "sha256": "160de7a40a51ddef7f0e3d0db3fca8f728837be9ec61e18975fddc65b2fb69f8"
+        },
+        "voltage/read_fivra_or_ehv": {
+          "rva": "0x43ca00",
+          "size": 536,
+          "sha256": "37eca0934fc07cb78cae7f9b5e4eb379445bb4fcd45fd815ce854364648d6dd8"
+        },
+        "voltage/read_faon": {
+          "rva": "0x43de20",
+          "size": 534,
+          "sha256": "1e9c150ea5b0dd6546ee26b1f1a0fe4f1f6a1c19298cb0516943df2546e5ff92"
+        },
+        "vcore_fivra/wr0": {
+          "rva": "0x44eb00",
+          "size": 350,
+          "sha256": "f2967830384a95ca03b68f3a9b9cd379b19bc3fe02b5fd231d93fe18ebb7759d"
+        },
+        "vcore_fivra/wr1": {
+          "rva": "0x44d650",
+          "size": 350,
+          "sha256": "37a5cd91a4138a11400071c41ccfddfdc2e480dc261a0d2ab797d9c56576d604"
+        },
+        "vcore_fivra/rd0": {
+          "rva": "0x43e040",
+          "size": 536,
+          "sha256": "160de7a40a51ddef7f0e3d0db3fca8f728837be9ec61e18975fddc65b2fb69f8"
+        },
+        "vcore_fivra/rd1": {
+          "rva": "0x43ca00",
+          "size": 536,
+          "sha256": "37eca0934fc07cb78cae7f9b5e4eb379445bb4fcd45fd815ce854364648d6dd8"
+        },
+        "caller_argument/faon": {
+          "rva": "0xd5b5cf",
+          "size": 13,
+          "sha256": "67f1dd3663c27f3db9fb2dcc0ade6ab6efecd6436441dfee1ea0d0a8e4a81d84"
+        },
+        "caller_argument/ehv": {
+          "rva": "0xd5b635",
+          "size": 11,
+          "sha256": "f0194597a377bea018914850895e0ae4b084c75d56f625d388bbd6db63554898"
+        },
+        "caller_argument/vcore": {
+          "rva": "0xd5b501",
+          "size": 11,
+          "sha256": "1d2b2b835ac742e8a753c8dea9aa912309f936abd732b0a23455ff4b71d83028"
+        },
+        "caller_argument/fivra": {
+          "rva": "0xd5b565",
+          "size": 11,
+          "sha256": "1d2b2b835ac742e8a753c8dea9aa912309f936abd732b0a23455ff4b71d83028"
+        },
+        "dialog/dialog": {
+          "rva": "0xd5f260",
+          "size": 4655,
+          "sha256": "6fe9750a3cdddeba34ec3db583d2971f9fa761038c5fddf44ccb974c449df0e1"
+        },
+        "dialog/vrm152c": {
+          "rva": "0x3f4700",
+          "size": 1155,
+          "sha256": "d34cc104c1271b3dd6742304d2a9de3d6eb3fe4e7fe377e0143c91f0e19164fc"
+        },
+        "dialog/vrm1528": {
+          "rva": "0x3f4270",
+          "size": 1155,
+          "sha256": "23205b6c4b4f59ec83c56644d4563941e0ad4ccf0671b3be8d9d336a8d3e122a"
+        },
+        "dialog/mode_byte_reader": {
+          "rva": "0x28db10",
+          "size": 235,
+          "sha256": "9a53312216754a3a61dce6ce191adde8793b985cbd3ba8d565d95209747cdb0d"
+        },
+        "dialog/refresh": {
+          "rva": "0xd61090",
+          "size": 2033,
+          "sha256": "86cbe809b6861d83ca605dd3f07e45de95c51e73e2fa366902afa7b4eda9eab0"
+        },
+        "dialog/read_settings": {
+          "rva": "0x441270",
+          "size": 3143,
+          "sha256": "b8ed8e4ec4a992f11f5c098869617336f10fe0772afe44511e854a3d49811ca2"
+        },
+        "clock/metacall": {
+          "rva": "0xda2770",
+          "size": 71,
+          "sha256": "ca69728fa2c174d6a96e094fc6e593d272d10cef4f856bb1a0897caea20350d0"
+        },
+        "clock/apply": {
+          "rva": "0xd5b2f0",
+          "size": 403,
+          "sha256": "b88ccc6682f24a73219d7bdd4f9b971c1e22a3ad217ef76e8af34a23f4abbb78"
+        },
+        "clock/refresh": {
+          "rva": "0xd5b990",
+          "size": 1318,
+          "sha256": "a8229d9deeb09275973aa5e7e0767271fb348c5150d0f31dc7f1c34e5eab608b"
+        },
+        "clock/CLK1": {
+          "rva": "0x28f060",
+          "size": 238,
+          "sha256": "7aa2b256fb1dbde454687ce1c0d066c5e11c687a3b7c04b80bfe5aef53e70abe"
+        },
+        "clock/CLK0": {
+          "rva": "0x28ee70",
+          "size": 238,
+          "sha256": "bae13af0084e7a991a51beb9a00960467c2ad8e701eb5eba8b09ff54129d030b"
+        },
+        "clock/timer": {
+          "rva": "0x506d20",
+          "size": 93,
+          "sha256": "c8870f9872dcfec1ef433d408d18ca508d04ffed7af84703c765189bd53f2dba"
+        }
+      },
+      "measured_clock_function_entries": {
+        "CLK0": 61,
+        "CLK1": 61,
+        "apply": 51,
+        "metacall": 61,
+        "refresh": 10,
+        "timer": 149
+      },
+      "caller_register_initialization_static": {
+        "faon": {
+          "rva": "0xd5b597",
+          "instruction": "mov r14d, 0x708",
+          "hex": "41be08070000"
+        },
+        "ehv": {
+          "rva": "0xd5b4ca",
+          "instruction": "mov esi, 0xaf0",
+          "hex": "bef00a0000"
+        }
+      }
+    },
+    "windows_qt": {
+      "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46",
+      "usage": "Original QString::toUInt, toDouble and number exports in Unicorn."
+    }
+  },
+  "measurements_by_edition": {
+    "elf": {
+      "bclk_apply": 51,
+      "bclk_refresh": 10,
+      "caller_argument_prefix": 16,
+      "faon_ehv_apply": 6,
+      "four_rail_refresh": 9,
+      "vcore_fivra_apply": 6,
+      "vrm_startup_first_refresh": 10
+    },
+    "pe": {
+      "bclk_apply": 51,
+      "bclk_refresh": 10,
+      "caller_argument_prefix": 16,
+      "faon_ehv_apply": 6,
+      "four_rail_refresh": 9,
+      "vcore_fivra_apply": 6,
+      "vrm_startup_first_refresh": 10
+    }
+  },
+  "counts": {
+    "paired_full_original_actions": 92,
+    "original_full_action_runs": 184,
+    "paired_caller_only_inputs": 16,
+    "original_caller_only_slices": 32,
+    "ordinary_product_decodes": 202,
+    "caller_argument_product_decodes": 32,
+    "paired_product_comparisons": 117,
+    "unique_product_captures_excluding_edition": 106,
+    "actual_product_decodes": 234,
+    "actual_comparison_assertions": 5356,
+    "actual_ordered_items_compared": 2452,
+    "edition_dependent_caller_arguments": 4,
+    "file_backed_region_digests": 53,
+    "unique_file_backed_regions": 45,
+    "static_caller_initializers": 2,
+    "separate_normal_input_change_checks": 30
+  },
+  "comparisons": {
+    "A: caller argument only": {
+      "paired_inputs": 6,
+      "product_decodes": 12,
+      "comparison_assertions": 36,
+      "ordered_items_compared": 0,
+      "matched_inputs_and_observations_sha256": "ef07075bcab3832660a9ab2fc63c5cca23659f6a68f591fbe1aa925a2be66a68"
+    },
+    "A: four-rail projection": {
+      "paired_inputs": 9,
+      "product_decodes": 18,
+      "comparison_assertions": 198,
+      "ordered_items_compared": 36,
+      "matched_inputs_and_observations_sha256": "e3b287d2f2873dcb05478bad7bfe48f6d443c10f311e131933284385635c2c2e"
+    },
+    "A: ordinary Apply": {
+      "paired_inputs": 6,
+      "product_decodes": 12,
+      "comparison_assertions": 256,
+      "ordered_items_compared": 104,
+      "matched_inputs_and_observations_sha256": "dc61004f66865d19a2be67fcabbb480b6816fc206bcd305f1480e2204e8d6149"
+    },
+    "B: caller argument only": {
+      "paired_inputs": 10,
+      "product_decodes": 20,
+      "comparison_assertions": 60,
+      "ordered_items_compared": 0,
+      "matched_inputs_and_observations_sha256": "2f1b1ac48a188a746cbb5c460c278bd62c601d36bbe7e90babfd96cb973faf89"
+    },
+    "B: four-rail projection": {
+      "paired_inputs": 9,
+      "product_decodes": 18,
+      "comparison_assertions": 198,
+      "ordered_items_compared": 36,
+      "matched_inputs_and_observations_sha256": "bcdf962bf948acff6eea096640594615f8aadf8bd50a30fbb5d4807a75940a7a"
+    },
+    "B: ordinary Apply": {
+      "paired_inputs": 6,
+      "product_decodes": 12,
+      "comparison_assertions": 408,
+      "ordered_items_compared": 260,
+      "matched_inputs_and_observations_sha256": "e683ef754bb2d4d7c12208289123cfdf09ea03791bdd53c0b3426d4c9cd7ca4f"
+    },
+    "C: startup and first refresh": {
+      "paired_inputs": 10,
+      "product_decodes": 20,
+      "comparison_assertions": 1140,
+      "ordered_items_compared": 320,
+      "matched_inputs_and_observations_sha256": "f0881736c7af9d12c190737ea114bf794b8a5540b8f2612fce2e1867f4a1fe60"
+    },
+    "D: board clock apply": {
+      "paired_inputs": 51,
+      "product_decodes": 102,
+      "comparison_assertions": 2780,
+      "ordered_items_compared": 1556,
+      "matched_inputs_and_observations_sha256": "10b37754bf705cb27f14e03f4c059c9540b023edd0dddb13b724381c55e1abe0"
+    },
+    "D: board clock refresh": {
+      "paired_inputs": 10,
+      "product_decodes": 20,
+      "comparison_assertions": 280,
+      "ordered_items_compared": 140,
+      "matched_inputs_and_observations_sha256": "68501c780b25558e9b7f8fbd1069752800569799b1d561e0ad91143cf90b33aa"
+    }
+  },
+  "edition_dependent_caller_arguments": [
+    {
+      "editor_case": "ehv-2801",
+      "elf_argument_mV": "2801",
+      "pe_argument_mV": "2800"
+    },
+    {
+      "editor_case": "faon-1801",
+      "elf_argument_mV": "1801",
+      "pe_argument_mV": "1800"
+    },
+    {
+      "editor_case": "fivra-2801",
+      "elf_argument_mV": "2801",
+      "pe_argument_mV": "2800"
+    },
+    {
+      "editor_case": "vcore-2801",
+      "elf_argument_mV": "2801",
+      "pe_argument_mV": "2800"
+    }
+  ],
+  "paired_witnesses": {
+    "board_rail_refresh": {
+      "four-distinct": {
+        "reply_by_rail": {
+          "vcore": "31ce8330",
+          "fivra": "45ba86d0",
+          "faon": "629d9770",
+          "ehv": "798685b0"
+        },
+        "display_mV": {
+          "label_8": "1800",
+          "label_9": "1830",
+          "label_10": "1000",
+          "label_11": "1820"
+        }
+      },
+      "only-vcore-reading-changes": {
+        "reply_by_rail": {
+          "vcore": "31ce8730",
+          "fivra": "45ba86d0",
+          "faon": "629d9770",
+          "ehv": "798685b0"
+        },
+        "display_mV": {
+          "label_8": "1840",
+          "label_9": "1830",
+          "label_10": "1000",
+          "label_11": "1820"
+        }
+      },
+      "only-fivra-reading-changes": {
+        "reply_by_rail": {
+          "vcore": "31ce8330",
+          "fivra": "45ba8ad0",
+          "faon": "629d9770",
+          "ehv": "798685b0"
+        },
+        "display_mV": {
+          "label_8": "1800",
+          "label_9": "1870",
+          "label_10": "1000",
+          "label_11": "1820"
+        }
+      },
+      "only-faon-reading-changes": {
+        "reply_by_rail": {
+          "vcore": "31ce8330",
+          "fivra": "45ba86d0",
+          "faon": "629d9b70",
+          "ehv": "798685b0"
+        },
+        "display_mV": {
+          "label_8": "1800",
+          "label_9": "1830",
+          "label_10": "1020",
+          "label_11": "1820"
+        }
+      },
+      "only-ehv-reading-changes": {
+        "reply_by_rail": {
+          "vcore": "31ce8330",
+          "fivra": "45ba86d0",
+          "faon": "629d9770",
+          "ehv": "798689b0"
+        },
+        "display_mV": {
+          "label_8": "1800",
+          "label_9": "1830",
+          "label_10": "1000",
+          "label_11": "1860"
+        }
+      },
+      "headers-only": {
+        "reply_by_rail": {
+          "vcore": "857a8330",
+          "fivra": "966986d0",
+          "faon": "a7589770",
+          "ehv": "b84785b0"
+        },
+        "display_mV": {
+          "label_8": "1800",
+          "label_9": "1830",
+          "label_10": "1000",
+          "label_11": "1820"
+        }
+      },
+      "upper-tags-only": {
+        "reply_by_rail": {
+          "vcore": "31ce83e0",
+          "fivra": "45ba8620",
+          "faon": "629d97c0",
+          "ehv": "79868530"
+        },
+        "display_mV": {
+          "label_8": "1800",
+          "label_9": "1830",
+          "label_10": "1000",
+          "label_11": "1820"
+        }
+      },
+      "exchange-folded-page-one-readings": {
+        "reply_by_rail": {
+          "vcore": "31ce8330",
+          "fivra": "45ba85d0",
+          "faon": "629d9770",
+          "ehv": "798686b0"
+        },
+        "display_mV": {
+          "label_8": "1800",
+          "label_9": "1820",
+          "label_10": "1000",
+          "label_11": "1830"
+        }
+      },
+      "same-code-four-rails": {
+        "reply_by_rail": {
+          "vcore": "31ce8b30",
+          "fivra": "45ba8bd0",
+          "faon": "629d8b70",
+          "ehv": "79868bb0"
+        },
+        "display_mV": {
+          "label_8": "1880",
+          "label_9": "1880",
+          "label_10": "940",
+          "label_11": "1880"
+        }
+      }
+    },
+    "vrm_constructor_and_first_refresh": {
+      "normal": {
+        "controllers_address_format_exponent": [
+          [
+            190,
+            0,
+            -8
+          ],
+          [
+            188,
+            0,
+            -9
+          ]
+        ],
+        "returned_mV": [
+          1000.0,
+          1500.0,
+          1066.40625,
+          1800.78125,
+          976.5625,
+          1517.578125,
+          1369.140625,
+          1585.9375
+        ],
+        "published_text": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        }
+      },
+      "only-vrm152c-calibration": {
+        "controllers_address_format_exponent": [
+          [
+            190,
+            0,
+            -9
+          ],
+          [
+            188,
+            0,
+            -9
+          ]
+        ],
+        "returned_mV": [
+          500.0,
+          750.0,
+          533.203125,
+          900.390625,
+          976.5625,
+          1517.578125,
+          1369.140625,
+          1585.9375
+        ],
+        "published_text": {
+          "lineEdit": "500",
+          "lineEdit_2": "750",
+          "lineEdit_4": "533",
+          "lineEdit_5": "900",
+          "lineEdit_10": "500",
+          "lineEdit_11": "750",
+          "lineEdit_7": "533",
+          "lineEdit_8": "900"
+        }
+      },
+      "only-vrm1528-calibration": {
+        "controllers_address_format_exponent": [
+          [
+            190,
+            0,
+            -8
+          ],
+          [
+            188,
+            0,
+            -8
+          ]
+        ],
+        "returned_mV": [
+          1000.0,
+          1500.0,
+          1066.40625,
+          1800.78125,
+          1953.125,
+          3035.15625,
+          2738.28125,
+          3171.875
+        ],
+        "published_text": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        }
+      },
+      "only-faon-words": {
+        "controllers_address_format_exponent": [
+          [
+            190,
+            0,
+            -8
+          ],
+          [
+            188,
+            0,
+            -9
+          ]
+        ],
+        "returned_mV": [
+          1000.0,
+          1500.0,
+          1066.40625,
+          1800.78125,
+          990.234375,
+          1523.4375,
+          1369.140625,
+          1585.9375
+        ],
+        "published_text": {
+          "lineEdit": "1000",
+          "lineEdit_2": "1500",
+          "lineEdit_4": "1066",
+          "lineEdit_5": "1800",
+          "lineEdit_10": "1000",
+          "lineEdit_11": "1500",
+          "lineEdit_7": "1066",
+          "lineEdit_8": "1800"
+        }
+      }
+    },
+    "independent_board_clocks": {
+      "nominal-100.2-100.2/1-apply": {
+        "captured_MHz": {
+          "CLK1": 100.0,
+          "CLK0": 100.0
+        },
+        "returned_edits": {
+          "d1_5": "100.2",
+          "d1_6": "100.2"
+        },
+        "suppressed_setter_arguments_MHz": {
+          "clk1_requests": [
+            100.0,
+            100.1,
+            100.19999999999999,
+            100.2
+          ],
+          "clk0_requests": [
+            100.0,
+            100.1,
+            100.19999999999999,
+            100.2
+          ]
+        }
+      },
+      "refresh-only-nominal/1-refresh": {
+        "captured_MHz": {
+          "CLK1": 100.0,
+          "CLK0": 100.0
+        },
+        "returned_edits": {
+          "d1_5": "100",
+          "d1_6": "100"
+        }
+      },
+      "refresh-only-split/1-refresh": {
+        "captured_MHz": {
+          "CLK1": 100.25062656641605,
+          "CLK0": 99.61013693195778
+        },
+        "returned_edits": {
+          "d1_5": "100.251",
+          "d1_6": "99.6101"
+        }
+      },
+      "refresh-only-swapped/1-refresh": {
+        "captured_MHz": {
+          "CLK1": 99.61013693195778,
+          "CLK0": 100.25062656641605
+        },
+        "returned_edits": {
+          "d1_5": "99.6101",
+          "d1_6": "100.251"
+        }
+      },
+      "refresh-only-changed-clk1/1-refresh": {
+        "captured_MHz": {
+          "CLK1": 100.33196797380916,
+          "CLK0": 99.61013693195778
+        },
+        "returned_edits": {
+          "d1_5": "100.332",
+          "d1_6": "99.6101"
+        }
+      },
+      "refresh-only-changed-clk0/1-refresh": {
+        "captured_MHz": {
+          "CLK1": 100.25062656641605,
+          "CLK0": 100.33196797380916
+        },
+        "returned_edits": {
+          "d1_5": "100.251",
+          "d1_6": "100.332"
+        }
+      }
+    }
+  },
+  "normal_input_change_checks": [
+    {
+      "edition": "elf",
+      "change": "only-vcore-reading-changes",
+      "differing_fields": [
+        "label_8"
+      ]
+    },
+    {
+      "edition": "elf",
+      "change": "only-fivra-reading-changes",
+      "differing_fields": [
+        "label_9"
+      ]
+    },
+    {
+      "edition": "elf",
+      "change": "only-faon-reading-changes",
+      "differing_fields": [
+        "label_10"
+      ]
+    },
+    {
+      "edition": "elf",
+      "change": "only-ehv-reading-changes",
+      "differing_fields": [
+        "label_11"
+      ]
+    },
+    {
+      "edition": "elf",
+      "change": "headers-only",
+      "differing_fields": []
+    },
+    {
+      "edition": "elf",
+      "change": "upper-tags-only",
+      "differing_fields": []
+    },
+    {
+      "edition": "elf",
+      "change": "exchange-folded-page-one-readings",
+      "differing_fields": [
+        "label_9",
+        "label_11"
+      ]
+    },
+    {
+      "edition": "elf",
+      "change": "only-vrm152c-calibration/calculations",
+      "differing_fields": [
+        "vcore_vmin_readback",
+        "vcore_vmax_readback",
+        "fivra_vmin_readback",
+        "fivra_vmax_readback"
+      ]
+    },
+    {
+      "edition": "elf",
+      "change": "only-vrm152c-calibration/editor-publications",
+      "differing_fields": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_4",
+        "lineEdit_5",
+        "lineEdit_10",
+        "lineEdit_11",
+        "lineEdit_7",
+        "lineEdit_8"
+      ]
+    },
+    {
+      "edition": "elf",
+      "change": "only-vrm1528-calibration/calculations",
+      "differing_fields": [
+        "faon_vmin_readback",
+        "faon_vmax_readback",
+        "ehv_vmin_readback",
+        "ehv_vmax_readback"
+      ]
+    },
+    {
+      "edition": "elf",
+      "change": "only-vrm1528-calibration/editor-publications",
+      "differing_fields": []
+    },
+    {
+      "edition": "elf",
+      "change": "changed-clk1/raw-MHz",
+      "differing_fields": [
+        "CLK1"
+      ]
+    },
+    {
+      "edition": "elf",
+      "change": "changed-clk1/published-edits",
+      "differing_fields": [
+        "d1_5"
+      ]
+    },
+    {
+      "edition": "elf",
+      "change": "changed-clk0/raw-MHz",
+      "differing_fields": [
+        "CLK0"
+      ]
+    },
+    {
+      "edition": "elf",
+      "change": "changed-clk0/published-edits",
+      "differing_fields": [
+        "d1_6"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "only-vcore-reading-changes",
+      "differing_fields": [
+        "label_8"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "only-fivra-reading-changes",
+      "differing_fields": [
+        "label_9"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "only-faon-reading-changes",
+      "differing_fields": [
+        "label_10"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "only-ehv-reading-changes",
+      "differing_fields": [
+        "label_11"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "headers-only",
+      "differing_fields": []
+    },
+    {
+      "edition": "pe",
+      "change": "upper-tags-only",
+      "differing_fields": []
+    },
+    {
+      "edition": "pe",
+      "change": "exchange-folded-page-one-readings",
+      "differing_fields": [
+        "label_9",
+        "label_11"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "only-vrm152c-calibration/calculations",
+      "differing_fields": [
+        "vcore_vmin_readback",
+        "vcore_vmax_readback",
+        "fivra_vmin_readback",
+        "fivra_vmax_readback"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "only-vrm152c-calibration/editor-publications",
+      "differing_fields": [
+        "lineEdit",
+        "lineEdit_2",
+        "lineEdit_4",
+        "lineEdit_5",
+        "lineEdit_10",
+        "lineEdit_11",
+        "lineEdit_7",
+        "lineEdit_8"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "only-vrm1528-calibration/calculations",
+      "differing_fields": [
+        "faon_vmin_readback",
+        "faon_vmax_readback",
+        "ehv_vmin_readback",
+        "ehv_vmax_readback"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "only-vrm1528-calibration/editor-publications",
+      "differing_fields": []
+    },
+    {
+      "edition": "pe",
+      "change": "changed-clk1/raw-MHz",
+      "differing_fields": [
+        "CLK1"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "changed-clk1/published-edits",
+      "differing_fields": [
+        "d1_5"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "changed-clk0/raw-MHz",
+      "differing_fields": [
+        "CLK0"
+      ]
+    },
+    {
+      "edition": "pe",
+      "change": "changed-clk0/published-edits",
+      "differing_fields": [
+        "d1_6"
+      ]
+    }
+  ],
+  "reproduce": {
+    "working_directory": "repository root",
+    "dependencies": "Python 3.10+, Capstone, Unicorn, pefile, pyelftools and a GNU-compatible C++11 compiler.",
+    "command": "python -B analysis/tools/check-r7-w790-edition.py --cxx clang++ --check docs/validation/r7-w790-edition.json",
+    "default_inputs": [
+      "dist/octool-linux.zip::octool-linux/octool",
+      "../octool-windows/Tool.exe",
+      "../octool-windows/Qt5Core.dll"
+    ],
+    "analysis_replayers": [
+      "analysis/tools/replay-r7-w790-a.py",
+      "analysis/tools/replay-r7-w790-b.py",
+      "analysis/tools/replay-r7-w790-c.py",
+      "analysis/tools/replay-r7-w790-d.py"
+    ],
+    "cpp_probe": "analysis/tools/r7-w790-edition-probe.cpp"
+  },
+  "method": [
+    "Both pinned 1.5.06 binaries execute offline in Unicorn. Fresh in-memory observations supply the reference voltage, word conversion, editor value, clock reading and ordered trace for each comparison.",
+    "Every whole-panel run uses complete, successful captures. The motherboard rail experiment gives both controllers independently tagged replies in one original refresh, then feeds each pair to its respective C++ action. Original field order spans four labels. Product ordering is checked within each exposed action.",
+    "Each edition uses its own original Qt unsigned parser for ordinary rail edits and its own Qt floating-point parser and formatter for clocks. B compares all ordered ordinary in-memory rail events. Clock setters are intercepted at entry and timers have in-memory substitutes.",
+    "The separate caller prefixes finish before the writer call. Each comparison records the forwarded numeric argument. The report counts file-backed region hashes separately from executed cases.",
+    "Repeated clock actions pass the preceding original return's edit values into the next product capture. Each actual product output is compared element by element with the observation for that same edition."
+  ],
+  "scope_limits": [
+    "R6 covered the independent VRM window and fifth motherboard editor. This comparison adds the preceding four rails, the constructor calibration used by the first refresh and the separate board-clock button across seven R7 actions.",
+    "Mock rejection, timeout and truncation belong to the separate state checks. The four-rail motherboard experiment compares two product actions. Each publishes its own pair of labels.",
+    "Fixed successful fixtures and emulated arithmetic provide software evidence. Physical acceptance, electrical response, elapsed time and a real board refresh after a change remain unmeasured."
+  ]
+}

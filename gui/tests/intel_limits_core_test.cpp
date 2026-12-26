@@ -60,7 +60,7 @@ void staleSnapshotsAndCorruption() {
     }
 }
 void gatesAndInputs() {
-    for (unsigned model : {0x8f,0xcf,0xad,0xa5,0xbf,0}) { Test t; t.d->model=model; assert(t.read().error==-ENOTSUP && t.d->requests.empty()); }
+    for (unsigned model : {0x8fu,0xcfu,0xadu,0xa5u,0xbfu,0u}) { Test t; t.d->model=model; assert(t.read().error==-ENOTSUP && t.d->requests.empty()); }
     for (unsigned mode=0;mode<4;++mode) {
         Test t;
         if (mode==0) t.d->amd=true;

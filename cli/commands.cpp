@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "commands.h"
 #include "json.h"
+#include "r8_commands.h"
 #include "core/amd_curve.h"
 #include "core/amd_pbo.h"
 #include "core/amd_pm.h"
 #include "core/amd_pm_native.h"
 #include "core/amd_granite_mapping.h"
 #include "core/amd_granite_core_status.h"
+#include "core/r4_x870e_a.h"
+#include "core/r4_x870e_b.h"
+#include "core/r7_x870e_d.h"
 #include "core/amd_pstates.h"
 #include "core/amd_smu.h"
 #include "core/amd_topology.h"
 #include "core/amd_umc.h"
+#include "core/board_panel.h"
 #include "core/umc_capture.h"
 #include "core/intel_controls.h"
 #include "core/intel_oc.h"
@@ -29,6 +34,7 @@
 #include "platform/linux_inventory_native.h"
 #include "platform/linux_amd_pm.h"
 #include "platform/system_info.h"
+#include <algorithm>
 #include <cerrno>
 #include <cmath>
 #include <cstring>
@@ -100,12 +106,22 @@ const std::map<std::string, IntelTvbTableField> tvbTableFields = {
     {"temperature-a", IntelTvbTableField::TemperatureA}, {"down-bins-a", IntelTvbTableField::DownBinsA},
     {"temperature-b", IntelTvbTableField::TemperatureB}, {"down-bins-b", IntelTvbTableField::DownBinsB}
 };
+enum class ShaperInput { Configuration, SaveArea, SmuLocal };
 struct Command {
     std::string name, path, otherPath, field;
+    bool editBoardLoadline = false;
+    std::string vcore0Input, vcore1Input;
+    std::map<std::string, std::string> w790Edits;
+    std::map<std::string, std::string> panelEdits;
+    Tr5FirstEdits boardFirst;
     unsigned cpu = 0, timeout = 10000, ccd = 0, core = 0, point = 0, group = 0;
     unsigned minimumRatio = 0, maximumRatio = 0;
     double value = 0;
     bool forEdit = false, pmMapCcds = false, pmGranite = false, topologyL3 = false, topologyAll = false;
+    bool hasApobInstance = false;
+    bool coreStatusPmProjection = false, coreStatusHobList = false, coreStatusTargetRow = false;
+    unsigned coreStatusPmRow = 0;
+    std::uint32_t apobInstance = 0;
     std::uint32_t pmVersion = 0;
     unsigned pmCaptured = 0, pmFusedCcds = 0;
     AmdPmOptions pmOptions;
@@ -115,6 +131,8 @@ struct Command {
     std::uint32_t pboExpected = 0, pboExpectedCaps = 0;
     std::uint32_t powerExpectedRaw = 0;
     unsigned shaperTier = 0;
+    ShaperInput shaperInput = ShaperInput::Configuration;
+    std::string shaperHostPath;
     std::array<std::uint32_t, 5> shaperExpected{};
     std::array<int, 3> shaperCounts{};
     unsigned firmwareIndex = 0;
@@ -137,6 +155,7 @@ Command parse(const std::vector<std::string> &args) {
     const std::set<std::string> hardware = {"amd-pm-native-read", "intel-iccmax-read", "intel-iccmax-set", "cpu", "amd-pstates", "intel-read", "intel-set", "intel-oc-read", "intel-oc-set", "intel-vf-read", "intel-vf-set", "intel-turbo-read", "intel-turbo-set",
         "intel-memory-read", "intel-clock-read", "intel-tvb-read", "intel-tvb-set", "intel-tvb-table", "intel-tvb-table-set", "intel-energy-read", "intel-energy-set", "intel-avx-read", "intel-avx-set", "intel-bclk-voltage-read", "intel-bclk-voltage-set", "intel-thermal-read", "intel-thermal-set", "intel-limits-read", "intel-limits-clear", "intel-uncore-read", "intel-uncore-set", "amd-smu-probe", "amd-smu-read", "amd-smu-send", "amd-curve-read", "amd-curve-set", "amd-pbo-scalar-read", "amd-pbo-scalar-set", "amd-topology", "amd-umc-read", "register-read", "register-write"};
     const bool memoryOffline = c.name == "intel-memory-decode";
+    const bool boardOffline = c.name == "board-panel-decode";
     const bool clockOffline = c.name == "intel-clock-decode";
     const bool topologyOffline = c.name == "amd-topology-decode";
     const bool coreStatusOffline = c.name == "amd-core-status-decode";
@@ -150,7 +169,7 @@ Command parse(const std::vector<std::string> &args) {
     const bool rails = c.name == "amd-pbo-rails-encode";
     const bool layoutAudit = c.name == "amd-pm-layout-audit";
     const bool graniteMap = c.name == "amd-granite-map";
-    require(hardware.count(c.name) || pboCapabilityCommand || rails || layoutAudit || graniteMap || c.name == "diagnose" || c.name == "inventory" || c.name == "spd-decode" || umcOffline || memoryOffline || clockOffline || topologyOffline || coreStatusOffline || shaperOffline || pm, "Unknown command: " + c.name);
+    require(hardware.count(c.name) || pboCapabilityCommand || rails || layoutAudit || graniteMap || c.name == "diagnose" || c.name == "inventory" || c.name == "spd-decode" || umcOffline || memoryOffline || boardOffline || clockOffline || topologyOffline || coreStatusOffline || shaperOffline || pm, "Unknown command: " + c.name);
     std::set<std::string> keys = {"--json"};
     if (hardware.count(c.name) || pboCapabilityCommand) { keys.insert("--cpu"); keys.insert("--timeout-ms"); }
     const bool rawRegister = c.name == "register-read" || c.name == "register-write";
@@ -201,8 +220,11 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-pbo-scalar-set") { keys.insert("--scalar"); keys.insert("--expect-raw"); keys.insert("--expect-caps"); }
     if (c.name == "amd-umc-read") { keys.insert("--bank"); keys.insert("--refresh-slot"); }
     if (c.name == "amd-topology") { keys.insert("--l3"); keys.insert("--all-cpus"); keys.insert("--apob"); }
+    if (c.name == "amd-topology" || topologyOffline) keys.insert("--apob-instance");
+    if (topologyOffline) keys.insert("--descriptor-hob");
     if (c.name == "spd-decode" || topologyOffline || coreStatusOffline || shaperOffline) keys.insert("--file");
-    if (shaperOffline) keys.insert("--mp5-file");
+    if (coreStatusOffline) { keys.insert("--hob-list"); keys.insert("--pm-version"); keys.insert("--pm-file"); keys.insert("--pm-row"); keys.insert("--pm-target-row"); }
+    if (shaperOffline) { keys.insert("--save-area"); keys.insert("--smu-local"); keys.insert("--mp5-file"); keys.insert("--host-config"); }
     if (pm || c.name == "amd-pm-native-read") keys.insert("--bclk-mhz");
     if (c.name == "amd-pm-native-read") { keys.insert("--map-ccd"); keys.insert("--platform"); }
     if (c.name == "amd-pbo-fmax-read" || c.name == "amd-pbo-fmax-set" ||
@@ -211,15 +233,34 @@ Command parse(const std::vector<std::string> &args) {
     if (c.name == "amd-curve-shaper-set")
         for (const char *key : {"--tier", "--counts", "--expect-words", "--expect-caps", "--apply"}) keys.insert(key);
     if (c.name == "amd-pm-decode") { keys.insert("--file"); keys.insert("--version"); }
-    if (umcOffline || memoryOffline || clockOffline) keys.insert("--file");
+    if (umcOffline || memoryOffline || clockOffline || boardOffline) keys.insert("--file");
+    if (boardOffline) {
+        for (const char *key : {"--vcore0", "--vcore1", "--vcore0-value", "--core0-offset", "--enable", "--field",
+                                "--read-tmc-grid"})
+            keys.insert(key);
+        for (const auto &control : w790EditControls()) keys.insert(control.option);
+        keys.insert("--panel-edit");
+    }
     if (c.name == "intel-memory-read") { keys.insert("--controller"); keys.insert("--channel"); }
     if (c.name == "amd-umc-diff") keys.insert("--compare");
     Options options;
     for (std::size_t i = 1; i < args.size(); ++i) {
         const auto key = args[i];
         require(keys.count(key) != 0, "Unknown option for " + c.name + ": " + key);
+        if (boardOffline && (key == "--field" || key == "--panel-edit")) {
+            require(i + 1 < args.size(), key + " requires CONTROL=TEXT");
+            const auto &entry = args[++i];
+            const auto equals = entry.find('=');
+            require(equals != std::string::npos && equals > 0 && entry.compare(0, 2, "--") != 0,
+                    key + " requires CONTROL=TEXT");
+            auto &fields = key == "--field" ? c.boardFirst.fields : c.panelEdits;
+            require(fields.emplace(entry.substr(0, equals), entry.substr(equals + 1)).second,
+                    key == "--field" ? "Duplicate first Apply control" : "Duplicate panel control");
+            continue;
+        }
         require(!options.count(key), "Duplicate option: " + key);
-        const bool flag = key == "--json" || key == "--apply" || key == "--for-edit" || key == "--map-ccd" || key == "--l3" || key == "--all-cpus";
+        const bool flag = key == "--json" || key == "--apply" || key == "--for-edit" || key == "--map-ccd" ||
+                          key == "--l3" || key == "--all-cpus" || key == "--read-tmc-grid";
         if (!flag) require(i + 1 < args.size() && args[i + 1].compare(0, 2, "--") != 0, "Missing value: " + key);
         options[key] = flag ? "true" : args[++i];
     }
@@ -254,6 +295,12 @@ Command parse(const std::vector<std::string> &args) {
     if(options.count("--apob")) {
         require(c.topologyAll,"--apob requires --all-cpus");
         c.path=get(options,"--apob"); require(!c.path.empty(),"Empty APOB path");
+    }
+    if (options.count("--apob-instance")) {
+        require(topologyOffline || (c.topologyAll && options.count("--apob")),
+            "--apob-instance requires --file or --all-cpus --apob");
+        c.apobInstance = std::uint32_t(wideInteger(get(options, "--apob-instance"), UINT32_MAX, "--apob-instance"));
+        c.hasApobInstance = true;
     }
     if (c.name == "intel-iccmax-set") {
         c.value = decimal(get(options, "--amps"), "--amps"); std::uint32_t encoded = 0;
@@ -496,14 +543,53 @@ Command parse(const std::vector<std::string> &args) {
     }
     if (c.name == "amd-umc-read") { c.umc.bank = uintOption(options, "--bank", 22); c.umc.refreshSlot = uintOption(options, "--refresh-slot", 15); }
     if (c.name == "spd-decode") { c.path = get(options, "--file"); require(!c.path.empty(), "Empty SPD path"); }
-    if (topologyOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty topology record path"); }
-    if (coreStatusOffline) { c.path=get(options,"--file"); require(!c.path.empty(),"Empty core-status record path"); }
+    if (topologyOffline) {
+        c.path=get(options,"--file"); require(!c.path.empty(),"Empty topology record path");
+        if (options.count("--descriptor-hob")) {
+            c.otherPath = get(options,"--descriptor-hob");
+            require(!c.otherPath.empty(),"Empty APOB descriptor HOB list path");
+        }
+    }
+    if (coreStatusOffline) {
+        require(options.count("--file") + options.count("--hob-list") == 1, "Choose --file or --hob-list");
+        c.coreStatusHobList = options.count("--hob-list") != 0;
+        c.path=get(options,c.coreStatusHobList ? "--hob-list" : "--file"); require(!c.path.empty(),"Empty core-status record path");
+        c.coreStatusPmProjection=options.count("--pm-version")!=0;
+        if(c.coreStatusPmProjection) c.pmVersion=uintOption(options,"--pm-version",UINT32_MAX);
+        if (options.count("--pm-file")) {
+            c.otherPath = get(options, "--pm-file");
+            require(c.coreStatusPmProjection && !c.otherPath.empty(), "--pm-file requires a PM path and --pm-version");
+        }
+        c.coreStatusTargetRow = options.count("--pm-target-row") != 0;
+        if (c.coreStatusTargetRow || options.count("--pm-row")) {
+            require(!(c.coreStatusTargetRow && options.count("--pm-row")), "Choose one PM row type");
+            require(!c.otherPath.empty(), "PM row selection requires --pm-file");
+            c.coreStatusPmRow = c.coreStatusTargetRow ?
+                uintOption(options, "--pm-target-row", GraniteHobPmTargetRowCount - 1) :
+                uintOption(options, "--pm-row", GraniteHobPmRowCount - 1);
+        }
+    }
     if (shaperOffline) {
-        c.path = get(options, "--file");
-        require(!c.path.empty(), "Empty Shaper configuration path");
+        require(options.count("--file") + options.count("--save-area") + options.count("--smu-local") == 1,
+                "Use exactly one of --file, --save-area or --smu-local");
+        if (options.count("--smu-local")) {
+            c.shaperInput = ShaperInput::SmuLocal;
+            c.path = get(options, "--smu-local");
+        } else if (options.count("--save-area")) {
+            c.shaperInput = ShaperInput::SaveArea;
+            c.path = get(options, "--save-area");
+        } else {
+            c.path = get(options, "--file");
+        }
+        require(!c.path.empty(), "Empty Shaper input path");
         if (options.count("--mp5-file")) {
             c.otherPath = get(options, "--mp5-file");
             require(!c.otherPath.empty(), "Empty MP5 receiver table path");
+        }
+        if (options.count("--host-config")) {
+            require(c.shaperInput == ShaperInput::SmuLocal, "--host-config requires a base-zero --smu-local image");
+            c.shaperHostPath = get(options, "--host-config");
+            require(!c.shaperHostPath.empty(), "Empty host configuration path");
         }
     }
     c.pmMapCcds = options.count("--map-ccd") != 0;
@@ -577,7 +663,41 @@ Command parse(const std::vector<std::string> &args) {
             require(amdPmTableSize(c.pmVersion) != 0, "Unsupported exact PM table version");
         }
     }
-    if (umcOffline || memoryOffline || clockOffline) {
+    if (boardOffline && (options.count("--vcore0") || options.count("--vcore1"))) {
+        c.editBoardLoadline = true;
+        if (options.count("--vcore0")) c.vcore0Input = get(options, "--vcore0");
+        if (options.count("--vcore1")) c.vcore1Input = get(options, "--vcore1");
+    }
+    if (boardOffline) {
+        const std::pair<const char *, const char *> firstEntries[] = {
+            {"--vcore0-value", "lineEdit"},
+            {"--core0-offset", "lineEdit_20"}
+        };
+        for (const auto &entry : firstEntries) {
+            if (options.count(entry.first))
+                require(c.boardFirst.fields.emplace(entry.second, get(options, entry.first)).second,
+                        "Duplicate first Apply control");
+        }
+        if (options.count("--enable")) {
+            const auto value = get(options, "--enable");
+            require(value == "on" || value == "off", "--enable must be on or off");
+            c.boardFirst.checked = value == "on" ? 1 : 0;
+        }
+        if (options.count("--read-tmc-grid")) c.boardFirst.readTmcGrid = 1;
+        std::map<std::string, std::size_t> matchedByAction;
+        for (const auto &control : w790EditControls()) {
+            if (!options.count(control.option)) continue;
+            ++matchedByAction[control.action];
+            c.w790Edits.emplace(control.control, get(options, control.option));
+        }
+        require(c.w790Edits.empty() || std::any_of(matchedByAction.begin(), matchedByAction.end(),
+                [&](const std::pair<const std::string, std::size_t> &entry) { return entry.second == c.w790Edits.size(); }),
+                "Choose edits for a single W790 capture");
+        const bool first = !c.boardFirst.fields.empty() || c.boardFirst.checked != -1 || c.boardFirst.readTmcGrid != -1;
+        require(int(first) + int(c.editBoardLoadline) + int(!c.w790Edits.empty()) + int(!c.panelEdits.empty()) <= 1,
+                "Choose edits for a single original board action");
+    }
+    if (umcOffline || memoryOffline || clockOffline || boardOffline) {
         c.path = get(options, "--file"); require(!c.path.empty(), "Empty snapshot path");
         if (c.name == "amd-umc-diff") { c.otherPath = get(options, "--compare"); require(!c.otherPath.empty(), "Empty comparison path"); }
     }
@@ -1618,18 +1738,69 @@ Result pmTable(const Command &c) {
         {"atomic_snapshot_guaranteed", "false"}, {"pm", amdPmJson(snapshot)}};
     return out;
 }
+std::string hobPmComparisonJson(const AmdGraniteCoreStatus &hob, const AmdGraniteHobPmRow &row,
+                                std::uint32_t version) {
+    std::vector<std::string> cells;
+    for (const auto &target : hob.targets) {
+        for (unsigned core = 0; core < target.states.size(); ++core) {
+            const auto &cell = row.targets[target.index][core];
+            const auto token = amdGraniteCoreDisplayToken(target.present, target.states[core]);
+            const bool mapped = cell.pmSlot >= 0;
+            cells.push_back(object({{"firmware_target_index",number(target.index)}, {"core_bit",number(core)},
+                {"hob_state",target.present ? number(target.states[core]) : "null"}, {"pei_display",token ? quote(token) : "null"},
+                {"pm_core_slot",mapped ? number(cell.pmSlot) : "null"}, {"byte_offset",mapped ? number(cell.byteOffset) : "null"},
+                {"raw_word",mapped ? hex(cell.raw) : "null"}}));
+        }
+    }
+    return object({{"table_version",hex(version)}, {"row",number(row.row)}, {"cells",array(cells)},
+                   {"same_boot_verified","false"}});
+}
+
+void appendHobGuidLookups(Fields &data, const std::vector<std::uint8_t> &list) {
+    const auto lookups = inspectGraniteHobLookups(list);
+    if (!lookups.error) data.emplace_back("hob_guid_lookups", graniteHobLookupsJson(lookups));
+}
+
+std::string hobPmTargetRowJson(const AmdGraniteHobPmTargetRow &row, std::uint32_t version) {
+    std::vector<std::string> cells;
+    for (unsigned index = 0; index < row.targets.size(); ++index) {
+        const auto &cell = row.targets[index];
+        const bool mapped = cell.pmSlot >= 0;
+        cells.push_back(object({{"firmware_target_index", number(index)}, {"pm_ccd_slot", mapped ? number(cell.pmSlot) : "null"},
+            {"byte_offset", mapped ? number(cell.byteOffset) : "null"}, {"raw_word", mapped ? hex(cell.raw) : "null"}}));
+    }
+    return object({{"table_version", hex(version)}, {"row", number(row.row)}, {"cells", array(cells)},
+        {"mp5_source_address", hex(row.mp5SourceAddress)}, {"accumulator_offset", number(row.accumulatorOffset)},
+        {"source_operation", quote(row.sourceOperation)}, {"post_average_multiplier", number(row.postAverageMultiplier)},
+        {"common_service_words", granitePmCommonWordsJson(row.commonServiceWords)},
+        {"common_word_295", object({{"byte_offset", number(GranitePmPowerTagOffset)}, {"byte_count", number(row.commonPowerTag.byteCount)},
+            {"raw_bytes", quote(row.commonPowerTag.bytesHex)},
+            {"firmware_label", row.commonPowerTag.label.empty() ? "null" : quote(row.commonPowerTag.label)},
+            {"physical_power_source_verified", "false"}})},
+        {"legacy_quirk", *row.legacyQuirk ? quote(row.legacyQuirk) : "null"}, {"same_boot_verified", "false"}});
+}
+
 Result execute(const Command &c, const BackendFactory &factory) {
     Result out;
+    const std::uint32_t *instance = c.hasApobInstance ? &c.apobInstance : nullptr;
     if(c.name=="amd-topology" && !c.path.empty()) {
         std::vector<std::uint8_t> bytes; AmdApobComparison comparison;
         int error=platform::readBoundedFile(c.path,bytes,1048576);
-        if(!error) error=decodeAmdApobTopology(bytes).error;
+        if (!error) {
+            const auto record = decodeAmdApobTopology(bytes, instance);
+            error = record.error;
+            if (error && instance) comparison.detail = record.detail;
+            if (!error && instance && record.instance) {
+                error = -ENOTSUP;
+                comparison.detail = "Reference comparison requires instance 0, one or two unambiguous groups and prefix thread flags.";
+            }
+        }
         if(!error) {
             const auto before=platform::systemInfo(); error=before.affinityError;
             if(!error) {
                 HardwareService service(factory());
                 error=service.transaction([&](HardwareSession &s) {
-                    comparison=readAmdApobComparison(s,bytes,before.allowedCpus,c.topologyL3); return comparison.error;
+                    comparison=readAmdApobComparison(s,bytes,before.allowedCpus,c.topologyL3,instance); return comparison.error;
                 },int(c.timeout));
                 const auto after=platform::systemInfo();
                 if(!error && (after.affinityError || before.allowedCpus!=after.allowedCpus))
@@ -1680,10 +1851,20 @@ Result execute(const Command &c, const BackendFactory &factory) {
             {"detail", quote("Original SVI3 encoding preview only. Dual-rail firmware semantics and operating limits are unverified.")}};
     } else if (c.name == "amd-curve-shaper-preview") {
         std::vector<std::uint8_t> bytes;
-        out.error = platform::readBoundedFile(c.path, bytes, GraniteShaperConfigurationBytes);
+        const auto limit = c.shaperInput == ShaperInput::Configuration ? GraniteShaperConfigurationBytes : GraniteShaperCaptureMaxBytes;
+        out.error = platform::readBoundedFile(c.path, bytes, limit);
         AmdCurveShaperPreview preview;
+        auto decode = previewAmdCurveShaper;
+        const char *detail = "Supply the 1428-byte Granite reference configuration payload. Preview adds its baseline to each normalized saved count and interprets the low byte as signed. File origin and current device settings are unknown.";
+        if (c.shaperInput == ShaperInput::SaveArea) {
+            decode = previewAmdCurveShaperSaveArea;
+            detail = "Slot 5 supplies the Granite configuration. The complete used prefix of the save area is required. File origin and current device settings are unknown.";
+        } else if (c.shaperInput == ShaperInput::SmuLocal) {
+            decode = previewAmdCurveShaperLocal;
+            detail = "Supply a flat SMU-local image starting at address zero, from 0x13a58 bytes through 1 MiB. The gate byte selects the rebuild branch if the firmware invokes the feature 8 callback. File origin and callback execution are unverified.";
+        }
         if (!out.error) {
-            preview = previewAmdCurveShaper(bytes);
+            preview = decode(bytes);
             out.error = preview.error;
         }
         const bool compare = !c.otherPath.empty();
@@ -1694,6 +1875,16 @@ Result execute(const Command &c, const BackendFactory &factory) {
             if (!out.error) {
                 comparison = compareAmdCurveShaper(preview, table);
                 out.error = comparison.error;
+            }
+        }
+        const bool compareHost = !c.shaperHostPath.empty();
+        AmdCurveShaperHostComparison hostComparison;
+        if (compareHost && !out.error) {
+            std::vector<std::uint8_t> host;
+            out.error = platform::readBoundedFile(c.shaperHostPath, host, GraniteShaperHostMaxBytes);
+            if (!out.error) {
+                hostComparison = compareAmdCurveShaperHost(host, bytes);
+                out.error = hostComparison.error;
             }
         }
         std::vector<std::string> points;
@@ -1710,53 +1901,242 @@ Result execute(const Command &c, const BackendFactory &factory) {
                         fields.emplace_back("mp5_count", number(count));
                         fields.emplace_back("mp5_matches", boolean(count == row.forwarded));
                     }
+                    if (compareHost) {
+                        const auto &host = hostComparison.tiers[tier][point];
+                        fields.emplace_back("host_baseline_count", number(host.hostBaseline));
+                        fields.emplace_back("host_saved_count", number(host.hostSaved));
+                        fields.emplace_back("baseline_matches", boolean(host.hostBaseline == host.smuBaseline));
+                        fields.emplace_back("saved_offset_matches", boolean(host.hostSaved == host.smuSaved));
+                    }
                     points.push_back(object(fields));
                 }
             }
         }
-        out.data = {{"path", quote(c.path)}, {"captured_bytes", number(bytes.size())},
-            {"expected_bytes", number(GraniteShaperConfigurationBytes)}, {"unit", quote("count")},
+        const bool localImage = c.shaperInput == ShaperInput::SmuLocal;
+        out.data = {{"path", quote(c.path)}, {"captured_bytes", std::to_string(bytes.size())},
+            {localImage ? "minimum_image_bytes" : "expected_bytes",
+                std::to_string(localImage ? GraniteShaperLocalMinimumBytes : GraniteShaperConfigurationBytes)}, {"unit", quote("count")},
             {"reference_smu_version", quote("98.84.0")}, {"offline", "true"}, {"origin_verified", "false"},
             {"hardware_accessed", "false"}, {"device_application_verified", "false"}, {"points", array(points)},
-            {"detail", quote("Supply the 1428-byte Granite reference configuration payload. Preview adds its baseline to each normalized saved count and interprets the low byte as signed. File origin and current device settings are unknown.")}};
+            {"detail", quote(detail)}, {"baseline_reference", quote(graniteShaperBaselineReference())}};
+        if (c.shaperInput == ShaperInput::SaveArea) {
+            out.data.emplace_back("save_area_slot", number(GraniteShaperSaveAreaSlot));
+            out.data.emplace_back("save_area_offset", !out.error && preview.saveAreaOffset ? number(preview.saveAreaOffset) : "null");
+            const bool hasMask = !out.error && preview.savedFeatureMaskOffset != 0;
+            out.data.emplace_back("saved_feature_mask_offset", hasMask ? number(preview.savedFeatureMaskOffset) : "null");
+            out.data.emplace_back("saved_feature_mask", hasMask ? hex(preview.savedFeatureMask, 16) : "null");
+            out.data.emplace_back("saved_feature_8", hasMask ? boolean((preview.savedFeatureMask & 0x100u) != 0) : "null");
+        }
+        if (localImage) {
+            const bool gateValid = !out.error && preview.callbackGateValid;
+            out.data.emplace_back("callback_gate_byte", gateValid ? number(preview.callbackGate) : "null");
+            out.data.emplace_back("rebuild_if_feature_8_callback_runs", gateValid ? boolean(preview.callbackGate == 0) : "null");
+        }
+        if (compareHost) {
+            out.data.emplace_back("host_config", quote(c.shaperHostPath));
+            out.data.emplace_back("host_baseline_offset", number(GraniteShaperBaselineOffset));
+            out.data.emplace_back("host_saved_offset", number(GraniteShaperSavedOffset));
+            out.data.emplace_back("smu_baseline_offset", number(GraniteShaperLocalConfigOffset + GraniteShaperBaselineOffset));
+            out.data.emplace_back("smu_saved_offset", number(GraniteShaperLocalConfigOffset + GraniteShaperSavedOffset));
+            out.data.emplace_back("host_matching_baselines", out.error ? "null" : number(hostComparison.matchingBaselines));
+            out.data.emplace_back("host_matching_saved_offsets", out.error ? "null" : number(hostComparison.matchingSavedOffsets));
+            out.data.emplace_back("upload_prefix_matches", out.error ? "null" : boolean(hostComparison.uploadPrefixMatches));
+        }
+        if (compareHost || compare) out.data.emplace_back("same_boot_verified", "false");
         if (compare) {
+            std::vector<std::string> masks;
+            for (const auto mask : comparison.tierMatchMasks) masks.push_back(number(mask));
             out.data.emplace_back("mp5_file", quote(c.otherPath));
             out.data.emplace_back("mp5_matched_points", out.error ? "null" : number(comparison.matchingPoints));
+            out.data.emplace_back("mp5_tier_match_masks", out.error ? "null" : array(masks));
+            out.data.emplace_back("mp5_max_possible_completed_tiers", out.error ? "null" : number(comparison.maxCompletedPrefix));
+            out.data.emplace_back("mp5_prefix_assumption", quote("One in-order send with an unknown initial table and no intervening writes."));
             out.data.emplace_back("mp5_capture_identity_verified", "false");
             out.data.emplace_back("mp5_commit_verified", "false");
         }
     } else if(c.name == "amd-core-status-decode") {
-        std::vector<std::uint8_t> bytes;out.error=platform::readBoundedFile(c.path,bytes,528);
+        std::vector<std::uint8_t> bytes;out.error=platform::readBoundedFile(c.path,bytes,c.coreStatusHobList ? GraniteHobListMaxBytes : 528);
         AmdGraniteCoreStatus r;
-        if(!out.error){r=decodeAmdGraniteCoreStatus(bytes);out.error=r.error;}
+        AmdGraniteCoreStatusLookup lookup;
+        const bool readHobList = !out.error && c.coreStatusHobList;
+        if (readHobList) {
+            lookup=locateAmdGraniteCoreStatus(bytes); r=lookup.status; out.error=lookup.error;
+        } else if (!out.error) { r=decodeAmdGraniteCoreStatus(bytes); out.error=r.error; }
+        AmdGranitePmSlotLayout projection;
+        if(c.coreStatusPmProjection && !out.error) {
+            projection=amdGranitePmSlotLayout(c.pmVersion,r.presenceMask);
+            out.error=projection.error;
+        }
+        AmdGraniteHobPmRow comparison;
+        AmdGraniteHobPmTargetRow targetRow;
+        const bool hasPmFile = !c.otherPath.empty();
+        bool pmReadError = false;
+        if (hasPmFile && !out.error) {
+            std::vector<std::uint8_t> pm;
+            out.error = platform::readBoundedFile(c.otherPath, pm, GraniteHobPmMaxBytes);
+            pmReadError = out.error != 0;
+            if (!out.error && c.coreStatusTargetRow) {
+                targetRow = compareAmdGraniteHobPmTargetRow(r, pm, c.pmVersion, c.coreStatusPmRow);
+                out.error = targetRow.error;
+            } else if (!out.error) {
+                comparison = compareAmdGraniteHobPmRow(r, pm, c.pmVersion, c.coreStatusPmRow);
+                out.error = comparison.error;
+            }
+        }
+        const bool valid=r.valid && !out.error;
+        const char *detail="Caller-supplied 528-byte firmware status HOB, not acquired from hardware. The 524-byte allocation request is rounded to eight-byte alignment; the last four padding bytes have no decoded meaning. Two target indexes and eight core-bit positions per target. Absent targets contain ff/0/zero-state sentinel rows, not measured fuse states. For present targets, fuse-disabled takes precedence over runtime-enabled; overlapping masks are retained. Only low eight mask bits were stored, so this record cannot reconstruct the SMU mapper's low sixteen bits or establish PM, APOB, physical CCD or OS identities. The two flags are not decoded as SMT.";
+        if (lookup.error) detail=lookup.detail;
+        else if (pmReadError) detail="Cannot read the complete PM table file";
+        else if (targetRow.error) detail=targetRow.detail;
+        else if (comparison.error) detail=comparison.detail;
+        else if(projection.error) detail=projection.detail;
+        else if (hasPmFile && valid) detail="Raw words from the supplied PM row at reference slots projected from the HOB. Capture origin and core identity remain unverified.";
+        else if(c.coreStatusPmProjection && valid)
+            detail="Reference PM storage positions derived from the HOB presence mask and the supplied table version. Same-boot applicability and physical identities remain unverified.";
         std::vector<std::string> targets;
-        if(r.valid)for(const auto &target:r.targets) {
+        if(valid)for(const auto &target:r.targets) {
             std::vector<std::string> states;
             for(unsigned bit=0;bit<target.states.size();++bit)
                 states.push_back(object({{"core_bit",number(bit)},{"code",number(target.states[bit])},
                     {"state",quote(target.present?amdGraniteCoreStateName(target.states[bit]):"absent")}}));
             targets.push_back(object({{"firmware_target_index",number(target.index)},{"present",boolean(target.present)},
                 {"disabled_fuse_mask",hex(target.disabledMask)},{"runtime_enabled_mask",hex(target.enabledMask)},
-                {"overlap_mask",hex(target.overlapMask)},{"cores",array(states)}}));
+                {"overlap_mask",hex(target.overlapMask)},{"cores",array(states)},
+                {"consumer_nonzero_states",target.present ? number(target.consumerNonzeroStates) : "null"}}));
         }
-        out.data={{"path",quote(c.path)},{"captured_bytes",number(bytes.size())},{"expected_bytes",number(528)},
+        out.data={{"path",quote(c.path)},{"captured_bytes",std::to_string(bytes.size())},{"expected_bytes",number(528)},
             {"payload_bytes",number(500)},{"allocation_request_bytes",number(524)},{"alignment_padding_bytes",number(4)},
             {"format",quote("Granite reference GUID HOB")},{"reference_guid",quote("0cdfa7da-0d0b-41f0-b98b-0f6359c0857f")},
-            {"valid",boolean(r.valid && !out.error)},{"presence_mask",r.valid?hex(r.presenceMask):"null"},
-            {"fuse_flag",r.valid?number(r.fuseFlag):"null"},{"inverse_control_flag",r.valid?number(r.inverseControlFlag):"null"},
+            {"valid",boolean(valid)},{"presence_mask",valid?hex(r.presenceMask):"null"},
+            {"fuse_flag",valid?number(r.fuseFlag):"null"},{"inverse_control_flag",valid?number(r.inverseControlFlag):"null"},
             {"targets",array(targets)},{"stored_mask_bits",number(8)},
+            {"consumer_nonzero_states",valid ? number(r.consumerNonzeroStates) : "null"},
             {"offline","true"},{"hardware_accessed","false"},{"origin_verified","false"},
             {"flags_are_smt","false"},{"mapper_upper_bits_available","false"},
             {"smu_enabled_mask_equivalence_verified","false"},{"pm_slot_mapping_verified","false"},
             {"apob_binding_verified","false"},{"physical_ccd_mapping_verified","false"},{"os_cpu_mapping_verified","false"},
-            {"detail",quote("Caller-supplied 528-byte firmware status HOB, not acquired from hardware. The 524-byte allocation request is rounded to eight-byte alignment; the last four padding bytes have no decoded meaning. Two target indexes and eight core-bit positions per target. Absent targets contain ff/0/zero-state sentinel rows, not measured fuse states. For present targets, fuse-disabled takes precedence over runtime-enabled; overlapping masks are retained. Only low eight mask bits were stored, so this record cannot reconstruct the SMU mapper's low sixteen bits or establish PM, APOB, physical CCD or OS identities. The two flags are not decoded as SMT.")}};
+            {"detail",quote(detail)}};
+        if (c.coreStatusHobList) out.data.emplace_back("record_offset", r.valid ? std::to_string(lookup.recordOffset) : "null");
+        if (readHobList) appendHobGuidLookups(out.data, bytes);
+        if (hasPmFile) {
+            out.data.emplace_back("pm_path", quote(c.otherPath));
+            if (c.coreStatusTargetRow) {
+                out.data.emplace_back("pm_target_row_comparison", valid ? hobPmTargetRowJson(targetRow,c.pmVersion) : "null");
+                if (!valid && targetRow.error == -EMSGSIZE && targetRow.commonServiceWords.word288.byteCount)
+                    out.data.emplace_back("pm_target_common_service_words", granitePmCommonWordsJson(targetRow.commonServiceWords));
+            } else out.data.emplace_back("pm_row_comparison", valid ? hobPmComparisonJson(r,comparison,c.pmVersion) : "null");
+        }
+        if(c.coreStatusPmProjection) {
+            std::string value="null";
+            if(valid) {
+                std::vector<std::string> slots;
+                for(unsigned target=0;target<projection.targetSlots.size();++target) {
+                    const int slot=projection.targetSlots[target];
+                    if(slot<0) continue;
+                    slots.push_back(object({{"firmware_target_index",number(target)},
+                        {"pm_ccd_slot",number(slot)},{"first_pm_core_slot",number(8*slot)}}));
+                }
+                value=object({{"table_version",hex(c.pmVersion)},{"pm_ccd_slots",number(projection.width)},
+                    {"same_boot_verified","false"},{"target_slots",array(slots)}});
+            }
+            out.data.emplace_back("pm_storage_projection",std::move(value));
+        }
     } else if (c.name == "amd-topology-decode") {
         std::vector<std::uint8_t> bytes; out.error=platform::readBoundedFile(c.path,bytes,1048576);
         AmdApobTopology topology;
-        if(!out.error) { topology=decodeAmdApobTopology(bytes); out.error=topology.error; }
+        AmdGraniteApobPair pair;
+        bool compared = false;
+        std::vector<std::uint8_t> list;
+        if (!out.error && !c.otherPath.empty()) {
+            out.error = platform::readBoundedFile(c.otherPath, list, GraniteHobListMaxBytes);
+            if (!out.error) {
+                compared = true;
+                pair = compareAmdGraniteApobDescriptor(list, bytes, instance);
+                out.error = pair.error;
+                topology = pair.topology;
+            }
+            if (out.error) {
+                topology.error = out.error;
+                topology.detail = compared ? pair.detail : "Cannot read APOB descriptor HOB list.";
+            }
+        } else if(!out.error) { topology=decodeAmdApobTopology(bytes,instance); out.error=topology.error; }
         else { topology.error=out.error; topology.detail="Cannot read topology record."; }
         out.data={{"offline","true"},{"hardware_accessed","false"},{"path",quote(c.path)},
             {"detail",quote(topology.detail)},{"topology_record",amdApobTopologyJson(topology)}};
+        if (!c.otherPath.empty()) {
+            out.data.emplace_back("descriptor_hob",quote(c.otherPath));
+            out.data.emplace_back("apob_pair",compared ? amdGraniteApobPairJson(pair) : "null");
+            out.data.emplace_back("same_boot_verified","false");
+            if (compared) appendHobGuidLookups(out.data, list);
+        }
+    } else if (c.name == "board-panel-decode") {
+        std::vector<std::uint8_t> bytes;
+        out.error = platform::readBoundedFile(c.path, bytes, BoardPanelCaptureMaxBytes);
+        BoardPanelResult result;
+        if (out.error) result.detail = "Cannot read board capture file";
+        else {
+            const std::string json(bytes.begin(), bytes.end());
+            if (c.editBoardLoadline)
+                result = simulateBoardLoadlineEdit(json, c.vcore0Input, c.vcore1Input);
+            else if (!c.w790Edits.empty())
+                result = simulateW790PanelEdit(json, {}, c.w790Edits);
+            else if (!c.panelEdits.empty())
+                result = simulateBoardPanelEdit(json, c.panelEdits);
+            else if (!c.boardFirst.fields.empty() || c.boardFirst.checked != -1 || c.boardFirst.readTmcGrid != -1)
+                result = simulateBoardFirstEdit(json, c.boardFirst);
+            else
+                result = decodeBoardPanelCapture(json);
+            out.error = result.error;
+        }
+        std::vector<std::string> fields;
+        for (const auto &field : result.fields)
+            fields.push_back(object({{"control", quote(field.control)}, {"label", quote(field.label)},
+                {"raw", quote(field.raw)}, {"display", quote(field.display)}, {"visible", boolean(field.visible)}}));
+        out.data = {{"offline", "true"}, {"hardware_accessed", "false"}, {"path", quote(c.path)},
+            {"board", quote(result.board)}, {"panel", quote(result.panel)}, {"action", quote(result.action)},
+            {"detail", quote(result.detail)}, {"fields", array(fields)}};
+        if (!out.error && result.board == "x870e") {
+            out.data.emplace_back("same_boot_verified", "false");
+            out.data.emplace_back("mp5_commit_verified", "false");
+        }
+        if (!out.error && result.action == "first-apply") {
+            Fields inputs;
+            for (const auto &field : result.firstEdits.fields) inputs.emplace_back(field.first, quote(field.second));
+            out.data.emplace_back("first_apply_inputs", object(inputs));
+            out.data.emplace_back("requested_enable", boolean(result.firstEdits.checked == 1));
+            out.data.emplace_back("enable_readback", result.firstEnableReadback < 0 ? "null" : boolean(result.firstEnableReadback == 1));
+            const auto &tmc = result.tmcState;
+            if (tmc.available) {
+                out.data.emplace_back("tmc_state", object({
+                    {"initial_word",hex(tmc.initialWord,4)}, {"requested_word",tmc.requested ? hex(tmc.requestedWord,4) : "null"},
+                    {"high_write_accepted",tmc.requested ? boolean(tmc.highAccepted) : "null"},
+                    {"low_write_accepted",tmc.requested ? boolean(tmc.lowAccepted) : "null"},
+                    {"simulated_stored_word",hex(tmc.storedWord,4)}, {"grid_requested",boolean(result.firstEdits.readTmcGrid == 1)},
+                    {"grid_read",boolean(tmc.gridRead)}, {"grid_wait_at",tmc.gridWaitAt >= 0 ? number(tmc.gridWaitAt) : "null"},
+                    {"grid_6e",tmc.gridRead ? quote(tmc.gridHighText) : "null"},
+                    {"grid_6f",tmc.gridRead ? quote(tmc.gridLowText) : "null"}}));
+            }
+        }
+        if (!out.error && !result.w790EditValues().empty()) {
+            Fields form;
+            for (const auto &edit : result.w790EditValues()) form.emplace_back(edit.first, quote(edit.second));
+            const char *key = result.action == "faon-ehv-combined-apply" ? "combined_inputs" :
+                              result.action == "rails-apply" ? "rail_inputs" :
+                              result.action == "faon-ehv-ocp-apply" || result.action == "vcore-fivra-ocp-apply"
+                              ? "ocp_inputs" : "loadline_inputs";
+            out.data.emplace_back(key, object(form));
+        }
+        if (!out.error && result.w890McRow >= 0) {
+            Fields form;
+            for (const auto &edit : result.w890McEdits) form.emplace_back(edit.first, quote(edit.second));
+            out.data.emplace_back("mc_row", number(result.w890McRow));
+            out.data.emplace_back("mc_inputs", object(form));
+        }
+        if (!out.error && !result.panelTextEdits.empty()) {
+            Fields form;
+            for (const auto &edit : result.panelTextEdits) form.emplace_back(edit.control, quote(edit.value));
+            out.data.emplace_back("panel_inputs", object(form));
+        }
     } else if (c.name == "spd-decode") {
         std::vector<std::uint8_t> bytes; out.error = platform::readBoundedFile(c.path, bytes);
         out.data.push_back({"spd", spd(c.path, bytes, out.error)});
@@ -1781,6 +2161,7 @@ Result execute(const Command &c, const BackendFactory &factory) {
         const int error = service.transaction([&](HardwareSession &s) { out = hardware(c, s); return out.error; }, int(c.timeout));
         if (error) out.error = error;
     }
+    if (instance) out.data.emplace_back("requested_apob_instance", number(*instance));
     return out;
 }
 const char *help = R"HELP(octool-cli: Linux x86_64, no Qt or display server required
@@ -1789,10 +2170,25 @@ Usage: octool-cli COMMAND [OPTIONS]
   diagnose                         OS/CPU affinity/driver presence, no device open
   inventory                        BIOS, hwmon and bound-driver DDR4/DDR5 SPD
   spd-decode --file PATH            Decode a bounded offline SPD file
-  amd-topology-decode --file PATH   Decode an APOB record or unique-record container (reference layout)
-  amd-core-status-decode --file PATH
+  board-panel-decode --file PATH    Replay W790, W890, WRX90E, TRX50, Z790, X870E or shared panel captures offline
+      [--faon-ll TEXT] [--ehv-ll TEXT]  Override W790 second Apply inputs
+      [--faon-ocp TEXT] [--ehv-ocp TEXT]  Override W790 FAON/EHV OCP inputs
+      [--vcore-ocp TEXT] [--fivra-ocp TEXT]  Override W790 VCore/FIVRA OCP inputs
+      [--panel-edit CONTROL=VALUE]  Override a control exposed by an editable panel (repeatable)
+      [--pch-v082 TEXT] [--pch-v105 TEXT] [--vnn-main TEXT]  Override W790 voltage rail inputs
+      [--read-tmc-grid]  Read TMC cells in the simulated EC grid after TR5 first Apply
+      [--vcore0 TEXT] [--vcore1 TEXT]  Simulate a TR5 load-line edit starting from the capture
+      [--vcore0-value TEXT] [--core0-offset TEXT] [--enable on|off]  Override TR5 first Apply inputs
+      [--field CONTROL=TEXT]  Override a captured first Apply edit by its original Qt name (repeatable)
+  amd-topology-decode --file PATH [--apob-instance ID] [--descriptor-hob HOB_LIST]
+    Decode a raw APOB record or select one record from a reference-layout container.
+    Instance IDs are raw unsigned 32-bit values in decimal or hexadecimal.
+    Complete descriptor HOB lists also report the first core-status and descriptor GUID matches.
+  amd-core-status-decode (--file HOB | --hob-list LIST) [--pm-version 0x620105|0x620205 [--pm-file PATH [--pm-row 0..17 | --pm-target-row 0..11]]]
     Decode an exact 528-byte Granite reference core-status GUID HOB offline.
-    Stored fuse/runtime masks and three-state core bits only; no PM/physical/OS binding.
+    Display stored fuse/runtime masks and three-state core bits. Optionally
+    project reference PM storage slots from the presence mask and supplied version.
+    Complete HOB lists include both GUID lookup traces and their selected records.
   cpu --cpu N                      CPU identity
   register-read --space msr --cpu N --address A
   register-read --space mmio --address A --width 1|2|4|8
@@ -1847,9 +2243,12 @@ Usage: octool-cli COMMAND [OPTIONS]
   amd-pbo-capabilities --cpu N [--platform shimada|granite-ridge]
   amd-curve-shaper-read --cpu N --platform granite-ridge
     Read the 5x3 saved count-offset table on exact SMU 98.84.0; no anchors or baseline.
-  amd-curve-shaper-preview --file PATH [--mp5-file PATH]
-    Preview counts from a 1428-byte Granite SMU 98.84.0 configuration payload offline.
+  amd-curve-shaper-preview (--file PATH | --save-area PATH | --smu-local PATH) [--mp5-file PATH] [--host-config PATH]
+    Preview counts from a Granite SMU 98.84.0 configuration (1428 bytes), save-area slot 5 or SMU-local image.
+    For --smu-local, file byte zero is local address zero. Supply 0x13a58 bytes through 1 MiB for the callback gate.
     Optionally compare against a 60-byte MP5 receiver table.
+    With --smu-local, --host-config compares the host upload prefix and all 15 baseline and saved counts.
+    File contents alone cannot establish a common boot.
   amd-curve-shaper-set --cpu N --platform granite-ridge --tier 0..4 --counts LOW,MID,HIGH --expect-words W0,W1,W2,W3,W4 --expect-caps RAW --apply
     Each count and all 15 previous offsets must be -50..30. Compare all five words
     from a fresh read and the complete capability word. PBO available / manual OC off.
@@ -1895,8 +2294,9 @@ Usage: octool-cli COMMAND [OPTIONS]
     ascending core order. CO counts, not mV. Recheck and readback per core;
     stop on first failure, report partial completion, no retry or rollback.
   amd-topology (--cpu N | --all-cpus) [--l3]
-  amd-topology --all-cpus --apob FILE [--l3]
+  amd-topology --all-cpus --apob FILE [--apob-instance 0] [--l3]
     Compare a reference APOB record/container with available OS CPUs via CPUID.
+    Select instance 0 explicitly when the container has multiple instances.
     Model 44h SMT2 reference only; reports unmatched APICs/CPUs. Matching does
     not verify record origin, installed provider, physical targets or PM slots.
   amd-pm-read [--bclk-mhz N]        Read an already installed ryzen_smu driver
@@ -1976,8 +2376,9 @@ tuning application concurrently; transaction locks are local to this process.
 )HELP";
 }
 int run(const std::vector<std::string> &args, std::ostream &out, const BackendFactory &factory) {
-    if (args.empty() || (args.size() == 1 && (args[0] == "--help" || args[0] == "help"))) { out << help; return 0; }
+    if (args.empty() || (args.size() == 1 && (args[0] == "--help" || args[0] == "help"))) { out << help << r8HelpAppendix(); return 0; }
     if (args.size() == 1 && args[0] == "--version") { out << OCTOOL_VERSION << '\n'; return 0; }
+    if (isR8Command(args[0])) return runR8Command(args, out, factory);
     Result result; std::string detail; int code = 0;
     try {
         const auto command = parse(args); result = execute(command, factory);

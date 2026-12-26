@@ -1,0 +1,18 @@
+{
+  "format": "octool-intel-adl-primary-v1",
+  "cpu": "intel-06_b7",
+  "host_bridge": "8086:a700",
+  "rtl": [
+    "0xff19ff1919ff19ff",
+    "0x1919191919191900",
+    "0x2219191919191919",
+    "0xffffffffffffffff"
+  ],
+  "selected_row": 0,
+  "transactions": [
+    {"field": "TCL",  "request": "0x8003111e00000000", "reads": ["0x8000000000000000", "0x0000000000350000"]},
+    {"field": "tRCD", "request": "0x8003071e00000000", "reads": ["0x0000000002a80000"]},
+    {"field": "tRP",  "request": "0x8003061e00000000", "reads": ["0x0000000000000039"]},
+    {"field": "tRAS", "request": "0x8003071e00000000", "reads": ["0x0000000000051800"]}
+  ]
+}

@@ -1,0 +1,352 @@
+{
+  "elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "analysis_view_sha256": "c96490cf35f57bf278ca11d9a2e59a29f20ed6590d27886861b7a616b756a281",
+  "analysis_view": "Synthetic PE64 header and six byte-identical ranges from the original ELF. Each range retains its original virtual address. No original or derived application process executed.",
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.1.4"
+  },
+  "rea_version": "6.7.0",
+  "tools": [
+    "open_binary",
+    "binary_session",
+    "read_function_instructions",
+    "analyze_function",
+    "close_binary"
+  ],
+  "method": "The analyst seeded addresses from the original ELF symbol table. The instruction excerpts come from REA/Ghidra. Bytes and symbol extents are checked against the pinned ELF. Qt text, the native SysV calling convention, and printed values come from the original ELF replay.",
+  "view_ranges": [
+    {
+      "elf_start_va": "0x23b000",
+      "end_va_exclusive": "0x23c000",
+      "view_file_offset": "0x1000",
+      "sha256": "0b6de3034ca8a4e4dbc7c7dd8f9fda30f662c07eac3033631ebf129b8fd8b68b"
+    },
+    {
+      "elf_start_va": "0x290000",
+      "end_va_exclusive": "0x292000",
+      "view_file_offset": "0x2000",
+      "sha256": "259dc3ab88a561ad179973bf6e05838036d200601ae500867796239f1b7517f8"
+    },
+    {
+      "elf_start_va": "0x304000",
+      "end_va_exclusive": "0x308000",
+      "view_file_offset": "0x4000",
+      "sha256": "a4c2b0c10d092ec9cabe9a573d69f8ff86a6bcea534f7db2f4c112e74cc63091"
+    },
+    {
+      "elf_start_va": "0x4b3000",
+      "end_va_exclusive": "0x4b4000",
+      "view_file_offset": "0x8000",
+      "sha256": "9174a8779bdd1825bad349b0891144f2f6692ca7205a0510e21ee00f85521620"
+    },
+    {
+      "elf_start_va": "0x4b9000",
+      "end_va_exclusive": "0x4ba000",
+      "view_file_offset": "0x9000",
+      "sha256": "5e2b19a33ba7822e3b6b46b4a8ca53d57954db535f2c280a895f0c8a9623c0ac"
+    },
+    {
+      "elf_start_va": "0x6a7000",
+      "end_va_exclusive": "0x6aa000",
+      "view_file_offset": "0xa000",
+      "sha256": "1a7cf8ee308367f3e9dc68bf49f6019022395644ca5930c1cf66742dfbbf5fa8"
+    }
+  ],
+  "function_instruction_results": [
+    {
+      "elf_symbol": "adl_timings_refresh",
+      "elf_va": "0x6a7ce0",
+      "instructions": [
+        {
+          "va": "0x6a7f4e",
+          "elf_bytes": "e86df67100",
+          "rea_ghidra": "CALL 0x00dc75c0"
+        },
+        {
+          "va": "0x6a7f60",
+          "elf_bytes": "80bbe800000000",
+          "rea_ghidra": "CMP byte ptr [RBX + 0xe8], 0x0"
+        },
+        {
+          "va": "0x6a7f67",
+          "elf_bytes": "7437",
+          "rea_ghidra": "JZ 0x006a7fa0"
+        },
+        {
+          "va": "0x6a7fa4",
+          "elf_bytes": "4839c2",
+          "rea_ghidra": "CMP RDX, RAX"
+        },
+        {
+          "va": "0x6a7fa7",
+          "elf_bytes": "0f8670090000",
+          "rea_ghidra": "JBE 0x006a891d"
+        },
+        {
+          "va": "0x6a7fad",
+          "elf_bytes": "0fb61401",
+          "rea_ghidra": "MOVZX EDX, byte ptr [RCX + RAX*0x1]"
+        },
+        {
+          "va": "0x6a7fc3",
+          "elf_bytes": "e8e8c3c5ff",
+          "rea_ghidra": "CALL 0x003043b0"
+        },
+        {
+          "va": "0x6a85a2",
+          "elf_bytes": "e8c9547900",
+          "rea_ghidra": "CALL 0x00e3da70"
+        }
+      ],
+      "rea_evidence_id": "ev_f12a1ff730625b810df60d2efac2b77645e7984c9729a950c0344255f912afbd",
+      "ghidra_instructions_within_elf_symbol": 558
+    },
+    {
+      "elf_symbol": "adl_channel_prescence",
+      "elf_va": "0x290eb0",
+      "instructions": [
+        {
+          "va": "0x290f21",
+          "elf_bytes": "48b820e0000020e00000",
+          "rea_ghidra": "MOV RAX, 0xe0200000e020"
+        },
+        {
+          "va": "0x290f39",
+          "elf_bytes": "48b824e0000024e00000",
+          "rea_ghidra": "MOV RAX, 0xe0240000e024"
+        },
+        {
+          "va": "0x290fa4",
+          "elf_bytes": "48b820e8000020e80000",
+          "rea_ghidra": "MOV RAX, 0xe8200000e820"
+        },
+        {
+          "va": "0x291039",
+          "elf_bytes": "48b820e0010020e00100",
+          "rea_ghidra": "MOV RAX, 0x1e0200001e020"
+        },
+        {
+          "va": "0x2910ce",
+          "elf_bytes": "48b820e8010020e80100",
+          "rea_ghidra": "MOV RAX, 0x1e8200001e820"
+        },
+        {
+          "va": "0x2917dc",
+          "elf_bytes": "e8bff6f9ff",
+          "rea_ghidra": "CALL 0x00230ea0"
+        },
+        {
+          "va": "0x291814",
+          "elf_bytes": "e8a7852200",
+          "rea_ghidra": "CALL 0x004b9dc0"
+        },
+        {
+          "va": "0x291819",
+          "elf_bytes": "3dff000000",
+          "rea_ghidra": "CMP EAX, 0xff"
+        },
+        {
+          "va": "0x291820",
+          "elf_bytes": "83f819",
+          "rea_ghidra": "CMP EAX, 0x19"
+        },
+        {
+          "va": "0x291825",
+          "elf_bytes": "498b7510",
+          "rea_ghidra": "MOV RSI, qword ptr [R13 + 0x10]"
+        }
+      ],
+      "rea_evidence_id": "ev_ac5401e2b209cf416999e1502503e156965af212b8754e87395039bed78a5349",
+      "ghidra_instructions_within_elf_symbol": 640
+    },
+    {
+      "elf_symbol": "timings_adl3",
+      "elf_va": "0x3043b0",
+      "instructions": [
+        {
+          "va": "0x3049d4",
+          "elf_bytes": "41b804000000",
+          "rea_ghidra": "MOV R8D, 0x4"
+        },
+        {
+          "va": "0x3049da",
+          "elf_bytes": "b903000000",
+          "rea_ghidra": "MOV ECX, 0x3"
+        },
+        {
+          "va": "0x3049e2",
+          "elf_bytes": "be17000000",
+          "rea_ghidra": "MOV ESI, 0x17"
+        },
+        {
+          "va": "0x3049e7",
+          "elf_bytes": "e81466f3ff",
+          "rea_ghidra": "CALL 0x0023b000"
+        },
+        {
+          "va": "0x304a06",
+          "elf_bytes": "4c8d25ae6b2e01",
+          "rea_ghidra": "LEA R12, [0x15eb5bb]"
+        },
+        {
+          "va": "0x304a43",
+          "elf_bytes": "83436c01",
+          "rea_ghidra": "ADD dword ptr [RBX + 0x6c], 0x1"
+        },
+        {
+          "va": "0x304a9d",
+          "elf_bytes": "8b736c",
+          "rea_ghidra": "MOV ESI, dword ptr [RBX + 0x6c]"
+        },
+        {
+          "va": "0x304aa3",
+          "elf_bytes": "e88881e4ff",
+          "rea_ghidra": "CALL 0x0014cc30"
+        },
+        {
+          "va": "0x305c3a",
+          "elf_bytes": "488d35f7ad2c01",
+          "rea_ghidra": "LEA RSI, [0x15d0a38]"
+        },
+        {
+          "va": "0x305cb5",
+          "elf_bytes": "48b80600000006000000",
+          "rea_ghidra": "MOV RAX, 0x600000006"
+        },
+        {
+          "va": "0x305d20",
+          "elf_bytes": "48b90c00000008000000",
+          "rea_ghidra": "MOV RCX, 0x80000000c"
+        },
+        {
+          "va": "0x305f15",
+          "elf_bytes": "448b02",
+          "rea_ghidra": "MOV R8D, dword ptr [RDX]"
+        },
+        {
+          "va": "0x305f22",
+          "elf_bytes": "8b4a04",
+          "rea_ghidra": "MOV ECX, dword ptr [RDX + 0x4]"
+        },
+        {
+          "va": "0x305f30",
+          "elf_bytes": "e8cb50f3ff",
+          "rea_ghidra": "CALL 0x0023b000"
+        },
+        {
+          "va": "0x305fbe",
+          "elf_bytes": "8b736c",
+          "rea_ghidra": "MOV ESI, dword ptr [RBX + 0x6c]"
+        },
+        {
+          "va": "0x305fc4",
+          "elf_bytes": "e8676ce4ff",
+          "rea_ghidra": "CALL 0x0014cc30"
+        }
+      ],
+      "rea_evidence_id": "ev_bf122e06d7f119b41f62abd0e892b5ea1e5ac8ad6247f7a5ff6c670939febb0c",
+      "ghidra_instructions_within_elf_symbol": 2648
+    },
+    {
+      "elf_symbol": "getval_frommem2",
+      "elf_va": "0x23b000",
+      "instructions": [
+        {
+          "va": "0x23b00d",
+          "elf_bytes": "bf50010000",
+          "rea_ghidra": "MOV EDI, 0x150"
+        },
+        {
+          "va": "0x23b014",
+          "elf_bytes": "48c1e608",
+          "rea_ghidra": "SHL RSI, 0x8"
+        },
+        {
+          "va": "0x23b018",
+          "elf_bytes": "48c1e210",
+          "rea_ghidra": "SHL RDX, 0x10"
+        },
+        {
+          "va": "0x23b029",
+          "elf_bytes": "81ca1e000080",
+          "rea_ghidra": "OR EDX, 0x8000001e"
+        },
+        {
+          "va": "0x23b057",
+          "elf_bytes": "e8c4461300",
+          "rea_ghidra": "CALL 0x0036f720"
+        },
+        {
+          "va": "0x23b067",
+          "elf_bytes": "e864471300",
+          "rea_ghidra": "CALL 0x0036f7d0"
+        },
+        {
+          "va": "0x23b072",
+          "elf_bytes": "792b",
+          "rea_ghidra": "JNS 0x0023b09f"
+        },
+        {
+          "va": "0x23b074",
+          "elf_bytes": "bb64000000",
+          "rea_ghidra": "MOV EBX, 0x64"
+        },
+        {
+          "va": "0x23b08f",
+          "elf_bytes": "83eb01",
+          "rea_ghidra": "SUB EBX, 0x1"
+        },
+        {
+          "va": "0x23b092",
+          "elf_bytes": "e839471300",
+          "rea_ghidra": "CALL 0x0036f7d0"
+        },
+        {
+          "va": "0x23b09d",
+          "elf_bytes": "78e1",
+          "rea_ghidra": "JS 0x0023b080"
+        },
+        {
+          "va": "0x23b09f",
+          "elf_bytes": "4529f5",
+          "rea_ghidra": "SUB R13D, R14D"
+        },
+        {
+          "va": "0x23b0af",
+          "elf_bytes": "d3eb",
+          "rea_ghidra": "SHR EBX, CL"
+        },
+        {
+          "va": "0x23b0b1",
+          "elf_bytes": "e80a822700",
+          "rea_ghidra": "CALL 0x004b32c0"
+        },
+        {
+          "va": "0x23b0b6",
+          "elf_bytes": "21d8",
+          "rea_ghidra": "AND EAX, EBX"
+        }
+      ],
+      "rea_evidence_id": "ev_ee0d90766cc1e0ee0f9f70fba0339283fd7435fda6cc6f8d24366355d0ddf52e",
+      "ghidra_instructions_within_elf_symbol": 63
+    }
+  ],
+  "getval_frommem2_analysis": {
+    "rea_evidence_id": "ev_53abcf9aa74f393c0e9d6db4c8108884e243396015f88055f6303de89ee016c1",
+    "observed_blocks": 9,
+    "known_callees": [
+      "0x4b32c0"
+    ],
+    "unresolved_call_sites": [
+      "0x23b057",
+      "0x23b067",
+      "0x23b092",
+      "0x23b0d5",
+      "0x23b0f6",
+      "0x23b10f"
+    ]
+  },
+  "limits": "The view omits Qt, libc and environment-specific low-level helper targets. Ghidra can extend a body past its ELF symbol size. Only listed anchors within the pinned ELF symbol are used."
+}

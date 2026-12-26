@@ -1,0 +1,119 @@
+{
+  "source": "octool",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "original_identity": {
+    "tool": "inspect_artifact",
+    "evidence_id": "ev_15df51632c104fbdd74fb36bf8054ae5223c33e8b8575c5ae7b20137c283af45"
+  },
+  "scope": "Original ELF bytes in a sparse, static PE view at identical VAs. PE headers and exports are synthetic. Calling convention and signatures must be assessed against the original ELF.",
+  "view_sha256": "28c99ca2a92490d77a8623e8c497a6b34ed79e66df638cdc8f31e5ed01dd44f0",
+  "rebuild": "analysis/tools/replay-trx50-full-refresh.py --elf <ELF> --rea-view <project-local view.dll>",
+  "provider": {
+    "rea": "7.0.0",
+    "ghidra": "12.2"
+  },
+  "functions": [
+    {
+      "va": "0x9cd670",
+      "instruction_count": 646,
+      "evidence_id": "ev_ac44248b7ec3678c81ad6d37907ea8ead2714cde34a43d55b0f0ca432ba0ab89",
+      "observed_instructions": [
+        "0x9cd6a3: CALL 0x003a52b0",
+        "0x9cd6ce: CALL 0x00ddc840",
+        "0x9cd6fc: CALL 0x003a51e0",
+        "0x9cd727: CALL 0x00ddc840",
+        "0x9cd76b: CALL 0x004b2950",
+        "0x9cd818: CALL 0x004b2950",
+        "0x9cd8c5: CALL 0x004b2950",
+        "0x9cd97d: CALL 0x004b2950",
+        "0x9cda35: CALL 0x004b2950",
+        "0x9cda78: MOV dword ptr [RSP + 0x14], 0x44c",
+        "0x9cda9b: MULSD XMM0, qword ptr [0x01620910]",
+        "0x9cdab7: CALL 0x004b2950",
+        "0x9cdac6: CALL 0x003a4180",
+        "0x9cdae3: LEA EAX, [RDX + RDX*0x4 + 0x3e8]",
+        "0x9cdaee: CALL 0x003a4180",
+        "0x9cdb04: LEA EAX, [RAX + RAX*0x1 + 0x708]",
+        "0x9cdb4e: CALL 0x003ad020",
+        "0x9cdb5a: CALL 0x003ad020",
+        "0x9cdb90: CALL 0x00dd6610",
+        "0x9cdbd9: CALL 0x00dd6610",
+        "0x9cdc23: CALL 0x00dd6610",
+        "0x9cdc6d: CALL 0x00dd6610",
+        "0x9cdcb7: CALL 0x00dd6610",
+        "0x9cdd01: CALL 0x00dd6610",
+        "0x9cdd4b: CALL 0x00dd6610",
+        "0x9cdd7f: MOV ESI, 0x960",
+        "0x9cdd96: CALL 0x00dd6610",
+        "0x9cdde0: CALL 0x00dd6610",
+        "0x9cde2a: CALL 0x00dd6610",
+        "0x9cde74: CALL 0x00dd6610",
+        "0x9cdebe: CALL 0x00dd6610",
+        "0x9cdf0b: CALL 0x00dd6610",
+        "0x9cdf58: CALL 0x00dd6610",
+        "0x9cdf8d: CALL 0x004b2920",
+        "0x9cdfa0: TEST AL, 0x8",
+        "0x9cdfa9: CALL 0x00dbc390",
+        "0x9cdff2: CALL 0x00dbc390"
+      ]
+    },
+    {
+      "va": "0x9ce260",
+      "instruction_count": 81,
+      "evidence_id": "ev_ee56bd6da778b5f6e287be04d367b6b929210860ba8bf5e6bf626390c4b26ea4",
+      "observed_instructions": [
+        "0x9ce293: MOV byte ptr [RBP + 0x30], 0x0",
+        "0x9ce318: MOV EDI, 0xd2",
+        "0x9ce31d: CALL 0x003a3cb0",
+        "0x9ce32b: MOV EDI, 0x6c",
+        "0x9ce330: CALL 0x003a3cb0",
+        "0x9ce339: MOV byte ptr [RBP + 0x30], 0x1",
+        "0x9ce340: CALL 0x009cd670",
+        "0x9ce373: MOV RDI, qword ptr [RAX + 0x188]",
+        "0x9ce37a: CALL 0x00d2b8d0",
+        "0x9ce38b: MOV RDI, qword ptr [RAX + 0x160]",
+        "0x9ce392: CALL 0x00d2b8d0"
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "start": "0x9ce3e0",
+      "goal": "0x9cd670",
+      "status": "reached",
+      "evidence_id": "ev_56a747cca713c1a43713c5162d534643667117d083a0041118d7bd0946297ce5"
+    },
+    {
+      "start": "0x9cd670",
+      "goal": "0xdd6610",
+      "status": "reached",
+      "evidence_id": "ev_2a5cdb5480154092c4cfca6e1062c8cdc1907879664417c8b4cfadb5ff5b8d2f"
+    },
+    {
+      "start": "0x9cd670",
+      "goal": "0xddc840",
+      "status": "reached",
+      "evidence_id": "ev_e324889bff0b8f77563352157c83fb189d819b59a2c4485fa809efc9f5c77c09"
+    },
+    {
+      "start": "0x9cd670",
+      "goal": "0xdbc390",
+      "status": "reached",
+      "evidence_id": "ev_2484c4fafb347b3f00e2b386a750630c379d550948cab186fcd124c6c0589690"
+    },
+    {
+      "start": "0x9cd670",
+      "goal": "0x3ad020",
+      "status": "reached",
+      "evidence_id": "ev_58b1935f27d728cc493d3854434ee4005d83333c32e2212e2ad629984d6bc8ad"
+    }
+  ],
+  "function_analysis": {
+    "operation": "inspect_analysis_view",
+    "evidence_id": "ev_1a0ebb8836122779d2aeca5993d10a9458f225cd803943eaf6fe0bb677e78682"
+  },
+  "native_ui_trace": {
+    "operation": "trace_native_ui_action",
+    "evidence_id": "ev_6231c207ca1002fc3b0c747535084bdb215acbed358e20eae1d7beee46784c00"
+  }
+}

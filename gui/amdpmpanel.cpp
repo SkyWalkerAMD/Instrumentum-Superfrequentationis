@@ -2,6 +2,7 @@
 #include "amdpmpanel.h"
 #include "core/amd_pm_native.h"
 #include "core/amd_granite_mapping.h"
+#include "core/r7_x870e_b.h"
 #include "platform/linux_amd_pm.h"
 #include "platform/linux_inventory_native.h"
 #include <QApplication>
@@ -299,8 +300,17 @@ void AmdPmPanel::present(const AmdPmSnapshot &s, const QString &source) {
     const QSignalBlocker a(version_), b(scale_), c(bclk_);
     const int index = version_->findData(s.version); version_->setCurrentIndex(index < 0 ? 0 : index);
     scale_->setChecked(s.options.hasBclk); bclk_->setText(s.options.hasBclk ? QString::number(s.options.bclkMHz, 'g', 17) : QString());
-    metadata_->setText(QString("Table %1 | captured %2 / expected %3 bytes | no table checksum")
-        .arg(hex(s.version)).arg(qulonglong(s.capturedBytes)).arg(qulonglong(s.expectedBytes)));
+    QString metadata = QString("Table %1 | captured %2 / expected %3 bytes | no table checksum")
+        .arg(hex(s.version)).arg(qulonglong(s.capturedBytes)).arg(qulonglong(s.expectedBytes));
+    if (s.graniteRidge && s.commonPowerTag.byteCount) {
+        const auto &tag = s.commonPowerTag;
+        metadata += QString(" | PM word 295 %1 | firmware label %2")
+            .arg(QString::fromStdString(tag.bytesHex),
+                 tag.label.empty() ? QString("unknown") : QString("'%1'").arg(QString::fromStdString(tag.label)));
+    }
+    const auto services = granitePmCommonWordsSummary(s.commonServiceWords);
+    if (!services.empty()) metadata += " | " + QString::fromStdString(services);
+    metadata_->setText(metadata);
     showFields(); copy_->setEnabled(!s.fields.empty());
     QString status = source;
     if (s.error) status += "\n" + QString::fromStdString(s.detail) + " (" + QString::fromLocal8Bit(std::strerror(-s.error)) + ")";
@@ -325,7 +335,8 @@ void AmdPmPanel::showFields() {
         if (index == 16 && f.group != "granite_target_config" && f.group != "granite_local_config") continue;
         if (index >= 2 && index < 14 && f.group != groups[index-2]) continue;
         const int row = table_->rowCount(); table_->insertRow(row);
-        const QString state = f.error ? "Non-finite stored value" : f.scaleError ? "Clock scaling out of range" :
+        QString state = f.error ? "Non-finite stored value" : f.scaleError ? "Clock scaling out of range" :
+            f.group == GranitePmPolicyPublicationGroup ? granitePmPolicyPublicationStatus(f) :
             f.producerKind=="model" ? "Model output; unit unverified" :
             f.alternativeConfigurationInputs ? "Configuration mirror; may retain old value" :
             f.producerKind=="configuration" ? "Configuration mirror; unit unverified" :
@@ -355,13 +366,20 @@ void AmdPmPanel::showFields() {
                 label += "]";
             }
         }
+        const auto counterStatus = granitePmCounterRateStatus(s.counterRatesComparison, f);
+        if (!counterStatus.empty()) {
+            const QString detail = QString::fromStdString(counterStatus);
+            if (f.error || f.scaleError) state += ". " + detail;
+            else state = detail;
+        }
         const QStringList values{label, f.error ? "Unavailable" : number(f.value), original && f.unitEvidence.empty() ? QString("Unverified") : QString::fromStdString(f.unit),
             f.scaled ? number(f.scaledValue) : QString("—"), hex(f.raw), hex(f.offset), state};
         for (int col = 0; col < values.size(); ++col) table_->setItem(row, col, new QTableWidgetItem(values[col]));
         if (!f.producerNote.empty()) {
             QString note=QString::fromStdString(f.producerNote);
             if(f.producerSourceAddress) {
-                const bool smu=f.group=="granite_target_config" || f.group=="granite_local_config";
+                const bool smu = f.group == "granite_target_config" || f.group == "granite_local_config" ||
+                                 f.group == GranitePmPolicyPublicationGroup;
                 note += QString(smu?"\nReference SMU-local producer: ":"\nReference MP5-local producer: ")+hex(f.producerSourceAddress);
                 if(!f.counterSourceAddresses.empty()) {
                     QStringList addresses;

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "first-apply",
+  "inputs": {
+    "ec_selector0": [1, 2, 1, 0, 7],
+    "enable_ec": {"58": 66, "5c": 167, "59": 103, "5d": 243},
+    "edits": {},
+    "checked": true,
+    "enable_write_capture": {"reg": 92, "stage": 3, "busy_replies": 8, "ready_status": null},
+    "full_refresh": {
+      "responds_at_d2": false,
+      "prior_display": {"d1_5": "100.25", "d1_6": "99.5", "checkBox": "true"}
+    }
+  }
+}

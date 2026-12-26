@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "mb-voltage-apply",
+  "inputs": {
+    "source_build": "linux-1506",
+    "edits": {"lineEdit": "1800", "lineEdit_2": "1819", "lineEdit_3": "1004", "lineEdit_4": "1809"},
+    "readbacks": {
+      "vcore": [161, 91, 128, 32],
+      "fivra": [110, 52, 134, 32],
+      "faon": [49, 206, 145, 176],
+      "ehv": [88, 167, 131, 224]
+    },
+    "prior_labels": {"label_8": "1760", "label_9": "1820", "label_10": "965", "label_11": "1790"}
+  }
+}

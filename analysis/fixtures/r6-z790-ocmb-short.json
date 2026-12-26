@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "board": "z790",
+  "pci_vendor": 32902,
+  "action": "ocmb-ratio-read",
+  "inputs": {
+    "pci_device": 42752,
+    "hedt_bdf": -1,
+    "view": "panel",
+    "ordinal": 0,
+    "groups": [
+      1
+    ],
+    "targets": [
+      4294967295
+    ],
+    "reads": [
+      {
+        "transfer_result": 1,
+        "transfer_word": "0x000000000000002a",
+        "stack_seed": null
+      }
+    ]
+  }
+}

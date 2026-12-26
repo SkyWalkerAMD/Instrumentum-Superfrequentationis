@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "platform": "ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "smu_version": "98.84.0",
+  "track": "B",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "legacy_quirk": [
+    "x870e_mp5_shaper_commit_ignores_tier_history",
+    "x870e_apob_descriptor_size_ignored"
+  ],
+  "evidence": {
+    "original": "docs/validation/r5-x870e-b-rea.json",
+    "replay": "analysis/tools/replay-r5-x870e-b.py",
+    "smu_sender": "0x2ab74",
+    "mp5_receiver": "0x2a048",
+    "mp5_point_store": "0x2a07b",
+    "mp5_commit_bit_test": "0x2a052",
+    "mp5_rebuild_calls": ["0x2a055", "0x2a058"]
+  },
+  "descriptor_hob": {
+    "original_observations": "docs/validation/r5-x870e-adversarial.json",
+    "replay": "analysis/tools/check-r5-x870e-adversarial.py",
+    "provider_a_support_and_pointer_rva": ["0x2c11", "0x2c1a"],
+    "provider_b_support_and_pointer_rva": ["0x2b81", "0x2b8a"],
+    "existing_r4_legacy_quirk": "x870e_apob_descriptor_size_ignored",
+    "gui": "AMD tuning / firmware topology / Compare APOB descriptor HOB…",
+    "cli": "amd-topology-decode --file analysis/fixtures/granite-apob-pair-r4.apob --descriptor-hob analysis/fixtures/granite-apob-prefix-pointer-short-r5.hoblist",
+    "hob_bytes": 44,
+    "hob_sha256": "84107e9ac9748ea959e800128ec3849c9a7c37fc24351150700e0b413c9c61ef",
+    "container_sha256": "34d688f17d803656c6c09f6278603a52102caf75039b61324ab9b578dccc6d27",
+    "shared_core_result": {
+      "error": -22,
+      "descriptor_found": false,
+      "captured_bytes": 488,
+      "same_boot_verified": false,
+      "pointer_dereferenced": false,
+      "descriptor_prefix": {
+        "offset": 8,
+        "hob_length": 40,
+        "captured_bytes": 36,
+        "guid": "30b174f3-7712-4cca-bd13-d0b8a8801997",
+        "support_byte": 128,
+        "declared_bytes": 4294967295,
+        "pointer": null,
+        "provider_support_gate": "pointer_missing"
+      }
+    },
+    "interpretation": "The parser requires an entire matching GUID. It bounds each field by both the available file prefix and the declared HOB extent. Bytes from a following descriptor cannot complete an incomplete field. The two original DXE providers test support first and read all eight pointer bytes only for nonzero support. The declared APOB byte count remains independently observable in the file. A complete pointer in a short extended HOB describes captured bytes and is never dereferenced."
+  },
+  "entry": {
+    "gui": "AMD tuning / Curve Shaper / SMU local memory (base 0) / Compare with MP5 table…",
+    "cli": "amd-curve-shaper-preview --smu-local SMU-LOCAL.bin --mp5-file analysis/fixtures/granite-shaper-mp5-partial-r5.bin",
+    "fields": ["mp5_tier_match_masks", "mp5_max_possible_completed_tiers", "mp5_matched_points"]
+  },
+  "fixture": {
+    "smu_local_qcompress": "analysis/fixtures/granite-shaper-upload-local.qz",
+    "smu_local_raw_bytes": 80472,
+    "smu_local_raw_sha256": "5266293b45e92a8561d6f8d900f7407c9801e433f67c6b73b61d2adba11e5d1b",
+    "mp5_file": "analysis/fixtures/granite-shaper-mp5-partial-r5.bin",
+    "mp5_bytes": 60,
+    "mp5_sha256": "5ab77c77aa275fa2d1bf18aee7ae958788d8d6f023d7dab466da64219f8ff7b5",
+    "mp5_tier_match_masks": [7, 7, 1, 0, 0],
+    "mp5_matched_points": 7,
+    "compatible_completed_tier_counts": [0, 1, 2]
+  },
+  "simulation": {
+    "core_test": "gui/tests/r5_x870e_b_core_test.cpp",
+    "toolchains": [
+      "Windows x64 LLVM-MinGW Clang 23.1.7, -std=c++11 -O2 -Wall -Wextra -Werror -UNDEBUG",
+      "Windows x64 Microsoft MSVC 19.44, /EHsc /O2 /MD /W4 /WX /UNDEBUG"
+    ],
+    "all_point_match_patterns": 32768,
+    "bad_table_lengths": 61,
+    "noncanonical_binary32": 90,
+    "invalid_source_preview": 1,
+    "shaper_cases": 32920,
+    "hob_prefix_extent_support_offset_cases": 1476,
+    "hob_following_descriptor_controls": 32,
+    "hob_nonmatching_guid_controls": 16,
+    "hob_cases": 1524,
+    "passed": 34444,
+    "existing_core_regressions_per_toolchain": {
+      "r4_x870e_b_cases": 954,
+      "amd_granite_core_status_groups": 13
+    },
+    "failed": 0
+  },
+  "original_snapshot_comparison": {
+    "cli_reproducer": "analysis/tools/check-r5-x870e-shaper.py",
+    "windows_shared_core_comparisons": 70,
+    "unknown_initial_matrix_cases": 40,
+    "individual_store_snapshots": 15,
+    "immediate_rebuild_boundaries": 6,
+    "distinct_receiver_histories_with_identical_bytes": 7,
+    "partial_and_complete_examples": 2,
+    "distinct_mp5_tables": 36,
+    "failed": 0
+  },
+  "interpretation": [
+    "Bit p of tier t compares the forwarded source point (t,p) with the canonical signed-byte binary32 at MP5 byte offset 4*(5*p+t).",
+    "With an unknown initial matrix, one original in-order SMU transmission and no intervening writer, every completed-tier count from zero through the leading run of mask 7 is compatible with the bytes.",
+    "The receive handler tests the commit bit before the tier stores. A commit can invoke both rebuilds even at zero completed tiers. An all-matching matrix is also possible before a single receive.",
+    "Malformed or partial tables and invalid source previews publish no masks. A valid 60-byte table can contain separate stores from the same tier."
+  ],
+  "r6": "Compare the two model rebuild callees 0x29b14 and 0x29f9c with the same mixed receiver matrix and identical simulated fuse inputs."
+}

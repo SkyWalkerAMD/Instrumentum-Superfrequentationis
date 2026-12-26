@@ -1,0 +1,710 @@
+{
+  "scope": "Original Linux OCTool 1.5.06 instructions with mocked Qt, PCI and device operations. Every native assertion uses decodeBoardPanelCapture in one process.",
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "hardware_accessed": false,
+  "reproduce": {
+    "build_probe": "c++ -std=c++11 -Igui/core analysis/tools/r4-workstation-boundary-probe.cpp PATH_TO_LIBOCTOOL_CORE_A -o BOARD_PROBE",
+    "run": "python -B analysis/tools/replay-r4-workstation-boundary.py --elf ORIGINAL_ELF --probe BOARD_PROBE --check docs/validation/r4-boundary-w790-w890.json"
+  },
+  "spans": {
+    "original_menu": {
+      "elf_rva": "0x8f0120",
+      "length": 671,
+      "sha256": "5d3691d2b484555721a982411d547e85f9c132bb605d52a791075dc67aadebed"
+    },
+    "w790_ocp": {
+      "elf_rva": "0x3b86c0",
+      "length": 69,
+      "sha256": "3b2ac87d6694c174573fc91ab5c0977c60cf9f2a4b28e0c06b41cc434a381ff1"
+    },
+    "w790_rails_apply": {
+      "elf_rva": "0xa2d180",
+      "length": 2290,
+      "sha256": "f9f94a7792ee59b947f612fb5166dc1205a6629dad8c4171cd0bb50169779e0e"
+    },
+    "w890_constructor": {
+      "elf_rva": "0xa3ea90",
+      "length": 621,
+      "sha256": "a1cdfa5a055506c3177427d64e6aa2d1603ec74998823a1d7585e7f8fc4c9481"
+    },
+    "w890_vrm_refresh": {
+      "elf_rva": "0xa479d0",
+      "length": 4635,
+      "sha256": "f4bfc78c3297ab14b72add3677a37932dfa5ee4acb466b417a77fae4e50b6044"
+    }
+  },
+  "counts": {
+    "original_menu": 40,
+    "original_panel_bodies": 48,
+    "native_capture_by_group": {
+      "menu_and_capture": 160,
+      "interleaved_panel_state": 32,
+      "independent_mc_ec": 24,
+      "transport_exchange": 12,
+      "route_exchange": 8,
+      "missing_and_malformed_route": 36,
+      "valid_after_rejections": 4,
+      "wrong_controller_or_selector": 22,
+      "common_rails_refresh": 4
+    },
+    "native_total": 302
+  },
+  "menu": [
+    {
+      "vendor": "0x8086",
+      "gnr_sp": false,
+      "dmi": "Pro WS W790E-SAGE SE",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": false,
+      "dmi": "Pro WS W890E-SAGE SE",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": false,
+      "dmi": "WRX90E / TRX50",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": false,
+      "dmi": "",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": true,
+      "dmi": "Pro WS W790E-SAGE SE",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": true,
+      "dmi": "Pro WS W890E-SAGE SE",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": true,
+      "dmi": "WRX90E / TRX50",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0x8086",
+      "gnr_sp": true,
+      "dmi": "",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": false,
+      "dmi": "Pro WS W790E-SAGE SE",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": false,
+      "dmi": "Pro WS W890E-SAGE SE",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": false,
+      "dmi": "WRX90E / TRX50",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": false,
+      "dmi": "",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": true,
+      "dmi": "Pro WS W790E-SAGE SE",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": true,
+      "dmi": "Pro WS W890E-SAGE SE",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": true,
+      "dmi": "WRX90E / TRX50",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0x1af4",
+      "gnr_sp": true,
+      "dmi": "",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": false,
+      "dmi": "Pro WS W790E-SAGE SE",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": false,
+      "dmi": "Pro WS W890E-SAGE SE",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": false,
+      "dmi": "WRX90E / TRX50",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": false,
+      "dmi": "",
+      "windows": [
+        "w790_mb",
+        "w790_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f0171",
+        "0x8f01b4"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": true,
+      "dmi": "Pro WS W790E-SAGE SE",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": true,
+      "dmi": "Pro WS W890E-SAGE SE",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": true,
+      "dmi": "WRX90E / TRX50",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0xffff",
+      "gnr_sp": true,
+      "dmi": "",
+      "windows": [
+        "w890_mb",
+        "w890_vrm_module"
+      ],
+      "constructor_calls": [
+        "0x8f021a",
+        "0x8f025d"
+      ]
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": false,
+      "dmi": "Pro WS W790E-SAGE SE",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": false,
+      "dmi": "Pro WS W890E-SAGE SE",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": false,
+      "dmi": "WRX90E / TRX50",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": false,
+      "dmi": "",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": true,
+      "dmi": "Pro WS W790E-SAGE SE",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": true,
+      "dmi": "Pro WS W890E-SAGE SE",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": true,
+      "dmi": "WRX90E / TRX50",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1022",
+      "gnr_sp": true,
+      "dmi": "",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": false,
+      "dmi": "Pro WS W790E-SAGE SE",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": false,
+      "dmi": "Pro WS W890E-SAGE SE",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": false,
+      "dmi": "WRX90E / TRX50",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": false,
+      "dmi": "",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": true,
+      "dmi": "Pro WS W790E-SAGE SE",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": true,
+      "dmi": "Pro WS W890E-SAGE SE",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": true,
+      "dmi": "WRX90E / TRX50",
+      "windows": [],
+      "constructor_calls": []
+    },
+    {
+      "vendor": "0x1002",
+      "gnr_sp": true,
+      "dmi": "",
+      "windows": [],
+      "constructor_calls": []
+    }
+  ],
+  "interleaved_panels": [
+    {
+      "shared_byte": "0x0",
+      "w890_mb_addresses": [
+        "0xa0",
+        "0xb0",
+        "0xb4",
+        "0xac"
+      ],
+      "w790_ocp_labels": [
+        0,
+        4095
+      ],
+      "w790_rail_labels": [
+        820,
+        1050,
+        1020
+      ],
+      "w890_mc_dvid_nibbles": [
+        "0",
+        "0",
+        "15",
+        "15"
+      ],
+      "independent_mc_ec_address": "0xac",
+      "short_block_transaction": 5,
+      "supplied_bytes": 0,
+      "mc_setters_on_short": 0
+    },
+    {
+      "shared_byte": "0x1f",
+      "w890_mb_addresses": [
+        "0xa0",
+        "0xa4",
+        "0xa8",
+        "0xac"
+      ],
+      "w790_ocp_labels": [
+        31,
+        4064
+      ],
+      "w790_rail_labels": [
+        1130,
+        1080,
+        1020
+      ],
+      "w890_mc_dvid_nibbles": [
+        "15",
+        "1",
+        "0",
+        "14"
+      ],
+      "independent_mc_ec_address": "0xac",
+      "short_block_transaction": 7,
+      "supplied_bytes": 1,
+      "mc_setters_on_short": 0
+    },
+    {
+      "shared_byte": "0x20",
+      "w890_mb_addresses": [
+        "0xa0",
+        "0xb0",
+        "0xb4",
+        "0xac"
+      ],
+      "w790_ocp_labels": [
+        32,
+        4063
+      ],
+      "w790_rail_labels": [
+        1140,
+        1080,
+        1020
+      ],
+      "w890_mc_dvid_nibbles": [
+        "0",
+        "2",
+        "15",
+        "13"
+      ],
+      "independent_mc_ec_address": "0xac",
+      "short_block_transaction": 9,
+      "supplied_bytes": 2,
+      "mc_setters_on_short": 0
+    },
+    {
+      "shared_byte": "0x22",
+      "w890_mb_addresses": [
+        "0xa0",
+        "0xa4",
+        "0xa8",
+        "0xac"
+      ],
+      "w790_ocp_labels": [
+        34,
+        4061
+      ],
+      "w790_rail_labels": [
+        1160,
+        1080,
+        1020
+      ],
+      "w890_mc_dvid_nibbles": [
+        "2",
+        "2",
+        "13",
+        "13"
+      ],
+      "independent_mc_ec_address": "0xac",
+      "short_block_transaction": 11,
+      "supplied_bytes": 3,
+      "mc_setters_on_short": 0
+    },
+    {
+      "shared_byte": "0x46",
+      "w890_mb_addresses": [
+        "0xa0",
+        "0xa4",
+        "0xa8",
+        "0xac"
+      ],
+      "w790_ocp_labels": [
+        70,
+        4025
+      ],
+      "w790_rail_labels": [
+        1520,
+        1120,
+        1020
+      ],
+      "w890_mc_dvid_nibbles": [
+        "6",
+        "4",
+        "9",
+        "11"
+      ],
+      "independent_mc_ec_address": "0xac",
+      "short_block_transaction": 16,
+      "supplied_bytes": 0,
+      "mc_setters_on_short": 0
+    },
+    {
+      "shared_byte": "0x80",
+      "w890_mb_addresses": [
+        "0xa0",
+        "0xb0",
+        "0xb4",
+        "0xac"
+      ],
+      "w790_ocp_labels": [
+        128,
+        3967
+      ],
+      "w790_rail_labels": [
+        820,
+        1170,
+        1020
+      ],
+      "w890_mc_dvid_nibbles": [
+        "0",
+        "8",
+        "15",
+        "7"
+      ],
+      "independent_mc_ec_address": "0xac",
+      "short_block_transaction": 18,
+      "supplied_bytes": 1,
+      "mc_setters_on_short": 0
+    },
+    {
+      "shared_byte": "0xbc",
+      "w890_mb_addresses": [
+        "0xa0",
+        "0xa4",
+        "0xa8",
+        "0xac"
+      ],
+      "w790_ocp_labels": [
+        188,
+        3907
+      ],
+      "w790_rail_labels": [
+        220,
+        1230,
+        1020
+      ],
+      "w890_mc_dvid_nibbles": [
+        "12",
+        "11",
+        "3",
+        "4"
+      ],
+      "independent_mc_ec_address": "0xac",
+      "short_block_transaction": 20,
+      "supplied_bytes": 2,
+      "mc_setters_on_short": 0
+    },
+    {
+      "shared_byte": "0xff",
+      "w890_mb_addresses": [
+        "0xa0",
+        "0xa4",
+        "0xa8",
+        "0xac"
+      ],
+      "w790_ocp_labels": [
+        255,
+        3840
+      ],
+      "w790_rail_labels": [
+        -450,
+        1300,
+        1020
+      ],
+      "w890_mc_dvid_nibbles": [
+        "15",
+        "15",
+        "0",
+        "0"
+      ],
+      "independent_mc_ec_address": "0xac",
+      "short_block_transaction": 22,
+      "supplied_bytes": 3,
+      "mc_setters_on_short": 0
+    }
+  ],
+  "legacy_quirk": [
+    "w890_b4_probe_also_routes_b0",
+    "w790_rail_applied_after_refusal"
+  ],
+  "limits": "The W890 motherboard constructor stops at the next refresh call. The independent MC dialog runs with injected return vectors and separately with 24 simulated EC operations. Input rejection means unusable capture, not a reported original hardware failure.",
+  "r5": "Follow the four actual OCP reads in w890_mb::refresh for both B4-status branches. Use distinct B0 and B4 word replies to distinguish them from the independent VRM dialog."
+}

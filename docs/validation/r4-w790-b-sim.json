@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "platform": "W790",
+  "track": "B",
+  "hardware_accessed": false,
+  "action": "rails-apply",
+  "panel": "w790_mb",
+  "scope": "Three EC rail edits of the first Apply. Other controls in that slot remain empty in this capture.",
+  "original_evidence": {
+    "report": "docs/validation/r4-w790-b-rea.json",
+    "replay": "analysis/tools/replay-r4-w790-rail-apply.py",
+    "linux_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "linux_apply_rva": "0xa2d180",
+    "linux_refresh_rva": "0xa2c390",
+    "windows_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "windows_apply_rva": "0xd5b490",
+    "windows_refresh_rva": "0xd5b990"
+  },
+  "sources": {
+    "linux-1506": "Default. Signed comparison on the Qt uint32 result, unsigned directional subtraction and division by 10, followed by byte narrowing.",
+    "windows-1506": "All three unsigned requests above 1800 become 1800 before the offset calculation. The PE differential uses the Linux original Qt conversion at the Qt ABI boundary."
+  },
+  "controls": [
+    {"edit": "lineEdit_6", "label": "label_13", "caption": "PCH_V082", "address": 34, "command": 1, "baseline": 820},
+    {"edit": "lineEdit_7", "label": "label_14", "caption": "PCH_V105", "address": 34, "command": 2, "baseline": 1050},
+    {"edit": "lineEdit_8", "label": "label_16", "caption": "VNN Main", "address": 34, "command": 3, "baseline": 1020}
+  ],
+  "fixture": {
+    "path": "analysis/fixtures/board-w790-rails-apply.json",
+    "requested_bytes": [128, 128, 2],
+    "write_accepted": [true, false, true],
+    "button": "pushButton",
+    "message": "Applied!",
+    "refresh_bytes": [128, 4, 2],
+    "display_values": [820, 1090, 1040]
+  },
+  "validation": {
+    "test": "gui/tests/r4_w790_b_core_test.cpp",
+    "compiler": "Windows x86-64 Zig C++ with -std=c++11 -O1 -Wall -Wextra -Werror -UNDEBUG",
+    "test_arguments": ["docs/validation/r4-w790-b-rea.json"],
+    "simulated_captures_passed": 124,
+    "capture_breakdown": {
+      "edit_conversion_two_builds": 52,
+      "independent_edit_and_acceptance_masks": 64,
+      "overrides_repeat_and_three_windows_caps": 3,
+      "linux_ec_read_and_write_status_streams": 5
+    },
+    "malformed_captures_rejected": 24,
+    "original_panel_cases_per_build_compared": 34,
+    "original_panel_cases_compared": 68,
+    "checks": "Compared attempted edit controls, byte values, acceptance, notification position and output control values for every row from the original-instruction report."
+  },
+  "linux_ec_polling": {
+    "optional_input": "device.ec_polling holds three write and three read slots. Null uses the memory-backed rail. Each explicit status array supplies EC RAM register 1 samples. An explicit read also supplies data_reg4.",
+    "read_helper_rva": "0x3a4180",
+    "write_helper_rva": "0x3a4770",
+    "status_sample_counts": [1, 50, 52, 52, 52],
+    "request_counts": [1, 1, 2, 1, 1],
+    "sleep_calls_100": [0, 49, 50, 51, 51],
+    "timeout_example": "52 busy status bytes followed by data_reg4=253 still display -200 on PCH_V105. Simulated elapsed time is not advanced."
+  },
+  "legacy_quirk": [
+    "w790_rail_unchecked_qt_input",
+    "w790_rail_offset_byte_wrap",
+    "w790_rail_applied_after_refusal",
+    "w790_rail_ec_byte_timeout"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "platform": "W790",
+  "hardware_accessed": false,
+  "adapter": "analysis/tools/board-boundary-probe.cpp linked against the shared C++ core",
+  "command": "python -B analysis/tools/check-r4-w790-adversarial.py --elf ORIGINAL_ELF --windows ORIGINAL_PE --check docs/validation/r4-w790-adversarial.json --probe CORE_PROBE",
+  "rejected_select_matrix": 32,
+  "missing_initial_page_rejected": 1,
+  "rail_panel_comparisons": 40,
+  "complete_repeated_retries": 8,
+  "truncated_repeated_retries_rejected": 8,
+  "empty_edit_with_impossible_write_poll_rejected": 3,
+  "shared_core_captures": 92
+}

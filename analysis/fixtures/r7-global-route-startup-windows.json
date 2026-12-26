@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "board": "global",
+  "pci_vendor": 32902,
+  "action": "startup-menu",
+  "inputs": {
+    "edition": "windows",
+    "smbios_type2": {
+      "manufacturer_index": 2,
+      "product_index": 1,
+      "strings": [
+        "ROG MAXIMUS Z790 HERO",
+        "ASUSTeK COMPUTER INC."
+      ]
+    },
+    "probes": {
+      "windows_admission_block": false
+    },
+    "selected_action": "actionForce_Sensor"
+  }
+}

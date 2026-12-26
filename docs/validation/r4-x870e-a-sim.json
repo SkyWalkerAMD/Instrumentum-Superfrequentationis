@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "platform": "ASUS ProArt X870E-CREATOR WIFI",
+  "track": "A",
+  "bios": "2503",
+  "smu_version": "98.84.0",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "physical_core_binding_verified": false,
+  "firmware_evidence": {
+    "report": "docs/validation/r4-x870e-a-rea.json",
+    "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "smu_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "mp5_sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+    "collector_rva": ["0x2f370", "0x2f536"],
+    "scatter_rva": ["0x2f54c", "0x2f657"]
+  },
+  "simulator": {
+    "source": "gui/core/r4_x870e_a.cpp",
+    "test": "gui/tests/r4_x870e_a_core_test.cpp",
+    "ctest": "r4_x870e_a_core",
+    "compiler": "Clang 23.1.7, x86_64-w64-windows-gnu, C++11, -O1 -UNDEBUG -Wall -Wextra -Werror",
+    "stdout": "4333 Granite target-row comparisons passed",
+    "exit_code": 0,
+    "passed": 4333,
+    "failed": 0,
+    "cases": {
+      "original_single_target1_and_dual_fixture_rows": 24,
+      "target0_alone_with_zero_enable_mask_and_distinct_signaling_nan_payloads": 12,
+      "equal_words_in_separate_target_slots_including_signed_zero_and_nan": 6,
+      "every_short_table_length_across_both_versions": 4280,
+      "oversize_by_one_byte_across_both_versions": 2,
+      "invalid_hob_absent_or_mismatched_targets_unsupported_version_and_bad_row": 9
+    }
+  },
+  "original_instruction_fixtures": [
+    {
+      "hob": "analysis/fixtures/granite-hob-pm-target1.hob",
+      "hob_sha256": "49d1b7a861d74f4af278fd6ae672899cbef8836549e85d730eb3300ed69f7e38",
+      "pm": "analysis/fixtures/granite-hob-pm-target1.pm",
+      "pm_sha256": "f1fa1725e4f68c26865c7935dc29a5fed3d5bbf23086f284b291f4fef6d0b7c1",
+      "version": "0x00620105",
+      "target_row_11": [{"firmware_target_index": 1, "pm_ccd_slot": 0, "byte_offset": "0x720", "raw_word": "0x4631d500"}]
+    },
+    {
+      "hob": "analysis/fixtures/granite-hob-pm-dual.hob",
+      "hob_sha256": "a2d1fe6026cd069df531520b9c8378dbbe61fa873d95fbe2a377b1846e2bd1f7",
+      "pm": "analysis/fixtures/granite-hob-pm-dual.pm",
+      "pm_sha256": "070ee6c125a93768efb61bb18ca75cf7c37ce0c39585fac291cecf48ba01b7d8",
+      "version": "0x00620205",
+      "target_row_11": [
+        {"firmware_target_index": 0, "pm_ccd_slot": 0, "byte_offset": "0x98c", "raw_word": "0x459baa00"},
+        {"firmware_target_index": 1, "pm_ccd_slot": 1, "byte_offset": "0x990", "raw_word": "0x4631d500"}
+      ]
+    }
+  ],
+  "legacy_quirk": [
+    {
+      "id": "granite_mp5_target_row4_retains_disabled_sensor",
+      "row": 4,
+      "gate_address": "0x7829",
+      "mp5_source_address": "0x12810",
+      "behavior": "With the gate cleared, the sensor producer retains its previous binary32 word. The collector still accumulates that word for this target."
+    }
+  ]
+}

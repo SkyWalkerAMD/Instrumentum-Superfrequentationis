@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "board": "w790",
+  "pci_vendor": 32902,
+  "gnr_sp": false,
+  "action": "vrm-second-apply",
+  "inputs": {
+    "source_build": "linux-1506",
+    "edits": {"lineEdit_12":"4","lineEdit_13":"6","lineEdit_14":"127","lineEdit_15":"490","lineEdit_20":"7","lineEdit_21":"2","lineEdit_22":"701","lineEdit_23":"802"},
+    "prior_labels": {"label_24":"old-24","label_25":"old-25","label_26":"old-26","label_27":"old-27","label_44":"old-44","label_45":"old-45","label_46":"old-46","label_47":"old-47"},
+    "refresh_words_returned": 7,
+    "device_be": {
+      "address": 190,
+      "initial_page": 1,
+      "loadline_words": [51307, 51280],
+      "ocp_words": [4660, 62550],
+      "f2_by_page": [
+        [190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209],
+        [251, 252, 253, 254, 255, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+      ]
+    },
+    "device_bc": {
+      "address": 188,
+      "initial_page": 1,
+      "loadline_words": [51610, 51260],
+      "ocp_words": [51081, 55996],
+      "f2_by_page": [
+        [188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207],
+        [249, 250, 251, 252, 253, 254, 255, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+      ]
+    }
+  }
+}

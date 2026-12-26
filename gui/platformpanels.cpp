@@ -4,6 +4,15 @@
 #include "core/amd_curve.h"
 #include "core/amd_topology.h"
 #include "core/amd_granite_core_status.h"
+#include "core/amd_granite_mapping.h"
+#include "core/r4_x870e_a.h"
+#include "core/r4_x870e_b.h"
+#include "core/r7_x870e_d.h"
+#include "core/board_panel.h"
+#include "core/r5_w890_a.h"
+#include "core/r6_w790_a.h"
+#include "core/r6_z790_b.h"
+#include "core/tr5_first_apply.h"
 #include "core/spd.h"
 #include "platform/linux_inventory.h"
 #include "platform/linux_inventory_native.h"
@@ -15,16 +24,26 @@
 #include <QDateTime>
 #include <QFile>
 #include <QFileDialog>
+#include <QFontDatabase>
 #include <QFormLayout>
 #include <QFutureWatcher>
+#include <QGridLayout>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScrollBar>
+#include <QSignalBlocker>
+#include <QSpinBox>
+#include <QStandardItemModel>
 #include <QTableWidget>
+#include <QTabWidget>
+#include <QTextDocument>
 #include <QVBoxLayout>
 #include <QtConcurrent>
+#include <algorithm>
 #include <cerrno>
 #include <cstring>
 #include <utility>
@@ -32,6 +51,10 @@
 namespace {
 QString failure(int error) {
     return QString("Failed (%1): %2").arg(error).arg(QString::fromLocal8Bit(std::strerror(-error)));
+}
+QString hobLookupDetails(const std::vector<std::uint8_t> &bytes) {
+    const auto lookups = octool::core::inspectGraniteHobLookups(bytes);
+    return lookups.error ? QString() : "\n" + QString::fromStdString(octool::core::graniteHobLookupsSummary(lookups));
 }
 QLabel *description(const QString &text, QVBoxLayout *layout, QWidget *parent) {
     auto *label = new QLabel(text, parent); label->setWordWrap(true); label->setTextFormat(Qt::PlainText);
@@ -120,7 +143,8 @@ void IntelControlsPanel::refresh() {
     watcher->setFuture(QtConcurrent::run([access, cancelled, cpu] {
         octool::core::IntelSnapshot result;
         const int e = access->transaction([&](octool::core::HardwareSession &s) { result = octool::core::readIntelControls(s, unsigned(cpu)); return result.error; }, 10000, cancelled.get());
-        if (e) result.error = e; return result;
+        if (e) result.error = e;
+        return result;
     }));
 }
 void IntelControlsPanel::apply() {
@@ -156,7 +180,8 @@ void IntelControlsPanel::apply() {
     watcher->setFuture(QtConcurrent::run([access, cancelled, snapshot, field, value] {
         octool::core::IntelControlUpdate result;
         const int e = access->transaction([&](octool::core::HardwareSession &s) { result = octool::core::applyIntelControl(s, snapshot, field, value); return result.error; }, 10000, cancelled.get());
-        if (e) result.error = e; return result;
+        if (e) result.error = e;
+        return result;
     }));
 }
 AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *parent, unsigned cpu)
@@ -194,7 +219,10 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     form->addRow("Command", command_);
     auto *frequency = new QHBoxLayout;
     auto *ccd = edit("smuCcd", "0", this), *core = edit("smuCore", "0", this), *mhz = edit("smuMhz", "", this);
-    for (const auto &item : {std::make_pair("CCD",ccd), std::make_pair("Core in CCD",core), std::make_pair("MHz",mhz)}) {
+    const std::pair<const char *, QLineEdit *> freqItems[] = {
+        {"CCD", ccd}, {"Core in CCD", core}, {"MHz", mhz}
+    };
+    for (const auto &item : freqItems) {
         frequency->addWidget(new QLabel(item.first,this)); frequency->addWidget(item.second);
     }
     auto *encode = new QPushButton("Prepare frequency",this); encode->setObjectName("smuEncodeFrequency"); frequency->addWidget(encode);
@@ -269,25 +297,49 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     auto *applyShaper=new QPushButton("Apply saved offsets…",this);applyShaper->setObjectName("pboShaperApply");shaperEdit->addWidget(applyShaper);
     form->addRow("Read full Shaper table first · one tier",shaperEdit);
     auto *offlineShaper = new QHBoxLayout;
-    auto *previewShaper = new QPushButton("Open Shaper configuration…", this);
+    shaperFormat_ = new QComboBox(this);
+    shaperFormat_->setObjectName("pboShaperFileFormat");
+    shaperFormat_->setAccessibleName("Shaper file format");
+    shaperFormat_->setToolTip("For SMU local memory, file byte zero must correspond to SMU local address zero.");
+    shaperFormat_->addItem("Configuration / save area", false);
+    shaperFormat_->addItem("SMU local memory (base 0)", true);
+    offlineShaper->addWidget(shaperFormat_);
+    auto *previewShaper = new QPushButton("Open Shaper file…", this);
     previewShaper->setObjectName("pboShaperPreview");
     offlineShaper->addWidget(previewShaper);
-    auto *compareShaper = new QPushButton("Compare configuration and MP5 table…", this);
+    auto *compareShaper = new QPushButton("Compare with MP5 table…", this);
     compareShaper->setObjectName("pboShaperMp5Compare");
     offlineShaper->addWidget(compareShaper);
+    auto *compareHost = new QPushButton("Compare with host configuration…", this);
+    compareHost->setObjectName("pboShaperHostCompare");
+    compareHost->setEnabled(false);
+    offlineShaper->addWidget(compareHost);
+    connect(shaperFormat_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, compareHost] {
+        compareHost->setEnabled(shaperFormat_->currentData().toBool());
+    });
     form->addRow("Granite 98.84.0 · offline preview", offlineShaper);
-    connect(previewShaper, &QPushButton::clicked, this, [this] {
-        const auto path = QFileDialog::getOpenFileName(this, "Open 1428-byte Granite Shaper configuration",
-            QString(), "Configuration payload (*.bin);;All files (*)");
+    auto chooseShaperFile = [this] {
+        const QString title = shaperFormat_->currentData().toBool() ? "Open Granite SMU local memory starting at address zero" :
+            "Open Granite Shaper configuration or SMU save area";
+        return QFileDialog::getOpenFileName(this, title, QString(), "Shaper files (*.bin);;All files (*)");
+    };
+    connect(previewShaper, &QPushButton::clicked, this, [this, chooseShaperFile] {
+        const auto path = chooseShaperFile();
         if (!path.isEmpty()) loadShaperConfiguration(path);
     });
-    connect(compareShaper, &QPushButton::clicked, this, [this] {
-        const auto path = QFileDialog::getOpenFileName(this, "Open 1428-byte Granite Shaper configuration",
-            QString(), "Configuration payload (*.bin);;All files (*)");
+    connect(compareShaper, &QPushButton::clicked, this, [this, chooseShaperFile] {
+        const auto path = chooseShaperFile();
         if (path.isEmpty()) return;
         const auto mp5Path = QFileDialog::getOpenFileName(this, "Open 60-byte Granite MP5 receiver table",
             QString(), "MP5 receiver table (*.bin);;All files (*)");
         if (!mp5Path.isEmpty()) loadShaperConfiguration(path, mp5Path);
+    });
+    connect(compareHost, &QPushButton::clicked, this, [this, chooseShaperFile] {
+        const auto smuPath = chooseShaperFile();
+        if (smuPath.isEmpty()) return;
+        const auto hostPath = QFileDialog::getOpenFileName(this, "Open Granite host upload or DXE configuration",
+            QString(), "Shaper files (*.bin);;All files (*)");
+        if (!hostPath.isEmpty()) loadShaperConfiguration(smuPath, QString(), hostPath);
     });
     connect(applyShaper,&QPushButton::clicked,this,[this]{applyCurveShaper();});
     auto *fmax = new QHBoxLayout;
@@ -377,27 +429,126 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     auto *catalog=new QPushButton("Read all available CPU topology",this); catalog->setObjectName("smuTopologyCatalog");
     catalog->setToolTip("Read CPUs allowed to this process, preserving OS and APIC IDs. Include L3 cache to compare CCD capacities.");
     catalogButtons->addWidget(catalog);
+    topologyInstance_=edit("smuTopologyInstance",QString(),this);
+    topologyInstance_->setAccessibleName("APOB instance");
+    topologyInstance_->setPlaceholderText("APOB instance");
+    topologyInstance_->setToolTip("Optional raw 32-bit APOB instance in decimal or 0x hexadecimal. Leave blank to open a file with one topology record.");
+    topologyInstance_->setMaximumWidth(145);
+    catalogButtons->addWidget(topologyInstance_);
     auto *record=new QPushButton("Open firmware topology file…",this); record->setObjectName("smuTopologyRecord");
     catalogButtons->addWidget(record);
+    auto *descriptor = new QPushButton("Compare APOB descriptor HOB…", this);
+    descriptor->setObjectName("smuTopologyDescriptor");
+    catalogButtons->addWidget(descriptor);
     auto *compare=new QPushButton("Compare file with OS CPUs",this); compare->setObjectName("smuTopologyCompare");
     compare->setEnabled(false);
     compare->setToolTip("Open an APOB file first. Compare its reference APIC candidates with available OS CPUs using CPUID. Does not bind PM slots or prepare settings.");
     catalogButtons->addWidget(compare); catalogButtons->addStretch(); layout->addLayout(catalogButtons);
+    connect(topologyInstance_,&QLineEdit::textChanged,this,[this,compare] {
+        if(topologyRecord_.empty()) return;
+        topologyRecord_.clear();
+        compare->setEnabled(false);
+        invalidateCurve();
+        status_->setText("APOB instance changed. Reopen the topology file to use this selection.");
+    });
     connect(compare,&QPushButton::clicked,this,[this] { compareTopologyRecord(); });
     connect(record,&QPushButton::clicked,this,[this] {
         const auto path=QFileDialog::getOpenFileName(this,"Open APOB record or container",QString(),"Binary files (*.bin);;All files (*)");
         if(!path.isEmpty()) loadTopologyRecord(path);
     });
+    connect(descriptor, &QPushButton::clicked, this, [this] {
+        const auto list = QFileDialog::getOpenFileName(this, "Open APOB descriptor HOB list", {}, "HOB lists (*.hoblist *.bin);;All files (*)");
+        if (list.isEmpty()) return;
+        const auto path = QFileDialog::getOpenFileName(this, "Open captured APOB container", {}, "APOB containers (*.apob *.bin);;All files (*)");
+        if (!path.isEmpty()) loadTopologyRecord(path, list);
+    });
     connect(catalog,&QPushButton::clicked,this,[this] { readTopologyCatalog(); });
-    auto *coreStatus=new QPushButton("Open firmware core status…",this);coreStatus->setObjectName("smuCoreStatusOpen");
-    layout->addWidget(coreStatus);
-    connect(coreStatus,&QPushButton::clicked,this,[this] {
-        const auto path=QFileDialog::getOpenFileName(this,"Open reference core-status GUID HOB",QString(),"Core-status records (*.hob *.bin);;All files (*)");
-        if(!path.isEmpty())loadCoreStatusRecord(path);
+    auto *coreStatusRow = new QHBoxLayout;
+    auto *coreStatus = new QPushButton("Open firmware core status…", this);
+    coreStatus->setObjectName("smuCoreStatusOpen");
+    coreStatusInput_ = new QComboBox(this);
+    coreStatusInput_->setObjectName("smuCoreStatusInput");
+    coreStatusInput_->setAccessibleName("Core status input format");
+    coreStatusInput_->addItem("Single HOB", false);
+    coreStatusInput_->addItem("HOB list", true);
+    coreStatusPmVersion_ = new QComboBox(this);
+    coreStatusPmVersion_->setObjectName("smuCoreStatusPmVersion");
+    coreStatusPmVersion_->setAccessibleName("Core status PM format");
+    coreStatusPmVersion_->setToolTip("Select a PM version to show reference storage slots from the imported HOB.");
+    coreStatusPmVersion_->addItem("HOB only", 0u);
+    coreStatusPmVersion_->addItem("PM 0x620105", 0x620105u);
+    coreStatusPmVersion_->addItem("PM 0x620205", 0x620205u);
+    auto *openPmRow = new QPushButton("Compare HOB and PM table…", this);
+    openPmRow->setObjectName("smuCoreStatusPmFile");
+    coreStatusPmRowType_ = new QComboBox(this);
+    coreStatusPmRowType_->setObjectName("smuCoreStatusPmRowType");
+    coreStatusPmRowType_->setAccessibleName("PM row type");
+    coreStatusPmRowType_->addItem("Per core", false);
+    coreStatusPmRowType_->addItem("Per firmware target", true);
+    coreStatusPmRowType_->setEnabled(false);
+    coreStatusPmRow_ = new QSpinBox(this);
+    coreStatusPmRow_->setObjectName("smuCoreStatusPmRow");
+    coreStatusPmRow_->setAccessibleName("PM row index");
+    coreStatusPmRow_->setPrefix("PM row ");
+    coreStatusPmRow_->setRange(0, int(octool::core::GraniteHobPmRowCount) - 1);
+    openPmRow->setEnabled(false);
+    coreStatusPmRow_->setEnabled(false);
+    coreStatusRow->addWidget(coreStatus);
+    coreStatusRow->addWidget(coreStatusInput_);
+    coreStatusRow->addWidget(coreStatusPmVersion_);
+    coreStatusRow->addWidget(coreStatusPmRowType_);
+    coreStatusRow->addWidget(coreStatusPmRow_);
+    coreStatusRow->addWidget(openPmRow);
+    coreStatusRow->addStretch();
+    layout->addLayout(coreStatusRow);
+    const auto selectHob = [this] {
+        return coreStatusInput_->currentData().toBool()
+            ? QFileDialog::getOpenFileName(this, "Open firmware HOB list", {}, "HOB lists (*.hoblist *.bin);;All files (*)")
+            : QFileDialog::getOpenFileName(this, "Open reference core-status GUID HOB", {}, "Core-status records (*.hob *.bin);;All files (*)");
+    };
+    connect(coreStatus, &QPushButton::clicked, this, [this, selectHob] {
+        const auto path = selectHob();
+        if (!path.isEmpty()) loadCoreStatusRecord(path);
+    });
+    connect(openPmRow, &QPushButton::clicked, this, [this, selectHob] {
+        const auto hob = selectHob();
+        if (hob.isEmpty()) return;
+        const auto pm = QFileDialog::getOpenFileName(this, "Open captured PM table", {}, "PM tables (*.pm *.bin);;All files (*)");
+        if (!pm.isEmpty()) loadCoreStatusRecord(hob, pm);
     });
     table_ = table({"Item", "Result"}, this, layout); table_->setObjectName("smuTable");
     status_ = description("Ready. No hardware access has been performed.", layout, this); status_->setObjectName("smuStatus");
     copyButton(this, buttons, table_, status_);
+    connect(shaperFormat_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] {
+        if (shaperSummary_.isEmpty() || !table_->rowCount()) return;
+        const bool showingShaperSummary = status_->text() == shaperSummary_;
+        invalidateCurve();
+        if (showingShaperSummary) status_->setText("Shaper file format changed. Reopen the Shaper file.");
+    });
+    const auto resetCoreStatus = [this] {
+        if (coreStatusSummary_.isEmpty()) return;
+        const bool showingCoreStatusSummary = status_->text() == coreStatusSummary_;
+        invalidateCurve();
+        if (showingCoreStatusSummary) status_->setText("Format changed. Reopen the core-status file.");
+    };
+    connect(coreStatusInput_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, resetCoreStatus);
+    connect(coreStatusPmVersion_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, openPmRow, resetCoreStatus] {
+        const bool hasVersion = coreStatusPmVersion_->currentData().toUInt() != 0;
+        openPmRow->setEnabled(hasVersion);
+        coreStatusPmRowType_->setEnabled(hasVersion);
+        coreStatusPmRow_->setEnabled(hasVersion);
+        resetCoreStatus();
+    });
+    connect(coreStatusPmRow_, QOverload<int>::of(&QSpinBox::valueChanged), this, [this] {
+        if (!coreStatusPmBytes_.empty() && !coreStatusSummary_.isEmpty()) showCoreStatusRecord();
+    });
+    connect(coreStatusPmRowType_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] {
+        const QSignalBlocker blocker(coreStatusPmRow_);
+        const bool target = coreStatusPmRowType_->currentData().toBool();
+        coreStatusPmRow_->setMaximum(int(target ? octool::core::GraniteHobPmTargetRowCount
+                                               : octool::core::GraniteHobPmRowCount) - 1);
+        if (!coreStatusPmBytes_.empty() && !coreStatusSummary_.isEmpty()) showCoreStatusRecord();
+    });
     connect(encode,&QPushButton::clicked,this,[this,ccd,core,mhz] {
         using namespace octool::core;
         quint64 ccdValue=0, coreValue=0, frequencyValue=0; std::uint32_t encoded=0;
@@ -421,24 +572,47 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
 AmdTuningPanel::~AmdTuningPanel() { cancelled_->store(true); }
 void AmdTuningPanel::invalidateCurve() {
     ++curveRevision_; curveSnapshot_ = {}; pboSnapshot_ = {}; pboCaps_ = {}; powerSnapshot_ = {}; fmaxSnapshot_ = {}; shaperSnapshot_ = {};
+    coreStatusSummary_.clear();
+    coreStatusLookupSummary_.clear();
+    coreStatusPmBytes_.clear();
+    coreStatusRecord_ = {};
+    coreStatusRecordOffset_ = -1;
+    shaperSummary_.clear();
     table_->setRowCount(0); table_->setColumnCount(2); table_->setHorizontalHeaderLabels({"Item", "Result"});
 }
-bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString &mp5Path) {
+bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString &mp5Path, const QString &hostPath) {
     using namespace octool::core;
     if (!isEnabled()) return false;
     invalidateCurve();
     topologyRecord_.clear();
     findChild<QPushButton *>("smuTopologyCompare")->setEnabled(false);
-    std::vector<std::uint8_t> bytes;
-    const int error = octool::platform::readBoundedFile(path.toStdString(), bytes, GraniteShaperConfigurationBytes);
-    if (error) {
-        status_->setText("Cannot read Shaper configuration: " + failure(error));
+    const bool compareHost = !hostPath.isEmpty();
+    if (compareHost && !shaperFormat_->currentData().toBool()) {
+        status_->setText("Choose SMU local memory (base 0) to compare a host configuration.");
         return false;
     }
-    const auto preview = previewAmdCurveShaper(bytes);
-    if (preview.error) {
-        status_->setText("Shaper preview requires exactly 1428 bytes of Granite 98.84.0 configuration data.");
+    std::vector<std::uint8_t> bytes;
+    const int error = octool::platform::readBoundedFile(path.toStdString(), bytes, GraniteShaperCaptureMaxBytes);
+    if (error) {
+        status_->setText("Cannot read Shaper file: " + failure(error));
         return false;
+    }
+    AmdCurveShaperPreview preview;
+    if (shaperFormat_->currentData().toBool()) {
+        preview = previewAmdCurveShaperLocal(bytes);
+        if (preview.error) {
+            status_->setText(QString("The SMU local memory file must start at address zero and contain at least %1 bytes.")
+                .arg(GraniteShaperLocalMinimumBytes));
+            return false;
+        }
+    } else {
+        const bool saveArea = bytes.size() != GraniteShaperConfigurationBytes;
+        preview = saveArea ? previewAmdCurveShaperSaveArea(bytes) : previewAmdCurveShaper(bytes);
+        if (preview.error) {
+            status_->setText(saveArea ? "The SMU save area needs a complete slot 5 within its written prefix." :
+                "Open a 1428-byte Granite 98.84.0 configuration or a complete SMU save-area prefix.");
+            return false;
+        }
     }
     AmdCurveShaperComparison comparison;
     const bool compare = !mp5Path.isEmpty();
@@ -455,9 +629,25 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
             return false;
         }
     }
-    QStringList headers{"Tier", "Point", "Baseline", "Saved offset", "After clamp",
-        "Forwarded count", "Signed byte wrapped"};
+    AmdCurveShaperHostComparison hostComparison;
+    if (compareHost) {
+        std::vector<std::uint8_t> host;
+        const int hostError = octool::platform::readBoundedFile(QFile::encodeName(hostPath).toStdString(), host, GraniteShaperHostMaxBytes);
+        if (hostError) {
+            status_->setText("Cannot read host configuration: " + failure(hostError));
+            return false;
+        }
+        hostComparison = compareAmdCurveShaperHost(host, bytes);
+        if (hostComparison.error) {
+            status_->setText("Expected a 0x594-byte host upload or a 0x598/0x59c-byte DXE allocation.");
+            return false;
+        }
+    }
+    QStringList headers{"Tier", "Point", compareHost ? "SMU baseline" : "Baseline",
+        compareHost ? "SMU saved offset" : "Saved offset", "After clamp",
+        preview.callbackGateValid ? "Predicted forwarded count" : "Forwarded count", "Signed byte wrapped"};
     if (compare) headers << "MP5 stored count" << "Comparison";
+    if (compareHost) headers << "Host baseline" << "Host saved offset" << "Host comparison";
     table_->setColumnCount(int(headers.size()));
     table_->setHorizontalHeaderLabels(headers);
     for (unsigned tier = 0; tier < preview.tiers.size(); ++tier) {
@@ -470,16 +660,52 @@ bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString 
                 const int count = comparison.mp5Counts[tier][point];
                 cells << QString::number(count) << (count == row.forwarded ? "Matched" : "Different");
             }
+            if (compareHost) {
+                const auto &host = hostComparison.tiers[tier][point];
+                const bool baselineMatches = host.hostBaseline == host.smuBaseline;
+                const bool savedMatches = host.hostSaved == host.smuSaved;
+                QStringList differences;
+                if (!baselineMatches) differences << "Baseline differs";
+                if (!savedMatches) differences << "Saved offset differs";
+                cells << QString::number(host.hostBaseline) << QString::number(host.hostSaved)
+                      << (differences.isEmpty() ? QString("Matched") : differences.join(", "));
+            }
             append(table_, cells);
         }
     }
-    if (compare) {
-        status_->setText(QString("Offline comparison: %1 of 15 points match the supplied MP5 receiver table. "
-            "Capture identity, commit state and actual hardware effect are unverified.").arg(comparison.matchingPoints));
-    } else {
-        status_->setText("Offline preview in counts. The file supplies the baseline and saved offsets. "
-            "File origin, active settings and device application are unverified.");
+    QString source;
+    if (preview.callbackGateValid) {
+        source = QString("SMU local memory · gate at %1 = %2. If feature 8 is invoked with this byte, "
+            "the callback %3 the Shaper rebuild branch. Callback execution is unverified.\n")
+            .arg(hexValue(GraniteShaperLocalGateOffset, 2), hexValue(preview.callbackGate, 1),
+                 preview.callbackGate == 0 ? "enters" : "skips");
+    } else if (preview.saveAreaOffset) {
+        source = QString("SMU save area, slot %1 at 0x%2. ")
+            .arg(GraniteShaperSaveAreaSlot).arg(preview.saveAreaOffset, 0, 16);
+        if (preview.savedFeatureMaskOffset)
+            source += QString("Saved feature mask %1 at %2, bit 8 %3. ")
+                .arg(hexValue(preview.savedFeatureMask, 8), hexValue(preview.savedFeatureMaskOffset, 4),
+                     (preview.savedFeatureMask & 0x100u) ? "set" : "clear");
     }
+    const QString detail = compare ? QString("Offline comparison: %1 of 15 points match the supplied MP5 receiver table. "
+        "Capture identity, commit state and actual hardware effect are unverified.").arg(comparison.matchingPoints) :
+        QString("Offline preview in counts. The file supplies the baseline and saved offsets. "
+            "File origin, active settings and device application are unverified.");
+    shaperSummary_ = source + detail + "\n" + QString::fromLatin1(graniteShaperBaselineReference());
+    if (compare) {
+        QStringList masks;
+        for (const auto mask : comparison.tierMatchMasks) masks << QString::number(mask);
+        shaperSummary_ += QString("\nMatched temperature columns (bits 0–2, tiers 0–4): %1. "
+            "With one in-order send, unknown initial values and no intervening writes, "
+            "0 to %2 complete tiers are consistent with this table.")
+            .arg(masks.join(", ")).arg(comparison.maxCompletedPrefix);
+    }
+    if (compareHost)
+        shaperSummary_ += QString("\nHost and SMU files: %1/15 baselines and %2/15 saved offsets match. "
+            "The 0x594-byte upload prefix %3. Same-boot origin is unverified.")
+            .arg(hostComparison.matchingBaselines).arg(hostComparison.matchingSavedOffsets)
+            .arg(hostComparison.uploadPrefixMatches ? "matches" : "differs");
+    status_->setText(shaperSummary_);
     return true;
 }
 void AmdTuningPanel::readCurveShaper() {
@@ -1266,50 +1492,178 @@ void AmdTuningPanel::applyCurve() {
         return out;
     }));
 }
-bool AmdTuningPanel::loadCoreStatusRecord(const QString &path) {
+bool AmdTuningPanel::loadCoreStatusRecord(const QString &path, const QString &pmPath) {
     using namespace octool::core;
     if(!isEnabled())return false;
     invalidateCurve();topologyRecord_.clear();findChild<QPushButton*>("smuTopologyCompare")->setEnabled(false);
     std::vector<std::uint8_t> bytes;
-    const int error=octool::platform::readBoundedFile(path.toStdString(),bytes,528);
+    const bool list = coreStatusInput_->currentData().toBool();
+    const int error=octool::platform::readBoundedFile(QFile::encodeName(path).toStdString(),bytes,list ? GraniteHobListMaxBytes : 528);
     if(error) {status_->setText("Cannot read core-status record: "+failure(error));return false;}
-    const auto status=decodeAmdGraniteCoreStatus(bytes);
-    if(status.error || !status.valid) {
+    if (list) {
+        coreStatusLookupSummary_ = hobLookupDetails(bytes);
+        const auto found = locateAmdGraniteCoreStatus(bytes);
+        if (found.error) {
+            coreStatusSummary_ = QString::fromLatin1(found.detail) + coreStatusLookupSummary_;
+            status_->setText(coreStatusSummary_);
+            return false;
+        }
+        coreStatusRecord_ = found.status;
+        coreStatusRecordOffset_ = int(found.recordOffset);
+    } else coreStatusRecord_ = decodeAmdGraniteCoreStatus(bytes);
+    if(coreStatusRecord_.error || !coreStatusRecord_.valid) {
         status_->setText("Invalid reference core-status GUID HOB. A complete, consistent 528-byte record is required. Previous results cleared.");return false;
     }
-    table_->setColumnCount(7);
-    table_->setHorizontalHeaderLabels({"Firmware target","Present in record","Disabled mask (low 8)","Enabled mask (low 8)",
-        "Local core bit","Raw state","Recorded state"});
+    if (!pmPath.isEmpty()) {
+        if (!coreStatusPmVersion_->currentData().toUInt()) { status_->setText("Select the PM table version."); return false; }
+        const int pmError = octool::platform::readBoundedFile(QFile::encodeName(pmPath).toStdString(), coreStatusPmBytes_, GraniteHobPmMaxBytes);
+        if (pmError || coreStatusPmBytes_.empty()) {
+            invalidateCurve();
+            status_->setText(pmError ? "Cannot read PM table: " + failure(pmError) : QString("The PM table file is empty."));
+            return false;
+        }
+    }
+    return showCoreStatusRecord();
+}
+bool AmdTuningPanel::showCoreStatusRecord() {
+    using namespace octool::core;
+    const auto &status = coreStatusRecord_;
+    const auto pmVersion = coreStatusPmVersion_->currentData().toUInt();
+    const auto pmSlots = pmVersion ? amdGranitePmSlotLayout(pmVersion, status.presenceMask) : AmdGranitePmSlotLayout{};
+    const bool paired = !coreStatusPmBytes_.empty();
+    const bool byTarget = paired && coreStatusPmRowType_->currentData().toBool();
+    const auto index = unsigned(coreStatusPmRow_->value());
+    const auto row = paired && !byTarget ? compareAmdGraniteHobPmRow(status, coreStatusPmBytes_, pmVersion, index)
+                                         : AmdGraniteHobPmRow{};
+    const auto targetRow = byTarget ? compareAmdGraniteHobPmTargetRow(status, coreStatusPmBytes_, pmVersion, index)
+                                    : AmdGraniteHobPmTargetRow{};
+    if (pmSlots.error || row.error || targetRow.error) {
+        const auto message = QString::fromLatin1(pmSlots.error ? pmSlots.detail : row.error ? row.detail : targetRow.detail);
+        const auto services = granitePmCommonWordsSummary(targetRow.commonServiceWords);
+        invalidateCurve();
+        status_->setText(message + ". Previous results cleared." +
+                         (services.empty() ? QString() : "\n" + QString::fromStdString(services)));
+        return false;
+    }
+    table_->setRowCount(0);
+    if (byTarget) {
+        const QStringList headers{"Firmware target", "Present in record", "PM CCD slot", "PM byte offset", "PM raw word"};
+        table_->setColumnCount(headers.size());
+        table_->setHorizontalHeaderLabels(headers);
+        for (const auto &target : status.targets) {
+            const auto &cell = targetRow.targets[target.index];
+            const bool mapped = cell.pmSlot >= 0;
+            append(table_, {QString::number(target.index), target.present ? "Yes" : "No",
+                mapped ? QString::number(cell.pmSlot) : QString("—"),
+                mapped ? hexValue(cell.byteOffset, 4) : QString("—"), mapped ? hexValue(cell.raw, 4) : QString("—")});
+        }
+        coreStatusSummary_ = QString("PM target row %1 · MP5 source %2 · accumulator offset %3 · %4 · post-average multiplier %5")
+            .arg(targetRow.row).arg(hexValue(targetRow.mp5SourceAddress, 4)).arg(hexValue(targetRow.accumulatorOffset, 2))
+            .arg(QString::fromLatin1(targetRow.sourceOperation)).arg(targetRow.postAverageMultiplier);
+        const auto &tag = targetRow.commonPowerTag;
+        coreStatusSummary_ += "\n" + QString::fromStdString(granitePmCommonWordsSummary(targetRow.commonServiceWords));
+        coreStatusSummary_ += QString("\nPM word 295 at byte 1180: %1 · firmware label %2. Physical power source unverified.")
+            .arg(QString::fromStdString(tag.bytesHex),
+                 tag.label.empty() ? QString("unknown") : QString("'%1'").arg(QString::fromStdString(tag.label)));
+        if (*targetRow.legacyQuirk) coreStatusSummary_ += "\nlegacy_quirk: " + QString::fromLatin1(targetRow.legacyQuirk);
+        if (coreStatusRecordOffset_ >= 0)
+            coreStatusSummary_ += QString("\nFirst matching HOB at byte offset %1.").arg(coreStatusRecordOffset_);
+        coreStatusSummary_ += "\nSame-boot pairing and physical CCD identity are unverified.";
+        coreStatusSummary_ += coreStatusLookupSummary_;
+        status_->setText(coreStatusSummary_);
+        return true;
+    }
+    QStringList headers{"Firmware target","Present in record","Disabled mask (low 8)","Enabled mask (low 8)",
+        "Local core bit","Raw state","Recorded state"};
+    if (pmVersion) headers << "Reference PM CCD slot" << "Reference PM core slot";
+    if (paired) headers << "PM byte offset" << "PM raw word" << "PEI display";
+    table_->setColumnCount(int(headers.size()));
+    table_->setHorizontalHeaderLabels(headers);
     for(const auto &target:status.targets)for(unsigned core=0;core<8;++core) {
         const QString state=!target.present?"Absent target (fill value)":target.states[core]==0?"Excluded by fuse mask":
             target.states[core]==1?"Enabled in register":"Not enabled in register";
-        append(table_,{QString::number(target.index),target.present?"Yes":"No",hexValue(target.disabledMask,1),hexValue(target.enabledMask,1),
-            QString::number(core),QString::number(target.states[core]),state});
+        QStringList cells{QString::number(target.index),target.present?"Yes":"No",hexValue(target.disabledMask,1),hexValue(target.enabledMask,1),
+            QString::number(core),QString::number(target.states[core]),state};
+        if (pmVersion) {
+            const int slot = pmSlots.targetSlots[target.index];
+            cells << (slot >= 0 ? QString::number(slot) : QString("—"))
+                  << (slot >= 0 ? QString::number(8 * slot + int(core)) : QString("—"));
+        }
+        if (paired) {
+            const auto &cell = row.targets[target.index][core];
+            const auto token = amdGraniteCoreDisplayToken(target.present, target.states[core]);
+            cells << (cell.pmSlot >= 0 ? hexValue(cell.byteOffset, 4) : QString("—"))
+                  << (cell.pmSlot >= 0 ? hexValue(cell.raw, 4) : QString("—"))
+                  << (token ? QString::fromLatin1(token) : QString("—"));
+        }
+        append(table_, cells);
         const QString note=QString("Target %1: disabled/enabled mask overlap %2. Fuse exclusion has priority; overlapping raw bits are retained. ")
             .arg(target.index).arg(hexValue(target.overlapMask,1))+
-            "Local firmware coordinates only; this record does not identify PM slots, APIC IDs or OS CPUs.";
-        for(int column=0;column<7;++column)table_->item(table_->rowCount()-1,column)->setToolTip(note);
+            (pmVersion ? "Reference PM slots follow the HOB presence mask and selected format." :
+                "Local firmware coordinates only; this record does not identify PM slots, APIC IDs or OS CPUs.");
+        for(int column=0;column<table_->columnCount();++column)table_->item(table_->rowCount()-1,column)->setToolTip(note);
     }
-    status_->setText(QString("Offline caller-supplied core-status HOB · 528 bytes (524 requested, 4 padding) · presence %1. "
+    coreStatusSummary_ = QString("Offline caller-supplied core-status HOB · 528 bytes (524 requested, 4 padding) · presence %1. "
         "Opaque flags: fuse bit-8 OR %2; inverse control bit-8 OR %3. Mask overlap target 0 / 1: %4 / %5.\n"
         "The record retains only low-8 masks; the SMU mapper uses low-16 masks. These flags use bit 8, while the mapper's SMT input uses bit 10. "
         "Origin, runtime provider and PM / physical CCD / APIC / OS CPU binding remain unverified. Absent-target rows are fill values. No hardware access or edit preparation.")
         .arg(hexValue(status.presenceMask,1)).arg(status.fuseFlag).arg(status.inverseControlFlag)
-        .arg(hexValue(status.targets[0].overlapMask,1)).arg(hexValue(status.targets[1].overlapMask,1)));
+        .arg(hexValue(status.targets[0].overlapMask,1)).arg(hexValue(status.targets[1].overlapMask,1));
+    if (pmVersion) coreStatusSummary_ += QString("\nReference PM %1 · %2 CCD slot(s) derived from HOB presence. A same-boot match to a PM capture is unverified.")
+        .arg(hexValue(pmVersion, 3)).arg(pmSlots.width);
+    if (coreStatusRecordOffset_ >= 0)
+        coreStatusSummary_ += QString("\nFirst matching HOB at byte offset %1.").arg(coreStatusRecordOffset_);
+    coreStatusSummary_ += QString("\nPEI count of states 1 and 2: %1.").arg(status.consumerNonzeroStates);
+    if (paired) coreStatusSummary_ += QString(" Displaying raw 32-bit words from PM row %1.").arg(row.row);
+    coreStatusSummary_ += coreStatusLookupSummary_;
+    status_->setText(coreStatusSummary_);
     return true;
 }
-bool AmdTuningPanel::loadTopologyRecord(const QString &path) {
+bool AmdTuningPanel::loadTopologyRecord(const QString &path, const QString &descriptorPath) {
     using namespace octool::core;
     // The public loader also refuses calls during an outstanding hardware read.
     if(!isEnabled()) return false;
     invalidateCurve(); table_->setRowCount(0); topologyRecord_.clear();
     findChild<QPushButton*>("smuTopologyCompare")->setEnabled(false);
+    const auto input=topologyInstance_->text().trimmed();
+    quint64 value=0;
+    if(!input.isEmpty() && !parseNumber(input,input.startsWith("0x",Qt::CaseInsensitive)?16:10,UINT32_MAX,value)) {
+        status_->setText("Invalid APOB instance. Enter a 32-bit unsigned value in decimal or 0x hexadecimal.");
+        return false;
+    }
+    const auto instance=std::uint32_t(value);
     std::vector<std::uint8_t> bytes;
     const int error=octool::platform::readBoundedFile(path.toStdString(),bytes,1048576);
     if(error) { status_->setText("Cannot read topology record: "+failure(error)); return false; }
-    const auto t=decodeAmdApobTopology(bytes);
+    AmdApobTopology t;
+    QString lookupDetails;
+    if (!descriptorPath.isEmpty()) {
+        std::vector<std::uint8_t> list;
+        const auto error = octool::platform::readBoundedFile(QFile::encodeName(descriptorPath).toStdString(), list, GraniteHobListMaxBytes);
+        if (error) { status_->setText("Cannot read descriptor HOB list: " + failure(error)); return false; }
+        lookupDetails = hobLookupDetails(list);
+        const auto pair = compareAmdGraniteApobDescriptor(list, bytes, input.isEmpty() ? nullptr : &instance);
+        if (pair.descriptorFound) {
+            append(table_, {"Descriptor HOB offset", QString::number(qulonglong(pair.descriptorOffset))});
+            append(table_, {"Descriptor support byte", hexValue(pair.support, 1)});
+            append(table_, {"Descriptor address", hexValue(pair.pointer, 8)});
+            append(table_, {"Declared / captured bytes", QString("%1 / %2").arg(pair.declaredBytes).arg(qulonglong(pair.capturedBytes))});
+        } else if (pair.descriptorPrefix.capturedBytes) {
+            const auto &prefix = pair.descriptorPrefix;
+            append(table_, {"Descriptor HOB offset", QString::number(qulonglong(prefix.offset))});
+            append(table_, {"Captured / declared HOB bytes",
+                QString("%1 / %2").arg(qulonglong(prefix.capturedBytes)).arg(qulonglong(prefix.hobLength))});
+            if (prefix.hasSupport()) append(table_, {"Descriptor support byte", hexValue(prefix.support, 1)});
+            if (prefix.hasDeclaredBytes()) append(table_, {"Declared APOB bytes", QString::number(prefix.declaredBytes)});
+            append(table_, {"Descriptor address", prefix.hasPointer() ? hexValue(prefix.pointer, 8) : QString("Incomplete")});
+            append(table_, {"Firmware support gate", QString::fromLatin1(prefix.providerSupportGate())});
+        }
+        if (pair.error) { status_->setText(QString::fromStdString(pair.detail) + lookupDetails); return false; }
+        t = pair.topology;
+    } else t=decodeAmdApobTopology(bytes,input.isEmpty()?nullptr:&instance);
     if(t.error) { status_->setText(QString::fromStdString(t.detail)); return false; }
-    topologyRecord_=bytes; findChild<QPushButton*>("smuTopologyCompare")->setEnabled(true);
+    topologyRecordInstance_=t.instance;
+    topologyRecord_=std::move(bytes); findChild<QPushButton*>("smuTopologyCompare")->setEnabled(true);
     if(t.container) {
         append(table_,{"APOB container version",QString::number(t.containerVersion)});
         append(table_,{"Container records",QString::number(t.containerRecords)});
@@ -1342,6 +1696,7 @@ bool AmdTuningPanel::loadTopologyRecord(const QString &path) {
     table_->item(table_->rowCount()-1,0)->setToolTip(note);
     table_->item(table_->rowCount()-1,1)->setToolTip(note);
     status_->setText("Offline reference-layout record. Origin, HMAC and physical/OS/PM mappings remain unverified. Reference providers A/B use different target selectors; neither is selected. Stored IDs and thread flags are preserved. No hardware access performed.");
+    if (!descriptorPath.isEmpty()) status_->setText(status_->text() + "\nSame-boot pairing is unverified." + lookupDetails);
     return true;
 }
 void AmdTuningPanel::readTopology() {
@@ -1422,12 +1777,16 @@ void AmdTuningPanel::readTopologyCatalog() {
 void AmdTuningPanel::compareTopologyRecord() {
     using namespace octool::core;
     if(!isEnabled() || topologyRecord_.empty()) return;
-    invalidateCurve(); table_->setRowCount(0); setEnabled(false);
+    invalidateCurve();
+    const auto instance=topologyRecordInstance_;
+    if(instance) { status_->setText("Comparison discarded. Reference comparison requires instance 0."); return; }
+    setEnabled(false);
     status_->setText("Comparing file reference APIC IDs with available OS CPUs…");
     const bool includeL3=findChild<QCheckBox*>("smuTopologyL3")->isChecked();
     auto *watcher=new QFutureWatcher<AmdApobComparison>(this);
     connect(watcher,&QFutureWatcher<AmdApobComparison>::finished,this,[this,watcher] {
         const auto r=watcher->result(); setEnabled(true); table_->setRowCount(0);
+        if(topologyRecord_.empty()) { watcher->deleteLater(); return; }
         if(r.error) status_->setText(failure(r.error)+" Comparison discarded. "+QString::fromStdString(r.detail));
         else {
             append(table_,{"Reference comparison",QString("%1 matched · %2 APICs absent from available CPUs · %3 OS CPUs unmatched")
@@ -1451,11 +1810,11 @@ void AmdTuningPanel::compareTopologyRecord() {
         watcher->deleteLater();
     });
     const auto access=access_; const auto cancelled=cancelled_; const auto bytes=topologyRecord_;
-    watcher->setFuture(QtConcurrent::run([access,cancelled,bytes,includeL3] {
+    watcher->setFuture(QtConcurrent::run([access,cancelled,bytes,includeL3,instance] {
         AmdApobComparison out; const auto before=octool::platform::systemInfo();
         int error=before.affinityError;
         if(!error) error=access->transaction([&](HardwareSession &s) {
-            out=readAmdApobComparison(s,bytes,before.allowedCpus,includeL3); return out.error;
+            out=readAmdApobComparison(s,bytes,before.allowedCpus,includeL3,&instance); return out.error;
         },10000,cancelled.get());
         const auto after=octool::platform::systemInfo();
         if(!error && (after.affinityError || before.allowedCpus!=after.allowedCpus))
@@ -1508,7 +1867,13 @@ void AmdTuningPanel::submit(bool probeOnly) {
     }));
 }
 MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
-    setObjectName("memoryBoard"); auto *layout=new QVBoxLayout(this);
+    setObjectName("memoryBoard");
+    auto *outer = new QVBoxLayout(this);
+    pages_ = new QTabWidget(this);
+    outer->addWidget(pages_);
+    auto *inventory = new QWidget(pages_);
+    pages_->addTab(inventory, "Inventory / SPD");
+    auto *layout = new QVBoxLayout(inventory);
     description("Memory and motherboard · BIOS identity, kernel sensors and DDR4 / DDR5 SPD\n"
         "SPD describes the module, not the currently trained timings. Sensors depend on the installed kernel driver. "
         "DDR4 XMP 2.0, DDR5 XMP 3.0 and EXPO 1.0 basic profiles show stored voltages and timings. "
@@ -1518,7 +1883,7 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
         "Supported geometry includes stacked packages and confirmed DDR4/DDR5 mixed-rank layouts; XMP 2.0 reports recommended DIMMs per channel. "
         "XMP 2.0 has no profile checksum; DDR5 profiles include CRC checks. "
         "XMP user slots and stored EXPO enhanced timings are readable; their enablement is unknown. "
-        "Timing writes, PMIC / VRM controls and board-specific clocks are not yet recovered.",layout,this);
+        "Open Original board panel to replay a board capture.",layout,this);
     auto *buttons=new QHBoxLayout; auto *read=new QPushButton("Read once",this); read->setObjectName("inventoryRead"); buttons->addWidget(read);
     auto *open=new QPushButton("Open SPD dump…",this); open->setObjectName("spdOpen"); buttons->addWidget(open); layout->addLayout(buttons);
     table_=table({"Device", "Item", "Value", "Unit", "Status", "Source"},this,layout); table_->setObjectName("inventoryTable");
@@ -1529,6 +1894,347 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
         const QString path=QFileDialog::getOpenFileName(this,"Open binary SPD dump",{},"SPD dump (*.bin *.spd);;All files (*)"); if(path.isEmpty()) return;
         loadSpdFile(path);
     });
+    auto *board = new QWidget(pages_);
+    pages_->addTab(board, "Original board panel");
+    auto *boardLayout = new QVBoxLayout(board);
+    auto *openBoard = new QPushButton("Open board capture…", board);
+    openBoard->setObjectName("boardPanelOpen");
+    boardLayout->addWidget(openBoard, 0, Qt::AlignLeft);
+    boardLoadlineEditor_ = new QWidget(board);
+    auto *editorLayout = new QVBoxLayout(boardLoadlineEditor_);
+    editorLayout->setContentsMargins(0, 0, 0, 0);
+    auto *inputGrid = new QGridLayout;
+    editorLayout->addLayout(inputGrid);
+    const std::array<const char *, 4> originalIds{{"boardVcore0Edit", "boardVcore1Edit", "boardThirdEdit", "boardFourthEdit"}};
+    for (std::size_t i = 0; i < boardInputs_.size(); ++i) {
+        const QString id = i < originalIds.size() ? QString::fromLatin1(originalIds[i]) :
+            QString("boardPanelEdit%1").arg(static_cast<unsigned>(i + 1));
+        boardInputs_[i] = edit(qPrintable(id), {}, boardLoadlineEditor_);
+        boardInputLabels_[i] = new QLabel(boardLoadlineEditor_);
+        boardInputLabels_[i]->setBuddy(boardInputs_[i]);
+        const int row = static_cast<int>(i / 4), col = 2 * static_cast<int>(i % 4);
+        inputGrid->addWidget(boardInputLabels_[i], row, col);
+        inputGrid->addWidget(boardInputs_[i], row, col + 1);
+    }
+    auto *applyLoadline = new QPushButton("Simulate Apply", boardLoadlineEditor_);
+    applyLoadline->setObjectName("boardLoadlineApply");
+    boardMcSelectors_ = new QWidget(boardLoadlineEditor_);
+    auto *mcLayout = new QHBoxLayout(boardMcSelectors_);
+    mcLayout->setContentsMargins(0, 0, 0, 0);
+    for (std::size_t i = 0; i < boardMcCombos_.size(); ++i) {
+        auto *combo = new QComboBox(boardMcSelectors_);
+        combo->setObjectName("boardMcCombo" + QString::number(static_cast<unsigned>(i)));
+        auto *label = new QLabel(boardMcSelectors_);
+        label->setBuddy(combo);
+        mcLayout->addWidget(label);
+        mcLayout->addWidget(combo);
+        boardMcCombos_[i] = combo;
+        boardChoiceLabels_[i] = label;
+        connect(combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] { updateBoardCoreEdit(); });
+    }
+    editorLayout->addWidget(boardMcSelectors_);
+    boardPanelEnableCheck_ = new QCheckBox(boardLoadlineEditor_);
+    boardPanelEnableCheck_->setObjectName("boardPanelEnableCheck");
+    boardPanelEnableCheck_->setToolTip("checkBox");
+    editorLayout->addWidget(boardPanelEnableCheck_, 0, Qt::AlignLeft);
+    editorLayout->addWidget(applyLoadline, 0, Qt::AlignLeft);
+    description("Each Apply replays the selected action from the captured device values.",
+                editorLayout, boardLoadlineEditor_);
+    boardLayout->addWidget(boardLoadlineEditor_);
+    boardFirstEditor_ = new QWidget(board);
+    auto *firstLayout = new QGridLayout(boardFirstEditor_);
+    firstLayout->setContentsMargins(0, 0, 0, 0);
+    int index = 0;
+    for (const auto &control : octool::core::tr5FirstControls()) {
+        const std::string name = control.control;
+        const QString original = QString::fromStdString(name);
+        const QString objectName = name == "lineEdit" ? QString("boardFirstVcore0") :
+            name == "lineEdit_20" ? QString("boardFirstCore0Offset") : "boardFirst_" + original;
+        auto *input = edit(qPrintable(objectName), {}, boardFirstEditor_);
+        input->setToolTip(original);
+        auto *label = new QLabel(QString::fromUtf8(control.label), boardFirstEditor_);
+        label->setBuddy(input);
+        const int row = index / 2, col = (index % 2) * 2;
+        firstLayout->addWidget(label, row, col);
+        firstLayout->addWidget(input, row, col + 1);
+        boardFirstFields_.emplace(name, input);
+        ++index;
+    }
+    boardFirstEnable_ = new QCheckBox("Enable", boardFirstEditor_);
+    boardFirstEnable_->setObjectName("boardFirstEnable");
+    boardFirstEnable_->setToolTip("Starts with the requested checkbox state. After Apply it follows the simulated readback.");
+    auto *applyFirst = new QPushButton("Simulate first Apply", boardFirstEditor_);
+    applyFirst->setObjectName("boardFirstApply");
+    firstLayout->addWidget(boardFirstEnable_, (index + 1) / 2, 0);
+    firstLayout->addWidget(applyFirst, (index + 1) / 2, 1);
+    boardReadTmcGrid_ = new QCheckBox("Read TMC in EC grid", boardFirstEditor_);
+    boardReadTmcGrid_->setObjectName("boardReadTmcGrid");
+    firstLayout->addWidget(boardReadTmcGrid_, (index + 1) / 2, 2, 1, 2);
+    boardLayout->addWidget(boardFirstEditor_);
+    boardFields_ = table({"Control", "Field", "Raw input", "Display", "Original visibility"}, board, boardLayout);
+    boardFields_->setObjectName("boardPanelFields");
+    boardBankGrid_ = new QPlainTextEdit(board);
+    boardBankGrid_->setObjectName("boardBankGrid");
+    boardBankGrid_->setAccessibleName("EC RAM grid");
+    boardBankGrid_->setReadOnly(true);
+    boardBankGrid_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    boardBankGrid_->setLineWrapMode(QPlainTextEdit::NoWrap);
+    boardBankGrid_->setMaximumHeight(12 * boardBankGrid_->fontMetrics().lineSpacing());
+    boardLayout->addWidget(boardBankGrid_, 1);
+    clearBoardEditors();
+    boardStatus_ = description("Open a board or shared capture for a motherboard panel, host, bus, menu or profile.", boardLayout, board);
+    boardStatus_->setObjectName("boardPanelStatus");
+    connect(openBoard, &QPushButton::clicked, this, [this] {
+        const auto path = QFileDialog::getOpenFileName(this, "Open board capture", {}, "JSON capture (*.json);;All files (*)");
+        if (!path.isEmpty()) loadBoardPanelCapture(path);
+    });
+    connect(applyLoadline, &QPushButton::clicked, this, [this] {
+        if (boardCapture_.empty()) return;
+        if (!boardPanelControls_.empty() || !boardChoiceControls_.empty() || !boardPanelEnableCheck_->isHidden()) {
+            std::map<std::string, std::string> edits;
+            const auto add = [&](const std::string &name, const QString &value) {
+                const auto old = boardOriginalValues_.find(name);
+                const auto input = value.toStdString();
+                if (old == boardOriginalValues_.end() || old->second != input) edits.emplace(name, input);
+            };
+            for (std::size_t i = 0; i < boardPanelControls_.size(); ++i)
+                if (!boardInputs_[i]->isHidden()) add(boardPanelControls_[i], boardInputs_[i]->text());
+            for (std::size_t i = 0; i < boardChoiceControls_.size(); ++i) {
+                const auto *combo = boardMcCombos_[i];
+                add(boardChoiceControls_[i], combo->currentIndex() < 0 ? QString("-1") : combo->currentData().toString());
+            }
+            if (!boardPanelEnableCheck_->isHidden())
+                add("checkBox", boardPanelEnableCheck_->isChecked() ? "1" : "0");
+            showBoardPanelResult(boardW790Action_.empty() ? octool::core::simulateBoardPanelEdit(boardCapture_, edits)
+                : octool::core::simulateW790PanelEdit(boardCapture_, boardW790Action_, edits));
+        } else {
+            showBoardPanelResult(octool::core::simulateBoardLoadlineEdit(boardCapture_,
+                boardInputs_[0]->text().toStdString(), boardInputs_[1]->text().toStdString()));
+        }
+    });
+    connect(applyFirst, &QPushButton::clicked, this, [this] {
+        if (boardCapture_.empty()) return;
+        octool::core::Tr5FirstEdits edits;
+        edits.checked = boardFirstEnable_->isChecked() ? 1 : 0;
+        edits.readTmcGrid = boardReadTmcGrid_->isChecked() ? 1 : 0;
+        for (const auto &field : boardFirstFields_) {
+            if (field.second->isEnabled()) edits.fields.emplace(field.first, field.second->text().toStdString());
+        }
+        const auto result = octool::core::simulateBoardFirstEdit(boardCapture_, edits);
+        showBoardPanelResult(result);
+        if (!result.error && result.firstEnableReadback >= 0)
+            boardFirstEnable_->setChecked(result.firstEnableReadback == 1);
+    });
+}
+void MemoryBoardPanel::clearBoardEditors() {
+    boardBankGrid_->clear();
+    boardBankGrid_->hide();
+    boardCapture_.clear();
+    boardW790Action_.clear();
+    boardPanelControls_.clear();
+    boardChoiceControls_.clear();
+    boardOriginalValues_.clear();
+    boardPanelEnableCheck_->setChecked(false);
+    boardPanelEnableCheck_->hide();
+    boardMcSelectors_->hide();
+    for (std::size_t i = 0; i < boardMcCombos_.size(); ++i) {
+        boardMcCombos_[i]->hide();
+        boardChoiceLabels_[i]->hide();
+    }
+    boardReadTmcGrid_->setChecked(false);
+    boardReadTmcGrid_->hide();
+    for (std::size_t i = 0; i < boardInputs_.size(); ++i) {
+        boardInputs_[i]->clear();
+        boardInputs_[i]->setToolTip({});
+        boardInputs_[i]->hide();
+        boardInputLabels_[i]->hide();
+    }
+    boardLoadlineEditor_->setEnabled(false);
+    boardLoadlineEditor_->hide();
+    for (const auto &field : boardFirstFields_) field.second->clear();
+    boardFirstEnable_->setChecked(false);
+    boardFirstEditor_->setEnabled(false);
+    boardFirstEditor_->hide();
+}
+bool MemoryBoardPanel::loadBoardPanelCapture(const QString &path) {
+    using namespace octool::core;
+    pages_->setCurrentWidget(boardFields_->parentWidget());
+    clearBoardEditors();
+    std::vector<std::uint8_t> bytes;
+    const int error = octool::platform::readBoundedFile(QFile::encodeName(path).toStdString(), bytes, BoardPanelCaptureMaxBytes);
+    if (error) {
+        boardFields_->setRowCount(0);
+        boardStatus_->setText("Cannot read board capture: " + failure(error));
+        return false;
+    }
+    std::string capture(bytes.begin(), bytes.end());
+    const auto result = decodeBoardPanelCapture(capture);
+    showBoardPanelResult(result);
+    if (result.error) return false;
+    if (result.w890McRow >= 0 || !result.panelTextEdits.empty() || !result.w790EditValues().empty() || (result.panel == "tr5_mb2" &&
+                               (result.action == "loadline-apply" || result.action == "loadline-refresh"))) {
+        boardCapture_ = std::move(capture);
+        const auto showInput = [this](std::size_t i, const QString &caption, const std::string &value,
+                                      const std::string &control) {
+            boardInputLabels_.at(i)->setText(caption);
+            boardInputLabels_[i]->show();
+            boardInputs_[i]->setText(QString::fromStdString(value));
+            boardInputs_[i]->setToolTip(QString::fromStdString(control));
+            boardInputs_[i]->show();
+            if (!control.empty()) {
+                boardPanelControls_.push_back(control);
+                boardOriginalValues_[control] = value;
+            }
+        };
+        const auto showChoice = [this, &result](const std::string &control, const QString &caption,
+                                                const std::string &value, int minimumIndex, int maximumIndex, bool mcEditor) {
+            const auto i = boardChoiceControls_.size();
+            auto *combo = boardMcCombos_.at(i);
+            combo->clear();
+            if (control == "domain_2") {
+                auto *model = static_cast<QStandardItemModel *>(combo->model());
+                for (const char *label : z790OcmbDomains()) {
+                    const int index = combo->count();
+                    combo->addItem(QString::fromLatin1(label), QString::number(index));
+                    model->item(index)->setEnabled(index >= minimumIndex && index <= maximumIndex);
+                }
+            } else {
+                const int first = mcEditor ? minimumIndex : std::max(minimumIndex, 0);
+                const bool vrm = result.panel == "w790_vrm_module" || result.panel == "w890_vrm_module";
+                for (int index = first; index <= maximumIndex; ++index) {
+                    QString text;
+                    if (vrm && !mcEditor) text = QString::fromStdString(w790VrmChoiceText(i, index));
+                    else text = index == -1 ? QString("No selection") : QString::number(index);
+                    combo->addItem(text, QString::number(index));
+                }
+            }
+            const auto captured = QString::fromStdString(value);
+            if (mcEditor && combo->findData(captured) < 0) combo->addItem("Captured index " + captured, captured);
+            combo->setCurrentIndex(combo->findData(captured));
+            combo->setToolTip(QString::fromStdString(control));
+            boardChoiceLabels_[i]->setText(caption);
+            boardChoiceLabels_[i]->show();
+            combo->show();
+            boardMcSelectors_->show();
+            boardChoiceControls_.push_back(control);
+            boardOriginalValues_[control] = combo->currentIndex() < 0 ? "-1" : value;
+        };
+        if (result.w890McRow >= 0) {
+            boardOriginalValues_ = result.w890McEdits;
+            const auto names = w890McControlNames(static_cast<unsigned>(result.w890McRow));
+            const char *const textLabels[] = {"VMin (mV)", "VMax (mV)", "LL (mΩ)"};
+            const char *const comboLabels[] = {"IOut", "Temperature", "DVID up", "DVID down"};
+            for (std::size_t i = 0; i < 3; ++i)
+                showInput(i, QString::fromUtf8(textLabels[i]), result.w890McEdits.at(names[i]), names[i]);
+            for (std::size_t i = 0; i < boardMcCombos_.size(); ++i)
+                showChoice(names[i + 3], QString::fromLatin1(comboLabels[i]), result.w890McEdits.at(names[i + 3]),
+                           -1, W890McMaximumIndices[i], true);
+        } else if (!result.panelTextEdits.empty() || !result.w790EditValues().empty()) {
+            auto textFields = result.panelTextEdits;
+            if (textFields.empty()) {
+                boardW790Action_ = result.action;
+                for (const auto &control : w790EditControls())
+                    if (result.action == control.action)
+                        textFields.push_back({control.control, control.label, result.w790EditValues().at(control.control)});
+            }
+            for (const auto &field : textFields) {
+                const auto caption = QString::fromStdString(field.label);
+                if (field.control == "checkBox" && field.minimumIndex == 0 && field.maximumIndex == 1) {
+                    boardOriginalValues_[field.control] = field.value;
+                    boardPanelEnableCheck_->setText(caption);
+                    boardPanelEnableCheck_->setChecked(field.value == "1");
+                    boardPanelEnableCheck_->show();
+                } else if (field.maximumIndex >= 0) showChoice(field.control, caption, field.value, field.minimumIndex, field.maximumIndex, false);
+                else showInput(boardPanelControls_.size(), caption, field.value, field.control);
+            }
+            updateBoardCoreEdit();
+        } else {
+            showInput(0, "VCore0 LL", result.vcore0Input, {});
+            showInput(1, "VCore1 LL", result.vcore1Input, {});
+        }
+        boardLoadlineEditor_->setEnabled(true);
+        boardLoadlineEditor_->show();
+    } else if (result.panel == "tr5_mb2" && result.action == "first-apply") {
+        boardCapture_ = std::move(capture);
+        for (const auto &field : boardFirstFields_) {
+            const auto it = result.firstEdits.fields.find(field.first);
+            field.second->setEnabled(it != result.firstEdits.fields.end());
+            if (it != result.firstEdits.fields.end()) field.second->setText(QString::fromStdString(it->second));
+        }
+        boardFirstEnable_->setChecked(result.firstEdits.checked == 1);
+        boardReadTmcGrid_->setVisible(result.tmcState.available);
+        boardReadTmcGrid_->setChecked(result.firstEdits.readTmcGrid == 1);
+        boardFirstEditor_->setEnabled(true);
+        boardFirstEditor_->show();
+    }
+    return true;
+}
+void MemoryBoardPanel::updateBoardCoreEdit() {
+    const auto domain = std::find(boardChoiceControls_.begin(), boardChoiceControls_.end(), "domain_2");
+    const auto core = std::find(boardPanelControls_.begin(), boardPanelControls_.end(), "lineEdit_75");
+    if (domain == boardChoiceControls_.end() || core == boardPanelControls_.end()) return;
+    const auto choice = static_cast<std::size_t>(domain - boardChoiceControls_.begin());
+    const auto index = static_cast<std::size_t>(core - boardPanelControls_.begin());
+    const bool visible = boardMcCombos_.at(choice)->currentData().toInt() == 5;
+    boardInputs_.at(index)->setVisible(visible);
+    boardInputLabels_.at(index)->setVisible(visible);
+}
+void MemoryBoardPanel::showBoardPanelResult(const octool::core::BoardPanelResult &result) {
+    boardFields_->setRowCount(0);
+    boardBankGrid_->clear();
+    boardBankGrid_->hide();
+    const bool bank = !result.error && result.action == "ecram-bank-view";
+    auto *header = boardFields_->horizontalHeader();
+    header->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    header->setSectionResizeMode(3, bank ? QHeaderView::Interactive : QHeaderView::ResizeToContents);
+    if (bank) header->resizeSection(3, 240);
+    if (result.error) {
+        boardStatus_->setText(QString::fromStdString(result.detail));
+        return;
+    }
+    const int rawWidthLimit = qBound(240, boardFields_->viewport()->width() / 3, 600);
+    const auto metrics = boardFields_->fontMetrics();
+    bool hasWideRaw = false;
+    for (const auto &field : result.fields) {
+        const auto raw = QString::fromStdString(field.raw);
+        append(boardFields_, {QString::fromStdString(field.control), QString::fromStdString(field.label),
+            raw, QString::fromStdString(field.display), field.visible ? "Visible" : "Hidden"});
+        if (metrics.size(Qt::TextExpandTabs, raw).width() > rawWidthLimit) {
+            hasWideRaw = true;
+            auto *item = boardFields_->item(boardFields_->rowCount() - 1, 2);
+            item->setToolTip(Qt::mightBeRichText(raw) ? Qt::convertFromPlainText(raw) : raw);
+        }
+        if (bank && field.control == "textBrowser") {
+            boardBankGrid_->setPlainText(QString::fromStdString(field.display));
+            boardBankGrid_->show();
+        } else if (bank && field.control == "vertical_scroll") {
+            boardBankGrid_->verticalScrollBar()->setValue(QString::fromStdString(field.display).toInt());
+        } else if (bank && field.control == "horizontal_scroll") {
+            boardBankGrid_->horizontalScrollBar()->setValue(QString::fromStdString(field.display).toInt());
+        }
+    }
+    if (hasWideRaw) {
+        header->setSectionResizeMode(2, QHeaderView::Interactive);
+        header->resizeSection(2, rawWidthLimit);
+    }
+    QString summary = QString("Simulation · %1 · %2 · %3").arg(QString::fromStdString(result.board),
+        QString::fromStdString(result.panel), QString::fromStdString(result.action)) +
+        (result.detail.empty() ? QString() : "\n" + QString::fromStdString(result.detail));
+    const auto &tmc = result.tmcState;
+    if (tmc.available) {
+        summary += QString("\nTMC simulated register word %1 → %2").arg(hexValue(tmc.initialWord, 2), hexValue(tmc.storedWord, 2));
+        if (tmc.requested)
+            summary += QString(" · requested %1 · byte 6e %2 / 6f %3").arg(hexValue(tmc.requestedWord, 2),
+                tmc.highAccepted ? "accepted" : "rejected", tmc.lowAccepted ? "accepted" : "rejected");
+        if (tmc.gridRead)
+            summary += QString("\nEC grid bank 3 · 6e = %1 · 6f = %2").arg(QString::fromStdString(tmc.gridHighText),
+                QString::fromStdString(tmc.gridLowText));
+        else if (tmc.gridWaitAt >= 0)
+            summary += QString("\nEC grid waiting at %1.").arg(hexValue(unsigned(tmc.gridWaitAt), 1));
+        else if (result.firstEdits.readTmcGrid == 1)
+            summary += "\nEC grid read pending";
+    }
+    boardStatus_->setText(summary);
 }
 bool MemoryBoardPanel::loadSpdFile(const QString &path) {
     table_->setRowCount(0);

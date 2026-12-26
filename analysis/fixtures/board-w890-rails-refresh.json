@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "board": "w890",
+  "pci_vendor": 32902,
+  "gnr_sp": true,
+  "action": "rails-refresh",
+  "inputs": {
+    "reads": [
+      {"address": 34, "command": 1, "value": 1},
+      {"address": 34, "command": 2, "value": 129},
+      {"address": 32, "command": 3, "value": 255},
+      {"address": 32, "command": 2, "value": 2},
+      {"address": 32, "command": 1, "value": 131}
+    ]
+  }
+}

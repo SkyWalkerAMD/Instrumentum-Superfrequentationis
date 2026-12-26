@@ -104,9 +104,12 @@ physical/dimensionless units, plus two core and one CCD code rows. These
 code representations do not establish fully identified physical metrics.
 The [frequency-model follow-up](amd-granite-clock-models.md) adds GHz models,
 a fused frequency policy and a quantized CCD counter percentage.
-The [DPM follow-up](amd-granite-dpm-policy.md) now brings the common view to
-41 fields: 20 software policies/sample shares, five configuration mirrors with unverified units,
-three command mirrors, twelve telemetry fields and one shared request mirror.
+The DPM study brought the common view to 39 fields. Two target-1 configuration mirrors then brought
+the total to 41. [DPM policy study](amd-granite-dpm-policy.md) · [Configuration mirror study](amd-granite-common-config.md)
+
+Those 41 fields comprise 20 software policies/sample shares, five configuration mirrors with unverified units,
+three command mirrors, twelve telemetry fields and one shared request mirror. R7 adds 15 policy values,
+sample means and sample maxima for a total of 56 common fields. [R7 firmware field evidence](validation/r7-x870e-b-rea.json)
 See [the current validation report](amd-granite-validation.md)
 for tested builds, reproducible outputs and remaining hardware limitations.
 

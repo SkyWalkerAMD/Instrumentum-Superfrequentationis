@@ -1,0 +1,794 @@
+{
+  "schema": "octool.r7.original-firmware-audit.v1",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "originals": {
+    "elf": {
+      "bytes": 34184360,
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10"
+    },
+    "mbec": {
+      "bytes": 131072,
+      "sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6"
+    },
+    "mp5": {
+      "bytes": 262144,
+      "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556"
+    },
+    "qtcore": {
+      "bytes": 5979824,
+      "sha256": "3b2129169999b948ca6ef1931410c235ac2aece3088ff9fc486145dcf772dd46"
+    },
+    "smu": {
+      "bytes": 262144,
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596"
+    },
+    "windows": {
+      "bytes": 72948688,
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+    },
+    "wrx90_cap": {
+      "bytes": 33558528,
+      "sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db"
+    },
+    "x870e_cap": {
+      "bytes": 33558528,
+      "sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9"
+    }
+  },
+  "capsule_extractions": {
+    "mbec": {
+      "capsule_ffs_offset": "0x10ea0a0",
+      "decompressed_inner_ffs_offset": "0x131f688",
+      "raw_section_header_bytes": 4
+    },
+    "smu": {
+      "duplicate_capsule_offsets": [
+        "0x100200",
+        "0x5d0200"
+      ],
+      "packed_sha256": "200a11e739ef49d29b7f58e728ec6b30e66f43da5672b4bf23e2e1ccce543413"
+    },
+    "mp5": {
+      "duplicate_capsule_offsets": [
+        "0x184700",
+        "0x654700"
+      ],
+      "packed_sha256": "332ab181f66b72203fe797e6119bab9215a11690cfe9b20aa214c3d4c09607ce"
+    }
+  },
+  "reproduction": {
+    "replays": {
+      "wrx90-a": {
+        "generator": "replay-r7-wrx90-a.py",
+        "report": "r7-wrx90-a-rea.json",
+        "lf_bytes": 46221,
+        "lf_sha256": "a4a9702f85e7eef78cd5d7134f63b6e8f44d6bb8315b8f4db80805f5ade1ae7a",
+        "counts": {
+          "firmware_cases": 893,
+          "paired_host_inputs": 1400
+        }
+      },
+      "x870e-a": {
+        "generator": "replay-r7-x870e-a.py",
+        "report": "r7-x870e-a-rea.json",
+        "lf_bytes": 37157,
+        "lf_sha256": "502c5e0ea5fd4b2d7a1f54ed305da636aa0b0cc698894b52f10d85a63a0c3ace",
+        "counts": {
+          "selector_queries": 25,
+          "registered_scheduler_sequences": 50,
+          "reselect_while_pending_sequences": 5,
+          "closed_reply_gates": 3,
+          "cold_parameter_sequences": 2,
+          "alternate_boot_route_sequences": 1,
+          "total": 86
+        }
+      },
+      "x870e-b": {
+        "generator": "replay-r7-x870e-b.py",
+        "report": "r7-x870e-b-rea.json",
+        "lf_bytes": 26666,
+        "lf_sha256": "d8dc6bdeb08d30b210c3c4e02b5592250f6c43b34d62131b2576b99cd46be5c1",
+        "counts": {
+          "total": 84,
+          "successful_publications": 84,
+          "following_empty_publications": 84,
+          "sample_calls": 180,
+          "selector_wrapper_calls": 1224,
+          "public_word_comparisons": 1428,
+          "distinct_executed_instruction_offsets": 699
+        }
+      },
+      "x870e-c": {
+        "generator": "replay-r7-x870e-c.py",
+        "report": "r7-x870e-c-rea.json",
+        "lf_bytes": 23987,
+        "lf_sha256": "2b7f4f280a9decbb6a4d57c04eeeb5f1ad1b985383c55300dcf4bffb05587930",
+        "counts": {
+          "smu_presence_layouts": 3,
+          "equal_period": 4,
+          "single_core_gate_sequence": 32,
+          "single_increment_changed": 136,
+          "u32_wrapping": 4,
+          "unequal_period": 4,
+          "total": 183
+        }
+      },
+      "x870e-d": {
+        "generator": "replay-r7-x870e-d.py",
+        "report": "r7-x870e-d-rea.json",
+        "lf_bytes": 29412,
+        "lf_sha256": "02f8c82822fbe872f085dd9ba03140907b99ea771ff03bdf72dd9581233522e8",
+        "counts": {
+          "complete_hob_lists": 29,
+          "duplicate_orders": 24,
+          "pei_consumer_calls": 29,
+          "dxe_consumer_calls": 58,
+          "original_lookup_calls": 87,
+          "dxe_paired_comparisons": 29,
+          "publisher_guid_copy_slices": 2,
+          "substituted_sidt_operations": 58
+        }
+      }
+    },
+    "qt_census": {
+      "generator": "inventory-r7-project.py",
+      "report": "r7-project-qt-census.json",
+      "lf_bytes": 46984,
+      "lf_sha256": "a95d9c1f30d1bdf31412d67d42c459ef9fd5744069a989832f220c6a2ad078d2",
+      "counts": {
+        "elf": {
+          "classes": 720,
+          "decoded_method_tables": 720,
+          "declared_methods": 3067,
+          "declared_slots": 2201
+        },
+        "windows": {
+          "classes": 358,
+          "decoded_method_tables": 358,
+          "declared_methods": 1895,
+          "declared_slots": 1756
+        }
+      },
+      "union_classes": 835,
+      "classes_in_both": 243,
+      "native_inventory": {
+        "elf_distinct_defined_function_symbol_addresses": 42122,
+        "windows_distinct_pdata_begin_rvas": 31884,
+        "scope": "The ELF count coalesces symbol aliases. Windows unwind entries can include function fragments."
+      }
+    }
+  },
+  "native_source_windows": {
+    "mapping_columns": [
+      "name",
+      "original_va",
+      "original_rva",
+      "file_offset",
+      "bytes"
+    ],
+    "batches": {
+      "panels": {
+        "source_receipt": "r7-shared-rea.json",
+        "elf": {
+          "count": 16,
+          "original_image_base": "0x0",
+          "ordered_mappings_sha256": "cd4141ffe8fd1fb9743a26b6efc4e3fe7a045974b1cd9669a77cc18b6cc336f8",
+          "first_mapping": [
+            "tr5_mb2_refresh",
+            "0x9cd670",
+            "0x9cd670",
+            "0x9cd670",
+            "f30f1efa415741564155415455534889"
+          ]
+        },
+        "windows": {
+          "count": 11,
+          "original_image_base": "0x140000000",
+          "ordered_mappings_sha256": "a1b6bfdf32aeab602e3003abd0c082e4d1b786a8d64c04916b1c46f9ba991acb",
+          "first_mapping": [
+            "tr5_mb2_apply_bclk",
+            "0x140ce5a30",
+            "0xce5a30",
+            "0xce4e30",
+            "4c8bdc49895b1049897318574881ec20"
+          ]
+        }
+      },
+      "routes": {
+        "source_receipt": "r7-route-rea.json",
+        "elf": {
+          "count": 16,
+          "original_image_base": "0x0",
+          "ordered_mappings_sha256": "f4669530dc9d2c2ddadc6c4e9c6e65622484377d2734855e402c1c4c5f170c8c",
+          "first_mapping": [
+            "linux_initial_token_read",
+            "0x36e0dc",
+            "0x36e0dc",
+            "0x36e0dc",
+            "8b3bba00100000488d742410e823f8dd"
+          ]
+        },
+        "windows": {
+          "count": 16,
+          "original_image_base": "0x140000000",
+          "ordered_mappings_sha256": "d8f68321df4b1fc4bc9c735810aaf5e98677f800fcc7283c536cf75e45340c3d",
+          "first_mapping": [
+            "ec_word_status",
+            "0x14028dfb5",
+            "0x28dfb5",
+            "0x28d3b5",
+            "e8365f240084c078b4669083fb337dad"
+          ]
+        }
+      }
+    },
+    "uefi": {
+      "source_receipt": "r7-firmware-rea.json",
+      "windows": [
+        {
+          "role": "pei_consumer",
+          "file": "uefi-granite-core-status-consumer.bin",
+          "source_sha256": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6",
+          "rva": "0x434a",
+          "source_offset": "0x41ca",
+          "source_va": "0x9b0bcd2",
+          "instruction_bytes": "56",
+          "instruction": "push esi"
+        },
+        {
+          "role": "dxe_a",
+          "file": "uefi-granite-topology-provider-a.bin",
+          "source_sha256": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295",
+          "rva": "0x9b8",
+          "source_offset": "0x9b8",
+          "source_va": "0x9b8",
+          "instruction_bytes": "0fb74802",
+          "instruction": "movzx ecx, word ptr [rax + 2]"
+        },
+        {
+          "role": "dxe_b",
+          "file": "uefi-granite-topology-provider-b.bin",
+          "source_sha256": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4",
+          "rva": "0xa00",
+          "source_offset": "0xa00",
+          "source_va": "0xa00",
+          "instruction_bytes": "0fb74802",
+          "instruction": "movzx ecx, word ptr [rax + 2]"
+        }
+      ]
+    }
+  },
+  "track_source_windows": {
+    "wrx90-a.instruction_or_data": {
+      "image": "mbec",
+      "record_count": 43,
+      "ordered_rva_offset_length_sha256": "ad3ab93a126cf6441116ed048bf99187e8ead0992b630bdcb085ce50fed38af5"
+    },
+    "wrx90-a.spans": {
+      "image": "mbec",
+      "record_count": 5,
+      "ordered_rva_offset_length_sha256": "7cd7cdc1f85cdc20abece3212f0261fcc978270f2e25535403e3c617533faa11"
+    },
+    "x870e-a.smu.windows": {
+      "image": "smu",
+      "record_count": 14,
+      "ordered_rva_offset_length_sha256": "36489eec1596181b7e7f97f310bc9f466bb8974eb733de8c706b4877e3c19912"
+    },
+    "x870e-a.mp5.windows": {
+      "image": "mp5",
+      "record_count": 9,
+      "ordered_rva_offset_length_sha256": "205d8c4756368c46f244b4f09071ce99ecc3da0fdba7678a9ad6f0a458a9bb09"
+    },
+    "x870e-b.smu.windows": {
+      "image": "smu",
+      "record_count": 30,
+      "ordered_rva_offset_length_sha256": "14299b83d4ca9f4de79e386e1d50d7d7465d4b4a5c88d15a56ffd4fdcc2a95f9"
+    },
+    "x870e-c.smu.windows": {
+      "image": "smu",
+      "record_count": 2,
+      "ordered_rva_offset_length_sha256": "b5c89c11841313a9b73bbaafd54bacc273c92ffd12abd5a741b5698b44d35396"
+    },
+    "x870e-c.mp5.windows": {
+      "image": "mp5",
+      "record_count": 15,
+      "ordered_rva_offset_length_sha256": "77e9bfb9eb103ac7e0b3e406ab305c83494413bb5317a7dbfca8fae968a21ea5"
+    },
+    "x870e-c.mp5.anchors": {
+      "image": "mp5",
+      "record_count": 28,
+      "ordered_rva_offset_length_sha256": "6d0d474377ad3897f3e252823fd2408a57a23ce5fadd505963ad96350925f0a9"
+    },
+    "x870e-c.mp5.literal_words": {
+      "image": "mp5",
+      "record_count": 6,
+      "ordered_rva_offset_length_sha256": "a932c2a6497fc9e6a1f8b175e0696a1bc81a3bd5144079f940d64bb9e1f2e83f"
+    },
+    "x870e-a.smu.dispatch_data": {
+      "image": "smu",
+      "record_count": 2,
+      "ordered_rva_offset_length_sha256": "0ac6cb8757397d1a695a0e1712a67d5a5380023482478e86bba212c247cf7587"
+    },
+    "x870e-a.mp5.dispatch_data": {
+      "image": "mp5",
+      "record_count": 2,
+      "ordered_rva_offset_length_sha256": "e75570c8f28bab4d0ccb49b905b20e05873e9a5aab8a55a5ddea066e834df262"
+    },
+    "x870e-d.producer": {
+      "image": "core-status-producer",
+      "record_count": 23,
+      "ordered_rva_offset_length_sha256": "cbe2dce7b48da8254838173af37afe8b95223771e7e68eeafa47019d09930304"
+    },
+    "x870e-d.pei_consumer": {
+      "image": "core-status-consumer",
+      "record_count": 9,
+      "ordered_rva_offset_length_sha256": "624ac0df72d783658d78e63e81ad7f6b55fa34cc52035cc2bad3705953362816"
+    },
+    "x870e-d.pei_core_service": {
+      "image": "core-status-allocator",
+      "record_count": 1,
+      "ordered_rva_offset_length_sha256": "fb24e55c7507449bac144fd965327b5d3048c12a91fb0511a83ea692706ddf13"
+    },
+    "x870e-d.dxe_a": {
+      "image": "topology-provider-a",
+      "record_count": 6,
+      "ordered_rva_offset_length_sha256": "7077aa1e9a2f00d3567ddee902684c9a089957eef115995e06cb0db2d4db33f2"
+    },
+    "x870e-d.dxe_b": {
+      "image": "topology-provider-b",
+      "record_count": 6,
+      "ordered_rva_offset_length_sha256": "57fdf442f50c84f46c6963f96687543d8e7304340b7666cdd4e31d7d74335829"
+    }
+  },
+  "sleigh": {
+    "observer": "Ghidra 12.2 PseudoDisassembler, BinaryLoader, read-only imports without auto-analysis",
+    "observer_script_sha256": "c21e408a169a6bd17ccf30fc4b513d4b5c07ef4b566339c441e379480f585043",
+    "counts": {
+      "mbec-bank1": 16,
+      "mbec-bank7": 4,
+      "smu": 17,
+      "mp5": 19
+    },
+    "total": 56,
+    "coordinates": "SMU/MP5 PCs are flat uncompressed image offsets. MBEC common CODE retains its original offset. Between CODE 0x4000 and 0x7fff the selected 16 KiB bank supplies the bytes.",
+    "views": {
+      "mbec-bank1": {
+        "ghidra_version": "12.2",
+        "language": "8051:BE:16:default",
+        "source_image": "mbec",
+        "view_sha256": "d060c7323472e33b0d40c73a565ad00cad046acefa2ad310ff3b55c9714af44f",
+        "instructions": [
+          {
+            "pc": "0x2030",
+            "source_offset": "0x2030",
+            "bytes": "02d760",
+            "instruction": "LJMP 0xd760",
+            "purpose": "checked-image reset jump"
+          },
+          {
+            "pc": "0x9a21",
+            "source_offset": "0x9a21",
+            "bytes": "12e034",
+            "instruction": "LCALL 0xe034",
+            "purpose": "initialize first register page"
+          },
+          {
+            "pc": "0x9a24",
+            "source_offset": "0x9a24",
+            "bytes": "12e042",
+            "instruction": "LCALL 0xe042",
+            "purpose": "initialize second register page"
+          },
+          {
+            "pc": "0xe042",
+            "source_offset": "0xe042",
+            "bytes": "7a01",
+            "instruction": "MOV R2,#0x1",
+            "purpose": "second register-page base"
+          },
+          {
+            "pc": "0x9a39",
+            "source_offset": "0x9a39",
+            "bytes": "12d154",
+            "instruction": "LCALL 0xd154",
+            "purpose": "initialize Timer0"
+          },
+          {
+            "pc": "0xd84",
+            "source_offset": "0xd84",
+            "bytes": "f0",
+            "instruction": "MOVX @DPTR,A",
+            "purpose": "publish fallback selector bit"
+          },
+          {
+            "pc": "0x48ab",
+            "source_offset": "0x48ab",
+            "bytes": "125db3",
+            "instruction": "LCALL 0x5db3",
+            "purpose": "bank-1 sibling channel call"
+          },
+          {
+            "pc": "0x49c1",
+            "source_offset": "0x49c1",
+            "bytes": "125db3",
+            "instruction": "LCALL 0x5db3",
+            "purpose": "second bank-1 sibling channel call"
+          },
+          {
+            "pc": "0x3000",
+            "source_offset": "0x3000",
+            "bytes": "73",
+            "instruction": "JMP @A+DPTR",
+            "purpose": "dispatch selected event"
+          },
+          {
+            "pc": "0x84d9",
+            "source_offset": "0x84d9",
+            "bytes": "028603",
+            "instruction": "LJMP 0x8603",
+            "purpose": "first state jump"
+          },
+          {
+            "pc": "0xb300",
+            "source_offset": "0xb300",
+            "bytes": "12df39",
+            "instruction": "LCALL 0xdf39",
+            "purpose": "phase-one service"
+          },
+          {
+            "pc": "0xb30d",
+            "source_offset": "0xb30d",
+            "bytes": "12df39",
+            "instruction": "LCALL 0xdf39",
+            "purpose": "phase-three service"
+          },
+          {
+            "pc": "0xdf3c",
+            "source_offset": "0xdf3c",
+            "bytes": "122033",
+            "instruction": "LCALL 0x2033",
+            "purpose": "enter common slot service"
+          },
+          {
+            "pc": "0x20d7",
+            "source_offset": "0x20d7",
+            "bytes": "90fdf3",
+            "instruction": "MOV DPTR,#0xfdf3",
+            "purpose": "address completed pending mask"
+          },
+          {
+            "pc": "0x20da",
+            "source_offset": "0x20da",
+            "bytes": "f0",
+            "instruction": "MOVX @DPTR,A",
+            "purpose": "publish completed pending mask"
+          },
+          {
+            "pc": "0x20e5",
+            "source_offset": "0x20e5",
+            "bytes": "f0",
+            "instruction": "MOVX @DPTR,A",
+            "purpose": "publish next active low byte"
+          }
+        ]
+      },
+      "mbec-bank7": {
+        "ghidra_version": "12.2",
+        "language": "8051:BE:16:default",
+        "source_image": "mbec",
+        "view_sha256": "f41e036be2d07be9616960278db605cd97b1e499db8f1bfcdb26c9bb4a6572ee",
+        "instructions": [
+          {
+            "pc": "0x5ca8",
+            "source_offset": "0x1dca8",
+            "bytes": "b42413",
+            "instruction": "CJNE A,#0x24,0x5cbe",
+            "purpose": "begin bank-7 selector check"
+          },
+          {
+            "pc": "0x5cb1",
+            "source_offset": "0x1dcb1",
+            "bytes": "7b01",
+            "instruction": "MOV R3,#0x1",
+            "purpose": "load the setter's R3 argument"
+          },
+          {
+            "pc": "0x5cb3",
+            "source_offset": "0x1dcb3",
+            "bytes": "7f05",
+            "instruction": "MOV R7,#0x5",
+            "purpose": "select TMC slot five"
+          },
+          {
+            "pc": "0x5cb5",
+            "source_offset": "0x1dcb5",
+            "bytes": "12a722",
+            "instruction": "LCALL 0xa722",
+            "purpose": "call common TMC slot setter"
+          }
+        ]
+      },
+      "smu": {
+        "ghidra_version": "12.2",
+        "language": "Xtensa:LE:32:default",
+        "source_image": "smu",
+        "view_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+        "instructions": [
+          {
+            "pc": "0x3815f",
+            "source_offset": "0x3815f",
+            "bytes": "b25316",
+            "instruction": "s16i a11,a3,0x2c",
+            "purpose": "save selector request low word"
+          },
+          {
+            "pc": "0x38165",
+            "source_offset": "0x38165",
+            "bytes": "76a916",
+            "instruction": "loopgtz a9,0x0003817f",
+            "purpose": "scan selector entries"
+          },
+          {
+            "pc": "0x3818d",
+            "source_offset": "0x3818d",
+            "bytes": "c2432b",
+            "instruction": "s8i a12,a3,0x2b",
+            "purpose": "save chosen selector"
+          },
+          {
+            "pc": "0x37f52",
+            "source_offset": "0x37f52",
+            "bytes": "a5e3e5",
+            "instruction": "call8 0x0001dd8c",
+            "purpose": "register periodic callback"
+          },
+          {
+            "pc": "0x37ea1",
+            "source_offset": "0x37ea1",
+            "bytes": "650f00",
+            "instruction": "call8 0x00037f98",
+            "purpose": "submit prepared scheduler fields"
+          },
+          {
+            "pc": "0x38008",
+            "source_offset": "0x38008",
+            "bytes": "e579f6",
+            "instruction": "call8 0x0002e7a8",
+            "purpose": "read reply status"
+          },
+          {
+            "pc": "0x3801d",
+            "source_offset": "0x3801d",
+            "bytes": "a902",
+            "instruction": "s32i.n a10,a2,0x0",
+            "purpose": "publish first reply"
+          },
+          {
+            "pc": "0x1c92b",
+            "source_offset": "0x1c92b",
+            "bytes": "034200",
+            "instruction": "ssi f0,a2,0x0",
+            "purpose": "store direct policy"
+          },
+          {
+            "pc": "0x1c934",
+            "source_offset": "0x1c934",
+            "bytes": "330203",
+            "instruction": "lsi f3,a2,0xc",
+            "purpose": "load previous sampled consumer"
+          },
+          {
+            "pc": "0x1c940",
+            "source_offset": "0x1c940",
+            "bytes": "134203",
+            "instruction": "ssi f1,a2,0xc",
+            "purpose": "store bounded sampled consumer"
+          },
+          {
+            "pc": "0x2ccaa",
+            "source_offset": "0x2ccaa",
+            "bytes": "33498b",
+            "instruction": "ssi f3,a9,0x22c",
+            "purpose": "save sampled maximum"
+          },
+          {
+            "pc": "0x2d13d",
+            "source_offset": "0x2d13d",
+            "bytes": "76ad0d",
+            "instruction": "loopgtz a13,0x0002d14e",
+            "purpose": "iterate public-copy entries"
+          },
+          {
+            "pc": "0x2d149",
+            "source_offset": "0x2d149",
+            "bytes": "e34c00",
+            "instruction": "ssi f14,a12,0x0",
+            "purpose": "copy selected public word"
+          },
+          {
+            "pc": "0x2d14e",
+            "source_offset": "0x2d14e",
+            "bytes": "a5ccff",
+            "instruction": "call8 0x0002ce18",
+            "purpose": "clear sampling window after copy"
+          },
+          {
+            "pc": "0x1d8aa",
+            "source_offset": "0x1d8aa",
+            "bytes": "224100",
+            "instruction": "s8i a2,a1,0x0",
+            "purpose": "store startup packet target at offset zero"
+          },
+          {
+            "pc": "0x1d8cb",
+            "source_offset": "0x1d8cb",
+            "bytes": "a24118",
+            "instruction": "s8i a10,a1,0x18",
+            "purpose": "store compact target ordinal at packet offset 0x18"
+          },
+          {
+            "pc": "0x1d8f6",
+            "source_offset": "0x1d8f6",
+            "bytes": "824111",
+            "instruction": "s8i a8,a1,0x11",
+            "purpose": "store target width at packet offset 0x11"
+          }
+        ]
+      },
+      "mp5": {
+        "ghidra_version": "12.2",
+        "language": "Xtensa:LE:32:default",
+        "source_image": "mp5",
+        "view_sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+        "instructions": [
+          {
+            "pc": "0x105f",
+            "source_offset": "0x105f",
+            "bytes": "8c4d",
+            "instruction": "beqz.n a13,0x00001067",
+            "purpose": "choose captured startup packet branch"
+          },
+          {
+            "pc": "0x1067",
+            "source_offset": "0x1067",
+            "bytes": "257425",
+            "instruction": "call8 0x000267a8",
+            "purpose": "call cold startup initializer"
+          },
+          {
+            "pc": "0x267ad",
+            "source_offset": "0x267ad",
+            "bytes": "e55500",
+            "instruction": "call8 0x00026d0c",
+            "purpose": "call cold-parameter consumer"
+          },
+          {
+            "pc": "0x26d34",
+            "source_offset": "0x26d34",
+            "bytes": "e5e0ff",
+            "instruction": "call8 0x00026b44",
+            "purpose": "call cold-parameter unpacker"
+          },
+          {
+            "pc": "0x26b9e",
+            "source_offset": "0x26b9e",
+            "bytes": "c9d3",
+            "instruction": "s32i.n a12,a3,0x34",
+            "purpose": "save unpacked parameter"
+          },
+          {
+            "pc": "0x2d82c",
+            "source_offset": "0x2d82c",
+            "bytes": "13057f",
+            "instruction": "lsi f1,a5,0x1fc",
+            "purpose": "read coefficient snapshot"
+          },
+          {
+            "pc": "0x2d832",
+            "source_offset": "0x2d832",
+            "bytes": "034330",
+            "instruction": "ssi f0,a3,0xc0",
+            "purpose": "store converted coefficient"
+          },
+          {
+            "pc": "0x2c1f4",
+            "source_offset": "0x2c1f4",
+            "bytes": "222c32",
+            "instruction": "l32i a2,a12,0xc8",
+            "purpose": "read prior core timer"
+          },
+          {
+            "pc": "0x2c2ec",
+            "source_offset": "0x2c2ec",
+            "bytes": "f22a4e",
+            "instruction": "l32i a15,a10,0x138",
+            "purpose": "read core response during presence scan"
+          },
+          {
+            "pc": "0x2c482",
+            "source_offset": "0x2c482",
+            "bytes": "d2642e",
+            "instruction": "s32i a13,a4,0xb8",
+            "purpose": "store elapsed core sample"
+          },
+          {
+            "pc": "0x2c569",
+            "source_offset": "0x2c569",
+            "bytes": "b3443d",
+            "instruction": "ssi f11,a4,0xf4",
+            "purpose": "store core row 4"
+          },
+          {
+            "pc": "0x2c5ea",
+            "source_offset": "0x2c5ea",
+            "bytes": "b3443e",
+            "instruction": "ssi f11,a4,0xf8",
+            "purpose": "store core row 12"
+          },
+          {
+            "pc": "0x2d637",
+            "source_offset": "0x2d637",
+            "bytes": "f262e0",
+            "instruction": "s32i a15,a2,0x380",
+            "purpose": "store target timer sample"
+          },
+          {
+            "pc": "0x2d63a",
+            "source_offset": "0x2d63a",
+            "bytes": "e262e2",
+            "instruction": "s32i a14,a2,0x388",
+            "purpose": "store target counter sample"
+          },
+          {
+            "pc": "0x2cb67",
+            "source_offset": "0x2cb67",
+            "bytes": "1345e4",
+            "instruction": "ssi f1,a5,0x390",
+            "purpose": "store target row 6"
+          },
+          {
+            "pc": "0x2f3a9",
+            "source_offset": "0x2f3a9",
+            "bytes": "f3063d",
+            "instruction": "lsi f15,a6,0xf4",
+            "purpose": "collect core row 4"
+          },
+          {
+            "pc": "0x2f419",
+            "source_offset": "0x2f419",
+            "bytes": "63063e",
+            "instruction": "lsi f6,a6,0xf8",
+            "purpose": "collect core row 12"
+          },
+          {
+            "pc": "0x2f524",
+            "source_offset": "0x2f524",
+            "bytes": "434c96",
+            "instruction": "ssi f4,a12,0x258",
+            "purpose": "accumulate target row 6"
+          },
+          {
+            "pc": "0x2f575",
+            "source_offset": "0x2f575",
+            "bytes": "76ab08",
+            "instruction": "loopgtz a11,0x0002f581",
+            "purpose": "normalize collected rows"
+          }
+        ]
+      }
+    }
+  },
+  "scope": {
+    "native": "The two batches reproduce 16-byte application windows and verify original VA/RVA-to-file mappings. The UEFI checks also decode each original TE/PE window's first x86 instruction with Capstone.",
+    "source": "Track window counts are occurrences within a report. They include instruction spans, table records and literal words. Each Ghidra row is one separately decoded instruction.",
+    "qt": "The census counts original Qt metadata. Functional restoration requires separate behavioral evidence.",
+    "replay": "The five generators replay bounded original paths with fixture inputs and documented substitutions. Each report retains its own scenario unit."
+  },
+  "unresolved": {
+    "wrx90e": "GPIO function numbers, package pins, board nets, PWM/DAC identity, physical transfer, oscillator frequency, Timer0 divider and elapsed service time remain unmeasured.",
+    "x870e": "SMU sender sites and MP5 handler records do not establish a delivered transaction or committed setting. Same-boot identity, external transport completion, selected DXE provider, physical core/rail bindings, counter event, timer frequency and new physical units remain unverified."
+  }
+}

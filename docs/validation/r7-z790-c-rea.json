@@ -1,0 +1,752 @@
+{
+  "schema": "octool.r7.z790.channel-presentation.v1",
+  "hardware_accessed": false,
+  "scope": "Successful Linux channel outputs recovered in R6, independently checked against fixed reply words. R7 additionally verifies the Linux and Windows text publication sites. Only Linux captured row values are established here.",
+  "reference": "docs/validation/r6-z790-a-rea.json",
+  "reference_sha256_lf": "557899eb53cf91a0c23de11320e5249d00fa29e102f1ca8443721ddab61ce81f",
+  "publication_sites": {
+    "elf": {
+      "rva": "0x6a85a2",
+      "bytes": "e8c9547900488b83f8000000488b38e8",
+      "rea_evidence": "ev_214e3cbef66b2aa68179c699995caff54c90392763115b098e329c4629922d39"
+    },
+    "windows": {
+      "rva": "0x50d2e8",
+      "bytes": "ff152ac5a700488b8b48010000488b09",
+      "rea_evidence": "ev_599d357937ee18ed19e1b546966aed40772ffe71daeb5aea9fa9cf53c2527c8d"
+    }
+  },
+  "new_original_executions": 0,
+  "archived_successful_channel_captures": 4,
+  "verified_rows": 176,
+  "pages": [
+    {
+      "target": 1,
+      "rows": [
+        {
+          "label": "TCL",
+          "value": 20
+        },
+        {
+          "label": "tRCD",
+          "value": 36
+        },
+        {
+          "label": "tRP",
+          "value": 44
+        },
+        {
+          "label": "tRAS",
+          "value": 357
+        },
+        {
+          "label": "CMD Rate",
+          "value": 4
+        },
+        {
+          "label": "tRRD_sg",
+          "value": 49
+        },
+        {
+          "label": "tRRD_dg",
+          "value": 14
+        },
+        {
+          "label": "tRFC",
+          "value": 102
+        },
+        {
+          "label": "tREFi",
+          "value": 214375
+        },
+        {
+          "label": "tRTP",
+          "value": 3
+        },
+        {
+          "label": "tFAW",
+          "value": 500
+        },
+        {
+          "label": "tCKE",
+          "value": 45
+        },
+        {
+          "label": "tWCL",
+          "value": 1
+        },
+        {
+          "label": "tRDRD_sg",
+          "value": 31
+        },
+        {
+          "label": "tRDRD_dg",
+          "value": 54
+        },
+        {
+          "label": "tRDWR_sg",
+          "value": 145
+        },
+        {
+          "label": "tRDWR_dg",
+          "value": 130
+        },
+        {
+          "label": "tWRWR_sg",
+          "value": 3
+        },
+        {
+          "label": "tWRWR_dg",
+          "value": 77
+        },
+        {
+          "label": "tWRRD_sg",
+          "value": 373
+        },
+        {
+          "label": "tWRRD_dg",
+          "value": 396
+        },
+        {
+          "label": "tRDRD_dr",
+          "value": 166
+        },
+        {
+          "label": "tRDRD_dd",
+          "value": 2
+        },
+        {
+          "label": "tRDWR_dr",
+          "value": 204
+        },
+        {
+          "label": "tRDWR_dd",
+          "value": 2
+        },
+        {
+          "label": "tWRWR_dr",
+          "value": 114
+        },
+        {
+          "label": "tWRWR_dd",
+          "value": 3
+        },
+        {
+          "label": "tWRRD_dr",
+          "value": 70
+        },
+        {
+          "label": "tWRRD_dd",
+          "value": 1
+        },
+        {
+          "label": "tPRPDEN",
+          "value": 0
+        },
+        {
+          "label": "tRDPDEN",
+          "value": 26
+        },
+        {
+          "label": "tWRPDEN",
+          "value": 33
+        },
+        {
+          "label": "tCPDED",
+          "value": 3
+        },
+        {
+          "label": "tRPab_ext",
+          "value": 3
+        },
+        {
+          "label": "tPPD",
+          "value": 9
+        },
+        {
+          "label": "trefsbrd",
+          "value": 3
+        },
+        {
+          "label": "Round Trip Latency MC0 CH0 R0",
+          "value": 190
+        },
+        {
+          "label": "Round Trip Latency MC0 CH0 R1",
+          "value": 154
+        },
+        {
+          "label": "Round Trip Latency MC0 CH0 R2",
+          "value": 235
+        },
+        {
+          "label": "Round Trip Latency MC0 CH0 R3",
+          "value": 3
+        },
+        {
+          "label": "Round Trip Latency MC0 CH0 R4",
+          "value": 162
+        },
+        {
+          "label": "Round Trip Latency MC0 CH0 R5",
+          "value": 49
+        },
+        {
+          "label": "Round Trip Latency MC0 CH0 R6",
+          "value": 56
+        },
+        {
+          "label": "Round Trip Latency MC0 CH0 R7",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "target": 2,
+      "rows": [
+        {
+          "label": "TCL",
+          "value": 21
+        },
+        {
+          "label": "tRCD",
+          "value": 69
+        },
+        {
+          "label": "tRP",
+          "value": 45
+        },
+        {
+          "label": "tRAS",
+          "value": 422
+        },
+        {
+          "label": "CMD Rate",
+          "value": 4
+        },
+        {
+          "label": "tRRD_sg",
+          "value": 50
+        },
+        {
+          "label": "tRRD_dg",
+          "value": 16
+        },
+        {
+          "label": "tRFC",
+          "value": 166
+        },
+        {
+          "label": "tREFi",
+          "value": 214375
+        },
+        {
+          "label": "tRTP",
+          "value": 11
+        },
+        {
+          "label": "tFAW",
+          "value": 245
+        },
+        {
+          "label": "tCKE",
+          "value": 46
+        },
+        {
+          "label": "tWCL",
+          "value": 2
+        },
+        {
+          "label": "tRDRD_sg",
+          "value": 32
+        },
+        {
+          "label": "tRDRD_dg",
+          "value": 55
+        },
+        {
+          "label": "tRDWR_sg",
+          "value": 146
+        },
+        {
+          "label": "tRDWR_dg",
+          "value": 131
+        },
+        {
+          "label": "tWRWR_sg",
+          "value": 4
+        },
+        {
+          "label": "tWRWR_dg",
+          "value": 78
+        },
+        {
+          "label": "tWRRD_sg",
+          "value": 118
+        },
+        {
+          "label": "tWRRD_dg",
+          "value": 13
+        },
+        {
+          "label": "tRDRD_dr",
+          "value": 167
+        },
+        {
+          "label": "tRDRD_dd",
+          "value": 3
+        },
+        {
+          "label": "tRDWR_dr",
+          "value": 205
+        },
+        {
+          "label": "tRDWR_dd",
+          "value": 3
+        },
+        {
+          "label": "tWRWR_dr",
+          "value": 115
+        },
+        {
+          "label": "tWRWR_dd",
+          "value": 4
+        },
+        {
+          "label": "tWRRD_dr",
+          "value": 6
+        },
+        {
+          "label": "tWRRD_dd",
+          "value": 2
+        },
+        {
+          "label": "tPRPDEN",
+          "value": 0
+        },
+        {
+          "label": "tRDPDEN",
+          "value": 34
+        },
+        {
+          "label": "tWRPDEN",
+          "value": 290
+        },
+        {
+          "label": "tCPDED",
+          "value": 4
+        },
+        {
+          "label": "tRPab_ext",
+          "value": 4
+        },
+        {
+          "label": "tPPD",
+          "value": 10
+        },
+        {
+          "label": "trefsbrd",
+          "value": 4
+        },
+        {
+          "label": "Round Trip Latency MC1 CH0 R0",
+          "value": 191
+        },
+        {
+          "label": "Round Trip Latency MC1 CH0 R1",
+          "value": 155
+        },
+        {
+          "label": "Round Trip Latency MC1 CH0 R2",
+          "value": 236
+        },
+        {
+          "label": "Round Trip Latency MC1 CH0 R3",
+          "value": 4
+        },
+        {
+          "label": "Round Trip Latency MC1 CH0 R4",
+          "value": 163
+        },
+        {
+          "label": "Round Trip Latency MC1 CH0 R5",
+          "value": 50
+        },
+        {
+          "label": "Round Trip Latency MC1 CH0 R6",
+          "value": 57
+        },
+        {
+          "label": "Round Trip Latency MC1 CH0 R7",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "target": 3,
+      "rows": [
+        {
+          "label": "TCL",
+          "value": 22
+        },
+        {
+          "label": "tRCD",
+          "value": 101
+        },
+        {
+          "label": "tRP",
+          "value": 46
+        },
+        {
+          "label": "tRAS",
+          "value": 486
+        },
+        {
+          "label": "CMD Rate",
+          "value": 1
+        },
+        {
+          "label": "tRRD_sg",
+          "value": 50
+        },
+        {
+          "label": "tRRD_dg",
+          "value": 18
+        },
+        {
+          "label": "tRFC",
+          "value": 231
+        },
+        {
+          "label": "tREFi",
+          "value": 214375
+        },
+        {
+          "label": "tRTP",
+          "value": 19
+        },
+        {
+          "label": "tFAW",
+          "value": 502
+        },
+        {
+          "label": "tCKE",
+          "value": 47
+        },
+        {
+          "label": "tWCL",
+          "value": 3
+        },
+        {
+          "label": "tRDRD_sg",
+          "value": 33
+        },
+        {
+          "label": "tRDRD_dg",
+          "value": 56
+        },
+        {
+          "label": "tRDWR_sg",
+          "value": 147
+        },
+        {
+          "label": "tRDWR_dg",
+          "value": 132
+        },
+        {
+          "label": "tWRWR_sg",
+          "value": 5
+        },
+        {
+          "label": "tWRWR_dg",
+          "value": 79
+        },
+        {
+          "label": "tWRRD_sg",
+          "value": 375
+        },
+        {
+          "label": "tWRRD_dg",
+          "value": 141
+        },
+        {
+          "label": "tRDRD_dr",
+          "value": 168
+        },
+        {
+          "label": "tRDRD_dd",
+          "value": 4
+        },
+        {
+          "label": "tRDWR_dr",
+          "value": 206
+        },
+        {
+          "label": "tRDWR_dd",
+          "value": 4
+        },
+        {
+          "label": "tWRWR_dr",
+          "value": 116
+        },
+        {
+          "label": "tWRWR_dd",
+          "value": 5
+        },
+        {
+          "label": "tWRRD_dr",
+          "value": 70
+        },
+        {
+          "label": "tWRRD_dd",
+          "value": 2
+        },
+        {
+          "label": "tPRPDEN",
+          "value": 0
+        },
+        {
+          "label": "tRDPDEN",
+          "value": 42
+        },
+        {
+          "label": "tWRPDEN",
+          "value": 547
+        },
+        {
+          "label": "tCPDED",
+          "value": 5
+        },
+        {
+          "label": "tRPab_ext",
+          "value": 5
+        },
+        {
+          "label": "tPPD",
+          "value": 10
+        },
+        {
+          "label": "trefsbrd",
+          "value": 5
+        },
+        {
+          "label": "Round Trip Latency MC0 CH1 R0",
+          "value": 192
+        },
+        {
+          "label": "Round Trip Latency MC0 CH1 R1",
+          "value": 156
+        },
+        {
+          "label": "Round Trip Latency MC0 CH1 R2",
+          "value": 237
+        },
+        {
+          "label": "Round Trip Latency MC0 CH1 R3",
+          "value": 6
+        },
+        {
+          "label": "Round Trip Latency MC0 CH1 R4",
+          "value": 164
+        },
+        {
+          "label": "Round Trip Latency MC0 CH1 R5",
+          "value": 51
+        },
+        {
+          "label": "Round Trip Latency MC0 CH1 R6",
+          "value": 58
+        },
+        {
+          "label": "Round Trip Latency MC0 CH1 R7",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "target": 4,
+      "rows": [
+        {
+          "label": "TCL",
+          "value": 23
+        },
+        {
+          "label": "tRCD",
+          "value": 133
+        },
+        {
+          "label": "tRP",
+          "value": 47
+        },
+        {
+          "label": "tRAS",
+          "value": 38
+        },
+        {
+          "label": "CMD Rate",
+          "value": 1
+        },
+        {
+          "label": "tRRD_sg",
+          "value": 51
+        },
+        {
+          "label": "tRRD_dg",
+          "value": 20
+        },
+        {
+          "label": "tRFC",
+          "value": 295
+        },
+        {
+          "label": "tREFi",
+          "value": 214375
+        },
+        {
+          "label": "tRTP",
+          "value": 27
+        },
+        {
+          "label": "tFAW",
+          "value": 247
+        },
+        {
+          "label": "tCKE",
+          "value": 48
+        },
+        {
+          "label": "tWCL",
+          "value": 4
+        },
+        {
+          "label": "tRDRD_sg",
+          "value": 34
+        },
+        {
+          "label": "tRDRD_dg",
+          "value": 57
+        },
+        {
+          "label": "tRDWR_sg",
+          "value": 148
+        },
+        {
+          "label": "tRDWR_dg",
+          "value": 133
+        },
+        {
+          "label": "tWRWR_sg",
+          "value": 6
+        },
+        {
+          "label": "tWRWR_dg",
+          "value": 80
+        },
+        {
+          "label": "tWRRD_sg",
+          "value": 120
+        },
+        {
+          "label": "tWRRD_dg",
+          "value": 270
+        },
+        {
+          "label": "tRDRD_dr",
+          "value": 169
+        },
+        {
+          "label": "tRDRD_dd",
+          "value": 5
+        },
+        {
+          "label": "tRDWR_dr",
+          "value": 207
+        },
+        {
+          "label": "tRDWR_dd",
+          "value": 5
+        },
+        {
+          "label": "tWRWR_dr",
+          "value": 117
+        },
+        {
+          "label": "tWRWR_dd",
+          "value": 6
+        },
+        {
+          "label": "tWRRD_dr",
+          "value": 7
+        },
+        {
+          "label": "tWRRD_dd",
+          "value": 3
+        },
+        {
+          "label": "tPRPDEN",
+          "value": 0
+        },
+        {
+          "label": "tRDPDEN",
+          "value": 50
+        },
+        {
+          "label": "tWRPDEN",
+          "value": 804
+        },
+        {
+          "label": "tCPDED",
+          "value": 6
+        },
+        {
+          "label": "tRPab_ext",
+          "value": 6
+        },
+        {
+          "label": "tPPD",
+          "value": 10
+        },
+        {
+          "label": "trefsbrd",
+          "value": 6
+        },
+        {
+          "label": "Round Trip Latency MC1 CH1 R0",
+          "value": 193
+        },
+        {
+          "label": "Round Trip Latency MC1 CH1 R1",
+          "value": 157
+        },
+        {
+          "label": "Round Trip Latency MC1 CH1 R2",
+          "value": 238
+        },
+        {
+          "label": "Round Trip Latency MC1 CH1 R3",
+          "value": 7
+        },
+        {
+          "label": "Round Trip Latency MC1 CH1 R4",
+          "value": 165
+        },
+        {
+          "label": "Round Trip Latency MC1 CH1 R5",
+          "value": 52
+        },
+        {
+          "label": "Round Trip Latency MC1 CH1 R6",
+          "value": 59
+        },
+        {
+          "label": "Round Trip Latency MC1 CH1 R7",
+          "value": 7
+        }
+      ]
+    }
+  ],
+  "outstanding": [
+    "Independent Windows row-level formatter parity",
+    "Numeric editor and downstream metadata associations"
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "schema": "octool.r7.x870e.state.v1",
+  "platform": "ASUS ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "firmware": "98.84.0",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "counts": {
+    "compiled_decoder_cases": 3415,
+    "model_assertions": 213091,
+    "model_cases_compared_with_archived_original_observations": 56,
+    "same_boot_or_commit_output_fields_scanned": 15152,
+    "new_original_instruction_runs": 0,
+    "static_application_instruction_windows": 4,
+    "static_firmware_data_windows": 2,
+    "hardware_runs": 0
+  },
+  "model_results": {
+    "invalid": 841,
+    "length": 194,
+    "nonfinite": 376,
+    "ok": 1999,
+    "too_large": 1,
+    "unsupported": 4
+  },
+  "groups": {
+    "A board identity": {
+      "model_cases": 4,
+      "assertions": 12
+    },
+    "A cold bytes": {
+      "model_cases": 334,
+      "assertions": 5010
+    },
+    "A cold last nonzero": {
+      "model_cases": 160,
+      "assertions": 1440
+    },
+    "A denied cold lengths": {
+      "model_cases": 128,
+      "assertions": 384
+    },
+    "A denied record indices": {
+      "model_cases": 3,
+      "assertions": 9
+    },
+    "A denied transitions": {
+      "model_cases": 2,
+      "assertions": 6
+    },
+    "A event count": {
+      "model_cases": 5,
+      "assertions": 24
+    },
+    "A original alternate": {
+      "model_cases": 1,
+      "assertions": 11
+    },
+    "A original selectors": {
+      "model_cases": 25,
+      "assertions": 200
+    },
+    "A pending and reselect": {
+      "model_cases": 360,
+      "assertions": 4680
+    },
+    "A read-only fields": {
+      "model_cases": 2,
+      "assertions": 6
+    },
+    "A selector interval": {
+      "model_cases": 454,
+      "assertions": 4994
+    },
+    "B incompatible input": {
+      "model_cases": 4,
+      "assertions": 16
+    },
+    "B individual wire words": {
+      "model_cases": 330,
+      "assertions": 66660
+    },
+    "B original PM files": {
+      "model_cases": 2,
+      "assertions": 428
+    },
+    "B partial words": {
+      "model_cases": 186,
+      "assertions": 2790
+    },
+    "BC serialized provenance": {
+      "model_cases": 2,
+      "assertions": 324
+    },
+    "C denied identity in producer input": {
+      "model_cases": 4,
+      "assertions": 12
+    },
+    "C last response width": {
+      "model_cases": 31,
+      "assertions": 124
+    },
+    "C missing input": {
+      "model_cases": 5,
+      "assertions": 15
+    },
+    "C missing target or layout": {
+      "model_cases": 7,
+      "assertions": 28
+    },
+    "C original gated windows": {
+      "model_cases": 4,
+      "assertions": 96
+    },
+    "C partial PM input": {
+      "model_cases": 8,
+      "assertions": 32
+    },
+    "C wrap gate carry and target": {
+      "model_cases": 512,
+      "assertions": 113152
+    },
+    "D all byte prefixes of one-core list": {
+      "model_cases": 592,
+      "assertions": 4144
+    },
+    "D closed file bounds": {
+      "model_cases": 2,
+      "assertions": 14
+    },
+    "D complete record prefixes": {
+      "model_cases": 8,
+      "assertions": 275
+    },
+    "D duplicate missing and disabled records": {
+      "model_cases": 156,
+      "assertions": 6673
+    },
+    "D mixed file truncation": {
+      "model_cases": 60,
+      "assertions": 420
+    },
+    "D original full orders": {
+      "model_cases": 24,
+      "assertions": 1112
+    }
+  },
+  "ordered_inputs_and_checked_expectations_sha256": "9198dc64187319bbf4cd95a108ef3814bcb8dffaa9bd633d303e01c7f5611d83",
+  "application_context": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "windows": [
+        {
+          "context": "C0 Residency reference",
+          "rva": "0x259a08",
+          "bytes": "488d35d16e3701"
+        },
+        {
+          "context": "X870 VRM label reference",
+          "rva": "0x8ea009",
+          "bytes": "488d351f8bd700"
+        }
+      ]
+    },
+    "windows": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "windows": [
+        {
+          "context": "C0 Residency reference",
+          "rva": "0x719e8",
+          "bytes": "488d15297df200"
+        },
+        {
+          "context": "X870 VRM label reference",
+          "rva": "0xbe4c97",
+          "bytes": "4c8d0d6e2a4900"
+        }
+      ]
+    }
+  },
+  "fixed_firmware": {
+    "capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "smu_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "mp5_sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+    "smu_selector_data": "0xd210..0xd250 inclusive, five table rows and fallback bytes",
+    "mp5_image_parameter": "0x7cac, observed image word 0x4e39e83a"
+  },
+  "original_reports": {
+    "a": {
+      "file": "docs/validation/r7-x870e-a-rea.json",
+      "sha256": "502c5e0ea5fd4b2d7a1f54ed305da636aa0b0cc698894b52f10d85a63a0c3ace"
+    },
+    "b": {
+      "file": "docs/validation/r7-x870e-b-rea.json",
+      "sha256": "d8dc6bdeb08d30b210c3c4e02b5592250f6c43b34d62131b2576b99cd46be5c1"
+    },
+    "c": {
+      "file": "docs/validation/r7-x870e-c-rea.json",
+      "sha256": "2b7f4f280a9decbb6a4d57c04eeeb5f1ad1b985383c55300dcf4bffb05587930"
+    },
+    "d": {
+      "file": "docs/validation/r7-x870e-d-rea.json",
+      "sha256": "02f8c82822fbe872f085dd9ba03140907b99ea771ff03bdf72dd9581233522e8"
+    }
+  },
+  "methods": {
+    "A": "Compiled board capture and edit API. Unpack independently with Python byte slicing, tag every tail position, traverse each 16-bit selector in the table interval with two high halfwords, then vary selection, pending polls and full/rejected replies. Compare archived selector and alternate-boot observations separately.",
+    "B": "Compiled PM capture parser. Check two ordinary recorded buffers, eleven binary32 encodings one word at a time across all fifteen policy words and both layouts. Inspect contiguous byte prefixes independently of producer metadata. The fixed reference supports A for word 64 and V for word 271. Other thirteen units remain unverified.",
+    "C": "Compiled PM capture parser. Independently calculate one-window rollover, gated, carry and held-latch results for each target layout and local slot. Compare four archived two-window observations, all seventeen output word positions, isolated wire mismatches, truncated final responses and denied identity claims. Inspect normal PM export with and without producer evidence.",
+    "D": "Compiled offline complete-list parser. Reconstruct each archived four-record permutation with a hash check and use independent first-match searches for both GUIDs. Cross all ordered zero-to-three-record combinations including repeats and disabled support. Reclose valid prefixes and separately deny incomplete byte prefixes, including every prefix of a complete one-core list."
+  },
+  "surface": "C++ board capture/edit, parseAmdPmCapture/amdPmJson and inspectGraniteHobLookups from the registered R7 octool_core. The same field comparisons also passed an independently linked baseline with the proposed board/PM registrations. GUI/CLI-process acceptance is tracked separately.",
+  "limits": [
+    "The two application LEA pairs establish monitor and panel context. Direct original application ownership of the firmware model remains unresolved.",
+    "Available source observations come from fixed BIOS 2503 and SMU/MP5 images. External reply production, installed DXE provider, live target and rail identity, physical event units and timer frequency remain unresolved.",
+    "Synthetic wraps, missing inputs, incomplete records, denied edits and provenance claims were supplied only to the owned offline parsers. A bounded run does not establish behavior outside its stated domains."
+  ],
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "hardware_accessed": false
+}

@@ -1,0 +1,229 @@
+{
+  "implementation_commit": "17a64a61a0d532d0acebdb0a360f41c55d9fe4fe",
+  "tree": "8ab412a571bf69adf9d2fc4d1b4d6ee8804a0cf3",
+  "platform": "Ubuntu 24.04 x86_64",
+  "compiler": "GCC 13.3.0",
+  "qt": "5.15.13",
+  "qpa": "xcb",
+  "display": "Xvfb :37",
+  "uid": 65534,
+  "fresh_xdg_config_home": true,
+  "network": "disabled",
+  "hardware_accessed": false,
+  "vm_base": ".tmp-codex/six-integration/vm/ubuntu-noble-qt5.qcow2",
+  "build": [
+    "qmake /qa/src/gui/tests/regression.pro CONFIG+=debug CONFIG-=release",
+    "QMAKE_CXXFLAGS_DEBUG=-O0 -g0; QMAKE_CFLAGS_DEBUG=-O0 -g0",
+    "QMAKE_CXXFLAGS+=-Wall -Wextra -Werror; QMAKE_CFLAGS+=-Wall -Wextra -Werror",
+    "make clean",
+    "make -j4"
+  ],
+  "fresh_compilation": true,
+  "translation_units_compiled": 108,
+  "compiler_warnings": 0,
+  "binary_sha256": "cd602995a1b2280323f54a424890f492f90a2053440f03a4d44d62ef2cc6d3c0",
+  "gui_cases": {
+    "r6Wrx90e": [
+      "Qt board file picker, editable internal CLK1, two independent FCH replies and hidden CLK0",
+      "Pending second read retains display; indexed 8051 writer and Timer0 borrow rows"
+    ],
+    "r6W790": [
+      "Qt board file picker, standalone VRM three text edits and four selectors, original range and item labels, two mirrored load-line readbacks",
+      "MC_VCCD conversion, Linux step crossing, Windows partial reply and original success notice"
+    ],
+    "r6W890": [
+      "Qt board file picker, two independent VOUT_MODE replies; short second read retains prior labels",
+      "Standalone FAON edit, real Qt no-selection and DVID controls, four separate constructor modes and partial EHV row publication"
+    ],
+    "r6Trx50": [
+      "Qt board file picker, alternate-window eight editors, cross-field gate, three AMD page launches, timeout versus pending second Apply",
+      "Mainboard fallback power-read prefix and separately paged load-line Apply in tr5_mb2"
+    ],
+    "r6Z790": [
+      "Qt timing snapshot picker, eleven MMIO fields, two independent tREFi sources, pending E440",
+      "Original 19-item OCMB combo with native indices 5 and 6, enabled routing and immediate Core edit visibility, rejected bulk write and independent ratio report"
+    ],
+    "r6X870e": [
+      "Qt PM snapshot picker, two unsigned service counters and distinct PM 294 bits or truncated prefix",
+      "Two MP5 context restore/rebuild captures and separate target-HOB interpretation of the PM prefix"
+    ]
+  },
+  "invocation": {
+    "server": [
+      "Xvfb",
+      ":37",
+      "-screen",
+      "0",
+      "1440x1000x24",
+      "-nolisten",
+      "tcp",
+      "-ac"
+    ],
+    "environment": {
+      "QT_QPA_PLATFORM": "xcb",
+      "DISPLAY": ":37",
+      "LC_ALL": "C.UTF-8",
+      "HOME": "dedicated temporary directory",
+      "XDG_CONFIG_HOME": "empty private directory"
+    },
+    "r6_command": [
+      "./gui-regression",
+      "r6Wrx90e",
+      "r6W790",
+      "r6W890",
+      "r6Trx50",
+      "r6Z790",
+      "r6X870e"
+    ],
+    "compatibility_command": [
+      "./gui-regression",
+      "r5W790AndW890PanelEditors",
+      "r5Tr5ClockWindowSwitch",
+      "r5Z790TimingWindows",
+      "r5GranitePmAndDescriptorPrefix"
+    ]
+  },
+  "qtest": {
+    "cases": 6,
+    "init_and_cleanup": 2,
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "blacklisted": 0
+  },
+  "r5_compatibility": {
+    "cases": [
+      "r5W790AndW890PanelEditors",
+      "r5Tr5ClockWindowSwitch",
+      "r5Z790TimingWindows",
+      "r5GranitePmAndDescriptorPrefix"
+    ],
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "blacklisted": 0,
+    "qtest_log": [
+      "Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04",
+      "PASS   : Regression::initTestCase()",
+      "PASS   : Regression::r5W790AndW890PanelEditors()",
+      "PASS   : Regression::r5Tr5ClockWindowSwitch()",
+      "PASS   : Regression::r5Z790TimingWindows()",
+      "PASS   : Regression::r5GranitePmAndDescriptorPrefix()",
+      "PASS   : Regression::cleanupTestCase()",
+      "Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 438ms"
+    ]
+  },
+  "file_picker": {
+    "platforms": 6,
+    "button_to_qt_file_dialog_to_result": true,
+    "native_os_dialog": false
+  },
+  "source_check": {
+    "archive_paths": [
+      "gui",
+      "port",
+      "analysis/fixtures",
+      "VERSION"
+    ],
+    "archive_files": 593,
+    "archive_manifest_sha256": "12fd2962c82a5774b8d739ef718c97bbdf3eae8e9c14f291be67fdb0a4505d97",
+    "product_sources_and_fixtures_match": true,
+    "validation_inputs_relative_to_product": {
+      "gui/core/CMakeLists.txt": "73b8bd6ac01525ea8939e5de41e8170dc134ed443f94eda8b33b317054bc5065",
+      "gui/tests/r6_trx50_a_core_test.cpp": "9ffc9f598d1b31401cc7da571b8a13a28a7c2228731755155c412a016f2193b5",
+      "gui/tests/r6_trx50_b_core_test.cpp": "c23a3fa5de3520dad3a5bc172a50b4fb30251bdff9d1a2fe7fec30052af06e6c",
+      "gui/tests/r6_w790_a_core_test.cpp": "39dc19710f09c1fbb41a7c7ca51197fe5346a22abe0f40dc588a694f1c9813a8",
+      "gui/tests/r6_w790_b_core_test.cpp": "ea2484669be80a0228e52b0ece0d59f9d3e12e75e78b91c235891492c20d6733",
+      "gui/tests/r6_w890_a_core_test.cpp": "5ab8bc118f1f85d737d1cbc11fe2b45b70e6c0bab44a2cf2d1ec963f5373ebbb",
+      "gui/tests/r6_w890_b_core_test.cpp": "da205d8d0020237b83cb6f359b1cf9bed1f6ec2182b1ca97731e57d210f760db",
+      "gui/tests/r6_wrx90_a_core_test.cpp": "e0b00252dba363564e72eb086971dfae7729292ed759ded5c5d7b54c90b96c65",
+      "gui/tests/r6_wrx90_b_core_test.cpp": "dfed6102781441e7c99f50063a431ec4c8321bcc8783ccbf0fb987011dfc8a4f",
+      "gui/tests/r6_x870e_a_core_test.cpp": "a1888ae1798abbd06f88021bcb76e37e0cec1f7a1e70cd2f3d6a6b99818458d3",
+      "gui/tests/r6_x870e_b_core_test.cpp": "6e31b73bd7cbd06691f94973a060999292d6ae367e92894e483e8da0098a38c2",
+      "gui/tests/r6_z790_a_core_test.cpp": "b702b6c5ca28aa18194daa934e2f5f780a8a620d484727a4badebd924e60fab6",
+      "gui/tests/r6_z790_b_core_test.cpp": "d947cfa61b7b14c5bfb3d26def4e1c7559843e16d53354a7886f13800364a254",
+      "gui/tests/regression.cpp": "0b3e800e017184e7834b27287ca6e7a53bedc05bd54cdc5a9d51975d858142c2",
+      "gui/tests/test_assertions.h": "1b22bc28b5ee66cc70bfca5b33c41a03fc3b7696ed970c1d5a21c5f0bee920c7"
+    },
+    "gui_regression_sha256": "0b3e800e017184e7834b27287ca6e7a53bedc05bd54cdc5a9d51975d858142c2",
+    "r6_sample_sha256": {
+      "analysis/fixtures/r6-trx50-fallback-amd-pending.json": "0c080ab6d6eabdb5bec6708b5976edd4e3709291ad1ede9ebea41f00c8633a4b",
+      "analysis/fixtures/r6-trx50-fallback-amd-status.json": "afae1f76fbab0bf341d96fefc73b468fa41e2550b29453bfd117a77229ecb6e3",
+      "analysis/fixtures/r6-trx50-fallback-power-short.json": "50fe460eb4becba8fb203540dc93b4e5bc1f8fdabb316ed933770430d1239532",
+      "analysis/fixtures/r6-trx50-fallback-power.json": "0e8f6b00e13a9016462f2eff9b9e5681e025779d394e257bcbbf73d3e50e805b",
+      "analysis/fixtures/r6-trx50-fallback-vrm-apply.json": "d6b99d6c28fa5c3716b149438bcd0729b653a2293d206aac2b1fa18d8ed6ece2",
+      "analysis/fixtures/r6-trx50-fallback-vrm-wait.json": "259be97a60b6a69d92f9e4278720138295cef89bfaee9e3807d7c158ffd4f4fa",
+      "analysis/fixtures/r6-trx50-mb2-paged-apply.json": "deafa6103dcc108873ab737b6ac026101dfe9f5fc75edd13cb5d279863520a3e",
+      "analysis/fixtures/r6-w790-mc-vccd-apply.json": "9a36e6784845fa257bfddfe83847423e099b880cf78d053bf105d8e1ce8fbfbe",
+      "analysis/fixtures/r6-w790-mc-vccd-refresh.json": "c20e8b39d05e7c05439223adb864969fa161e2bc5e569d3902fdda112ce818ff",
+      "analysis/fixtures/r6-w790-mc-vccd-short.json": "cd468096e524dd7d7af15abd3637ee8c43a2d0324f3ec23ea2ee85b4f0c22d92",
+      "analysis/fixtures/r6-w790-vrm-loadline-apply.json": "0fb18ce73e72ed6e9c3de1525b11a965d4c9dd388c18ae0124a9278ae19126a2",
+      "analysis/fixtures/r6-w790-vrm-loadline-short.json": "a661d2f55c5e7dbd19c8b2f665e0566f8c049d50270a17ad9fe8250090545abc",
+      "analysis/fixtures/r6-w890-rail-apply.json": "b641b9c735c7ea626420f390e9381113fe8896d65b0bcdfab4ebc056f7df700d",
+      "analysis/fixtures/r6-w890-rail-modes.json": "3b5dbd9ecda74afa2f6fadd427c6fcb11c4bba6b4e15bcbead136f914222a37a",
+      "analysis/fixtures/r6-w890-rail-short.json": "d3863abd325de1b5e848351754b9556e8f3ea57d67be3fe5c97efb23fd42704d",
+      "analysis/fixtures/r6-w890-vcore2-ac-short.json": "7a3d01f01a92d31c96880bf0d907260fea6acd0b98c81c6318b1026193cc51ed",
+      "analysis/fixtures/r6-w890-vcore2-refresh.json": "25f1053922787fe41799ba38301caa6529fdff3515f0921819af85375a721507",
+      "analysis/fixtures/r6-wrx90-b-fch-apply.json": "f9d136c23c242b0c6a676773d7c79dbcaa7ded17b9f50e5c4ddd940b5f790a49",
+      "analysis/fixtures/r6-wrx90-b-fch-pending.json": "a33704672cb66baa7fe4b0922211def226457dff765944c7c88567f3a51c1973",
+      "analysis/fixtures/r6-wrx90-b-fch-refresh.json": "04a730da51fd012628771f7e96ab2ea91ff2494f4a5bfeb0df76beffc7bd76ed",
+      "analysis/fixtures/r6-wrx90-indexed-writes-1405.json": "9fe6e10878123c15c95ebbb1909eba2639aa4c50305c946904078a1e0126e0c9",
+      "analysis/fixtures/r6-wrx90-scheduled-index-1405.json": "3efd88fa46c3ba71f9e55f58b56e6950144a1e261cdaf789592b5ae5e3fd7f3c",
+      "analysis/fixtures/r6-wrx90-startup-gpio-1405.json": "1b9cb5175e4edfdc064d1fc0c360abe73055336628c6b6ce968e6cbdb3a0b9ef",
+      "analysis/fixtures/r6-wrx90-timer-borrow-1405.json": "b0d69cda74f9b6f05584c82c8c4d418203b50f324295e7c77e3ca45451da060d",
+      "analysis/fixtures/r6-x870e-common-prefix.json": "3441daf0a204897e593d0306cca6cb8faf1ef4e013607c86550bdb2dac8e3f71",
+      "analysis/fixtures/r6-x870e-common-services.json": "1569ab4280b913961e89efe8a23d3f9e040675cf1804a75e58b8c7eb11a3d0bd",
+      "analysis/fixtures/r6-x870e-context-model.json": "7605b2c32d7f9d974fe011abec11d4b54236260208740289d17f7250674360cf",
+      "analysis/fixtures/r6-x870e-context-wait.json": "6f6477549e9b7f4adf08c68517d3968a9e2bf88dece925b20caae65eb597bcea",
+      "analysis/fixtures/r6-z790-ocmb-bulk.json": "6d401cb16963e7d9480d12681839703e4cd2329e5d089213b963c738ffaf54de",
+      "analysis/fixtures/r6-z790-ocmb-report.json": "0130c4a20542157bf0b6f4b845b5f210e02db2898772f24072d505bf1a6f8d64",
+      "analysis/fixtures/r6-z790-ocmb-selected.json": "fa99e88c33badb495544244f1d5f916aaa6ad97bb94ece798a77030a25b63f13",
+      "analysis/fixtures/r6-z790-ocmb-short.json": "903583fb2bcf44ae28a9e4f515b921c877c5190732551ac27db0812390869dff",
+      "analysis/fixtures/r6-z790-refresh-rows.json": "fe3c8fb2aa64361be044c1664b642867e1b6f5782a13e43883aa6983089e6720",
+      "analysis/fixtures/r6-z790-refresh-wait.json": "4a92616f42c8bbf398a2f34082df255413f9c925acdb7c59468382dd823da3ef"
+    }
+  },
+  "registrations": {
+    "new_sources_in_cmake_and_qmake": [
+      "r6_trx50_a.cpp",
+      "r6_trx50_b.cpp",
+      "r6_w790_a.cpp",
+      "r6_w790_b.cpp",
+      "r6_w890_a.cpp",
+      "r6_w890_b.cpp",
+      "r6_wrx90_a.cpp",
+      "r6_wrx90_b.cpp",
+      "r6_x870e_a.cpp",
+      "r6_x870e_b.cpp",
+      "r6_z790_a.cpp",
+      "r6_z790_b.cpp"
+    ],
+    "new_cmake_core_tests": [
+      "r6_trx50_a_core_test.cpp",
+      "r6_trx50_b_core_test.cpp",
+      "r6_w790_a_core_test.cpp",
+      "r6_w790_b_core_test.cpp",
+      "r6_w890_a_core_test.cpp",
+      "r6_w890_b_core_test.cpp",
+      "r6_wrx90_a_core_test.cpp",
+      "r6_wrx90_b_core_test.cpp",
+      "r6_x870e_a_core_test.cpp",
+      "r6_x870e_b_core_test.cpp",
+      "r6_z790_a_core_test.cpp",
+      "r6_z790_b_core_test.cpp"
+    ]
+  },
+  "qtest_log": [
+    "Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04",
+    "PASS   : Regression::initTestCase()",
+    "PASS   : Regression::r6Wrx90e()",
+    "PASS   : Regression::r6W790()",
+    "PASS   : Regression::r6W890()",
+    "PASS   : Regression::r6Trx50()",
+    "PASS   : Regression::r6Z790()",
+    "PASS   : Regression::r6X870e()",
+    "PASS   : Regression::cleanupTestCase()",
+    "Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 4160ms"
+  ],
+  "serial_log_sha256": "b559d27476f9b4e49c0755409fbb0f0138d8a1bb06b9ca0a81a330d77dfd7c8e"
+}

@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "platform": "TRX50",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "sources": {
+    "image_sha256": {
+      "elf": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "pe": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609"
+    },
+    "hashed_original_windows": {
+      "elf/fallback_first_apply": {
+        "rva": "0x9c7460",
+        "size": 4128,
+        "sha256": "f2674da3620f567876d7718f6cad97f92b859586560e3be489ef530813dfc0ed"
+      },
+      "elf/fallback_refresh": {
+        "rva": "0x9c63d0",
+        "size": 3362,
+        "sha256": "716c5bccf4e42d77c486e13d36dd2635aa4845f64fbf10f6518a7aa5a405d7f0"
+      },
+      "elf/fallback_second_apply": {
+        "rva": "0x9c8480",
+        "size": 2643,
+        "sha256": "5245e1b8eddc1546284390da6af7cacd9e02dbb37b6e36bd1dacdbfe60309b93"
+      },
+      "pe/fallback_second_apply": {
+        "rva": "0xce03c0",
+        "size": 1503,
+        "sha256": "0c1de3c307fd89c3bbcb1b41f14bd5bd465ea759005787cc994d62174c15ef44"
+      },
+      "pe/fallback_refresh": {
+        "rva": "0xce1390",
+        "size": 2083,
+        "sha256": "8fff4fcf45be2e9dc60e65caecca0e19f5f6cec003f508a1fd526b06fa96870f"
+      },
+      "pe/named_refresh": {
+        "rva": "0xce67a0",
+        "size": 3336,
+        "sha256": "9c5ab91c6595d36478b0c87b0dcac4d1f81c533bdb95b6c014df0abf9eff8241"
+      },
+      "pe/named_publication": {
+        "rva": "0xce70ca",
+        "size": 990,
+        "sha256": "6db4df114ea2cfd053c0061f1656ecaa4586da76077bd3129dacbc71e2717749"
+      },
+      "elf/named_refresh": {
+        "rva": "0x9cd670",
+        "size": 3049,
+        "sha256": "4a2a25a3cebcf7c2eb91bf801493cbb4b6dd5f1f4877fa11e89b37ba714e64d0"
+      }
+    },
+    "report_sha256": {
+      "r7-trx50-a-rea.json": "bce5a9e05475dfa160f2eca1ee07d4924d690e0a00f55f6f39849fec5b55460f",
+      "r7-trx50-b-rea.json": "3826b1df9dc5220aa126611aaacaff72ac9e3a20b7224ba65ddcf43fd434e8ec",
+      "r7-trx50-c-rea.json": "c27a567d4a485da45d45d55005763056b34ebabeec9d6f1ba3bf5563d0b7c446",
+      "r7-trx50-d-rea.json": "19e6db498851413c4b61690fde39ef8ffdc79edc90ba65a5ca1b3cf9e63e193a"
+    }
+  },
+  "method": "Call decodeBoardPanelCapture and simulateBoardPanelEdit in one interleaved process. Use recorded original callbacks and field values as an independent oracle. Generate the extra prefix, editor-mask, byte and parser cases only for the C++ model.",
+  "verification_builds": [
+    "Registered octool_core CMake target, MSVC Release, with the project board_panel.cpp.",
+    "Private Clang and MSVC preintegration builds linking the baseline core, five TR5 implementation files and the proposed registration rows. Both reproduced the integrated public results, including ordering, visibility and diagnostic text."
+  ],
+  "observations": [
+    "The Linux fallback first button exposes twelve independently editable text values and Enable. The source request, the retained text and the independently captured post-modal byte are checked separately.",
+    "Both clock setters survive a pending fallback rail read. The previous five rail labels persist until the completed refresh. Linux and Windows second-button captures retain their own readback sources.",
+    "Both named Windows identities retain each untouched label and the prior Enable state. The fifteenth return exposes the new byte and the sixteenth changes the checkbox. The full named acquisition and the post-clock capture use the same sixteen-return publication."
+  ],
+  "limits": [
+    "The original image checks hash already identified address windows. Original instruction executions belong to the four source reports. Generated permutations and rejection cases are model evidence.",
+    "Windows fallback first-button and Linux named edit-gated acquisition have no authoritative equivalent in this model. Firmware, physical rail mapping, write acceptance, paint timing and real devices were outside this check."
+  ],
+  "counts": {
+    "accepted": 1315,
+    "capture_padding_full_result_comparisons": 10,
+    "control_uniqueness_checks": 2742,
+    "decode_calls": 737,
+    "edit_calls": 634,
+    "expected_value_assertions": 35224,
+    "identical_request_full_result_comparisons": 16,
+    "new_original_executions": 0,
+    "public_calls": 1371,
+    "rejected": 56,
+    "unique_public_requests": 1355
+  },
+  "by_group": {
+    "Enable without independent readback": {
+      "accepted": 12,
+      "assertions": 84
+    },
+    "all named labels change": {
+      "accepted": 34,
+      "assertions": 1360
+    },
+    "capture length": {
+      "accepted": 15,
+      "assertions": 135,
+      "rejected": 15
+    },
+    "edit contract rejection": {
+      "assertions": 55,
+      "rejected": 11
+    },
+    "edition and envelope rejection": {
+      "assertions": 75,
+      "rejected": 15
+    },
+    "edition-specific feedback checkpoints": {
+      "accepted": 48,
+      "assertions": 1488
+    },
+    "equal data from different edition receivers": {
+      "accepted": 8,
+      "assertions": 64
+    },
+    "independent Enable byte": {
+      "accepted": 512,
+      "assertions": 5632
+    },
+    "missing completed Enable reply": {
+      "accepted": 1,
+      "assertions": 15,
+      "rejected": 2
+    },
+    "missing fallback replies": {
+      "accepted": 4,
+      "assertions": 40,
+      "rejected": 4
+    },
+    "named acquisition into shared publication": {
+      "accepted": 108,
+      "assertions": 4860
+    },
+    "named publication prefixes": {
+      "accepted": 408,
+      "assertions": 16728
+    },
+    "opening and readback voltage cutoffs": {
+      "accepted": 12,
+      "assertions": 144
+    },
+    "post-clock rails": {
+      "accepted": 40,
+      "assertions": 740
+    },
+    "recorded first Apply": {
+      "accepted": 9,
+      "assertions": 433
+    },
+    "same-process recovery": {
+      "accepted": 10,
+      "assertions": 389,
+      "rejected": 5
+    },
+    "twelve-editor masks": {
+      "accepted": 94,
+      "assertions": 2962
+    },
+    "typed publication rejection": {
+      "assertions": 20,
+      "rejected": 4
+    }
+  },
+  "distinct_source_records_referenced_by_cases": {
+    "A": 6,
+    "B": 9,
+    "C": 48,
+    "D": 30
+  },
+  "public_result_sha256": "c991590220ab10e47f165e6ecc5c1b27a534b1b490163de2002bbee8ae8813d2"
+}

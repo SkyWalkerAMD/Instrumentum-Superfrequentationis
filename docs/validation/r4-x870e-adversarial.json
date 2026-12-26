@@ -1,0 +1,372 @@
+{
+  "schema": 1,
+  "board": "ASUS ProArt X870E-CREATOR WIFI",
+  "bios": "2503",
+  "smu": "98.84.0",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "samples_sha256": {
+    "mp5": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556",
+    "smu": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596",
+    "capsule": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "dxe_a": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295",
+    "dxe_b": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4"
+  },
+  "firmware_rvas": {
+    "smu_startup": "0x1d827",
+    "mp5_sensor": "0x2c0e3",
+    "mp5_accumulate": "0x2f370",
+    "mp5_scatter": "0x2f54c",
+    "dxe_a_select": "0x2bb0",
+    "dxe_b_select": "0x2b20"
+  },
+  "command": "python -B analysis/tools/check-r4-x870e-adversarial.py --probe NATIVE_PROBE --scratch PROJECT_SCRATCH --check docs/validation/r4-x870e-adversarial.json",
+  "probe_source": "analysis/tools/r4-x870e-adversarial-probe.cpp",
+  "probe_link": "c++ -std=c++11 -Igui/core analysis/tools/r4-x870e-adversarial-probe.cpp PATH_TO_CURRENT_LIBOCTOOL_CORE -o NATIVE_PROBE",
+  "counts": {
+    "firmware_smu_layouts": 3,
+    "firmware_mp5_two_sample_sessions": 4,
+    "firmware_dxe_invocations": 18,
+    "core_pm_row_calls": 36,
+    "core_pm_invalid_inputs": 12,
+    "core_pair_provider_comparisons": 9,
+    "core_pair_truncations": 11
+  },
+  "legacy_quirk": [
+    "granite_mp5_target_row4_retains_disabled_sensor",
+    "x870e_apob_descriptor_size_ignored"
+  ],
+  "layouts": [
+    {
+      "presence": 1,
+      "active": 0,
+      "hob_sha256": "b64cfe291d1d629d00f51d5a6c5384e7d809d04d354b3caa075ff4042528f24e",
+      "pm_sha256": "5c8669b691962a14127146cb2647a41fd92effc46030d1748172c950c28f1e48",
+      "slots": [
+        0
+      ],
+      "exported_target_words": {
+        "0": [
+          [
+            "0x6f4",
+            "0x40800000"
+          ],
+          [
+            "0x6f8",
+            "0x40a00000"
+          ],
+          [
+            "0x6fc",
+            "0x40c00000"
+          ],
+          [
+            "0x700",
+            "0x409c0000"
+          ],
+          [
+            "0x704",
+            "0x40d00000"
+          ],
+          [
+            "0x708",
+            "0x41100000"
+          ],
+          [
+            "0x70c",
+            "0x41200000"
+          ],
+          [
+            "0x710",
+            "0x4700ff80"
+          ],
+          [
+            "0x714",
+            "0x38e80000"
+          ],
+          [
+            "0x718",
+            "0x41500000"
+          ],
+          [
+            "0x71c",
+            "0x41600000"
+          ],
+          [
+            "0x720",
+            "0xc3960000"
+          ]
+        ]
+      }
+    },
+    {
+      "presence": 2,
+      "active": 0,
+      "hob_sha256": "24cb8e611e11b9ea22a8e7b5bfd89b60ce35b6f6ceee82156ccd79453a4e6ed5",
+      "pm_sha256": "47e576ed055f8400d2ee8e4524e9ca832ae02df95a16f588c11eb31ac77d624b",
+      "slots": [
+        0
+      ],
+      "exported_target_words": {
+        "1": [
+          [
+            "0x6f4",
+            "0x41a00000"
+          ],
+          [
+            "0x6f8",
+            "0x41a80000"
+          ],
+          [
+            "0x6fc",
+            "0x41b00000"
+          ],
+          [
+            "0x700",
+            "0x40dc0000"
+          ],
+          [
+            "0x704",
+            "0x41080000"
+          ],
+          [
+            "0x708",
+            "0x41c80000"
+          ],
+          [
+            "0x70c",
+            "0x41d00000"
+          ],
+          [
+            "0x710",
+            "0x47010180"
+          ],
+          [
+            "0x714",
+            "0x39740000"
+          ],
+          [
+            "0x718",
+            "0x41e80000"
+          ],
+          [
+            "0x71c",
+            "0x41f00000"
+          ],
+          [
+            "0x720",
+            "0xc3480000"
+          ]
+        ]
+      }
+    },
+    {
+      "presence": 3,
+      "active": 0,
+      "hob_sha256": "b845d27aff8d1292f211fc7a432a280638a6e59b6f545fe2c19fd4ded5505ba7",
+      "pm_sha256": "33fea7a93925e05ff7ca0aeb5a07272e173b9b228c134b601047648e4637d31e",
+      "slots": [
+        0,
+        1
+      ],
+      "exported_target_words": {
+        "0": [
+          [
+            "0x934",
+            "0x40800000"
+          ],
+          [
+            "0x93c",
+            "0x40a00000"
+          ],
+          [
+            "0x944",
+            "0x40c00000"
+          ],
+          [
+            "0x94c",
+            "0x409c0000"
+          ],
+          [
+            "0x954",
+            "0x40d00000"
+          ],
+          [
+            "0x95c",
+            "0x41100000"
+          ],
+          [
+            "0x964",
+            "0x41200000"
+          ],
+          [
+            "0x96c",
+            "0x4700ff80"
+          ],
+          [
+            "0x974",
+            "0x38e80000"
+          ],
+          [
+            "0x97c",
+            "0x41500000"
+          ],
+          [
+            "0x984",
+            "0x41600000"
+          ],
+          [
+            "0x98c",
+            "0xc3960000"
+          ]
+        ],
+        "1": [
+          [
+            "0x938",
+            "0x41a00000"
+          ],
+          [
+            "0x940",
+            "0x41a80000"
+          ],
+          [
+            "0x948",
+            "0x41b00000"
+          ],
+          [
+            "0x950",
+            "0x40dc0000"
+          ],
+          [
+            "0x958",
+            "0x41080000"
+          ],
+          [
+            "0x960",
+            "0x41c80000"
+          ],
+          [
+            "0x968",
+            "0x41d00000"
+          ],
+          [
+            "0x970",
+            "0x47010180"
+          ],
+          [
+            "0x978",
+            "0x39740000"
+          ],
+          [
+            "0x980",
+            "0x41e80000"
+          ],
+          [
+            "0x988",
+            "0x41f00000"
+          ],
+          [
+            "0x990",
+            "0xc3480000"
+          ]
+        ]
+      }
+    }
+  ],
+  "paired_providers": [
+    {
+      "case": "short-first",
+      "hob_sha256": "689029090d8f84e395814ee843f39376717ee41c8eb44f275b452cf883a6ca83",
+      "container_sha256": "5bee26aa3be56a054f5a3d14b9fd0359e25ea8ae118d41a97f479c276dbfc335",
+      "source_pointer": "0x310000",
+      "efi_status": "0x0",
+      "selected_record_offset": 32,
+      "first_group": 5,
+      "import_outcome": "ok"
+    },
+    {
+      "case": "long-first",
+      "hob_sha256": "becca5f6e52b8d4f8df9f5d758d7e7852606a3b66800be63df867f40548767ac",
+      "container_sha256": "8e89a55179877c1273632c58511006562eddca2e46881b9890aa7255f907b2f6",
+      "source_pointer": "0x100310000",
+      "efi_status": "0x0",
+      "selected_record_offset": 80,
+      "first_group": 9,
+      "import_outcome": "ok"
+    },
+    {
+      "case": "foreign-first",
+      "hob_sha256": "8a289aa417921aaeedf33d712b867576c810aadf73736ca69043863dc9132371",
+      "container_sha256": "8e89a55179877c1273632c58511006562eddca2e46881b9890aa7255f907b2f6",
+      "source_pointer": "0x100310000",
+      "efi_status": "0x0",
+      "selected_record_offset": 80,
+      "first_group": 9,
+      "import_outcome": "ok"
+    },
+    {
+      "case": "first-disabled",
+      "hob_sha256": "a5274053438209f45509325da6c42df3bf100de00178a04ddf774bd726458d14",
+      "container_sha256": "8e89a55179877c1273632c58511006562eddca2e46881b9890aa7255f907b2f6",
+      "source_pointer": "0x310000",
+      "efi_status": "0x800000000000000e",
+      "selected_record_offset": null,
+      "first_group": -1,
+      "import_outcome": "missing"
+    },
+    {
+      "case": "end-first",
+      "hob_sha256": "f3a3fa07eae96b9ec7eddc9bce91fb97fc4156361c6028fb180f62424ac8585f",
+      "container_sha256": "8e89a55179877c1273632c58511006562eddca2e46881b9890aa7255f907b2f6",
+      "source_pointer": null,
+      "efi_status": "0x800000000000000e",
+      "selected_record_offset": null,
+      "first_group": -1,
+      "import_outcome": "missing"
+    },
+    {
+      "case": "duplicate-instance",
+      "hob_sha256": "59ad8c61c939618f41bbe1c9e032bc8124e3b52e8aa8de9916e65110573d8da7",
+      "container_sha256": "71000a4b533feeb17a600bb549334d3e4fba13cab5d31e46263b4cb36d616ed7",
+      "source_pointer": "0x100310000",
+      "efi_status": "0x8000000000000003",
+      "selected_record_offset": null,
+      "first_group": -1,
+      "import_outcome": "ambiguous"
+    },
+    {
+      "case": "absent-instance",
+      "hob_sha256": "59ad8c61c939618f41bbe1c9e032bc8124e3b52e8aa8de9916e65110573d8da7",
+      "container_sha256": "6ed739de99cc22319ded877c936a0b18ed7297f93c068bff84310e838de42c38",
+      "source_pointer": "0x100310000",
+      "efi_status": "0x800000000000000e",
+      "selected_record_offset": null,
+      "first_group": -1,
+      "import_outcome": "missing"
+    },
+    {
+      "case": "same-hob-file-a",
+      "hob_sha256": "59ad8c61c939618f41bbe1c9e032bc8124e3b52e8aa8de9916e65110573d8da7",
+      "container_sha256": "5bee26aa3be56a054f5a3d14b9fd0359e25ea8ae118d41a97f479c276dbfc335",
+      "source_pointer": "0x100310000",
+      "efi_status": "0x0",
+      "selected_record_offset": 32,
+      "first_group": 5,
+      "import_outcome": "ok"
+    },
+    {
+      "case": "same-hob-file-b",
+      "hob_sha256": "59ad8c61c939618f41bbe1c9e032bc8124e3b52e8aa8de9916e65110573d8da7",
+      "container_sha256": "4d152351a4135afc69513a566e99cedb6a056053c401e2d1e1931ef11a113832",
+      "source_pointer": "0x100310000",
+      "efi_status": "0x0",
+      "selected_record_offset": 32,
+      "first_group": 9,
+      "import_outcome": "ok"
+    }
+  ],
+  "limits": [
+    "MP5 input changes are synthetic. The exact two-sample reciprocal is supplied.",
+    "Missing capture bytes are only exercised through the bounded offline importer."
+  ],
+  "next": "Trace target row 8 input 0x12888 and its 0x1302c factor back to their producers."
+}

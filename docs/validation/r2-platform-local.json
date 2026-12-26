@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "local_date": "2026-12-08",
+  "timezone": "Asia/Tokyo",
+  "base_commit": "c9ca1e9b177c9c87bce09f3a377ac0c3e268d454",
+  "implementation_commit": "729b7c81e3e978e6bc5d44ad8b86bd817bcf0329",
+  "simulation_only": true,
+  "hardware_passthrough": false,
+  "physical_acceptance": "pending for all six platforms",
+  "agents": {
+    "rea": 6,
+    "implementation_and_mock_tests": 6,
+    "cross_platform": 1,
+    "integration": 1,
+    "unique_subagents": 14
+  },
+  "reference_inputs": {
+    "user_archive": {
+      "path": "../octool-linux.zip",
+      "bytes": 54688888,
+      "sha256": "02fd2ae0534c86aed23cb5470fb2520b0772f4421c6ed1c966665d171313b53b",
+      "zip_members": 61,
+      "application": {
+        "path": "octool-linux/octool",
+        "bytes": 34184360,
+        "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10"
+      },
+      "use": "The application member was read into project-local scratch and used as the ELF for these replays. Archive inventory and provenance checks are recorded in x870e-same-boot-audit.json."
+    },
+    "windows_application_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "proart_2503_capsule_sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9",
+    "dxe_module_sha256": "61a6f2850ea3cd207264d4c831dbaff253a53137eefcc5a3890e254698c10963",
+    "smu_98_84_0_body_sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596"
+  },
+  "original_and_native_comparisons": {
+    "replayed_matching_reports": [
+      "w790-vrm152c-loadline.json",
+      "w890-dual-refresh.json",
+      "w890-dual-ec.json",
+      "tr5-first-apply-fields.json",
+      "tr5-first-enable.json",
+      "six-z790-tppd.json",
+      "r2-boundary-crosscheck.json"
+    ],
+    "comparison_method": "Compared complete decoded JSON values. Static REA annotations are recorded evidence; the independent pass reran the executable instruction spans with mocked external calls.",
+    "w790": {
+      "linux_classifier_outputs": 131072,
+      "windows_classifier_outputs": 131072,
+      "original_refresh_cases": 6
+    },
+    "w890": {
+      "constructors": 2,
+      "dual_rows": {
+        "two-groups-refreshed": 4,
+        "vector-range-error": 14
+      },
+      "ec_reader": {
+        "returned": 1,
+        "vector-range-error": 8
+      }
+    },
+    "wrx90e": {
+      "edit_controls": 12,
+      "original_button_refresh_cases": 52,
+      "qt_conversion_pairs": 13,
+      "extended_qt_comparisons": 380928
+    },
+    "trx50": {
+      "original_enable_cases": 16,
+      "includes": [
+        "accepted, rejected and selectively rejected writes",
+        "independent final EC read",
+        "pending before the notice and during refresh",
+        "three board fixture inputs"
+      ]
+    },
+    "z790": {
+      "paired_cases": 7,
+      "mailbox_state_cases": 9,
+      "mmio_read_cases": 3,
+      "independent_final_windows_core_comparisons": 19,
+      "linux_cli_comparator": "analysis/tools/check-z790-tppd-cli.py"
+    },
+    "x870e": {
+      "simulated_boots": 6,
+      "host_local_pairs": 9,
+      "truncated_rejections": 2,
+      "same_physical_boot_established": false,
+      "pending_input": "A runtime host input and SMU-local capture, with an acquisition record that ties both byte ranges and acquisition order to one boot. The firmware image hash identifies code only."
+    },
+    "cross_platform": {
+      "native_decoder_invocations": 72,
+      "by_mode": {
+        "board": 59,
+        "z790": 2,
+        "x870e": 11
+      },
+      "report": "r2-boundary-crosscheck.json"
+    }
+  },
+  "windows_shared_core": {
+    "build": "CMake/Ninja Release; Zig 0.15.2 / Clang 20.1.2; Windows x86-64; assertions enabled in tests",
+    "compiler_note": "Only the two pre-existing test sources amd_pm_core_test.cpp and amd_granite_pm_core_test.cpp allow misleading-indentation as a warning. The recovered core and its new tests use -Wall -Wextra -Werror.",
+    "during_integration": {
+      "tests": 47,
+      "failures": 0,
+      "skipped": 0,
+      "wall_seconds": 717.98,
+      "junit_sha256": "5111894e473ea3169857eb3cbdbbca63bc5f9986a36a9931a6385e4d8b5ecfb4"
+    },
+    "clean_build_of_implementation_commit": {
+      "tests": 47,
+      "failures": 0,
+      "skipped": 0,
+      "wall_seconds": 715.92,
+      "junit_sha256": "439d3c1b861d759ce0e803d7e911381c9cb9aec9c8a80c6dc44f73c04bbd55fa"
+    }
+  },
+  "implementation_source_archive": {
+    "entries": 1262,
+    "bytes": 10454086,
+    "sha256": "c7b98461bac1fd0ceea49c8c2a672c63f772e02ba1b1d84579f37e142ad33c7b",
+    "verified_fixture_paths": [
+      "analysis/fixtures/board-trx50-first-apply-rejected.json",
+      "analysis/fixtures/board-trx50-first-apply.json",
+      "analysis/fixtures/board-w790-loadline-refresh.json",
+      "analysis/fixtures/board-w890-vrm-dual-ec-refresh.json",
+      "analysis/fixtures/board-w890-vrm-dual-refresh.json",
+      "analysis/fixtures/board-wrx90e-first-apply-all.json",
+      "analysis/fixtures/board-wrx90e-first-apply.json",
+      "analysis/fixtures/granite-shaper-upload-host.qz",
+      "analysis/fixtures/granite-shaper-upload-local.qz",
+      "analysis/fixtures/legacy-tr5-first-apply.json",
+      "analysis/fixtures/z790-tppd-sources-simulated.json"
+    ],
+    "excluded_project_caches_and_vm_images": true
+  },
+  "delivery_audit": {
+    "files": 13,
+    "bytes": 7601764,
+    "checked_manifest_entries": 12,
+    "manifest_sha256": "f3043c852b1fc03fadd5cb02c0f10b2097fa3c11f6acaeb13b8eb3afa9d28c3a",
+    "all_fixtures_match_git_blobs_or_qcompress_payloads": true,
+    "binaries": {
+      "octool": "5c0b45d47784fcb43baae75ac06b683509ac8862b427af714fc386b13cf9c980",
+      "octool-cli": "54677951bf4659cd010a0769356d674ecdb2fb3ab1b792b47f69607dcf2a4fef"
+    }
+  },
+  "workflow_syntax": [
+    {
+      "file": ".github/workflows/rea-native-study.yml",
+      "shell_blocks": 4,
+      "python_heredocs": 1
+    },
+    {
+      "file": ".github/workflows/rea-granite-study.yml",
+      "shell_blocks": 17,
+      "python_heredocs": 4
+    }
+  ],
+  "linux_integration": "r2-platform-integration.json",
+  "retained_project_files": {
+    "current_round_evidence": {
+      ".tmp-codex/r2-integration": {
+        "files": 37,
+        "bytes": 421676
+      },
+      ".tmp-codex/r2-qt-cross": {
+        "files": 2,
+        "bytes": 8404
+      },
+      ".tmp-codex/r2-root": {
+        "files": 21,
+        "bytes": 247302
+      },
+      ".tmp-codex/r2-w790-rea": {
+        "files": 9,
+        "bytes": 892695
+      },
+      ".tmp-codex/r2-w890-rea": {
+        "files": 10,
+        "bytes": 555253
+      },
+      ".tmp-codex/r2-x870-impl": {
+        "files": 1,
+        "bytes": 1955
+      },
+      ".tmp-codex/r2-x870-rea": {
+        "files": 41,
+        "bytes": 2734272
+      },
+      ".tmp-codex/r2-z790-rea": {
+        "files": 15,
+        "bytes": 1770007
+      }
+    },
+    "total_bytes": 6631564,
+    "reused_guest_directory": ".tmp-codex/six-integration/vm",
+    "reused_guest_bytes_including_kernel_and_initrd": 576084360,
+    "new_vm_images_retained": 0
+  },
+  "linux_report_audit": {
+    "relative_to": "project root",
+    "on_disk_path_bytes_and_sha256_verified": 22,
+    "integration_report_sha256": "83d14bdd2fce88ff0fed31fe5949bc795c66fdaaa13e97d3edfc2df59d79c1e6"
+  }
+}

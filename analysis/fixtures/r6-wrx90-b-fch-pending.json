@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "board": "wrx90e",
+  "pci_vendor": 4130,
+  "dmi_product": "Pro WS WRX90E-SAGE SE",
+  "action": "mb2-bclk-refresh",
+  "inputs": {
+    "original_os": "windows",
+    "responds_at_d2": false,
+    "edits": {"d1_5": "144.125", "d1_6": "91"},
+    "refresh_clock_gate": 255,
+    "fch_readback": [{"status": 0, "word": "0x00000380"}]
+  }
+}

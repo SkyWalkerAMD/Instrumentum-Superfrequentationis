@@ -1,0 +1,244 @@
+{
+  "schema": "octool.r7.shared-rea.v1",
+  "hardware_accessed": false,
+  "provider": {
+    "id": "ghidra",
+    "version": "12.2",
+    "rea": "7.0.0"
+  },
+  "scope": "Read-only windows in sparse views of the pinned originals. The ELF view preserves source virtual addresses inside a synthetic PE container. The Windows view preserves its original image base. Each window was requested from the active Ghidra session, then checked against the source file. A not-in-listing response is only a statement about that view's listing.",
+  "elf": {
+    "original_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "view_sha256": "38a29626a32c788019791ca68f5b4861fb62c7696b96d492f7eb3629bbcf735e",
+    "observations": [
+      {
+        "name": "tr5_mb2_refresh",
+        "address": "0x9cd670",
+        "bytes": "f30f1efa415741564155415455534889",
+        "evidence": "ev_a347e5fc0f46005958cd4f214bea992a27d5e69c5e1b16e7ec1b4e20cbc71db5"
+      },
+      {
+        "name": "tr5_soc_refresh",
+        "address": "0x9c64e7",
+        "bytes": "80bbf0000000000f847c080000488b7b",
+        "evidence": "ev_88951893812ea948e360b8f6bdff1cadbf8530575e105978edf51366a93de5b3"
+      },
+      {
+        "name": "tr5_fallback_enable_readback",
+        "address": "0x9c6c8d",
+        "bytes": "488b7c2410ba02000000be5d000000e8",
+        "evidence": "ev_cf2244d8eff7a56d6bca1e9cafce8d7501c3d581f713e41521360f360b9534e0"
+      },
+      {
+        "name": "tr5_primary_publication",
+        "address": "0x9c7c38",
+        "bytes": "488b85f80000004c89e7488bb0480100",
+        "evidence": "ev_56f0aae59b792ebf05342cf824e7b8a18463dff9561e0756f9b981472d97707b"
+      },
+      {
+        "name": "rw_ecram_timer_connect",
+        "address": "0x698595",
+        "bytes": "4c8d0501f3f900488d152052f9004c89",
+        "evidence": "ev_1e6861b4d8a30c7aa7b3104b91c7e4de69597772fbe656c75579bca60d8cee62"
+      },
+      {
+        "name": "rw_ecram_first_value",
+        "address": "0x6995a3",
+        "bytes": "e898327400488bbd48fcffff8b0785c0",
+        "evidence": "ev_acc8c3cb97b6f1393d47401d12aa13275cfc8e5962546a7fe76b49ea051c634c"
+      },
+      {
+        "name": "rw_ecram_grid_publish",
+        "address": "0x69981d",
+        "bytes": "498b47484889de488b7810e843427a00",
+        "evidence": "ev_258394e033342982c46e8e11c3d99cbf2932109cf42fb2dcf1e0f4e9c59c3b4f"
+      },
+      {
+        "name": "w790_faon_conversion",
+        "address": "0x3c80e6",
+        "bytes": "0fb740024531ed6625ff0f740b0fb7c0",
+        "evidence": "ev_dc3768f8a1ce9c18308ceb4bb4c4b20edf6cd337c8221a11659378d34ef5034f"
+      },
+      {
+        "name": "w790_ehv_conversion",
+        "address": "0x3c8429",
+        "bytes": "0fb740024531ed6625ff0f740f0fb7c0",
+        "evidence": "ev_286e4b13f988225ee6eddfeeee7340d39fdd172901f3d709c8e16d1b15e00753"
+      },
+      {
+        "name": "w790_vcore_mask",
+        "address": "0x3c8286",
+        "bytes": "0fb740024531ed6625ff0f740f0fb7c0",
+        "evidence": "ev_5cd95265e0daf5669fb5576452e5fc8b451500d76fdbbff74d731a6041f855ac"
+      },
+      {
+        "name": "w790_fivra_label",
+        "address": "0xa2c5ea",
+        "bytes": "4c8bb890000000e8da56a0004889ee4c",
+        "evidence": "ev_00b62df00d97128b9aad5a727867deaf2e562300f9386407d17b4c38a1a9e49f"
+      },
+      {
+        "name": "w890_board_vcore_read",
+        "address": "0xa3e160",
+        "bytes": "e81b6096ff488b7b3089c283e27f89d1",
+        "evidence": "ev_f134855777548e25b0203f3c081750bf9a06b15cd546e7ee7edf9f9328ae356c"
+      },
+      {
+        "name": "w890_loadline_publication",
+        "address": "0xa3e450",
+        "bytes": "4c8b6020e877389f004889ee4c89e7e8",
+        "evidence": "ev_1fec14782742aacfa4910c77f54f604564f2d324ac5b997758d59ea5db522d8b"
+      },
+      {
+        "name": "z790_ocmb_control_visibility",
+        "address": "0x8478a0",
+        "bytes": "f30f1efa53488b87000300004889fb48",
+        "evidence": "ev_1a74a626db7a41bc0c6ffbab55c29ae1040350330eaae2ced5ea4df212381a5c"
+      },
+      {
+        "name": "z790_report_index",
+        "address": "0x381e80",
+        "bytes": "f30f1efa4156415541544989fc554863",
+        "evidence": "ev_d096f95f0f396e0aca823893e876f55e4f25cb37e4a938dd84a3d74442b96323"
+      },
+      {
+        "name": "z790_vf_table",
+        "address": "0x393be0",
+        "bytes": "f30f1efa4157660fefc0415641554989",
+        "evidence": "ev_b42fb87e0ee2f898c8cd68fa56ee40dd1e375e39cf37d8bad4e196f645474479"
+      }
+    ],
+    "listing": [
+      {
+        "name": "tr5_mb2_refresh",
+        "address": "0x9cd670",
+        "status": "decoded",
+        "bytes": "f30f1efa",
+        "disassembly": "ENDBR64",
+        "evidence": "ev_46febbb2d2d169ff2b42630d79965334b5e74780cc60b2e5333cd89c524559f0"
+      },
+      {
+        "name": "rw_ecram_grid_publish",
+        "address": "0x69981d",
+        "status": "not-in-listing",
+        "evidence": "ev_832419af00582a730e7e351934bc142317d7db2a75e300cfa2c9130e91fee5b3"
+      },
+      {
+        "name": "w890_board_vcore_read",
+        "address": "0xa3e160",
+        "status": "not-in-listing",
+        "evidence": "ev_87bb3731127e29086bb2a62d4683350dd05e56bd58acee65c3afb5ebf151c672"
+      },
+      {
+        "name": "z790_report_index",
+        "address": "0x381e80",
+        "status": "not-in-listing",
+        "evidence": "ev_e08b24720d31b51f38b8e35169a76e2e79dcd1b252c7cf14c0fb6dbfd8c0efd5"
+      },
+      {
+        "name": "z790_vf_table",
+        "address": "0x393be0",
+        "status": "not-in-listing",
+        "evidence": "ev_5ea964f7512c913452d320c14c6f5c37d907c327217a5d2f5f03c98fc40391ce"
+      }
+    ]
+  },
+  "windows": {
+    "original_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+    "view_sha256": "1e4e25a743bc0664c634e0904b03afe2e68bc103a2a67abe07a930fad1d57883",
+    "observations": [
+      {
+        "name": "tr5_mb2_apply_bclk",
+        "address": "0x140ce5a30",
+        "bytes": "4c8bdc49895b1049897318574881ec20",
+        "evidence": "ev_6c63ff81aa41852fdcf6e95ccff6e200f3eab673a99d49286ab40723ad3c23ae"
+      },
+      {
+        "name": "tr5_mb2_refresh",
+        "address": "0x140ce67a0",
+        "bytes": "48895c2410488974241848897c242055",
+        "evidence": "ev_bf0eb8df76ca65329c4c542a22dda838d7c0bf7227e4713142bddf5d7a41282a"
+      },
+      {
+        "name": "tr5_fallback_metacall",
+        "address": "0x140d9db77",
+        "bytes": "e94428f4ffe98f2ff4ffe90a38f4ffc3",
+        "evidence": "ev_0e6302362f1a3b6b8bfd3647ffef55b4b6ba09ea8b850548ab8e156447c6510a"
+      },
+      {
+        "name": "rw_ecram_first_cell",
+        "address": "0x140cb4bfe",
+        "bytes": "ff158c4e2d0090488d4c2448ff15002e",
+        "evidence": "ev_e796864976a7aa4b0167d0a827dd822bbe74d9b9b76e1415719ad27cc6a35c8b"
+      },
+      {
+        "name": "rw_ecram_grid_publish",
+        "address": "0x140cb4e54",
+        "bytes": "498b4670488d542438488b4810ff15b1",
+        "evidence": "ev_868f7699a24509e74764ff114cf897d7cf1d34b1903cfe4b3e52e20789ed5793"
+      },
+      {
+        "name": "rw_ecram_timer",
+        "address": "0x140cb4127",
+        "bytes": "ff15cb372d008d5307498bceff151f35",
+        "evidence": "ev_b48653b8196ea243569a7e47c99c2480a779cd81f05a754cd5646e6ca526cee0"
+      },
+      {
+        "name": "rw_ecram_meta_refresh",
+        "address": "0x140d9c20b",
+        "bytes": "e9c082f1ffc3cccccccccccccccccccc",
+        "evidence": "ev_58e04f6b74905a05926ade22e5ff2aa4a808df78e6cf1c78596acc850bfac5a4"
+      },
+      {
+        "name": "w790_faon_reader",
+        "address": "0x14043df90",
+        "bytes": "0fb65903c1e3080fb641020bd881e3ff",
+        "evidence": "ev_6c0130bcfd1a185d1837985e3f2672b59cf91ca661bd965bf6cbefcbd5182d60"
+      },
+      {
+        "name": "w790_ehv_reader",
+        "address": "0x14043cb70",
+        "bytes": "0fb65903c1e3080fb641020bd881e3ff",
+        "evidence": "ev_8e1ed36388b6b2de97b85992c651c426acf976cde1cdee9b533083c4b6cf0fcd"
+      },
+      {
+        "name": "w790_vcore_mask",
+        "address": "0x14043e1b7",
+        "bytes": "0fb641020bd881e3ff0f000074088d43",
+        "evidence": "ev_39a372be0e2747aa3cc7837bb99303e9fcd9114deaf63ab57092ed8cc43bd2cb"
+      },
+      {
+        "name": "w890_vrm_refresh",
+        "address": "0x140d6d570",
+        "bytes": "40555356574154415541564157488d6c",
+        "evidence": "ev_26c6acaa8fd5856438e22957ded99d0d7e7d14eb9a446bcbaab4b9d3827f79f1"
+      }
+    ],
+    "listing": [
+      {
+        "name": "tr5_mb2_apply_bclk",
+        "address": "0x140ce5a30",
+        "status": "decoded",
+        "bytes": "4c8bdc",
+        "disassembly": "MOV R11,RSP",
+        "evidence": "ev_d52cd16501df84d1d0e0c2b20a44c06987a24ebf453c4665365cababcf298e8c"
+      },
+      {
+        "name": "tr5_mb2_refresh",
+        "address": "0x140ce67a0",
+        "status": "decoded",
+        "bytes": "48895c2410",
+        "disassembly": "MOV qword ptr [RSP + 0x10],RBX",
+        "evidence": "ev_28669c4f924af63d2a268f134dbdd73f5a7f9dc775dfbbeeed0024a8c7ac4bda"
+      },
+      {
+        "name": "w890_vrm_refresh",
+        "address": "0x140d6d570",
+        "status": "decoded",
+        "bytes": "4055",
+        "disassembly": "PUSH RBP",
+        "evidence": "ev_4053729e43e254bda02bf37e304d0001203f8648ac7c3a231743ff0bb7c36049"
+      }
+    ]
+  }
+}

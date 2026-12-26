@@ -1,0 +1,842 @@
+{
+  "schema": 1,
+  "platform": "TRX50",
+  "hardware_accessed": false,
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "original_address_base": "0x0",
+  "original_instruction_anchors": {
+    "0x8ee65e": {
+      "bytes": "e8fdfb0d00",
+      "instruction": "call 0x9ce260"
+    },
+    "0x9ce326": {
+      "bytes": "e8756d9dff",
+      "instruction": "call 0x3a50a0"
+    },
+    "0x9ce392": {
+      "bytes": "e839d53500",
+      "instruction": "call 0xd2b8d0"
+    },
+    "0x3a42b2": {
+      "bytes": "e899e61000",
+      "instruction": "call 0x4b2950"
+    },
+    "0x3a42c3": {
+      "bytes": "742b",
+      "instruction": "je 0x3a42f0"
+    },
+    "0x3a42e8": {
+      "bytes": "7496",
+      "instruction": "je 0x3a4280"
+    },
+    "0x9cf8c8": {
+      "bytes": "e893814c00",
+      "instruction": "call 0xe97a60"
+    },
+    "0x9cf914": {
+      "bytes": "e857ddffff",
+      "instruction": "call 0x9cd670"
+    },
+    "0x3ad728": {
+      "bytes": "e84370ffff",
+      "instruction": "call 0x3a4770"
+    },
+    "0x3ad739": {
+      "bytes": "e8c271ffff",
+      "instruction": "call 0x3a4900"
+    },
+    "0xa7d8c8": {
+      "bytes": "ec",
+      "instruction": "in al, dx"
+    }
+  },
+  "native_entry": "decodeBoardPanelCapture via board-boundary-probe.cpp",
+  "mock_boundaries": "Qt and simulated device state; source menu, constructor, selected EC helpers and second Apply execute as original x86-64 instructions.",
+  "paired_cases": 38,
+  "original_instruction_cases": 42,
+  "shared_core_cases": 38,
+  "original_only_pre_notice_waits": [
+    {
+      "address": "0x88",
+      "helper_rva": "0x3a4770",
+      "persisted_words": [
+        51424,
+        51227
+      ],
+      "modal_delivered": false,
+      "refresh_entered": false,
+      "observed_busy_polls": 8
+    },
+    {
+      "address": "0x88",
+      "helper_rva": "0x3a4900",
+      "persisted_words": [
+        51424,
+        51227
+      ],
+      "modal_delivered": false,
+      "refresh_entered": false,
+      "observed_busy_polls": 8
+    },
+    {
+      "address": "0xa0",
+      "helper_rva": "0x3a4770",
+      "persisted_words": [
+        51340,
+        51227
+      ],
+      "modal_delivered": false,
+      "refresh_entered": false,
+      "observed_busy_polls": 8
+    },
+    {
+      "address": "0xa0",
+      "helper_rva": "0x3a4900",
+      "persisted_words": [
+        51340,
+        51227
+      ],
+      "modal_delivered": false,
+      "refresh_entered": false,
+      "observed_busy_polls": 8
+    }
+  ],
+  "legacy_quirk": [
+    "FD page refusal leaves subsequent writes on the last selected page.",
+    "The hidden CLK0 still receives refresh text. Hiding alone never replaces text.",
+    "A ready bit at delay 50 restarts C0. A clear bit after delay 51 still leads to data reads.",
+    "tr5_second_apply_unconditional_notice"
+  ],
+  "r5": "Expose the second Apply's pre-modal EC write waits on the capture entry point. Native replay retains the first accepted write when the second channel stalls and does not deliver the modal.",
+  "cases": {
+    "clock_completion_and_retained_pages": [
+      {
+        "case": "two restarts then error bits with bit 7 set",
+        "commands": 3,
+        "delays_100us": 100,
+        "clocks": [
+          "100",
+          "200"
+        ],
+        "clk0_visible": true,
+        "pending": null,
+        "step_requests": [
+          "D2 page=0x01 reg=0xc0 request=0xa280",
+          "D2 page=0x01 reg=0xc2 request=0x0060"
+        ]
+      },
+      {
+        "case": "no next status after restart",
+        "commands": 2,
+        "delays_100us": 50,
+        "clocks": [
+          "111.25",
+          "222.50"
+        ],
+        "clk0_visible": true,
+        "pending": "C0 status",
+        "step_requests": []
+      },
+      {
+        "case": "no status at delay 49",
+        "commands": 1,
+        "delays_100us": 49,
+        "clocks": [
+          "111.25",
+          "222.50"
+        ],
+        "clk0_visible": true,
+        "pending": "C0 status",
+        "step_requests": []
+      },
+      {
+        "case": "bit 7 clear through delay 51",
+        "commands": 1,
+        "delays_100us": 51,
+        "clocks": [
+          "100",
+          "200"
+        ],
+        "clk0_visible": true,
+        "pending": null,
+        "step_requests": [
+          "D2 page=0x01 reg=0xc0 request=0xa280",
+          "D2 page=0x01 reg=0xc2 request=0x0060"
+        ]
+      },
+      {
+        "case": "bit 7 set only at delay 51",
+        "commands": 1,
+        "delays_100us": 51,
+        "clocks": [
+          "400",
+          "200"
+        ],
+        "clk0_visible": true,
+        "pending": null,
+        "step_requests": [
+          "D2 page=0x02 reg=0xc0 request=0x1281",
+          "D2 page=0x02 reg=0xc2 request=0x0060"
+        ]
+      },
+      {
+        "case": "two selectors rejected on initial page 1",
+        "commands": 1,
+        "delays_100us": 0,
+        "clocks": [
+          "100",
+          "222.50"
+        ],
+        "clk0_visible": true,
+        "pending": "FD0:e5",
+        "step_requests": [
+          "D2 page=0x01 reg=0xc0 request=0xa280",
+          "D2 page=0x01 reg=0xc2 request=0x0060"
+        ]
+      },
+      {
+        "case": "D2 absent, retained page 2, hidden CLK0 blocked",
+        "commands": 0,
+        "delays_100us": 0,
+        "clocks": [
+          "400",
+          "222.50"
+        ],
+        "clk0_visible": false,
+        "pending": "FD0:e6",
+        "step_requests": []
+      },
+      {
+        "case": "D2 absent, retained page 2, hidden CLK0 updated",
+        "commands": 0,
+        "delays_100us": 0,
+        "clocks": [
+          "400",
+          "80"
+        ],
+        "clk0_visible": false,
+        "pending": null,
+        "step_requests": []
+      },
+      {
+        "case": "D2 present, fresh CLK1 blocked after page refusals",
+        "commands": 1,
+        "delays_100us": 0,
+        "clocks": [
+          "111.25",
+          "222.50"
+        ],
+        "clk0_visible": true,
+        "pending": "FD1:e4",
+        "step_requests": [
+          "D2 page=0x01 reg=0xc0 request=0xa280",
+          "D2 page=0x01 reg=0xc2 request=0x0060"
+        ]
+      }
+    ],
+    "second_apply_faults": [
+      {
+        "phase": "FD1:e5",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "4",
+          "7"
+        ],
+        "refused": [
+          0,
+          1
+        ],
+        "word_writes": [
+          [
+            136,
+            51340,
+            false
+          ],
+          [
+            160,
+            51228,
+            false
+          ]
+        ],
+        "published": 0,
+        "retained": 17
+      },
+      {
+        "phase": "FD0:e4",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "",
+          "8"
+        ],
+        "refused": [
+          1
+        ],
+        "word_writes": [
+          [
+            160,
+            51201,
+            false
+          ]
+        ],
+        "published": 1,
+        "retained": 16
+      },
+      {
+        "phase": "SMB:22:01",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "5",
+          ""
+        ],
+        "refused": [
+          0
+        ],
+        "word_writes": [
+          [
+            136,
+            51312,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "S0:08",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "",
+          ""
+        ],
+        "refused": [],
+        "word_writes": [],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "S1:0a",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "4",
+          "7"
+        ],
+        "refused": [
+          0,
+          1
+        ],
+        "word_writes": [
+          [
+            136,
+            51340,
+            false
+          ],
+          [
+            160,
+            51228,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "S2:07",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "",
+          "8"
+        ],
+        "refused": [
+          1
+        ],
+        "word_writes": [
+          [
+            160,
+            51201,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "S3:05",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "5",
+          ""
+        ],
+        "refused": [
+          0
+        ],
+        "word_writes": [
+          [
+            136,
+            51312,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "S4:08",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "",
+          ""
+        ],
+        "refused": [],
+        "word_writes": [],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "first VRM",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "4",
+          "7"
+        ],
+        "refused": [
+          0,
+          1
+        ],
+        "word_writes": [
+          [
+            136,
+            51340,
+            false
+          ],
+          [
+            160,
+            51228,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "second VRM",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "",
+          "8"
+        ],
+        "refused": [
+          1
+        ],
+        "word_writes": [
+          [
+            160,
+            51201,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "Enable",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "5",
+          ""
+        ],
+        "refused": [
+          0
+        ],
+        "word_writes": [
+          [
+            136,
+            51312,
+            false
+          ]
+        ],
+        "published": 16,
+        "retained": 1
+      },
+      {
+        "phase": "complete",
+        "addresses": [
+          136,
+          160
+        ],
+        "edits": [
+          "",
+          ""
+        ],
+        "refused": [],
+        "word_writes": [],
+        "published": 17,
+        "retained": 0
+      },
+      {
+        "phase": "FD1:e5",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "4",
+          "7"
+        ],
+        "refused": [
+          0,
+          1
+        ],
+        "word_writes": [
+          [
+            172,
+            51340,
+            false
+          ],
+          [
+            176,
+            51228,
+            false
+          ]
+        ],
+        "published": 0,
+        "retained": 17
+      },
+      {
+        "phase": "FD0:e4",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "",
+          "8"
+        ],
+        "refused": [
+          1
+        ],
+        "word_writes": [
+          [
+            176,
+            51201,
+            false
+          ]
+        ],
+        "published": 1,
+        "retained": 16
+      },
+      {
+        "phase": "SMB:22:01",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "5",
+          ""
+        ],
+        "refused": [
+          0
+        ],
+        "word_writes": [
+          [
+            172,
+            51312,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "S0:08",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "",
+          ""
+        ],
+        "refused": [],
+        "word_writes": [],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "S1:0a",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "4",
+          "7"
+        ],
+        "refused": [
+          0,
+          1
+        ],
+        "word_writes": [
+          [
+            172,
+            51340,
+            false
+          ],
+          [
+            176,
+            51228,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "S2:07",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "",
+          "8"
+        ],
+        "refused": [
+          1
+        ],
+        "word_writes": [
+          [
+            176,
+            51201,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "S3:05",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "5",
+          ""
+        ],
+        "refused": [
+          0
+        ],
+        "word_writes": [
+          [
+            172,
+            51312,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "S4:08",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "",
+          ""
+        ],
+        "refused": [],
+        "word_writes": [],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "first VRM",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "4",
+          "7"
+        ],
+        "refused": [
+          0,
+          1
+        ],
+        "word_writes": [
+          [
+            172,
+            51340,
+            false
+          ],
+          [
+            176,
+            51228,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "second VRM",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "",
+          "8"
+        ],
+        "refused": [
+          1
+        ],
+        "word_writes": [
+          [
+            176,
+            51201,
+            false
+          ]
+        ],
+        "published": 2,
+        "retained": 15
+      },
+      {
+        "phase": "Enable",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "5",
+          ""
+        ],
+        "refused": [
+          0
+        ],
+        "word_writes": [
+          [
+            172,
+            51312,
+            false
+          ]
+        ],
+        "published": 16,
+        "retained": 1
+      },
+      {
+        "phase": "complete",
+        "addresses": [
+          172,
+          176
+        ],
+        "edits": [
+          "",
+          ""
+        ],
+        "refused": [],
+        "word_writes": [],
+        "published": 17,
+        "retained": 0
+      }
+    ],
+    "cross_window_guards": [
+      {
+        "dmi": "X-TRX50-dual-clock",
+        "original_panels": [
+          "tr5_mb2"
+        ],
+        "foreign_setter_rejected": true
+      },
+      {
+        "dmi": "Pro WS trx50-SAGE WIFI",
+        "original_panels": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "foreign_setter_rejected": true
+      }
+    ],
+    "retain_text_during_probe": [
+      {
+        "statuses": [],
+        "original_calls": [
+          "probe_d2"
+        ],
+        "retained": [
+          "111.25",
+          "222.50"
+        ],
+        "clk0_visible": true
+      },
+      {
+        "statuses": [
+          129
+        ],
+        "original_calls": [
+          "probe_d2",
+          "hide label_45",
+          "hide d1_6",
+          "probe_6c"
+        ],
+        "retained": [
+          "111.25",
+          "222.50"
+        ],
+        "clk0_visible": false
+      },
+      {
+        "statuses": [
+          160
+        ],
+        "original_calls": [
+          "probe_d2",
+          "step_size",
+          "probe_6c"
+        ],
+        "retained": [
+          "111.25",
+          "222.50"
+        ],
+        "clk0_visible": true
+      }
+    ]
+  }
+}

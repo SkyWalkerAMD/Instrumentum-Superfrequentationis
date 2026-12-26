@@ -1,0 +1,102 @@
+{
+  "schema": "octool.r7.trx50-c.feedback-simulation.v1",
+  "platform": "TRX50",
+  "track": "C",
+  "baseline_commit": "ef0846966ca380b03d87546c1da618b506dde429",
+  "board": "tr5",
+  "panel": "tr5_mb",
+  "actions": {
+    "fallback-vrm-feedback": "Second Apply (pushButton_2, slot 2) with eight editable original QLineEdits, the Write / Applied! modal and its subsequent refresh.",
+    "fallback-vrm-refresh": "Independent slot 0. Retains the captured text in the eight edits and rereads the labels and Enable. Read-only in the capture UI."
+  },
+  "routes": {
+    "common": "Uses the existing fallback menu predicate. AMD 0x1022 or 0x1002 plus the case-sensitive named-board exclusion. The fixtures use Pro WS trx50-SAGE WIFI. Uppercase TRX50 and WRX90E names select the named panel.",
+    "linux": "tr5_bdf is present or shimada is true.",
+    "windows": "The 1022:14a4 root device or the existing nonzero tr5_menu_flag selects the fallback."
+  },
+  "evidence": {
+    "report": "docs/validation/r7-trx50-c-rea.json",
+    "control_inventory": "docs/validation/r7-trx50-inventory.json",
+    "replay": "analysis/tools/replay-r7-trx50-c.py",
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "slot_2_jump": "0xa797f8",
+      "button": "0x9c8480",
+      "refresh": "0x9c63d0",
+      "refresh_clock_getter_calls": ["0x9c6403","0x9c6459"],
+      "subsequent_local_constructor_calls": ["0x9c65f1","0x9c65fe"]
+    },
+    "pe": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "slot_2_jump": "0xd9db77",
+      "button": "0xce03c0",
+      "refresh": "0xce1390",
+      "refresh_clock_getter_calls": ["0xce13af","0xce13f3"],
+      "subsequent_local_constructor_calls": ["0xce1588","0xce159a"],
+      "parent_followups": ["0xce05bd","0xce0764"],
+      "parent_dispatch": "The dispatcher at 0x42ceb0 uses normal receiver type 0x781 and calls child members +0xa8 then +0xb0."
+    }
+  },
+  "edits_in_gate_order": [
+    {"control":"lineEdit_8","caption":"VCore0 LL","display":"label_20"},
+    {"control":"lineEdit_9","caption":"VSOC LL","display":"label_21"},
+    {"control":"lineEdit_10","caption":"VCore OCP","display":"label_22"},
+    {"control":"lineEdit_11","caption":"VSOC OCP","display":"label_23"},
+    {"control":"lineEdit_13","caption":"VCore1 LL","display":"label_27"},
+    {"control":"lineEdit_14","caption":"VCore1 OCP","display":"label_30"},
+    {"control":"lineEdit_15","caption":"VDDIO LL","display":"label_32"},
+    {"control":"lineEdit_18","caption":"VDDIO OCP","display":"label_37"}
+  ],
+  "capture": {
+    "probes": "probe_6c and responds_at_d2 are Boolean. D2 absent hides label_45 and d1_6. The hidden d1_6 still receives its refreshed CLK0.",
+    "edits": "An optional map of original widget names to strings. Omission denotes empty text. Each nonempty gate consumes an ordinary base-10 operand. The bounded feedback mock accepts LL levels 1..8 and OCP words 0..65535, including leading zeroes, whitespace and a leading plus. These bounds describe the capture model. With 0x6c absent, lineEdit_15 gates itself but needs a normal lineEdit_13 operand. The existing R6 Linux fallback-vrm-apply retains its separate broader conversion behavior.",
+    "readbacks": "An object keyed by typed getters. Completed LL/OCP getters require a signed 32-bit captured integer or a normal OCP value previously accepted by the owned mock. Inactive getters can be omitted. The model keeps local-A, local-B, both parents, the auxiliary and third controller distinct.",
+    "mock_accepts_ocp": "Optional Apply-only subset of lineEdit_10, lineEdit_11, lineEdit_14 and lineEdit_18. Only a populated member updates its own OCP reply. Without a recorded acceptance, refresh uses the independent captured reply.",
+    "mock_return_status": "Optional Apply-only 0 or 1 for the typed request and parent callbacks. The UI proceeds through both statuses. Acceptance is separately controlled by mock_accepts_ocp.",
+    "clock_readbacks": "Two finite, nonnegative numeric getter replies in CLK1, CLK0 order. The display uses Qt general format with six significant digits.",
+    "upper_display_mv": "The first section's captured integer display values at the setter boundary. TMC is the fixed 2400 publication. For the last two offsets, the ordinary original selects secondary_offset2 without 0x6c or third_offset2 with it, and then secondary_offset. Rail acquisition and electrical conversion are handled by the separate rail views.",
+    "enable_byte": "Final captured byte from bank 2 index 0x5d. Bit 3 determines checkBox.",
+    "prior_display": "Optional previous widget text keyed by original GUI identity. checkBox takes a Boolean. A checkpoint keeps unmodified widgets at these prior values. Missing retained text is identified as uncaptured. The original translation for label_48 is TMC and the Windows label_49 caption is Core1 Offset.",
+    "checkpoint": ["before-request:lineEdit_14","modal-open","before-read:secondary.ocp1","before-publish:label_23","before-enable"],
+    "partial": "Later samples may be omitted at a checkpoint. Controls that already published are returned alongside retained values. Both forms of refresh publish two clocks, then sample all eight LL/OCP getters before the first upper QLabel setter. Each setter is recorded as an ordered publication_N event. Original control IDs each give their final visible or hidden state."
+  },
+  "edition_behavior": {
+    "absent_6c": "Both editions issue the lineEdit_15 request to local-B.ll2 with the value from lineEdit_13. Windows reads local-B.ll2 for label_32 and Linux reads secondary.ll2. In the fixed capture these are 4 and 6.",
+    "present_6c": "lineEdit_15 supplies its own operand to third.ll. Both editions display the independent third.ll readback of 8 in the sample.",
+    "local_selectors": "Windows chooses 0xac/0xb0 with 0x6c present and 0x88/0xa0 otherwise. Linux uses 0x88/0xa0 in both cases. These are object selectors.",
+    "windows_followups": "A populated lineEdit_10 or lineEdit_14 invokes the normal parent follow-up after its request. The two child callback identities are retained in order. Physical child side effects remain unknown.",
+    "offset_setters": "The PE sets label_47 twice. The ELF sets label_47 and then the label_49 caption. Both leave the adjacent label_48 untouched.",
+    "LL_OCP_getters_in_label_order": ["label_20","label_21","label_23","label_32","label_37","label_22","label_27","label_30"],
+    "LL_OCP_setters_in_label_order": ["label_20","label_21","label_22","label_30","label_32","label_23","label_27","label_37"],
+    "last_setter": "checkBox"
+  },
+  "fixtures": [
+    {"file":"analysis/fixtures/r7-trx50-c-windows-apply.json","case":"Absent 0x6c and D2. Eight populated edits. lineEdit_15 converts lineEdit_13=7, requests local-B.ll2 and later displays 4. label_47 receives 15 then 35. The four OCP labels publish 211,233,222,244. Hidden CLK0 displays 99.25 and Enable reads true."},
+    {"file":"analysis/fixtures/r7-trx50-c-linux-apply.json","case":"Present 0x6c and D2. Original padded and signed-positive decimal strings are retained. The mock accepts lineEdit_10 and lineEdit_18 while returning status 0. The OCP labels publish 110,233,255,140. label_32 displays 8 and label_49 displays 35."},
+    {"file":"analysis/fixtures/r7-trx50-c-windows-refresh.json","case":"Independent explicit refresh with populated retained edits. The OCP labels publish 221,243,265,276 from fresh getters. No modal or requests. Enable reads false."},
+    {"file":"analysis/fixtures/r7-trx50-c-linux-partial.json","case":"Absent 0x6c and D2. Observation before publishing label_23. label_32 has published the secondary parent readback of 6. label_23, label_27, label_37 and checkBox retain 102,3,104,false. The omitted Enable reply has not been reached."}
+  ],
+  "tests": {
+    "platforms": ["LLVM-MinGW x64 -std=c++11 -Wall -Wextra -Werror -Wconversion -Wsign-conversion","MSVC x64 /std:c++14 /W4 /WX"],
+    "per_toolchain": {"normal_edit_masks":896,"partial_ocp_acceptance_cases":64,"explicit_refresh_cases":8,"checkpoint_cases":40,"alternate_menu_routes":2,"expected_rejections":38},
+    "comparison_with_saved_originals": {"all_eight_complete":8,"zero_status_complete":8,"checkpoints":40,"explicit_refresh":8,"ordinary_formatted_decimal":4,"partial_ocp_acceptance":64,"total":132},
+    "proposed_registrations_public_api": "Ran all four committed fixtures, a partial lineEdit_13 override and a read-only override rejection through decodeBoardPanelCapture / simulateBoardPanelEdit. Each compiler used its own temporary copy of the pinned public dispatcher with only the two proposed registrations added.",
+    "complete_original_trace_digest_comparison": {
+      "input": "A separate public API driver reconstructed every full normal edit-mask trace in the order of the fixed original replay, including the typed selector, operand and every Qt control boundary recorded by that replay.",
+      "elf": {"cases":448,"observations":22400,"sha256":"0c3eeede3e15cea73ff2b8897806484053da2f29a6f8e801bed5ff438f308d57"},
+      "pe": {"cases":448,"observations":22848,"sha256":"c6e4dd19866074c4f956aff60717c224c5166a70ab532872d4fdcab577544b1c"}
+    },
+    "old_linux_public_regression": {"baseline":"ef08469","comparisons":10,"normal_or_waiting_Apply":8,"read_only_refresh":2,"old_result_fields":200,"interleaved_new_action_loads":10,"serialized_results_sha256":"ee3596459d1df74b50c36ca1b1d7e240a4f289dff4325763d5d547cd9a4d5e0d"}
+  },
+  "reproduce_with_registered_build": [
+    "r7_trx50_c_core_test",
+    "r7_trx50_c_core_test --original-report docs/validation/r7-trx50-c-rea.json",
+    "r7_trx50_c_core_test --public-fixtures analysis/fixtures/r7-trx50-c-windows-apply.json analysis/fixtures/r7-trx50-c-linux-apply.json analysis/fixtures/r7-trx50-c-windows-refresh.json analysis/fixtures/r7-trx50-c-linux-partial.json",
+    "octool-cli board-panel-decode --file analysis/fixtures/r7-trx50-c-windows-apply.json --panel-edit lineEdit_13=3"
+  ],
+  "limits": {
+    "hardware_accessed": false,
+    "physical_transactions": 0,
+    "scope": "The fixed ordinary UI path, typed callback arguments, Qt publications and retained states are original replay evidence. Replies and selected acceptance are explicit offline data. Live controller behavior, units of the OCP controller reply, electrical limits, device timings and real-board acceptance are unverified."
+  }
+}

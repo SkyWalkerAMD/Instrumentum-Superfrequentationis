@@ -1,0 +1,6377 @@
+{
+  "schema": "octool.r6.tr5-boundaries.v1",
+  "platforms": [
+    "WRX90E",
+    "TRX50"
+  ],
+  "hardware_accessed": false,
+  "originals": {
+    "elf": {
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "instruction_windows": [
+        {
+          "rva": "0x8ee612",
+          "va": "0x8ee612",
+          "bytes": "e8f9b7bcff84c00f84f90100"
+        },
+        {
+          "rva": "0x8ee63d",
+          "va": "0x8ee63d",
+          "bytes": "e8fec785ff4883f8ff0f8484"
+        },
+        {
+          "rva": "0x8ee65e",
+          "va": "0x8ee65e",
+          "bytes": "e8fdfb0d004889efe8551745"
+        },
+        {
+          "rva": "0x8ee6e1",
+          "va": "0x8ee6e1",
+          "bytes": "e85ac785ff4883f8ff0f855c"
+        },
+        {
+          "rva": "0x21e21a",
+          "va": "0x21e21a",
+          "bytes": "bea4140000bf22100000e887"
+        },
+        {
+          "rva": "0x9c64b3",
+          "va": "0x9c64b3",
+          "bytes": "e8e87ea0ff488b7b304189c6"
+        },
+        {
+          "rva": "0x9c660e",
+          "va": "0x9c660e",
+          "bytes": "e80d6a9eff80bbf000000000"
+        },
+        {
+          "rva": "0x9c6668",
+          "va": "0x9c6668",
+          "bytes": "e8b3699eff488b7b38894424"
+        },
+        {
+          "rva": "0x9c8480",
+          "va": "0x9c8480",
+          "bytes": "f30f1efa4157415641554154"
+        },
+        {
+          "rva": "0x9c888e",
+          "va": "0x9c888e",
+          "bytes": "488bb0800200004889dfe833"
+        },
+        {
+          "rva": "0x9c88e2",
+          "va": "0x9c88e2",
+          "bytes": "488bb0700200004c89e7e8df"
+        },
+        {
+          "rva": "0x9cf6d0",
+          "va": "0x9cf6d0",
+          "bytes": "f30f1efa4157415641554154"
+        },
+        {
+          "rva": "0xa79978",
+          "va": "0xa79978",
+          "bytes": "83fa03751b488b5108488b07"
+        },
+        {
+          "rva": "0x3ad020",
+          "va": "0x3ad020",
+          "bytes": "f30f1efa415441bc01000000"
+        },
+        {
+          "rva": "0x3ad6f0",
+          "va": "0x3ad6f0",
+          "bytes": "f30f1efa415441bce1c80000"
+        }
+      ]
+    },
+    "windows": {
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "instruction_windows": [
+        {
+          "rva": "0xbdc421",
+          "va": "0x140bdc421",
+          "bytes": "e81ac98fff84c00f859d0000"
+        },
+        {
+          "rva": "0xbdc515",
+          "va": "0x140bdc515",
+          "bytes": "4c8d25c0b249000f1f400033"
+        },
+        {
+          "rva": "0xbdc602",
+          "va": "0x140bdc602",
+          "bytes": "e8693c48ff84c00f85840000"
+        },
+        {
+          "rva": "0x60282",
+          "va": "0x140060282",
+          "bytes": "663bc17524b9e8030000e88f"
+        },
+        {
+          "rva": "0xce5a30",
+          "va": "0x140ce5a30",
+          "bytes": "4c8bdc49895b104989731857"
+        },
+        {
+          "rva": "0xce67c6",
+          "va": "0x140ce67c6",
+          "bytes": "80b945010000000f84da0000"
+        },
+        {
+          "rva": "0xce67ee",
+          "va": "0x140ce67ee",
+          "bytes": "e8bdc54fff0f28c841b90600"
+        },
+        {
+          "rva": "0xce746d",
+          "va": "0x140ce746d",
+          "bytes": "c6874501000000488d4c2420"
+        },
+        {
+          "rva": "0x1e2de1",
+          "va": "0x1401e2de1",
+          "bytes": "ff5758488b5c24308d4e09e8"
+        },
+        {
+          "rva": "0x1e2e12",
+          "va": "0x1401e2e12",
+          "bytes": "ff5758488b5c24308d4e04e8"
+        },
+        {
+          "rva": "0x1e2e30",
+          "va": "0x1401e2e30",
+          "bytes": "48c1eb19482bca23c348c1f9"
+        }
+      ]
+    },
+    "mbec": {
+      "sha256": "9cfe99cba31b29a42460beaad24e6492b98ac7bc47dfdfcdb62efb35678614f6",
+      "instruction_windows": [
+        {
+          "rva": "0x9a21",
+          "code": "0x9a21",
+          "bank": 0,
+          "bytes": "12e03412e04212dc"
+        },
+        {
+          "rva": "0x2571",
+          "code": "0x2571",
+          "bank": 0,
+          "bytes": "9066862195906a08"
+        },
+        {
+          "rva": "0x1e68f",
+          "code": "0x668f",
+          "bank": 7,
+          "bytes": "125ceaedf022efb4"
+        },
+        {
+          "rva": "0x1e9b7",
+          "code": "0x69b7",
+          "bank": 7,
+          "bytes": "500590f801eff022"
+        },
+        {
+          "rva": "0x1dcb5",
+          "code": "0x5cb5",
+          "bank": 7,
+          "bytes": "12a72290fb6d7401"
+        },
+        {
+          "rva": "0x1dcd5",
+          "code": "0x5cd5",
+          "bank": 7,
+          "bytes": "f0a3edf02290f801"
+        },
+        {
+          "rva": "0x1ea08",
+          "code": "0x6a08",
+          "bank": 7,
+          "bytes": "125cea125d14e0ff"
+        },
+        {
+          "rva": "0xa722",
+          "code": "0xa722",
+          "bank": 0,
+          "bytes": "90fb6e12a651a3eb"
+        }
+      ]
+    },
+    "wrx90_capsule": {
+      "sha256": "79bc86dfae16f33be8184dd09325d3372c4209e217ae04c30bc1204f0cc9f5db"
+    }
+  },
+  "original_scenario_counts": {
+    "elf_menu": 66,
+    "pe_menu": 66,
+    "pe_fch_clock": 30,
+    "elf_mb2_metacall": 6,
+    "pe_d2_present_button": 1,
+    "mbec_two_page_readback": 24,
+    "elf_fallback_eight_apply": 32,
+    "elf_fallback_power_refresh": 32,
+    "elf_shared_paged_write_refresh": 20
+  },
+  "original_scenarios": 277,
+  "public_captures": 1194,
+  "public_checks": {
+    "groups": {
+      "menu": {
+        "accepted": 99,
+        "rejected": 363
+      },
+      "fch": {
+        "accepted": 60,
+        "rejected": 30
+      },
+      "clock_os_and_d2": {
+        "accepted": 4,
+        "rejected": 8
+      },
+      "firmware": {
+        "accepted": 24,
+        "rejected": 120
+      },
+      "fallback_write_to_refresh": {
+        "accepted": 64,
+        "rejected": 128
+      },
+      "shared_paged": {
+        "accepted": 40,
+        "rejected": 20
+      },
+      "window_edits": {
+        "accepted": 72,
+        "rejected": 72
+      },
+      "interleaved": {
+        "accepted": 45,
+        "rejected": 45
+      }
+    },
+    "total": 1194,
+    "distinct_capture_inputs": 833,
+    "matched_field_observations": 1924,
+    "same_process_full_result_pairs": 162,
+    "mixed_sequence_lengths": [
+      30,
+      30,
+      30
+    ],
+    "fresh_process_reference_calls": 99,
+    "input_sequence_sha256": "49e1a6500c8415cce149c09fd63fe64b58d7dc3696cc9e6823f9ce402bbb51aa",
+    "output_sequence_sha256": "0e73d51528d318e4578f98061fc7aa1b8722df2fec4d83defff4bb2b28ba5dbe"
+  },
+  "fixture_sha256": {
+    "analysis/fixtures/r6-wrx90-indexed-writes-1405.json": "9fe6e10878123c15c95ebbb1909eba2639aa4c50305c946904078a1e0126e0c9",
+    "analysis/fixtures/r6-wrx90-b-fch-apply.json": "f9d136c23c242b0c6a676773d7c79dbcaa7ded17b9f50e5c4ddd940b5f790a49",
+    "analysis/fixtures/r6-wrx90-b-fch-refresh.json": "04a730da51fd012628771f7e96ab2ea91ff2494f4a5bfeb0df76beffc7bd76ed",
+    "analysis/fixtures/board-wrx90e-mb2-apply-bclk-windows.json": "0f0cb765865f4858af8a203ae0bf057d41202f45b339a34a265a2159b12f3f2f",
+    "analysis/fixtures/r6-trx50-fallback-vrm-apply.json": "d6b99d6c28fa5c3716b149438bcd0729b653a2293d206aac2b1fa18d8ed6ece2",
+    "analysis/fixtures/r6-trx50-fallback-power.json": "0e8f6b00e13a9016462f2eff9b9e5681e025779d394e257bcbbf73d3e50e805b",
+    "analysis/fixtures/r6-trx50-mb2-paged-apply.json": "deafa6103dcc108873ab737b6ac026101dfe9f5fc75edd13cb5d279863520a3e"
+  },
+  "results": {
+    "menus": [
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE",
+        "pci_vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE",
+        "pci_vendor": 4130,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_flag": 256,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE",
+        "pci_vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 1,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE",
+        "pci_vendor": 32902,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_flag": 1,
+        "elf": [],
+        "pe": "unsupported vendor",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS TRX50-SAGE WIFI",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS TRX50-SAGE WIFI",
+        "pci_vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS TRX50-SAGE WIFI",
+        "pci_vendor": 4130,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS TRX50-SAGE WIFI",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_flag": 256,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS TRX50-SAGE WIFI",
+        "pci_vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 1,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS TRX50-SAGE WIFI",
+        "pci_vendor": 32902,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_flag": 1,
+        "elf": [],
+        "pe": "unsupported vendor",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "TRX50-WRX90E",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "TRX50-WRX90E",
+        "pci_vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "TRX50-WRX90E",
+        "pci_vendor": 4130,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "TRX50-WRX90E",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_flag": 256,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "TRX50-WRX90E",
+        "pci_vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 1,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "TRX50-WRX90E",
+        "pci_vendor": 32902,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_flag": 1,
+        "elf": [],
+        "pe": "unsupported vendor",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "WRX90E-TRX50",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "WRX90E-TRX50",
+        "pci_vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "WRX90E-TRX50",
+        "pci_vendor": 4130,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "WRX90E-TRX50",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_flag": 256,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "WRX90E-TRX50",
+        "pci_vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 1,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "WRX90E-TRX50",
+        "pci_vendor": 32902,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_flag": 1,
+        "elf": [],
+        "pe": "unsupported vendor",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE ",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE ",
+        "pci_vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE ",
+        "pci_vendor": 4130,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE ",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_flag": 256,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE ",
+        "pci_vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 1,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS WRX90E-SAGE SE ",
+        "pci_vendor": 32902,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_flag": 1,
+        "elf": [],
+        "pe": "unsupported vendor",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "xWRX90Ey",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "xWRX90Ey",
+        "pci_vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "xWRX90Ey",
+        "pci_vendor": 4130,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "xWRX90Ey",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_flag": 256,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "xWRX90Ey",
+        "pci_vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 1,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "xWRX90Ey",
+        "pci_vendor": 32902,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_flag": 1,
+        "elf": [],
+        "pe": "unsupported vendor",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "WRX90",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "am5_mb3"
+        ],
+        "pe": "other AMD menu",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "WRX90",
+        "pci_vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "WRX90",
+        "pci_vendor": 4130,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "other AMD menu",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "WRX90",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_flag": 256,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "WRX90",
+        "pci_vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 1,
+        "elf": [
+          "am5_mb3"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0
+        ]
+      },
+      {
+        "dmi": "WRX90",
+        "pci_vendor": 32902,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_flag": 1,
+        "elf": [],
+        "pe": "unsupported vendor",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS TrX50-SAGE WIFI",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "am5_mb3"
+        ],
+        "pe": "other AMD menu",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "Pro WS TrX50-SAGE WIFI",
+        "pci_vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "Pro WS TrX50-SAGE WIFI",
+        "pci_vendor": 4130,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "other AMD menu",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "Pro WS TrX50-SAGE WIFI",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_flag": 256,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "Pro WS TrX50-SAGE WIFI",
+        "pci_vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 1,
+        "elf": [
+          "am5_mb3"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS TrX50-SAGE WIFI",
+        "pci_vendor": 32902,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_flag": 1,
+        "elf": [],
+        "pe": "unsupported vendor",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS wrx90e-sage se",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "am5_mb3"
+        ],
+        "pe": "other AMD menu",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "Pro WS wrx90e-sage se",
+        "pci_vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "Pro WS wrx90e-sage se",
+        "pci_vendor": 4130,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "other AMD menu",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "Pro WS wrx90e-sage se",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_flag": 256,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "Pro WS wrx90e-sage se",
+        "pci_vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 1,
+        "elf": [
+          "am5_mb3"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0
+        ]
+      },
+      {
+        "dmi": "Pro WS wrx90e-sage se",
+        "pci_vendor": 32902,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_flag": 1,
+        "elf": [],
+        "pe": "unsupported vendor",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "x\u0000TRX50",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "x\u0000TRX50",
+        "pci_vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "x\u0000TRX50",
+        "pci_vendor": 4130,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "x\u0000TRX50",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_flag": 256,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "x\u0000TRX50",
+        "pci_vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 1,
+        "elf": [
+          "tr5_mb2"
+        ],
+        "pe": "tr5_mb2",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "x\u0000TRX50",
+        "pci_vendor": 32902,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_flag": 1,
+        "elf": [],
+        "pe": "unsupported vendor",
+        "pe_pci_offsets": [
+          0
+        ]
+      },
+      {
+        "dmi": "R6 INDEPENDENT BOARD",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "am5_mb3"
+        ],
+        "pe": "other AMD menu",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "R6 INDEPENDENT BOARD",
+        "pci_vendor": 4130,
+        "tr5_bdf": 0,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "R6 INDEPENDENT BOARD",
+        "pci_vendor": 4130,
+        "tr5_bdf": 262,
+        "shimada": false,
+        "pe_flag": 0,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "other AMD menu",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "R6 INDEPENDENT BOARD",
+        "pci_vendor": 4130,
+        "tr5_bdf": -1,
+        "shimada": true,
+        "pe_flag": 256,
+        "elf": [
+          "tr5_mb",
+          "am5_vrm_module",
+          "am5_vrm_module"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "dmi": "R6 INDEPENDENT BOARD",
+        "pci_vendor": 4098,
+        "tr5_bdf": -1,
+        "shimada": false,
+        "pe_flag": 1,
+        "elf": [
+          "am5_mb3"
+        ],
+        "pe": "tr5_mb",
+        "pe_pci_offsets": [
+          0,
+          0
+        ]
+      },
+      {
+        "dmi": "R6 INDEPENDENT BOARD",
+        "pci_vendor": 32902,
+        "tr5_bdf": 0,
+        "shimada": true,
+        "pe_flag": 1,
+        "elf": [],
+        "pe": "unsupported vendor",
+        "pe_pci_offsets": [
+          0
+        ]
+      }
+    ],
+    "fch_clocks": {
+      "internal": [
+        {
+          "action": "apply",
+          "gate": 0,
+          "replies": [],
+          "clk1": "123.4375",
+          "returned": 0,
+          "pending": 0,
+          "clock_updates": []
+        },
+        {
+          "action": "apply",
+          "gate": 0,
+          "replies": [
+            {
+              "status": 0,
+              "word": 503317360
+            }
+          ],
+          "clk1": "123.4375",
+          "returned": 1,
+          "pending": 1,
+          "clock_updates": []
+        },
+        {
+          "action": "apply",
+          "gate": 0,
+          "replies": [
+            {
+              "status": 2147483653
+            },
+            {
+              "status": 2147483653
+            }
+          ],
+          "clk1": "100",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "apply",
+          "gate": 0,
+          "replies": [
+            {
+              "status": 2147483653,
+              "word": 400
+            },
+            {
+              "status": 0,
+              "word": 469762048
+            }
+          ],
+          "clk1": "125.875",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "apply",
+          "gate": 0,
+          "replies": [
+            {
+              "status": 0,
+              "word": 469762048
+            },
+            {
+              "status": 2147483653,
+              "word": 400
+            }
+          ],
+          "clk1": "100",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "apply",
+          "gate": 1,
+          "replies": [],
+          "clk1": "123.4375",
+          "returned": 0,
+          "pending": 0,
+          "clock_updates": []
+        },
+        {
+          "action": "apply",
+          "gate": 1,
+          "replies": [
+            {
+              "status": 0,
+              "word": 503317360
+            }
+          ],
+          "clk1": "123.4375",
+          "returned": 1,
+          "pending": 1,
+          "clock_updates": []
+        },
+        {
+          "action": "apply",
+          "gate": 1,
+          "replies": [
+            {
+              "status": 2147483653
+            },
+            {
+              "status": 2147483653
+            }
+          ],
+          "clk1": "100",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "apply",
+          "gate": 1,
+          "replies": [
+            {
+              "status": 2147483653,
+              "word": 400
+            },
+            {
+              "status": 0,
+              "word": 469762048
+            }
+          ],
+          "clk1": "125.875",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "apply",
+          "gate": 1,
+          "replies": [
+            {
+              "status": 0,
+              "word": 469762048
+            },
+            {
+              "status": 2147483653,
+              "word": 400
+            }
+          ],
+          "clk1": "100",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "apply",
+          "gate": 128,
+          "replies": [],
+          "clk1": "123.4375",
+          "returned": 0,
+          "pending": 0,
+          "clock_updates": []
+        },
+        {
+          "action": "apply",
+          "gate": 128,
+          "replies": [
+            {
+              "status": 0,
+              "word": 503317360
+            }
+          ],
+          "clk1": "123.4375",
+          "returned": 1,
+          "pending": 1,
+          "clock_updates": []
+        },
+        {
+          "action": "apply",
+          "gate": 128,
+          "replies": [
+            {
+              "status": 2147483653
+            },
+            {
+              "status": 2147483653
+            }
+          ],
+          "clk1": "100",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "apply",
+          "gate": 128,
+          "replies": [
+            {
+              "status": 2147483653,
+              "word": 400
+            },
+            {
+              "status": 0,
+              "word": 469762048
+            }
+          ],
+          "clk1": "125.875",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "apply",
+          "gate": 128,
+          "replies": [
+            {
+              "status": 0,
+              "word": 469762048
+            },
+            {
+              "status": 2147483653,
+              "word": 400
+            }
+          ],
+          "clk1": "100",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "refresh",
+          "gate": 0,
+          "replies": [],
+          "clk1": "123.4375",
+          "returned": 0,
+          "pending": null,
+          "clock_updates": []
+        },
+        {
+          "action": "refresh",
+          "gate": 0,
+          "replies": [
+            {
+              "status": 0,
+              "word": 503317360
+            }
+          ],
+          "clk1": "123.4375",
+          "returned": 0,
+          "pending": null,
+          "clock_updates": []
+        },
+        {
+          "action": "refresh",
+          "gate": 0,
+          "replies": [
+            {
+              "status": 2147483653
+            },
+            {
+              "status": 2147483653
+            }
+          ],
+          "clk1": "123.4375",
+          "returned": 0,
+          "pending": null,
+          "clock_updates": []
+        },
+        {
+          "action": "refresh",
+          "gate": 0,
+          "replies": [
+            {
+              "status": 2147483653,
+              "word": 400
+            },
+            {
+              "status": 0,
+              "word": 469762048
+            }
+          ],
+          "clk1": "123.4375",
+          "returned": 0,
+          "pending": null,
+          "clock_updates": []
+        },
+        {
+          "action": "refresh",
+          "gate": 0,
+          "replies": [
+            {
+              "status": 0,
+              "word": 469762048
+            },
+            {
+              "status": 2147483653,
+              "word": 400
+            }
+          ],
+          "clk1": "123.4375",
+          "returned": 0,
+          "pending": null,
+          "clock_updates": []
+        },
+        {
+          "action": "refresh",
+          "gate": 1,
+          "replies": [],
+          "clk1": "123.4375",
+          "returned": 0,
+          "pending": 0,
+          "clock_updates": []
+        },
+        {
+          "action": "refresh",
+          "gate": 1,
+          "replies": [
+            {
+              "status": 0,
+              "word": 503317360
+            }
+          ],
+          "clk1": "123.4375",
+          "returned": 1,
+          "pending": 1,
+          "clock_updates": []
+        },
+        {
+          "action": "refresh",
+          "gate": 1,
+          "replies": [
+            {
+              "status": 2147483653
+            },
+            {
+              "status": 2147483653
+            }
+          ],
+          "clk1": "100",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "refresh",
+          "gate": 1,
+          "replies": [
+            {
+              "status": 2147483653,
+              "word": 400
+            },
+            {
+              "status": 0,
+              "word": 469762048
+            }
+          ],
+          "clk1": "125.875",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "refresh",
+          "gate": 1,
+          "replies": [
+            {
+              "status": 0,
+              "word": 469762048
+            },
+            {
+              "status": 2147483653,
+              "word": 400
+            }
+          ],
+          "clk1": "100",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "refresh",
+          "gate": 128,
+          "replies": [],
+          "clk1": "123.4375",
+          "returned": 0,
+          "pending": 0,
+          "clock_updates": []
+        },
+        {
+          "action": "refresh",
+          "gate": 128,
+          "replies": [
+            {
+              "status": 0,
+              "word": 503317360
+            }
+          ],
+          "clk1": "123.4375",
+          "returned": 1,
+          "pending": 1,
+          "clock_updates": []
+        },
+        {
+          "action": "refresh",
+          "gate": 128,
+          "replies": [
+            {
+              "status": 2147483653
+            },
+            {
+              "status": 2147483653
+            }
+          ],
+          "clk1": "100",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "refresh",
+          "gate": 128,
+          "replies": [
+            {
+              "status": 2147483653,
+              "word": 400
+            },
+            {
+              "status": 0,
+              "word": 469762048
+            }
+          ],
+          "clk1": "125.875",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        },
+        {
+          "action": "refresh",
+          "gate": 128,
+          "replies": [
+            {
+              "status": 0,
+              "word": 469762048
+            },
+            {
+              "status": 2147483653,
+              "word": 400
+            }
+          ],
+          "clk1": "100",
+          "returned": 2,
+          "pending": null,
+          "clock_updates": [
+            "d1_5"
+          ]
+        }
+      ],
+      "linux_meta_slots": [
+        {
+          "slot": 3,
+          "call_type": 0,
+          "dispatch": "closeEvent"
+        },
+        {
+          "slot": 4,
+          "call_type": 0,
+          "dispatch": null
+        },
+        {
+          "slot": 3,
+          "call_type": 1,
+          "dispatch": null
+        },
+        {
+          "slot": 0,
+          "call_type": 0,
+          "dispatch": "refresh"
+        },
+        {
+          "slot": 1,
+          "call_type": 0,
+          "dispatch": "first Apply"
+        },
+        {
+          "slot": 2,
+          "call_type": 0,
+          "dispatch": "second Apply"
+        }
+      ],
+      "pe_external_clock_display": [
+        "102.1",
+        "93.75"
+      ]
+    },
+    "mbec_two_pages": [
+      {
+        "input": 287,
+        "refused_selector": false,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 287,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 287,
+        "refused_selector": false,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 510,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 287,
+        "refused_selector": true,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 287,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 287,
+        "refused_selector": true,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 510,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 288,
+        "refused_selector": false,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 288,
+          "page3_request": 288
+        },
+        "active": 336,
+        "queued": 288
+      },
+      {
+        "input": 288,
+        "refused_selector": false,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 510,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 288,
+        "refused_selector": true,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 288,
+          "page3_request": 288
+        },
+        "active": 336,
+        "queued": 288
+      },
+      {
+        "input": 288,
+        "refused_selector": true,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 510,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 336,
+        "refused_selector": false,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 336,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 336,
+        "refused_selector": false,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 510,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 336,
+        "refused_selector": true,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 336,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 336,
+        "refused_selector": true,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 510,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 511,
+        "refused_selector": false,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 511,
+          "page3_request": 511
+        },
+        "active": 336,
+        "queued": 511
+      },
+      {
+        "input": 511,
+        "refused_selector": false,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 510,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 511,
+        "refused_selector": true,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 511,
+          "page3_request": 511
+        },
+        "active": 336,
+        "queued": 511
+      },
+      {
+        "input": 511,
+        "refused_selector": true,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 510,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 512,
+        "refused_selector": false,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 512,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 512,
+        "refused_selector": false,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 766,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 512,
+        "refused_selector": true,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 512,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 512,
+        "refused_selector": true,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 766,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 65530,
+        "refused_selector": false,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 65530,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 65530,
+        "refused_selector": false,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 65534,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 65530,
+        "refused_selector": true,
+        "high_byte_only": false,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 65530,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      },
+      {
+        "input": 65530,
+        "refused_selector": true,
+        "high_byte_only": true,
+        "readback": {
+          "page2_index": 36,
+          "page2_cache": 65534,
+          "page3_request": 42330
+        },
+        "active": 336,
+        "queued": 436
+      }
+    ],
+    "eight_writes_and_next_refresh": [
+      {
+        "probes": [
+          false,
+          false,
+          false
+        ],
+        "boundary": "complete",
+        "clicked_words": [
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            132,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            144,
+            1,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "84": 1,
+          "a0": 1,
+          "90": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "3",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x84",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          false,
+          false
+        ],
+        "boundary": "refuse-first-page",
+        "clicked_words": [
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            132,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            144,
+            1,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51425,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "84": 1,
+          "a0": 1,
+          "90": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "3",
+          "label_21": "3",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x84",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          false,
+          false
+        ],
+        "boundary": "stopped",
+        "clicked_words": [
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ]
+        ],
+        "ec_mode_at_handoff": 0,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51228,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "a0": 1,
+          "84": 1,
+          "90": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "3",
+          "label_27": "7"
+        },
+        "controllers": [
+          "0x84",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          false,
+          false
+        ],
+        "boundary": "short-power",
+        "clicked_words": [
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            132,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            144,
+            1,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "84": 1,
+          "a0": 1,
+          "90": 1
+        },
+        "refresh_outcome": "out_of_range offset",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": "old checkBox",
+          "label_8": "old label_8",
+          "label_40": "old label_40",
+          "label_20": "old label_20",
+          "label_21": "old label_21",
+          "label_27": "old label_27"
+        },
+        "controllers": [
+          "0x84",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          false,
+          true
+        ],
+        "boundary": "complete",
+        "clicked_words": [
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            132,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            70,
+            14
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "84": 1,
+          "a0": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "3",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x84",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          false,
+          true
+        ],
+        "boundary": "refuse-first-page",
+        "clicked_words": [
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            132,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            70,
+            14
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51425,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "84": 1,
+          "a0": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "3",
+          "label_21": "3",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x84",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          false,
+          true
+        ],
+        "boundary": "stopped",
+        "clicked_words": [
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ]
+        ],
+        "ec_mode_at_handoff": 0,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51228,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "a0": 1,
+          "84": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "3",
+          "label_27": "7"
+        },
+        "controllers": [
+          "0x84",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          false,
+          true
+        ],
+        "boundary": "short-power",
+        "clicked_words": [
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            132,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            70,
+            14
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "84": 1,
+          "a0": 1
+        },
+        "refresh_outcome": "out_of_range offset",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": "old checkBox",
+          "label_8": "old label_8",
+          "label_40": "old label_40",
+          "label_20": "old label_20",
+          "label_21": "old label_21",
+          "label_27": "old label_27"
+        },
+        "controllers": [
+          "0x84",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          true,
+          false
+        ],
+        "boundary": "complete",
+        "clicked_words": [
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            144,
+            1,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "a0": 1,
+          "90": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "0",
+          "label_40": "-5",
+          "label_20": "7",
+          "label_21": "3",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x88",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          true,
+          false
+        ],
+        "boundary": "refuse-first-page",
+        "clicked_words": [
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            144,
+            1,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51425,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "a0": 1,
+          "90": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "0",
+          "label_40": "-5",
+          "label_20": "1",
+          "label_21": "3",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x88",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          true,
+          false
+        ],
+        "boundary": "stopped",
+        "clicked_words": [
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ]
+        ],
+        "ec_mode_at_handoff": 0,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51228,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "a0": 1,
+          "90": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "0",
+          "label_40": "-5",
+          "label_20": "7",
+          "label_21": "3",
+          "label_27": "7"
+        },
+        "controllers": [
+          "0x88",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          true,
+          false
+        ],
+        "boundary": "short-power",
+        "clicked_words": [
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            144,
+            1,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "a0": 1,
+          "90": 1
+        },
+        "refresh_outcome": "out_of_range offset",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": "old checkBox",
+          "label_8": "old label_8",
+          "label_40": "old label_40",
+          "label_20": "old label_20",
+          "label_21": "old label_21",
+          "label_27": "old label_27"
+        },
+        "controllers": [
+          "0x88",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          true,
+          true
+        ],
+        "boundary": "complete",
+        "clicked_words": [
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            70,
+            14
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "a0": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "20720",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "3",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x88",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          true,
+          true
+        ],
+        "boundary": "refuse-first-page",
+        "clicked_words": [
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            70,
+            14
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51425,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "a0": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "20720",
+          "label_40": "0",
+          "label_20": "1",
+          "label_21": "3",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x88",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          true,
+          true
+        ],
+        "boundary": "stopped",
+        "clicked_words": [
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ]
+        ],
+        "ec_mode_at_handoff": 0,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51228,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "a0": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "20720",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "3",
+          "label_27": "7"
+        },
+        "controllers": [
+          "0x88",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          false,
+          true,
+          true
+        ],
+        "boundary": "short-power",
+        "clicked_words": [
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51367
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            70,
+            65535
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            1,
+            70,
+            14
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51367
+          ],
+          "a0": [
+            51395,
+            51395
+          ]
+        },
+        "next_pages": {
+          "88": 1,
+          "a0": 1
+        },
+        "refresh_outcome": "out_of_range offset",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": "old checkBox",
+          "label_8": "old label_8",
+          "label_40": "old label_40",
+          "label_20": "old label_20",
+          "label_21": "old label_21",
+          "label_27": "old label_27"
+        },
+        "controllers": [
+          "0x88",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          false,
+          false
+        ],
+        "boundary": "complete",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "84": 0,
+          "a0": 0,
+          "90": 0
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "73",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x84",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          false,
+          false
+        ],
+        "boundary": "refuse-first-page",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51425,
+            51228
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "84": 0,
+          "a0": 0,
+          "90": 0,
+          "88": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "73",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x84",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          false,
+          false
+        ],
+        "boundary": "stopped",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ]
+        ],
+        "ec_mode_at_handoff": 0,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51228,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "a0": 1,
+          "84": 1,
+          "90": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "73",
+          "label_27": "7"
+        },
+        "controllers": [
+          "0x84",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          false,
+          false
+        ],
+        "boundary": "short-power",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "84": 0,
+          "a0": 0,
+          "90": 0
+        },
+        "refresh_outcome": "out_of_range offset",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": "old checkBox",
+          "label_8": "old label_8",
+          "label_40": "old label_40",
+          "label_20": "old label_20",
+          "label_21": "old label_21",
+          "label_27": "old label_27"
+        },
+        "controllers": [
+          "0x84",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          false,
+          true
+        ],
+        "boundary": "complete",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "84": 0,
+          "a0": 0
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "73",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x84",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          false,
+          true
+        ],
+        "boundary": "refuse-first-page",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51425,
+            51228
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "84": 0,
+          "a0": 0,
+          "88": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "73",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x84",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          false,
+          true
+        ],
+        "boundary": "stopped",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ]
+        ],
+        "ec_mode_at_handoff": 0,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51228,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "a0": 1,
+          "84": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "870",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "73",
+          "label_27": "7"
+        },
+        "controllers": [
+          "0x84",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          false,
+          true
+        ],
+        "boundary": "short-power",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            132,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "84": 0,
+          "a0": 0
+        },
+        "refresh_outcome": "out_of_range offset",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": "old checkBox",
+          "label_8": "old label_8",
+          "label_40": "old label_40",
+          "label_20": "old label_20",
+          "label_21": "old label_21",
+          "label_27": "old label_27"
+        },
+        "controllers": [
+          "0x84",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          true,
+          false
+        ],
+        "boundary": "complete",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "a0": 0,
+          "90": 0
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "0",
+          "label_40": "-5",
+          "label_20": "7",
+          "label_21": "73",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x88",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          true,
+          false
+        ],
+        "boundary": "refuse-first-page",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51425,
+            51228
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "a0": 0,
+          "90": 0
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "0",
+          "label_40": "-5",
+          "label_20": "1",
+          "label_21": "73",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x88",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          true,
+          false
+        ],
+        "boundary": "stopped",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ]
+        ],
+        "ec_mode_at_handoff": 0,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51228,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "a0": 1,
+          "90": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "0",
+          "label_40": "-5",
+          "label_20": "7",
+          "label_21": "73",
+          "label_27": "7"
+        },
+        "controllers": [
+          "0x88",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          true,
+          false
+        ],
+        "boundary": "short-power",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            144,
+            0,
+            70,
+            13
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "a0": 0,
+          "90": 0
+        },
+        "refresh_outcome": "out_of_range offset",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": "old checkBox",
+          "label_8": "old label_8",
+          "label_40": "old label_40",
+          "label_20": "old label_20",
+          "label_21": "old label_21",
+          "label_27": "old label_27"
+        },
+        "controllers": [
+          "0x88",
+          "0x90"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          true,
+          true
+        ],
+        "boundary": "complete",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "a0": 0
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "20720",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "73",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x88",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          true,
+          true
+        ],
+        "boundary": "refuse-first-page",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            136,
+            1,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51425,
+            51228
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "a0": 0
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "20720",
+          "label_40": "0",
+          "label_20": "1",
+          "label_21": "73",
+          "label_27": "2"
+        },
+        "controllers": [
+          "0x88",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          true,
+          true
+        ],
+        "boundary": "stopped",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ]
+        ],
+        "ec_mode_at_handoff": 0,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51228,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "a0": 1
+        },
+        "refresh_outcome": "returned",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": false,
+          "label_8": "20720",
+          "label_40": "0",
+          "label_20": "7",
+          "label_21": "73",
+          "label_27": "7"
+        },
+        "controllers": [
+          "0x88",
+          "0xa0"
+        ]
+      },
+      {
+        "probes": [
+          true,
+          true,
+          true
+        ],
+        "boundary": "short-power",
+        "clicked_words": [
+          [
+            "amd-smb",
+            64,
+            1,
+            40,
+            51296
+          ],
+          [
+            "amd-smb",
+            64,
+            1,
+            70,
+            0
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            40,
+            51202
+          ],
+          [
+            "ec-smb",
+            108,
+            0,
+            70,
+            14
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            40,
+            51228
+          ],
+          [
+            "ec-smb",
+            136,
+            0,
+            70,
+            3
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            40,
+            51395
+          ],
+          [
+            "ec-smb",
+            160,
+            0,
+            70,
+            13
+          ]
+        ],
+        "ec_mode_at_handoff": 2,
+        "next_loadline_words": {
+          "88": [
+            51228,
+            51201
+          ],
+          "a0": [
+            51395,
+            51340
+          ]
+        },
+        "next_pages": {
+          "88": 0,
+          "a0": 0
+        },
+        "refresh_outcome": "out_of_range offset",
+        "visible": {
+          "d1_6": "100",
+          "d1_5": "102",
+          "checkBox": "old checkBox",
+          "label_8": "old label_8",
+          "label_40": "old label_40",
+          "label_20": "old label_20",
+          "label_21": "old label_21",
+          "label_27": "old label_27"
+        },
+        "controllers": [
+          "0x88",
+          "0xa0"
+        ]
+      }
+    ],
+    "named_window_pages": [
+      {
+        "alternate": false,
+        "initial_page": 0,
+        "mode": "refuse",
+        "addresses": [
+          "88",
+          "a0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51425,
+            51201
+          ]
+        ],
+        "pages_after": [
+          0,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "1"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": false,
+        "initial_page": 0,
+        "mode": "reissue",
+        "addresses": [
+          "88",
+          "a0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51425,
+            51201
+          ]
+        ],
+        "pages_after": [
+          0,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "1"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            0,
+            51
+          ],
+          [
+            "w0/page",
+            2,
+            0,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            51
+          ],
+          [
+            "r0/word",
+            2,
+            0,
+            51
+          ],
+          [
+            "r0/word",
+            3,
+            0,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": false,
+        "initial_page": 0,
+        "mode": "timeout",
+        "addresses": [
+          "88",
+          "a0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51425,
+            51201
+          ]
+        ],
+        "pages_after": [
+          0,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "1"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            1,
+            52
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": false,
+        "initial_page": 0,
+        "mode": "pending-lane0",
+        "addresses": [
+          "88",
+          "a0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51425,
+            51201
+          ]
+        ],
+        "pages_after": [
+          0,
+          1
+        ],
+        "labels": {
+          "label_20": "previous label_20",
+          "label_27": "previous label_27"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": false,
+        "initial_page": 0,
+        "mode": "pending-lane1",
+        "addresses": [
+          "88",
+          "a0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51425,
+            51201
+          ]
+        ],
+        "pages_after": [
+          0,
+          0
+        ],
+        "labels": {
+          "label_20": "previous label_20",
+          "label_27": "previous label_27"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": false,
+        "initial_page": 1,
+        "mode": "refuse",
+        "addresses": [
+          "88",
+          "a0"
+        ],
+        "words_after": [
+          [
+            51228,
+            51340
+          ],
+          [
+            51201,
+            51253
+          ]
+        ],
+        "pages_after": [
+          1,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "8"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": false,
+        "initial_page": 1,
+        "mode": "reissue",
+        "addresses": [
+          "88",
+          "a0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51201,
+            51253
+          ]
+        ],
+        "pages_after": [
+          0,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "8"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            1,
+            51
+          ],
+          [
+            "w0/page",
+            2,
+            1,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            51
+          ],
+          [
+            "r0/word",
+            2,
+            0,
+            51
+          ],
+          [
+            "r0/word",
+            3,
+            0,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": false,
+        "initial_page": 1,
+        "mode": "timeout",
+        "addresses": [
+          "88",
+          "a0"
+        ],
+        "words_after": [
+          [
+            51228,
+            51340
+          ],
+          [
+            51201,
+            51253
+          ]
+        ],
+        "pages_after": [
+          1,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "8"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            0,
+            52
+          ],
+          [
+            "r0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": false,
+        "initial_page": 1,
+        "mode": "pending-lane0",
+        "addresses": [
+          "88",
+          "a0"
+        ],
+        "words_after": [
+          [
+            51228,
+            51340
+          ],
+          [
+            51201,
+            51253
+          ]
+        ],
+        "pages_after": [
+          1,
+          0
+        ],
+        "labels": {
+          "label_20": "previous label_20",
+          "label_27": "previous label_27"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": false,
+        "initial_page": 1,
+        "mode": "pending-lane1",
+        "addresses": [
+          "88",
+          "a0"
+        ],
+        "words_after": [
+          [
+            51228,
+            51340
+          ],
+          [
+            51201,
+            51253
+          ]
+        ],
+        "pages_after": [
+          1,
+          0
+        ],
+        "labels": {
+          "label_20": "previous label_20",
+          "label_27": "previous label_27"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": true,
+        "initial_page": 0,
+        "mode": "refuse",
+        "addresses": [
+          "ac",
+          "b0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51425,
+            51201
+          ]
+        ],
+        "pages_after": [
+          0,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "1"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": true,
+        "initial_page": 0,
+        "mode": "reissue",
+        "addresses": [
+          "ac",
+          "b0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51425,
+            51201
+          ]
+        ],
+        "pages_after": [
+          0,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "1"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            0,
+            51
+          ],
+          [
+            "w0/page",
+            2,
+            0,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            51
+          ],
+          [
+            "r0/word",
+            2,
+            0,
+            51
+          ],
+          [
+            "r0/word",
+            3,
+            0,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": true,
+        "initial_page": 0,
+        "mode": "timeout",
+        "addresses": [
+          "ac",
+          "b0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51425,
+            51201
+          ]
+        ],
+        "pages_after": [
+          0,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "1"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            1,
+            52
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": true,
+        "initial_page": 0,
+        "mode": "pending-lane0",
+        "addresses": [
+          "ac",
+          "b0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51425,
+            51201
+          ]
+        ],
+        "pages_after": [
+          0,
+          1
+        ],
+        "labels": {
+          "label_20": "previous label_20",
+          "label_27": "previous label_27"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": true,
+        "initial_page": 0,
+        "mode": "pending-lane1",
+        "addresses": [
+          "ac",
+          "b0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51425,
+            51201
+          ]
+        ],
+        "pages_after": [
+          0,
+          0
+        ],
+        "labels": {
+          "label_20": "previous label_20",
+          "label_27": "previous label_27"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": true,
+        "initial_page": 1,
+        "mode": "refuse",
+        "addresses": [
+          "ac",
+          "b0"
+        ],
+        "words_after": [
+          [
+            51228,
+            51340
+          ],
+          [
+            51201,
+            51253
+          ]
+        ],
+        "pages_after": [
+          1,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "8"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": true,
+        "initial_page": 1,
+        "mode": "reissue",
+        "addresses": [
+          "ac",
+          "b0"
+        ],
+        "words_after": [
+          [
+            51340,
+            51201
+          ],
+          [
+            51201,
+            51253
+          ]
+        ],
+        "pages_after": [
+          0,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "8"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            1,
+            51
+          ],
+          [
+            "w0/page",
+            2,
+            1,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            0,
+            51
+          ],
+          [
+            "r0/word",
+            2,
+            0,
+            51
+          ],
+          [
+            "r0/word",
+            3,
+            0,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": true,
+        "initial_page": 1,
+        "mode": "timeout",
+        "addresses": [
+          "ac",
+          "b0"
+        ],
+        "words_after": [
+          [
+            51228,
+            51340
+          ],
+          [
+            51201,
+            51253
+          ]
+        ],
+        "pages_after": [
+          1,
+          0
+        ],
+        "labels": {
+          "label_20": "4",
+          "label_27": "8"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            0,
+            52
+          ],
+          [
+            "r0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": true,
+        "initial_page": 1,
+        "mode": "pending-lane0",
+        "addresses": [
+          "ac",
+          "b0"
+        ],
+        "words_after": [
+          [
+            51228,
+            51340
+          ],
+          [
+            51201,
+            51253
+          ]
+        ],
+        "pages_after": [
+          1,
+          0
+        ],
+        "labels": {
+          "label_20": "previous label_20",
+          "label_27": "previous label_27"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "alternate": true,
+        "initial_page": 1,
+        "mode": "pending-lane1",
+        "addresses": [
+          "ac",
+          "b0"
+        ],
+        "words_after": [
+          [
+            51228,
+            51340
+          ],
+          [
+            51201,
+            51253
+          ]
+        ],
+        "pages_after": [
+          1,
+          0
+        ],
+        "labels": {
+          "label_20": "previous label_20",
+          "label_27": "previous label_27"
+        },
+        "frames": [
+          [
+            "w0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "w0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "w1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "w1/word",
+            1,
+            0,
+            1
+          ],
+          [
+            "r0/page",
+            1,
+            1,
+            1
+          ],
+          [
+            "r0/word",
+            1,
+            1,
+            1
+          ],
+          [
+            "r1/page",
+            1,
+            0,
+            1
+          ],
+          [
+            "r1/word",
+            1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "legacy_quirk": [
+    "wrx90e_tmc_index24_cached_without_acceptance",
+    "tr5_mb2_fch_clk1_read_mixes_samples",
+    "tr5_mb2_fch_clk1_ignores_read_status",
+    "tr5_fallback_ll2_reads_other_edit",
+    "tr5_fallback_loadline_uses_fixed_88_a0",
+    "tr5_fallback_amd_ocp_overflow_writes_zero",
+    "tr5_fallback_zero_offset_displays_out_of_range_vcore",
+    "tr5_loadline_refused_page_writes_old_page"
+  ],
+  "scope": [
+    "ELF/PE menu, Qt slots and MCU code execute from pinned artifacts with simulated devices. The Windows menu reports its first board constructor; Linux records its auxiliary windows too.",
+    "For each fallback-to-refresh pair the preceding button supplies physical pages and accepted load-line words. Other unmodified words and all unrelated sensors are captured inputs. A separate explicit refresh after an interrupted button is a second observation.",
+    "The WRX90E 1405 indexed replay observes page 2 and page 3 via the original read handler. Named boards share tr5_mb2; only the exact WRX90E sample identifies this firmware.",
+    "No new quirk IDs are introduced by this cross-platform check. Full decoded ordered fields are compared for repeated mixed inputs, including all expected rejections."
+  ],
+  "r7": "Trace the physical gate or routing predicate for fallback 0x84/0x90 beside the fixed load-line chips. Keep the first and any later refresh independent after a frame interrupts."
+}

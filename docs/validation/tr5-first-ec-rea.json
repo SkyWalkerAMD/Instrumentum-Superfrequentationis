@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "module": "OCPak_1506/octool-linux/octool",
+  "original": {
+    "bytes": 34184360,
+    "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+    "tool": "inspect_artifact",
+    "evidence_id": "ev_15df51632c104fbdd74fb36bf8054ae5223c33e8b8575c5ae7b20137c283af45"
+  },
+  "static_view": {
+    "sha256": "8db138bb8c0ed85b1f26d4192e6665af141c61c632f7d78cda5d4b32179987c8",
+    "scope": "Original ELF bytes in a sparse, static PE view at identical VAs. PE headers and exports are synthetic. Calling convention and signatures must be assessed against the original ELF.",
+    "rebuild": "analysis/tools/replay-tr5-first-enable.py --elf <original ELF> --rea-view <project-local view.dll>"
+  },
+  "rea_version": "7.0.0",
+  "provider": {
+    "id": "ghidra",
+    "version": "12.2"
+  },
+  "functions": [
+    {
+      "procedure": "ec_rd_ecram",
+      "va": "0x4b2920",
+      "evidence_id": "ev_6b196c3dfd59ee642d89e3b694306262804b37a6b1cd6eab181c09bb10ac7c76",
+      "observed_instructions": [
+        "0x4b2928: MOVZX EDX, DL",
+        "0x4b292b: MOVZX ECX, SIL",
+        "0x4b292f: CALL 0x00a7d960",
+        "0x4b2938: RET"
+      ]
+    },
+    {
+      "procedure": "ec_wr_ecram",
+      "va": "0x4b2950",
+      "evidence_id": "ev_99d729803afa06af06849484654e25bd2389c6777ab76e05655245ccbd68d509",
+      "observed_instructions": [
+        "0x4b2954: MOV R8D, ECX",
+        "0x4b295b: MOVZX EDX, DL",
+        "0x4b295e: MOVZX ECX, SIL",
+        "0x4b2962: MOVZX R8D, R8B",
+        "0x4b2966: CALL 0x00a7da50",
+        "0x4b296f: RET"
+      ]
+    },
+    {
+      "procedure": "ec_input_wait",
+      "va": "0xa7d8b0",
+      "evidence_id": "ev_6495b86515e96f6e8551c680ba1fc5d0be1e5680b0e26a960b5ddff5d10e0dfd",
+      "observed_instructions": [
+        "0xa7d8b7: MOV ECX, 0x2710",
+        "0xa7d8c0: MOV EDX, 0x66",
+        "0xa7d8c8: IN AL, DX",
+        "0xa7d8c9: SHR RAX, 0x1",
+        "0xa7d8cc: AND RAX, 0x1",
+        "0xa7d8d0: TEST AL, AL",
+        "0xa7d8d2: JZ 0x00a7d8e0",
+        "0xa7d8d4: JMP 0x00a7d8c0"
+      ]
+    },
+    {
+      "procedure": "ec_banked_read",
+      "va": "0xa7d960",
+      "evidence_id": "ev_66fbb6419cf18512d48d37d47c7263c2b6e3bcf6d2b31a882dd6aa2f1c019924",
+      "observed_instructions": [
+        "0xa7d976: MOV EDX, 0x66",
+        "0xa7d97b: MOV EAX, 0x81",
+        "0xa7d986: MOV EDX, 0x62",
+        "0xa7d98b: MOV EAX, 0xff",
+        "0xa7d996: MOV RAX, R8",
+        "0xa7d99e: OUT DX, AL",
+        "0xa7d9b0: MOV EDX, 0x66",
+        "0xa7d9b5: MOV EAX, 0x80",
+        "0xa7d9c0: MOV EDX, 0x62",
+        "0xa7d9c5: MOV RAX, R9",
+        "0xa7d9c8: OUT DX, AL",
+        "0xa7d9ce: MOV EDX, 0x66",
+        "0xa7d9d3: IN AL, DX",
+        "0xa7d9d4: AND AL, 0x1",
+        "0xa7d9d6: CMP AL, 0x1",
+        "0xa7d9d8: JZ 0x00a7d9e0",
+        "0xa7d9da: JMP 0x00a7d9b0",
+        "0xa7d9e0: MOV EDX, 0x62",
+        "0xa7d9e8: IN AL, DX"
+      ]
+    },
+    {
+      "procedure": "ec_banked_write",
+      "va": "0xa7da50",
+      "evidence_id": "ev_39298b967cd7323e0b2f92057da3d9f9ce19f2e164b2138d8fbdac6e30782340",
+      "observed_instructions": [
+        "0xa7da5e: MOV R10, R8",
+        "0xa7da61: MOV R9, RCX",
+        "0xa7da64: MOV R8, RDX",
+        "0xa7da81: MOV EAX, 0xff",
+        "0xa7da86: OUT DX, AL",
+        "0xa7da94: OUT DX, AL",
+        "0xa7da9a: MOV EDX, 0x66",
+        "0xa7da9f: MOV EAX, 0x81",
+        "0xa7daa4: OUT DX, AL",
+        "0xa7daaa: MOV RAX, R9",
+        "0xa7dab2: OUT DX, AL",
+        "0xa7dab8: MOV RAX, R10",
+        "0xa7dac0: OUT DX, AL",
+        "0xa7dacf: RET"
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "start": "0x4b2920",
+      "goal": "0xa7d960",
+      "status": "reached",
+      "evidence_id": "ev_1afae7502701db281074130655254570b89d08d412c889eee0364e2a01938836"
+    },
+    {
+      "start": "0x4b2950",
+      "goal": "0xa7da50",
+      "status": "reached",
+      "evidence_id": "ev_9483e8cf12ee3a85b73a2cfa448c482607a15fd6ebb4a4dc7e377ee8e321f2bf"
+    }
+  ]
+}

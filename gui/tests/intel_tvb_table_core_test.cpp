@@ -10,7 +10,7 @@ namespace {
 struct Test {
     IntelTvbTableFixture *device = new IntelTvbTableFixture;
     HardwareService service{std::unique_ptr<HardwareBackend>(device)};
-    IntelTvbTableSnapshot read(unsigned entry = 0, unsigned timeout = 5000, const std::atomic<bool> *cancelled = nullptr) {
+    IntelTvbTableSnapshot read(unsigned entry = 0, int timeout = 5000, const std::atomic<bool> *cancelled = nullptr) {
         IntelTvbTableSnapshot out;
         const int error = service.transaction([&](HardwareSession &s) { out = readIntelTvbTable(s,130,entry); return out.error; },timeout,cancelled);
         if (error) out.error = error;

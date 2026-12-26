@@ -48,7 +48,7 @@ Frame encodeCommand(const Command &command)
 bool decodeCommand(const Frame &frame, Command &command)
 {
     if (frame[5] < 1 || frame[5] > 3 || frame[7] > 1 ||
-        get(frame, 12, 4) > INT_MAX || get(frame, 52, 4) > 2) return false;
+        get(frame, 12, 4) > INT_MAX || get(frame, 52, 4) > unsigned(core::Space::Ec)) return false;
     Command decoded;
     decoded.operation = Operation(frame[5]);
     auto &r = decoded.request;
@@ -115,7 +115,8 @@ Response dispatch(core::HardwareBackend &backend, const Command &command)
     }
     case Operation::Backend:
         if (command.request.space != core::Space::Msr && command.request.space != core::Space::Memory &&
-            command.request.space != core::Space::Pci) response.error = -EINVAL;
+            command.request.space != core::Space::Pci && command.request.space != core::Space::Io &&
+            command.request.space != core::Space::Ec) response.error = -EINVAL;
         else response.value = unsigned(backend.backend(command.request.space));
         break;
     default: response.error = -EINVAL;

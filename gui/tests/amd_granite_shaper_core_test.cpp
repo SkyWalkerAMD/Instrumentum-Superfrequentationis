@@ -2,7 +2,9 @@
 #include "amd_pbo.h"
 #include "amd_rsmu.h"
 #include "amd_pbo_fixture.h"
+#include <algorithm>
 #include <cassert>
+#include <cstring>
 #include <iostream>
 #include <limits>
 #include <set>
@@ -475,6 +477,208 @@ void closedWriteTransport() {
         return 0;
     })==0 && !t.fake->calls && !t.fake->settings);
 }
+void offlineSaveAreaBounds() {
+    using namespace granite_shaper_fixture;
+    std::vector<std::uint8_t> configuration(1428);
+    configuration[0x4c0] = 127;
+    configuration[0x4cf] = 31;
+    configuration[0x4dd] = 206;
+    const auto captured = saveArea(configuration);
+    const auto preview = previewAmdCurveShaperSaveArea(captured);
+    assert(!preview.error && preview.saveAreaOffset == payload && !preview.callbackGateValid);
+    assert(!preview.savedFeatureMaskOffset);
+    assert(preview.tiers[0][0].baseline == 127 && preview.tiers[0][0].forwarded == -99);
+    assert(preview.tiers[4][2].saved == -50 && preview.tiers[4][2].forwarded == -50);
+    auto withTail = captured;
+    withTail.resize(GraniteShaperSaveAreaMaxBytes);
+    assert(!previewAmdCurveShaperSaveArea(withTail).error);
+    for (unsigned test = 0; test < 9; ++test) {
+        auto area = captured;
+        switch (test) {
+        case 0: area.resize(cursor + 3); break;
+        case 1: putWord(area, slotEntry, 0); break;
+        case 2: putWord(area, slotEntry, GraniteShaperSaveAreaFirstBlock - 1); break;
+        case 3: putWord(area, slotEntry, UINT32_MAX); break;
+        case 4: putWord(area, cursor, UINT32_MAX); break;
+        case 5: putWord(area, cursor, payload - 1); break;
+        case 6: putWord(area, cursor, std::uint32_t(area.size() - 1)); break;
+        case 7: area.pop_back(); break;
+        case 8: area.resize(GraniteShaperSaveAreaMaxBytes + 1); break;
+        }
+        const auto bad = previewAmdCurveShaperSaveArea(area);
+        assert(bad.error == -EINVAL && !bad.saveAreaOffset && !bad.savedFeatureMaskOffset && !bad.tiers[0][0].baseline);
+    }
+}
+void offlineSavedFeatureMask() {
+    using namespace granite_shaper_fixture;
+    constexpr std::size_t featureEntry = 0x80228;
+    constexpr std::uint32_t featureBytes = 0xc4;
+    struct Layout { std::uint32_t feature, config, end; };
+    // Directory and cursor from the fresh and reused 98.84.0 instruction replays.
+    const Layout layouts[] = {{0x81838, 0x81a1c, 0x82780}, {0x86fe4, 0x85de4, 0x881e8}};
+    for (const auto &layout : layouts) {
+        std::vector<std::uint8_t> area(layout.end);
+        putWord(area, featureEntry, layout.feature);
+        putWord(area, slotEntry, layout.config);
+        putWord(area, cursor, layout.end);
+        area[layout.config + 0x4c0] = 127;
+        area[layout.config + 0x4cf] = 31;
+        // Non-mask words in the saved descriptor must not change the two mask words.
+        std::fill_n(area.begin() + layout.feature + 8, featureBytes - 8, std::uint8_t{0xff});
+        auto checkMask = [&](std::uint64_t expected) {
+            const auto preview = previewAmdCurveShaperSaveArea(area);
+            assert(!preview.error && preview.saveAreaOffset == layout.config);
+            assert(preview.savedFeatureMaskOffset == layout.feature && preview.savedFeatureMask == expected);
+            assert(!preview.callbackGateValid && preview.tiers[0][0].forwarded == -99);
+        };
+        checkMask(0);
+        for (unsigned bit = 0; bit < 64; ++bit) {
+            const std::uint64_t mask = UINT64_C(1) << bit;
+            putWord(area, layout.feature, std::uint32_t(mask));
+            putWord(area, layout.feature + 4, std::uint32_t(mask >> 32));
+            checkMask(mask);
+        }
+        const std::uint8_t bytes[] = {0x81, 0x51, 0xa5, 0xaa, 0x0f, 0x00, 0x21, 0x43};
+        std::copy(bytes, bytes + sizeof(bytes), area.begin() + layout.feature);
+        for (auto gate : {0, 1, 255}) {
+            area[0x82fd] = std::uint8_t(gate);
+            checkMask(UINT64_C(0x4321000faaa55181));
+        }
+        std::fill_n(area.begin() + layout.feature, 8, std::uint8_t{0xff});
+        checkMask(UINT64_MAX);
+    }
+
+    auto area = saveArea(std::vector<std::uint8_t>(GraniteShaperConfigurationBytes));
+    area[payload + 0x4c0] = 17;
+    const std::uint32_t afterConfig = std::uint32_t(area.size());
+    const std::uint32_t end = afterConfig + featureBytes;
+    area.resize(end + featureBytes);
+    putWord(area, cursor, end);
+    for (std::uint32_t offset : {std::uint32_t(payload - featureBytes), afterConfig}) {
+        putWord(area, featureEntry, offset);
+        const auto adjacent = previewAmdCurveShaperSaveArea(area);
+        assert(!adjacent.error && adjacent.savedFeatureMaskOffset == offset && !adjacent.savedFeatureMask);
+    }
+    const std::uint32_t unavailable[] = {
+        0, UINT32_MAX, GraniteShaperSaveAreaFirstBlock - 1,
+        std::uint32_t(payload - featureBytes + 1), std::uint32_t(payload), afterConfig - 1,
+        end - featureBytes + 1, end - 8, end, end + 1
+    };
+    for (auto offset : unavailable) {
+        putWord(area, featureEntry, offset);
+        const auto partial = previewAmdCurveShaperSaveArea(area);
+        assert(!partial.error && partial.saveAreaOffset == payload && partial.tiers[0][0].baseline == 17);
+        assert(!partial.savedFeatureMaskOffset && !partial.callbackGateValid);
+    }
+    putWord(area, featureEntry, afterConfig);
+    putWord(area, afterConfig, 1u << 8);
+    putWord(area, slotEntry, 0);
+    const auto badConfig = previewAmdCurveShaperSaveArea(area);
+    assert(badConfig.error == -EINVAL && !badConfig.savedFeatureMaskOffset && !badConfig.saveAreaOffset);
+}
+void offlineLocalImage() {
+    std::vector<std::uint8_t> configuration(1428);
+    for (unsigned cell = 0; cell < 15; ++cell) {
+        configuration[0x4c0 + cell] = std::uint8_t(127 + 11 * cell);
+        configuration[0x4cf + cell] = std::uint8_t(31 + 17 * cell);
+    }
+    const auto standalone = previewAmdCurveShaper(configuration);
+    assert(!standalone.error && !standalone.callbackGateValid && !standalone.savedFeatureMaskOffset);
+    assert(standalone.tiers[0][0].forwarded == -99 && standalone.tiers[0][0].wrapped);
+    std::vector<std::uint8_t> receiver(60);
+    for (unsigned tier = 0; tier < 5; ++tier) {
+        for (unsigned point = 0; point < 3; ++point) {
+            const float value = float(standalone.tiers[tier][point].forwarded);
+            std::uint32_t bits = 0;
+            std::memcpy(&bits, &value, sizeof(bits));
+            granite_shaper_fixture::putWord(receiver, 4 * (5 * point + tier), bits);
+        }
+    }
+    std::vector<std::uint8_t> image(0x13a58, 0xa5);
+    std::copy(configuration.begin(), configuration.end(), image.begin() + 0x134c4);
+    for (const auto gate : {0, 1, 255}) {
+        image[0x82fd] = std::uint8_t(gate);
+        const auto local = previewAmdCurveShaperLocal(image);
+        assert(!local.error && !local.saveAreaOffset && local.callbackGateValid && local.callbackGate == gate);
+        assert(!local.savedFeatureMaskOffset);
+        for (unsigned tier = 0; tier < 5; ++tier) {
+            for (unsigned point = 0; point < 3; ++point) {
+                const auto &a = local.tiers[tier][point];
+                const auto &b = standalone.tiers[tier][point];
+                assert(a.baseline == b.baseline && a.saved == b.saved && a.normalized == b.normalized);
+                assert(a.forwarded == b.forwarded && a.wrapped == b.wrapped);
+            }
+        }
+        const auto comparison = compareAmdCurveShaper(local, receiver);
+        assert(!comparison.error && comparison.matchingPoints == 15);
+    }
+    image.resize(1024 * 1024, 0xa5);
+    const auto withTail = previewAmdCurveShaperLocal(image);
+    assert(!withTail.error && withTail.callbackGateValid && withTail.callbackGate == 255);
+    for (std::size_t size : {1024u * 1024 + 1, 0x13a57u, 0x82feu, 1428u, 0u}) {
+        image.resize(size);
+        const auto invalid = previewAmdCurveShaperLocal(image);
+        assert(invalid.error == -EINVAL && !invalid.callbackGateValid && !invalid.saveAreaOffset);
+        assert(!invalid.tiers[0][0].baseline && !invalid.tiers[0][0].forwarded);
+    }
+}
+void offlineHostPair() {
+    // Independent signed-byte markers from the original DXE/SMU upload replay.
+    const int baseline[] = {-71,-54,-37,-20,-3,14,31,48,65,82,99,116,-123,-106,-89};
+    const int saved[] = {-72,-55,-38,-21,-4,13,30,47,64,81,98,115,-124,-107,-90};
+    std::vector<std::uint8_t> host(0x594, 0x5a);
+    for (unsigned cell = 0; cell < 15; ++cell) {
+        host[0x4c0 + cell] = std::uint8_t(baseline[cell]);
+        host[0x4cf + cell] = std::uint8_t(saved[cell]);
+    }
+    std::vector<std::uint8_t> local(0x13a58, 0xa5);
+    std::copy(host.begin(), host.end(), local.begin() + 0x134c4);
+    for (auto size : {0x594u, 0x598u, 0x59cu}) {
+        host.resize(size, 0xc3);
+        const auto equal = compareAmdCurveShaperHost(host, local);
+        assert(!equal.error && equal.uploadPrefixMatches && equal.matchingBaselines == 15 && equal.matchingSavedOffsets == 15);
+        for (unsigned cell = 0; cell < 15; ++cell) {
+            const auto &row = equal.tiers[cell / 3][cell % 3];
+            assert(row.hostBaseline == baseline[cell] && row.smuBaseline == baseline[cell]);
+            assert(row.hostSaved == saved[cell] && row.smuSaved == saved[cell]);
+        }
+    }
+    local.resize(1024 * 1024, 0xff);
+    local[0x82fd] ^= 0xff;
+    assert(compareAmdCurveShaperHost(host, local).uploadPrefixMatches);
+    for (unsigned cell = 0; cell < 15; ++cell) {
+        local[0x13984 + cell] ^= 1;
+        const auto newBase = compareAmdCurveShaperHost(host, local);
+        assert(!newBase.error && !newBase.uploadPrefixMatches && newBase.matchingBaselines == 14 && newBase.matchingSavedOffsets == 15);
+        const auto &baseRow = newBase.tiers[cell / 3][cell % 3];
+        assert(baseRow.hostBaseline == baseline[cell] && baseRow.smuBaseline != baseline[cell]);
+        local[0x13984 + cell] ^= 1;
+        local[0x13993 + cell] ^= 1;
+        const auto newSaved = compareAmdCurveShaperHost(host, local);
+        assert(!newSaved.error && !newSaved.uploadPrefixMatches && newSaved.matchingBaselines == 15 && newSaved.matchingSavedOffsets == 14);
+        const auto &savedRow = newSaved.tiers[cell / 3][cell % 3];
+        assert(savedRow.hostSaved == saved[cell] && savedRow.smuSaved != saved[cell]);
+        local[0x13993 + cell] ^= 1;
+    }
+    for (auto offset : {0u, 0x4bfu, 0x4deu, 0x593u}) {
+        local[0x134c4 + offset] ^= 0xff;
+        const auto other = compareAmdCurveShaperHost(host, local);
+        assert(!other.error && !other.uploadPrefixMatches && other.matchingBaselines == 15 && other.matchingSavedOffsets == 15);
+        local[0x134c4 + offset] ^= 0xff;
+    }
+    auto rejected = [](const AmdCurveShaperHostComparison &result) {
+        assert(result.error == -EINVAL && !result.uploadPrefixMatches && !result.matchingBaselines && !result.matchingSavedOffsets);
+        for (const auto &tier : result.tiers)
+            for (const auto &p : tier)
+                assert(!p.hostBaseline && !p.smuBaseline && !p.hostSaved && !p.smuSaved);
+    };
+    for (auto length : {0u, 0x4deu, 0x593u, 0x595u, 0x597u, 0x599u, 0x59bu, 0x59du})
+        rejected(compareAmdCurveShaperHost(std::vector<std::uint8_t>(length), local));
+    for (auto length : {0u, 0x594u, 0x139a2u, 0x13a57u, 1024u * 1024 + 1}) {
+        local.resize(length);
+        rejected(compareAmdCurveShaperHost(host, local));
+    }
+}
 }
 int main() {
     fixedAndAllSignedBytes();badTierNeverPublishes();identities();exactFirmware();savedCountsWithoutPboGate();
@@ -482,5 +686,6 @@ int main() {
     writeEncodingAndInputGuards();writeIdentityAndVersionGuards();writeProtocolAndNoop();writeStaleTablesAndCaps();
     writeStateDrift();writeReadbackDifferences();writeRejectionAndLostAck();writeHalFaultBoundaries();
     writeCancellation();closedWriteTransport();
-    std::cout << "20 Granite Curve Shaper scenario groups passed\n";
+    offlineSaveAreaBounds();offlineSavedFeatureMask();offlineLocalImage();offlineHostPair();
+    std::cout << "24 Granite Curve Shaper scenario groups passed\n";
 }

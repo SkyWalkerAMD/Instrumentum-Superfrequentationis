@@ -1,0 +1,636 @@
+{
+  "schema": "octool.r7.x870e.preintegration.v1",
+  "platform": "X870E",
+  "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+  "owners": [
+    "49_i_x870ea",
+    "50_i_x870eb",
+    "56_i_x870ec",
+    "66_i_x870ed",
+    "84_p_x870e"
+  ],
+  "status": "passed",
+  "hardware_accessed": false,
+  "same_boot_verified": false,
+  "mp5_commit_verified": false,
+  "delta": "The two read-only board actions, the native PM policy fields plus counter comparison, and both binary GUID selections compose through the existing file interfaces. The sole new platform sample joins the disjoint PM prefix and tail.",
+  "routes": [
+    {
+      "track": "A",
+      "action": "smu-pm-reply",
+      "fixture": "analysis/fixtures/r7-x870e-a-pm-ready.json",
+      "cli": "board-panel-decode --file FILE",
+      "gui": "Memory / Motherboard > Original board panel > Open board capture",
+      "public_core": "decodeBoardPanelCapture",
+      "editable": false,
+      "expected": {
+        "reply_codes": "3,1",
+        "pm_294_bits": "0x00000000",
+        "pm_294_display": "0",
+        "mirror_bits": "0x40000000",
+        "mirror_display": "2",
+        "external_reply_producer": "unresolved"
+      }
+    },
+    {
+      "track": "A",
+      "action": "mp5-cold-calibration",
+      "fixture": "analysis/fixtures/r7-x870e-a-cold.json",
+      "cli": "board-panel-decode --file FILE",
+      "gui": "Memory / Motherboard > Original board panel > Open board capture",
+      "public_core": "decodeBoardPanelCapture",
+      "editable": false,
+      "expected": {
+        "record_word_count": 167,
+        "record_word": "0x007fff7e",
+        "image_parameter_bits": "0x4e39e83a",
+        "runtime_calibration_source": "unresolved"
+      }
+    },
+    {
+      "track": "B+C",
+      "fixture": "analysis/fixtures/r7-x870e-platform-policy-counter.json",
+      "cli": "amd-pm-decode --file FILE",
+      "gui": "AMD tuning > PM telemetry > Open PM snapshot",
+      "public_core": [
+        "parseAmdPmCapture",
+        "amdPmJson",
+        "decodeAmdPm"
+      ],
+      "editable": false,
+      "prefix": {
+        "bytes": [
+          0,
+          1204
+        ],
+        "source_fixture": "analysis/fixtures/r7-x870e-b-policy-late-rise.bin",
+        "source": "SMU mask 2 capped_half / late_rise case matched the whole 301-word prefix by SHA-256.",
+        "sha256": "b8096dc6de2fcb658c74514f62a447dd8d66ab423702e543e97c316d78a7581d",
+        "selected_policy_words": {
+          "2": "0x41a00000",
+          "3": "0x41800000",
+          "4": "0x41c00000",
+          "5": "0x41920000",
+          "6": "0x41e00000",
+          "7": "0x41c00001",
+          "8": "0x42a20000",
+          "9": "0x42380001",
+          "10": "0x42b40000",
+          "11": "0x42860000",
+          "19": "0x3f900000",
+          "50": "0x42080000",
+          "63": "0x42c60000",
+          "64": "0x42080000",
+          "270": "0x41100000",
+          "271": "0x3f900000",
+          "272": "0x41880000"
+        },
+        "published_field_indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          63,
+          64,
+          270,
+          271,
+          272
+        ],
+        "units": "Word 64 uses A for the reference SVI channel and word 271 uses V for the shared software request. The other thirteen new words use unverified."
+      },
+      "tail": {
+        "bytes": [
+          1204,
+          1828
+        ],
+        "source_fixture": "analysis/fixtures/r7-x870e-c-counter-rates-gated.json",
+        "source": "All 624 tail bytes and the independent counter inputs were kept from the gated C fixture. Seventeen counter words have original rate/scatter evidence.",
+        "sha256": "7c5a29bcb9033f01492d8ff1fa9f4d737e4489ef934bf941cc59f79f40a330d1",
+        "firmware_target": 1,
+        "compact_storage_ordinal": 0,
+        "width": 1,
+        "windows": 2,
+        "matching_words": 17,
+        "counter_units": "unverified",
+        "slot0_original": {
+          "gates": [
+            "status27",
+            null
+          ],
+          "ticks_used_by_core_rate": [
+            0,
+            32
+          ],
+          "core4_and_12_file_offsets": [
+            "0x534",
+            "0x634"
+          ],
+          "exported_core4_and_12": [
+            "0x3d133334",
+            "0x42898000"
+          ],
+          "exported_target6": "0x3e000000"
+        }
+      },
+      "pm_version": "0x00620105",
+      "raw_sha256": "7c78d23bc0fdc5fd582c600e98a99cd534c3d611092386b1bc35f5db1bef0b3f",
+      "provenance": "The byte intervals are half-open. They came from separate deterministic original replays. No physical platform or common boot was observed."
+    },
+    {
+      "track": "D",
+      "fixtures": [
+        "analysis/fixtures/r7-x870e-d-mixed-target1-first.hoblist",
+        "analysis/fixtures/r7-x870e-d-mixed-dual-first.hoblist"
+      ],
+      "cli": [
+        "amd-core-status-decode --hob-list FILE",
+        "amd-topology-decode --file analysis/fixtures/granite-apob-pair-r4.apob --apob-instance 0x102 --descriptor-hob FILE"
+      ],
+      "gui": [
+        "AMD tuning > SMU / curves > HOB list > Open firmware core status",
+        "AMD tuning > SMU / curves > Compare APOB descriptor HOB"
+      ],
+      "public_core": [
+        "inspectGraniteHobLookups",
+        "locateAmdGraniteCoreStatus",
+        "compareAmdGraniteApobDescriptor"
+      ],
+      "editable": false,
+      "file_offsets": "bytes from start of the 9440-byte HOB list",
+      "expected": [
+        {
+          "order": "C1-A0-C0-A1",
+          "core_guid_comparisons": [
+            56,
+            104,
+            136
+          ],
+          "core_record": 136,
+          "target_mask": 2,
+          "descriptor_guid_comparisons": [
+            56,
+            104,
+            136,
+            664
+          ],
+          "descriptor_record": 664,
+          "declared_bytes": 488,
+          "loaded_address": "0x23400000"
+        },
+        {
+          "order": "A1-C0-A0-C1",
+          "core_guid_comparisons": [
+            56,
+            104,
+            136,
+            4256
+          ],
+          "core_record": 4256,
+          "target_mask": 3,
+          "descriptor_guid_comparisons": [
+            56,
+            104,
+            136
+          ],
+          "descriptor_record": 136,
+          "declared_bytes": 536,
+          "loaded_address": "0x123400000"
+        }
+      ],
+      "paired_file": "Both orders were passed to both CLI routes. The separately supplied APOB container remained 488 bytes. The target-1 list also projected rows 4 and 6 of the combined raw PM file. The two-target list rejected the one-slot version and retained its independent HOB selections."
+    }
+  ],
+  "source": {
+    "capsule": {
+      "file": "build/firmware-input/ProArt-X870E-CREATOR-WIFI-ASUS-2503.CAP",
+      "sha256": "f34be92fa4577c976b299495d29f66e437839165cfecf2856d030487880b20a9"
+    },
+    "smu": {
+      "file": "build/firmware-input/smu-62-54-body.bin",
+      "sha256": "5d7951d30fefea6c5f435ac219fe4879adb0d8f66727211e32af1ff89d6b7596"
+    },
+    "mp5": {
+      "file": "build/firmware-input/mp5-62-54-body.bin",
+      "sha256": "fb5d96c17b909cc4f681523ccc931796e27c7457ba5ad637a3d4fce1c78ce556"
+    },
+    "firmware_module_sha256": {
+      "producer": "7464250e2d6f8e3268af5da403997d57c86485ef86b25a23bc2b4af6abc65f1f",
+      "consumer": "c76d2ac61c511c113406297113d999f9cf7f1827c3b4413029907d5f7966ecb6",
+      "pei_core": "7530328588b4a385c8c75d500b59245badc9237c9020a574cc61dcbc8f850a58",
+      "dxe_a": "8ea4e45882f053775e87943b20b092d2086787a9500a120fb9f35af62d424295",
+      "dxe_b": "c4828555b14a4d8b8e84c7f94f2258b941a778a553cbb7666aac603b251a56b4"
+    },
+    "application_anchors": {
+      "linux_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "windows_pe_sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "scope": "Static desktop references for the monitor and X870 label. Dynamic source replays in this report execute firmware instructions."
+    }
+  },
+  "original_reports": {
+    "a": {
+      "archived": "docs/validation/r7-x870e-a-rea.json",
+      "sha256": "502c5e0ea5fd4b2d7a1f54ed305da636aa0b0cc698894b52f10d85a63a0c3ace",
+      "byte_identical": true,
+      "script": "analysis/tools/replay-r7-x870e-a.py",
+      "coordinates": [
+        "SMU 0x38148 selector, 0x381a4 enable, 0x37db8 registered service and 0x37ff4 reply",
+        "MP5 0x26b44 cold unpacker, image parameter 0x7cac and coefficient consumer 0x2d818"
+      ],
+      "replay": {
+        "selector_queries": 25,
+        "registered_scheduler_sequences": 50,
+        "reselect_while_pending_sequences": 5,
+        "closed_reply_gates": 3,
+        "cold_parameter_sequences": 2,
+        "alternate_boot_route_sequences": 1,
+        "total": 86
+      }
+    },
+    "b": {
+      "archived": "docs/validation/r7-x870e-b-rea.json",
+      "sha256": "d8dc6bdeb08d30b210c3c4e02b5592250f6c43b34d62131b2576b99cd46be5c1",
+      "byte_identical": true,
+      "script": "analysis/tools/replay-r7-x870e-b.py",
+      "coordinates": [
+        "SMU 0x2cc68 accumulator, 0x2ce2c exporter, 0x2d13a public 301-word copy and 0x2ce18 reset"
+      ],
+      "replay": {
+        "total": 84,
+        "successful_publications": 84,
+        "following_empty_publications": 84,
+        "sample_calls": 180,
+        "selector_wrapper_calls": 1224,
+        "public_word_comparisons": 1428,
+        "distinct_executed_instruction_offsets": 699
+      }
+    },
+    "c": {
+      "archived": "docs/validation/r7-x870e-c-rea.json",
+      "sha256": "2b7f4f280a9decbb6a4d57c04eeeb5f1ad1b985383c55300dcf4bffb05587930",
+      "byte_identical": true,
+      "script": "analysis/tools/replay-r7-x870e-c.py",
+      "coordinates": [
+        "MP5 0x2c474..0x2c4b6 core elapsed gate, 0x2c569 and 0x2c5ea stores, 0x2d59c target latch, 0x2f370..0x2f657 collection and scatter"
+      ],
+      "replay": {
+        "smu_layouts": 3,
+        "two_sample_mp5_sequences": 180,
+        "selected_scatter_words": 3060,
+        "all_scatter_words": 28080
+      }
+    },
+    "d": {
+      "archived": "docs/validation/r7-x870e-d-rea.json",
+      "sha256": "02f8c82822fbe872f085dd9ba03140907b99ea771ff03bdf72dd9581233522e8",
+      "byte_identical": true,
+      "script": "analysis/tools/replay-r7-x870e-d.py",
+      "coordinates": [
+        "PEI 0x1f7b consumer / 0x434a lookup, core service 0x32af; DXE A 0x2bb0 / 0x99c, DXE B 0x2b20 / 0x9e4"
+      ],
+      "replay": {
+        "complete_hob_lists": 29,
+        "duplicate_orders": 24,
+        "pei_consumer_calls": 29,
+        "dxe_consumer_calls": 58,
+        "original_lookup_calls": 87,
+        "dxe_paired_comparisons": 29,
+        "publisher_guid_copy_slices": 2,
+        "substituted_sidt_operations": 58
+      }
+    }
+  },
+  "fixtures_sha256": {
+    "analysis/fixtures/granite-apob-pair-r4.apob": "34d688f17d803656c6c09f6278603a52102caf75039b61324ab9b578dccc6d27",
+    "analysis/fixtures/granite-hob-pm-target1.hob": "49d1b7a861d74f4af278fd6ae672899cbef8836549e85d730eb3300ed69f7e38",
+    "analysis/fixtures/r6-x870e-common-prefix.json": "3441daf0a204897e593d0306cca6cb8faf1ef4e013607c86550bdb2dac8e3f71",
+    "analysis/fixtures/r6-x870e-common-services.json": "1569ab4280b913961e89efe8a23d3f9e040675cf1804a75e58b8c7eb11a3d0bd",
+    "analysis/fixtures/r6-x870e-context-model.json": "7605b2c32d7f9d974fe011abec11d4b54236260208740289d17f7250674360cf",
+    "analysis/fixtures/r6-x870e-context-wait.json": "6f6477549e9b7f4adf08c68517d3968a9e2bf88dece925b20caae65eb597bcea",
+    "analysis/fixtures/r7-x870e-a-cold-alternate.json": "f5746b3eb053dc7dd2c2136d57288ede03aa65d61790397ce786dcf02630bd26",
+    "analysis/fixtures/r7-x870e-a-cold.json": "73ed0129570781e6a5f0033f5d8ac6c3fcb2520919a272c4f9b6e30ebb4050d5",
+    "analysis/fixtures/r7-x870e-a-pm-pending.json": "93b4ff703280fdf724897c3427edaefc143257da67747ebc0bb3f9aae6453842",
+    "analysis/fixtures/r7-x870e-a-pm-positive.json": "0f611c1385e0a6d7165bd92d6da611ba0d934ee722c38c8b0e526b583c3b36e6",
+    "analysis/fixtures/r7-x870e-a-pm-ready.json": "454fafbae0d61b22833a2075e004f3276317e293aa03be08b95c8e1dad4b895c",
+    "analysis/fixtures/r7-x870e-b-policy-late-rise.bin": "3c3f0a5dd0f4257f371e7359b6e7c0aea58222c058d6a91eb43099d9dff8e252",
+    "analysis/fixtures/r7-x870e-c-counter-rates-gated.json": "07477ac69ebfe82e9275821c30571e0b23e2b9c403249bb718302261cb620507",
+    "analysis/fixtures/r7-x870e-c-counter-rates-retained.json": "540ae4be98df6dda035d9822570b5ed368519571fdf35d360fb8c075ec1c8f15",
+    "analysis/fixtures/r7-x870e-d-mixed-dual-first.hoblist": "43c547bd421afff0f3bd0551910d081e3eceaab02c458d37a595c545428e0da6",
+    "analysis/fixtures/r7-x870e-d-mixed-target1-first.hoblist": "937b799c4ec8ba0a3c22e819d50633cd07b63f96083f97e67c216b5307270e73",
+    "analysis/fixtures/r7-x870e-platform-policy-counter.json": "eaf05c2d9730ae201310df900b8e40aa227c4a430e5df59ce26b3e1ecd463050"
+  },
+  "source_replay_scope": "The four archived reports were regenerated byte-for-byte from fixed originals. Counts are repeated native scenarios and are already represented in the A–D analyses. No new unique native cases are claimed here.",
+  "public_interface": {
+    "toolchain": {
+      "target": "x86_64-w64-windows-gnu",
+      "compiler": "LLVM MinGW clang++ 23.1.7",
+      "core_standard": "C++11",
+      "core_flags": [
+        "-O0",
+        "-g0",
+        "-std=c++11",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ],
+      "test_flags": [
+        "-std=c++11",
+        "-pedantic-errors",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Wconversion",
+        "-Wsign-conversion"
+      ],
+      "cmake_source": "gui/core/CMakeLists.txt",
+      "core_translation_units": 96,
+      "build_type": "Debug",
+      "cmake_testing": false,
+      "source_fingerprint": "b153f793d3fa48714e75e9c17f386bb30456a73dcd0727bc3f24747646394fea",
+      "fingerprint_files": 394,
+      "same_fingerprint_before_and_after_final_run": true,
+      "executable_sha256": {
+        "core_library": "319c8f94a96c4ed2092aaa0eba2d3784526ed49317ff407ebc72e63b6c2ba00c",
+        "platform_test": "5878348cabab6434e93f29c2fd1b807bf742896b28c3821ea7e581f5520de82f",
+        "file_cli_harness": "eb89c97126f1fc4c03d12a1218fb516b62d5d41e1d4494d2132e4abd29431fd9"
+      },
+      "test_source_sha256": "ca2d273c5b689557857e6ee5afc3067bae7eff75050d43eeb9c2fc439038761a",
+      "relevant_product_sources": {
+        "cli/commands.cpp": "a14122fe626cf1a24f6ba4d82c50632464518796a071e5bd7aae87120af520d3",
+        "cli/json.cpp": "c672ed56cdb35108fae875bcaf9e5bb6b0c9d7507da0a6fd2d57face06f87330",
+        "gui/core/amd_granite_core_status.cpp": "a8ce9966d9eeb74a4265f9854222634e1d387fbdffd2a63aea968ace74b11796",
+        "gui/core/amd_pm.cpp": "2dd1a08e7042a48121d92391f5b654280c113fd7b13bb6811d74af1b30eab341",
+        "gui/core/amd_pm.h": "d9951622c49a8a4b42fc9bb9ff05d96c34f9128ca2e149ff3753ea871ca63de8",
+        "gui/core/board_panel.cpp": "de4cc11d352ad4e29dbe890d1dd3519add518020bfa94a3b4c819fc628671ac2",
+        "gui/core/r4_x870e_a.cpp": "2b21979299c29a22aa2b9f38cea4b35dcb9635d819aef58c32f4e5120acdefb1",
+        "gui/core/r4_x870e_b.cpp": "68df6f604b5a08efd818365aa085c1c8669ec06492db48757735b3b240b1fdff",
+        "gui/core/r7_x870e_a.cpp": "68eec32d7313d67a0e93d1dc0b345dd4d87955006c3ab537642c872a4bf6fc65",
+        "gui/core/r7_x870e_a.h": "79d0b1459c40490a5e0fb80cb16ad1d1cfdb65eda5d7c9f088c57a3908345baf",
+        "gui/core/r7_x870e_b.cpp": "063112fde012ee94167e16d5e615a064c8b91a08ab243b5acdf32a0e64db5354",
+        "gui/core/r7_x870e_b.h": "dfda08c36f200943e9bbc95bd3c2626c007abee6d8794343b33b8db90b26051d",
+        "gui/core/r7_x870e_c.cpp": "72bf099dc22dc4b50fb58cc81946f2677365b66caf848c6ebe991f72617613a5",
+        "gui/core/r7_x870e_c.h": "81c4953439799b14aedd5aa913ea14e0ecb01770e2063656a178937aa47ea972",
+        "gui/core/r7_x870e_d.cpp": "2de4a2e667da4e2849c2cab7082d8e2428b1e69c3446f9ce984cfb741c38197f",
+        "gui/core/r7_x870e_d.h": "586b5599eae88ed608ea6dd427c2c96f98b2e6c1a986bb693c20c379b30a8ff8"
+      }
+    },
+    "public_core": {
+      "test": "gui/tests/r7_x870e_platform_core_test.cpp",
+      "processes": 1,
+      "checks_passed": 209,
+      "cases": "Both board actions, four incorrect envelopes and a read-only edit; one combined PM import, all fifteen policy rows and the seventeen independent MP5 rate comparisons, raw-table import and CLI report reimport; both mixed HOB orders, two single-target PM projections, a mismatched width and four R6 imports."
+    },
+    "command_dispatcher": {
+      "source": "cli/commands.cpp and cli/json.cpp linked to the integrated library",
+      "host": "Windows harness with a bounded file reader. Non-file platform and hardware entry points abort. This is an offline dispatcher run.",
+      "subprocesses": 26,
+      "accepted": 21,
+      "expected_failures": 5,
+      "counts_by_command": {
+        "board-panel-decode": 8,
+        "amd-pm-decode": 10,
+        "amd-core-status-decode": 6,
+        "amd-topology-decode": 2
+      },
+      "cases": [
+        {
+          "case": "pm-ready",
+          "command": "board-panel-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "pm-positive",
+          "command": "board-panel-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "pm-pending",
+          "command": "board-panel-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "cold",
+          "command": "board-panel-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "cold-alternate",
+          "command": "board-panel-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "pci_vendor rejection",
+          "command": "board-panel-decode",
+          "accepted": false,
+          "exit": 3
+        },
+        {
+          "case": "dmi_product rejection",
+          "command": "board-panel-decode",
+          "accepted": false,
+          "exit": 3
+        },
+        {
+          "case": "action rejection",
+          "command": "board-panel-decode",
+          "accepted": false,
+          "exit": 3
+        },
+        {
+          "case": "combined JSON",
+          "command": "amd-pm-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "reimport CLI report",
+          "command": "amd-pm-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "same raw PM without producer inputs",
+          "command": "amd-pm-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "original-strand policy PM",
+          "command": "amd-pm-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "counter gated",
+          "command": "amd-pm-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "counter retained",
+          "command": "amd-pm-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "HOB target1",
+          "command": "amd-core-status-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "APOB target1",
+          "command": "amd-topology-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "project combined PM pm_row_comparison",
+          "command": "amd-core-status-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "project combined PM pm_target_row_comparison",
+          "command": "amd-core-status-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "HOB dual",
+          "command": "amd-core-status-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "APOB dual",
+          "command": "amd-topology-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "two-target HOB / one-slot layout rejected",
+          "command": "amd-core-status-decode",
+          "accepted": false,
+          "exit": 3
+        },
+        {
+          "case": "R6 services",
+          "command": "amd-pm-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "R6 partial prefix",
+          "command": "amd-pm-decode",
+          "accepted": false,
+          "exit": 3
+        },
+        {
+          "case": "R6 complete model",
+          "command": "amd-pm-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "R6 waiting context",
+          "command": "amd-pm-decode",
+          "accepted": true,
+          "exit": 0
+        },
+        {
+          "case": "older standalone core HOB",
+          "command": "amd-core-status-decode",
+          "accepted": true,
+          "exit": 0
+        }
+      ]
+    },
+    "r6_compatibility": {
+      "baseline_library_sha256": "d8972d5a5054947eee8c510c88dbf5b198ca81ee6dcd41899370b5ccb386c35f",
+      "baseline": "ef0846966ca380b03d87546c1da618b506dde429",
+      "before_imports": 5,
+      "after_imports": 5,
+      "comparison": "Compare complete parsed native JSON. In complete Granite files discard the fifteen appended policy records for this comparison. Only the R7 composite also has its two new counter members and appended counter summary removed. All earlier keys, raw bytes, ordered field objects, units, values, errors, array metadata, service and model reports must compare equal.",
+      "rows": [
+        {
+          "name": "r6-x870e-common-prefix.json",
+          "baseline_error": -115,
+          "original_top_level_members": 35,
+          "prior_common_fields": 0,
+          "added_common_fields": 0,
+          "prior_core_rows": 0,
+          "prior_target_rows": 0,
+          "prior_raw_rows": 0,
+          "all_prior_values_equal": true
+        },
+        {
+          "name": "r6-x870e-common-services.json",
+          "baseline_error": 0,
+          "original_top_level_members": 35,
+          "prior_common_fields": 41,
+          "added_common_fields": 15,
+          "prior_core_rows": 144,
+          "prior_target_rows": 12,
+          "prior_raw_rows": 457,
+          "all_prior_values_equal": true
+        },
+        {
+          "name": "r6-x870e-context-model.json",
+          "baseline_error": 0,
+          "original_top_level_members": 35,
+          "prior_common_fields": 41,
+          "added_common_fields": 15,
+          "prior_core_rows": 144,
+          "prior_target_rows": 12,
+          "prior_raw_rows": 457,
+          "all_prior_values_equal": true
+        },
+        {
+          "name": "r6-x870e-context-wait.json",
+          "baseline_error": 0,
+          "original_top_level_members": 35,
+          "prior_common_fields": 41,
+          "added_common_fields": 15,
+          "prior_core_rows": 144,
+          "prior_target_rows": 12,
+          "prior_raw_rows": 457,
+          "all_prior_values_equal": true
+        },
+        {
+          "name": "r7-x870e-platform-policy-counter.json",
+          "baseline_error": 0,
+          "original_top_level_members": 33,
+          "prior_common_fields": 41,
+          "added_common_fields": 15,
+          "prior_core_rows": 144,
+          "prior_target_rows": 12,
+          "prior_raw_rows": 457,
+          "all_prior_values_equal": true
+        }
+      ],
+      "short_error": "Windows EMSGSIZE is -115 in these measured host exports."
+    }
+  },
+  "limitations": [
+    "Board JSON requires the exact ProArt X870E-CREATOR WIFI DMI and PCI vendor 0x1022 for both registered A actions. These are captured inputs.",
+    "PM metadata names the Granite Ridge layout. Hardware identity, physical rail/core binding, elapsed timer frequency, counter event, physical counter units, same-boot provenance and an actual MP5 commit remain unverified.",
+    "The two complete HOB walkers stop independently at their first matching GUID. The recorded APOB address was never dereferenced. The installed DXE provider and desktop ownership of the paired view remain unresolved.",
+    "These are firmware source reruns plus integrated core and file-only command dispatcher checks. Native Linux CLI and Qt GUI process acceptance belong to the frozen regression roles."
+  ],
+  "risk_tiers": {
+    "static": "Pinned capsule, firmware modules and desktop anchors.",
+    "offline": "File-only product core and command dispatcher. Comparisons use caller-supplied disjoint observations.",
+    "hardware_dependent": "Physical identity, units, provenance, external producer and actual commit."
+  }
+}

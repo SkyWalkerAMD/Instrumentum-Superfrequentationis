@@ -1,0 +1,1387 @@
+{
+  "source_elf_sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+  "module": "original Linux x86-64 octool",
+  "selector": "0x78e",
+  "static_view_sha256": "529fc2ad449d038ed8b1bcf826da2edae580d52c60149cd725647a0fabd57b7a",
+  "scope": "Original selector binding and refresh from its function entry through the EHV setters. Preceding VCore and dual-rail return values are fixed. EHV cases either inject the vector or execute vrm1929::return_gamer_values with synthetic EC operations. Qt combo indices are requests. The Qt double formatter runs on original instructions.",
+  "spans": {
+    "parent_constructor": {
+      "rva": "0x3becb0",
+      "size": 2334,
+      "sha256": "99ee63a919a1f5a9e0ee8456c6fd8d385f0d373f67a6f3562dea79cefa936f42"
+    },
+    "controller_constructor": {
+      "rva": "0x3b3dc0",
+      "size": 1028,
+      "sha256": "0a43285845cfc1078a19aefadb010f1a2b63ecd88921b0513e2bf571541515e0"
+    },
+    "set_address": {
+      "rva": "0x3acc40",
+      "size": 9,
+      "sha256": "32252f1012722a274e97d6d908e9c0b5762ab1b7190af08344ffde0eac0944e3"
+    },
+    "stopec": {
+      "rva": "0x3acd20",
+      "size": 69,
+      "sha256": "ba6c043aecbf847f2617e27d27c38ab633662d9b20c1ed9502801825732e4017"
+    },
+    "startec": {
+      "rva": "0x3acd70",
+      "size": 72,
+      "sha256": "c28ca06c9b9fd2bb8e985231c87748b93146f845e6cf7237263f22d240b52411"
+    },
+    "bind_target": {
+      "rva": "0xa4a5df",
+      "size": 30,
+      "sha256": "651e7a9e450cf52b25b101f76d217d71ad0def010dfba595e6d92f0cdc7f1f78"
+    },
+    "derived_constructor": {
+      "rva": "0x3ba1f0",
+      "size": 314,
+      "sha256": "7d2874cac9371b6c6bc9258fb6434c480938682ffb46d2873d28a40790e37857"
+    },
+    "derived_set_address": {
+      "rva": "0x3acd00",
+      "size": 12,
+      "sha256": "5f1cf4b4ec49a740e0e22fedc15c100cd7be32aa77bf83e0f0004db510b19ff1"
+    },
+    "refresh": {
+      "rva": "0xa479d0",
+      "size": 2004,
+      "sha256": "89e7c85362bc453eecbc078f2502338bfe996cd68d7ba427e5f53999261b79cb"
+    },
+    "first_range_errors": {
+      "rva": "0xa489db",
+      "size": 84,
+      "sha256": "790f4e9de00dd8bd86eea9f7b6f2c143e13daa6102dd669728c4dda38d88e89e"
+    },
+    "first_reader": {
+      "rva": "0x3d2200",
+      "size": 208,
+      "sha256": "247bc1b699541b5ee1dd51747c63be2654c6445d96c7a4ffc00b205fe443a452"
+    },
+    "dual_reader": {
+      "rva": "0x3d55a0",
+      "size": 208,
+      "sha256": "51f1e95ba2551cec4a6e4845ad9293d214450144dc806164e5b27856fc24d9f8"
+    },
+    "bounds_a": {
+      "rva": "0xa48910",
+      "size": 159,
+      "sha256": "af5b515b2548f4501fe184fff3253d9842d7d06eaa9a96db8341a0c89959ef23"
+    },
+    "bounds_b": {
+      "rva": "0xa48ab9",
+      "size": 66,
+      "sha256": "e0eba4882bf58ea40f461d068c040350276ada8f69537fb095c30b32eeb808ce"
+    },
+    "reader_78e": {
+      "rva": "0x3d1190",
+      "size": 2175,
+      "sha256": "4abac5aea73a3714d9f565d1e256dbbc6bd8e6c57eab4affd0d2632dd7a4381b"
+    },
+    "ehv_bounds_inner": {
+      "rva": "0xa489af",
+      "size": 44,
+      "sha256": "29276c9a948df445efa443f01e72340e34c466aab82de1d5b549aba2bc6702a9"
+    },
+    "ehv_bounds_begin": {
+      "rva": "0xa48a44",
+      "size": 40,
+      "sha256": "f8f609a84552eb544a039eee63c49975b9006afce42b8e6a9ad342a7cc903a64"
+    }
+  },
+  "ui": {
+    "heading": "EHV_1.8v_In",
+    "parent": "layoutWidget_6",
+    "heading_rect": [
+      500,
+      290,
+      620,
+      305
+    ],
+    "layout_rect": [
+      500,
+      310,
+      860,
+      536
+    ],
+    "fields": [
+      {
+        "label": "VMin",
+        "label_reference": "0xa4029b",
+        "label_load": "0xa408fb",
+        "object": "lineEdit_7",
+        "offset": "0x1d8",
+        "name_reference": "0xa432cb"
+      },
+      {
+        "label": "VMax",
+        "label_reference": "0xa402ea",
+        "label_load": "0xa4094d",
+        "object": "lineEdit_8",
+        "offset": "0x1f0",
+        "name_reference": "0xa43405"
+      },
+      {
+        "label": "Gamer LL Override MOhms",
+        "label_reference": "0xa409b4",
+        "label_load": "0xa4099f",
+        "object": "lineEdit_9",
+        "offset": "0x208",
+        "name_reference": "0xa4353f"
+      },
+      {
+        "label": "IOut Scale",
+        "label_reference": "0xa409ef",
+        "label_load": "0xa409e2",
+        "object": "comboBox_9",
+        "offset": "0x220",
+        "name_reference": "0xa43679",
+        "items": [
+          "100%",
+          "75%",
+          "50%",
+          "25%"
+        ]
+      },
+      {
+        "label": "Temp Scale",
+        "label_reference": "0xa40a45",
+        "label_load": "0xa40a30",
+        "object": "comboBox_10",
+        "offset": "0x238",
+        "name_reference": "0xa437b3",
+        "items": [
+          "100%",
+          "50%"
+        ]
+      },
+      {
+        "label": "DVID Slew Up",
+        "label_reference": "0xa40a9b",
+        "label_load": "0xa40a86",
+        "object": "comboBox_11",
+        "offset": "0x250",
+        "name_reference": "0xa438ed",
+        "items": [
+          "2.5mV/uS",
+          "5mV/uS",
+          "7.5mV/uS",
+          "10mV/uS",
+          "12.5mV/uS",
+          "15mV/uS",
+          "17.5mV/uS",
+          "20mV/uS",
+          "22.5mV/uS",
+          "25mV/uS",
+          "27.5mV/uS",
+          "30mV/uS",
+          "32.5mV/uS",
+          "35mV/uS",
+          "37.5mV/uS",
+          "40mV/uS"
+        ]
+      },
+      {
+        "label": "DVID Slew Down",
+        "label_reference": "0xa4047a",
+        "label_load": "0xa40adc",
+        "object": "comboBox_12",
+        "offset": "0x268",
+        "name_reference": "0xa43a27",
+        "items": [
+          "Same as Up",
+          "0.25 of Up",
+          "0.5 of Up",
+          "0.75 of Up",
+          "1 of Up",
+          "1.25 of Up",
+          "1.5 of Up",
+          "1.75 of Up",
+          "2 of Up",
+          "2.25 of Up",
+          "2.5 of Up",
+          "2.75 of Up",
+          "3 of Up",
+          "3.25 of Up",
+          "3.5 of Up",
+          "3.75 of Up"
+        ]
+      }
+    ],
+    "setup": "0xa41950",
+    "translation": "0xa401d0"
+  },
+  "constructor": [
+    {
+      "raw_mode_bytes": [
+        23,
+        25,
+        21
+      ],
+      "state": {
+        "address": 168,
+        "flag": 1,
+        "parent_class": 1929,
+        "base_exponent": -9,
+        "page_exponents": [
+          -7,
+          -11
+        ],
+        "page_modes": [
+          0,
+          0
+        ]
+      },
+      "transactions": [
+        [
+          "write-byte",
+          128,
+          0,
+          0
+        ],
+        [
+          "read-byte",
+          128,
+          32
+        ],
+        [
+          "EC::Wr_ECRAM",
+          0,
+          4,
+          0
+        ],
+        [
+          "write-byte",
+          108,
+          0,
+          0
+        ],
+        [
+          "read-byte",
+          108,
+          32
+        ],
+        [
+          "write-byte",
+          108,
+          0,
+          1
+        ],
+        [
+          "read-byte",
+          108,
+          32
+        ],
+        [
+          "EC::Wr_ECRAM",
+          0,
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "raw_mode_bytes": [
+        255,
+        128,
+        127
+      ],
+      "state": {
+        "address": 168,
+        "flag": 1,
+        "parent_class": 1929,
+        "base_exponent": -1,
+        "page_exponents": [
+          -32,
+          -1
+        ],
+        "page_modes": [
+          4,
+          3
+        ]
+      },
+      "transactions": [
+        [
+          "write-byte",
+          128,
+          0,
+          0
+        ],
+        [
+          "read-byte",
+          128,
+          32
+        ],
+        [
+          "EC::Wr_ECRAM",
+          0,
+          4,
+          0
+        ],
+        [
+          "write-byte",
+          108,
+          0,
+          0
+        ],
+        [
+          "read-byte",
+          108,
+          32
+        ],
+        [
+          "write-byte",
+          108,
+          0,
+          1
+        ],
+        [
+          "read-byte",
+          108,
+          32
+        ],
+        [
+          "EC::Wr_ECRAM",
+          0,
+          4,
+          2
+        ]
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "six-slots",
+      "input": {
+        "values": [
+          11.9,
+          22.7,
+          1.25,
+          2.9,
+          52.75,
+          186
+        ]
+      },
+      "outcome": "ehv-refreshed",
+      "returned_vector": [
+        11.9,
+        22.7,
+        1.25,
+        2.9,
+        52.75,
+        186.0
+      ],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {
+        "IOut Scale": 2,
+        "Temp Scale": 52,
+        "DVID Slew Up": 4,
+        "DVID Slew Down": 3,
+        "VMin": "11",
+        "VMax": "22",
+        "Gamer LL Override MOhms": "1.25"
+      },
+      "range_error": null,
+      "transactions": []
+    },
+    {
+      "name": "minimum-five",
+      "input": {
+        "values": [
+          11.9,
+          22.7,
+          1.25,
+          2.9,
+          52.75
+        ]
+      },
+      "outcome": "ehv-refreshed",
+      "returned_vector": [
+        11.9,
+        22.7,
+        1.25,
+        2.9,
+        52.75
+      ],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {
+        "IOut Scale": 2,
+        "Temp Scale": 52,
+        "DVID Slew Up": 4,
+        "DVID Slew Down": 3,
+        "VMin": "11",
+        "VMax": "22",
+        "Gamer LL Override MOhms": "1.25"
+      },
+      "range_error": null,
+      "transactions": []
+    },
+    {
+      "name": "ignored-slew-word-and-tail",
+      "input": {
+        "values": [
+          11.9,
+          22.7,
+          1.25,
+          2.9,
+          52.75,
+          17,
+          211
+        ]
+      },
+      "outcome": "ehv-refreshed",
+      "returned_vector": [
+        11.9,
+        22.7,
+        1.25,
+        2.9,
+        52.75,
+        17.0,
+        211.0
+      ],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {
+        "IOut Scale": 2,
+        "Temp Scale": 52,
+        "DVID Slew Up": 4,
+        "DVID Slew Down": 3,
+        "VMin": "11",
+        "VMax": "22",
+        "Gamer LL Override MOhms": "1.25"
+      },
+      "range_error": null,
+      "transactions": []
+    },
+    {
+      "name": "negative-overflow-and-qt-midpoint",
+      "input": {
+        "values": [
+          2147483648,
+          -11.9,
+          -123456.5,
+          -2.5,
+          -1.7
+        ]
+      },
+      "outcome": "ehv-refreshed",
+      "returned_vector": [
+        2147483648.0,
+        -11.9,
+        -123456.5,
+        -2.5,
+        -1.7
+      ],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {
+        "IOut Scale": -2,
+        "Temp Scale": -1,
+        "DVID Slew Up": 15,
+        "DVID Slew Down": 15,
+        "VMin": "-2147483648",
+        "VMax": "-11",
+        "Gamer LL Override MOhms": "-123457"
+      },
+      "range_error": null,
+      "transactions": []
+    },
+    {
+      "name": "short-vector-0",
+      "input": {
+        "values": []
+      },
+      "outcome": "vector-range-error",
+      "returned_vector": [],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {},
+      "range_error": {
+        "missing_index": 0,
+        "vector_size": 0
+      },
+      "transactions": []
+    },
+    {
+      "name": "short-vector-1",
+      "input": {
+        "values": [
+          11.9
+        ]
+      },
+      "outcome": "vector-range-error",
+      "returned_vector": [
+        11.9
+      ],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {},
+      "range_error": {
+        "missing_index": 1,
+        "vector_size": 1
+      },
+      "transactions": []
+    },
+    {
+      "name": "short-vector-2",
+      "input": {
+        "values": [
+          11.9,
+          22.7
+        ]
+      },
+      "outcome": "vector-range-error",
+      "returned_vector": [
+        11.9,
+        22.7
+      ],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {},
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 2
+      },
+      "transactions": []
+    },
+    {
+      "name": "short-vector-3",
+      "input": {
+        "values": [
+          11.9,
+          22.7,
+          1.25
+        ]
+      },
+      "outcome": "vector-range-error",
+      "returned_vector": [
+        11.9,
+        22.7,
+        1.25
+      ],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {},
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      },
+      "transactions": []
+    },
+    {
+      "name": "short-vector-4",
+      "input": {
+        "values": [
+          11.9,
+          22.7,
+          1.25,
+          2.9
+        ]
+      },
+      "outcome": "vector-range-error",
+      "returned_vector": [
+        11.9,
+        22.7,
+        1.25,
+        2.9
+      ],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {},
+      "range_error": {
+        "missing_index": 4,
+        "vector_size": 4
+      },
+      "transactions": []
+    },
+    {
+      "name": "unused-page1-exponent--2",
+      "input": {
+        "bus": {
+          "page_exponents": [
+            -7,
+            -2
+          ],
+          "words": {
+            "0x2b": 64,
+            "0x24": 128
+          },
+          "blocks": {
+            "00070000": "aabb0001",
+            "00010000": "ccdd0200",
+            "00020000": "abcd3400",
+            "00050000": "deadba00"
+          }
+        }
+      },
+      "outcome": "ehv-refreshed",
+      "returned_vector": [
+        500.0,
+        1000.0,
+        5.0,
+        2.0,
+        52.0,
+        186.0
+      ],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {
+        "IOut Scale": 2,
+        "Temp Scale": 52,
+        "DVID Slew Up": 4,
+        "DVID Slew Down": 3,
+        "VMin": "500",
+        "VMax": "1000",
+        "Gamer LL Override MOhms": "5"
+      },
+      "range_error": null,
+      "transactions": [
+        [
+          "write-ecram",
+          0,
+          4,
+          0
+        ],
+        [
+          "write-byte",
+          168,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          168,
+          43
+        ],
+        [
+          "read-word",
+          168,
+          36
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00020000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00050000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00000000"
+        ],
+        [
+          "write-ecram",
+          0,
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "unused-page1-exponent--31",
+      "input": {
+        "bus": {
+          "page_exponents": [
+            -7,
+            -31
+          ],
+          "words": {
+            "0x2b": 64,
+            "0x24": 128
+          },
+          "blocks": {
+            "00070000": "aabb0001",
+            "00010000": "ccdd0200",
+            "00020000": "abcd3400",
+            "00050000": "deadba00"
+          }
+        }
+      },
+      "outcome": "ehv-refreshed",
+      "returned_vector": [
+        500.0,
+        1000.0,
+        5.0,
+        2.0,
+        52.0,
+        186.0
+      ],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {
+        "IOut Scale": 2,
+        "Temp Scale": 52,
+        "DVID Slew Up": 4,
+        "DVID Slew Down": 3,
+        "VMin": "500",
+        "VMax": "1000",
+        "Gamer LL Override MOhms": "5"
+      },
+      "range_error": null,
+      "transactions": [
+        [
+          "write-ecram",
+          0,
+          4,
+          0
+        ],
+        [
+          "write-byte",
+          168,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          168,
+          43
+        ],
+        [
+          "read-word",
+          168,
+          36
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00020000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00050000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00000000"
+        ],
+        [
+          "write-ecram",
+          0,
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "fractional-values-and-clamped-LL",
+      "input": {
+        "bus": {
+          "page_exponents": [
+            -11,
+            -7
+          ],
+          "words": {
+            "0x2b": 64,
+            "0x24": 128
+          },
+          "blocks": {
+            "00070000": "aabbffffde",
+            "00010000": "ccdd0200de",
+            "00020000": "abcd3400de",
+            "00050000": "deadba00de"
+          }
+        }
+      },
+      "outcome": "ehv-refreshed",
+      "returned_vector": [
+        31.25,
+        62.5,
+        19.98,
+        2.0,
+        52.0,
+        186.0
+      ],
+      "earlier_updated_fields": 21,
+      "ehv_fields": {
+        "IOut Scale": 2,
+        "Temp Scale": 52,
+        "DVID Slew Up": 4,
+        "DVID Slew Down": 3,
+        "VMin": "31",
+        "VMax": "62",
+        "Gamer LL Override MOhms": "19.98"
+      },
+      "range_error": null,
+      "transactions": [
+        [
+          "write-ecram",
+          0,
+          4,
+          0
+        ],
+        [
+          "write-byte",
+          168,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          168,
+          43
+        ],
+        [
+          "read-word",
+          168,
+          36
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00020000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00050000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00000000"
+        ],
+        [
+          "write-ecram",
+          0,
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "short-block-00070000",
+      "input": {
+        "bus": {
+          "page_exponents": [
+            -7,
+            -2
+          ],
+          "words": {
+            "0x2b": 64,
+            "0x24": 128
+          },
+          "blocks": {
+            "00070000": "aabb00",
+            "00010000": "ccdd0200",
+            "00020000": "abcd3400",
+            "00050000": "deadba00"
+          }
+        }
+      },
+      "outcome": "vector-range-error",
+      "returned_vector": null,
+      "earlier_updated_fields": 21,
+      "ehv_fields": {},
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      },
+      "transactions": [
+        [
+          "write-ecram",
+          0,
+          4,
+          0
+        ],
+        [
+          "write-byte",
+          168,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          168,
+          43
+        ],
+        [
+          "read-word",
+          168,
+          36
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "short-block-00010000",
+      "input": {
+        "bus": {
+          "page_exponents": [
+            -7,
+            -2
+          ],
+          "words": {
+            "0x2b": 64,
+            "0x24": 128
+          },
+          "blocks": {
+            "00070000": "aabb0001",
+            "00010000": "ccdd02",
+            "00020000": "abcd3400",
+            "00050000": "deadba00"
+          }
+        }
+      },
+      "outcome": "vector-range-error",
+      "returned_vector": null,
+      "earlier_updated_fields": 21,
+      "ehv_fields": {},
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      },
+      "transactions": [
+        [
+          "write-ecram",
+          0,
+          4,
+          0
+        ],
+        [
+          "write-byte",
+          168,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          168,
+          43
+        ],
+        [
+          "read-word",
+          168,
+          36
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "short-block-00020000",
+      "input": {
+        "bus": {
+          "page_exponents": [
+            -7,
+            -2
+          ],
+          "words": {
+            "0x2b": 64,
+            "0x24": 128
+          },
+          "blocks": {
+            "00070000": "aabb0001",
+            "00010000": "ccdd0200",
+            "00020000": "abcd34",
+            "00050000": "deadba00"
+          }
+        }
+      },
+      "outcome": "vector-range-error",
+      "returned_vector": null,
+      "earlier_updated_fields": 21,
+      "ehv_fields": {},
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      },
+      "transactions": [
+        [
+          "write-ecram",
+          0,
+          4,
+          0
+        ],
+        [
+          "write-byte",
+          168,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          168,
+          43
+        ],
+        [
+          "read-word",
+          168,
+          36
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00020000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "short-block-00050000",
+      "input": {
+        "bus": {
+          "page_exponents": [
+            -7,
+            -2
+          ],
+          "words": {
+            "0x2b": 64,
+            "0x24": 128
+          },
+          "blocks": {
+            "00070000": "aabb0001",
+            "00010000": "ccdd0200",
+            "00020000": "abcd3400",
+            "00050000": "deadba"
+          }
+        }
+      },
+      "outcome": "vector-range-error",
+      "returned_vector": null,
+      "earlier_updated_fields": 21,
+      "ehv_fields": {},
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      },
+      "transactions": [
+        [
+          "write-ecram",
+          0,
+          4,
+          0
+        ],
+        [
+          "write-byte",
+          168,
+          0,
+          0
+        ],
+        [
+          "read-word",
+          168,
+          43
+        ],
+        [
+          "read-word",
+          168,
+          36
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00070000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00010000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00020000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ],
+        [
+          "write-block",
+          168,
+          205,
+          4,
+          "00050000"
+        ],
+        [
+          "read-block",
+          168,
+          205,
+          4
+        ]
+      ]
+    }
+  ],
+  "normal_entry_fixtures": [
+    {
+      "file": "board-w890-ehv-refresh.json",
+      "sha256": "37907f7e6a36f2abce5f40f8da36dd6a91483c1989b6b6eaf66f5d7c63d1c5bb",
+      "outcome": "ehv-refreshed",
+      "transaction_count": 0,
+      "returned": [
+        11.9,
+        22.7,
+        1.25,
+        2.9,
+        52.75,
+        186.0
+      ],
+      "fields": {
+        "IOut Scale": 2,
+        "Temp Scale": 52,
+        "DVID Slew Up": 4,
+        "DVID Slew Down": 3,
+        "VMin": "11",
+        "VMax": "22",
+        "Gamer LL Override MOhms": "1.25"
+      },
+      "range_error": null
+    },
+    {
+      "file": "board-w890-ehv-ec-refresh.json",
+      "sha256": "1f8aeab62aedd13ef247b505c5fd10c8dc9ab5150be3cb23f6039197cfa38b3d",
+      "outcome": "ehv-refreshed",
+      "transaction_count": 14,
+      "returned": [
+        281.25,
+        750.0,
+        6.25,
+        3.0,
+        52.0,
+        186.0
+      ],
+      "fields": {
+        "IOut Scale": 3,
+        "Temp Scale": 52,
+        "DVID Slew Up": 4,
+        "DVID Slew Down": 3,
+        "VMin": "281",
+        "VMax": "750",
+        "Gamer LL Override MOhms": "6.25"
+      },
+      "range_error": null
+    },
+    {
+      "file": "board-w890-ehv-ec-short.json",
+      "sha256": "64081ddf28b7be26d81f52febb8fd06cd6f1631ffe22e9077068bb31d3bd61f0",
+      "outcome": "vector-range-error",
+      "transaction_count": 10,
+      "returned": null,
+      "fields": {},
+      "range_error": {
+        "missing_index": 3,
+        "vector_size": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,2534 @@
+{
+  "platform": "W790",
+  "track": "B",
+  "hardware_accessed": false,
+  "sources": {
+    "linux": {
+      "module": "OCPak_1506/octool-linux/octool",
+      "sha256": "44598dc8177050599afcc46f6355504161f942330d7917d1aaa010d864aaff10",
+      "preferred_base": "0x0",
+      "functions": {
+        "w790_mb::qt_static_metacall": {
+          "rva": "0xa7c570",
+          "va": "0xa7c570",
+          "size": 93,
+          "sha256": "55cfd0b48aafef2db9090ed32d9cbb1b3773627ca2cbcb60c9265db36a068d15"
+        },
+        "w790_mb::on_pushButton_clicked": {
+          "rva": "0xa2d180",
+          "va": "0xa2d180",
+          "size": 2290,
+          "sha256": "f9f94a7792ee59b947f612fb5166dc1205a6629dad8c4171cd0bb50169779e0e"
+        },
+        "w790_mb::refresh": {
+          "rva": "0xa2c390",
+          "va": "0xa2c390",
+          "size": 2377,
+          "sha256": "c656124343d5596c0756010ec17fd7a63036c2fd25b539d20f2438f469b866ce"
+        },
+        "Wr_ECSMB_Byte": {
+          "rva": "0x3a4770",
+          "va": "0x3a4770",
+          "size": 393,
+          "sha256": "9a4d3e00b66d17ce9a871a78e1bf5d1b3e52059f0715926b3278b6d05d169774"
+        },
+        "Rd_ECSMB_Byte": {
+          "rva": "0x3a4180",
+          "va": "0x3a4180",
+          "size": 207,
+          "sha256": "93a1551f14b7bbed20427c20bfc864f8e4a6e4bc83534eb730baea2818ad8b49"
+        },
+        "QString::toUInt": {
+          "rva": "0x14317a0",
+          "va": "0x14317a0",
+          "size": 109,
+          "sha256": "596594dbe85831e76ebecff77e80b1e902252728bf8ff0ff8f43fbd63132954c"
+        }
+      }
+    },
+    "windows": {
+      "module": "OCPak_1506/Tool.exe",
+      "sha256": "04a6a6043b9b653737a3e7030ded0cd3f67289575f6959ef8096b0b1a2a1c609",
+      "preferred_base": "0x140000000",
+      "functions": {
+        "W790 first Apply": {
+          "rva": "0xd5b490",
+          "va": "0x140d5b490",
+          "size": 1276,
+          "sha256": "268fd142a084c16f109018a3b7cae408ad79652c0ae45b5d0e84e7c4c5b279c7"
+        },
+        "W790 refresh rail prefix": {
+          "rva": "0xd5b990",
+          "va": "0x140d5b990",
+          "size": 155,
+          "sha256": "443b6f256af8291f25ac65ad92bf82ae51e63ef3fe4c4386b418d62a249b01bb"
+        }
+      }
+    }
+  },
+  "scope": "Linux executes Qt method 1 through first Apply and all of refresh, with rail labels recorded at setText. Windows executes first Apply through the three decoded integers in refresh. The Linux QString number parser supplies both Qt boundaries; Windows Qt conversion itself is outside this replay. Other edits stay empty. EC and Qt widgets are memory-backed.",
+  "field_order": [
+    {
+      "edit": "lineEdit_6",
+      "edit_ui_offset": "0x210",
+      "setup_name_rva": "0xa2a91f",
+      "register": 1,
+      "baseline": 820,
+      "caption": "PCH_V082",
+      "label": "label_13",
+      "elf_cmp_rva": "0xa2d4ef",
+      "elf_write_rvas": [
+        "0xa2d51f"
+      ],
+      "pe_write_rva": "0xd5b760"
+    },
+    {
+      "edit": "lineEdit_7",
+      "edit_ui_offset": "0x220",
+      "setup_name_rva": "0xa2aa53",
+      "register": 2,
+      "baseline": 1050,
+      "caption": "PCH_V105",
+      "label": "label_14",
+      "elf_cmp_rva": "0xa2d5a8",
+      "elf_write_rvas": [
+        "0xa2d5d8"
+      ],
+      "pe_write_rva": "0xd5b7e3"
+    },
+    {
+      "edit": "lineEdit_8",
+      "edit_ui_offset": "0x240",
+      "setup_name_rva": "0xa2acbd",
+      "register": 3,
+      "baseline": 1020,
+      "caption": "VNN Main",
+      "label": "label_16",
+      "elf_cmp_rva": "0xa2d661",
+      "elf_write_rvas": [
+        "0xa2d691",
+        "0xa2d88b"
+      ],
+      "pe_write_rva": "0xd5b866"
+    }
+  ],
+  "instructions": {
+    "elf": "signed JG on the returned uint32 against baseline-1, unsigned /10 of the directional 32-bit difference; low byte alone is written, with bit 7 set on the negative branch. 0xa2d6f6 shows Write/Applied!; 0xa2d742 calls refresh.",
+    "windows": "At RVA 0xd5b597 R14D=1800. Unsigned JBE at 0xd5b73f / 0xd5b7c2 / 0xd5b845 bypasses the cap; larger uint32 values become 1800 before sign/magnitude encoding. Information at 0xd5b8dc; refresh at 0xd5b8fb."
+  },
+  "legacy_quirk": [
+    {
+      "id": "w790_rail_unchecked_qt_input",
+      "applies_to": "Linux and Windows slot ABI",
+      "case": "non_numeric",
+      "effect": "Nonempty invalid text requests the offset for zero; empty text skips the write."
+    },
+    {
+      "id": "w790_rail_offset_byte_wrap",
+      "applies_to": "Linux",
+      "case": "baseline_+1280",
+      "effect": "128 positive steps become 0x80 (negative zero) and refresh displays the baseline. The build also interprets bit 31 of a Qt uint32 as a signed input."
+    },
+    {
+      "id": "w790_rail_applied_after_refusal",
+      "applies_to": "Linux and Windows",
+      "case": "accept_mask_0",
+      "effect": "The first Apply shows Applied! after discarded writes, before reading the old rail bytes."
+    },
+    {
+      "id": "w790_rail_ec_byte_timeout",
+      "applies_to": "Linux EC helpers",
+      "case": "never_ready",
+      "effect": "After 52 unsuccessful status samples the read returns EC RAM register 4 anyway; the void writer returns without a completion result. A ready sample at counter 50 restarts the request."
+    }
+  ],
+  "initial_register_bytes": [
+    131,
+    4,
+    255
+  ],
+  "panel_replays_per_build": 34,
+  "panel_cases": [
+    {
+      "name": "empty",
+      "edits": [
+        "",
+        "",
+        ""
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        null,
+        null,
+        null
+      ],
+      "linux": {
+        "register_bytes_requested": [],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "name": "non_numeric",
+      "edits": [
+        "bad",
+        "-1",
+        "1000.0"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        0,
+        0,
+        0
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            210
+          ],
+          [
+            2,
+            233
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          210,
+          233,
+          230
+        ],
+        "display_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            210
+          ],
+          [
+            2,
+            233
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          210,
+          233,
+          230
+        ],
+        "display_values": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "qt_whitespace",
+      "edits": [
+        "\t+0880\r",
+        "\u00a0+1000\u3000",
+        "  "
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        880,
+        1000,
+        0
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            133
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          6,
+          133,
+          230
+        ],
+        "display_values": [
+          880,
+          1000,
+          0
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            133
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          6,
+          133,
+          230
+        ],
+        "display_values": [
+          880,
+          1000,
+          0
+        ]
+      }
+    },
+    {
+      "name": "qt_embedded_nul",
+      "edits": [
+        "870\u0000",
+        "",
+        "1040"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        0,
+        null,
+        1040
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            210
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          210,
+          4,
+          2
+        ],
+        "display_values": [
+          0,
+          1090,
+          1040
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            210
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          210,
+          4,
+          2
+        ],
+        "display_values": [
+          0,
+          1090,
+          1040
+        ]
+      }
+    },
+    {
+      "name": "signed_transition",
+      "edits": [
+        "2147483647",
+        "2147483648",
+        "2147483649"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        2147483647,
+        2147483648,
+        2147483649
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            122
+          ],
+          [
+            2,
+            181
+          ],
+          [
+            3,
+            178
+          ]
+        ],
+        "readback_bytes": [
+          122,
+          181,
+          178
+        ],
+        "display_values": [
+          2040,
+          520,
+          520
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          78
+        ],
+        "display_values": [
+          1800,
+          1800,
+          1800
+        ]
+      }
+    },
+    {
+      "name": "uint32_limits",
+      "edits": [
+        "4294967294",
+        "4294967295",
+        "4294967296"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        4294967294,
+        4294967295,
+        0
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            210
+          ],
+          [
+            2,
+            233
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          210,
+          233,
+          230
+        ],
+        "display_values": [
+          0,
+          0,
+          0
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            230
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          230
+        ],
+        "display_values": [
+          1800,
+          1800,
+          0
+        ]
+      }
+    },
+    {
+      "name": "win_cap",
+      "edits": [
+        "1799",
+        "1800",
+        "1801"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        1799,
+        1800,
+        1801
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            97
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          97,
+          75,
+          78
+        ],
+        "display_values": [
+          1790,
+          1800,
+          1800
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            97
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          97,
+          75,
+          78
+        ],
+        "display_values": [
+          1790,
+          1800,
+          1800
+        ]
+      }
+    },
+    {
+      "name": "win_cap_step",
+      "edits": [
+        "1809",
+        "1810",
+        "1811"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        1809,
+        1810,
+        1811
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            76
+          ],
+          [
+            3,
+            79
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          76,
+          79
+        ],
+        "display_values": [
+          1800,
+          1810,
+          1810
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          78
+        ],
+        "display_values": [
+          1800,
+          1800,
+          1800
+        ]
+      }
+    },
+    {
+      "name": "baseline_-11",
+      "edits": [
+        "809",
+        "1039",
+        "1009"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        809,
+        1039,
+        1009
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            129
+          ],
+          [
+            2,
+            129
+          ],
+          [
+            3,
+            129
+          ]
+        ],
+        "readback_bytes": [
+          129,
+          129,
+          129
+        ],
+        "display_values": [
+          810,
+          1040,
+          1010
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            129
+          ],
+          [
+            2,
+            129
+          ],
+          [
+            3,
+            129
+          ]
+        ],
+        "readback_bytes": [
+          129,
+          129,
+          129
+        ],
+        "display_values": [
+          810,
+          1040,
+          1010
+        ]
+      }
+    },
+    {
+      "name": "baseline_-10",
+      "edits": [
+        "810",
+        "1040",
+        "1010"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        810,
+        1040,
+        1010
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            129
+          ],
+          [
+            2,
+            129
+          ],
+          [
+            3,
+            129
+          ]
+        ],
+        "readback_bytes": [
+          129,
+          129,
+          129
+        ],
+        "display_values": [
+          810,
+          1040,
+          1010
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            129
+          ],
+          [
+            2,
+            129
+          ],
+          [
+            3,
+            129
+          ]
+        ],
+        "readback_bytes": [
+          129,
+          129,
+          129
+        ],
+        "display_values": [
+          810,
+          1040,
+          1010
+        ]
+      }
+    },
+    {
+      "name": "baseline_-9",
+      "edits": [
+        "811",
+        "1041",
+        "1011"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        811,
+        1041,
+        1011
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            128
+          ],
+          [
+            2,
+            128
+          ],
+          [
+            3,
+            128
+          ]
+        ],
+        "readback_bytes": [
+          128,
+          128,
+          128
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            128
+          ],
+          [
+            2,
+            128
+          ],
+          [
+            3,
+            128
+          ]
+        ],
+        "readback_bytes": [
+          128,
+          128,
+          128
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      }
+    },
+    {
+      "name": "baseline_-1",
+      "edits": [
+        "819",
+        "1049",
+        "1019"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        819,
+        1049,
+        1019
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            128
+          ],
+          [
+            2,
+            128
+          ],
+          [
+            3,
+            128
+          ]
+        ],
+        "readback_bytes": [
+          128,
+          128,
+          128
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            128
+          ],
+          [
+            2,
+            128
+          ],
+          [
+            3,
+            128
+          ]
+        ],
+        "readback_bytes": [
+          128,
+          128,
+          128
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      }
+    },
+    {
+      "name": "baseline_+0",
+      "edits": [
+        "820",
+        "1050",
+        "1020"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        820,
+        1050,
+        1020
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "readback_bytes": [
+          0,
+          0,
+          0
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "readback_bytes": [
+          0,
+          0,
+          0
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      }
+    },
+    {
+      "name": "baseline_+1",
+      "edits": [
+        "821",
+        "1051",
+        "1021"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        821,
+        1051,
+        1021
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "readback_bytes": [
+          0,
+          0,
+          0
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "readback_bytes": [
+          0,
+          0,
+          0
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      }
+    },
+    {
+      "name": "baseline_+9",
+      "edits": [
+        "829",
+        "1059",
+        "1029"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        829,
+        1059,
+        1029
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "readback_bytes": [
+          0,
+          0,
+          0
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "readback_bytes": [
+          0,
+          0,
+          0
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      }
+    },
+    {
+      "name": "baseline_+10",
+      "edits": [
+        "830",
+        "1060",
+        "1030"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        830,
+        1060,
+        1030
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "readback_bytes": [
+          1,
+          1,
+          1
+        ],
+        "display_values": [
+          830,
+          1060,
+          1030
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "readback_bytes": [
+          1,
+          1,
+          1
+        ],
+        "display_values": [
+          830,
+          1060,
+          1030
+        ]
+      }
+    },
+    {
+      "name": "baseline_+11",
+      "edits": [
+        "831",
+        "1061",
+        "1031"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        831,
+        1061,
+        1031
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "readback_bytes": [
+          1,
+          1,
+          1
+        ],
+        "display_values": [
+          830,
+          1060,
+          1030
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "readback_bytes": [
+          1,
+          1,
+          1
+        ],
+        "display_values": [
+          830,
+          1060,
+          1030
+        ]
+      }
+    },
+    {
+      "name": "baseline_+1270",
+      "edits": [
+        "2090",
+        "2320",
+        "2290"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        2090,
+        2320,
+        2290
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            127
+          ],
+          [
+            2,
+            127
+          ],
+          [
+            3,
+            127
+          ]
+        ],
+        "readback_bytes": [
+          127,
+          127,
+          127
+        ],
+        "display_values": [
+          2090,
+          2320,
+          2290
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          78
+        ],
+        "display_values": [
+          1800,
+          1800,
+          1800
+        ]
+      }
+    },
+    {
+      "name": "baseline_+1279",
+      "edits": [
+        "2099",
+        "2329",
+        "2299"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        2099,
+        2329,
+        2299
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            127
+          ],
+          [
+            2,
+            127
+          ],
+          [
+            3,
+            127
+          ]
+        ],
+        "readback_bytes": [
+          127,
+          127,
+          127
+        ],
+        "display_values": [
+          2090,
+          2320,
+          2290
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          78
+        ],
+        "display_values": [
+          1800,
+          1800,
+          1800
+        ]
+      }
+    },
+    {
+      "name": "baseline_+1280",
+      "edits": [
+        "2100",
+        "2330",
+        "2300"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        2100,
+        2330,
+        2300
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            128
+          ],
+          [
+            2,
+            128
+          ],
+          [
+            3,
+            128
+          ]
+        ],
+        "readback_bytes": [
+          128,
+          128,
+          128
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          78
+        ],
+        "display_values": [
+          1800,
+          1800,
+          1800
+        ]
+      }
+    },
+    {
+      "name": "baseline_+1289",
+      "edits": [
+        "2109",
+        "2339",
+        "2309"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        2109,
+        2339,
+        2309
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            128
+          ],
+          [
+            2,
+            128
+          ],
+          [
+            3,
+            128
+          ]
+        ],
+        "readback_bytes": [
+          128,
+          128,
+          128
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          78
+        ],
+        "display_values": [
+          1800,
+          1800,
+          1800
+        ]
+      }
+    },
+    {
+      "name": "baseline_+2559",
+      "edits": [
+        "3379",
+        "3609",
+        "3579"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        3379,
+        3609,
+        3579
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            255
+          ],
+          [
+            2,
+            255
+          ],
+          [
+            3,
+            255
+          ]
+        ],
+        "readback_bytes": [
+          255,
+          255,
+          255
+        ],
+        "display_values": [
+          -450,
+          -220,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          78
+        ],
+        "display_values": [
+          1800,
+          1800,
+          1800
+        ]
+      }
+    },
+    {
+      "name": "baseline_+2560",
+      "edits": [
+        "3380",
+        "3610",
+        "3580"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        3380,
+        3610,
+        3580
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "readback_bytes": [
+          0,
+          0,
+          0
+        ],
+        "display_values": [
+          820,
+          1050,
+          1020
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            98
+          ],
+          [
+            2,
+            75
+          ],
+          [
+            3,
+            78
+          ]
+        ],
+        "readback_bytes": [
+          98,
+          75,
+          78
+        ],
+        "display_values": [
+          1800,
+          1800,
+          1800
+        ]
+      }
+    },
+    {
+      "name": "accept_mask_0",
+      "edits": [
+        "790",
+        "1110",
+        "1040"
+      ],
+      "accepts": [
+        false,
+        false,
+        false
+      ],
+      "uint32": [
+        790,
+        1110,
+        1040
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "name": "accept_mask_1",
+      "edits": [
+        "790",
+        "1110",
+        "1040"
+      ],
+      "accepts": [
+        true,
+        false,
+        false
+      ],
+      "uint32": [
+        790,
+        1110,
+        1040
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          255
+        ],
+        "display_values": [
+          790,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "name": "accept_mask_2",
+      "edits": [
+        "790",
+        "1110",
+        "1040"
+      ],
+      "accepts": [
+        false,
+        true,
+        false
+      ],
+      "uint32": [
+        790,
+        1110,
+        1040
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          6,
+          255
+        ],
+        "display_values": [
+          790,
+          1110,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          6,
+          255
+        ],
+        "display_values": [
+          790,
+          1110,
+          -250
+        ]
+      }
+    },
+    {
+      "name": "accept_mask_3",
+      "edits": [
+        "790",
+        "1110",
+        "1040"
+      ],
+      "accepts": [
+        true,
+        true,
+        false
+      ],
+      "uint32": [
+        790,
+        1110,
+        1040
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          6,
+          255
+        ],
+        "display_values": [
+          790,
+          1110,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          6,
+          255
+        ],
+        "display_values": [
+          790,
+          1110,
+          -250
+        ]
+      }
+    },
+    {
+      "name": "accept_mask_4",
+      "edits": [
+        "790",
+        "1110",
+        "1040"
+      ],
+      "accepts": [
+        false,
+        false,
+        true
+      ],
+      "uint32": [
+        790,
+        1110,
+        1040
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          2
+        ],
+        "display_values": [
+          790,
+          1090,
+          1040
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          2
+        ],
+        "display_values": [
+          790,
+          1090,
+          1040
+        ]
+      }
+    },
+    {
+      "name": "accept_mask_5",
+      "edits": [
+        "790",
+        "1110",
+        "1040"
+      ],
+      "accepts": [
+        true,
+        false,
+        true
+      ],
+      "uint32": [
+        790,
+        1110,
+        1040
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          2
+        ],
+        "display_values": [
+          790,
+          1090,
+          1040
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          2
+        ],
+        "display_values": [
+          790,
+          1090,
+          1040
+        ]
+      }
+    },
+    {
+      "name": "accept_mask_6",
+      "edits": [
+        "790",
+        "1110",
+        "1040"
+      ],
+      "accepts": [
+        false,
+        true,
+        true
+      ],
+      "uint32": [
+        790,
+        1110,
+        1040
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          6,
+          2
+        ],
+        "display_values": [
+          790,
+          1110,
+          1040
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          6,
+          2
+        ],
+        "display_values": [
+          790,
+          1110,
+          1040
+        ]
+      }
+    },
+    {
+      "name": "accept_mask_7",
+      "edits": [
+        "790",
+        "1110",
+        "1040"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        790,
+        1110,
+        1040
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          6,
+          2
+        ],
+        "display_values": [
+          790,
+          1110,
+          1040
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            131
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          6,
+          2
+        ],
+        "display_values": [
+          790,
+          1110,
+          1040
+        ]
+      }
+    },
+    {
+      "name": "single_edit_1",
+      "edits": [
+        "1400",
+        "",
+        ""
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        1400,
+        null,
+        null
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            1,
+            58
+          ]
+        ],
+        "readback_bytes": [
+          58,
+          4,
+          255
+        ],
+        "display_values": [
+          1400,
+          1090,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            1,
+            58
+          ]
+        ],
+        "readback_bytes": [
+          58,
+          4,
+          255
+        ],
+        "display_values": [
+          1400,
+          1090,
+          -250
+        ]
+      }
+    },
+    {
+      "name": "single_edit_2",
+      "edits": [
+        "",
+        "1400",
+        ""
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        null,
+        1400,
+        null
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            2,
+            35
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          35,
+          255
+        ],
+        "display_values": [
+          790,
+          1400,
+          -250
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            2,
+            35
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          35,
+          255
+        ],
+        "display_values": [
+          790,
+          1400,
+          -250
+        ]
+      }
+    },
+    {
+      "name": "single_edit_3",
+      "edits": [
+        "",
+        "",
+        "1400"
+      ],
+      "accepts": [
+        true,
+        true,
+        true
+      ],
+      "uint32": [
+        null,
+        null,
+        1400
+      ],
+      "linux": {
+        "register_bytes_requested": [
+          [
+            3,
+            38
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          38
+        ],
+        "display_values": [
+          790,
+          1090,
+          1400
+        ]
+      },
+      "windows": {
+        "register_bytes_requested": [
+          [
+            3,
+            38
+          ]
+        ],
+        "readback_bytes": [
+          131,
+          4,
+          38
+        ],
+        "display_values": [
+          790,
+          1090,
+          1400
+        ]
+      }
+    }
+  ],
+  "transport_replays": 10,
+  "transport_cases": [
+    {
+      "procedure": "read",
+      "name": "immediate",
+      "commands": 1,
+      "status_reads": 1,
+      "sleep_calls_100": 0,
+      "data_register_after_polling": "0xfd"
+    },
+    {
+      "procedure": "read",
+      "name": "last_before_restart",
+      "commands": 1,
+      "status_reads": 50,
+      "sleep_calls_100": 49,
+      "data_register_after_polling": "0xfd"
+    },
+    {
+      "procedure": "read",
+      "name": "ready_at_counter_50",
+      "commands": 2,
+      "status_reads": 52,
+      "sleep_calls_100": 50,
+      "data_register_after_polling": "0xfd"
+    },
+    {
+      "procedure": "read",
+      "name": "ready_at_counter_51",
+      "commands": 1,
+      "status_reads": 52,
+      "sleep_calls_100": 51,
+      "data_register_after_polling": "0xfd"
+    },
+    {
+      "procedure": "read",
+      "name": "never_ready",
+      "commands": 1,
+      "status_reads": 52,
+      "sleep_calls_100": 51,
+      "data_register_after_polling": "0xfd"
+    },
+    {
+      "procedure": "write",
+      "name": "immediate",
+      "commands": 1,
+      "status_reads": 1,
+      "sleep_calls_100": 0,
+      "data_register_after_polling": null
+    },
+    {
+      "procedure": "write",
+      "name": "last_before_restart",
+      "commands": 1,
+      "status_reads": 50,
+      "sleep_calls_100": 49,
+      "data_register_after_polling": null
+    },
+    {
+      "procedure": "write",
+      "name": "ready_at_counter_50",
+      "commands": 2,
+      "status_reads": 52,
+      "sleep_calls_100": 50,
+      "data_register_after_polling": null
+    },
+    {
+      "procedure": "write",
+      "name": "ready_at_counter_51",
+      "commands": 1,
+      "status_reads": 52,
+      "sleep_calls_100": 51,
+      "data_register_after_polling": null
+    },
+    {
+      "procedure": "write",
+      "name": "never_ready",
+      "commands": 1,
+      "status_reads": 52,
+      "sleep_calls_100": 51,
+      "data_register_after_polling": null
+    }
+  ]
+}
