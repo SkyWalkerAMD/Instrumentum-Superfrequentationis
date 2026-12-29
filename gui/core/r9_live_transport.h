@@ -74,6 +74,9 @@ struct R9LiveTransportConfig {
     R8NvlI2cMasterConfig nvlI2cConfig;
     bool useLegacyNvlConfig = false;
     NvlI2cConfig legacyNvlI2cConfig;
+    R8AmdFchSmbConfig amdFchSmbConfig;
+    bool enableAmdFchSmb = false;
+    bool autoDiscoverAmdFchSmb = false;
 };
 
 // Unified live transport bundle shared verbatim by both GUI (HardwareAccess)
@@ -91,6 +94,9 @@ struct R9LiveTransportBundle {
     std::shared_ptr<R8SmbusI2cTransport> mbSmb;
     std::shared_ptr<R8NvlI2cMaster> nvlI2cConcrete;
     std::shared_ptr<R8SmbusI2cTransport> nvlI2c;
+    std::shared_ptr<R8AmdFchSmbTransport> amdFchSmbConcrete;
+    std::shared_ptr<R8SmbusI2cTransport> amdFchSmb;
+    bool hasAmdFchSmb = false;
 
     // Optional OS-device transports (lazily bound on Linux via attachLinuxR9Devices).
     std::shared_ptr<R8SerialTransport> serial;
@@ -118,12 +124,18 @@ R9LiveTransportBundle makeR9LiveTransportBundleFromBus(
     std::shared_ptr<R8Clock> clockOverride = std::shared_ptr<R8Clock>());
 
 // Builds a live transport graph backed by R9CallbackLowLevelBus.
-// Construction performs ZERO hardware reads/writes.
+// Construction performs ZERO hardware reads/writes when autoDiscoverAmdFchSmb is false.
 R9LiveTransportBundle makeR9LiveTransportBundle(
     R9CallbackLowLevelBus::ExecFn execFn,
     R9CallbackLowLevelBus::CpuIdFn cpuidFn,
     R9CallbackLowLevelBus::CheckpointFn checkpointFn = R9CallbackLowLevelBus::CheckpointFn(),
     const R9LiveTransportConfig &config = R9LiveTransportConfig(),
     std::shared_ptr<R8Clock> clock = std::shared_ptr<R8Clock>());
+
+// Lazily discovers AMD FCH SMBus on `bundle.lowLevel` and attaches
+// `bundle.amdFchSmbConcrete` / `bundle.amdFchSmb` / `bundle.hasAmdFchSmb`.
+// Returns true if already attached or discovered; returns false (with optional
+// `*errorOut` set to the discovery error, e.g. -ENODEV on non-AMD hosts) otherwise.
+bool ensureAmdFchSmb(R9LiveTransportBundle &bundle, int *errorOut = nullptr);
 
 } } // namespace octool::core

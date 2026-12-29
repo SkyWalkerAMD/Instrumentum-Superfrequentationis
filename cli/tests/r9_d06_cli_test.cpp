@@ -79,6 +79,7 @@ public:
     std::map<std::uint64_t, std::uint64_t> mmio;
     std::map<std::uint64_t, std::uint32_t> pci;
     std::map<std::uint32_t, std::uint32_t> smn;
+    std::map<std::uint32_t, CpuIdReply> cpuidLeaves;
     std::map<std::uint16_t, std::uint8_t> ecRam;
     std::map<std::uint16_t, std::uint8_t> ecSmbRegs;
     std::map<std::uint8_t, std::vector<std::vector<std::uint8_t>>> ecI2cReadQueue;
@@ -183,8 +184,9 @@ public:
         return rep;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
-        return CpuIdReply();
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        const auto it = cpuidLeaves.find(leaf);
+        return (it != cpuidLeaves.end()) ? it->second : CpuIdReply();
     }
 
     Backend backend(Space) const override { return Backend::Module; }
@@ -1279,6 +1281,163 @@ void testR10Wave2CliRegressions() {
                            ossNull, nullFactory) == 3);
 }
 
+void seedCliMockBrand(MockAmdHardware &hw, const std::string &brand) {
+    char buf[48];
+    std::memset(buf, 0, sizeof(buf));
+    const std::size_t n = std::min<std::size_t>(brand.size(), sizeof(buf));
+    for (std::size_t i = 0; i < n; ++i) buf[i] = brand[i];
+    for (unsigned leafIdx = 0; leafIdx < 3u; ++leafIdx) {
+        CpuIdReply rep;
+        for (unsigned w = 0; w < 4u; ++w) {
+            const std::size_t off = static_cast<std::size_t>(leafIdx * 16u + w * 4u);
+            rep.words[w] =
+                static_cast<std::uint32_t>(static_cast<unsigned char>(buf[off + 0u])) |
+                (static_cast<std::uint32_t>(static_cast<unsigned char>(buf[off + 1u])) << 8) |
+                (static_cast<std::uint32_t>(static_cast<unsigned char>(buf[off + 2u])) << 16) |
+                (static_cast<std::uint32_t>(static_cast<unsigned char>(buf[off + 3u])) << 24);
+        }
+        hw.cpuidLeaves[0x80000002u + leafIdx] = rep;
+    }
+}
+
+void testR11Zen5CliRegressions() {
+    MockAmdHardware hw;
+    unsigned calls = 0;
+
+    // 1. Live detect: Granite Ridge 9950X (1Ah/44h + PCI 1022:14d8, SMT-off 16P/16L)
+    hw.hostPciId = 0x14d81022u;
+    hw.cpuidLeaves[0x00000000u].words[0] = 0x10u;
+    hw.cpuidLeaves[0x00000000u].words[1] = 0x68747541u;
+    hw.cpuidLeaves[0x00000000u].words[3] = 0x69746e65u;
+    hw.cpuidLeaves[0x00000000u].words[2] = 0x444d4163u;
+    hw.cpuidLeaves[0x00000001u].words[0] = 0x00b40f40u; // Family 0x1A, Model 0x44, Stepping 0
+    hw.cpuidLeaves[0x80000000u].words[0] = 0x80000028u;
+    seedCliMockBrand(hw, "AMD Ryzen 9 9950X 16-Core Processor             ");
+    hw.cpuidLeaves[0x80000008u].words[0] = 0x00003030u;
+    hw.cpuidLeaves[0x80000008u].words[2] = 15u;         // 16 logical threads
+    hw.cpuidLeaves[0x8000001eu].words[1] = 0x00000000u; // 1 thread/core (SMT off)
+
+    const std::string jGranite = invokeD06(hw, {"r9-amd-oc", "detect", "--json"}, 0, &calls);
+    assert(calls == 1u);
+    assert(jGranite.find("\"is_amd\":true") != std::string::npos);
+    assert(jGranite.find("\"is_granite\":true") != std::string::npos);
+    assert(jGranite.find("\"is_raphael\":false") != std::string::npos);
+    assert(jGranite.find("\"cpu_family\":26") != std::string::npos);
+    assert(jGranite.find("\"cpu_model\":68") != std::string::npos);
+    assert(jGranite.find("\"cpu_brand\":\"AMD Ryzen 9 9950X 16-Core Processor\"") != std::string::npos);
+#ifndef __linux__
+    assert(jGranite.find("\"logical_cpus\":16") != std::string::npos);
+    assert(jGranite.find("\"physical_cores\":16") != std::string::npos);
+    assert(jGranite.find("\"ccx_count\":2") != std::string::npos);
+#endif
+
+    // Offline detect capture with Granite Ridge cpuid_1_eax (deterministic on all OSes!)
+    TempFileGuard grCap("detect_granite.json",
+                        "{\"pci_id\":\"0x14d81022\",\"cpuid_1_eax\":\"0x00b40f40\","
+                        "\"cpu_brand\":\"AMD Ryzen 9 9950X 16-Core Processor\","
+                        "\"logical_cpus\":16,\"physical_cores\":16}");
+    const std::string jGrCap = invokeD06(hw, {"r9-amd-oc", "detect", "--capture", grCap.path}, 0, &calls);
+    assert(calls == 0u);
+    assert(jGrCap.find("\"is_granite\":true") != std::string::npos);
+    assert(jGrCap.find("\"is_raphael\":false") != std::string::npos);
+    assert(jGrCap.find("\"logical_cpus\":16") != std::string::npos);
+    assert(jGrCap.find("\"physical_cores\":16") != std::string::npos);
+    assert(jGrCap.find("\"ccx_count\":2") != std::string::npos);
+
+    // Shimada Peak TR5 (1Ah + 1022:14a4)
+    hw.hostPciId = 0x14a41022u;
+    const std::string jShimada = invokeD06(hw, {"r9-amd-oc", "detect", "--json"}, 0, &calls);
+    assert(jShimada.find("\"is_shimada\":true") != std::string::npos);
+    assert(jShimada.find("\"is_tr5\":true") != std::string::npos);
+    assert(jShimada.find("\"is_raphael\":false") != std::string::npos);
+    assert(jShimada.find("\"is_granite\":false") != std::string::npos);
+
+    // 2. Live percore-cppc & amdvf live-msr & clkstretch on Family 0x1A (physical 9950X MSRs)
+    hw.hostPciId = 0x14d81022u;
+    hw.msrs[MockAmdHardware::msrKey(0u, 0xc0010064u)] = UINT64_C(0x800000004ab44438);
+    hw.msrs[MockAmdHardware::msrKey(0u, 0xc00102b3u)] = (0x80u << 24) | (166u << 8) | 166u;
+    hw.msrs[MockAmdHardware::msrKey(0u, 0xc0010293u)] = UINT64_C(0x00000040002e8438);
+    hw.msrs[MockAmdHardware::msrKey(0u, 0x000000e7u)] = 1000u;
+    hw.msrs[MockAmdHardware::msrKey(0u, 0x000000e8u)] = 900u;
+
+    const std::string jCppcZ5 = invokeD06(hw, {"r9-amd-oc", "percore-cppc", "--cpu", "0"}, 0, &calls);
+    assert(calls == 1u);
+    assert(jCppcZ5.find("\"p0_freq_mhz\":5400") != std::string::npos);
+    assert(jCppcZ5.find("\"freq_mhz\":5375") != std::string::npos);
+
+    const std::string jVfZ5 = invokeD06(hw, {"r9-amd-oc", "amdvf", "--op", "live-msr", "--cpu", "0"}, 0, &calls);
+    assert(calls == 1u);
+    assert(jVfZ5.find("\"is_zen5\":true") != std::string::npos);
+    assert(jVfZ5.find("\"freq_mhz\":5400") != std::string::npos);
+    assert(jVfZ5.find("\"vid_mv\":1175") != std::string::npos);
+
+    const std::string jClkZ5 = invokeD06(hw, {"r9-amd-oc", "clkstretch", "--cpu", "0"}, 0, &calls);
+    assert(calls == 1u);
+    assert(jClkZ5.find("\"sample_count\":1") != std::string::npos);
+    {
+        capture_json::Parser clkParser(jClkZ5, 65536u, 4096u);
+        const capture_json::Json clkRoot = clkParser.parse();
+        double avgStretch = 0.0;
+        assert(R9CliOptions::parseDouble(clkRoot.at("data").at("average_stretch_mhz").text, avgStretch));
+        assert(std::fabs(avgStretch - 540.0) < 0.5);
+    }
+
+    // 3. Offline --zen5 flag on percore-cppc decode-p0 & amdvf decode-msr
+    const std::string jDecP0Z5 = invokeD06(
+        hw, {"r9-amd-oc", "percore-cppc", "--op", "decode-p0",
+             "--msr-p0", "0x800000004ab44438", "--zen5"}, 0, &calls);
+    assert(calls == 0u);
+    assert(jDecP0Z5.find("\"is_zen5\":true") != std::string::npos);
+    assert(jDecP0Z5.find("\"p0_freq_mhz\":5400") != std::string::npos);
+
+    const std::string jDecP0Z4 = invokeD06(
+        hw, {"r9-amd-oc", "percore-cppc", "--op", "decode-p0",
+             "--msr-p0", "0x800000004ab44438"}, 0, &calls);
+    assert(calls == 0u);
+    assert(jDecP0Z4.find("\"is_zen5\":false") != std::string::npos);
+    assert(jDecP0Z4.find("\"p0_freq_mhz\":2800") != std::string::npos);
+
+    invokeD06(hw, {"r9-amd-oc", "percore-cppc", "--op", "decode-p0",
+                   "--msr-p0", "0x800000004ab44000", "--zen5"}, 3, &calls);
+    assert(calls == 0u);
+
+    const std::string jDecMsrZ5 = invokeD06(
+        hw, {"r9-amd-oc", "amdvf", "--op", "decode-msr",
+             "--msr", "0x00000040002e8438", "--zen5"}, 0, &calls);
+    assert(calls == 0u);
+    assert(jDecMsrZ5.find("\"is_zen5\":true") != std::string::npos);
+    assert(jDecMsrZ5.find("\"freq_mhz\":5400") != std::string::npos);
+    assert(jDecMsrZ5.find("\"vid_mv\":1175") != std::string::npos);
+
+    const std::string jDecMsrZ4 = invokeD06(
+        hw, {"r9-amd-oc", "amdvf", "--op", "decode-msr",
+             "--msr", "0x00000040002e8438"}, 0, &calls);
+    assert(calls == 0u);
+    assert(jDecMsrZ4.find("\"is_zen5\":false") != std::string::npos);
+    assert(jDecMsrZ4.find("\"freq_mhz\":2800") != std::string::npos);
+    assert(jDecMsrZ4.find("\"vid_mv\":1175") != std::string::npos);
+
+    invokeD06(hw, {"r9-amd-oc", "amdvf", "--op", "decode-msr",
+                   "--msr", "0x00000040002e8000", "--zen5"}, 3, &calls);
+    assert(calls == 0u);
+
+    // 4. Switch bus to Raphael (Family 0x19, Model 0x61 + PCI 1022:14d8) -> Zen 4 paths preserved!
+    hw.cpuidLeaves[0x00000001u].words[0] = 0x00a60f12u;
+    const std::string jRaph = invokeD06(hw, {"r9-amd-oc", "detect", "--json"}, 0, &calls);
+    assert(jRaph.find("\"is_raphael\":true") != std::string::npos);
+    assert(jRaph.find("\"is_granite\":false") != std::string::npos);
+    assert(jRaph.find("\"cpu_family\":25") != std::string::npos);
+    assert(jRaph.find("\"cpu_model\":97") != std::string::npos);
+
+    const std::string jCppcZ4 = invokeD06(hw, {"r9-amd-oc", "percore-cppc", "--cpu", "0"}, 0, &calls);
+    assert(jCppcZ4.find("\"p0_freq_mhz\":2800") != std::string::npos);
+
+    const std::string jVfZ4 = invokeD06(hw, {"r9-amd-oc", "amdvf", "--op", "live-msr", "--cpu", "0"}, 0, &calls);
+    assert(jVfZ4.find("\"is_zen5\":false") != std::string::npos);
+    assert(jVfZ4.find("\"freq_mhz\":2800") != std::string::npos);
+    assert(jVfZ4.find("\"vid_mv\":1175") != std::string::npos);
+}
+
 } // namespace
 
 int main() {
@@ -1295,6 +1454,7 @@ int main() {
     testGraniteAuditSubcommand();
     testTr5FallbackSubcommand();
     testR10Wave2CliRegressions();
-    std::cout << "r9_d06_cli_test: ALL 11 SUBCOMMANDS + APPLY GATES + HONESTY INVARIANTS + R10 WAVE 2 REGRESSIONS PASSED\n";
+    testR11Zen5CliRegressions();
+    std::cout << "r9_d06_cli_test: ALL 11 SUBCOMMANDS + APPLY GATES + HONESTY INVARIANTS + R10 WAVE 2 + R11 ZEN 5 REGRESSIONS PASSED\n";
     return 0;
 }

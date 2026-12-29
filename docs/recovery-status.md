@@ -1,5 +1,13 @@
 # 功能还原状态
 
+## R11 首次物理机（X870E + Ryzen 9 9950X）只读验证与 8 项实机修复（2026-12-29）
+
+在 `v2.0.1-r10` 于物理 **ASUS ProArt X870E-CREATOR WIFI（BIOS 2604）+ AMD Ryzen 9 9950X（`1Ah/44h`, Ubuntu 24.04 `6.8.0-31-generic`）** 首次完成 DKMS 编译签名加载（`/dev/mydev`）与全模块只读实测后，R11 针对实机暴露的 8 项差异完成了 ELF 对照与全链路修复，详见 **[R11 X870E + 9950X 实机诊断与修复记录](r11-live-x870e-hardware-fixes.md)**：
+
+- **VRM2206（ASP2206 @ `0x86`）与 AMD FCH-SMB 通道**：新增 `R8Vrm2206`（`0x0e`/`0x089e`，双轨 VCore/VSOC + Page 0 `READ_POUT` 2 W/LSB）、`R8AmdFchSmbTransport`（`RW_MMIO_AMD` `0xFED80300` -> `0x0B00`/`0x0B20`）与零构造 I/O 的 `ensureAmdFchSmb()`，并增强 Linux `/dev/i2c-*` `SMBus PIIX4` 自动优选，彻底消除 D04 `vrmread`/`vrmread-am5` 与 D10 DDR5（`spd-read`/`pmic-read`）在 AMD 主板上误触 Intel `0xefa0` 导致的 `-EIO`/`-EBUSY`（GUI 控件与 CLI 保持 1:1 对齐）。
+- **Zen 5 识别与 12-bit FID 修复**：`detectAmdPlatformContext()` 结合 CPUID `Family 0x1A` 区分 Granite Ridge 与 Raphael、读取品牌串与真实物理核数（含 SMT 关闭 16P/16L）；`percore-cppc`、`amdvf`、`clkstretch` 对 Zen 5 启用 `(raw & 0xFFF) * 5 MHz` 解码（修正 `5400 MHz` 错算为 `2800 MHz`）。
+- **SMU `98.87.0` 只读 PM 探测、EC-SMBus NACK 与文档收口**：`amd_pm_native.cpp` 只读路径支持 BIOS `2604` SMU `0x00625700` 进入严格 PM 表版本与长度核验（所有写路径和 `same_boot_verified=false`/`mp5_commit_verified=false`/`runtime_write_enabled=false` 不变）；`pollEcSmbReady()` 拦截 NACK `0x90` 返回 `-ENXIO`；`whea_monitor` 改为数值排序；修复 `README.md` 3 处过时快速上手命令；`port/abi/*`、`port/hal/*`、`port/kmod/*` 零改动。
+
 ## R10 深度 REA、235 函数 Ghidra 闭环、4,764 向量锁步与真 Qt5 CI（2026-12-26）
 
 R10 在 R9 13 域全量对齐与 `v2.0.1-r9` 预发布基础上，完成六条深度离线逆向与质量工程主线，详见 **[R10 深度 REA、真 Qt5 CI 与锁步验证总览](r10-deep-rea-verification.md)**：

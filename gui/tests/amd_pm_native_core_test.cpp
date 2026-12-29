@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "amd_pm_native.h"
 #include "amd_pm_native_fixture.h"
+#include "amd_granite_pm_fixture.h"
 #include <cassert>
 #include <chrono>
 #include <iostream>
@@ -179,9 +180,89 @@ void ccdMappingFaultsAndCancel() {
         assert(r.error == -ECANCELED && !r.mappingValid && r.firmwareCcdIds.empty() && r.snapshot.raw.empty());
     }
 }
+struct GraniteTest {
+    granite_pm_fixture::Device *d = new granite_pm_fixture::Device;
+    HardwareService service{std::unique_ptr<HardwareBackend>(d)};
+    AmdPmNativeRead run(const AmdPmOptions &options = {}, const std::atomic<bool> *cancel = nullptr, bool map = false) {
+        AmdPmNativeRead r;
+        const int e = service.transaction([&](HardwareSession &s) { r = readGranitePmNative(s, 130, options, map); return r.error; }, 10000, cancel);
+        if (e) r.error = e;
+        return r;
+    }
+};
+void graniteSmuVersions() {
+    // Granite Ridge SMU 98.87.0 (0x00625700) succeeds read-only capture on exact known Granite PM tables.
+    for (const auto &layout : amdGranitePmLayouts()) {
+        GraniteTest t;
+        t.d->smuVersion = 0x00625700u;
+        t.d->version = layout.version;
+        t.d->size = unsigned(layout.bytes);
+        t.d->bytes = granite_pm_fixture::bytes(unsigned(layout.bytes));
+        const auto r = t.run();
+        assert(!r.error && r.graniteRidge && r.phase == AmdPmNativePhase::Complete);
+        assert(r.smuVersion == 0x00625700u && r.version == layout.version && r.reportedBytes == layout.bytes);
+        assert(r.metadataValid && r.addressValid && r.transferAttempted && r.transferAccepted && r.metadataRechecked);
+        assert(r.bytesRead == layout.bytes && r.snapshot.graniteRidge && r.snapshot.raw == t.d->bytes);
+        assert(t.d->messages == std::vector<std::uint32_t>({2, 5, 4, 3, 5, 4, 2}) && !t.d->wrongCpu);
+        for (const auto &request : t.d->requests) if (request.space == Space::Memory) assert(!request.write);
+        const auto nativeJson = amdPmNativeJson(r);
+        assert(nativeJson.find("\"platform\":\"granite-ridge\"") != std::string::npos);
+        assert(nativeJson.find("\"smu_version\":\"0x00625700\"") != std::string::npos);
+        assert(nativeJson.find("\"tuning_settings_requested\":false") != std::string::npos);
+    }
+    // SMU 98.87.0 + unknown PM table version reports version & reportedBytes and fails -ENOTSUP with no buffer.
+    {
+        GraniteTest t;
+        t.d->smuVersion = 0x00625700u;
+        t.d->version = 0x00620305u;
+        t.d->size = 2500u;
+        const auto r = t.run();
+        assert(r.error == -ENOTSUP && r.graniteRidge && r.phase == AmdPmNativePhase::Version);
+        assert(r.smuVersion == 0x00625700u && r.version == 0x00620305u && r.reportedBytes == 2500u);
+        assert(!r.metadataValid && !r.addressValid && !r.transferAttempted && !r.metadataRechecked && !r.bytesRead);
+        assert(r.snapshot.error == -ENOTSUP && r.snapshot.graniteRidge && r.snapshot.raw.empty() && r.snapshot.fields.empty());
+        assert(t.d->messages == std::vector<std::uint32_t>({2, 5}) && !t.d->memoryReads);
+        const auto nativeJson = amdPmNativeJson(r);
+        assert(nativeJson.find("\"smu_version\":\"0x00625700\"") != std::string::npos);
+        assert(nativeJson.find("\"version\":\"0x00620305\"") != std::string::npos);
+        assert(nativeJson.find("\"reported_bytes\":2500") != std::string::npos);
+        assert(amdPmJson(r.snapshot).find("\"platform\":\"granite-ridge\"") != std::string::npos);
+    }
+    // SMU 98.87.0 + known PM table version with mismatched byte size reports metadata and fails -EMSGSIZE.
+    {
+        GraniteTest t;
+        t.d->smuVersion = 0x00625700u;
+        t.d->version = 0x00620205u;
+        t.d->size = 2456u;
+        const auto r = t.run();
+        assert(r.error == -EMSGSIZE && r.graniteRidge && r.phase == AmdPmNativePhase::Version);
+        assert(r.smuVersion == 0x00625700u && r.version == 0x00620205u && r.reportedBytes == 2456u);
+        assert(!r.metadataValid && !r.transferAttempted && !t.d->memoryReads && r.snapshot.raw.empty() && r.snapshot.graniteRidge);
+    }
+    // Unknown Granite Ridge SMU versions fail -ENOTSUP at phase == Version before packet(5).
+    for (std::uint32_t badSmu : {0x00625300u, 0x00625401u, 0x00625800u, 0x00732e00u}) {
+        GraniteTest t;
+        t.d->smuVersion = badSmu;
+        const auto r = t.run();
+        assert(r.error == -ENOTSUP && r.graniteRidge && r.phase == AmdPmNativePhase::Version);
+        assert(r.smuVersion == badSmu && !r.version && !r.reportedBytes);
+        assert(!r.metadataValid && !r.transferAttempted && !r.metadataRechecked && !t.d->memoryReads);
+        assert(r.snapshot.error == -ENOTSUP && r.snapshot.graniteRidge && r.snapshot.raw.empty() && r.snapshot.fields.empty());
+        assert(t.d->messages == std::vector<std::uint32_t>({2}));
+    }
+    // Exact SMU version identity across capture: never mix 98.84.0 and 98.87.0.
+    for (unsigned dir = 0; dir < 2; ++dir) {
+        GraniteTest t;
+        t.d->smuVersion = dir ? 0x00625700u : 0x00625400u;
+        t.d->smuVersionAfter = dir ? 0x00625400u : 0x00625700u;
+        const auto r = t.run();
+        assert(r.error == -EAGAIN && r.graniteRidge && r.phase == AmdPmNativePhase::Recheck);
+        assert(!r.metadataRechecked && r.snapshot.graniteRidge && r.snapshot.raw.empty() && r.snapshot.fields.empty());
+    }
+}
 }
 int main() {
     layoutsAndPackets(); validation(); metadataAndBounds(); accessFaults(); rejectedAndChanged(); cancellation(); partialDecode();
-    ccdMapping(); ccdMappingRejected(); ccdMappingFaultsAndCancel();
-    std::cout << "10 AMD native PM scenario groups passed\n";
+    ccdMapping(); ccdMappingRejected(); ccdMappingFaultsAndCancel(); graniteSmuVersions();
+    std::cout << "11 AMD native PM scenario groups passed\n";
 }

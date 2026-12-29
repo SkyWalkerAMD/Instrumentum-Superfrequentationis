@@ -3,6 +3,7 @@
 #include "bounded_json.h"
 #include "hardware.h"
 #include "r8_bus_vrm.h"
+#include "r9_live_transport.h"
 
 #ifdef NDEBUG
 #undef NDEBUG
@@ -1236,7 +1237,10 @@ void testCheckVrmAndFactory() {
         env0e.probeMap[0x86] = R8BusProbeStatus::Hit;
         env0e.setReg32(0x86, 0, 0x99, 0x00000002u);
         r = checkVrm(env0e, env0e, legCtx);
-        assert(r.error == 0 && r.vrmCode == 0x0eu && env0e.stopDepth == 0);
+        assert(r.error == 0 && r.vrmCode == 0x0eu &&
+               r.typeId == R8VrmFactory::TypeVrm2206 &&
+               r.family == R8VrmFamily::Vrm2206 &&
+               env0e.stopDepth == 0);
 
         MockVrmEnv env0d;
         env0d.probeMap[0xc2] = R8BusProbeStatus::Hit;
@@ -1346,6 +1350,10 @@ void testCheckVrmAndFactory() {
     assert(c2308 && c2308->family() == R8VrmFamily::Vrm2308 && c2308->address() == 0x80);
     auto c1356 = R8VrmFactory::createByTypeId(R8VrmFactory::TypeVrm1356, deps);
     assert(c1356 && c1356->family() == R8VrmFamily::Vrm1356 && c1356->address() == 0x40);
+    auto c2206 = R8VrmFactory::createByTypeId(R8VrmFactory::TypeVrm2206, deps);
+    assert(c2206 && c2206->family() == R8VrmFamily::Vrm2206 && c2206->address() == 0x86);
+    auto c2206ByCode = R8VrmFactory::createByVrmCode(0x0eu, deps);
+    assert(c2206ByCode && c2206ByCode->family() == R8VrmFamily::Vrm2206 && c2206ByCode->address() == 0x86);
     assert(!R8VrmFactory::createByTypeId(0x9999u, deps));
 }
 
@@ -1885,6 +1893,362 @@ void testBusVrmPanelActions() {
     }
 }
 
+// ===========================================================================
+// Group 8: R8Vrm2206 (TypeVrm2206 = 0x089e, vrmCode = 0x0e, addr 0x86)
+// ===========================================================================
+void testVrm2206() {
+    // 8a. Factory null guard + default address + setAddress + selectLoop bounds.
+    {
+        R8VrmFactoryDeps emptyDeps;
+        assert(!R8VrmFactory::createByTypeId(R8VrmFactory::TypeVrm2206, emptyDeps));
+        assert(!R8VrmFactory::createByVrmCode(0x0eu, emptyDeps));
+
+        MockVrmEnv env;
+        R8Vrm2206 vrm(&env, &env);
+        assert(vrm.family() == R8VrmFamily::Vrm2206);
+        assert(vrm.address() == 0x86u);
+        assert(vrm.voutExponent() == -9 && !vrm.isVoutModeCalibrated());
+        assert(vrm.selectLoop(2u) == -EINVAL);
+        assert(vrm.selectLoop(1u) == 0 && vrm.currentLoop() == 1u && env.currentPage[0x86u] == 1u);
+        assert(env.stopDepth == 0u);
+
+        vrm.setAddress(0x88u);
+        assert(vrm.address() == 0x88u);
+        assert(vrm.selectLoop(0u) == 0 && env.currentPage[0x88u] == 0u);
+    }
+
+    // 8b. Lazy VOUT_MODE calibration (default -9 when unseeded, cached once, explicit recalibration).
+    {
+        MockVrmEnv env;
+        env.setReg16(0x86u, 0u, 0x8bu, 0x0266u); // 614 * 2^-9 * 1000 = 1199.21875 mV
+        R8Vrm2206 vrm(&env, &env);
+
+        // First READ_VOUT lazily reads reg 0x20 (unseeded 0 -> fallback -9).
+        const auto v1 = vrm.readWord(0x8bu);
+        assert(v1.error == 0 && vrm.isVoutModeCalibrated() && vrm.voutExponent() == -9);
+        assert(approxEqual(v1.scaledValue, 1199.21875));
+        unsigned modeReads = 0;
+        for (const auto &t : env.trace) {
+            if (t.op == "rd8" && t.cmd == 0x20u) ++modeReads;
+        }
+        assert(modeReads == 1u);
+
+        // Second READ_VOUT must NOT re-read VOUT_MODE 0x20.
+        const auto v2 = vrm.readWord(0x8bu);
+        assert(v2.error == 0 && approxEqual(v2.scaledValue, 1199.21875));
+        modeReads = 0;
+        for (const auto &t : env.trace) {
+            if (t.op == "rd8" && t.cmd == 0x20u) ++modeReads;
+        }
+        assert(modeReads == 1u);
+
+        // Explicit calibrateVoutMode with VOUT_MODE = 0x16 (5-bit signed exp = -10).
+        env.setReg8(0x86u, 0u, 0x20u, 0x16u);
+        assert(vrm.calibrateVoutMode() == 0 && vrm.voutExponent() == -10);
+        // Upper bits above 0x3ff masked per ELF `and edx, 0x3ff`: 0xfc00 | 921 -> 921 * 2^-10 * 1000 = 899.4140625 mV.
+        env.setReg16(0x86u, 0u, 0x8bu, static_cast<std::uint16_t>(0xfc00u | 921u));
+        const auto v3 = vrm.getVout(1u);
+        assert(v3.error == 0 && approxEqual(v3.scaledValue, 899.4140625));
+
+        // Positive 5-bit exponent: VOUT_MODE = 0x01 (+1) -> 1 * 2^1 * 1000 = 2000.0 mV.
+        env.setReg8(0x86u, 0u, 0x20u, 0x01u);
+        assert(vrm.calibrateVoutMode() == 0 && vrm.voutExponent() == 1);
+        env.setReg16(0x86u, 0u, 0x8bu, 0x0001u);
+        assert(approxEqual(vrm.readWord(0x8bu).scaledValue, 2000.0));
+        assert(env.stopDepth == 0u);
+    }
+
+    // 8c. Full dual-loop PMBus telemetry parity (including loop 0 vs loop 1 POUT, VIN, ELF 0x8e/0x93 & 0x89/0x97 fallback).
+    {
+        MockVrmEnv env;
+        env.setReg8(0x86u, 0u, 0x20u, 0x17u); // exp = -9
+
+        // Loop 0 (page 0) telemetry
+        env.setReg16(0x86u, 0u, 0x8bu, 512u); // 1000.0 mV
+        env.setReg16(0x86u, 0u, 0x8cu, static_cast<std::uint16_t>((29u << 11) | 200u)); // Linear11: 200 * 2^-3 = 25.0 A
+        env.setReg16(0x86u, 0u, 0x96u, static_cast<std::uint16_t>(0xe000u | 125u)); // Loop 0 POUT: (125 & 0x3ff) * 2 = 250.0 W
+        env.setReg16(0x86u, 0u, 0x8du, 64u); // Linear11: 64 * 2^0 = 64.0 C
+
+        // Loop 1 (page 1) telemetry
+        env.setReg16(0x86u, 1u, 0x8bu, 640u); // 1250.0 mV
+        env.setReg16(0x86u, 1u, 0x8cu, static_cast<std::uint16_t>((30u << 11) | 120u)); // Linear11: 120 * 2^-2 = 30.0 A
+        env.setReg16(0x86u, 1u, 0x96u, static_cast<std::uint16_t>((30u << 11) | 100u)); // Loop 1 POUT: Linear11 = 25.0 W!
+        env.setReg16(0x86u, 1u, 0x8du, static_cast<std::uint16_t>((31u << 11) | 115u)); // Linear11: 115 * 2^-1 = 57.5 C
+
+        // Shared page-0 input telemetry: VIN (0x88), ELF IIN ([+0x1cc]=0x8e), ELF PIN ([+0x1ce]=0x93)
+        env.setReg16(0x86u, 0u, 0x88u, static_cast<std::uint16_t>((28u << 11) | 192u)); // 192 * 2^-4 * 1000 = 12000.0 mV
+        env.setReg16(0x86u, 0u, 0x8eu, static_cast<std::uint16_t>(0x8000u | 22u)); // 22 A
+        env.setReg16(0x86u, 0u, 0x93u, static_cast<std::uint16_t>(0x8000u | 260u)); // 260 W
+
+        R8Vrm2206 vrm(&env, &env);
+        env.ecStoppedAtOp.clear();
+
+        assert(vrm.selectLoop(0u) == 0);
+        assert(approxEqual(vrm.readWord(0x8bu).scaledValue, 1000.0));
+        assert(approxEqual(vrm.readWord(0x8cu).scaledValue, 25.0));
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 250.0));
+        assert(approxEqual(vrm.readWord(0x8du).scaledValue, 64.0));
+
+        assert(vrm.selectLoop(1u) == 0);
+        assert(approxEqual(vrm.readWord(0x8bu).scaledValue, 1250.0));
+        assert(approxEqual(vrm.readWord(0x8cu).scaledValue, 30.0));
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 25.0)); // Linear11 on loop 1!
+        assert(approxEqual(vrm.readWord(0x8du).scaledValue, 57.5));
+
+        // Even while loop 1 is selected, VIN / IIN / PIN read from page 0!
+        assert(approxEqual(vrm.readWord(0x88u).scaledValue, 12000.0));
+        assert(approxEqual(vrm.readWord(0x8eu).scaledValue, 22.0));
+        assert(approxEqual(vrm.readWord(0x89u).scaledValue, 22.0)); // prefers ELF 0x8e
+        assert(approxEqual(vrm.readWord(0x93u).scaledValue, 260.0));
+        assert(approxEqual(vrm.readWord(0x97u).scaledValue, 260.0)); // prefers ELF 0x93
+        assert(approxEqual(vrm.getVin(2u).scaledValue, 12000.0));
+        assert(approxEqual(vrm.getIin(2u).scaledValue, 22.0));
+        assert(approxEqual(vrm.getPin(2u).scaledValue, 260.0));
+
+        // Standard PMBus 0x89/0x97 fallback when ELF 0x8e/0x93 are zero.
+        env.setReg16(0x86u, 0u, 0x8eu, 0u);
+        env.setReg16(0x86u, 0u, 0x89u, 18u);
+        env.setReg16(0x86u, 0u, 0x93u, 0u);
+        env.setReg16(0x86u, 0u, 0x97u, 215u);
+        assert(approxEqual(vrm.readWord(0x89u).scaledValue, 18.0));
+        assert(approxEqual(vrm.readWord(0x97u).scaledValue, 215.0));
+
+        // writeByte/writeWord passthrough, readVcore, readOcp, and disableOcp(1).
+        assert(vrm.writeByte(0x00u, 0x00u).error == 0 && vrm.currentLoop() == 0u);
+        assert(vrm.writeWord(0x21u, 171u).error == 0); // 171*5 + 245 = 1100 mV
+        assert(approxEqual(vrm.readVcore(1u).scaledValue, 1100.0));
+        env.setReg16(0x86u, 2u, 0x09u, 0x2805u); // hi=0x28=40 -> 40*8 = 320 A
+        env.setReg16(0x86u, 2u, 0x19u, 0x3201u); // hi=0x32=50 -> 50*2 = 100 A
+        assert(approxEqual(vrm.readOcp(1u).scaledValue, 320.0));
+        assert(approxEqual(vrm.readOcp(2u).scaledValue, 100.0));
+
+        env.setReg16(0x86u, 0u, 0xc3u, 0x0010u);
+        const auto disRes = vrm.disableOcp(1u);
+        assert(disRes.error == 0 && disRes.writeAttempted);
+        assert(env.getReg16(0x86u, 0u, 0xc3u) == 0x0012u);
+        assert(env.getReg16(0x86u, 2u, 0x02u) == 0xffffu);
+        assert(env.getReg16(0x86u, 2u, 0x09u) == 0xff05u);
+        assert(vrm.disableOcp(2u).error == -EINVAL);
+        assert(vrm.readDword(0x01u).error == -ENOTSUP);
+        assert(vrm.writeDword(0x01u, 0u).error == -ENOTSUP);
+        assert(vrm.writeSvidCmd(0u, 0x33u, 0u).error == -ENOTSUP);
+
+        // Every single bus operation ran under balanced EC arbitration!
+        for (bool stopped : env.ecStoppedAtOp) assert(stopped);
+        assert(env.stopDepth == 0u && env.stopWrites == env.startWrites);
+    }
+}
+
+// ===========================================================================
+// Group 9: R8AmdFchSmbTransport (RW_MMIO_AMD PIIX4 Port I/O) & R9 Bundle Wiring
+// ===========================================================================
+void testAmdFchSmbTransport() {
+    // 9a. PCI 0:20.0 discovery + MMIO 0xFED80300 SmbusAsfIoBase resolution + fallback.
+    {
+        MockLowLevelBus bus;
+        R8AmdFchSmbConfig cfg;
+
+        // Non-AMD vendor -> -ENODEV.
+        bus.pci[MockLowLevelBus::pciKey(0u, 0x14u, 0u, 0x00u)] = 0x7f238086u;
+        assert(R8AmdFchSmbTransport::discover(bus, cfg) == -ENODEV);
+
+        // Absent PCI device (0xffffffff) -> -ENODEV.
+        bus.pci[MockLowLevelBus::pciKey(0u, 0x14u, 0u, 0x00u)] = 0xffffffffu;
+        assert(R8AmdFchSmbTransport::discover(bus, cfg) == -ENODEV);
+
+        // AMD 1022:790b with MMIO 0xFED80300 encoding ioBase 0x1200.
+        bus.pci[MockLowLevelBus::pciKey(0u, 0x14u, 0u, 0x00u)] = 0x790b1022u;
+        bus.mem[0xfed80300ULL] = 0x00001201ULL;
+        assert(R8AmdFchSmbTransport::discover(bus, cfg) == 0);
+        assert(cfg.pciDeviceId == 0x790bu && cfg.ioBase == 0x1200u);
+
+        // AMD 1022:780b with zero / invalid MMIO -> fallback 0x0B00.
+        bus.pci[MockLowLevelBus::pciKey(0u, 0x14u, 0u, 0x00u)] = 0x780b1022u;
+        bus.mem[0xfed80300ULL] = 0x00000000ULL;
+        assert(R8AmdFchSmbTransport::discover(bus, cfg) == 0);
+        assert(cfg.pciDeviceId == 0x780bu && cfg.ioBase == 0x0b00u);
+
+        bus.mem[0xfed80300ULL] = 0xffffffffULL;
+        assert(R8AmdFchSmbTransport::discover(bus, cfg) == 0);
+        assert(cfg.ioBase == 0x0b00u);
+    }
+
+    // 9b. PIIX4 Port I/O protocol: st==0xFF, probeAddress (Hit/Miss/BusError), byte/word/block/txRx.
+    {
+        MockLowLevelBus bus;
+        R8AmdFchSmbConfig cfg;
+        cfg.ioBase = 0x0b00u;
+        cfg.maxBusyPolls = 4u;
+        cfg.maxDonePolls = 4u;
+        cfg.pollDelayUs = 10u;
+        R8AmdFchSmbTransport smb(bus, cfg);
+        R8BusStatus diag;
+
+        // Absent hardware port (0xFF) -> immediate BusError / -ENODEV.
+        bus.io[0x0b00u] = 0xffu;
+        assert(smb.probeAddress(0x50u, &diag) == R8BusProbeStatus::BusError && diag.error == -ENODEV);
+        std::uint8_t b = 0xaau;
+        assert(smb.readByte(0x50u, 0x01u, b, &diag) == -ENODEV && b == 0u);
+
+        // probeAddress Hit (idle 0x00 -> INTR 0x02).
+        bus.ioSeq[0x0b00u] = {0x00u, 0x02u};
+        bus.ioSeqIdx.clear();
+        assert(smb.probeAddress(0xa0u, &diag) == R8BusProbeStatus::Hit && diag.error == 0);
+        assert(bus.io[0x0b04u] == 0xa1u); // (0xa0 & 0xfe) | 1
+        assert(bus.io[0x0b03u] == 0x00u); // reg 0x00
+        assert(bus.io[0x0b02u] == 0x48u); // (ByteData=2 << 2) | START=0x40
+        assert(bus.io[0x0b00u] == 0x1eu); // status cleared
+
+        // probeAddress Miss (DEV_ERR 0x04 -> -ENXIO -> Miss).
+        bus.ioSeq[0x0b00u] = {0x00u, 0x04u};
+        bus.ioSeqIdx.clear();
+        assert(smb.probeAddress(0xa2u, &diag) == R8BusProbeStatus::Miss && diag.error == -ENXIO);
+
+        // probeAddress BusError (BUS_ERR 0x08 -> -EIO -> BusError; timeout -> -ETIMEDOUT -> BusError).
+        bus.ioSeq[0x0b00u] = {0x00u, 0x08u};
+        bus.ioSeqIdx.clear();
+        assert(smb.probeAddress(0xa2u, &diag) == R8BusProbeStatus::BusError && diag.error == -EIO);
+
+        bus.ioSeq[0x0b00u] = {0x00u, 0x01u, 0x01u, 0x01u, 0x01u};
+        bus.ioSeqIdx.clear();
+        assert(smb.probeAddress(0xa2u, &diag) == R8BusProbeStatus::BusError && diag.error == -ETIMEDOUT);
+
+        // readByte / writeByte (with busy wait before idle + completion after 1 busy poll).
+        bus.ioSeq[0x0b00u] = {0x01u, 0x00u, 0x01u, 0x02u};
+        bus.ioSeqIdx.clear();
+        bus.io[0x0b05u] = 0x5cu;
+        assert(smb.readByte(0xa0u, 0x12u, b, &diag) == 0 && b == 0x5cu);
+        assert(bus.io[0x0b04u] == 0xa1u && bus.io[0x0b03u] == 0x12u && bus.io[0x0b02u] == 0x48u);
+
+        bus.ioSeq[0x0b00u] = {0x00u, 0x02u};
+        bus.ioSeqIdx.clear();
+        assert(smb.writeByte(0xa0u, 0x13u, 0x7eu, &diag) == 0);
+        assert(bus.io[0x0b04u] == 0xa0u && bus.io[0x0b03u] == 0x13u &&
+               bus.io[0x0b05u] == 0x7eu && bus.io[0x0b02u] == 0x48u);
+
+        // readWord / writeWord (proto=3 -> 0x4c, little-endian DAT0/DAT1).
+        bus.ioSeq[0x0b00u] = {0x00u, 0x02u};
+        bus.ioSeqIdx.clear();
+        bus.io[0x0b05u] = 0x34u;
+        bus.io[0x0b06u] = 0x12u;
+        std::uint16_t w = 0;
+        assert(smb.readWord(0x86u, 0x8bu, w, &diag) == 0 && w == 0x1234u);
+        assert(bus.io[0x0b02u] == 0x4cu);
+
+        bus.ioSeq[0x0b00u] = {0x00u, 0x02u};
+        bus.ioSeqIdx.clear();
+        assert(smb.writeWord(0x86u, 0x21u, 0xabcdU, &diag) == 0);
+        assert(bus.io[0x0b05u] == 0xcdu && bus.io[0x0b06u] == 0xabu && bus.io[0x0b02u] == 0x4cu);
+
+        // readBlock / writeBlock (proto=5 -> 0x54, FIFO via +7, bounds & count checks).
+        const std::uint8_t blkCmd = 0x99u;
+        std::uint8_t blkOut[4] = {};
+        assert(smb.readBlock(0x86u, &blkCmd, 1u, blkOut, 0u, &diag) == -EINVAL);
+        assert(smb.readBlock(0x86u, &blkCmd, 1u, blkOut, 33u, &diag) == -EINVAL);
+
+        bus.ioSeq[0x0b00u] = {0x00u, 0x02u};
+        bus.ioSeq[0x0b07u] = {0x11u, 0x22u, 0x33u, 0x44u};
+        bus.ioSeqIdx.clear();
+        assert(smb.readBlock(0x86u, &blkCmd, 1u, blkOut, 4u, &diag) == 0);
+        assert(bus.io[0x0b02u] == 0x54u);
+        assert(blkOut[0] == 0x11u && blkOut[1] == 0x22u && blkOut[2] == 0x33u && blkOut[3] == 0x44u);
+
+        // Oversized block count from device rejected cleanly with -EMSGSIZE and zeroed buffer.
+        bus.ioSeq[0x0b00u] = {0x00u, 0x02u};
+        bus.ioSeq[0x0b05u] = {8u};
+        bus.ioSeqIdx.clear();
+        assert(smb.readBlock(0x86u, &blkCmd, 1u, blkOut, 4u, &diag) == -EMSGSIZE);
+        assert(blkOut[0] == 0u && blkOut[3] == 0u);
+        bus.ioSeq.erase(0x0b05u);
+
+        const std::uint8_t wrBlk[4] = {0xdeu, 0xadu, 0xbeu, 0xefu};
+        bus.ioSeq[0x0b00u] = {0x00u, 0x02u};
+        bus.ioSeqIdx.clear();
+        bus.ioLog.clear();
+        assert(smb.writeBlock(0x86u, &blkCmd, 1u, wrBlk, 4u, &diag) == 0);
+        std::vector<std::uint8_t> blkWrites;
+        for (const auto &op : bus.ioLog) {
+            if (op.write && op.port == 0x0b07u) blkWrites.push_back(static_cast<std::uint8_t>(op.value));
+        }
+        assert(blkWrites == std::vector<std::uint8_t>({0xdeu, 0xadu, 0xbeu, 0xefu}));
+
+        // txRx: Send Byte (proto=1 -> 0x44), Receive Byte, and Word read via txRx.
+        bus.ioSeq[0x0b00u] = {0x00u, 0x02u};
+        bus.ioSeqIdx.clear();
+        const std::uint8_t sendCmd = 0x55u;
+        assert(smb.txRx(0xa0u, &sendCmd, 1u, nullptr, 0u, &diag) == 0);
+        assert(bus.io[0x0b02u] == 0x44u && bus.io[0x0b03u] == 0x55u);
+
+        bus.ioSeq[0x0b00u] = {0x00u, 0x02u};
+        bus.ioSeqIdx.clear();
+        bus.io[0x0b05u] = 0x99u;
+        std::uint8_t rx1 = 0;
+        assert(smb.txRx(0xa0u, nullptr, 0u, &rx1, 1u, &diag) == 0 && rx1 == 0x99u);
+        assert(bus.io[0x0b02u] == 0x44u && bus.io[0x0b04u] == 0xa1u);
+
+        assert(smb.resetController() == 0 && bus.io[0x0b00u] == 0x1eu);
+    }
+
+    // 9c. R9LiveTransportBundle wiring: zero-IO default, enableAmdFchSmb, autoDiscoverAmdFchSmb, ensureAmdFchSmb.
+    {
+        auto mockBus = std::make_shared<MockLowLevelBus>();
+
+        // 1. Default config performs ZERO hardware I/O and leaves amdFchSmb null.
+        const R9LiveTransportBundle defBundle = makeR9LiveTransportBundleFromBus(mockBus);
+        assert(mockBus->pciLog.empty() && mockBus->memLog.empty() && mockBus->ioLog.empty());
+        assert(!defBundle.hasAmdFchSmb && !defBundle.amdFchSmb && !defBundle.amdFchSmbConcrete);
+
+        // 2. enableAmdFchSmb = true instantiates with ZERO hardware I/O.
+        R9LiveTransportConfig enCfg;
+        enCfg.enableAmdFchSmb = true;
+        enCfg.amdFchSmbConfig.ioBase = 0x0c00u;
+        const R9LiveTransportBundle enBundle = makeR9LiveTransportBundleFromBus(mockBus, enCfg);
+        assert(mockBus->pciLog.empty());
+        assert(enBundle.hasAmdFchSmb && enBundle.amdFchSmb && enBundle.amdFchSmbConcrete);
+        assert(enBundle.amdFchSmbConcrete->config().ioBase == 0x0c00u);
+
+        // 3. autoDiscoverAmdFchSmb = true on non-AMD bus does NOT fail bundle creation.
+        mockBus->pci[MockLowLevelBus::pciKey(0u, 0x14u, 0u, 0x00u)] = 0x7f238086u;
+        R9LiveTransportConfig autoCfg;
+        autoCfg.autoDiscoverAmdFchSmb = true;
+        const R9LiveTransportBundle intelBundle = makeR9LiveTransportBundleFromBus(mockBus, autoCfg);
+        assert(intelBundle.hasLowLevel() && !intelBundle.hasAmdFchSmb && !intelBundle.amdFchSmb);
+
+        // 4. autoDiscoverAmdFchSmb = true on AMD bus resolves ioBase and survives bundle destruction.
+        mockBus->pci[MockLowLevelBus::pciKey(0u, 0x14u, 0u, 0x00u)] = 0x790b1022u;
+        mockBus->mem[0xfed80300ULL] = 0x00001401ULL;
+        std::shared_ptr<R8SmbusI2cTransport> detachedFch;
+        {
+            const R9LiveTransportBundle amdBundle = makeR9LiveTransportBundleFromBus(mockBus, autoCfg);
+            assert(amdBundle.hasAmdFchSmb && amdBundle.amdFchSmb && amdBundle.amdFchSmbConcrete);
+            assert(amdBundle.amdFchSmbConcrete->config().ioBase == 0x1400u);
+            detachedFch = amdBundle.amdFchSmb;
+        }
+        assert(detachedFch->resetController() == 0 && mockBus->io[0x1400u] == 0x1eu);
+
+        // 5. ensureAmdFchSmb(): fails cleanly on Intel, lazily attaches on AMD, idempotent, safe lifetime.
+        R9LiveTransportBundle lazyBundle = makeR9LiveTransportBundleFromBus(mockBus);
+        mockBus->pci[MockLowLevelBus::pciKey(0u, 0x14u, 0u, 0x00u)] = 0x7f238086u;
+        int err = 0;
+        assert(!ensureAmdFchSmb(lazyBundle, &err) && err == -ENODEV && !lazyBundle.hasAmdFchSmb);
+
+        mockBus->pci[MockLowLevelBus::pciKey(0u, 0x14u, 0u, 0x00u)] = 0x790b1022u;
+        mockBus->mem[0xfed80300ULL] = 0x00001601ULL;
+        const std::size_t pciBefore = mockBus->pciLog.size();
+        assert(ensureAmdFchSmb(lazyBundle, &err) && err == 0 && lazyBundle.hasAmdFchSmb);
+        assert(lazyBundle.amdFchSmbConcrete->config().ioBase == 0x1600u);
+        const std::size_t pciAfterFirst = mockBus->pciLog.size();
+        assert(pciAfterFirst > pciBefore);
+        // Second call is idempotent (zero additional PCI reads).
+        assert(ensureAmdFchSmb(lazyBundle, &err) && err == 0);
+        assert(mockBus->pciLog.size() == pciAfterFirst);
+
+        std::shared_ptr<R8SmbusI2cTransport> detachedLazy = lazyBundle.amdFchSmb;
+        lazyBundle = R9LiveTransportBundle{};
+        assert(detachedLazy->resetController() == 0 && mockBus->io[0x1600u] == 0x1eu);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1897,6 +2261,8 @@ int main() {
     testVrm2825Vrm2901AndVrm1356();
     testDynamicFreqController();
     testBusVrmPanelActions();
-    std::cout << "r8_bus_vrm core: 9 scenario groups passed\n";
+    testVrm2206();
+    testAmdFchSmbTransport();
+    std::cout << "r8_bus_vrm core: 11 scenario groups passed\n";
     return 0;
 }

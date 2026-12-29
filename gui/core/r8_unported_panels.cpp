@@ -322,8 +322,11 @@ int pollEcSmbReady(R8EcTransport &ec, R8Clock &clock,
             pollsOut += polls;
             return rc;
         }
-        if ((status & 0x80u) != 0) {
+        if ((status & 0x80u) != 0u) {
             pollsOut += polls + 1u;
+            if ((status & 0x1Fu) != 0u) {
+                return ((status & 0x10u) != 0u) ? -ENXIO : -EIO;
+            }
             if (polls == 50u) {
                 retriedAt50Out = true;
                 return 1;
@@ -2618,7 +2621,12 @@ int r8EcSmbReadByte(R8EcTransport &ec, R8Clock &clock,
             stats->retriedAtPoll50 = retried;
         }
         if (rc != 0) return rc;
-        return ec.readEcRamByte(0, 0x04, out);
+        rc = ec.readEcRamByte(0, 0x04, out);
+        if (rc != 0) {
+            out = 0;
+            return rc;
+        }
+        return 0;
     }
     return -ETIMEDOUT;
 }
@@ -2768,7 +2776,10 @@ int r8EcSmbReadBlock(R8EcTransport &ec, R8Clock &clock,
         if (rc != 0) return rc;
         for (std::size_t i = 0; i < len; ++i) {
             rc = ec.readEcRamByte(0, static_cast<std::uint8_t>(0x04u + i), buf[i]);
-            if (rc != 0) return rc;
+            if (rc != 0) {
+                std::memset(buf, 0, len);
+                return rc;
+            }
         }
         return 0;
     }
@@ -2866,6 +2877,20 @@ const std::array<R8Am5TunerFlagMeta, 11> &r8Am5TunerFlagsMeta() {
     return kFlags;
 }
 
+namespace {
+
+std::string formatAm5TunerSmbDetail(const char *opDesc,
+                                    const R8Am5TunerFieldMeta &field,
+                                    int rc) {
+    if (rc == -ENXIO) {
+        return std::string("ECSMB ") + opDesc + " NACK (device absent at 0x" +
+               formatHexByte2(field.smbAddr) + ") on " + field.label;
+    }
+    return std::string("ECSMB ") + opDesc + " failed on " + field.label;
+}
+
+} // namespace
+
 R8Am5TunersController::R8Am5TunersController(R8EcTransport *ec, R8Clock *clock)
     : ec_(ec), clock_(clock) {}
 
@@ -2877,16 +2902,17 @@ R8Am5TunersOpResult R8Am5TunersController::refresh() {
         return res;
     }
 
+    R8Am5TunersState state;
     const auto &fields = r8Am5TunerFieldsMeta();
     for (std::size_t i = 0; i < 8; ++i) {
         std::uint8_t raw = 0;
         const int rc = r8EcSmbReadByte(*ec_, *clock_, fields[i].smbAddr, fields[i].smbReg, raw);
         if (rc != 0) {
             res.error = rc;
-            res.detail = std::string("ECSMB read failed on ") + fields[i].label;
+            res.detail = formatAm5TunerSmbDetail("read", fields[i], rc);
             return res;
         }
-        res.state.values[i] = r8Am5TunersDecodeSignedMag(raw);
+        state.values[i] = r8Am5TunersDecodeSignedMag(raw);
     }
 
     {
@@ -2895,24 +2921,28 @@ R8Am5TunersOpResult R8Am5TunersController::refresh() {
         if (rc != 0) {
             res.error = rc;
             res.detail = "Failed to engage EC[0,0x28] mux";
-            return res;
-        }
-        for (std::size_t i = 8; i < 11; ++i) {
-            std::uint8_t raw = 0;
-            rc = r8EcSmbReadByte(*ec_, *clock_, fields[i].smbAddr, fields[i].smbReg, raw);
-            if (rc != 0) {
-                res.error = rc;
-                res.detail = std::string("ECSMB muxed read failed on ") + fields[i].label;
-                return res;
+        } else {
+            for (std::size_t i = 8; i < 11; ++i) {
+                std::uint8_t raw = 0;
+                rc = r8EcSmbReadByte(*ec_, *clock_, fields[i].smbAddr, fields[i].smbReg, raw);
+                if (rc != 0) {
+                    res.error = rc;
+                    res.detail = formatAm5TunerSmbDetail("muxed read", fields[i], rc);
+                    break;
+                }
+                state.values[i] = r8Am5TunersDecodeSignedMag(raw);
             }
-            res.state.values[i] = r8Am5TunersDecodeSignedMag(raw);
+            if (res.error == 0) {
+                rc = mux.restore();
+                if (rc != 0) {
+                    res.error = rc;
+                    res.detail = "Failed to restore EC[0,0x28] mux";
+                }
+            }
         }
-        rc = mux.restore();
-        if (rc != 0) {
-            res.error = rc;
-            res.detail = "Failed to restore EC[0,0x28] mux";
-            return res;
-        }
+    }
+    if (res.error != 0) {
+        return res;
     }
 
     std::uint8_t b5c = 0, b5d = 0;
@@ -2928,16 +2958,17 @@ R8Am5TunersOpResult R8Am5TunersController::refresh() {
         res.detail = "Failed to read EC[2,0x5D]";
         return res;
     }
-    res.state.rawReg5c = b5c;
-    res.state.rawReg5d = b5d;
+    state.rawReg5c = b5c;
+    state.rawReg5d = b5d;
 
     const auto &flags = r8Am5TunerFlagsMeta();
     for (std::size_t i = 0; i < flags.size(); ++i) {
         const std::uint8_t regVal = (flags[i].ecPage2Reg == 0x5Cu) ? b5c : b5d;
         const bool bitSet = (regVal & flags[i].bitMask) != 0;
-        res.state.flags[i] = flags[i].inverted ? !bitSet : bitSet;
+        state.flags[i] = flags[i].inverted ? !bitSet : bitSet;
     }
 
+    res.state = state;
     res.error = 0;
     return res;
 }
@@ -2968,7 +2999,7 @@ R8Am5TunersOpResult R8Am5TunersController::apply(const R8Am5TunersState &desired
         const int rc = r8EcSmbWriteByte(*ec_, *clock_, fields[i].smbAddr, fields[i].smbReg, enc);
         if (rc != 0) {
             res.error = rc;
-            res.detail = std::string("ECSMB write failed on ") + fields[i].label;
+            res.detail = formatAm5TunerSmbDetail("write", fields[i], rc);
             return res;
         }
     }
@@ -2979,23 +3010,27 @@ R8Am5TunersOpResult R8Am5TunersController::apply(const R8Am5TunersState &desired
         if (rc != 0) {
             res.error = rc;
             res.detail = "Failed to engage EC[0,0x28] mux";
-            return res;
-        }
-        for (std::size_t i = 8; i < 11; ++i) {
-            const std::uint8_t enc = r8Am5TunersEncodeSignedMag(desired.values[i]);
-            rc = r8EcSmbWriteByte(*ec_, *clock_, fields[i].smbAddr, fields[i].smbReg, enc);
-            if (rc != 0) {
-                res.error = rc;
-                res.detail = std::string("ECSMB muxed write failed on ") + fields[i].label;
-                return res;
+        } else {
+            for (std::size_t i = 8; i < 11; ++i) {
+                const std::uint8_t enc = r8Am5TunersEncodeSignedMag(desired.values[i]);
+                rc = r8EcSmbWriteByte(*ec_, *clock_, fields[i].smbAddr, fields[i].smbReg, enc);
+                if (rc != 0) {
+                    res.error = rc;
+                    res.detail = formatAm5TunerSmbDetail("muxed write", fields[i], rc);
+                    break;
+                }
+            }
+            if (res.error == 0) {
+                rc = mux.restore();
+                if (rc != 0) {
+                    res.error = rc;
+                    res.detail = "Failed to restore EC[0,0x28] mux";
+                }
             }
         }
-        rc = mux.restore();
-        if (rc != 0) {
-            res.error = rc;
-            res.detail = "Failed to restore EC[0,0x28] mux";
-            return res;
-        }
+    }
+    if (res.error != 0) {
+        return res;
     }
 
     std::uint8_t cur5d = 0;
@@ -3211,6 +3246,7 @@ R8Am5VrmOpResult R8Am5VrmController::initialize() {
         return res;
     }
 
+    std::uint8_t rawVoutMode = voutModeRaw_;
     {
         R8EcArbitrationGuard guard(ec_, &res.resumeError);
         if (guard.acquireError() != 0) {
@@ -3220,12 +3256,15 @@ R8Am5VrmOpResult R8Am5VrmController::initialize() {
         }
         int rc = r8EcSmbWriteByte(*ec_, *clock_, config_.address, 0x00u, 0x00u);
         if (rc == 0) {
-            rc = r8EcSmbReadByte(*ec_, *clock_, config_.address, 0x20u, voutModeRaw_);
+            rc = r8EcSmbReadByte(*ec_, *clock_, config_.address, 0x20u, rawVoutMode);
         }
         res.error = rc;
     }
     if (res.error != 0) {
-        res.detail = "VOUT_MODE read failed";
+        res.detail = (res.error == -ENXIO)
+            ? ("VRM192C NACK (device absent at 0x" + formatHexByte2(config_.address) +
+               ") during VOUT_MODE read")
+            : "VOUT_MODE read failed";
         return res;
     }
     if (res.resumeError != 0) {
@@ -3234,6 +3273,7 @@ R8Am5VrmOpResult R8Am5VrmController::initialize() {
         return res;
     }
 
+    voutModeRaw_ = rawVoutMode;
     voutExponent_ = r8Vrm192cDecodeExponent(voutModeRaw_);
     calibrated_ = true;
     return refresh();
@@ -3251,6 +3291,8 @@ R8Am5VrmOpResult R8Am5VrmController::refresh() {
         return res;
     }
 
+    R8Am5VrmRailState vcore;
+    R8Am5VrmRailState vsoc;
     {
         R8EcArbitrationGuard guard(ec_, &res.resumeError);
         if (guard.acquireError() != 0) {
@@ -3258,15 +3300,25 @@ R8Am5VrmOpResult R8Am5VrmController::refresh() {
             res.detail = "stopEc() failed before refresh";
             return res;
         }
-        int rc = readSingleRail(0x00u, res.state.vcore);
-        if (rc == 0) rc = readSingleRail(0x01u, res.state.vsoc);
+        int rc = readSingleRail(0x00u, vcore);
+        if (rc == 0) rc = readSingleRail(0x01u, vsoc);
         res.error = rc;
     }
 
-    if (res.error == 0 && res.resumeError != 0) {
+    if (res.error != 0) {
+        res.detail = (res.error == -ENXIO)
+            ? ("VRM192C NACK (device absent at 0x" + formatHexByte2(config_.address) +
+               ") during refresh")
+            : "VRM192C refresh failed";
+        return res;
+    }
+    if (res.resumeError != 0) {
         res.error = res.resumeError;
         res.detail = "startEc() failed after refresh";
+        return res;
     }
+    res.state.vcore = vcore;
+    res.state.vsoc = vsoc;
     return res;
 }
 
@@ -3340,7 +3392,10 @@ R8Am5VrmOpResult R8Am5VrmController::applyRail(int railIndex, const R8Am5VrmRail
     }
 
     if (res.error != 0) {
-        res.detail = "VRM192C rail write failed";
+        res.detail = (res.error == -ENXIO)
+            ? ("VRM192C NACK (device absent at 0x" + formatHexByte2(config_.address) +
+               ") during rail write")
+            : "VRM192C rail write failed";
         return res;
     }
     if (res.resumeError != 0) {

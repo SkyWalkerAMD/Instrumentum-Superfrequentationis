@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "r9_live_transport.h"
 #include "r9_parity_catalog.h"
+#include "../platform/linux_r9_devices.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cassert>
 #include <cerrno>
@@ -11,6 +13,7 @@
 #include <set>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 using namespace octool::core;
@@ -454,6 +457,166 @@ void testParityCatalogInvariants() {
     assert(listR9ParityByDomain("D99").empty());
 }
 
+void testSelectPreferredLinuxSmbusAdapter() {
+    using octool::platform::selectPreferredLinuxSmbusAdapter;
+    using octool::platform::linuxI2cSmbusAddr8ToAddr7;
+
+    // 1. Empty list and negative-only lists return -1.
+    const std::vector<std::pair<int, std::string> > empty;
+    assert(selectPreferredLinuxSmbusAdapter(empty, true) == -1);
+    assert(selectPreferredLinuxSmbusAdapter(empty, false) == -1);
+
+    const std::vector<std::pair<int, std::string> > negativeOnly = {
+        std::make_pair(-1, std::string("SMBus PIIX4 adapter port 0 at 0b00")),
+        std::make_pair(-2, std::string("SMBus I801 adapter at efa0"))
+    };
+    assert(selectPreferredLinuxSmbusAdapter(negativeOnly, true) == -1);
+    assert(selectPreferredLinuxSmbusAdapter(negativeOnly, false) == -1);
+
+    // 2. GPU DDC / DP-AUX / non-SMBus only -> -1 (never corrupt monitor EDID / GPU I2C).
+    const std::vector<std::pair<int, std::string> > gpuOnly = {
+        std::make_pair(0, std::string("AMDGPU DM i2c hw bus 0")),
+        std::make_pair(1, std::string("AMDGPU DM aux hw bus 0")),
+        std::make_pair(2, std::string("NVIDIA i2c adapter 0 at 1:00.0")),
+        std::make_pair(3, std::string("i915 gmbus dpb")),
+        std::make_pair(4, std::string("AUX A/DDI A/PHY A")),
+        std::make_pair(5, std::string("Synopsys DesignWare I2C adapter"))
+    };
+    assert(selectPreferredLinuxSmbusAdapter(gpuOnly, true) == -1);
+    assert(selectPreferredLinuxSmbusAdapter(gpuOnly, false) == -1);
+
+    // 3. AMD FCH PIIX4: port 0 beats port 2, port 1 / AUX / 0b20, and GPU DDC adapters.
+    const std::vector<std::pair<int, std::string> > amdHost = {
+        std::make_pair(0, std::string("AMDGPU DM i2c hw bus 0")),
+        std::make_pair(1, std::string("AMDGPU DM aux hw bus 0")),
+        std::make_pair(2, std::string("NVIDIA i2c adapter 1 at 1:00.0")),
+        std::make_pair(3, std::string("SMBus PIIX4 adapter port 1 at 0b20")),
+        std::make_pair(4, std::string("SMBus PIIX4 adapter port 2 at 0b00")),
+        std::make_pair(5, std::string("SMBus PIIX4 adapter AUX at 0b20")),
+        std::make_pair(6, std::string("SMBus PIIX4 adapter port 0 at 0b00"))
+    };
+    assert(selectPreferredLinuxSmbusAdapter(amdHost, true) == 6);
+
+    // 4. AMD PIIX4 without "port 0": generic PIIX4 at 0b00 beats AUX / 0b20.
+    const std::vector<std::pair<int, std::string> > amdNoPort0 = {
+        std::make_pair(0, std::string("AMDGPU DM i2c hw bus 0")),
+        std::make_pair(1, std::string("SMBus PIIX4 adapter AUX at 0b20")),
+        std::make_pair(2, std::string("SMBus PIIX4 adapter at 0b20")),
+        std::make_pair(3, std::string("SMBus PIIX4 adapter at 0b00"))
+    };
+    assert(selectPreferredLinuxSmbusAdapter(amdNoPort0, true) == 3);
+
+    // 5. AMD PIIX4 tie-break: lowest bus index wins among equal-priority port 0 adapters.
+    const std::vector<std::pair<int, std::string> > amdTie = {
+        std::make_pair(9, std::string("SMBus PIIX4 adapter port 0 at 0b00")),
+        std::make_pair(4, std::string("SMBus PIIX4 adapter port 0 at 0b00")),
+        std::make_pair(7, std::string("SMBus PIIX4 adapter port 0 at 0b00"))
+    };
+    assert(selectPreferredLinuxSmbusAdapter(amdTie, true) == 4);
+
+    // 6. Intel PCH I801: beats i915 gmbus, DP AUX, GPU DDC, and secondary iSMT.
+    const std::vector<std::pair<int, std::string> > intelHost = {
+        std::make_pair(0, std::string("i915 gmbus dpb")),
+        std::make_pair(1, std::string("DPDDC-A")),
+        std::make_pair(2, std::string("NVIDIA i2c adapter 0 at 1:00.0")),
+        std::make_pair(3, std::string("SMBus iSMT adapter at 0000:00:12.0")),
+        std::make_pair(7, std::string("SMBus I801 adapter at efa0"))
+    };
+    assert(selectPreferredLinuxSmbusAdapter(intelHost, false) == 7);
+
+    // 7. Mixed PIIX4 + I801 honors preferAmd flag.
+    const std::vector<std::pair<int, std::string> > mixedVendors = {
+        std::make_pair(2, std::string("SMBus I801 adapter at efa0")),
+        std::make_pair(5, std::string("SMBus PIIX4 adapter port 0 at 0b00"))
+    };
+    assert(selectPreferredLinuxSmbusAdapter(mixedVendors, true) == 5);
+    assert(selectPreferredLinuxSmbusAdapter(mixedVendors, false) == 2);
+
+    // 8. Cross-vendor fallback still finds SMBus when preferred vendor is absent.
+    const std::vector<std::pair<int, std::string> > intelOnly = {
+        std::make_pair(0, std::string("i915 gmbus dpb")),
+        std::make_pair(4, std::string("SMBus I801 adapter at f040"))
+    };
+    assert(selectPreferredLinuxSmbusAdapter(intelOnly, true) == 4);
+
+    // 9. 8-bit shifted SMBus address -> 7-bit Linux I2C slave address conversion.
+    std::uint8_t addr7 = 0u;
+    assert(linuxI2cSmbusAddr8ToAddr7(0xA0u, addr7) == 0 && addr7 == 0x50u); // DDR5 SPD
+    assert(linuxI2cSmbusAddr8ToAddr7(0x90u, addr7) == 0 && addr7 == 0x48u); // DDR5 PMIC
+    assert(linuxI2cSmbusAddr8ToAddr7(0x60u, addr7) == 0 && addr7 == 0x30u); // VRM / SPD WP
+    assert(linuxI2cSmbusAddr8ToAddr7(0x20u, addr7) == 0 && addr7 == 0x10u); // Low VRM / I3C
+    assert(linuxI2cSmbusAddr8ToAddr7(0x06u, addr7) == 0 && addr7 == 0x03u); // Min valid 7-bit
+    assert(linuxI2cSmbusAddr8ToAddr7(0xEEu, addr7) == 0 && addr7 == 0x77u); // Max valid 7-bit
+    assert(linuxI2cSmbusAddr8ToAddr7(0x04u, addr7) == -EINVAL && addr7 == 0u);
+    assert(linuxI2cSmbusAddr8ToAddr7(0xF0u, addr7) == -EINVAL && addr7 == 0u);
+}
+
+void testLinuxMachinecheckNumericOrdering() {
+    using octool::platform::compareLinuxMachinecheckNames;
+    using octool::platform::comparePrefixedNumericEntryNames;
+    using octool::platform::sortLinuxMachinecheckNames;
+
+    // 1. 16-core machinecheck0..15 scrambled in lexicographical order sorts numerically.
+    std::vector<std::string> entries = {
+        "machinecheck0", "machinecheck1", "machinecheck10", "machinecheck11",
+        "machinecheck12", "machinecheck13", "machinecheck14", "machinecheck15",
+        "machinecheck2", "machinecheck3", "machinecheck4", "machinecheck5",
+        "machinecheck6", "machinecheck7", "machinecheck8", "machinecheck9"
+    };
+    sortLinuxMachinecheckNames(entries);
+    assert(entries.size() == 16u);
+    for (unsigned i = 0u; i < 16u; ++i) {
+        assert(entries[i] == ("machinecheck" + std::to_string(i)));
+    }
+
+    // 2. Explicit machinecheck2 before machinecheck10 check & strict weak ordering.
+    assert(compareLinuxMachinecheckNames("machinecheck2", "machinecheck10"));
+    assert(!compareLinuxMachinecheckNames("machinecheck10", "machinecheck2"));
+    assert(!compareLinuxMachinecheckNames("machinecheck2", "machinecheck2"));
+
+    // 3. Mixed numeric + non-numeric names: numeric ascending first, then lexicographical.
+    std::vector<std::string> mixed = {
+        "machinecheck_z",
+        "machinecheck10",
+        "machinecheck",
+        "machinecheck2",
+        "machinecheck_a",
+        "machinecheck0",
+        "machinecheck100",
+        "machinecheck02"
+    };
+    sortLinuxMachinecheckNames(mixed);
+    const std::vector<std::string> expected = {
+        "machinecheck0",
+        "machinecheck02",
+        "machinecheck2",
+        "machinecheck10",
+        "machinecheck100",
+        "machinecheck",
+        "machinecheck_a",
+        "machinecheck_z"
+    };
+    assert(mixed == expected);
+
+    // Verify full irreflexivity & asymmetry across all pairs in `mixed`.
+    for (std::size_t i = 0; i < mixed.size(); ++i) {
+        assert(!compareLinuxMachinecheckNames(mixed[i], mixed[i]));
+        for (std::size_t j = i + 1u; j < mixed.size(); ++j) {
+            assert(compareLinuxMachinecheckNames(mixed[i], mixed[j]));
+            assert(!compareLinuxMachinecheckNames(mixed[j], mixed[i]));
+        }
+    }
+
+    // 4. EDAC mc0..mc12 numeric sorting uses the same prefixed comparator.
+    std::vector<std::string> edacMcs = {"mc10", "mc2", "mc0", "mc1", "mc12"};
+    std::sort(edacMcs.begin(), edacMcs.end(),
+              [](const std::string &a, const std::string &b) {
+                  return comparePrefixedNumericEntryNames(a, b, "mc");
+              });
+    const std::vector<std::string> expectedMcs = {"mc0", "mc1", "mc2", "mc10", "mc12"};
+    assert(edacMcs == expectedMcs);
+}
+
 } // namespace
 
 int main() {
@@ -463,6 +626,8 @@ int main() {
     testCallbackBusThreadSafety();
     testLiveTransportBundleAndLifetime();
     testParityCatalogInvariants();
+    testSelectPreferredLinuxSmbusAdapter();
+    testLinuxMachinecheckNumericOrdering();
     std::cout << "r9_foundation_core_test: ALL PASS ("
               << listR9ParityEntries().size() << " parity entries across 13 domains)\n";
     return 0;

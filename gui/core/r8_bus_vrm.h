@@ -321,7 +321,65 @@ private:
 };
 
 // ---------------------------------------------------------------------------
-// 5. VRM Controllers (vrm2308, vrm3701, vrm2825, vrm2901, vrm1356, checkVrm & Factory)
+// 4b. AMD FCH SMBus Transport (PIIX4-compatible Port I/O, RW_MMIO_AMD 0x239b60)
+// ---------------------------------------------------------------------------
+struct R8AmdFchSmbConfig {
+    static constexpr std::uint16_t AmdVendorId = 0x1022u;
+    static constexpr std::uint16_t DefaultIoBase = 0x0b00u;
+    static constexpr std::uint32_t DefaultPmioBase = 0xfed80300u;
+    static constexpr std::size_t MaxBlockLength = 32u;
+
+    std::uint16_t ioBase = DefaultIoBase;
+    std::uint32_t pmioBase = DefaultPmioBase;
+    std::uint16_t pciDeviceId = 0u;
+    unsigned maxBusyPolls = 20u;
+    unsigned maxDonePolls = 20u;
+    std::uint32_t pollDelayUs = 1000u;
+    R8ExecutionMode mode = R8ExecutionMode::SafeHardwareWrite;
+};
+
+class R8AmdFchSmbTransport : public R8SmbusI2cTransport {
+public:
+    explicit R8AmdFchSmbTransport(R8LowLevelBus &bus,
+                                  const R8AmdFchSmbConfig &config = R8AmdFchSmbConfig());
+
+    // Discovers AMD FCH SMBus on PCI 0:20.0 (vendor 0x1022) and resolves
+    // SmbusAsfIoBase from MMIO 0xFED80300 (((val >> 8) & 0x7F) << 8), falling
+    // back to 0x0B00 when unconfigured. Returns -ENODEV on non-AMD platforms.
+    static int discover(R8LowLevelBus &bus, R8AmdFchSmbConfig &outConfig);
+
+    const R8AmdFchSmbConfig &config() const { return config_; }
+
+    int txRx(std::uint8_t address, const std::uint8_t *tx, std::size_t txLen,
+             std::uint8_t *rx, std::size_t rxLen, R8BusStatus *diag = nullptr);
+
+    R8BusProbeStatus probeAddress(std::uint8_t address, R8BusStatus *diag = nullptr) override;
+    int readByte(std::uint8_t address, std::uint8_t command,
+                 std::uint8_t &out, R8BusStatus *diag = nullptr) override;
+    int writeByte(std::uint8_t address, std::uint8_t command,
+                  std::uint8_t value, R8BusStatus *diag = nullptr) override;
+    int readWord(std::uint8_t address, std::uint8_t command,
+                 std::uint16_t &out, R8BusStatus *diag = nullptr) override;
+    int writeWord(std::uint8_t address, std::uint8_t command,
+                  std::uint16_t value, R8BusStatus *diag = nullptr) override;
+    int readBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
+                  std::uint8_t *out, std::size_t outLen, R8BusStatus *diag = nullptr) override;
+    int writeBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
+                   const std::uint8_t *data, std::size_t dataLen, R8BusStatus *diag = nullptr) override;
+    int resetController() override;
+
+private:
+    int portRead8(std::uint8_t offset, std::uint8_t &out);
+    int portWrite8(std::uint8_t offset, std::uint8_t value);
+    int waitHostIdle(R8BusStatus *diag);
+    int startAndWait(std::uint8_t proto, R8BusStatus *diag);
+
+    R8LowLevelBus &bus_;
+    R8AmdFchSmbConfig config_;
+};
+
+// ---------------------------------------------------------------------------
+// 5. VRM Controllers (vrm2206, vrm2308, vrm3701, vrm2825, vrm2901, vrm1356, checkVrm & Factory)
 // ---------------------------------------------------------------------------
 enum class R8Vrm2308BusMode {
     Ec = 0,
@@ -538,6 +596,67 @@ private:
     std::uint8_t addr_;
 };
 
+// PMBus VRM2206 controller (TypeVrm2206 = 0x089e, vrmCode = 0x0e, default addr 0x86).
+// Mirrors original ELF vrm2206 (0x3bfcb0..0x3c0f51) with safe EC arbitration.
+class R8Vrm2206 : public R8VrmController {
+public:
+    static constexpr std::uint8_t DefaultAddress = 0x86u;
+    static constexpr int DefaultVoutExponent = -9;
+
+    R8Vrm2206(R8SmbusI2cTransport *bus, R8EcTransport *ec,
+              std::uint8_t addr = DefaultAddress,
+              R8ExecutionMode mode = R8ExecutionMode::SafeHardwareWrite);
+
+    R8VrmFamily family() const override { return R8VrmFamily::Vrm2206; }
+    std::uint8_t address() const override { return addr_; }
+    void setAddress(std::uint8_t addr) { addr_ = addr; }
+    R8ExecutionMode executionMode() const { return mode_; }
+    std::uint8_t currentLoop() const { return loop_; }
+    int voutExponent() const { return voutExp_; }
+    bool isVoutModeCalibrated() const { return voutModeCalibrated_; }
+
+    int initialize() { return calibrateVoutMode(); }
+    int calibrateVoutMode();
+    int selectLoop(std::uint8_t loop);
+
+    int setLoopOrPage(std::uint8_t pageOrLoop) override;
+    R8VrmTransferResult readByte(std::uint8_t reg);
+    R8VrmTransferResult writeByte(std::uint8_t reg, std::uint8_t value);
+    R8VrmTransferResult readWord(std::uint16_t reg) override;
+    R8VrmTransferResult writeWord(std::uint16_t reg, std::uint16_t value) override;
+    R8VrmTransferResult readDword(std::uint16_t reg) override;
+    R8VrmTransferResult writeDword(std::uint16_t reg, std::uint32_t value) override;
+    R8VrmTransferResult disableOcp(unsigned channel) override;
+    R8VrmTransferResult writeSvidCmd(std::uint8_t page, std::uint8_t cmd,
+                                     std::uint32_t data) override;
+
+    // Telemetry (1-based rails 1..2 -> loops 0..1).
+    R8VrmTransferResult getVout(unsigned rail = 1u);
+    R8VrmTransferResult getIout(unsigned rail = 1u);
+    R8VrmTransferResult getPout(unsigned rail = 1u);
+    R8VrmTransferResult getTemp(unsigned rail = 1u);
+    R8VrmTransferResult getVin(unsigned rail = 1u);
+    R8VrmTransferResult getIin(unsigned rail = 1u);
+    R8VrmTransferResult getPin(unsigned rail = 1u);
+
+    // Rail voltage/OCP accessors matching vrm2206::rd_vcore/rd_ocp.
+    R8VrmTransferResult readVcore(unsigned rail = 1u);
+    R8VrmTransferResult readOcp(unsigned rail = 1u);
+
+private:
+    int ensureVoutModeCalibratedLocked();
+    static double decodeVoutMv(std::uint16_t raw, int voutExp);
+    static double decodeVinMv(std::uint16_t raw);
+
+    R8SmbusI2cTransport *bus_;
+    R8EcTransport *ec_;
+    std::uint8_t addr_;
+    R8ExecutionMode mode_;
+    std::uint8_t loop_;
+    int voutExp_;
+    bool voutModeCalibrated_;
+};
+
 // checkvrm() & VRM_PARENT factory (Spec Section 5.4).
 struct R8VrmProbeContext {
     bool isStrixHalo = false;
@@ -550,8 +669,8 @@ struct R8VrmProbeContext {
 struct R8VrmCheckResult {
     int error = 0;
     int resumeError = 0;
-    std::uint8_t vrmCode = 0;  // 0x15=vrm1356, 0x16=vrm2902, 0x17=vrm3701, 0x18=vrm2825
-    std::uint16_t typeId = 0;  // 0x54c, 0xb56, 0xe76 (EC vrm3701; 0xe75 is NVL-I2C), 0xb09
+    std::uint8_t vrmCode = 0;  // 0x0e=vrm2206, 0x15=vrm1356, 0x16=vrm2902, 0x17=vrm3701, 0x18=vrm2825
+    std::uint16_t typeId = 0;  // 0x54c, 0x89e, 0xb56, 0xe76 (EC vrm3701; 0xe75 is NVL-I2C), 0xb09
     std::uint16_t mfrId = 0;
     R8VrmFamily family = R8VrmFamily::Unknown;
     R8BusProbeStatus probeStatus = R8BusProbeStatus::Miss;
@@ -575,6 +694,7 @@ struct R8VrmFactoryDeps {
 class R8VrmFactory {
 public:
     static constexpr std::uint16_t TypeVrm1356 = 0x054c;
+    static constexpr std::uint16_t TypeVrm2206 = 0x089e;
     static constexpr std::uint16_t TypeVrm2308 = 0x0904;
     static constexpr std::uint16_t TypeVrm2825 = 0x0b09;
     static constexpr std::uint16_t TypeVrm2901 = 0x0b55;

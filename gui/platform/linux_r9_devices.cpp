@@ -533,7 +533,7 @@ public:
                 if (startsWith(name, "machinecheck")) cpus.push_back(name);
             }
             ::closedir(mcDir);
-            std::sort(cpus.begin(), cpus.end());
+            sortLinuxMachinecheckNames(cpus);
             for (std::size_t i = 0; i < cpus.size(); ++i) {
                 const std::string base = "/sys/devices/system/machinecheck/" + cpus[i];
                 std::string checkInterval;
@@ -566,7 +566,10 @@ public:
                 }
             }
             ::closedir(edacDir);
-            std::sort(mcs.begin(), mcs.end());
+            std::sort(mcs.begin(), mcs.end(),
+                      [](const std::string &a, const std::string &b) {
+                          return comparePrefixedNumericEntryNames(a, b, "mc");
+                      });
             for (std::size_t i = 0; i < mcs.size(); ++i) {
                 const std::string base = "/sys/devices/system/edac/mc/" + mcs[i];
                 std::string mcName;
@@ -1260,9 +1263,41 @@ private:
 // 5. Linux /dev/i2c-N Transport (R8SmbusI2cTransport)
 //    Lazy open on first I/O call; expects OCTool 8-bit shifted slave addresses.
 // ---------------------------------------------------------------------------
+bool detectHostCpuVendorIsAmd() {
+    std::ifstream cpuinfo("/proc/cpuinfo");
+    if (!cpuinfo) return false;
+    std::string line;
+    while (std::getline(cpuinfo, line)) {
+        const std::size_t colon = line.find(':');
+        if (colon == std::string::npos) continue;
+        const std::string key = trimAscii(line.substr(0, colon));
+        if (key == "vendor_id") {
+            const std::string val = trimAscii(line.substr(colon + 1u));
+            return (val == "AuthenticAMD");
+        }
+    }
+    return false;
+}
+
 class LinuxI2cDevTransport final : public core::R8SmbusI2cTransport {
 public:
-    explicit LinuxI2cDevTransport(int busNum) : busNum_(busNum), fd_(-1) {}
+    enum class BusSelectMode {
+        ExplicitBus,
+        AutoPreferAmd,
+        AutoPreferIntel,
+        AutoDetectHost
+    };
+
+    explicit LinuxI2cDevTransport(int busNum)
+        : mode_(BusSelectMode::ExplicitBus),
+          explicitBusNum_(busNum),
+          resolvedBusNum_(busNum),
+          fd_(-1) {}
+    explicit LinuxI2cDevTransport(BusSelectMode mode)
+        : mode_(mode),
+          explicitBusNum_(-1),
+          resolvedBusNum_(-1),
+          fd_(-1) {}
     ~LinuxI2cDevTransport() override { closeFd(); }
     LinuxI2cDevTransport(const LinuxI2cDevTransport &) = delete;
     LinuxI2cDevTransport &operator=(const LinuxI2cDevTransport &) = delete;
@@ -1279,18 +1314,33 @@ public:
             if (diag) diag->error = rc;
             return core::R8BusProbeStatus::BusError;
         }
+
+        // Read-only SMBus Byte Data probe at register 0x00 (matches R8MbSmbTransport::probeAddress).
         union i2c_smbus_data data;
         std::memset(&data, 0, sizeof(data));
         struct i2c_smbus_ioctl_data args;
         std::memset(&args, 0, sizeof(args));
         args.read_write = I2C_SMBUS_READ;
         args.command = 0;
-        args.size = I2C_SMBUS_BYTE;
+        args.size = I2C_SMBUS_BYTE_DATA;
         args.data = &data;
         if (::ioctl(fd_, I2C_SMBUS, &args) == 0) {
             return core::R8BusProbeStatus::Hit;
         }
-        const int err = errno;
+        int err = errno;
+        if (err == EOPNOTSUPP) {
+            // Fallback for adapters without Read Byte Data: read-only Receive Byte.
+            std::memset(&data, 0, sizeof(data));
+            std::memset(&args, 0, sizeof(args));
+            args.read_write = I2C_SMBUS_READ;
+            args.command = 0;
+            args.size = I2C_SMBUS_BYTE;
+            args.data = &data;
+            if (::ioctl(fd_, I2C_SMBUS, &args) == 0) {
+                return core::R8BusProbeStatus::Hit;
+            }
+            err = errno;
+        }
         if (err == ENXIO || err == EREMOTEIO) {
             if (diag) diag->error = -err;
             return core::R8BusProbeStatus::Miss;
@@ -1414,11 +1464,13 @@ public:
         int rc = ensureOpen();
         if (rc != 0) { if (diag) diag->error = rc; return rc; }
 
-        const std::uint16_t addr7 = static_cast<std::uint16_t>(address >> 1u);
-        if (addr7 < 0x03u || addr7 > 0x77u) {
-            if (diag) diag->error = -EINVAL;
-            return -EINVAL;
+        std::uint8_t addr7Byte = 0u;
+        rc = linuxI2cSmbusAddr8ToAddr7(address, addr7Byte);
+        if (rc != 0) {
+            if (diag) diag->error = rc;
+            return rc;
         }
+        const std::uint16_t addr7 = static_cast<std::uint16_t>(addr7Byte);
 
         std::vector<std::uint8_t> cmdCopy;
         if (cmdLen > 0) cmdCopy.assign(cmd, cmd + cmdLen);
@@ -1445,7 +1497,34 @@ public:
         rdwr.msgs = msgs;
         rdwr.nmsgs = msgCount;
         if (::ioctl(fd_, I2C_RDWR, &rdwr) < 0) {
-            rc = -errno;
+            const int rdwrErr = errno;
+            if (rdwrErr == EOPNOTSUPP && cmdLen == 1u &&
+                outLen >= 1u && outLen <= static_cast<std::size_t>(I2C_SMBUS_BLOCK_MAX)) {
+                rc = selectSlave(address);
+                if (rc == 0) {
+                    union i2c_smbus_data sdata;
+                    std::memset(&sdata, 0, sizeof(sdata));
+                    sdata.block[0] = static_cast<std::uint8_t>(outLen);
+                    struct i2c_smbus_ioctl_data sargs;
+                    std::memset(&sargs, 0, sizeof(sargs));
+                    sargs.read_write = I2C_SMBUS_READ;
+                    sargs.command = cmd[0];
+                    sargs.size = I2C_SMBUS_I2C_BLOCK_DATA;
+                    sargs.data = &sdata;
+                    if (::ioctl(fd_, I2C_SMBUS, &sargs) == 0) {
+                        if (static_cast<std::size_t>(sdata.block[0]) >= outLen) {
+                            std::memcpy(out, &sdata.block[1], outLen);
+                            return 0;
+                        }
+                        if (out && outLen > 0) std::memset(out, 0, outLen);
+                        if (diag) diag->error = -EIO;
+                        return -EIO;
+                    }
+                    rc = -errno;
+                }
+            } else {
+                rc = -rdwrErr;
+            }
             if (out && outLen > 0) std::memset(out, 0, outLen);
             if (diag) diag->error = rc;
             return rc;
@@ -1465,11 +1544,13 @@ public:
         int rc = ensureOpen();
         if (rc != 0) { if (diag) diag->error = rc; return rc; }
 
-        const std::uint16_t addr7 = static_cast<std::uint16_t>(address >> 1u);
-        if (addr7 < 0x03u || addr7 > 0x77u) {
-            if (diag) diag->error = -EINVAL;
-            return -EINVAL;
+        std::uint8_t addr7Byte = 0u;
+        rc = linuxI2cSmbusAddr8ToAddr7(address, addr7Byte);
+        if (rc != 0) {
+            if (diag) diag->error = rc;
+            return rc;
         }
+        const std::uint16_t addr7 = static_cast<std::uint16_t>(addr7Byte);
 
         std::vector<std::uint8_t> combined;
         combined.reserve(cmdLen + dataLen);
@@ -1488,7 +1569,29 @@ public:
         rdwr.msgs = &msg;
         rdwr.nmsgs = 1u;
         if (::ioctl(fd_, I2C_RDWR, &rdwr) < 0) {
-            rc = -errno;
+            const int rdwrErr = errno;
+            if (rdwrErr == EOPNOTSUPP && cmdLen == 1u &&
+                dataLen >= 1u && dataLen <= static_cast<std::size_t>(I2C_SMBUS_BLOCK_MAX)) {
+                rc = selectSlave(address);
+                if (rc == 0) {
+                    union i2c_smbus_data sdata;
+                    std::memset(&sdata, 0, sizeof(sdata));
+                    sdata.block[0] = static_cast<std::uint8_t>(dataLen);
+                    std::memcpy(&sdata.block[1], data, dataLen);
+                    struct i2c_smbus_ioctl_data sargs;
+                    std::memset(&sargs, 0, sizeof(sargs));
+                    sargs.read_write = I2C_SMBUS_WRITE;
+                    sargs.command = cmd[0];
+                    sargs.size = I2C_SMBUS_I2C_BLOCK_DATA;
+                    sargs.data = &sdata;
+                    if (::ioctl(fd_, I2C_SMBUS, &sargs) == 0) {
+                        return 0;
+                    }
+                    rc = -errno;
+                }
+            } else {
+                rc = -rdwrErr;
+            }
             if (diag) diag->error = rc;
             return rc;
         }
@@ -1497,14 +1600,30 @@ public:
 
     int resetController() override {
         closeFd();
+        if (mode_ != BusSelectMode::ExplicitBus) {
+            resolvedBusNum_ = -1;
+        }
         return 0;
     }
 
 private:
     int ensureOpen() {
         if (fd_ >= 0) return 0;
-        if (busNum_ < 0) return -EINVAL;
-        const std::string path = "/dev/i2c-" + std::to_string(busNum_);
+        int busToOpen = explicitBusNum_;
+        if (mode_ == BusSelectMode::ExplicitBus) {
+            if (busToOpen < 0) return -EINVAL;
+        } else {
+            if (resolvedBusNum_ < 0) {
+                const bool preferAmd =
+                    (mode_ == BusSelectMode::AutoPreferAmd) ? true :
+                    (mode_ == BusSelectMode::AutoPreferIntel) ? false :
+                    detectHostCpuVendorIsAmd();
+                resolvedBusNum_ = discoverPreferredLinuxSmbusBus(preferAmd);
+            }
+            if (resolvedBusNum_ < 0) return -ENODEV;
+            busToOpen = resolvedBusNum_;
+        }
+        const std::string path = "/dev/i2c-" + std::to_string(busToOpen);
         const int fd = ::open(path.c_str(), O_RDWR | O_CLOEXEC);
         if (fd < 0) return -errno;
         fd_ = fd;
@@ -1512,10 +1631,19 @@ private:
     }
 
     int selectSlave(std::uint8_t address8) {
-        const unsigned long addr7 = static_cast<unsigned long>(address8 >> 1u);
-        if (addr7 < 0x03ul || addr7 > 0x77ul) return -EINVAL;
-        if (::ioctl(fd_, I2C_SLAVE, addr7) < 0) return -errno;
-        return 0;
+        std::uint8_t addr7Byte = 0u;
+        const int convRc = linuxI2cSmbusAddr8ToAddr7(address8, addr7Byte);
+        if (convRc != 0) return convRc;
+        const unsigned long addr7 = static_cast<unsigned long>(addr7Byte);
+        if (::ioctl(fd_, I2C_SLAVE, addr7) == 0) return 0;
+        const int err = errno;
+        if (err == EBUSY) {
+            // A kernel slave driver (e.g., spd5118 / ee1004 / jc42) may already
+            // own this address on the bus; fall back to I2C_SLAVE_FORCE while
+            // still serializing through the kernel i2c_adapter lock.
+            if (::ioctl(fd_, I2C_SLAVE_FORCE, addr7) == 0) return 0;
+        }
+        return -err;
     }
 
     void closeFd() {
@@ -1525,7 +1653,9 @@ private:
         }
     }
 
-    int busNum_;
+    BusSelectMode mode_;
+    int explicitBusNum_;
+    int resolvedBusNum_;
     int fd_;
 };
 
@@ -1774,6 +1904,44 @@ std::shared_ptr<core::R8SmbusI2cTransport> makeLinuxI2cDevTransport(int busNum) 
     return std::shared_ptr<core::R8SmbusI2cTransport>(new LinuxI2cDevTransport(busNum));
 }
 
+int discoverPreferredLinuxSmbusBus(bool preferAmd) {
+    DIR *dir = ::opendir("/sys/bus/i2c/devices");
+    if (!dir) return -1;
+    std::vector<std::pair<int, std::string> > adapters;
+    struct dirent *ent = nullptr;
+    while ((ent = ::readdir(dir)) != nullptr) {
+        const std::string entryName(ent->d_name);
+        if (!startsWith(entryName, "i2c-") || entryName.size() <= 4u) continue;
+        bool allDigits = true;
+        for (std::size_t i = 4u; i < entryName.size(); ++i) {
+            if (!std::isdigit(static_cast<unsigned char>(entryName[i]))) {
+                allDigits = false;
+                break;
+            }
+        }
+        if (!allDigits) continue;
+        int busNum = -1;
+        if (!parseIntDecimal(entryName.substr(4u), busNum) || busNum < 0) continue;
+        std::string adapterName;
+        if (readSmallFile("/sys/bus/i2c/devices/" + entryName + "/name", adapterName, 256u) == 0) {
+            adapters.push_back(std::make_pair(busNum, trimAscii(adapterName)));
+        }
+    }
+    ::closedir(dir);
+    return selectPreferredLinuxSmbusAdapter(adapters, preferAmd);
+}
+
+std::shared_ptr<core::R8SmbusI2cTransport> makeLinuxI2cSmbusTransportForHost(
+    bool preferAmd, int explicitBus) {
+    if (explicitBus >= 0) {
+        return makeLinuxI2cDevTransport(explicitBus);
+    }
+    return std::shared_ptr<core::R8SmbusI2cTransport>(
+        new LinuxI2cDevTransport(preferAmd
+            ? LinuxI2cDevTransport::BusSelectMode::AutoPreferAmd
+            : LinuxI2cDevTransport::BusSelectMode::AutoPreferIntel));
+}
+
 std::shared_ptr<core::R8SysfsTransport> makeLinuxPciSysfsTransport() {
     return std::shared_ptr<core::R8SysfsTransport>(new LinuxPciSysfsTransport());
 }
@@ -1885,6 +2053,9 @@ void attachLinuxR9Devices(core::R9LiveTransportBundle &bundle, int defaultI2cBus
     bundle.igcl = makeLinuxDlopenIgclBackend();
     if (defaultI2cBus >= 0) {
         bundle.i2cDev = makeLinuxI2cDevTransport(defaultI2cBus);
+    } else {
+        bundle.i2cDev = std::shared_ptr<core::R8SmbusI2cTransport>(
+            new LinuxI2cDevTransport(LinuxI2cDevTransport::BusSelectMode::AutoDetectHost));
     }
     bundle.pciSysfs = makeLinuxPciSysfsTransport();
     bundle.affinityBackend = makeLinuxProcessAffinityBackend();

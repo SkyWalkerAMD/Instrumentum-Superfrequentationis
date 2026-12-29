@@ -72,6 +72,9 @@ public:
           efExitCount(0),
           failAllErr(0),
           vclampMuxEnabled(false),
+          intelSmbIoCount(0),
+          fchSmbIoCount(0),
+          fchSmbForceBusError(false),
           ecBank_(0u),
           ecCmd_(0u),
           ecState_(EcIdle),
@@ -89,7 +92,13 @@ public:
           smbCmd_(0u),
           smbAddr_(0u),
           smbD0_(0u),
-          smbD1_(0u) {
+          smbD1_(0u),
+          fchSts_(0u),
+          fchCnt_(0u),
+          fchCmd_(0u),
+          fchAddr_(0u),
+          fchD0_(0u),
+          fchD1_(0u) {
         // Default Nuvoton HWM base = 0x0290 -> hwmIndexPort = 0x0295.
         sioCr_[0x28u] = 0x10u;
         sioCr_[0x60u] = 0x02u;
@@ -112,6 +121,32 @@ public:
     }
     static std::uint32_t mfrKey(std::uint8_t addr, std::uint16_t subcmd) {
         return (static_cast<std::uint32_t>(addr) << 16) | subcmd;
+    }
+    static std::uint32_t pciKey(unsigned bus, unsigned dev, unsigned fn, std::uint16_t off) {
+        return ((bus & 0xffu) << 24) | ((dev & 0x1fu) << 19) |
+               ((fn & 0x07u) << 16) | static_cast<std::uint32_t>(off);
+    }
+
+    void setPciReg(unsigned bus, unsigned dev, unsigned fn, std::uint16_t off, std::uint32_t val) {
+        pciRegs_[pciKey(bus, dev, fn, off)] = val;
+    }
+    void clearPciRegs() { pciRegs_.clear(); }
+    void setMmio32(std::uint64_t phys, std::uint32_t val) { mmioRegs_[phys] = val; }
+    void clearMmioRegs() { mmioRegs_.clear(); }
+
+    void addFchSmbDevice(std::uint8_t addr) { fchSmbPresent_.insert(addr); }
+    void setFchSmbByte(std::uint8_t addr, std::uint8_t page, std::uint8_t reg, std::uint8_t val) {
+        fchSmbPresent_.insert(addr);
+        fchSmbBytes_[devKey(addr, page, reg)] = val;
+    }
+    void setFchSmbWord(std::uint8_t addr, std::uint8_t page, std::uint8_t reg, std::uint16_t val) {
+        fchSmbPresent_.insert(addr);
+        fchSmbWords_[devKey(addr, page, reg)] = val;
+    }
+    void setEcSmbBlock(std::uint8_t addr, std::uint8_t page, std::uint8_t reg,
+                       const std::vector<std::uint8_t> &bytes) {
+        ecSmbPresent_.insert(addr);
+        ecSmbBlocks_[devKey(addr, page, reg)] = bytes;
     }
 
     void setEcByte(std::uint8_t bank, std::uint8_t off, std::uint8_t val) {
@@ -200,8 +235,20 @@ public:
             }
             return rep;
         }
+        if (req.space == Space::Memory) {
+            if (!req.write) {
+                const auto it = mmioRegs_.find(req.address);
+                rep.value = (it != mmioRegs_.end()) ? it->second : 0u;
+            } else {
+                mmioRegs_[req.address] = req.value;
+            }
+            return rep;
+        }
         if (req.space == Space::Pci) {
-            rep.value = fchPciId;
+            const std::uint32_t k = pciKey(req.bus, req.device, req.function,
+                                           static_cast<std::uint16_t>(req.address));
+            const auto it = pciRegs_.find(k);
+            rep.value = (it != pciRegs_.end()) ? it->second : fchPciId;
             return rep;
         }
         return rep;
@@ -221,6 +268,9 @@ public:
     int efExitCount;
     int failAllErr;
     bool vclampMuxEnabled;
+    int intelSmbIoCount;
+    int fchSmbIoCount;
+    bool fchSmbForceBusError;
     std::uint32_t fchPciId = 0x80861234u;
     std::vector<std::uint32_t> svidBlocks;
     std::vector<std::pair<std::uint16_t, std::uint8_t> > ioWriteLog;
@@ -299,15 +349,27 @@ private:
             }
             ecRam_[ecKey(0u, 0x01u)] = 0x80u;
         } else if (opcode == 0x0bu || opcode == 0x31u) { // RdSmbBlock / RdI2c
-            std::uint32_t d = 0u;
             if (reg == 0xceu && len == 4u) {
+                std::uint32_t d = 0u;
                 const auto it = mfrDwords_.find(mfrKey(addr, ecSmbMfrSub_[addr]));
                 if (it != mfrDwords_.end()) d = it->second;
+                ecRam_[ecKey(0u, 0x04u)] = static_cast<std::uint8_t>(d & 0xffu);
+                ecRam_[ecKey(0u, 0x05u)] = static_cast<std::uint8_t>((d >> 8) & 0xffu);
+                ecRam_[ecKey(0u, 0x06u)] = static_cast<std::uint8_t>((d >> 16) & 0xffu);
+                ecRam_[ecKey(0u, 0x07u)] = static_cast<std::uint8_t>((d >> 24) & 0xffu);
+            } else {
+                const auto bit = ecSmbBlocks_.find(devKey(addr, page, reg));
+                for (std::size_t i = 0; i < static_cast<std::size_t>(len) && i < 32u; ++i) {
+                    std::uint8_t b = 0u;
+                    if (bit != ecSmbBlocks_.end() && i < bit->second.size()) {
+                        b = bit->second[i];
+                    } else if (i == 0u) {
+                        const auto byt = ecSmbBytes_.find(devKey(addr, page, reg));
+                        if (byt != ecSmbBytes_.end()) b = byt->second;
+                    }
+                    ecRam_[ecKey(0u, static_cast<std::uint8_t>(0x04u + i))] = b;
+                }
             }
-            ecRam_[ecKey(0u, 0x04u)] = static_cast<std::uint8_t>(d & 0xffu);
-            ecRam_[ecKey(0u, 0x05u)] = static_cast<std::uint8_t>((d >> 8) & 0xffu);
-            ecRam_[ecKey(0u, 0x06u)] = static_cast<std::uint8_t>((d >> 16) & 0xffu);
-            ecRam_[ecKey(0u, 0x07u)] = static_cast<std::uint8_t>((d >> 24) & 0xffu);
             ecRam_[ecKey(0u, 0x01u)] = 0x80u;
         } else {
             ecRam_[ecKey(0u, 0x01u)] = 0x81u;
@@ -345,6 +407,40 @@ private:
             smbSts_ = 0x02u;
         } else {
             smbSts_ = 0x04u;
+        }
+    }
+
+    void handleFchSmbStart(std::uint8_t proto) {
+        const std::uint8_t addr = static_cast<std::uint8_t>(fchAddr_ & 0xfeu);
+        const bool isRead = (fchAddr_ & 0x01u) != 0u;
+        if (fchSmbPresent_.count(addr) == 0u) {
+            fchSts_ = 0x04u; // DEV_ERR (NACK / Miss)
+            return;
+        }
+        const std::uint8_t page = fchSmbPage_[addr];
+        if (proto == 0x08u) { // Byte data
+            if (isRead) {
+                const auto it = fchSmbBytes_.find(devKey(addr, page, fchCmd_));
+                fchD0_ = (it != fchSmbBytes_.end()) ? it->second : 0u;
+            } else {
+                if (fchCmd_ == 0x00u) fchSmbPage_[addr] = fchD0_;
+                fchSmbBytes_[devKey(addr, page, fchCmd_)] = fchD0_;
+            }
+            fchSts_ = 0x02u; // INTR
+        } else if (proto == 0x0cu) { // Word data
+            if (isRead) {
+                const auto it = fchSmbWords_.find(devKey(addr, page, fchCmd_));
+                const std::uint16_t w = (it != fchSmbWords_.end()) ? it->second : 0u;
+                fchD0_ = static_cast<std::uint8_t>(w & 0xffu);
+                fchD1_ = static_cast<std::uint8_t>((w >> 8) & 0xffu);
+            } else {
+                const std::uint16_t w = static_cast<std::uint16_t>(
+                    fchD0_ | (static_cast<std::uint16_t>(fchD1_) << 8));
+                fchSmbWords_[devKey(addr, page, fchCmd_)] = w;
+            }
+            fchSts_ = 0x02u;
+        } else {
+            fchSts_ = 0x04u;
         }
     }
 
@@ -397,6 +493,7 @@ private:
             if (hwmIdx_ == 0x4eu) hwmBank_ = val;
             else hwmRegs_[hwmKey(hwmBank_, hwmIdx_)] = val;
         } else if (port >= 0xefa0u && port <= 0xefadu) {
+            ++intelSmbIoCount;
             const std::uint8_t off = static_cast<std::uint8_t>(port - 0xefa0u);
             if (off == 0x00u) smbSts_ = static_cast<std::uint8_t>(smbSts_ & ~val);
             else if (off == 0x02u) {
@@ -406,6 +503,17 @@ private:
             else if (off == 0x04u) smbAddr_ = val;
             else if (off == 0x05u) smbD0_ = val;
             else if (off == 0x06u) smbD1_ = val;
+        } else if (port >= 0x0b00u && port <= 0x0b0du) {
+            ++fchSmbIoCount;
+            const std::uint8_t off = static_cast<std::uint8_t>(port - 0x0b00u);
+            if (off == 0x00u) fchSts_ = static_cast<std::uint8_t>(fchSts_ & ~val);
+            else if (off == 0x02u) {
+                fchCnt_ = val;
+                if ((val & 0x40u) != 0u) handleFchSmbStart(static_cast<std::uint8_t>(val & 0x1cu));
+            } else if (off == 0x03u) fchCmd_ = val;
+            else if (off == 0x04u) fchAddr_ = val;
+            else if (off == 0x05u) fchD0_ = val;
+            else if (off == 0x06u) fchD1_ = val;
         }
     }
 
@@ -427,6 +535,7 @@ private:
             return getHwmReg(hwmBank_, hwmIdx_);
         }
         if (port >= 0xefa0u && port <= 0xefadu) {
+            ++intelSmbIoCount;
             const std::uint8_t off = static_cast<std::uint8_t>(port - 0xefa0u);
             if (off == 0x00u) return smbSts_;
             if (off == 0x02u) return smbCnt_;
@@ -434,6 +543,17 @@ private:
             if (off == 0x04u) return smbAddr_;
             if (off == 0x05u) return smbD0_;
             if (off == 0x06u) return smbD1_;
+        }
+        if (port >= 0x0b00u && port <= 0x0b0du) {
+            ++fchSmbIoCount;
+            if (fchSmbForceBusError) return 0xffu;
+            const std::uint8_t off = static_cast<std::uint8_t>(port - 0x0b00u);
+            if (off == 0x00u) return fchSts_;
+            if (off == 0x02u) return fchCnt_;
+            if (off == 0x03u) return fchCmd_;
+            if (off == 0x04u) return fchAddr_;
+            if (off == 0x05u) return fchD0_;
+            if (off == 0x06u) return fchD1_;
         }
         return 0u;
     }
@@ -452,12 +572,18 @@ private:
     std::map<std::uint8_t, std::uint16_t> ecSmbMfrSub_;
     std::map<std::uint32_t, std::uint8_t> ecSmbBytes_;
     std::map<std::uint32_t, std::uint16_t> ecSmbWords_;
+    std::map<std::uint32_t, std::vector<std::uint8_t> > ecSmbBlocks_;
     std::map<std::uint32_t, std::uint32_t> mfrDwords_;
 
     std::set<std::uint8_t> mbSmbPresent_;
     std::map<std::uint8_t, std::uint8_t> mbSmbPage_;
     std::map<std::uint32_t, std::uint8_t> mbSmbBytes_;
     std::map<std::uint32_t, std::uint16_t> mbSmbWords_;
+
+    std::set<std::uint8_t> fchSmbPresent_;
+    std::map<std::uint8_t, std::uint8_t> fchSmbPage_;
+    std::map<std::uint32_t, std::uint8_t> fchSmbBytes_;
+    std::map<std::uint32_t, std::uint16_t> fchSmbWords_;
 
     int sioStage_;
     bool sioInEf_;
@@ -475,7 +601,16 @@ private:
     std::uint8_t smbD0_;
     std::uint8_t smbD1_;
 
+    std::uint8_t fchSts_;
+    std::uint8_t fchCnt_;
+    std::uint8_t fchCmd_;
+    std::uint8_t fchAddr_;
+    std::uint8_t fchD0_;
+    std::uint8_t fchD1_;
+
     std::map<std::uint32_t, std::uint64_t> msrs_;
+    std::map<std::uint32_t, std::uint32_t> pciRegs_;
+    std::map<std::uint64_t, std::uint64_t> mmioRegs_;
 };
 
 class BorrowedBackend final : public HardwareBackend {
@@ -685,12 +820,16 @@ void testVrmMonitorAllSubcommands() {
         assertHas(out, "refused exit(0)");
     }
 
-    // 2. vrmread-am5 (4 columns: VCore/VSOC on 0x40 + VMisc@0xc2 + VDDIO@0x60 on mbSmb)
+    // 2. vrmread-am5 (4 columns: VCore/VSOC on 0x40 + VMisc@0xc2 + VDDIO@0x60 on AMD FCH-SMB 0x0b00)
     seedVrm3701Telemetry(hw, 0x40u, 1u, 171u, 0x0028u, 80u, 44u, 375u, 4u, 90u); // VSOC: 171*5+245=1100mV
     hw.setEcSmbWord(0xc2u, 0u, 0x8bu, 950u); // VMisc
-    hw.setMbSmbWord(0x60u, 0u, 0x8bu, 1200u); // VDDIO on mbSmb
+    hw.setPciReg(0u, 0x14u, 0u, 0x00u, 0x790b1022u);
+    hw.setMmio32(0xfed80300u, 0x00000b00u);
+    hw.setFchSmbWord(0x60u, 0u, 0x8bu, 1200u); // VDDIO on AMD FCH-SMB (never Intel 0xefa0!)
+    hw.intelSmbIoCount = 0;
     {
-        const std::string out = runCmd(hw, {"r9-vrm-monitor", "vrmread-am5"}, 0, calls);
+        const std::string out = runCmd(hw, {"r9-vrm-monitor", "vrmread-am5", "--vrm-type", "vrm3701"}, 0, calls);
+        assert(hw.intelSmbIoCount == 0);
         assertHas(out, "\"vmisc_model\":\"0x08f8\"");
         assertHas(out, "\"vddio_model\":\"0x0788\"");
         assertHas(out, "\"name\":\"VCore\"");
@@ -701,6 +840,8 @@ void testVrmMonitorAllSubcommands() {
         assertHas(out, "\"vout_mv\":950");
         assertHas(out, "\"vout_mv\":1200");
     }
+    hw.clearPciRegs();
+    hw.clearMmioRegs();
 
     // 3. vrmread-free (2-loop + 4-loop)
     seedVrm3701Telemetry(hw, 0x40u, 2u, 151u, 0x0014u, 40u, 41u, 375u, 2u, 44u); // Loop2: 151*5+245=1000mV
@@ -1371,6 +1512,159 @@ void testBoardVrmIntelMb() {
     ++gSuitesPassed;
 }
 
+// ---------------------------------------------------------------------------
+// Suite 6: AMD AM5 ASP2206 (R8Vrm2206 @ 0x86, code 0x0e) & FCH-SMB (0x0B00)
+//          Zero Intel 0xefa0 I/O, isNvl auto-detection, dual-loop telemetry
+// ---------------------------------------------------------------------------
+void testAmdAm5Asp2206AndFchSmb() {
+    MockD04HardwareBackend hw;
+    unsigned calls = 0u;
+
+    // Seed AMD AM5 platform: PCI 0:0:0 = 0x14d81022, PCI 0:20:0 = 0x790b1022,
+    // MMIO 0xFED80300 -> 0x0B00; FCH-SMB 0x0B00 has NO device at 0x60 (DEV_ERR NACK).
+    hw.setPciReg(0u, 0u, 0u, 0x00u, 0x14d81022u);
+    hw.setPciReg(0u, 0x14u, 0u, 0x00u, 0x790b1022u);
+    hw.setMmio32(0xfed80300u, 0x00000b00u);
+
+    // Seed ASP2206 (R8Vrm2206) on EC-SMBus 0x86:
+    //   MFR_ID block byte 0x99 = 0x02 -> checkVrm() returns vrmCode = 0x0e / TypeVrm2206
+    //   VOUT_MODE (0x20, page 0) = 0x17 -> exponent = -9 (1/512 V = 1.953125 mV/LSB)
+    hw.setEcSmbBlock(0x86u, 0u, 0x99u, std::vector<std::uint8_t>(1u, 0x02u));
+    hw.setEcSmbByte(0x86u, 0u, 0x20u, 0x17u);
+
+    // Page 0 (VCore):
+    //   VOUT 0x8B = 0x0280 (640 -> 640 * 2^-9 * 1000 = 1250 mV)
+    //   IOUT 0x8C = 0xF0C8 (LINEAR11 exp=-2, mant=200 -> 50 A)
+    //   POUT 0x96 = 0x082D ((raw & 0x3ff) * 2 = 45 * 2 = 90 W; high bit tests mask!)
+    //   TEMP 0x8D = 0x0030 (48 C)
+    //   VIN  0x88 = 0xE0C0 (exp=-4, mant=192 -> 12000 mV)
+    //   IIN  0x8E = 0x0009 (9 A)
+    //   PIN  0x93 = 0x0064 (100 W)
+    //   VOUT_CMD 0x21 = 201 (201 * 5 + 245 = 1250 mV for asusvrm)
+    hw.setEcSmbWord(0x86u, 0u, 0x8bu, 0x0280u);
+    hw.setEcSmbWord(0x86u, 0u, 0x8cu, 0xf0c8u);
+    hw.setEcSmbWord(0x86u, 0u, 0x96u, 0x082du);
+    hw.setEcSmbWord(0x86u, 0u, 0x8du, 0x0030u);
+    hw.setEcSmbWord(0x86u, 0u, 0x88u, 0xe0c0u);
+    hw.setEcSmbWord(0x86u, 0u, 0x8eu, 0x0009u);
+    hw.setEcSmbWord(0x86u, 0u, 0x93u, 0x0064u);
+    hw.setEcSmbWord(0x86u, 0u, 0x21u, 201u);
+
+    // Page 1 (VSOC):
+    //   VOUT 0x8B = 0x0240 (576 -> 576 * 2^-9 * 1000 = 1125 mV)
+    //   IOUT 0x8C = 0xF048 (LINEAR11 exp=-2, mant=72 -> 18 A)
+    //   POUT 0x96 = 0xF050 (loop 1 LINEAR11 exp=-2, mant=80 -> 20 W)
+    //   TEMP 0x8D = 0x002A (42 C)
+    hw.setEcSmbWord(0x86u, 1u, 0x8bu, 0x0240u);
+    hw.setEcSmbWord(0x86u, 1u, 0x8cu, 0xf048u);
+    hw.setEcSmbWord(0x86u, 1u, 0x96u, 0xf050u);
+    hw.setEcSmbWord(0x86u, 1u, 0x8du, 0x002au);
+
+    // 1. vrmread --json: auto-detects AMD (isNvl=false), finds 0x0e (R8Vrm2206), ZERO 0xefa0 I/O
+    {
+        hw.intelSmbIoCount = 0;
+        const std::string out = runCmd(hw, {"r9-vrm-monitor", "vrmread", "--json"}, 0, calls);
+        assert(hw.intelSmbIoCount == 0);
+        assert(hw.stopEcCount > 0 && hw.stopEcCount == hw.startEcCount);
+        assertHas(out, "\"ok\":true");
+        assertHas(out, "\"vrm_code\":\"0x0e\"");
+        assertHas(out, "\"name\":\"VCore\"");
+        assertHas(out, "\"vout_mv\":1250");
+        assertHas(out, "\"iout_a\":50");
+        assertHas(out, "\"pout_w\":90");
+        assertHas(out, "\"temp_c\":48");
+        assertHas(out, "\"vin_mv\":12000");
+        assertHas(out, "\"iin_a\":9");
+        assertHas(out, "\"pin_w\":100");
+    }
+
+    // 2. vrmread-am5 --json: dual-rail VCore (loop 0) + VSOC (loop 1), skips NACK'd VDDIO 0x60 cleanly, ZERO 0xefa0 I/O
+    {
+        hw.intelSmbIoCount = 0;
+        hw.fchSmbIoCount = 0;
+        const std::string out = runCmd(hw, {"r9-vrm-monitor", "vrmread-am5", "--json"}, 0, calls);
+        assert(hw.intelSmbIoCount == 0);
+        assert(hw.fchSmbIoCount > 0);
+        assert(hw.stopEcCount == hw.startEcCount);
+        assertHas(out, "\"ok\":true");
+        assertHas(out, "\"vrm_code\":\"0x0e\"");
+        assertHas(out, "\"vddio_model\":\"0x0000\"");
+        assertHas(out, "\"name\":\"VCore\"");
+        assertHas(out, "\"vout_mv\":1250");
+        assertHas(out, "\"iout_a\":50");
+        assertHas(out, "\"pout_w\":90");
+        assertHas(out, "\"name\":\"VSOC\"");
+        assertHas(out, "\"vout_mv\":1125");
+        assertHas(out, "\"iout_a\":18");
+        assertHas(out, "\"pout_w\":20");
+        assertHas(out, "\"temp_c\":42");
+    }
+
+    // 3. vrmread-am5 --json when FCH-SMB returns 0xFF (BusError): MUST still return VCore + VSOC cleanly!
+    {
+        hw.intelSmbIoCount = 0;
+        hw.fchSmbForceBusError = true;
+        const std::string out = runCmd(hw, {"r9-vrm-monitor", "vrmread-am5", "--json"}, 0, calls);
+        hw.fchSmbForceBusError = false;
+        assert(hw.intelSmbIoCount == 0);
+        assert(hw.stopEcCount == hw.startEcCount);
+        assertHas(out, "\"ok\":true");
+        assertHas(out, "\"vrm_code\":\"0x0e\"");
+        assertHas(out, "\"vddio_model\":\"0x0000\"");
+        assertHas(out, "\"vout_mv\":1250");
+        assertHas(out, "\"vout_mv\":1125");
+    }
+
+    // 4. Explicit --vrm-type vrm2206 / asp2206 & --vrm-addr override (0x88) + zero-mantissa LINEAR11 guard
+    {
+        hw.setEcSmbByte(0x88u, 0u, 0x20u, 0x17u);
+        hw.setEcSmbWord(0x88u, 0u, 0x8bu, 0x0260u); // 608 * 2^-9 * 1000 = 1187.5 mV
+        hw.setEcSmbWord(0x88u, 0u, 0x8cu, 0xe000u); // LINEAR11 exp=-4, mant=0 -> 0.0 A (raw != 0!)
+        hw.setEcSmbWord(0x88u, 0u, 0x96u, 0x0023u); // 35 * 2 = 70 W
+        hw.setEcSmbWord(0x88u, 0u, 0x8du, 0x002bu); // 43 C
+        hw.setEcSmbWord(0x88u, 0u, 0x88u, 0xe0c0u); // 12000 mV
+        hw.setEcSmbWord(0x88u, 0u, 0x8eu, 0x0006u); // 6 A
+        hw.setEcSmbWord(0x88u, 0u, 0x93u, 0x004bu); // 75 W
+
+        hw.intelSmbIoCount = 0;
+        const std::string outA = runCmd(hw, {
+            "r9-vrm-monitor", "vrmread", "--vrm-type", "vrm2206", "--vrm-addr", "0x88", "--json"
+        }, 0, calls);
+        assert(hw.intelSmbIoCount == 0);
+        assertHas(outA, "\"vrm_code\":\"0x0e\"");
+        assertHas(outA, "\"vout_mv\":1187.5");
+        assertHas(outA, "\"iout_a\":0");
+        assertHas(outA, "\"pout_w\":70");
+
+        const std::string outB = runCmd(hw, {
+            "r9-vrm-monitor", "vrmread", "--vrm-type", "asp2206", "--vrm-addr", "0x88", "--json"
+        }, 0, calls);
+        assert(hw.intelSmbIoCount == 0);
+        assertHas(outB, "\"vrm_code\":\"0x0e\"");
+        assertHas(outB, "\"vout_mv\":1187.5");
+
+        const std::string outFree = runCmd(hw, {
+            "r9-vrm-monitor", "vrmread-free", "--vrm-type", "vrm2206", "--loops", "0,1", "--names", "VCore,VSOC", "--json"
+        }, 0, calls);
+        assert(hw.intelSmbIoCount == 0);
+        assertHas(outFree, "\"vout_mv\":1250");
+        assertHas(outFree, "\"vout_mv\":1125");
+    }
+
+    // 5. asusvrm on AMD AM5 auto-detects 0x0e (isNvl=false) and decodes VCore via R8Vrm2206::readVcore
+    {
+        hw.intelSmbIoCount = 0;
+        const std::string out = runCmd(hw, {"r9-board-vrm", "asusvrm", "--json"}, 0, calls);
+        assert(hw.intelSmbIoCount == 0);
+        assert(hw.stopEcCount == hw.startEcCount);
+        assertHas(out, "\"ok\":true");
+        assertHas(out, "\"vrm_code\":\"0x0e\"");
+        assertHas(out, "\"vcore_mv\":1250");
+    }
+
+    ++gSuitesPassed;
+}
+
 } // namespace
 
 int main() {
@@ -1379,9 +1673,10 @@ int main() {
     testBoardVrmClusters2And3();
     testBoardVrmFanControl();
     testBoardVrmIntelMb();
+    testAmdAm5Asp2206AndFchSmb();
 
     std::cout << "r9_d04_cli_test: ALL " << gSuitesPassed
-              << " TEST SUITES PASSED (r9-vrm-monitor[5] + r9-board-vrm[12] + offline + --apply gates)"
+              << " TEST SUITES PASSED (r9-vrm-monitor[5] + r9-board-vrm[12] + AM5 ASP2206/FCH-SMB + offline + --apply gates)"
               << std::endl;
     return 0;
 }

@@ -4,6 +4,7 @@
 #include "core/board_panel.h"
 #include "core/board_qt_number.h"
 #include "core/r8_bus_vrm.h"
+#include "core/r9_live_transport.h"
 
 #include <QCheckBox>
 #include <QCloseEvent>
@@ -203,6 +204,37 @@ R9D04VrmMonitorPanel::Mode modeFromCaptureAction(const std::string &action) {
     return R9D04VrmMonitorPanel::ModeVrmRead;
 }
 
+bool isAmdPciHost(R8LowLevelBus *lowLevel) {
+    if (!lowLevel) return false;
+    std::uint32_t idReg = 0u;
+    if (lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) return false;
+    const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xffffu);
+    return vendor == 0x1022u || vendor == 0x1002u;
+}
+
+// Selects the AM5 FCH-SMB transport for optional VDDIO 0x60 without ever
+// touching Intel PCH SMBus (0xefa0). Prefers Linux /dev/i2c-N (SMBus PIIX4)
+// to avoid kernel i2c-piix4 port races, falls back to R8AmdFchSmbTransport,
+// and returns nullptr on miss or BusError so primary VCore/VSOC never aborts.
+R8SmbusI2cTransport *resolveAm5FchSmb(R9LiveTransportBundle &bundle) {
+    if (bundle.i2cDev) {
+        const R8BusProbeStatus st = bundle.i2cDev->probeAddress(0x60u);
+        if (st == R8BusProbeStatus::Hit) {
+            return bundle.i2cDev.get();
+        }
+        if (st == R8BusProbeStatus::Miss) {
+            return nullptr;
+        }
+    }
+    if (ensureAmdFchSmb(bundle) && bundle.amdFchSmb) {
+        const R8BusProbeStatus st = bundle.amdFchSmb->probeAddress(0x60u);
+        if (st == R8BusProbeStatus::Hit) {
+            return bundle.amdFchSmb.get();
+        }
+    }
+    return nullptr;
+}
+
 // Bridges the s02a::VrmReg virtual register contract onto live R8VrmController
 // implementations created by R8VrmFactory over R9LiveTransportBundle (1:1 with
 // cli/r9_d04_cmd.cpp D04LiveVrmAdapter: proper VID/LINEAR11 scaling, EC
@@ -358,6 +390,27 @@ public:
                 }
                 return res;
             }
+        } else if (fam == R8VrmFamily::Vrm2206) {
+            auto *v = static_cast<R8Vrm2206 *>(inner_.get());
+            if (reg == VrmReg::kTargetVcore && rail >= 1u && rail <= 2u) {
+                res = v->readVcore(rail);
+                if (res.error == 0) {
+                    res.rawValue = static_cast<std::uint32_t>(
+                        res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                }
+                return res;
+            }
+            if (reg == VrmReg::kOcpLimit && rail >= 1u && rail <= 2u) {
+                res = v->readOcp(rail);
+                if (res.error == 0) {
+                    res.rawValue = static_cast<std::uint32_t>(
+                        res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                }
+                return res;
+            }
+            // Delegate PMBus telemetry & raw words directly to R8Vrm2206 (it
+            // already performs EC arbitration and exact PMBus scaling).
+            return inner_->readWord(reg);
         }
 
         R8EcArbitrationGuard guard(usesEcArb_ ? ec_ : nullptr, &res.resumeError);
@@ -406,6 +459,8 @@ public:
             if (reg == VrmReg::kTargetVcore) {
                 return v->writeVcore(rail, static_cast<int>(value));
             }
+        } else if (fam == R8VrmFamily::Vrm2206) {
+            return inner_->writeWord(reg, value);
         }
 
         R8EcArbitrationGuard guard(usesEcArb_ ? ec_ : nullptr, &res.resumeError);
@@ -576,6 +631,9 @@ std::shared_ptr<R8VrmController> createLiveVrmBridge(
             case R8VrmFamily::Vrm1356:
                 static_cast<R8Vrm1356Svid *>(raw.get())->setAddress(addrOverride);
                 break;
+            case R8VrmFamily::Vrm2206:
+                static_cast<R8Vrm2206 *>(raw.get())->setAddress(addrOverride);
+                break;
             default:
                 break;
             }
@@ -585,6 +643,17 @@ std::shared_ptr<R8VrmController> createLiveVrmBridge(
     if (!raw) return std::shared_ptr<R8VrmController>();
     return std::shared_ptr<R8VrmController>(
         new D04LiveVrmAdapter(std::move(raw), bundle.ec.get(), activeBus, activeEcSmb, usesEcArb));
+}
+
+std::shared_ptr<R8VrmController> createLiveVrmOnAmdFchSmb(
+    R8SmbusI2cTransport *fchSmb,
+    std::uint8_t addr) {
+    if (!fchSmb) return std::shared_ptr<R8VrmController>();
+    std::unique_ptr<R8VrmController> raw(new R8Vrm2308(
+        R8Vrm2308BusMode::MmioAmd, fchSmb, nullptr, addr,
+        R8ExecutionMode::SafeHardwareWrite));
+    return std::shared_ptr<R8VrmController>(
+        new D04LiveVrmAdapter(std::move(raw), nullptr, fchSmb, nullptr, false));
 }
 
 } // namespace
@@ -672,6 +741,7 @@ R9D04VrmMonitorPanel::R9D04VrmMonitorPanel(const R9PanelLiveContext &ctx, QWidge
     vrmTypeCombo_->addItem(QStringLiteral("Vrm2825 (0x0B09)"), static_cast<int>(R8VrmFactory::TypeVrm2825));
     vrmTypeCombo_->addItem(QStringLiteral("Vrm2901 (0x0B55)"), static_cast<int>(R8VrmFactory::TypeVrm2901));
     vrmTypeCombo_->addItem(QStringLiteral("Vrm2308 (0x0904)"), static_cast<int>(R8VrmFactory::TypeVrm2308));
+    vrmTypeCombo_->addItem(QStringLiteral("Vrm2206 / ASP2206 (0x089E)"), static_cast<int>(R8VrmFactory::TypeVrm2206));
 
     freeChannelCountSpin_ = new QSpinBox(ctrlBox);
     freeChannelCountSpin_->setObjectName(QStringLiteral("vrmFreeChannelCountSpin"));
@@ -884,8 +954,11 @@ bool R9D04VrmMonitorPanel::probeVrmCode() {
     }
     R8VrmProbeContext probeCtx;
     const bool strixHalo = probeStrixHaloCheck_ && probeStrixHaloCheck_->isChecked();
+    const bool amdHost = isAmdPciHost(ctx_.transports.lowLevel.get());
+    const bool isAm5Mode = (currentMode() == ModeVrmReadAm5);
     probeCtx.isStrixHalo = strixHalo;
-    probeCtx.isNvl = !strixHalo;
+    probeCtx.isAmd = strixHalo || amdHost || isAm5Mode;
+    probeCtx.isNvl = !probeCtx.isAmd;
     probeCtx.motherboardProduct = probeMoboEdit_ ? probeMoboEdit_->text().toStdString() : std::string();
     const R8VrmCheckResult chk = checkVrm(
         *ctx_.transports.ec,
@@ -904,7 +977,9 @@ bool R9D04VrmMonitorPanel::probeVrmCode() {
         r9SetStatusBanner(statusBanner_,
                           strixHalo
                               ? QStringLiteral("Probe VRM (Strix Halo): no VRM responded on EC-SMBus 0x42 (miss).")
-                              : QStringLiteral("Probe VRM (NVL): no VRM responded on EC-SMBus 0x40 (miss)."),
+                              : (probeCtx.isAmd
+                                     ? QStringLiteral("Probe VRM (AMD): no VRM responded on EC-SMBus (miss).")
+                                     : QStringLiteral("Probe VRM (NVL): no VRM responded on EC-SMBus 0x40 (miss).")),
                           true);
         return false;
     }
@@ -913,9 +988,12 @@ bool R9D04VrmMonitorPanel::probeVrmCode() {
     if (typeIdx >= 0) {
         vrmTypeCombo_->setCurrentIndex(typeIdx);
     }
+    const QString platformTag = strixHalo
+        ? QStringLiteral("Strix Halo")
+        : (probeCtx.isAmd ? QStringLiteral("AMD") : QStringLiteral("NVL"));
     r9SetStatusBanner(statusBanner_,
                       QStringLiteral("Probe VRM (%1) hit: code=0x%2 typeId=0x%3 mfrId=0x%4.")
-                          .arg(strixHalo ? QStringLiteral("Strix Halo") : QStringLiteral("NVL"))
+                          .arg(platformTag)
                           .arg(QString::number(static_cast<unsigned int>(chk.vrmCode), 16))
                           .arg(QString::number(static_cast<unsigned int>(chk.typeId), 16))
                           .arg(QString::number(static_cast<unsigned int>(chk.mfrId), 16)),
@@ -958,10 +1036,11 @@ bool R9D04VrmMonitorPanel::pollOnce() {
     }
 
     if (mode == ModeVrmReadAm5) {
+        R8SmbusI2cTransport *fchSmb = resolveAm5FchSmb(ctx_.transports);
         VrmReadAm5View view;
         S02aStatus st = view.init(vrmCode,
                                   ctx_.transports.ecSmbus.get(),
-                                  ctx_.transports.mbSmb.get(),
+                                  fchSmb,
                                   ctx_.transports.ecSmbus.get(),
                                   S02aExecMode::SafeHardwareWrite);
         if (st.error != 0) {
@@ -970,10 +1049,19 @@ bool R9D04VrmMonitorPanel::pollOnce() {
         }
         std::shared_ptr<R8VrmController> primary =
             resolveController(0, selectedType, static_cast<std::uint8_t>(vrmCode));
-        std::shared_ptr<R8VrmController> vmisc =
-            resolveController(1, 0u, 0u);
-        std::shared_ptr<R8VrmController> vddio =
-            resolveController(2, 0u, 0u);
+        std::shared_ptr<R8VrmController> vmisc = overrideVrms_[1];
+        if (!vmisc && view.vmiscModel() != 0u) {
+            const std::uint8_t addr = (view.vmiscModel() == 0x08f8u) ? 0xc2u : 0x1cu;
+            vmisc = resolveController(1, R8VrmFactory::TypeVrm2308, 0u, true, addr);
+        }
+        std::shared_ptr<R8VrmController> vddio = overrideVrms_[2];
+        if (!vddio && view.vddioModel() != 0u) {
+            if (view.vddioModel() == 0x0788u) {
+                vddio = createLiveVrmOnAmdFchSmb(fchSmb, 0x60u);
+            } else {
+                vddio = resolveController(2, R8VrmFactory::TypeVrm2308, 0u, true, 0xc0u);
+            }
+        }
         std::array<VrmTelemetrySample, 4> outArr;
         st = view.poll(primary.get(), vmisc.get(), vddio.get(), outArr);
         (void)view.close(S02aExecMode::SafeHardwareWrite);
@@ -2930,7 +3018,11 @@ bool R9D04BoardVrmTuningPanel::initAndReadAsusVrm() {
 
     std::shared_ptr<R8VrmController> vrm = resolveController(
         0,
-        istate.vrmCode == 0x904 ? R8VrmFactory::TypeVrm2308 : R8VrmFactory::TypeVrm1356,
+        istate.vrmCode == 0x904
+            ? R8VrmFactory::TypeVrm2308
+            : ((istate.vrmCode == 0x0e || istate.vrmCode == static_cast<int>(R8VrmFactory::TypeVrm2206))
+                   ? R8VrmFactory::TypeVrm2206
+                   : R8VrmFactory::TypeVrm1356),
         (istate.vrmCode > 0 && istate.vrmCode <= 0xff)
             ? static_cast<std::uint8_t>(istate.vrmCode)
             : 0u);
@@ -2979,7 +3071,11 @@ bool R9D04BoardVrmTuningPanel::applyAsusVrmVcore() {
     const AsusVrmInitState &istate = asusVrmCtrl_.state();
     std::shared_ptr<R8VrmController> vrm = resolveController(
         0,
-        istate.vrmCode == 0x904 ? R8VrmFactory::TypeVrm2308 : R8VrmFactory::TypeVrm1356,
+        istate.vrmCode == 0x904
+            ? R8VrmFactory::TypeVrm2308
+            : ((istate.vrmCode == 0x0e || istate.vrmCode == static_cast<int>(R8VrmFactory::TypeVrm2206))
+                   ? R8VrmFactory::TypeVrm2206
+                   : R8VrmFactory::TypeVrm1356),
         (istate.vrmCode > 0 && istate.vrmCode <= 0xff)
             ? static_cast<std::uint8_t>(istate.vrmCode)
             : 0u);
@@ -3020,7 +3116,11 @@ bool R9D04BoardVrmTuningPanel::applyAsusVrmLoadline() {
         : asusVrmCodeSpin_->value();
     std::shared_ptr<R8VrmController> vrm = resolveController(
         0,
-        activeCode == 0x904 ? R8VrmFactory::TypeVrm2308 : R8VrmFactory::TypeVrm1356,
+        activeCode == 0x904
+            ? R8VrmFactory::TypeVrm2308
+            : ((activeCode == 0x0e || activeCode == static_cast<int>(R8VrmFactory::TypeVrm2206))
+                   ? R8VrmFactory::TypeVrm2206
+                   : R8VrmFactory::TypeVrm1356),
         (activeCode > 0 && activeCode <= 0xff)
             ? static_cast<std::uint8_t>(activeCode)
             : 0u);
@@ -3047,7 +3147,11 @@ bool R9D04BoardVrmTuningPanel::disableAsusVrmOcp() {
         : asusVrmCodeSpin_->value();
     std::shared_ptr<R8VrmController> vrm = resolveController(
         0,
-        activeCode == 0x904 ? R8VrmFactory::TypeVrm2308 : R8VrmFactory::TypeVrm1356,
+        activeCode == 0x904
+            ? R8VrmFactory::TypeVrm2308
+            : ((activeCode == 0x0e || activeCode == static_cast<int>(R8VrmFactory::TypeVrm2206))
+                   ? R8VrmFactory::TypeVrm2206
+                   : R8VrmFactory::TypeVrm1356),
         (activeCode > 0 && activeCode <= 0xff)
             ? static_cast<std::uint8_t>(activeCode)
             : 0u);

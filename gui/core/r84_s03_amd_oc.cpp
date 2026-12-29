@@ -321,6 +321,28 @@ int readPmFloatBlock(R8LowLevelBus &bus, std::uint64_t pmPhysBase,
 // Platform Detection, Helpers & MainWindow Launch Audit
 // ============================================================================
 
+bool isAmdZen5Bus(R8LowLevelBus &bus, unsigned cpu) {
+    // If leaf 0 reports a populated vendor string, require AuthenticAMD.
+    const CpuIdReply r0 = bus.cpuid(cpu, 0x00000000u, 0u);
+    if (r0.error == 0 && (r0.words[1] != 0u || r0.words[2] != 0u || r0.words[3] != 0u)) {
+        if (r0.words[1] != 0x68747541u || r0.words[3] != 0x69746e65u || r0.words[2] != 0x444d4163u) {
+            return false;
+        }
+    }
+    CpuIdReply r1 = bus.cpuid(cpu, 0x00000001u, 0u);
+    if ((r1.error != 0 || r1.words[0] == 0u) && cpu != 0u) {
+        r1 = bus.cpuid(0u, 0x00000001u, 0u);
+    }
+    if (r1.error != 0 || r1.words[0] == 0u) {
+        return false;
+    }
+    const std::uint32_t eax = r1.words[0];
+    const unsigned baseFam = (eax >> 8) & 0xFu;
+    const unsigned extFam = (eax >> 20) & 0xFFu;
+    const unsigned family = (baseFam == 0xFu) ? (baseFam + extFam) : baseFam;
+    return (family == 0x1Au);
+}
+
 int detectAmdPlatformContext(R8LowLevelBus &bus, R8AmdPlatformContext &out) {
     out = R8AmdPlatformContext();
     out.isAmd = false;
@@ -347,7 +369,101 @@ int detectAmdPlatformContext(R8LowLevelBus &bus, R8AmdPlatformContext &out) {
         out.isPhoenix = true;
     }
 
-    // Secondary probe at bus 0, dev 0, fn 1..2 if needed is optional; keep deterministic.
+    // Refine AMD Zen 4 (19h) vs Zen 5 (1Ah) via CPUID leaf 1 (both Raphael 19h/61h
+    // and Granite Ridge 1Ah/44h share PCI 1022:14d8; Shimada Peak 1Ah shares 1022:14a4).
+    // Minimal offline mock buses returning error or eax == 0 keep PCI-ID-only flags.
+    unsigned cpuFamily = 0u;
+    const CpuIdReply r1 = bus.cpuid(0u, 0x00000001u, 0u);
+    if (r1.error == 0 && r1.words[0] != 0u) {
+        const std::uint32_t eax = r1.words[0];
+        const unsigned baseFam = (eax >> 8) & 0xFu;
+        const unsigned extFam = (eax >> 20) & 0xFFu;
+        const unsigned family = (baseFam == 0xFu) ? (baseFam + extFam) : baseFam;
+        const unsigned baseMod = (eax >> 4) & 0xFu;
+        const unsigned extMod = (eax >> 16) & 0xFu;
+        const unsigned model = (baseFam == 0xFu || baseFam == 0x6u)
+            ? ((extMod << 4) | baseMod)
+            : baseMod;
+        cpuFamily = family;
+        out.familyType = static_cast<std::uint8_t>(family & 0xFFu);
+        out.cpuModel = static_cast<std::uint8_t>(model & 0xFFu);
+
+        if (out.isAmd) {
+            if (family == 0x1Au) {
+                if (vendor == 0x1022u && device == 0x14a4u) {
+                    out.isShimada = true;
+                    out.isTr5 = true;
+                    out.isRaphael = false;
+                    out.isGranite = false;
+                } else if (!out.isStrixHalo && !out.isGpt && !out.isTr5 && !out.isPhoenix) {
+                    out.isGranite = true;
+                    out.isRaphael = false;
+                }
+            } else if (family == 0x19u && vendor == 0x1022u && device == 0x14d8u) {
+                out.isRaphael = true;
+                out.isGranite = false;
+            }
+        }
+    }
+
+    // Query CPUID extended brand string (0x80000002..0x80000004) and AMD core topology
+    // (0x80000008 NC logical threads + 0x8000001E ThreadsPerCore).
+    const CpuIdReply rExtMax = bus.cpuid(0u, 0x80000000u, 0u);
+    if (rExtMax.error == 0 && rExtMax.words[0] >= 0x80000004u) {
+        char brandBuf[49];
+        std::memset(brandBuf, 0, sizeof(brandBuf));
+        bool brandOk = true;
+        for (unsigned i = 0; i < 3u; ++i) {
+            const CpuIdReply rb = bus.cpuid(0u, 0x80000002u + i, 0u);
+            if (rb.error != 0) {
+                brandOk = false;
+                break;
+            }
+            for (unsigned w = 0; w < 4u; ++w) {
+                const std::uint32_t word = rb.words[w];
+                const std::size_t off = static_cast<std::size_t>(i * 16u + w * 4u);
+                brandBuf[off + 0u] = static_cast<char>(word & 0xffu);
+                brandBuf[off + 1u] = static_cast<char>((word >> 8) & 0xffu);
+                brandBuf[off + 2u] = static_cast<char>((word >> 16) & 0xffu);
+                brandBuf[off + 3u] = static_cast<char>((word >> 24) & 0xffu);
+            }
+        }
+        if (brandOk) {
+            std::string rawBrand;
+            rawBrand.reserve(48u);
+            for (std::size_t i = 0; i < 48u; ++i) {
+                if (brandBuf[i] == '\0') break;
+                rawBrand.push_back(brandBuf[i]);
+            }
+            const std::string trimmed = trimAscii(rawBrand);
+            if (!trimmed.empty()) {
+                out.cpuBrand = trimmed;
+            }
+        }
+    }
+
+    if (out.isAmd && rExtMax.error == 0 && rExtMax.words[0] >= 0x80000008u) {
+        const CpuIdReply r8 = bus.cpuid(0u, 0x80000008u, 0u);
+        if (r8.error == 0 && (r8.words[0] != 0u || r8.words[2] != 0u)) {
+            const unsigned logical = (r8.words[2] & 0xFFu) + 1u;
+            unsigned threadsPerCore = 1u;
+            if (rExtMax.words[0] >= 0x8000001Eu) {
+                const CpuIdReply r1e = bus.cpuid(0u, 0x8000001Eu, 0u);
+                if (r1e.error == 0) {
+                    threadsPerCore = ((r1e.words[1] >> 8) & 0xFFu) + 1u;
+                }
+            }
+            out.logicalCpus = logical;
+            out.physicalCores = std::max(1u, logical / threadsPerCore);
+            const bool eightCoreCcx = out.isGranite || out.isRaphael || out.isShimada ||
+                                      out.isStrixHalo || out.isGpt || out.isPhoenix ||
+                                      cpuFamily >= 0x19u;
+            out.ccxCount = eightCoreCcx
+                ? std::max(1u, (out.physicalCores + 7u) / 8u)
+                : std::max(1u, (out.physicalCores + 3u) / 4u);
+        }
+    }
+
     return 0;
 }
 
@@ -2595,11 +2711,21 @@ CpuFunctionsStatus dispatchCpuFunctionsTabRefresh(int tabIndex, R84S03Mode mode)
 // ============================================================================
 
 int decodePState0FreqMhz(std::uint64_t msrC0010064, R84S03Mode mode,
-                         std::uint32_t &mhzOut, bool *dfsEq9BugOut) {
+                         std::uint32_t &mhzOut, bool *dfsEq9BugOut, bool isZen5) {
     mhzOut = 0;
     if (dfsEq9BugOut) *dfsEq9BugOut = false;
 
     const std::uint32_t lo = static_cast<std::uint32_t>(msrC0010064 & UINT64_C(0xffffffff));
+    if (isZen5) {
+        // Zen 5 (Family 0x1A) 12-bit FID (`fid12-x5`): bits [11:0] * 5 MHz (no DFS/DID field)
+        const std::uint32_t fid12 = lo & 0xfffu;
+        if (fid12 == 0u) {
+            return -EINVAL;
+        }
+        mhzOut = fid12 * 5u;
+        return 0;
+    }
+
     const std::uint32_t fid = lo & 0xffu;
     const std::uint32_t dfs = (lo >> 8) & 0x3fu; // bits [13:8]
 
@@ -2630,7 +2756,8 @@ int readPercoreCppc(unsigned cpu, R8LowLevelBus &bus, R84S03Mode mode, PercoreCp
     int rc = bus.msrRead(cpu, 0xc0010064u, pstate0);
     if (rc != 0) return rc;
 
-    rc = decodePState0FreqMhz(pstate0, mode, out.p0FreqMhz, &out.dfsEq9BugWitnessed);
+    const bool isZen5 = isAmdZen5Bus(bus, cpu);
+    rc = decodePState0FreqMhz(pstate0, mode, out.p0FreqMhz, &out.dfsEq9BugWitnessed, isZen5);
     if (rc != 0) return rc;
 
     std::uint64_t cppc = 0;
@@ -2660,8 +2787,9 @@ int writePercoreCppc(unsigned cpu, const PercoreCppcState &in, R8LowLevelBus &bu
     int rc = bus.msrRead(cpu, 0xc0010064u, pstate0);
     if (rc != 0) return rc;
 
+    const bool isZen5 = isAmdZen5Bus(bus, cpu);
     std::uint32_t p0Mhz = 0;
-    rc = decodePState0FreqMhz(pstate0, mode, p0Mhz, nullptr);
+    rc = decodePState0FreqMhz(pstate0, mode, p0Mhz, nullptr, isZen5);
     if (rc != 0) return rc;
 
     std::uint64_t cppc = 0;
@@ -3403,13 +3531,26 @@ AmdVfButtonDispatch resolveAmdVfButtonDispatch(const R8AmdPlatformContext &ctx, 
     return d;
 }
 
-int decodeAmdMsrC0010293(std::uint64_t rawMsr, AmdVfCoreSample &out) {
+int decodeAmdMsrC0010293(std::uint64_t rawMsr, AmdVfCoreSample &out, bool isZen5) {
     out = AmdVfCoreSample();
     out.empirical_model_unverified = true;
     const std::uint32_t lo = static_cast<std::uint32_t>(rawMsr & UINT64_C(0xffffffff));
+    const std::uint64_t vid = static_cast<std::uint64_t>((lo >> 14) & 0xffu);
+
+    if (isZen5) {
+        // Zen 5 (Family 0x1A) 12-bit FID (`fid12-x5`): bits [11:0] * 5 MHz (no DID field);
+        // SVI3 VID: vid * 5 + 245 mV.
+        const std::uint64_t fid12 = static_cast<std::uint64_t>(lo & 0xfffu);
+        if (fid12 == 0u) {
+            return -EINVAL;
+        }
+        out.freqMhz = fid12 * UINT64_C(5);
+        out.vidMv = vid * UINT64_C(5) + UINT64_C(245);
+        return 0;
+    }
+
     const std::uint64_t fid = static_cast<std::uint64_t>(lo & 0xffu);
     const std::uint64_t did = static_cast<std::uint64_t>((lo >> 8) & 0x3fu);
-    const std::uint64_t vid = static_cast<std::uint64_t>((lo >> 14) & 0xffu);
 
     // Fixes amdvf_div_by_zero_did (0x70ba26: div rsi)
     if (did == 0u) {
@@ -3710,6 +3851,7 @@ class CaptureLowLevelBus final : public R8LowLevelBus {
 public:
     std::map<std::uint64_t, std::uint32_t> mmio32;
     std::map<std::uint64_t, std::uint64_t> msrs;
+    std::map<std::uint32_t, CpuIdReply> cpuidLeaves;
     std::vector<std::pair<std::uint32_t, std::uint64_t>> msrWrites;
 
     int checkpoint() const override { return 0; }
@@ -3745,7 +3887,10 @@ public:
         msrWrites.push_back(std::make_pair(reg, value));
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply(); }
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        const auto it = cpuidLeaves.find(leaf);
+        return (it != cpuidLeaves.end()) ? it->second : CpuIdReply();
+    }
     R8Clock &clock() override { return clock_; }
 private:
     CaptureClock clock_;
@@ -4011,6 +4156,11 @@ void decodeR84S03PercoreCppc(const Json &inputs, BoardPanelResult &result,
     const std::uint32_t cppcLo = capture_json::word(inputs.at("msr_c00102b3_lo"));
     bus.msrs[0xc0010064u] = p0Lo;
     bus.msrs[0xc00102b3u] = cppcLo;
+    if (readBoolOpt(inputs, "is_zen5", false)) {
+        CpuIdReply r1;
+        r1.words[0] = 0x00b40f40u; // AMD Family 0x1A, Model 0x44
+        bus.cpuidLeaves[0x00000001u] = r1;
+    }
 
     PercoreCppcState st;
     const int rc = readPercoreCppc(0u, bus, mode, st);
@@ -4174,8 +4324,10 @@ void decodeR84S03AmdVf(const Json &inputs, BoardPanelResult &result,
     result.panel = "amdvf";
     const R84S03Mode mode = readCaptureMode(inputs);
     const std::uint32_t msrLo = capture_json::word(inputs.at("msr_c0010293_lo"));
+    const bool isZen5 = readBoolOpt(inputs, "is_zen5", false);
     AmdVfCoreSample sample;
-    check(decodeAmdMsrC0010293(msrLo, sample) == 0, "Invalid MSR 0xC0010293 (did==0)");
+    check(decodeAmdMsrC0010293(msrLo, sample, isZen5) == 0,
+          isZen5 ? "Invalid MSR 0xC0010293 (fid12==0)" : "Invalid MSR 0xC0010293 (did==0)");
 
     double elapsed = readNum(inputs.at("elapsed_sec"));
     if (edits && edits->count("elapsed_sec")) {

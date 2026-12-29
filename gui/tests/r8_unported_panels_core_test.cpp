@@ -260,6 +260,8 @@ public:
 
     std::vector<std::uint8_t> statusScript;
     std::size_t statusPos = 0;
+    std::uint8_t defaultSmbStatus = 0x80u;
+    bool preserveStaleDataOnError = false;
     bool forceSmbTimeout = false;
     int timeoutOnTriggerNumber = -1;
     int triggerCounter = 0;
@@ -290,7 +292,7 @@ public:
                 out = statusScript[statusPos++];
                 return 0;
             }
-            out = 0x80u;
+            out = defaultSmbStatus;
             return 0;
         }
         out = pages[bank][offset];
@@ -369,6 +371,14 @@ private:
         const std::uint8_t reg = pages[0][0x03];
         const std::uint8_t mux = pages[0][0x28];
         addressedTargets.push_back(addr);
+
+        if (preserveStaleDataOnError) {
+            const std::uint8_t nextSt =
+                (statusPos < statusScript.size()) ? statusScript[statusPos] : defaultSmbStatus;
+            if ((nextSt & 0x80u) != 0u && (nextSt & 0x1Fu) != 0u) {
+                return;
+            }
+        }
 
         const std::uint8_t bank = (mux != 0) ? mux : activePage;
         const std::uint32_t key = (static_cast<std::uint32_t>(bank) << 16) |
@@ -1173,6 +1183,140 @@ void testBody7Am5Tuners() {
         assert(r8EcSmbReadByte(ec, clk, 0x28u, 0x01u, val, &stats) == 0);
         assert(val == 0x85u && stats.launches == 2u && stats.retriedAtPoll50);
     }
+
+    // R11 EC-SMBus NACK / error status regression (real hardware EC[0,0x01]=0x90 + stale EC[0,0x04]=0x54).
+    {
+        // 1) EC[0,0x01] = 0x90 (Done + NACK) with stale EC[0,0x04] = 0x54 -> -ENXIO and out == 0.
+        MockEcTransport ec;
+        TestClock clk;
+        ec.preserveStaleDataOnError = true;
+        ec.pages[0][0x04u] = 0x54u;
+        ec.statusScript = {0x90u};
+        std::uint8_t val = 0xAAu;
+        R8EcSmbStats stats;
+        assert(r8EcSmbReadByte(ec, clk, 0x28u, 0x01u, val, &stats) == -ENXIO);
+        assert(val == 0u);
+        assert(stats.launches == 1u && stats.polls == 1u && !stats.retriedAtPoll50);
+
+        // 2) EC[0,0x01] = 0x84 (Done + non-NACK SMBus error bit) with stale EC[0,0x04] = 0x54 -> -EIO and out == 0.
+        ec.statusPos = 0;
+        ec.statusScript = {0x84u, 0x81u, 0x82u, 0x88u, 0x94u};
+        val = 0xBBu;
+        assert(r8EcSmbReadByte(ec, clk, 0x28u, 0x01u, val, &stats) == -EIO);
+        assert(val == 0u && stats.launches == 1u && stats.polls == 1u && !stats.retriedAtPoll50);
+        val = 0xBBu;
+        assert(r8EcSmbReadByte(ec, clk, 0x28u, 0x01u, val, &stats) == -EIO && val == 0u);
+        val = 0xBBu;
+        assert(r8EcSmbReadByte(ec, clk, 0x28u, 0x01u, val, &stats) == -EIO && val == 0u);
+        val = 0xBBu;
+        assert(r8EcSmbReadByte(ec, clk, 0x28u, 0x01u, val, &stats) == -EIO && val == 0u);
+        // Combined NACK + error bit (0x94 = 0x80|0x10|0x04) prioritizes -ENXIO.
+        val = 0xBBu;
+        assert(r8EcSmbReadByte(ec, clk, 0x28u, 0x01u, val, &stats) == -ENXIO && val == 0u);
+
+        // 3) EC[0,0x01] = 0x80 (Done, zero error bits) succeeds and reads EC[0,0x04].
+        ec.setRegByte(0, 0x28u, 0x01u, 0x54u);
+        ec.statusPos = 0;
+        ec.statusScript = {0x80u};
+        val = 0u;
+        assert(r8EcSmbReadByte(ec, clk, 0x28u, 0x01u, val, &stats) == 0);
+        assert(val == 0x54u && stats.launches == 1u && stats.polls == 1u && !stats.retriedAtPoll50);
+
+        // 4) Error status on poll #50 fails immediately without blind reissue.
+        ec.pages[0][0x04u] = 0x54u;
+        ec.statusPos = 0;
+        ec.statusScript.assign(50, 0x00u);
+        ec.statusScript.push_back(0x90u);
+        val = 0xCCu;
+        assert(r8EcSmbReadByte(ec, clk, 0x28u, 0x01u, val, &stats) == -ENXIO);
+        assert(val == 0u && stats.launches == 1u && stats.polls == 51u && !stats.retriedAtPoll50);
+
+        // 5) WriteByte, ReadWord, WriteWord, ReadBlock, WriteBlock all propagate NACK/error cleanly.
+        ec.pages[0][0x04u] = 0x54u;
+        ec.pages[0][0x05u] = 0x55u;
+        ec.pages[0][0x06u] = 0x56u;
+        ec.pages[0][0x07u] = 0x57u;
+        ec.statusPos = 0;
+        ec.statusScript = {0x90u, 0x84u, 0x90u, 0x84u, 0x90u, 0x84u, 0x90u, 0x84u, 0x90u, 0x84u};
+        assert(r8EcSmbWriteByte(ec, clk, 0x28u, 0x01u, 0x01u) == -ENXIO);
+        assert(r8EcSmbWriteByte(ec, clk, 0x28u, 0x01u, 0x01u) == -EIO);
+        std::uint16_t wOut = 0xFFFFu;
+        assert(r8EcSmbReadWord(ec, clk, 0x84u, 0x2Bu, wOut) == -ENXIO && wOut == 0u);
+        wOut = 0xFFFFu;
+        assert(r8EcSmbReadWord(ec, clk, 0x84u, 0x2Bu, wOut) == -EIO && wOut == 0u);
+        assert(r8EcSmbWriteWord(ec, clk, 0x84u, 0x2Bu, 0x1234u) == -ENXIO);
+        assert(r8EcSmbWriteWord(ec, clk, 0x84u, 0x2Bu, 0x1234u) == -EIO);
+        std::uint8_t blkRx[4] = {0xAAu, 0xBBu, 0xCCu, 0xDDu};
+        assert(r8EcSmbReadBlock(ec, clk, 0x84u, 0xCDu, blkRx, 4u) == -ENXIO);
+        assert(blkRx[0] == 0u && blkRx[1] == 0u && blkRx[2] == 0u && blkRx[3] == 0u);
+        blkRx[0] = 0xAAu;
+        assert(r8EcSmbReadBlock(ec, clk, 0x84u, 0xCDu, blkRx, 4u) == -EIO);
+        assert(blkRx[0] == 0u && blkRx[1] == 0u && blkRx[2] == 0u && blkRx[3] == 0u);
+        const std::uint8_t blkTx[4] = {0x00u, 0x07u, 0x00u, 0x00u};
+        assert(r8EcSmbWriteBlock(ec, clk, 0x84u, 0xCDu, blkTx, 4u) == -ENXIO);
+        assert(r8EcSmbWriteBlock(ec, clk, 0x84u, 0xCDu, blkTx, 4u) == -EIO);
+    }
+
+    // R11 R8Am5TunersController::refresh() on NACK: fails cleanly with -ENXIO (never fake -84) and restores mux.
+    {
+        // Unmuxed NACK (board without TRX50 tuner devices; EC[0,0x01]=0x90, stale EC[0,0x04]=0x54).
+        MockEcTransport ec;
+        TestClock clk;
+        ec.preserveStaleDataOnError = true;
+        ec.defaultSmbStatus = 0x90u;
+        ec.pages[0][0x04u] = 0x54u;
+
+        R8Am5TunersController ctrl(&ec, &clk);
+        const R8Am5TunersOpResult r = ctrl.refresh();
+        assert(r.error == -ENXIO);
+        assert(r.muxRestored);
+        assert(ec.pages[0][0x28u] == 0u);
+        assert(r.detail.find("NACK") != std::string::npos);
+        assert(r.detail.find("absent") != std::string::npos);
+        assert(r.detail.find("D5_A_TEST") != std::string::npos);
+        for (std::size_t i = 0; i < 11u; ++i) {
+            assert(r.state.values[i] == 0);
+        }
+    }
+
+    {
+        // Muxed NACK (first 8 unmuxed reads succeed, 9th muxed read P_25_TEST returns 0x90 + stale 0x54).
+        MockEcTransport ec;
+        TestClock clk;
+        ec.preserveStaleDataOnError = true;
+        ec.setRegByte(0, 0x28u, 0x01u, 0x85u);
+        ec.pages[0][0x04u] = 0x54u;
+        ec.statusScript = {0x80u, 0x80u, 0x80u, 0x80u, 0x80u, 0x80u, 0x80u, 0x80u, 0x90u};
+
+        R8Am5TunersController ctrl(&ec, &clk);
+        const R8Am5TunersOpResult r = ctrl.refresh();
+        assert(r.error == -ENXIO);
+        assert(r.muxRestored);
+        assert(ec.pages[0][0x28u] == 0u);
+        assert(r.detail.find("NACK") != std::string::npos);
+        assert(r.detail.find("P_25_TEST") != std::string::npos);
+        for (std::size_t i = 0; i < 11u; ++i) {
+            assert(r.state.values[i] == 0);
+        }
+    }
+
+    {
+        // Muxed write NACK in apply(): Am5TunersMuxGuard restores mux and updates muxRestored before return.
+        MockEcTransport ec;
+        TestClock clk;
+        ec.preserveStaleDataOnError = true;
+        ec.statusScript = {0x80u, 0x80u, 0x80u, 0x80u, 0x80u, 0x80u, 0x80u, 0x80u, 0x90u};
+
+        R8Am5TunersState want;
+        R8Am5TunersController ctrl(&ec, &clk);
+        const R8Am5TunersOpResult r = ctrl.apply(want, true);
+        assert(r.error == -ENXIO);
+        assert(r.writeAttempted);
+        assert(r.muxRestored);
+        assert(ec.pages[0][0x28u] == 0u);
+        assert(r.detail.find("NACK") != std::string::npos);
+        assert(r.detail.find("P_25_TEST") != std::string::npos);
+    }
 }
 
 void testBody8Am5VrmModule() {
@@ -1291,6 +1435,27 @@ void testBody8Am5VrmModule() {
         ec.addressedTargets.clear();
         const R8Am5VrmOpResult badIn = vcore0.applyRail(0, desired);
         assert(badIn.error == -EINVAL && !badIn.writeAttempted && ec.addressedTargets.empty());
+    }
+
+    // R11 NACK on absent TRX50 VRM192C returns -ENXIO cleanly and balances stopEc/startEc.
+    {
+        MockEcTransport ec;
+        TestClock clk;
+        ec.preserveStaleDataOnError = true;
+        ec.defaultSmbStatus = 0x90u;
+        ec.pages[0][0x04u] = 0x54u;
+
+        R8Am5VrmController vcore0(&ec, &clk, r8Am5VrmVCore0Config());
+        const R8Am5VrmOpResult rInit = vcore0.initialize();
+        assert(rInit.error == -ENXIO && rInit.resumeError == 0);
+        assert(!vcore0.isCalibrated());
+        assert(rInit.detail.find("NACK") != std::string::npos);
+        assert(ec.stopCalls == ec.startCalls && !ec.stopped);
+
+        const R8Am5VrmOpResult rRef = vcore0.refresh();
+        assert(rRef.error == -ENXIO && rRef.resumeError == 0);
+        assert(rRef.detail.find("NACK") != std::string::npos);
+        assert(ec.stopCalls == ec.startCalls && !ec.stopped);
     }
 }
 

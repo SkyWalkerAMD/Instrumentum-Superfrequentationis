@@ -99,6 +99,10 @@ int identity(HardwareSession &s, const SmuTarget &t, unsigned &bits, bool granit
     if (bits < 32 || bits > 52) return -ENOTSUP;
     return s.checkpoint();
 }
+bool isSupportedGranitePmSmuVersion(std::uint32_t v) {
+    // 98.84.0 (offline capsule baseline) and 98.87.0 (newer X870E BIOS).
+    return v == 0x00625400u || v == 0x00625700u;
+}
 std::string word(std::uint64_t v, int width) {
     std::ostringstream out; out.imbue(std::locale::classic());
     out << "\"0x" << std::hex << std::setw(width) << std::setfill('0') << v << '"'; return out.str();
@@ -124,6 +128,7 @@ static AmdPmNativeRead capture(HardwareSession &s, const SmuTarget &t, const Amd
     AmdPmNativeRead out; out.cpu = t.cpu; out.mappingRequested = mapCcds; out.graniteRidge = granite;
     const auto fail = [&](int e) {
         out.error = e; out.snapshot = AmdPmSnapshot(); out.snapshot.error = e;
+        out.snapshot.graniteRidge = granite;
         out.mappingValid = out.mappingRechecked = false; out.firmwareCcdIds.clear();
         out.snapshot.detail = "Native PM capture stopped during " + std::string(amdPmNativePhaseName(out.phase)) + "; no buffer published";
         return out;
@@ -138,7 +143,7 @@ static AmdPmNativeRead capture(HardwareSession &s, const SmuTarget &t, const Amd
         p = packet(2); out.response = p.response;
         if (p.error) return fail(p.error);
         out.smuVersion = p.words[0];
-        if (out.smuVersion != 0x00625400) return fail(-ENOTSUP);
+        if (!isSupportedGranitePmSmuVersion(out.smuVersion)) return fail(-ENOTSUP);
     }
     p = packet(5); out.response = p.response;
     if (p.error) return fail(p.error);

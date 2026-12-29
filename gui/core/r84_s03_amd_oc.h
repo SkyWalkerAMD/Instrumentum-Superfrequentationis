@@ -64,16 +64,24 @@ struct R8AmdPlatformContext {
     bool isRaphael = false;       // Raphael / AM5 (1022:14d8)
     bool isTr5 = false;           // Storm Peak / Shimada Peak TR5 (1022:14a4)
     std::uint8_t familyType = 0;
+    std::uint8_t cpuModel = 0;
     unsigned logicalCpus = 16;
     unsigned physicalCores = 8;
     unsigned ccxCount = 2;
     std::string cpuBrand;
 };
 
-// Probes PCI 00:00.0 (and optional PCI slots) on R8LowLevelBus to populate
-// R8 platform flags (is_strix_halo 1022:1507, is_gpt 1022:1122/1507,
-// Raphael 1022:14d8, TR5 1022:14a4, Phoenix 1022:14b5).
+// Probes PCI 00:00.0 and CPUID (leaf 1 family/model, 0x80000002..0x80000004 brand,
+// 0x80000008/0x8000001E topology) on R8LowLevelBus to populate R8 platform flags
+// (is_strix_halo 1022:1507, is_gpt 1022:1122/1507, Granite Ridge 1Ah/1022:14d8,
+// Raphael 19h/1022:14d8, Shimada Peak 1Ah/1022:14a4, TR5 1022:14a4, Phoenix 1022:14b5).
+// Falls back smoothly to PCI-ID-only classification when CPUID is unavailable.
 int detectAmdPlatformContext(R8LowLevelBus &bus, R8AmdPlatformContext &out);
+
+// Queries CPUID leaf 0x00000001 (and leaf 0 vendor when populated) to detect
+// AMD Family 0x1A (Zen 5), which encodes 12-bit FID (`(raw & 0xFFFu) * 5u` MHz)
+// in MSR 0xC0010064 and MSR 0xC0010293.
+bool isAmdZen5Bus(R8LowLevelBus &bus, unsigned cpu = 0u);
 
 // Exact ELF lock_tsc_all_threads (0x221e80): RMW MSR_HWCR (0xC0010015) |= (1ULL << 21)
 // across all logical CPUs [0, logicalCpus).
@@ -420,7 +428,8 @@ struct PercoreCppcState {
 };
 
 int decodePState0FreqMhz(std::uint64_t msrC0010064, R84S03Mode mode,
-                         std::uint32_t &mhzOut, bool *dfsEq9BugOut = nullptr);
+                         std::uint32_t &mhzOut, bool *dfsEq9BugOut = nullptr,
+                         bool isZen5 = false);
 int readPercoreCppc(unsigned cpu, R8LowLevelBus &bus, R84S03Mode mode, PercoreCppcState &out);
 int writePercoreCppc(unsigned cpu, const PercoreCppcState &in, R8LowLevelBus &bus, R84S03Mode mode);
 
@@ -575,7 +584,8 @@ struct AmdVfCoreSample {
     bool empirical_model_unverified = true;
 };
 
-int decodeAmdMsrC0010293(std::uint64_t rawMsr, AmdVfCoreSample &out); // rejects did == 0 (-EINVAL)
+int decodeAmdMsrC0010293(std::uint64_t rawMsr, AmdVfCoreSample &out,
+                         bool isZen5 = false); // rejects did == 0 (pre-Zen5) or fid12 == 0 (Zen5) (-EINVAL)
 std::int64_t scaleitFixedPoint(std::int64_t a, std::int64_t b, std::int64_t x);
 std::int64_t evalAmdVfLut(const std::vector<std::int64_t> &flatTable,
                           std::size_t rows, std::size_t cols,

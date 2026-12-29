@@ -33,8 +33,13 @@
 #include <QVariant>
 
 #include <algorithm>
+#include <cctype>
 #include <cerrno>
 #include <cstring>
+#ifdef __linux__
+#include <dirent.h>
+#include <fstream>
+#endif
 #include <exception>
 #include <map>
 #include <string>
@@ -262,6 +267,97 @@ const char *ckdOffsetDescription(std::uint8_t off) {
     }
 }
 
+class OwnedAmdFchSpd5118Transport final : public core::R8Spd5118Transport {
+public:
+    OwnedAmdFchSpd5118Transport(std::shared_ptr<core::R8LowLevelBus> lowLevel,
+                                const core::R8AmdFchSmbConfig &cfg,
+                                core::R8Clock &clk,
+                                core::R8EcTransport *ecMux,
+                                bool releaseEcMux)
+        : lowLevel_(std::move(lowLevel)),
+          fchSmb_(*lowLevel_, cfg),
+          spdBus_(fchSmb_, clk, ecMux, releaseEcMux) {}
+
+    int readHubReg(std::uint8_t addr, std::uint8_t mr, std::uint8_t &out) override {
+        return spdBus_.readHubReg(addr, mr, out);
+    }
+    int writeHubReg(std::uint8_t addr, std::uint8_t mr, std::uint8_t val) override {
+        return spdBus_.writeHubReg(addr, mr, val);
+    }
+    int readNvmByte(std::uint8_t addr, std::uint8_t reg, std::uint8_t &out) override {
+        return spdBus_.readNvmByte(addr, reg, out);
+    }
+    int writeNvmByte(std::uint8_t addr, std::uint8_t reg, std::uint8_t val) override {
+        return spdBus_.writeNvmByte(addr, reg, val);
+    }
+    core::R8Clock &clock() override { return spdBus_.clock(); }
+
+private:
+    std::shared_ptr<core::R8LowLevelBus> lowLevel_;
+    core::R8AmdFchSmbTransport fchSmb_;
+    core::AmdSpd5118Transport spdBus_;
+};
+
+bool isAmdHostPlatform(const core::R9LiveTransportBundle &bundle) {
+    if (!bundle.lowLevel) return false;
+    std::uint32_t idReg = 0u;
+    if (bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) {
+        return false;
+    }
+    const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+    return (vendor == 0x1022u || vendor == 0x1002u);
+}
+
+#ifdef __linux__
+bool hasLinuxPiix4I2cAdapter() {
+    DIR *dir = ::opendir("/sys/bus/i2c/devices");
+    if (!dir) return false;
+    bool found = false;
+    struct dirent *ent = nullptr;
+    while ((ent = ::readdir(dir)) != nullptr) {
+        const std::string name(ent->d_name);
+        if (name.size() <= 4u || name.compare(0u, 4u, "i2c-") != 0) continue;
+        std::ifstream f(("/sys/bus/i2c/devices/" + name + "/name").c_str());
+        std::string line;
+        if (f && std::getline(f, line)) {
+            for (std::size_t i = 0; i < line.size(); ++i) {
+                line[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(line[i])));
+            }
+            if (line.find("piix4") != std::string::npos) {
+                found = true;
+                break;
+            }
+        }
+    }
+    ::closedir(dir);
+    return found;
+}
+#endif
+
+core::R8SmbusI2cTransport *resolveAmdSmbusTransport(core::R9LiveTransportBundle &bundle,
+                                                    bool allowI2cDev,
+                                                    std::uint8_t probeAddr) {
+    if (allowI2cDev && bundle.i2cDev) {
+#ifdef __linux__
+        const bool i2cCandidate = hasLinuxPiix4I2cAdapter();
+#else
+        const bool i2cCandidate = true;
+#endif
+        if (i2cCandidate) {
+            core::R8BusStatus diag;
+            const core::R8BusProbeStatus st = bundle.i2cDev->probeAddress(probeAddr, &diag);
+            if (st == core::R8BusProbeStatus::Hit || st == core::R8BusProbeStatus::Miss) {
+                return bundle.i2cDev.get();
+            }
+        }
+    }
+    if (bundle.amdFchSmb) return bundle.amdFchSmb.get();
+    if (core::ensureAmdFchSmb(bundle) && bundle.amdFchSmb) {
+        return bundle.amdFchSmb.get();
+    }
+    return nullptr;
+}
+
 } // namespace
 
 // ============================================================================
@@ -447,11 +543,12 @@ R9D10Ddr5MemPanel::R9D10Ddr5MemPanel(const R9PanelLiveContext &ctx, QWidget *par
     topBar->addWidget(new QLabel(QStringLiteral("SMBus:"), this));
     transportCombo_ = new QComboBox(this);
     transportCombo_->setObjectName(QStringLiteral("d10TransportCombo"));
-    transportCombo_->addItem(QStringLiteral("Auto (MB_SMB -> EC_SMBUS -> I2C)"), QVariant(0));
-    transportCombo_->addItem(QStringLiteral("MB_SMB (PCH/FCH)"), QVariant(1));
+    transportCombo_->addItem(QStringLiteral("Auto (AMD FCH/I2C or MB_SMB)"), QVariant(0));
+    transportCombo_->addItem(QStringLiteral("MB_SMB (Intel PCH)"), QVariant(1));
     transportCombo_->addItem(QStringLiteral("EC_SMBUS"), QVariant(2));
     transportCombo_->addItem(QStringLiteral("NVL_I2C"), QVariant(3));
     transportCombo_->addItem(QStringLiteral("I2C_DEV (/dev/i2c)"), QVariant(4));
+    transportCombo_->addItem(QStringLiteral("AMD_FCH_SMB (PIIX4 I/O)"), QVariant(5));
     topBar->addWidget(transportCombo_);
 
     loadCaptureBtn_ = new QPushButton(QStringLiteral("Load Capture JSON..."), this);
@@ -491,6 +588,9 @@ R9D10Ddr5MemPanel::R9D10Ddr5MemPanel(const R9PanelLiveContext &ctx, QWidget *par
     QStringList avail;
     if (ctx_.transports.hasLowLevel()) avail.push_back(QStringLiteral("LowLevel"));
     if (ctx_.hasMbSmb()) avail.push_back(QStringLiteral("MB_SMB"));
+    if (ctx_.transports.hasAmdFchSmb && ctx_.transports.amdFchSmb) {
+        avail.push_back(QStringLiteral("AMD_FCH_SMB"));
+    }
     if (ctx_.hasEcSmbus()) avail.push_back(QStringLiteral("EC_SMBUS"));
     if (ctx_.hasEc()) avail.push_back(QStringLiteral("EC"));
     if (ctx_.hasNvlI2c()) avail.push_back(QStringLiteral("NVL_I2C"));
@@ -585,7 +685,32 @@ core::R8SmbusI2cTransport *R9D10Ddr5MemPanel::activeSmbusTransport() const {
     if (sel == 3) return ctx_.transports.nvlI2c.get();
     if (sel == 4) return ctx_.transports.i2cDev.get();
 
+    // Lazy AMD FCH-SMB discovery cache on non-const widget instances (no header change).
+    core::R9LiveTransportBundle &mutableBundle =
+        const_cast<core::R9LiveTransportBundle &>(ctx_.transports);
+
+    if (sel == 5) {
+        return resolveAmdSmbusTransport(mutableBundle, false, 0x90u);
+    }
+
+    // Auto mode: detect AMD host via PCI 0:0:0 before touching Intel 0xefa0 MB_SMB.
+    if (isAmdHostPlatform(ctx_.transports)) {
+        std::uint8_t probeAddr = 0x90u;
+        if (subTabs_) {
+            switch (subTabs_->currentIndex()) {
+            case 0: probeAddr = comboAddrByte(spdAddrCombo_, 0xA0u); break;
+            case 1: probeAddr = comboAddrByte(pmicAddrCombo_, 0x90u); break;
+            case 2: probeAddr = comboAddrByte(pmicRawAddrCombo_, 0x90u); break;
+            case 3: probeAddr = comboAddrByte(ckdAddrCombo_, 0xB0u); break;
+            case 4: probeAddr = comboAddrByte(rcdAddrCombo_, 0xB0u); break;
+            default: break;
+            }
+        }
+        return resolveAmdSmbusTransport(mutableBundle, true, probeAddr);
+    }
+
     if (ctx_.transports.mbSmb) return ctx_.transports.mbSmb.get();
+    if (ctx_.transports.amdFchSmb) return ctx_.transports.amdFchSmb.get();
     if (ctx_.transports.ecSmbus) return ctx_.transports.ecSmbus.get();
     if (ctx_.transports.nvlI2c) return ctx_.transports.nvlI2c.get();
     return ctx_.transports.i2cDev.get();
@@ -600,7 +725,36 @@ core::R8Clock &R9D10Ddr5MemPanel::activeClock() {
 std::unique_ptr<core::R8Spd5118Transport> R9D10Ddr5MemPanel::createSpdTransport(QString &errorOut) {
     errorOut.clear();
     const int mode = spdBusCombo_ ? spdBusCombo_->currentData().toInt() : 0;
-    if (mode == 0 || mode == 1) {
+    const std::uint8_t spdAddr = comboAddrByte(spdAddrCombo_, 0xA0u);
+    const bool releaseMux = spdEcMuxCheck_ && spdEcMuxCheck_->isChecked();
+
+    auto parseOptionalCustomAmdBase = [&](bool &hasCustomOut, std::uint16_t &baseOut) -> bool {
+        hasCustomOut = false;
+        baseOut = 0u;
+        if (!spdBaseEdit_) return true;
+        const QString txt = spdBaseEdit_->text().trimmed();
+        if (txt.isEmpty()) return true;
+        std::uint64_t val = 0u;
+        if (!parseHexStrictU64(txt, 0xFFFFULL, val)) {
+            errorOut = QStringLiteral("Invalid AMD FCH SMBus I/O base address: %1").arg(txt);
+            return false;
+        }
+        if (val != static_cast<std::uint64_t>(core::R8MbSmbConfig::DefaultIoBase)) {
+            if (val == 0u) {
+                errorOut = QStringLiteral("AMD FCH SMBus I/O base address must be non-zero");
+                return false;
+            }
+            hasCustomOut = true;
+            baseOut = static_cast<std::uint16_t>(val);
+        }
+        return true;
+    };
+
+    // Mode 0: Auto (AMD host -> I2C_DEV / AMD_FCH_SMB; Intel/non-AMD -> Intel PCH Process-Call I/O).
+    // Mode 1: Intel PCH Process-Call (MMIO).
+    // Mode 6: Intel PCH Process-Call (I/O, forced).
+    const bool autoUseAmd = (mode == 0) && isAmdHostPlatform(ctx_.transports);
+    if ((mode == 0 && !autoUseAmd) || mode == 1 || mode == 6) {
         if (!ctx_.transports.lowLevel) {
             errorOut = QStringLiteral("Intel PCH SPD5118 transport requires live LowLevel bus");
             return std::unique_ptr<core::R8Spd5118Transport>();
@@ -620,8 +774,31 @@ std::unique_ptr<core::R8Spd5118Transport> R9D10Ddr5MemPanel::createSpdTransport(
     }
 
     core::R8SmbusI2cTransport *smb = nullptr;
-    if (mode == 2) {
-        smb = ctx_.transports.mbSmb ? ctx_.transports.mbSmb.get() : activeSmbusTransport();
+    if (autoUseAmd || mode == 2 || mode == 5) {
+        bool hasCustomBase = false;
+        std::uint16_t customBase = 0u;
+        if (!parseOptionalCustomAmdBase(hasCustomBase, customBase)) {
+            return std::unique_ptr<core::R8Spd5118Transport>();
+        }
+        if (hasCustomBase) {
+            if (!ctx_.transports.lowLevel) {
+                errorOut = QStringLiteral("AMD FCH SMBus transport requires live LowLevel bus");
+                return std::unique_ptr<core::R8Spd5118Transport>();
+            }
+            core::R8AmdFchSmbConfig fchCfg;
+            fchCfg.ioBase = customBase;
+            return std::unique_ptr<core::R8Spd5118Transport>(
+                new OwnedAmdFchSpd5118Transport(
+                    ctx_.transports.lowLevel, fchCfg, activeClock(),
+                    ctx_.transports.ec.get(), releaseMux));
+        } else {
+            const bool allowI2cDev = (mode != 5);
+            smb = resolveAmdSmbusTransport(ctx_.transports, allowI2cDev, spdAddr);
+            if (!smb && mode == 2 && !isAmdHostPlatform(ctx_.transports)) {
+                // Preserve non-AMD mock/MB_SMB fallback for the combined AMD/MB_SMB entry.
+                smb = ctx_.transports.mbSmb ? ctx_.transports.mbSmb.get() : activeSmbusTransport();
+            }
+        }
     } else if (mode == 3) {
         smb = ctx_.transports.ecSmbus.get();
     } else {
@@ -631,7 +808,6 @@ std::unique_ptr<core::R8Spd5118Transport> R9D10Ddr5MemPanel::createSpdTransport(
         errorOut = QStringLiteral("Selected SMBus/I2C transport for SPD5118 is unavailable");
         return std::unique_ptr<core::R8Spd5118Transport>();
     }
-    const bool releaseMux = spdEcMuxCheck_ && spdEcMuxCheck_->isChecked();
     return std::unique_ptr<core::R8Spd5118Transport>(
         new core::AmdSpd5118Transport(*smb, activeClock(), ctx_.transports.ec.get(), releaseMux));
 }
@@ -670,14 +846,16 @@ QWidget *R9D10Ddr5MemPanel::buildSpdTab() {
     ctrlRow1->addWidget(new QLabel(QStringLiteral("SPD Bus:"), tab));
     spdBusCombo_ = new QComboBox(tab);
     spdBusCombo_->setObjectName(QStringLiteral("d10SpdBusCombo"));
-    spdBusCombo_->addItem(QStringLiteral("Intel PCH Process-Call (I/O)"), QVariant(0));
+    spdBusCombo_->addItem(QStringLiteral("Auto (Intel PCH I/O / AMD FCH)"), QVariant(0));
     spdBusCombo_->addItem(QStringLiteral("Intel PCH Process-Call (MMIO)"), QVariant(1));
-    spdBusCombo_->addItem(QStringLiteral("AMD SMBus / MB_SMB"), QVariant(2));
+    spdBusCombo_->addItem(QStringLiteral("AMD SMBus (I2C_DEV / FCH-SMB)"), QVariant(2));
     spdBusCombo_->addItem(QStringLiteral("EC SMBus"), QVariant(3));
     spdBusCombo_->addItem(QStringLiteral("Linux /dev/i2c"), QVariant(4));
+    spdBusCombo_->addItem(QStringLiteral("AMD FCH SMBus (PIIX4 I/O)"), QVariant(5));
+    spdBusCombo_->addItem(QStringLiteral("Intel PCH Process-Call (I/O)"), QVariant(6));
     ctrlRow1->addWidget(spdBusCombo_);
 
-    ctrlRow1->addWidget(new QLabel(QStringLiteral("PCH Base:"), tab));
+    ctrlRow1->addWidget(new QLabel(QStringLiteral("SMBus Base:"), tab));
     spdBaseEdit_ = new QLineEdit(QStringLiteral("0xEFA0"), tab);
     spdBaseEdit_->setObjectName(QStringLiteral("d10SpdBaseEdit"));
     spdBaseEdit_->setMaximumWidth(140);

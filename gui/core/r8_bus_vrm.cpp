@@ -29,7 +29,16 @@ constexpr std::uint16_t R8MbSmbConfig::ArlDeviceId;
 constexpr std::uint16_t R8MbSmbConfig::DefaultIoBase;
 constexpr std::size_t R8MbSmbConfig::MaxBlockLength;
 
+constexpr std::uint16_t R8AmdFchSmbConfig::AmdVendorId;
+constexpr std::uint16_t R8AmdFchSmbConfig::DefaultIoBase;
+constexpr std::uint32_t R8AmdFchSmbConfig::DefaultPmioBase;
+constexpr std::size_t R8AmdFchSmbConfig::MaxBlockLength;
+
+constexpr std::uint8_t R8Vrm2206::DefaultAddress;
+constexpr int R8Vrm2206::DefaultVoutExponent;
+
 constexpr std::uint16_t R8VrmFactory::TypeVrm1356;
+constexpr std::uint16_t R8VrmFactory::TypeVrm2206;
 constexpr std::uint16_t R8VrmFactory::TypeVrm2308;
 constexpr std::uint16_t R8VrmFactory::TypeVrm2825;
 constexpr std::uint16_t R8VrmFactory::TypeVrm2901;
@@ -159,6 +168,7 @@ const char *vrmFamilyText(R8VrmFamily f) {
     case R8VrmFamily::Vrm1928: return "vrm1928";
     case R8VrmFamily::Vrm1929: return "vrm1929";
     case R8VrmFamily::Vrm192c: return "vrm192c";
+    case R8VrmFamily::Vrm2206: return "vrm2206";
     case R8VrmFamily::Vrm2308: return "vrm2308";
     case R8VrmFamily::Vrm2825: return "vrm2825";
     case R8VrmFamily::Vrm2901: return "vrm2901";
@@ -1684,6 +1694,378 @@ int R8MbSmbTransport::resetController() {
 }
 
 // ===========================================================================
+// 4b. R8AmdFchSmbTransport (AMD FCH / PIIX4 Port I/O SMBus)
+// ===========================================================================
+
+namespace {
+
+const std::uint8_t kFchSmbRegHstSts = 0x00u;
+const std::uint8_t kFchSmbRegHstCnt = 0x02u;
+const std::uint8_t kFchSmbRegHstCmd = 0x03u;
+const std::uint8_t kFchSmbRegHstAdd = 0x04u;
+const std::uint8_t kFchSmbRegHstDat0 = 0x05u;
+const std::uint8_t kFchSmbRegHstDat1 = 0x06u;
+const std::uint8_t kFchSmbRegBlkDat = 0x07u;
+
+const std::uint8_t kFchSmbStsBusy = 0x01u;
+const std::uint8_t kFchSmbStsIntr = 0x02u;
+const std::uint8_t kFchSmbStsDevErr = 0x04u;
+const std::uint8_t kFchSmbStsBusErr = 0x08u;
+const std::uint8_t kFchSmbStsFailed = 0x10u;
+const std::uint8_t kFchSmbStsClearMask = 0x1eu;
+
+const std::uint8_t kFchSmbCntStart = 0x40u;
+const std::uint8_t kFchSmbProtoByte = 1u;
+const std::uint8_t kFchSmbProtoByteData = 2u;
+const std::uint8_t kFchSmbProtoWordData = 3u;
+const std::uint8_t kFchSmbProtoBlock = 5u;
+
+} // namespace
+
+R8AmdFchSmbTransport::R8AmdFchSmbTransport(R8LowLevelBus &bus, const R8AmdFchSmbConfig &config)
+    : bus_(bus), config_(config) {}
+
+int R8AmdFchSmbTransport::discover(R8LowLevelBus &bus, R8AmdFchSmbConfig &outConfig) {
+    outConfig = R8AmdFchSmbConfig{};
+    const int chk = bus.checkpoint();
+    if (chk != 0) return chk;
+
+    // Check PCI 0:20.0 (0:0x14.0) for AMD FCH SMBus controller (vendor 0x1022).
+    std::uint32_t vidDid = 0;
+    int rc = bus.pciRead(0u, 0x14u, 0u, 0x00u, 4, vidDid);
+    if (rc != 0) return rc;
+    const std::uint16_t vid = static_cast<std::uint16_t>(vidDid & 0xffffu);
+    const std::uint16_t did = static_cast<std::uint16_t>((vidDid >> 16) & 0xffffu);
+    if (vid != R8AmdFchSmbConfig::AmdVendorId || did == 0xffffu) {
+        return -ENODEV;
+    }
+    outConfig.pciDeviceId = did;
+    outConfig.ioBase = R8AmdFchSmbConfig::DefaultIoBase;
+
+    // Read SmbusAsfIoBase from FCH PMIO MMIO 0xFED80300: ((val >> 8) & 0x7F) << 8.
+    std::uint64_t mmioVal = 0;
+    rc = bus.memRead(static_cast<std::uint64_t>(outConfig.pmioBase), 4, mmioVal);
+    if (rc == 0 && (mmioVal & 0xffffffffULL) != 0xffffffffULL) {
+        const std::uint32_t ioBase =
+            static_cast<std::uint32_t>(((mmioVal >> 8) & 0x7fu) << 8);
+        if (ioBase >= 0x0100u && ioBase <= 0xff00u) {
+            outConfig.ioBase = static_cast<std::uint16_t>(ioBase);
+        }
+    }
+    return 0;
+}
+
+int R8AmdFchSmbTransport::portRead8(std::uint8_t offset, std::uint8_t &out) {
+    out = 0;
+    const int chk = bus_.checkpoint();
+    if (chk != 0) return chk;
+    if (static_cast<std::uint32_t>(config_.ioBase) + offset > 0xffffu) return -EINVAL;
+    std::uint32_t val = 0;
+    const int rc = bus_.ioRead(static_cast<std::uint16_t>(config_.ioBase + offset), 1, val);
+    if (rc == 0) out = static_cast<std::uint8_t>(val & 0xffu);
+    return rc;
+}
+
+int R8AmdFchSmbTransport::portWrite8(std::uint8_t offset, std::uint8_t value) {
+    const int chk = bus_.checkpoint();
+    if (chk != 0) return chk;
+    if (static_cast<std::uint32_t>(config_.ioBase) + offset > 0xffffu) return -EINVAL;
+    return bus_.ioWrite(static_cast<std::uint16_t>(config_.ioBase + offset), 1, value);
+}
+
+int R8AmdFchSmbTransport::waitHostIdle(R8BusStatus *diag) {
+    if (config_.maxBusyPolls == 0u) {
+        if (diag) diag->error = -EINVAL;
+        return -EINVAL;
+    }
+    bool idle = false;
+    for (unsigned p = 0; p < config_.maxBusyPolls; ++p) {
+        std::uint8_t st = 0;
+        const int rc = portRead8(kFchSmbRegHstSts, st);
+        if (rc != 0) { if (diag) diag->error = rc; return rc; }
+        if (diag) {
+            ++diag->polls;
+            diag->rawStatus = st;
+        }
+        if (st == 0xffu) {
+            if (diag) diag->error = -ENODEV;
+            return -ENODEV;
+        }
+        if ((st & kFchSmbStsBusy) == 0u) {
+            idle = true;
+            break;
+        }
+        if (p + 1u < config_.maxBusyPolls) {
+            const int drc = bus_.clock().delayUs(config_.pollDelayUs);
+            if (drc != 0) { if (diag) diag->error = drc; return drc; }
+        }
+    }
+    if (!idle) {
+        if (diag) diag->error = -EBUSY;
+        return -EBUSY;
+    }
+    const int rc = portWrite8(kFchSmbRegHstSts, kFchSmbStsClearMask);
+    if (rc != 0 && diag) diag->error = rc;
+    return rc;
+}
+
+int R8AmdFchSmbTransport::startAndWait(std::uint8_t proto, R8BusStatus *diag) {
+    if (config_.maxDonePolls == 0u) {
+        if (diag) diag->error = -EINVAL;
+        return -EINVAL;
+    }
+    const std::uint8_t cnt =
+        static_cast<std::uint8_t>(((proto & 0x07u) << 2) | kFchSmbCntStart);
+    int rc = portWrite8(kFchSmbRegHstCnt, cnt);
+    if (rc != 0) { if (diag) diag->error = rc; return rc; }
+
+    for (unsigned p = 0; p < config_.maxDonePolls; ++p) {
+        std::uint8_t st = 0;
+        rc = portRead8(kFchSmbRegHstSts, st);
+        if (rc != 0) { if (diag) diag->error = rc; return rc; }
+        if (diag) {
+            ++diag->polls;
+            diag->rawStatus = st;
+        }
+        if (st == 0xffu) {
+            if (diag) diag->error = -ENODEV;
+            return -ENODEV;
+        }
+        if ((st & kFchSmbStsBusy) == 0u && (st & kFchSmbStsClearMask) != 0u) {
+            (void)portWrite8(kFchSmbRegHstSts, kFchSmbStsClearMask);
+            if ((st & (kFchSmbStsBusErr | kFchSmbStsFailed)) != 0u) {
+                if (diag) diag->error = -EIO;
+                return -EIO;
+            }
+            if ((st & kFchSmbStsDevErr) != 0u) {
+                if (diag) diag->error = -ENXIO;
+                return -ENXIO;
+            }
+            if ((st & kFchSmbStsIntr) != 0u) {
+                return 0;
+            }
+            if (diag) diag->error = -EIO;
+            return -EIO;
+        }
+        if (p + 1u < config_.maxDonePolls) {
+            const int drc = bus_.clock().delayUs(config_.pollDelayUs);
+            if (drc != 0) { if (diag) diag->error = drc; return drc; }
+        }
+    }
+    (void)portWrite8(kFchSmbRegHstSts, kFchSmbStsClearMask);
+    if (diag) diag->error = -ETIMEDOUT;
+    return -ETIMEDOUT;
+}
+
+R8BusProbeStatus R8AmdFchSmbTransport::probeAddress(std::uint8_t address, R8BusStatus *diag) {
+    if (diag) *diag = R8BusStatus{};
+    R8BusStatus localDiag;
+    int rc = waitHostIdle(&localDiag);
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstAdd, static_cast<std::uint8_t>((address & 0xfeu) | 0x01u));
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstCmd, 0x00u);
+    if (rc == 0) rc = startAndWait(kFchSmbProtoByteData, &localDiag);
+    if (rc != 0 && localDiag.error == 0) localDiag.error = rc;
+    if (diag) *diag = localDiag;
+    if (rc == 0) return R8BusProbeStatus::Hit;
+    if (rc == -ENXIO) return R8BusProbeStatus::Miss;
+    return R8BusProbeStatus::BusError;
+}
+
+int R8AmdFchSmbTransport::readByte(std::uint8_t address, std::uint8_t command,
+                                   std::uint8_t &out, R8BusStatus *diag) {
+    out = 0;
+    if (diag) *diag = R8BusStatus{};
+    int rc = waitHostIdle(diag);
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstAdd, static_cast<std::uint8_t>((address & 0xfeu) | 0x01u));
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstCmd, command);
+    if (rc == 0) rc = startAndWait(kFchSmbProtoByteData, diag);
+    if (rc == 0) rc = portRead8(kFchSmbRegHstDat0, out);
+    if (rc != 0) {
+        out = 0;
+        if (diag && diag->error == 0) diag->error = rc;
+    }
+    return rc;
+}
+
+int R8AmdFchSmbTransport::writeByte(std::uint8_t address, std::uint8_t command,
+                                    std::uint8_t value, R8BusStatus *diag) {
+    if (diag) *diag = R8BusStatus{};
+    int rc = waitHostIdle(diag);
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstAdd, static_cast<std::uint8_t>(address & 0xfeu));
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstCmd, command);
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstDat0, value);
+    if (rc == 0) rc = startAndWait(kFchSmbProtoByteData, diag);
+    if (rc != 0 && diag && diag->error == 0) diag->error = rc;
+    return rc;
+}
+
+int R8AmdFchSmbTransport::readWord(std::uint8_t address, std::uint8_t command,
+                                   std::uint16_t &out, R8BusStatus *diag) {
+    out = 0;
+    if (diag) *diag = R8BusStatus{};
+    int rc = waitHostIdle(diag);
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstAdd, static_cast<std::uint8_t>((address & 0xfeu) | 0x01u));
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstCmd, command);
+    if (rc == 0) rc = startAndWait(kFchSmbProtoWordData, diag);
+    std::uint8_t lo = 0, hi = 0;
+    if (rc == 0) rc = portRead8(kFchSmbRegHstDat0, lo);
+    if (rc == 0) rc = portRead8(kFchSmbRegHstDat1, hi);
+    if (rc == 0) {
+        out = static_cast<std::uint16_t>(lo) |
+              static_cast<std::uint16_t>(static_cast<std::uint16_t>(hi) << 8);
+    } else {
+        out = 0;
+        if (diag && diag->error == 0) diag->error = rc;
+    }
+    return rc;
+}
+
+int R8AmdFchSmbTransport::writeWord(std::uint8_t address, std::uint8_t command,
+                                    std::uint16_t value, R8BusStatus *diag) {
+    if (diag) *diag = R8BusStatus{};
+    int rc = waitHostIdle(diag);
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstAdd, static_cast<std::uint8_t>(address & 0xfeu));
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstCmd, command);
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstDat0, static_cast<std::uint8_t>(value & 0xffu));
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstDat1, static_cast<std::uint8_t>((value >> 8) & 0xffu));
+    if (rc == 0) rc = startAndWait(kFchSmbProtoWordData, diag);
+    if (rc != 0 && diag && diag->error == 0) diag->error = rc;
+    return rc;
+}
+
+int R8AmdFchSmbTransport::readBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
+                                    std::uint8_t *out, std::size_t outLen, R8BusStatus *diag) {
+    if (diag) *diag = R8BusStatus{};
+    if (out != nullptr && outLen > 0) std::memset(out, 0, outLen);
+    if (cmd == nullptr || cmdLen != 1u || out == nullptr || outLen == 0u ||
+        outLen > R8AmdFchSmbConfig::MaxBlockLength) {
+        if (diag) diag->error = -EINVAL;
+        return -EINVAL;
+    }
+    int rc = waitHostIdle(diag);
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstAdd, static_cast<std::uint8_t>((address & 0xfeu) | 0x01u));
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstCmd, cmd[0]);
+    std::uint8_t dummyCnt = 0;
+    // Reading SMBHSTCNT resets the PIIX4/FCH internal 32-byte block FIFO pointer.
+    if (rc == 0) rc = portRead8(kFchSmbRegHstCnt, dummyCnt);
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstDat0, static_cast<std::uint8_t>(outLen));
+    if (rc == 0) rc = startAndWait(kFchSmbProtoBlock, diag);
+    if (rc == 0) {
+        std::uint8_t count = 0;
+        rc = portRead8(kFchSmbRegHstDat0, count);
+        if (rc == 0) {
+            if (count > outLen) {
+                rc = -EMSGSIZE;
+            } else if (count < outLen) {
+                rc = -EIO;
+            } else {
+                for (std::size_t i = 0; i < count; ++i) {
+                    rc = portRead8(kFchSmbRegBlkDat, out[i]);
+                    if (rc != 0) break;
+                }
+            }
+        }
+    }
+    if (rc != 0) {
+        std::memset(out, 0, outLen);
+        if (diag && diag->error == 0) diag->error = rc;
+    }
+    return rc;
+}
+
+int R8AmdFchSmbTransport::writeBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
+                                     const std::uint8_t *data, std::size_t dataLen, R8BusStatus *diag) {
+    if (diag) *diag = R8BusStatus{};
+    if (cmd == nullptr || cmdLen != 1u || data == nullptr || dataLen == 0u ||
+        dataLen > R8AmdFchSmbConfig::MaxBlockLength) {
+        if (diag) diag->error = -EINVAL;
+        return -EINVAL;
+    }
+    int rc = waitHostIdle(diag);
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstAdd, static_cast<std::uint8_t>(address & 0xfeu));
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstCmd, cmd[0]);
+    std::uint8_t dummyCnt = 0;
+    if (rc == 0) rc = portRead8(kFchSmbRegHstCnt, dummyCnt);
+    if (rc == 0) rc = portWrite8(kFchSmbRegHstDat0, static_cast<std::uint8_t>(dataLen));
+    if (rc == 0) {
+        for (std::size_t i = 0; i < dataLen; ++i) {
+            rc = portWrite8(kFchSmbRegBlkDat, data[i]);
+            if (rc != 0) break;
+        }
+    }
+    if (rc == 0) rc = startAndWait(kFchSmbProtoBlock, diag);
+    if (rc != 0 && diag && diag->error == 0) diag->error = rc;
+    return rc;
+}
+
+int R8AmdFchSmbTransport::txRx(std::uint8_t address, const std::uint8_t *tx, std::size_t txLen,
+                               std::uint8_t *rx, std::size_t rxLen, R8BusStatus *diag) {
+    if (diag) *diag = R8BusStatus{};
+    if (rx != nullptr && rxLen > 0u) std::memset(rx, 0, rxLen);
+    if ((txLen == 0u && rxLen == 0u) ||
+        (txLen > 0u && tx == nullptr) ||
+        (rxLen > 0u && rx == nullptr)) {
+        if (diag) diag->error = -EINVAL;
+        return -EINVAL;
+    }
+
+    if (txLen == 1u && rxLen == 0u) {
+        // SMBus Send Byte (RW_MMIO_AMD::SMB_Send_Byte @ 0x23a6f0).
+        int rc = waitHostIdle(diag);
+        if (rc == 0) rc = portWrite8(kFchSmbRegHstAdd, static_cast<std::uint8_t>(address & 0xfeu));
+        if (rc == 0) rc = portWrite8(kFchSmbRegHstCmd, tx[0]);
+        if (rc == 0) rc = startAndWait(kFchSmbProtoByte, diag);
+        if (rc != 0 && diag && diag->error == 0) diag->error = rc;
+        return rc;
+    }
+    if (txLen == 0u && rxLen == 1u) {
+        // SMBus Receive Byte.
+        int rc = waitHostIdle(diag);
+        if (rc == 0) rc = portWrite8(kFchSmbRegHstAdd, static_cast<std::uint8_t>((address & 0xfeu) | 0x01u));
+        if (rc == 0) rc = startAndWait(kFchSmbProtoByte, diag);
+        if (rc == 0) rc = portRead8(kFchSmbRegHstDat0, rx[0]);
+        if (rc != 0) {
+            rx[0] = 0;
+            if (diag && diag->error == 0) diag->error = rc;
+        }
+        return rc;
+    }
+    if (txLen == 1u && rxLen == 1u) {
+        return readByte(address, tx[0], rx[0], diag);
+    }
+    if (txLen == 1u && rxLen == 2u) {
+        std::uint16_t word = 0;
+        const int rc = readWord(address, tx[0], word, diag);
+        if (rc == 0) {
+            rx[0] = static_cast<std::uint8_t>(word & 0xffu);
+            rx[1] = static_cast<std::uint8_t>((word >> 8) & 0xffu);
+        }
+        return rc;
+    }
+    if (txLen == 1u && rxLen >= 3u && rxLen <= R8AmdFchSmbConfig::MaxBlockLength) {
+        return readBlock(address, tx, 1u, rx, rxLen, diag);
+    }
+    if (txLen == 2u && rxLen == 0u) {
+        return writeByte(address, tx[0], tx[1], diag);
+    }
+    if (txLen == 3u && rxLen == 0u) {
+        const std::uint16_t word =
+            static_cast<std::uint16_t>(tx[1]) |
+            static_cast<std::uint16_t>(static_cast<std::uint16_t>(tx[2]) << 8);
+        return writeWord(address, tx[0], word, diag);
+    }
+    if (txLen >= 4u && txLen <= R8AmdFchSmbConfig::MaxBlockLength + 1u && rxLen == 0u) {
+        return writeBlock(address, tx, 1u, tx + 1, txLen - 1u, diag);
+    }
+    if (diag) diag->error = -ENOTSUP;
+    return -ENOTSUP;
+}
+
+int R8AmdFchSmbTransport::resetController() {
+    return portWrite8(kFchSmbRegHstSts, kFchSmbStsClearMask);
+}
+
+// ===========================================================================
 // 5. VRM Controllers (vrm2308, vrm3701, vrm2825, vrm2901, vrm1356, checkVrm)
 // ===========================================================================
 
@@ -1865,6 +2247,7 @@ R8VrmTransferResult R8Vrm2308::disableOcp(unsigned channel) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm2308::disableVcore2Override() {
     R8VrmTransferResult res;
     if (!bus_) { res.error = -EINVAL; return res; }
@@ -1881,6 +2264,7 @@ R8VrmTransferResult R8Vrm2308::disableVcore2Override() {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm2308::writeSvidCmd(std::uint8_t page, std::uint8_t cmd,
                                             std::uint32_t data) {
@@ -1953,6 +2337,7 @@ R8VrmTransferResult R8Vrm3701::readVcore(unsigned rail) {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm3701::writeVcore(unsigned rail, int mv) {
     R8VrmTransferResult res;
@@ -2079,6 +2464,7 @@ R8VrmTransferResult R8Vrm3701::readOffset(unsigned rail) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm3701::writeOffset(unsigned rail, int mv) {
     R8VrmTransferResult res;
     std::uint8_t loop = 0;
@@ -2109,6 +2495,7 @@ R8VrmTransferResult R8Vrm3701::writeOffset(unsigned rail, int mv) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm3701::readOcp(unsigned rail) {
     R8VrmTransferResult res;
     if (!bus_ || rail < 1u || rail > 3u) { res.error = -EINVAL; return res; }
@@ -2128,6 +2515,7 @@ R8VrmTransferResult R8Vrm3701::readOcp(unsigned rail) {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm3701::writeOcp(unsigned rail, double amps) {
     R8VrmTransferResult res;
@@ -2151,6 +2539,7 @@ R8VrmTransferResult R8Vrm3701::writeOcp(unsigned rail, double amps) {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm3701::readLoadline(unsigned rail) {
     R8VrmTransferResult res;
@@ -2188,6 +2577,7 @@ R8VrmTransferResult R8Vrm3701::readLoadline(unsigned rail) {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm3701::writeLoadline(unsigned rail, int level) {
     R8VrmTransferResult res;
@@ -2229,6 +2619,7 @@ R8VrmTransferResult R8Vrm3701::writeLoadline(unsigned rail, int level) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm3701::readTelemetryReg(unsigned rail, std::uint8_t reg) {
     R8VrmTransferResult res;
     if (!bus_ || rail < 1u || rail > 3u) { res.error = -EINVAL; return res; }
@@ -2245,6 +2636,7 @@ R8VrmTransferResult R8Vrm3701::readTelemetryReg(unsigned rail, std::uint8_t reg)
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm3701::getVout(unsigned rail) {
     R8VrmTransferResult res = readTelemetryReg(rail, 0x8b);
@@ -2439,6 +2831,7 @@ R8VrmTransferResult R8Vrm2825::readVcore(unsigned rail) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm2825::writeVcore(unsigned rail, int mv) {
     R8VrmTransferResult res;
     if (!bus_ || rail < 1u || rail > 3u) { res.error = -EINVAL; return res; }
@@ -2474,6 +2867,7 @@ R8VrmTransferResult R8Vrm2825::writeVcore(unsigned rail, int mv) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm2825::readOffset(unsigned rail) {
     R8VrmTransferResult res;
     if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
@@ -2504,6 +2898,7 @@ R8VrmTransferResult R8Vrm2825::readOffset(unsigned rail) {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm2825::writeOffset(unsigned rail, int mv) {
     R8VrmTransferResult res;
@@ -2537,6 +2932,7 @@ R8VrmTransferResult R8Vrm2825::writeOffset(unsigned rail, int mv) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm2825::readOcp(unsigned rail) {
     R8VrmTransferResult res;
     if (!bus_ || rail < 1u || rail > 3u) { res.error = -EINVAL; return res; }
@@ -2559,6 +2955,7 @@ R8VrmTransferResult R8Vrm2825::readOcp(unsigned rail) {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm2825::writeOcp(unsigned rail, double amps) {
     R8VrmTransferResult res;
@@ -2597,6 +2994,7 @@ R8VrmTransferResult R8Vrm2825::writeOcp(unsigned rail, double amps) {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm2825::readLoadline(unsigned rail) {
     R8VrmTransferResult res;
@@ -2640,6 +3038,7 @@ R8VrmTransferResult R8Vrm2825::readLoadline(unsigned rail) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm2825::writeLoadline(unsigned rail, int level) {
     R8VrmTransferResult res;
     if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
@@ -2671,6 +3070,7 @@ R8VrmTransferResult R8Vrm2825::writeLoadline(unsigned rail, int level) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm2825::readVmin() {
     R8VrmTransferResult res;
     if (!bus_) { res.error = -EINVAL; return res; }
@@ -2689,6 +3089,7 @@ R8VrmTransferResult R8Vrm2825::readVmin() {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm2825::writeVmin(int mv) {
     R8VrmTransferResult res;
@@ -2720,6 +3121,7 @@ R8VrmTransferResult R8Vrm2825::writeVmin(int mv) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm2825::readVmax() {
     R8VrmTransferResult res;
     if (!bus_) { res.error = -EINVAL; return res; }
@@ -2738,6 +3140,7 @@ R8VrmTransferResult R8Vrm2825::readVmax() {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm2825::writeVmax(int mv) {
     R8VrmTransferResult res;
@@ -2769,6 +3172,7 @@ R8VrmTransferResult R8Vrm2825::writeVmax(int mv) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm2825::getVout(unsigned rail) {
     R8VrmTransferResult res;
     if (!bus_ || rail < 1u || rail > 3u) { res.error = -EINVAL; return res; }
@@ -2787,6 +3191,7 @@ R8VrmTransferResult R8Vrm2825::getVout(unsigned rail) {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm2825::getIout(unsigned rail) {
     R8VrmTransferResult res;
@@ -2808,6 +3213,7 @@ R8VrmTransferResult R8Vrm2825::getIout(unsigned rail) {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm2825::getPout(unsigned rail) {
     R8VrmTransferResult iRes = getIout(rail);
@@ -2838,6 +3244,7 @@ R8VrmTransferResult R8Vrm2825::getTemp(unsigned rail) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm2825::getVin(unsigned rail) {
     R8VrmTransferResult res;
     if (!bus_ || rail < 1u || rail > 3u) { res.error = -EINVAL; return res; }
@@ -2860,6 +3267,7 @@ R8VrmTransferResult R8Vrm2825::getVin(unsigned rail) {
     finalizeTransferError(res);
     return res;
 }
+
 
 R8VrmTransferResult R8Vrm2825::getIin(unsigned rail) {
     R8VrmTransferResult res;
@@ -3024,6 +3432,7 @@ R8VrmTransferResult R8Vrm2901::readVcore(unsigned rail) {
     return res;
 }
 
+
 R8VrmTransferResult R8Vrm2901::writeVcore(unsigned rail, int mv) {
     R8VrmTransferResult res;
     if (!bus_ || rail < 1u || rail > 4u) { res.error = -EINVAL; return res; }
@@ -3057,6 +3466,7 @@ R8VrmTransferResult R8Vrm2901::writeVcore(unsigned rail, int mv) {
     finalizeTransferError(res);
     return res;
 }
+
 
 // --- R8Vrm1356Svid ---
 
@@ -3149,6 +3559,382 @@ R8VrmTransferResult R8Vrm1356Svid::writeSvidCmd(std::uint8_t page, std::uint8_t 
     return res;
 }
 
+
+// --- R8Vrm2206 ---
+
+R8Vrm2206::R8Vrm2206(R8SmbusI2cTransport *bus, R8EcTransport *ec,
+                     std::uint8_t addr, R8ExecutionMode mode)
+    : bus_(bus),
+      ec_(ec),
+      addr_(addr),
+      mode_(mode),
+      loop_(0u),
+      voutExp_(DefaultVoutExponent),
+      voutModeCalibrated_(false) {}
+
+double R8Vrm2206::decodeVoutMv(std::uint16_t raw, int voutExp) {
+    // Matches vrm2206::get_v / get_v2 (0x3c0be5): LT_PMBusMath::linear11_float(exp, raw & 0x3ff) * 1000.0
+    return std::ldexp(static_cast<double>(raw & 0x03ffu), voutExp) * 1000.0;
+}
+
+double R8Vrm2206::decodeVinMv(std::uint16_t raw) {
+    // Matches vrm2206::get_vin (0x3c0cfc): 5-bit signed exponent + 10-bit mantissa -> linear16_float * 1000.0
+    const unsigned uexp = static_cast<unsigned>((raw >> 11) & 0x1fu);
+    const int exp = (uexp & 0x10u) ? (static_cast<int>(uexp) - 32) : static_cast<int>(uexp);
+    return std::ldexp(static_cast<double>(raw & 0x03ffu), exp) * 1000.0;
+}
+
+int R8Vrm2206::ensureVoutModeCalibratedLocked() {
+    if (voutModeCalibrated_) return 0;
+    int rc = bus_->writeByte(addr_, 0x00u, 0x00u);
+    if (rc != 0) return rc;
+    std::uint8_t rawMode = 0;
+    rc = bus_->readByte(addr_, 0x20u, rawMode);
+    if (rc == -ENOTSUP) {
+        voutExp_ = DefaultVoutExponent;
+        voutModeCalibrated_ = true;
+        return 0;
+    }
+    if (rc != 0) return rc;
+    if (rawMode == 0x00u) {
+        voutExp_ = DefaultVoutExponent;
+    } else {
+        voutExp_ = (rawMode & 0x10u)
+                       ? (static_cast<int>(rawMode | 0xe0u) - 256)
+                       : static_cast<int>(rawMode & 0x1fu);
+    }
+    voutModeCalibrated_ = true;
+    return 0;
+}
+
+int R8Vrm2206::calibrateVoutMode() {
+    if (!bus_) return -EINVAL;
+    int resumeErr = 0;
+    R8EcArbitrationGuard guard(ec_, &resumeErr);
+    if (guard.acquireError() != 0) return guard.acquireError();
+    int rc = bus_->writeByte(addr_, 0x00u, 0x00u);
+    std::uint8_t rawMode = 0;
+    if (rc == 0) rc = bus_->readByte(addr_, 0x20u, rawMode);
+    if (rc == 0) {
+        if (rawMode == 0x00u) {
+            voutExp_ = DefaultVoutExponent;
+        } else {
+            voutExp_ = (rawMode & 0x10u)
+                           ? (static_cast<int>(rawMode | 0xe0u) - 256)
+                           : static_cast<int>(rawMode & 0x1fu);
+        }
+        voutModeCalibrated_ = true;
+    }
+    const int relRc = guard.release();
+    return rc != 0 ? rc : relRc;
+}
+
+int R8Vrm2206::selectLoop(std::uint8_t loop) {
+    if (loop > 1u) return -EINVAL;
+    return setLoopOrPage(loop);
+}
+
+int R8Vrm2206::setLoopOrPage(std::uint8_t pageOrLoop) {
+    if (!bus_) return -EINVAL;
+    int resumeErr = 0;
+    R8EcArbitrationGuard guard(ec_, &resumeErr);
+    if (guard.acquireError() != 0) return guard.acquireError();
+    const int rc = bus_->writeByte(addr_, 0x00u, pageOrLoop);
+    if (rc == 0) loop_ = pageOrLoop;
+    const int relRc = guard.release();
+    return rc != 0 ? rc : relRc;
+}
+
+R8VrmTransferResult R8Vrm2206::readByte(std::uint8_t reg) {
+    R8VrmTransferResult res;
+    if (!bus_) { res.error = -EINVAL; return res; }
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    std::uint8_t val = 0;
+    res.error = bus_->readByte(addr_, reg, val);
+    if (res.error == 0) res.rawValue = val;
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm2206::writeByte(std::uint8_t reg, std::uint8_t value) {
+    R8VrmTransferResult res;
+    if (!bus_) { res.error = -EINVAL; return res; }
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = bus_->writeByte(addr_, reg, value);
+    if (res.error == 0) {
+        res.rawValue = value;
+        if (reg == 0x00u) loop_ = value;
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm2206::readWord(std::uint16_t reg) {
+    R8VrmTransferResult res;
+    if (!bus_ || reg > 0xffu) { res.error = -EINVAL; return res; }
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+
+    const std::uint8_t reg8 = static_cast<std::uint8_t>(reg);
+    std::uint16_t raw = 0;
+
+    switch (reg8) {
+    case 0x8bu: // READ_VOUT ([rbx+0x160])
+        res.error = ensureVoutModeCalibratedLocked();
+        if (res.error == 0) res.error = bus_->writeByte(addr_, 0x00u, loop_);
+        if (res.error == 0) res.error = bus_->readWord(addr_, 0x8bu, raw);
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = decodeVoutMv(raw, voutExp_);
+        }
+        break;
+    case 0x8cu: // READ_IOUT ([rbx+0x164])
+        res.error = bus_->writeByte(addr_, 0x00u, loop_);
+        if (res.error == 0) res.error = bus_->readWord(addr_, 0x8cu, raw);
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = r8DecodeLinear11(raw, R8ExecutionMode::SafeHardwareWrite);
+        }
+        break;
+    case 0x96u: // READ_POUT ([rbx+0x174]): loop 0 = (raw & 0x3ff) * 2 W; loop 1 = Linear11 W
+        res.error = bus_->writeByte(addr_, 0x00u, loop_);
+        if (res.error == 0) res.error = bus_->readWord(addr_, 0x96u, raw);
+        if (res.error == 0) {
+            res.rawValue = raw;
+            if (loop_ == 0u) {
+                res.scaledValue = static_cast<double>((raw & 0x03ffu) * 2u);
+            } else {
+                res.scaledValue = r8DecodeLinear11(raw, R8ExecutionMode::SafeHardwareWrite);
+            }
+        }
+        break;
+    case 0x8du: // READ_TEMPERATURE_1 ([rbx+0x168])
+        res.error = bus_->writeByte(addr_, 0x00u, loop_);
+        if (res.error == 0) res.error = bus_->readWord(addr_, 0x8du, raw);
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = r8DecodeLinear11(raw, R8ExecutionMode::SafeHardwareWrite);
+        }
+        break;
+    case 0x88u: // READ_VIN ([rbx+0x158], always page 0)
+        res.error = bus_->writeByte(addr_, 0x00u, 0x00u);
+        if (res.error == 0) res.error = bus_->readWord(addr_, 0x88u, raw);
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = decodeVinMv(raw);
+        }
+        break;
+    case 0x8eu: // ELF [rbx+0x1cc] READ_IIN (page 0, raw & 0x7ff)
+        res.error = bus_->writeByte(addr_, 0x00u, 0x00u);
+        if (res.error == 0) res.error = bus_->readWord(addr_, 0x8eu, raw);
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = static_cast<double>(raw & 0x07ffu);
+        }
+        break;
+    case 0x89u: // Standard PMBus READ_IIN -> prefer ELF [rbx+0x1cc]=0x8e, fallback 0x89 if 0
+        res.error = bus_->writeByte(addr_, 0x00u, 0x00u);
+        if (res.error == 0) res.error = bus_->readWord(addr_, 0x8eu, raw);
+        if (res.error == 0 && raw == 0u) {
+            std::uint16_t rawStd = 0;
+            if (bus_->readWord(addr_, 0x89u, rawStd) == 0) raw = rawStd;
+        }
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = static_cast<double>(raw & 0x07ffu);
+        }
+        break;
+    case 0x93u: // ELF [rbx+0x1ce] READ_PIN (page 0, raw & 0x7ff)
+        res.error = bus_->writeByte(addr_, 0x00u, 0x00u);
+        if (res.error == 0) res.error = bus_->readWord(addr_, 0x93u, raw);
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = static_cast<double>(raw & 0x07ffu);
+        }
+        break;
+    case 0x97u: // Standard PMBus READ_PIN -> prefer ELF [rbx+0x1ce]=0x93, fallback 0x97 if 0
+        res.error = bus_->writeByte(addr_, 0x00u, 0x00u);
+        if (res.error == 0) res.error = bus_->readWord(addr_, 0x93u, raw);
+        if (res.error == 0 && raw == 0u) {
+            std::uint16_t rawStd = 0;
+            if (bus_->readWord(addr_, 0x97u, rawStd) == 0) raw = rawStd;
+        }
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = static_cast<double>(raw & 0x07ffu);
+        }
+        break;
+    default:
+        res.error = bus_->readWord(addr_, reg8, raw);
+        if (res.error == 0) res.rawValue = raw;
+        break;
+    }
+
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm2206::writeWord(std::uint16_t reg, std::uint16_t value) {
+    R8VrmTransferResult res;
+    if (!bus_ || reg > 0xffu) { res.error = -EINVAL; return res; }
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = bus_->writeWord(addr_, static_cast<std::uint8_t>(reg), value);
+    if (res.error == 0) res.rawValue = value;
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm2206::readDword(std::uint16_t reg) {
+    (void)reg;
+    R8VrmTransferResult res;
+    res.error = -ENOTSUP;
+    return res;
+}
+
+R8VrmTransferResult R8Vrm2206::writeDword(std::uint16_t reg, std::uint32_t value) {
+    (void)reg;
+    (void)value;
+    R8VrmTransferResult res;
+    res.error = -ENOTSUP;
+    return res;
+}
+
+R8VrmTransferResult R8Vrm2206::disableOcp(unsigned channel) {
+    R8VrmTransferResult res;
+    if (!bus_) { res.error = -EINVAL; return res; }
+    if (channel != 0u && channel != 1u) {
+        res.error = -EINVAL;
+        return res;
+    }
+    // Exact vrm2206::dis_ocp1 (0x3c0900):
+    // PAGE=0 -> [0xc3] |= 0x0002; PAGE=2 -> [0x02]=0xffff, [0x09] |= 0xff00.
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    std::uint16_t c3 = 0;
+    std::uint16_t r09 = 0;
+    res.error = bus_->writeByte(addr_, 0x00u, 0x00u);
+    if (res.error == 0) res.error = bus_->readWord(addr_, 0xc3u, c3);
+    if (res.error == 0) res.error = bus_->writeWord(addr_, 0xc3u, static_cast<std::uint16_t>(c3 | 0x0002u));
+    if (res.error == 0) res.error = bus_->writeByte(addr_, 0x00u, 0x02u);
+    if (res.error == 0) res.error = bus_->writeWord(addr_, 0x02u, 0xffffu);
+    if (res.error == 0) res.error = bus_->readWord(addr_, 0x09u, r09);
+    if (res.error == 0) {
+        const std::uint16_t next09 = static_cast<std::uint16_t>(r09 | 0xff00u);
+        res.error = bus_->writeWord(addr_, 0x09u, next09);
+        if (res.error == 0) res.rawValue = next09;
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm2206::writeSvidCmd(std::uint8_t page, std::uint8_t cmd,
+                                            std::uint32_t data) {
+    (void)page;
+    (void)cmd;
+    (void)data;
+    R8VrmTransferResult res;
+    res.error = -ENOTSUP;
+    return res;
+}
+
+R8VrmTransferResult R8Vrm2206::getVout(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    loop_ = static_cast<std::uint8_t>(rail - 1u);
+    return readWord(0x8bu);
+}
+
+R8VrmTransferResult R8Vrm2206::getIout(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    loop_ = static_cast<std::uint8_t>(rail - 1u);
+    return readWord(0x8cu);
+}
+
+R8VrmTransferResult R8Vrm2206::getPout(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    loop_ = static_cast<std::uint8_t>(rail - 1u);
+    return readWord(0x96u);
+}
+
+R8VrmTransferResult R8Vrm2206::getTemp(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    loop_ = static_cast<std::uint8_t>(rail - 1u);
+    return readWord(0x8du);
+}
+
+R8VrmTransferResult R8Vrm2206::getVin(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    return readWord(0x88u);
+}
+
+R8VrmTransferResult R8Vrm2206::getIin(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    return readWord(0x8eu);
+}
+
+R8VrmTransferResult R8Vrm2206::getPin(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    return readWord(0x93u);
+}
+
+R8VrmTransferResult R8Vrm2206::readVcore(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    std::uint16_t raw = 0;
+    res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        res.error = bus_->readWord(addr_, 0x21u, raw);
+    }
+    if (res.error == 0) {
+        res.rawValue = raw;
+        res.scaledValue = static_cast<double>(raw) * 5.0 + 245.0;
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm2206::readOcp(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    std::uint16_t raw = 0;
+    res.error = bus_->writeByte(addr_, 0x00u, 0x02u);
+    if (res.error == 0) {
+        res.error = bus_->readWord(addr_, rail == 1u ? 0x09u : 0x19u, raw);
+    }
+    if (res.error == 0) {
+        const unsigned hi = static_cast<unsigned>((raw >> 8) & 0xffu);
+        res.rawValue = hi;
+        res.scaledValue = static_cast<double>(rail == 1u ? (hi * 8u) : (hi * 2u));
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
 // --- checkVrm & R8VrmFactory ---
 
 R8VrmCheckResult checkVrm(R8EcTransport &ec, R8SmbusI2cTransport &ecSmbus,
@@ -3221,6 +4007,8 @@ R8VrmCheckResult checkVrm(R8EcTransport &ec, R8SmbusI2cTransport &ecSmbus,
             if (ecSmbus.writeByte(0x86, 0x00, 0x00) == 0 &&
                 ecSmbus.readBlock(0x86, &cmd99, 1, b99, 1) == 0 && b99[0] == 0x02u) {
                 out.vrmCode = 0x0e;
+                out.typeId = R8VrmFactory::TypeVrm2206;
+                out.family = R8VrmFamily::Vrm2206;
                 return true;
             }
         }
@@ -3358,6 +4146,10 @@ std::unique_ptr<R8VrmController> R8VrmFactory::createByTypeId(
         if (!deps.ecSmbus) return std::unique_ptr<R8VrmController>();
         return std::unique_ptr<R8VrmController>(
             new R8Vrm1356Svid(deps.ecSmbus, deps.ec, 0x40, deps.ecSmbusConcrete));
+    case TypeVrm2206:
+        if (!deps.ecSmbus) return std::unique_ptr<R8VrmController>();
+        return std::unique_ptr<R8VrmController>(
+            new R8Vrm2206(deps.ecSmbus, deps.ec, R8Vrm2206::DefaultAddress, deps.mode));
     default:
         return std::unique_ptr<R8VrmController>();
     }
@@ -3366,6 +4158,7 @@ std::unique_ptr<R8VrmController> R8VrmFactory::createByTypeId(
 std::unique_ptr<R8VrmController> R8VrmFactory::createByVrmCode(
     std::uint8_t vrmCode, const R8VrmFactoryDeps &deps) {
     switch (vrmCode) {
+    case 0x0e: return createByTypeId(TypeVrm2206, deps);
     case 0x15: return createByTypeId(TypeVrm1356, deps);
     case 0x17: return createByTypeId(TypeVrm3701Ec, deps);
     case 0x18: return createByTypeId(TypeVrm2825, deps);

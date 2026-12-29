@@ -280,7 +280,10 @@ int pollSingleVrmController(R8VrmController &vrm, std::uint8_t loopIdx,
     out.syntheticInput = false;
 
     int rc = vrm.setLoopOrPage(loopIdx);
-    if (rc != 0) return rc;
+    if (rc != 0) {
+        out = VrmTelemetrySample();
+        return rc;
+    }
 
     const std::uint16_t regs[7] = {
         VrmReg::kTelemetryVout,
@@ -294,9 +297,10 @@ int pollSingleVrmController(R8VrmController &vrm, std::uint8_t loopIdx,
     double vals[7] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     for (std::size_t i = 0; i < 7; ++i) {
         const R8VrmTransferResult tr = vrm.readWord(regs[i]);
-        if (tr.error != 0) {
+        const int err = (tr.error != 0) ? tr.error : tr.resumeError;
+        if (err != 0) {
             out = VrmTelemetrySample();
-            return tr.error;
+            return err;
         }
         const double scale = ratios ? ratios[i] : 1.0;
         vals[i] = tr.scaledValue * scale;
@@ -884,7 +888,10 @@ S02aStatus VrmReadAm5View::init(int checkVrmCode,
         return st;
     }
 
-    // Dynamic secondary rail probes per sec 3.2.
+    // Dynamic secondary rail probes per sec 3.2. Any non-zero checkVrmCode
+    // (including dual-rail AM5 ASP2206 code 0x0e @ 0x86) is accepted; when
+    // fchsmb is null, optional VDDIO 0x60 probing is skipped cleanly so
+    // primary VCore/VSOC telemetry remains available.
     if (ecsmb) {
         const R8BusProbeStatus pC2 = ecsmb->probeAddress(0xc2u);
         if (pC2 == R8BusProbeStatus::BusError) {

@@ -304,6 +304,7 @@ enum class R8VrmFamily {
     Vrm1928,
     Vrm1929,
     Vrm192c,
+    Vrm2206,
     Vrm2308,
     Vrm2825,
     Vrm2901,

@@ -404,6 +404,47 @@ int main() {
         assert(r.snapshot.raw.empty() && !r.metadataRechecked && !t.d->presenceQueries);
         if(!mode) assert(!r.transferAttempted && !t.d->memoryReads && r.phase==AmdPmNativePhase::Topology);
     } ++groups;
-    assert(groups == 21);
+    // SMU 98.87.0 (0x00625700) support, strict PM table gating, and exact recheck identity.
+    for (unsigned n = 0; n < 2; ++n) {
+        Test t;
+        t.d->smuVersion = 0x00625700u;
+        t.d->version = versions[n];
+        t.d->size = sizes[n];
+        t.d->bytes = granite_pm_fixture::bytes(sizes[n]);
+        const auto r = t.run({}, nullptr, n == 1);
+        assert(!r.error && r.graniteRidge && r.smuVersion == 0x00625700u && r.metadataRechecked && r.transferAccepted);
+        assert(r.snapshot.graniteRidge && r.snapshot.raw == t.d->bytes && r.bytesRead == sizes[n] && !t.d->wrongCpu);
+        assert(t.d->messages == std::vector<std::uint32_t>({2, 5, 4, 3, 5, 4, 2}) && !t.d->presenceQueries);
+        if (n == 1) assert(r.mappingValid && r.mappingRechecked && r.firmwareCcdIds == std::vector<unsigned>({0, 1}));
+    }
+    {
+        Test t;
+        t.d->smuVersion = 0x00625700u;
+        t.d->version = 0x00620305u;
+        t.d->size = 2500u;
+        const auto r = t.run();
+        assert(r.error == -ENOTSUP && r.phase == AmdPmNativePhase::Version && r.smuVersion == 0x00625700u);
+        assert(r.version == 0x00620305u && r.reportedBytes == 2500u && !r.metadataValid && !r.transferAttempted);
+        assert(r.snapshot.graniteRidge && r.snapshot.raw.empty() && r.snapshot.fields.empty());
+        assert(t.d->messages == std::vector<std::uint32_t>({2, 5}) && !t.d->memoryReads);
+    }
+    for (std::uint32_t badSmu : {0x00625401u, 0x00625800u, 0x00732e00u}) {
+        Test t;
+        t.d->smuVersion = badSmu;
+        const auto r = t.run();
+        assert(r.error == -ENOTSUP && r.phase == AmdPmNativePhase::Version && r.smuVersion == badSmu);
+        assert(!r.version && !r.reportedBytes && !r.transferAttempted && !t.d->memoryReads);
+        assert(r.snapshot.graniteRidge && r.snapshot.raw.empty() && t.d->messages == std::vector<std::uint32_t>({2}));
+    }
+    for (unsigned dir = 0; dir < 2; ++dir) {
+        Test t;
+        t.d->smuVersion = dir ? 0x00625700u : 0x00625400u;
+        t.d->smuVersionAfter = dir ? 0x00625400u : 0x00625700u;
+        const auto r = t.run();
+        assert(r.error == -EAGAIN && r.phase == AmdPmNativePhase::Recheck && !r.metadataRechecked);
+        assert(r.snapshot.graniteRidge && r.snapshot.raw.empty() && r.snapshot.fields.empty());
+    }
+    ++groups;
+    assert(groups == 22);
     std::cout << groups << " AMD Granite Ridge PM scenario groups passed\n";
 }

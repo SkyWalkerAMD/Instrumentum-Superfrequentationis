@@ -108,6 +108,33 @@ public:
     std::uint8_t smbD0 = 0x00u;
     std::uint8_t smbD1 = 0x00u;
 
+    // Optional AMD AM5 FCH SMBus (PIIX4 Port I/O 0x0B00 / 0x0B20) simulation
+    struct FchSmbState {
+        std::uint8_t sts = 0x00u;
+        std::uint8_t cmd = 0x00u;
+        std::uint8_t add = 0x00u;
+        std::uint8_t d0 = 0x00u;
+        std::uint8_t d1 = 0x00u;
+    };
+    bool amdAm5Mode = false;
+    std::uint32_t pci000Id = 0xFFFFFFFFu;
+    std::uint32_t pci020Id = 0xFFFFFFFFu;
+    std::map<std::uint16_t, FchSmbState> fchState;
+    std::map<std::uint16_t, unsigned> fchSmbOps;
+    unsigned intelEfa0Touches = 0u;
+
+    void enableAmdAm5Host(std::uint16_t discoveredBase = 0x0B00u) {
+        amdAm5Mode = true;
+        pci000Id = 0x14d81022u; // AMD AM5 root complex (vendor 0x1022)
+        pci020Id = 0x790b1022u; // AMD FCH SMBus controller (PCI 0:20.0)
+        mmio[0xFED80300ULL] = static_cast<std::uint64_t>(discoveredBase) | 0x01ULL;
+        fchState.clear();
+        fchSmbOps.clear();
+        fchState[discoveredBase] = FchSmbState();
+        fchState[0x0B20u] = FchSmbState();
+        intelEfa0Touches = 0u;
+    }
+
     // SPD5118 device at 0xA0
     std::uint8_t spdAddr = 0xA0u;
     bool spdBiosWpLocked = false;
@@ -459,8 +486,84 @@ private:
             return;
         }
 
+        // AMD FCH SMBus (PIIX4 Port I/O at 0x0B00 / 0x0B20) when amdAm5Mode is active
+        if (amdAm5Mode) {
+            if (port >= 0xEFA0u && port < 0xEFB0u) {
+                ++intelEfa0Touches;
+                if (!req.write) {
+                    // Physical AMD AM5 board reads 0xFF on unmapped Intel 0xEFA0 -> HOST_BUSY=1 -> -EBUSY!
+                    r.value = 0xFFu;
+                }
+                return;
+            }
+            for (auto it = fchState.begin(); it != fchState.end(); ++it) {
+                const std::uint16_t base = it->first;
+                if (port >= base && port < static_cast<std::uint16_t>(base + 8u)) {
+                    ++fchSmbOps[base];
+                    FchSmbState &st = it->second;
+                    const std::uint8_t off = static_cast<std::uint8_t>(port - base);
+                    if (!req.write) {
+                        if (off == 0x00u) r.value = st.sts;
+                        else if (off == 0x05u) r.value = st.d0;
+                        else if (off == 0x06u) r.value = st.d1;
+                        else r.value = 0u;
+                        return;
+                    }
+                    const std::uint8_t v = static_cast<std::uint8_t>(req.value & 0xFFu);
+                    if (off == 0x00u) {
+                        st.sts = static_cast<std::uint8_t>(st.sts & static_cast<std::uint8_t>(~v));
+                    } else if (off == 0x03u) {
+                        st.cmd = v;
+                    } else if (off == 0x04u) {
+                        st.add = v;
+                    } else if (off == 0x05u) {
+                        st.d0 = v;
+                    } else if (off == 0x06u) {
+                        st.d1 = v;
+                    } else if (off == 0x02u && (v & 0x40u) != 0u) {
+                        const std::uint8_t proto = static_cast<std::uint8_t>((v >> 2u) & 0x07u);
+                        const std::uint8_t devAddr = static_cast<std::uint8_t>(st.add & 0xFEu);
+                        const bool isReadBit = ((st.add & 0x01u) != 0u);
+                        bool acked = false;
+                        if (proto == 1u) {
+                            if (isReadBit) {
+                                handleSmbusDeviceRead(devAddr, 0x00u, acked, st.d0);
+                            } else {
+                                handleSmbusDeviceWrite(devAddr, st.cmd, 0x00u, acked);
+                            }
+                        } else if (proto == 2u) {
+                            if (isReadBit) {
+                                handleSmbusDeviceRead(devAddr, st.cmd, acked, st.d0);
+                            } else {
+                                handleSmbusDeviceWrite(devAddr, st.cmd, st.d0, acked);
+                            }
+                        } else if (proto == 3u) {
+                            if (isReadBit) {
+                                handleSmbusDeviceRead(devAddr, st.cmd, acked, st.d0);
+                                if (acked) {
+                                    handleSmbusDeviceRead(devAddr, static_cast<std::uint8_t>(st.cmd + 1u),
+                                                          acked, st.d1);
+                                }
+                            } else {
+                                handleSmbusDeviceWrite(devAddr, st.cmd, st.d0, acked);
+                                if (acked) {
+                                    handleSmbusDeviceWrite(devAddr, static_cast<std::uint8_t>(st.cmd + 1u),
+                                                           st.d1, acked);
+                                }
+                            }
+                        }
+                        st.sts = acked ? 0x02u : 0x04u; // INTR or DEV_ERR
+                    }
+                    return;
+                }
+            }
+            r.error = -ENODEV;
+            return;
+        }
+
         // PCH SMBus at smbBase .. smbBase + 0x0F
         if (port >= smbBase && port < static_cast<std::uint16_t>(smbBase + 0x10u)) {
+            if (smbBase == 0xEFA0u) ++intelEfa0Touches;
             const std::uint8_t off = static_cast<std::uint8_t>(port - smbBase);
             if (!req.write) {
                 if (off == 0x00u) r.value = smbSts;
@@ -509,6 +612,10 @@ private:
 
     void handlePci(const Request &req, Reply &r) {
         if (!req.write && req.bus == 0u && req.device == 0u && req.function == 0u) {
+            if (req.address == 0x00u) {
+                r.value = pci000Id;
+                return;
+            }
             if (req.address == 0x48u) {
                 r.value = static_cast<std::uint32_t>(mchbar & 0xFFFFFFFFULL) | 1u;
                 return;
@@ -517,6 +624,11 @@ private:
                 r.value = static_cast<std::uint32_t>(mchbar >> 32u);
                 return;
             }
+        }
+        if (!req.write && req.bus == 0u && req.device == 0x14u && req.function == 0u &&
+            req.address == 0x00u) {
+            r.value = pci020Id;
+            return;
         }
         r.value = 0xFFFFFFFFu;
     }
@@ -613,6 +725,7 @@ void testApiAndCatalogParity() {
     CHECK(helpStr.find("r9-ddr5-mem") != std::string::npos);
     CHECK(helpStr.find("--apply") != std::string::npos);
     CHECK(helpStr.find("--allow-hard-reset") != std::string::npos);
+    CHECK(helpStr.find("auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev") != std::string::npos);
 
     const R9ParityEntry *entry = findR9ParityByCliCommand("r9-ddr5-mem");
     CHECK(entry != nullptr);
@@ -650,11 +763,16 @@ void testSpdSubcommands() {
     CHECK(r.json.find("\"bios_write_enabled\":true") != std::string::npos);
     CHECK(r.json.find("\"crc_valid\":true") != std::string::npos);
 
-    // 1b. spd-read via AMD bus with --release-ec-mux
+    // 1b. spd-read via generic mb-smb with --release-ec-mux; non-AMD host rejects --bus amd cleanly
     dev.ecRam[0x0040u] = 0x55u;
-    r = runCmd(dev, {"r9-ddr5-mem", "spd-read", "--addr", "0xA0", "--bus", "amd", "--release-ec-mux"});
+    r = runCmd(dev, {"r9-ddr5-mem", "spd-read", "--addr", "0xA0", "--bus", "mb-smb", "--release-ec-mux"});
     CHECK(r.code == 0 && r.opened == 1u);
     CHECK(dev.ecRam[0x0040u] == 0x00u);
+
+    const unsigned efa0Before = dev.intelEfa0Touches;
+    r = runCmd(dev, {"r9-ddr5-mem", "spd-read", "--addr", "0xA0", "--bus", "amd"});
+    CHECK(r.code == 3 && r.opened == 1u);
+    CHECK(dev.intelEfa0Touches == efa0Before);
 
     // 2. spd-decode (pure offline: 0x450 bin, raw hex, XMP H18 name, capture)
     r = runCmd(dev, {"r9-ddr5-mem", "spd-decode", "--file", binPath});
@@ -1196,6 +1314,184 @@ void testDimmFlexMemtimeAndDramTuners() {
     CHECK(r.code == 0 && r.opened == 1u);
 }
 
+void testAmdAm5FchSmbAutoAndExplicit() {
+    MockDdr5Backend amdDev;
+    amdDev.enableAmdAm5Host(0x0B00u);
+
+    // 1. Explicit --bus amd on AMD AM5 host: succeeds via R8AmdFchSmbTransport (0x0B00),
+    //    releases EC mux when requested, and NEVER touches Intel 0xEFA0!
+    amdDev.ecRam[0x0040u] = 0xAAu;
+    RunResult r = runCmd(amdDev, {
+        "r9-ddr5-mem", "spd-read", "--bus", "amd", "--addr", "0xA0", "--release-ec-mux", "--json"
+    });
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(r.json.find("\"progress_percent\":100") != std::string::npos);
+    CHECK(r.json.find("\"crc_valid\":true") != std::string::npos);
+    CHECK(amdDev.ecRam[0x0040u] == 0x00u);
+    CHECK(amdDev.fchSmbOps[0x0B00u] > 0u);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    // 2. Auto-detect (no --bus) on pmic-read: detects PCI 0:0:0 vendor 0x1022 -> routes to
+    //    AMD FCH-SMB (0x0B00), reports "amd-fch-smb", and NEVER touches Intel 0xEFA0!
+    amdDev.fchSmbOps[0x0B00u] = 0u;
+    r = runCmd(amdDev, {"r9-ddr5-mem", "pmic-read", "--addr", "0x90", "--json"});
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(r.json.find("\"vendor_name\":\"Renesas\"") != std::string::npos);
+    CHECK(r.json.find("\"swa_mv\":1100") != std::string::npos);
+    CHECK(amdDev.fchSmbOps[0x0B00u] > 0u);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    // 3. Auto-detect (no --bus) on spd-read, spd-write, pmic-write, pmic-raw, ckd-*, rcd-*
+    r = runCmd(amdDev, {"r9-ddr5-mem", "spd-read", "--addr", "0xA0", "--json"});
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    const std::string amdBinPath = makeTempPath("amd_spd.bin");
+    TempFileGuard gAmdBin(amdBinPath);
+    {
+        Ddr5SpdImage mod = makeValidDdr5SpdImage();
+        mod.eeprom[0x151u] = 0x5Du;
+        std::vector<std::uint8_t> raw;
+        CHECK(encodeDdr5SpdBin(mod, raw) == 0);
+        writeFileBytes(amdBinPath, raw);
+        r = runCmd(amdDev, {
+            "r9-ddr5-mem", "spd-write", "--file", amdBinPath, "--addr", "0xA0",
+            "--twr-us", "0", "--apply", "--json"
+        });
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+        CHECK(r.json.find("\"bytes_written\":1024") != std::string::npos);
+        CHECK(amdDev.spdNvm[0x151u] == 0x5Du);
+        CHECK(amdDev.intelEfa0Touches == 0u);
+    }
+
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "pmic-write", "--addr", "0x90", "--swa-mv", "1250", "--apply", "--json"
+    });
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(r.json.find("\"swa_mv\":1250") != std::string::npos);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "pmic-raw", "--addr", "0x90", "--count", "64", "--reg", "0x3C", "--json"
+    });
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(r.json.find("\"selected_value\":\"0x80\"") != std::string::npos);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    r = runCmd(amdDev, {"r9-ddr5-mem", "ckd-read", "--addr", "0xB0", "--json"});
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "ckd-write", "--addr", "0xB0", "--offset", "0x40", "--value", "0x66", "--apply"
+    });
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(amdDev.ckdRegs[0x40u] == 0x66u);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    r = runCmd(amdDev, {"r9-ddr5-mem", "rcd-read", "--addr", "0xB2", "--json"});
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    r = runCmd(amdDev, {"r9-ddr5-mem", "rcd-write", "--addr", "0xB2", "--cmd", "0x05", "--apply"});
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(amdDev.lastRcdCmd == 0x05u);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    r = runCmd(amdDev, {"r9-ddr5-mem", "rcd-errors", "--addr", "0xB2", "--json"});
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(r.json.find("\"total_errors\":396") != std::string::npos);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    // 4. Explicit --bus amd-fch-smb --smbus-base 0x0b20 targets 0x0B20 (not 0x0B00, not 0xEFA0)
+    amdDev.fchSmbOps[0x0B00u] = 0u;
+    amdDev.fchSmbOps[0x0B20u] = 0u;
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "spd-read", "--bus", "amd-fch-smb", "--smbus-base", "0x0b20",
+        "--addr", "0xA0", "--json"
+    });
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(amdDev.fchSmbOps[0x0B20u] > 0u);
+    CHECK(amdDev.fchSmbOps[0x0B00u] == 0u);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    amdDev.fchSmbOps[0x0B00u] = 0u;
+    amdDev.fchSmbOps[0x0B20u] = 0u;
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "pmic-read", "--bus", "amd-fch-smb", "--smbus-base", "0x0b20",
+        "--addr", "0x90", "--json"
+    });
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(amdDev.fchSmbOps[0x0B20u] > 0u);
+    CHECK(amdDev.fchSmbOps[0x0B00u] == 0u);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    // 5. Explicit --bus amd --smbus-base 0x0b20 also routes directly to FCH-SMB 0x0B20
+    amdDev.fchSmbOps[0x0B00u] = 0u;
+    amdDev.fchSmbOps[0x0B20u] = 0u;
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "pmic-read", "--bus", "amd", "--smbus-base", "0x0b20",
+        "--addr", "0x90", "--json"
+    });
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(amdDev.fchSmbOps[0x0B20u] > 0u);
+    CHECK(amdDev.fchSmbOps[0x0B00u] == 0u);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    // 6. Explicit --bus auto on AMD AM5 vs Intel host
+    r = runCmd(amdDev, {"r9-ddr5-mem", "pmic-read", "--bus", "auto", "--addr", "0x90", "--json"});
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+    CHECK(amdDev.intelEfa0Touches == 0u);
+
+    MockDdr5Backend intelDev;
+    intelDev.pci000Id = 0xA7008086u; // Intel host
+    r = runCmd(intelDev, {"r9-ddr5-mem", "pmic-read", "--bus", "auto", "--addr", "0x90", "--json"});
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"mb-smb\"") != std::string::npos);
+    CHECK(intelDev.intelEfa0Touches > 0u);
+
+    r = runCmd(intelDev, {"r9-ddr5-mem", "pmic-read", "--bus", "intel", "--addr", "0x90", "--json"});
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"bus\":\"intel\"") != std::string::npos);
+
+    // 7. Negative validation (zero hardware opened!)
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "spd-read", "--bus", "amd", "--mmio", "--smbus-base", "0xFE000000"
+    });
+    CHECK(r.code == 2 && r.opened == 0u);
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "pmic-read", "--bus", "amd-fch-smb", "--mmio", "--smbus-base", "0xFE000000"
+    });
+    CHECK(r.code == 2 && r.opened == 0u);
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "pmic-read", "--bus", "amd-fch-smb", "--smbus-base", "0"
+    });
+    CHECK(r.code == 2 && r.opened == 0u);
+    r = runCmd(amdDev, {"r9-ddr5-mem", "pmic-read", "--bus", "bogus"});
+    CHECK(r.code == 2 && r.opened == 0u);
+
+    // 8. Sanity proof: forcing --bus intel on AMD AM5 mock reproduces the real-hardware 0xFF -> -EBUSY (-16) failure!
+    r = runCmd(amdDev, {"r9-ddr5-mem", "pmic-read", "--bus", "intel", "--addr", "0x90", "--json"});
+    CHECK(r.code == 3 && r.opened == 1u);
+    CHECK(r.json.find("\"error\":-16") != std::string::npos);
+    CHECK(amdDev.intelEfa0Touches > 0u);
+}
+
 } // namespace
 
 int main() {
@@ -1204,6 +1500,7 @@ int main() {
     testPmicAndCriticalCf9Gate();
     testCkdAndRcdSubcommands();
     testDimmFlexMemtimeAndDramTuners();
+    testAmdAm5FchSmbAutoAndExplicit();
     std::cout << "r9_d10_cli_test: ALL PASS (" << gChecks << " checks)\n";
     return 0;
 }

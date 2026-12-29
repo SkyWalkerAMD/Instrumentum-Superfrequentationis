@@ -42,6 +42,7 @@ public:
     std::map<std::uint64_t, std::uint32_t> mmio32;
     std::map<std::uint64_t, std::uint64_t> msrs;
     std::map<std::uint32_t, std::uint32_t> pci32;
+    std::map<std::uint32_t, CpuIdReply> cpuidLeaves;
     std::vector<std::pair<unsigned, std::pair<std::uint32_t, std::uint64_t>>> msrWriteLog;
     int failMsrWriteOnCall = -1;
     int msrWriteCalls = 0;
@@ -92,7 +93,10 @@ public:
         msrWriteLog.push_back(std::make_pair(cpu, std::make_pair(reg, value)));
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply(); }
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        const auto it = cpuidLeaves.find(leaf);
+        return (it != cpuidLeaves.end()) ? it->second : CpuIdReply();
+    }
     R8Clock &clock() override { return clock_; }
 private:
     MockClock clock_;
@@ -1785,6 +1789,200 @@ void testR10Wave2D06Regressions() {
     }
 }
 
+// ============================================================================
+// Group 8: R11 Zen 5 (Family 0x1A) Platform Detection, Brand/Topology & FID12
+// ============================================================================
+void seedMockBrandLeaves(MockLowLevelBus &bus, const std::string &brand) {
+    char buf[48];
+    std::memset(buf, 0, sizeof(buf));
+    const std::size_t n = std::min<std::size_t>(brand.size(), sizeof(buf));
+    for (std::size_t i = 0; i < n; ++i) buf[i] = brand[i];
+    for (unsigned leafIdx = 0; leafIdx < 3u; ++leafIdx) {
+        CpuIdReply rep;
+        for (unsigned w = 0; w < 4u; ++w) {
+            const std::size_t off = static_cast<std::size_t>(leafIdx * 16u + w * 4u);
+            rep.words[w] =
+                static_cast<std::uint32_t>(static_cast<unsigned char>(buf[off + 0u])) |
+                (static_cast<std::uint32_t>(static_cast<unsigned char>(buf[off + 1u])) << 8) |
+                (static_cast<std::uint32_t>(static_cast<unsigned char>(buf[off + 2u])) << 16) |
+                (static_cast<std::uint32_t>(static_cast<unsigned char>(buf[off + 3u])) << 24);
+        }
+        bus.cpuidLeaves[0x80000002u + leafIdx] = rep;
+    }
+}
+
+void testR11Zen5GraniteDetectAndFid12() {
+    // 1. Granite Ridge 9950X (Family 0x1A, Model 0x44, Stepping 0, PCI 1022:14d8, SMT-off 16P/16L)
+    {
+        MockLowLevelBus bus;
+        bus.pci32[MockLowLevelBus::pciKey(0, 0, 0, 0)] = 0x14d81022u;
+
+        CpuIdReply r0;
+        r0.words[0] = 0x10u;
+        r0.words[1] = 0x68747541u; // "Auth"
+        r0.words[3] = 0x69746e65u; // "enti"
+        r0.words[2] = 0x444d4163u; // "cAMD"
+        bus.cpuidLeaves[0x00000000u] = r0;
+
+        CpuIdReply r1;
+        r1.words[0] = 0x00b40f40u; // Family 0x1A (0xF + 0xB), Model 0x44, Stepping 0
+        bus.cpuidLeaves[0x00000001u] = r1;
+
+        CpuIdReply rExtMax;
+        rExtMax.words[0] = 0x80000028u;
+        bus.cpuidLeaves[0x80000000u] = rExtMax;
+
+        seedMockBrandLeaves(bus, "  AMD Ryzen 9 9950X 16-Core Processor   ");
+
+        CpuIdReply r8;
+        r8.words[0] = 0x00003030u; // 48-bit phys/lin addr
+        r8.words[2] = 15u;         // NC = 15 -> 16 logical threads
+        bus.cpuidLeaves[0x80000008u] = r8;
+
+        CpuIdReply r1e;
+        r1e.words[1] = 0x00000000u; // ThreadsPerCore = 0 + 1 = 1 (SMT disabled)
+        bus.cpuidLeaves[0x8000001eu] = r1e;
+
+        R8AmdPlatformContext ctx;
+        assert(detectAmdPlatformContext(bus, ctx) == 0);
+        assert(ctx.isAmd);
+        assert(ctx.isGranite);
+        assert(!ctx.isRaphael);
+        assert(!ctx.isTr5 && !ctx.isShimada && !ctx.isStrixHalo && !ctx.isGpt && !ctx.isPhoenix);
+        assert(ctx.familyType == 0x1Au && ctx.cpuModel == 0x44u);
+        assert(ctx.cpuBrand == "AMD Ryzen 9 9950X 16-Core Processor");
+        assert(ctx.logicalCpus == 16u && ctx.physicalCores == 16u && ctx.ccxCount == 2u);
+        assert(isAmdZen5Bus(bus));
+
+        // SMT enabled (32L / 16P -> 2 threads/core)
+        bus.cpuidLeaves[0x80000008u].words[2] = 31u;
+        bus.cpuidLeaves[0x8000001eu].words[1] = (1u << 8);
+        assert(detectAmdPlatformContext(bus, ctx) == 0);
+        assert(ctx.logicalCpus == 32u && ctx.physicalCores == 16u && ctx.ccxCount == 2u);
+
+        // Shimada Peak TR5 (PCI 1022:14a4 + Family 0x1A) -> isShimada=true, isTr5=true, isRaphael=false
+        bus.pci32[MockLowLevelBus::pciKey(0, 0, 0, 0)] = 0x14a41022u;
+        assert(detectAmdPlatformContext(bus, ctx) == 0);
+        assert(ctx.isAmd && ctx.isShimada && ctx.isTr5 && !ctx.isRaphael && !ctx.isGranite);
+
+        // Strix Halo (PCI 1022:1507 + Family 0x1A) stays Strix Halo + GPT (not Granite)
+        bus.pci32[MockLowLevelBus::pciKey(0, 0, 0, 0)] = 0x15071022u;
+        assert(detectAmdPlatformContext(bus, ctx) == 0);
+        assert(ctx.isAmd && ctx.isStrixHalo && ctx.isGpt && !ctx.isGranite && !ctx.isRaphael);
+    }
+
+    // 2. Raphael (Family 0x19, Model 0x61 + PCI 1022:14d8) -> isRaphael=true, isGranite=false
+    {
+        MockLowLevelBus bus;
+        bus.pci32[MockLowLevelBus::pciKey(0, 0, 0, 0)] = 0x14d81022u;
+        CpuIdReply r1;
+        r1.words[0] = 0x00a60f12u; // Family 0x19 (0xF + 0xA), Model 0x61, Stepping 2
+        bus.cpuidLeaves[0x00000001u] = r1;
+
+        R8AmdPlatformContext ctx;
+        assert(detectAmdPlatformContext(bus, ctx) == 0);
+        assert(ctx.isAmd && ctx.isRaphael && !ctx.isGranite);
+        assert(ctx.familyType == 0x19u && ctx.cpuModel == 0x61u);
+        assert(!isAmdZen5Bus(bus));
+    }
+
+    // 3. Intel / Non-AMD safety: 0x80000008 EAX!=0 / ECX=0 must NOT clobber core counts or claim Zen 5
+    {
+        MockLowLevelBus bus;
+        bus.pci32[MockLowLevelBus::pciKey(0, 0, 0, 0)] = 0xa7008086u;
+        CpuIdReply r0;
+        r0.words[0] = 0x20u;
+        r0.words[1] = 0x756e6547u; // "Genu"
+        r0.words[3] = 0x49656e69u; // "ineI"
+        r0.words[2] = 0x6c65746eu; // "ntel"
+        bus.cpuidLeaves[0x00000000u] = r0;
+        CpuIdReply r1;
+        r1.words[0] = 0x000b0671u; // Family 6
+        bus.cpuidLeaves[0x00000001u] = r1;
+        CpuIdReply rExtMax;
+        rExtMax.words[0] = 0x80000008u;
+        bus.cpuidLeaves[0x80000000u] = rExtMax;
+        CpuIdReply r8;
+        r8.words[0] = 0x0000302eu;
+        r8.words[2] = 0u;
+        bus.cpuidLeaves[0x80000008u] = r8;
+
+        R8AmdPlatformContext ctx;
+        assert(detectAmdPlatformContext(bus, ctx) == 0);
+        assert(!ctx.isAmd && !ctx.isGranite && !ctx.isRaphael && !isAmdZen5Bus(bus));
+        assert(ctx.logicalCpus == 16u && ctx.physicalCores == 8u);
+    }
+
+    // 4. MSR 0xC0010064 = 0x800000004ab44438 (physical 9950X) on Family 0x1A vs Family 0x19
+    {
+        const std::uint64_t real9950xP0 = UINT64_C(0x800000004ab44438);
+        std::uint32_t mhz = 0;
+        bool dfs9 = false;
+        assert(decodePState0FreqMhz(real9950xP0, R84S03Mode::SafeHardwareWrite, mhz, &dfs9, true) == 0);
+        assert(mhz == 5400u && !dfs9); // 0x438 * 5 = 5400 MHz
+        assert(decodePState0FreqMhz(real9950xP0, R84S03Mode::SafeHardwareWrite, mhz, &dfs9, false) == 0);
+        assert(mhz == 2800u && !dfs9); // Zen 4 formula: 200 * 0x38 / 4 = 2800 MHz
+        assert(decodePState0FreqMhz(UINT64_C(0x800000004ab44000), R84S03Mode::SafeHardwareWrite, mhz, &dfs9, true) == -EINVAL);
+
+        // Live readPercoreCppc & writePercoreCppc auto-detect Family 0x1A via CPUID
+        MockLowLevelBus bus;
+        bus.cpuidLeaves[0x00000001u].words[0] = 0x00b40f40u; // Family 0x1A
+        bus.msrs[MockLowLevelBus::msrKey(0u, 0xc0010064u)] = real9950xP0;
+        bus.msrs[MockLowLevelBus::msrKey(0u, 0xc00102b3u)] = (0x80u << 24) | (166u << 8) | 166u;
+
+        PercoreCppcState cppc;
+        assert(readPercoreCppc(0u, bus, R84S03Mode::SafeHardwareWrite, cppc) == 0);
+        assert(cppc.p0FreqMhz == 5400u && cppc.freqMhz == 5375u);
+
+        cppc.freqMhz = 4500u;
+        assert(writePercoreCppc(0u, cppc, bus, R84S03Mode::SafeHardwareWrite) == 0);
+        PercoreCppcState afterWrite;
+        assert(readPercoreCppc(0u, bus, R84S03Mode::SafeHardwareWrite, afterWrite) == 0);
+        assert(afterWrite.p0FreqMhz == 5400u);
+        assert(afterWrite.freqMhz == 4475u || afterWrite.freqMhz == 4500u);
+
+        // Switch bus to Family 0x19 -> same MSR uses Zen 4 formula (2800 MHz)
+        bus.cpuidLeaves[0x00000001u].words[0] = 0x00a60f12u;
+        bus.msrs[MockLowLevelBus::msrKey(0u, 0xc00102b3u)] = (0x80u << 24) | (100u << 8) | 100u;
+        PercoreCppcState z4Cppc;
+        assert(readPercoreCppc(0u, bus, R84S03Mode::SafeHardwareWrite, z4Cppc) == 0);
+        assert(z4Cppc.p0FreqMhz == 2800u && z4Cppc.freqMhz == 2775u);
+    }
+
+    // 5. MSR 0xC0010293 = 0x00000040002e8438 (physical 9950X) on Zen 5 vs Zen 4
+    {
+        const std::uint64_t real9950x293 = UINT64_C(0x00000040002e8438);
+        AmdVfCoreSample sample;
+        assert(decodeAmdMsrC0010293(real9950x293, sample, true) == 0);
+        assert(sample.freqMhz == 5400u && sample.vidMv == 1175u && sample.empirical_model_unverified);
+
+        assert(decodeAmdMsrC0010293(real9950x293, sample, false) == 0);
+        assert(sample.freqMhz == 2800u && sample.vidMv == 1175u && sample.empirical_model_unverified);
+
+        assert(decodeAmdMsrC0010293(UINT64_C(0x00000040002e8000), sample, true) == -EINVAL);
+    }
+
+    // 6. Offline panel actions with is_zen5=true
+    {
+        const PanelActionTable tbl = r84S03Actions();
+        const PanelAction *cppcAct = findPanelActionInTable(tbl, "global", "r84-s03-percore-cppc");
+        assert(cppcAct != nullptr);
+        const auto cppcJson = capture_json::Parser(
+            "{\"mode\":\"safe\",\"is_zen5\":true,\"msr_c0010064_lo\":\"0x4ab44438\",\"msr_c00102b3_lo\":\"0x0000a6a6\"}").parse();
+        BoardPanelResult cppcRes;
+        cppcAct->decode(cppcJson, cppcRes, nullptr);
+        assert(cppcRes.fields[0].raw == "5400");
+
+        const PanelAction *vfAct = findPanelActionInTable(tbl, "global", "r84-s03-amdvf");
+        assert(vfAct != nullptr);
+        const auto vfJson = capture_json::Parser(
+            "{\"mode\":\"safe\",\"is_zen5\":true,\"msr_c0010293_lo\":\"0x002e8438\",\"elapsed_sec\":10,\"worker_count\":2}").parse();
+        BoardPanelResult vfRes;
+        vfAct->decode(vfJson, vfRes, nullptr);
+        assert(vfRes.fields[0].raw == "5400" && vfRes.fields[1].raw == "1175");
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1795,6 +1993,7 @@ int main() {
     testXfrSimAndAmdVf();
     testPanelActionRegistryAndDecoders();
     testR10Wave2D06Regressions();
-    std::cout << "r84_s03_core_test: 7 scenario groups passed (all 17 S03 classes, Strix Halo PM/AM3, 15 legacy quirks, 11 registry actions, R10 Wave 2 regressions)\n";
+    testR11Zen5GraniteDetectAndFid12();
+    std::cout << "r84_s03_core_test: 8 scenario groups passed (all 17 S03 classes, Strix Halo PM/AM3, 15 legacy quirks, 11 registry actions, R10 Wave 2 + R11 Zen 5 regressions)\n";
     return 0;
 }

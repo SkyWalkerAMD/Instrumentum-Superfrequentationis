@@ -12,6 +12,9 @@
 #include <cerrno>
 #include <cmath>
 #include <cstdint>
+#ifdef __linux__
+#include <dirent.h>
+#endif
 #include <fstream>
 #include <map>
 #include <ostream>
@@ -193,26 +196,81 @@ int writeBinaryFile(const std::string &path,
 }
 
 bool validateSmbusBusName(const std::string &busName, bool allowSpdAliases, std::string &errOut) {
-    if (busName == "mb-smb" || busName == "ec-smbus" ||
+    if (busName == "auto" || busName == "amd" || busName == "amd-fch-smb" ||
+        busName == "intel" || busName == "mb-smb" || busName == "ec-smbus" ||
         busName == "nvl-i2c" || busName == "i2c-dev") {
         return true;
     }
-    if (allowSpdAliases && (busName == "intel" || busName == "pch" || busName == "amd")) {
+    if (allowSpdAliases && busName == "pch") {
         return true;
     }
     errOut = "Invalid --bus value: " + busName;
     return false;
 }
 
+std::string resolveRequestedBus(const R9CliOptions &opts, const char *explicitBaseDefault) {
+    if (opts.hasValue("--bus")) {
+        return opts.getString("--bus");
+    }
+    if (opts.hasValue("--smbus-base") || opts.hasFlag("--mmio")) {
+        return std::string(explicitBaseDefault);
+    }
+    return std::string("auto");
+}
+
+bool isAmdHostPlatform(const core::R9LiveTransportBundle &bundle) {
+    if (!bundle.lowLevel) return false;
+    std::uint32_t idReg = 0u;
+    if (bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) {
+        return false;
+    }
+    const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+    return (vendor == 0x1022u || vendor == 0x1002u);
+}
+
+#ifdef __linux__
+bool hasLinuxPiix4I2cAdapter() {
+    DIR *dir = ::opendir("/sys/bus/i2c/devices");
+    if (!dir) return false;
+    bool found = false;
+    struct dirent *ent = nullptr;
+    while ((ent = ::readdir(dir)) != nullptr) {
+        const std::string name(ent->d_name);
+        if (name.size() <= 4u || name.compare(0u, 4u, "i2c-") != 0) continue;
+        std::ifstream f(("/sys/bus/i2c/devices/" + name + "/name").c_str());
+        std::string line;
+        if (f && std::getline(f, line)) {
+            for (std::size_t i = 0; i < line.size(); ++i) {
+                line[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(line[i])));
+            }
+            if (line.find("piix4") != std::string::npos) {
+                found = true;
+                break;
+            }
+        }
+    }
+    ::closedir(dir);
+    return found;
+}
+#endif
+
 bool parseTransportConfig(const R9CliOptions &opts,
+                          const std::string &busName,
                           core::R9LiveTransportConfig &cfgOut,
                           std::uint64_t &smbusBaseOut,
                           std::string &errOut) {
     cfgOut = core::R9LiveTransportConfig();
     const bool isMmio = opts.hasFlag("--mmio");
+    const bool hasExplicitBase = opts.hasValue("--smbus-base");
+    const bool isAmdBus = (busName == "amd" || busName == "amd-fch-smb");
     smbusBaseOut = isMmio ? 0u : static_cast<std::uint64_t>(core::R8MbSmbConfig::DefaultIoBase);
 
-    if (opts.hasValue("--smbus-base")) {
+    if (isMmio && isAmdBus) {
+        errOut = "--mmio is not supported with AMD FCH SMBus (Port I/O only)";
+        return false;
+    }
+
+    if (hasExplicitBase) {
         if (!opts.getUInt64("--smbus-base", smbusBaseOut, errOut)) return false;
         if (!isMmio && smbusBaseOut > 0xFFFFu) {
             errOut = "Port I/O --smbus-base must be <= 0xFFFF (pass --mmio for MMIO base)";
@@ -220,6 +278,10 @@ bool parseTransportConfig(const R9CliOptions &opts,
         }
         if (isMmio && smbusBaseOut == 0u) {
             errOut = "MMIO --smbus-base must be non-zero";
+            return false;
+        }
+        if (isAmdBus && smbusBaseOut == 0u) {
+            errOut = "AMD FCH SMBus --smbus-base must be non-zero";
             return false;
         }
     } else if (isMmio) {
@@ -233,6 +295,10 @@ bool parseTransportConfig(const R9CliOptions &opts,
     } else {
         cfgOut.mbSmbConfig.accessMode = core::R8MbSmbAccessMode::PortIo;
         cfgOut.mbSmbConfig.ioBase = static_cast<std::uint16_t>(smbusBaseOut);
+        if (hasExplicitBase && (isAmdBus || busName == "auto") && smbusBaseOut != 0u) {
+            cfgOut.amdFchSmbConfig.ioBase = static_cast<std::uint16_t>(smbusBaseOut);
+            cfgOut.enableAmdFchSmb = true;
+        }
     }
 
     if (opts.hasValue("--nvl-i2c-base")) {
@@ -247,13 +313,94 @@ bool parseTransportConfig(const R9CliOptions &opts,
     return true;
 }
 
-int selectSmbusTransport(const core::R9LiveTransportBundle &bundle,
+int selectAmdSmbusTransport(core::R9LiveTransportBundle &bundle,
+                            bool allowI2cDev,
+                            bool explicitSmbusBase,
+                            std::uint8_t probeAddr,
+                            core::R8SmbusI2cTransport *&smbusOut,
+                            std::string &resolvedBusOut,
+                            std::string &errOut) {
+    smbusOut = nullptr;
+    resolvedBusOut.clear();
+
+    if (explicitSmbusBase) {
+        smbusOut = bundle.amdFchSmb.get();
+        if (!smbusOut) {
+            errOut = "AMD FCH SMBus transport is unavailable";
+            return -ENODEV;
+        }
+        resolvedBusOut = "amd-fch-smb";
+        return 0;
+    }
+
+    if (allowI2cDev && bundle.i2cDev) {
+#ifdef __linux__
+        const bool i2cCandidate = hasLinuxPiix4I2cAdapter();
+#else
+        const bool i2cCandidate = true;
+#endif
+        if (i2cCandidate) {
+            core::R8BusStatus diag;
+            const core::R8BusProbeStatus st = bundle.i2cDev->probeAddress(probeAddr, &diag);
+            if (st == core::R8BusProbeStatus::Hit || st == core::R8BusProbeStatus::Miss) {
+                smbusOut = bundle.i2cDev.get();
+                resolvedBusOut = "i2c-dev";
+                return 0;
+            }
+        }
+    }
+
+    int fchErr = 0;
+    if (core::ensureAmdFchSmb(bundle, &fchErr) && bundle.amdFchSmb) {
+        smbusOut = bundle.amdFchSmb.get();
+        resolvedBusOut = "amd-fch-smb";
+        return 0;
+    }
+
+    errOut = allowI2cDev
+                 ? "AMD SMBus unavailable (Linux /dev/i2c PIIX4 and FCH-SMB discovery failed)"
+                 : "AMD FCH SMBus controller not detected";
+    return (fchErr != 0) ? fchErr : -ENODEV;
+}
+
+int selectSmbusTransport(core::R9LiveTransportBundle &bundle,
                          const std::string &busName,
+                         bool explicitSmbusBase,
+                         bool isMmio,
+                         std::uint8_t probeAddr,
                          core::R8SmbusI2cTransport *&smbusOut,
+                         std::string &resolvedBusOut,
                          std::string &errOut) {
     smbusOut = nullptr;
-    if (busName == "mb-smb" || busName == "amd") {
+    resolvedBusOut = busName;
+    if (busName == "auto") {
+        if (isAmdHostPlatform(bundle)) {
+            if (isMmio) {
+                errOut = "--mmio is not supported with AMD FCH SMBus (Port I/O only)";
+                return -EINVAL;
+            }
+            return selectAmdSmbusTransport(
+                bundle, true, explicitSmbusBase, probeAddr, smbusOut, resolvedBusOut, errOut);
+        }
         smbusOut = bundle.mbSmb.get();
+        resolvedBusOut = "mb-smb";
+    } else if (busName == "amd") {
+        if (isMmio) {
+            errOut = "--mmio is not supported with AMD FCH SMBus (Port I/O only)";
+            return -EINVAL;
+        }
+        return selectAmdSmbusTransport(
+            bundle, true, explicitSmbusBase, probeAddr, smbusOut, resolvedBusOut, errOut);
+    } else if (busName == "amd-fch-smb") {
+        if (isMmio) {
+            errOut = "--mmio is not supported with AMD FCH SMBus (Port I/O only)";
+            return -EINVAL;
+        }
+        return selectAmdSmbusTransport(
+            bundle, false, explicitSmbusBase, probeAddr, smbusOut, resolvedBusOut, errOut);
+    } else if (busName == "intel" || busName == "mb-smb") {
+        smbusOut = bundle.mbSmb.get();
+        resolvedBusOut = busName;
     } else if (busName == "ec-smbus") {
         smbusOut = bundle.ecSmbus.get();
     } else if (busName == "nvl-i2c") {
@@ -508,7 +655,7 @@ int handleSpdRead(const std::vector<std::string> &args,
                                  std::map<std::string, std::string>(), out);
     }
 
-    const std::string busName = opts.getString("--bus", "intel");
+    const std::string busName = resolveRequestedBus(opts, "intel");
     if (!validateSmbusBusName(busName, true, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
@@ -523,7 +670,7 @@ int handleSpdRead(const std::vector<std::string> &args,
 
     core::R9LiveTransportConfig cfg;
     std::uint64_t smbusBase = 0u;
-    if (!parseTransportConfig(opts, cfg, smbusBase, err)) {
+    if (!parseTransportConfig(opts, busName, cfg, smbusBase, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
@@ -540,7 +687,34 @@ int handleSpdRead(const std::vector<std::string> &args,
     bool wpEnabled = false;
     int rc = 0;
 
-    if (busName == "intel" || busName == "pch") {
+    bool useIntelPchSpd = (busName == "intel" || busName == "pch");
+    std::string resolvedBus = busName;
+    core::R8SmbusI2cTransport *smbus = nullptr;
+    if (busName == "auto") {
+        if (isAmdHostPlatform(bundle)) {
+            if (opts.hasFlag("--mmio")) {
+                return emitSubError(out, sub, 2, -EINVAL,
+                                    "--mmio is not supported with AMD FCH SMBus (Port I/O only)");
+            }
+            rc = selectAmdSmbusTransport(
+                bundle, true, opts.hasValue("--smbus-base"), addr, smbus, resolvedBus, err);
+            if (rc != 0) {
+                return emitSubError(out, sub, 3, rc, err);
+            }
+        } else {
+            useIntelPchSpd = true;
+            resolvedBus = "intel";
+        }
+    } else if (!useIntelPchSpd) {
+        rc = selectSmbusTransport(
+            bundle, busName, opts.hasValue("--smbus-base"), opts.hasFlag("--mmio"),
+            addr, smbus, resolvedBus, err);
+        if (rc != 0) {
+            return emitSubError(out, sub, 3, rc, err);
+        }
+    }
+
+    if (useIntelPchSpd) {
         core::IntelPchSmbusConfig pchCfg;
         pchCfg.isMmio = opts.hasFlag("--mmio");
         pchCfg.baseAddress = smbusBase;
@@ -552,11 +726,6 @@ int handleSpdRead(const std::vector<std::string> &args,
                 spdBus, addr, core::S06ExecutionPolicy::SafeHardwareWrite, wpEnabled);
         }
     } else {
-        core::R8SmbusI2cTransport *smbus = nullptr;
-        rc = selectSmbusTransport(bundle, busName, smbus, err);
-        if (rc != 0) {
-            return emitSubError(out, sub, 3, rc, err);
-        }
         core::AmdSpd5118Transport spdBus(*smbus, *bundle.clock, bundle.ec.get(),
                                          opts.hasFlag("--release-ec-mux"));
         rc = session.readFromTarget(spdBus, addr, &readRep);
@@ -570,7 +739,7 @@ int handleSpdRead(const std::vector<std::string> &args,
     if (rc != 0) {
         return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc), {
             {"addr", quote(r9HexString(addr, 1u))},
-            {"bus", quote(busName)}
+            {"bus", quote(resolvedBus)}
         });
     }
 
@@ -600,7 +769,7 @@ int handleSpdRead(const std::vector<std::string> &args,
         {"hardware_accessed", boolean(true)},
         {"addr", quote(r9HexString(addr, 1u))},
         {"pmic_pair_addr", quote(r9HexString(core::dramPmicPairAddress(addr), 1u))},
-        {"bus", quote(busName)},
+        {"bus", quote(resolvedBus)},
         {"progress_percent", number(static_cast<double>(readRep.progressPercent))},
         {"mr_bytes", number(static_cast<double>(core::kDdr5SpdMrSize))},
         {"eeprom_bytes", number(static_cast<double>(core::kDdr5SpdEepromSize))},
@@ -667,7 +836,7 @@ int handleSpdWrite(const std::vector<std::string> &args,
     if (!opts.hasValue("--file")) {
         return emitSubError(out, sub, 2, -EINVAL, "Missing required option: --file");
     }
-    const std::string busName = opts.getString("--bus", "intel");
+    const std::string busName = resolveRequestedBus(opts, "intel");
     if (!validateSmbusBusName(busName, true, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
@@ -685,7 +854,7 @@ int handleSpdWrite(const std::vector<std::string> &args,
 
     core::R9LiveTransportConfig cfg;
     std::uint64_t smbusBase = 0u;
-    if (!parseTransportConfig(opts, cfg, smbusBase, err)) {
+    if (!parseTransportConfig(opts, busName, cfg, smbusBase, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
@@ -723,19 +892,41 @@ int handleSpdWrite(const std::vector<std::string> &args,
     writeOpts.eepromTwrUs = static_cast<std::uint32_t>(twrUs);
 
     const std::uint8_t addr = static_cast<std::uint8_t>(addrVal);
+    bool useIntelPchSpd = (busName == "intel" || busName == "pch");
+    std::string resolvedBus = busName;
+    core::R8SmbusI2cTransport *smbus = nullptr;
+    if (busName == "auto") {
+        if (isAmdHostPlatform(bundle)) {
+            if (opts.hasFlag("--mmio")) {
+                return emitSubError(out, sub, 2, -EINVAL,
+                                    "--mmio is not supported with AMD FCH SMBus (Port I/O only)");
+            }
+            const int selRc = selectAmdSmbusTransport(
+                bundle, true, opts.hasValue("--smbus-base"), addr, smbus, resolvedBus, err);
+            if (selRc != 0) {
+                return emitSubError(out, sub, 3, selRc, err);
+            }
+        } else {
+            useIntelPchSpd = true;
+            resolvedBus = "intel";
+        }
+    } else if (!useIntelPchSpd) {
+        const int selRc = selectSmbusTransport(
+            bundle, busName, opts.hasValue("--smbus-base"), opts.hasFlag("--mmio"),
+            addr, smbus, resolvedBus, err);
+        if (selRc != 0) {
+            return emitSubError(out, sub, 3, selRc, err);
+        }
+    }
+
     core::SpdWriteReport rep;
-    if (busName == "intel" || busName == "pch") {
+    if (useIntelPchSpd) {
         core::IntelPchSmbusConfig pchCfg;
         pchCfg.isMmio = opts.hasFlag("--mmio");
         pchCfg.baseAddress = smbusBase;
         core::IntelPchSpd5118Transport spdBus(*bundle.lowLevel, pchCfg);
         rep = session.writeToTarget(spdBus, addr, writeOpts);
     } else {
-        core::R8SmbusI2cTransport *smbus = nullptr;
-        const int selRc = selectSmbusTransport(bundle, busName, smbus, err);
-        if (selRc != 0) {
-            return emitSubError(out, sub, 3, selRc, err);
-        }
         core::AmdSpd5118Transport spdBus(*smbus, *bundle.clock, bundle.ec.get(),
                                          opts.hasFlag("--release-ec-mux"));
         rep = session.writeToTarget(spdBus, addr, writeOpts);
@@ -752,7 +943,7 @@ int handleSpdWrite(const std::vector<std::string> &args,
         {"mode", quote("live")},
         {"hardware_accessed", boolean(true)},
         {"addr", quote(r9HexString(addr, 1u))},
-        {"bus", quote(busName)},
+        {"bus", quote(resolvedBus)},
         {"bios_write_enabled", boolean(rep.biosWriteEnabled)},
         {"any_block_locked", boolean(rep.anyBlockLocked)},
         {"locked_block_mask", quote(r9HexString(rep.lockedBlockMask, 2u))},
@@ -914,7 +1105,7 @@ int handlePmicRead(const std::vector<std::string> &args,
                                  std::map<std::string, std::string>(), out);
     }
 
-    const std::string busName = opts.getString("--bus", "mb-smb");
+    const std::string busName = resolveRequestedBus(opts, "mb-smb");
     if (!validateSmbusBusName(busName, false, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
@@ -943,7 +1134,7 @@ int handlePmicRead(const std::vector<std::string> &args,
 
     core::R9LiveTransportConfig cfg;
     std::uint64_t smbusBase = 0u;
-    if (!parseTransportConfig(opts, cfg, smbusBase, err)) {
+    if (!parseTransportConfig(opts, busName, cfg, smbusBase, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
@@ -955,7 +1146,11 @@ int handlePmicRead(const std::vector<std::string> &args,
     }
 
     core::R8SmbusI2cTransport *smbus = nullptr;
-    const int selRc = selectSmbusTransport(bundle, busName, smbus, err);
+    std::string resolvedBus;
+    const std::uint8_t probeAddr = targetAddrs.empty() ? 0x90u : targetAddrs.front();
+    const int selRc = selectSmbusTransport(
+        bundle, busName, opts.hasValue("--smbus-base"), opts.hasFlag("--mmio"),
+        probeAddr, smbus, resolvedBus, err);
     if (selRc != 0) {
         return emitSubError(out, sub, 3, selRc, err);
     }
@@ -977,7 +1172,7 @@ int handlePmicRead(const std::vector<std::string> &args,
     const int telRc = dualCtrl.runTelemetryWorkerPass(0u, *smbus);
     if (telRc != 0) {
         return emitSubError(out, sub, 3, telRc, r9ErrnoMessage(telRc), {
-            {"bus", quote(busName)}
+            {"bus", quote(resolvedBus)}
         });
     }
 
@@ -990,7 +1185,7 @@ int handlePmicRead(const std::vector<std::string> &args,
         if (setRc != 0) {
             return emitSubError(out, sub, 3, setRc, r9ErrnoMessage(setRc), {
                 {"addr", quote(r9HexString(targetAddrs[i], 1u))},
-                {"bus", quote(busName)}
+                {"bus", quote(resolvedBus)}
             });
         }
         dimmObjs.push_back(object({
@@ -1004,7 +1199,7 @@ int handlePmicRead(const std::vector<std::string> &args,
         {"subcommand", quote(sub)},
         {"mode", quote("live")},
         {"hardware_accessed", boolean(true)},
-        {"bus", quote(busName)},
+        {"bus", quote(resolvedBus)},
         {"ren_hack", boolean(renHack)},
         {"dimm_count", number(static_cast<double>(dimmObjs.size()))},
         {"dimms", array(dimmObjs)}
@@ -1100,14 +1295,14 @@ int handlePmicWrite(const std::vector<std::string> &args,
                             "Specify only one pmic-write operation mode per invocation");
     }
 
-    const std::string busName = opts.getString("--bus", "mb-smb");
+    const std::string busName = resolveRequestedBus(opts, "mb-smb");
     if (!validateSmbusBusName(busName, false, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
     core::R9LiveTransportConfig cfg;
     std::uint64_t smbusBase = 0u;
-    if (!parseTransportConfig(opts, cfg, smbusBase, err)) {
+    if (!parseTransportConfig(opts, busName, cfg, smbusBase, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
@@ -1251,7 +1446,11 @@ int handlePmicWrite(const std::vector<std::string> &args,
     }
 
     core::R8SmbusI2cTransport *smbus = nullptr;
-    const int selRc = selectSmbusTransport(bundle, busName, smbus, err);
+    std::string resolvedBus;
+    const std::uint8_t probeAddr = (doSyncAll && !syncAddrs.empty()) ? syncAddrs.front() : singleAddr;
+    const int selRc = selectSmbusTransport(
+        bundle, busName, opts.hasValue("--smbus-base"), opts.hasFlag("--mmio"),
+        probeAddr, smbus, resolvedBus, err);
     if (selRc != 0) {
         return emitSubError(out, sub, 3, selRc, err);
     }
@@ -1262,14 +1461,16 @@ int handlePmicWrite(const std::vector<std::string> &args,
             core::S06ExecutionPolicy::SafeHardwareWrite);
         if (rc != 0) {
             return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc), {
-                {"addr", quote(r9HexString(singleAddr, 1u))}
+                {"addr", quote(r9HexString(singleAddr, 1u))},
+                {"bus", quote(resolvedBus)}
             });
         }
         return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
             {"subcommand", quote(sub)},
             {"operation", quote("maxout-all-limits")},
             {"hardware_accessed", boolean(true)},
-            {"addr", quote(r9HexString(singleAddr, 1u))}
+            {"addr", quote(r9HexString(singleAddr, 1u))},
+            {"bus", quote(resolvedBus)}
         });
     }
 
@@ -1278,12 +1479,15 @@ int handlePmicWrite(const std::vector<std::string> &args,
             *smbus, syncAddrs, syncIsSwb, static_cast<unsigned>(syncTargetMv),
             opts.hasFlag("--ren-hack"), core::S06ExecutionPolicy::SafeHardwareWrite);
         if (rc != 0) {
-            return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc));
+            return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc), {
+                {"bus", quote(resolvedBus)}
+            });
         }
         return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
             {"subcommand", quote(sub)},
             {"operation", quote("sync-all")},
             {"hardware_accessed", boolean(true)},
+            {"bus", quote(resolvedBus)},
             {"rail", quote(syncIsSwb ? "swb" : "swa")},
             {"target_mv", number(static_cast<double>(syncTargetMv))},
             {"dimm_count", number(static_cast<double>(syncAddrs.size()))}
@@ -1294,13 +1498,16 @@ int handlePmicWrite(const std::vector<std::string> &args,
         const int rc = core::setPmicSumCurrent(
             *smbus, singleAddr, sumCurVal, core::S06ExecutionPolicy::SafeHardwareWrite);
         if (rc != 0) {
-            return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc));
+            return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc), {
+                {"bus", quote(resolvedBus)}
+            });
         }
         return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
             {"subcommand", quote(sub)},
             {"operation", quote("sum-current")},
             {"hardware_accessed", boolean(true)},
             {"addr", quote(r9HexString(singleAddr, 1u))},
+            {"bus", quote(resolvedBus)},
             {"enabled", boolean(sumCurVal)}
         });
     }
@@ -1309,13 +1516,16 @@ int handlePmicWrite(const std::vector<std::string> &args,
         const int rc = core::switchPmicAnpecResolution(
             *smbus, singleAddr, anpecHighV, core::S06ExecutionPolicy::SafeHardwareWrite);
         if (rc != 0) {
-            return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc));
+            return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc), {
+                {"bus", quote(resolvedBus)}
+            });
         }
         return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
             {"subcommand", quote(sub)},
             {"operation", quote("anpec-resolution")},
             {"hardware_accessed", boolean(true)},
             {"addr", quote(r9HexString(singleAddr, 1u))},
+            {"bus", quote(resolvedBus)},
             {"high_v_mode", boolean(anpecHighV)}
         });
     }
@@ -1324,7 +1534,10 @@ int handlePmicWrite(const std::vector<std::string> &args,
     core::PmicSettings cur;
     int rc = core::readPmicSettings(*smbus, singleAddr, cur);
     if (rc != 0) {
-        return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc));
+        return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc), {
+            {"addr", quote(r9HexString(singleAddr, 1u))},
+            {"bus", quote(resolvedBus)}
+        });
     }
     const bool renHack = opts.hasFlag("--ren-hack");
     if (opts.hasValue("--swa-mv")) {
@@ -1354,14 +1567,18 @@ int handlePmicWrite(const std::vector<std::string> &args,
         *smbus, singleAddr, cur, core::S06ExecutionPolicy::SafeHardwareWrite);
     if (rc != 0) {
         return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc), {
-            {"addr", quote(r9HexString(singleAddr, 1u))}
+            {"addr", quote(r9HexString(singleAddr, 1u))},
+            {"bus", quote(resolvedBus)}
         });
     }
 
     core::PmicSettings readback;
     rc = core::readPmicSettings(*smbus, singleAddr, readback);
     if (rc != 0) {
-        return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc));
+        return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc), {
+            {"addr", quote(r9HexString(singleAddr, 1u))},
+            {"bus", quote(resolvedBus)}
+        });
     }
 
     return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
@@ -1369,7 +1586,7 @@ int handlePmicWrite(const std::vector<std::string> &args,
         {"operation", quote("write-settings")},
         {"hardware_accessed", boolean(true)},
         {"addr", quote(r9HexString(singleAddr, 1u))},
-        {"bus", quote(busName)},
+        {"bus", quote(resolvedBus)},
         {"ren_hack", boolean(renHack)},
         {"settings", serializePmicSettings(readback, renHack)}
     });
@@ -1411,7 +1628,7 @@ int handlePmicRaw(const std::vector<std::string> &args,
         }
     }
 
-    const std::string busName = opts.getString("--bus", "mb-smb");
+    const std::string busName = resolveRequestedBus(opts, "mb-smb");
     if (!validateSmbusBusName(busName, false, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
@@ -1440,7 +1657,7 @@ int handlePmicRaw(const std::vector<std::string> &args,
 
     core::R9LiveTransportConfig cfg;
     std::uint64_t smbusBase = 0u;
-    if (!parseTransportConfig(opts, cfg, smbusBase, err)) {
+    if (!parseTransportConfig(opts, busName, cfg, smbusBase, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
@@ -1452,7 +1669,10 @@ int handlePmicRaw(const std::vector<std::string> &args,
     }
 
     core::R8SmbusI2cTransport *smbus = nullptr;
-    const int selRc = selectSmbusTransport(bundle, busName, smbus, err);
+    std::string resolvedBus;
+    const int selRc = selectSmbusTransport(
+        bundle, busName, opts.hasValue("--smbus-base"), opts.hasFlag("--mmio"),
+        addr, smbus, resolvedBus, err);
     if (selRc != 0) {
         return emitSubError(out, sub, 3, selRc, err);
     }
@@ -1462,13 +1682,17 @@ int handlePmicRaw(const std::vector<std::string> &args,
         const int wrRc = ctrl.writeRawRegister(
             *smbus, addr, static_cast<std::uint8_t>(regVal), static_cast<std::uint8_t>(valByte));
         if (wrRc != 0) {
-            return emitSubError(out, sub, 3, wrRc, r9ErrnoMessage(wrRc));
+            return emitSubError(out, sub, 3, wrRc, r9ErrnoMessage(wrRc), {
+                {"addr", quote(r9HexString(addr, 1u))},
+                {"bus", quote(resolvedBus)}
+            });
         }
         return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
             {"subcommand", quote(sub)},
             {"mode", quote("write")},
             {"hardware_accessed", boolean(true)},
             {"addr", quote(r9HexString(addr, 1u))},
+            {"bus", quote(resolvedBus)},
             {"reg", quote(r9HexString(regVal, 1u))},
             {"value", quote(r9HexString(valByte, 1u))}
         });
@@ -1480,7 +1704,10 @@ int handlePmicRaw(const std::vector<std::string> &args,
     }
     const int rdRc = ctrl.refreshRegisters(*smbus, addr, readCount);
     if (rdRc != 0) {
-        return emitSubError(out, sub, 3, rdRc, r9ErrnoMessage(rdRc));
+        return emitSubError(out, sub, 3, rdRc, r9ErrnoMessage(rdRc), {
+            {"addr", quote(r9HexString(addr, 1u))},
+            {"bus", quote(resolvedBus)}
+        });
     }
 
     const std::vector<std::uint8_t> &regs = ctrl.cachedRegisters();
@@ -1495,7 +1722,7 @@ int handlePmicRaw(const std::vector<std::string> &args,
         {"mode", quote("read")},
         {"hardware_accessed", boolean(true)},
         {"addr", quote(r9HexString(addr, 1u))},
-        {"bus", quote(busName)},
+        {"bus", quote(resolvedBus)},
         {"max_supported_dimms", number(static_cast<double>(ctrl.maxSupportedDimms()))},
         {"register_count", number(static_cast<double>(regs.size()))},
         {"registers", array(regHex)}
@@ -1534,7 +1761,7 @@ int handleCkdRead(const std::vector<std::string> &args,
                                  std::map<std::string, std::string>(), out);
     }
 
-    const std::string busName = opts.getString("--bus", "mb-smb");
+    const std::string busName = resolveRequestedBus(opts, "mb-smb");
     if (!validateSmbusBusName(busName, false, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
@@ -1556,7 +1783,7 @@ int handleCkdRead(const std::vector<std::string> &args,
 
     core::R9LiveTransportConfig cfg;
     std::uint64_t smbusBase = 0u;
-    if (!parseTransportConfig(opts, cfg, smbusBase, err)) {
+    if (!parseTransportConfig(opts, busName, cfg, smbusBase, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
@@ -1568,7 +1795,14 @@ int handleCkdRead(const std::vector<std::string> &args,
     }
 
     core::R8SmbusI2cTransport *smbus = nullptr;
-    const int selRc = selectSmbusTransport(bundle, busName, smbus, err);
+    std::string resolvedBus;
+    const std::uint8_t probeAddr =
+        (opts.hasFlag("--discover") && !spdAddrs.empty())
+            ? static_cast<std::uint8_t>(spdAddrs.front() | 0x10u)
+            : static_cast<std::uint8_t>(addrVal);
+    const int selRc = selectSmbusTransport(
+        bundle, busName, opts.hasValue("--smbus-base"), opts.hasFlag("--mmio"),
+        probeAddr, smbus, resolvedBus, err);
     if (selRc != 0) {
         return emitSubError(out, sub, 3, selRc, err);
     }
@@ -1609,7 +1843,7 @@ int handleCkdRead(const std::vector<std::string> &args,
             {"subcommand", quote(sub)},
             {"mode", quote("discover")},
             {"hardware_accessed", boolean(true)},
-            {"bus", quote(busName)},
+            {"bus", quote(resolvedBus)},
             {"discovered_addrs", array(addrHex)},
             {"devices", array(devices)}
         });
@@ -1620,7 +1854,8 @@ int handleCkdRead(const std::vector<std::string> &args,
     const int rdRc = core::readDdr5CkdRegs(*smbus, addr, regs);
     if (rdRc != 0) {
         return emitSubError(out, sub, 3, rdRc, r9ErrnoMessage(rdRc), {
-            {"addr", quote(r9HexString(addr, 1u))}
+            {"addr", quote(r9HexString(addr, 1u))},
+            {"bus", quote(resolvedBus)}
         });
     }
 
@@ -1629,7 +1864,7 @@ int handleCkdRead(const std::vector<std::string> &args,
         {"mode", quote("live")},
         {"hardware_accessed", boolean(true)},
         {"addr", quote(r9HexString(addr, 1u))},
-        {"bus", quote(busName)},
+        {"bus", quote(resolvedBus)},
         {"reg_count", number(static_cast<double>(core::kDdr5CkdRegCount))},
         {"registers", serializeCkdRegs(regs)}
     });
@@ -1671,7 +1906,7 @@ int handleCkdWrite(const std::vector<std::string> &args,
         });
     }
 
-    const std::string busName = opts.getString("--bus", "mb-smb");
+    const std::string busName = resolveRequestedBus(opts, "mb-smb");
     if (!validateSmbusBusName(busName, false, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
@@ -1681,7 +1916,7 @@ int handleCkdWrite(const std::vector<std::string> &args,
     }
     core::R9LiveTransportConfig cfg;
     std::uint64_t smbusBase = 0u;
-    if (!parseTransportConfig(opts, cfg, smbusBase, err)) {
+    if (!parseTransportConfig(opts, busName, cfg, smbusBase, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
@@ -1764,13 +1999,16 @@ int handleCkdWrite(const std::vector<std::string> &args,
         return emitSubError(out, sub, 3, acqRc, err.empty() ? r9ErrnoMessage(acqRc) : err);
     }
 
+    const std::uint8_t addr = static_cast<std::uint8_t>(addrVal);
     core::R8SmbusI2cTransport *smbus = nullptr;
-    const int selRc = selectSmbusTransport(bundle, busName, smbus, err);
+    std::string resolvedBus;
+    const int selRc = selectSmbusTransport(
+        bundle, busName, opts.hasValue("--smbus-base"), opts.hasFlag("--mmio"),
+        addr, smbus, resolvedBus, err);
     if (selRc != 0) {
         return emitSubError(out, sub, 3, selRc, err);
     }
 
-    const std::uint8_t addr = static_cast<std::uint8_t>(addrVal);
     if (hasSingle) {
         const int rdRc = core::readDdr5CkdRegs(*smbus, addr, fullRegs);
         if (rdRc != 0) {
@@ -1794,7 +2032,7 @@ int handleCkdWrite(const std::vector<std::string> &args,
         {"mode", quote("live")},
         {"hardware_accessed", boolean(true)},
         {"addr", quote(r9HexString(addr, 1u))},
-        {"bus", quote(busName)},
+        {"bus", quote(resolvedBus)},
         {"reg_count", number(static_cast<double>(core::kDdr5CkdRegCount))},
         {"registers", array(hexArr)}
     });
@@ -1826,7 +2064,7 @@ int handleRcdRead(const std::vector<std::string> &args,
                                  std::map<std::string, std::string>(), out);
     }
 
-    const std::string busName = opts.getString("--bus", "mb-smb");
+    const std::string busName = resolveRequestedBus(opts, "mb-smb");
     if (!validateSmbusBusName(busName, false, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
@@ -1856,7 +2094,7 @@ int handleRcdRead(const std::vector<std::string> &args,
 
     core::R9LiveTransportConfig cfg;
     std::uint64_t smbusBase = 0u;
-    if (!parseTransportConfig(opts, cfg, smbusBase, err)) {
+    if (!parseTransportConfig(opts, busName, cfg, smbusBase, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
@@ -1867,8 +2105,12 @@ int handleRcdRead(const std::vector<std::string> &args,
         return emitSubError(out, sub, 3, acqRc, err.empty() ? r9ErrnoMessage(acqRc) : err);
     }
 
+    const std::uint8_t addr = static_cast<std::uint8_t>(addrVal);
     core::R8SmbusI2cTransport *smbus = nullptr;
-    const int selRc = selectSmbusTransport(bundle, busName, smbus, err);
+    std::string resolvedBus;
+    const int selRc = selectSmbusTransport(
+        bundle, busName, opts.hasValue("--smbus-base"), opts.hasFlag("--mmio"),
+        addr, smbus, resolvedBus, err);
     if (selRc != 0) {
         return emitSubError(out, sub, 3, selRc, err);
     }
@@ -1884,7 +2126,7 @@ int handleRcdRead(const std::vector<std::string> &args,
             {"subcommand", quote(sub)},
             {"mode", quote("discover")},
             {"hardware_accessed", boolean(true)},
-            {"bus", quote(busName)},
+            {"bus", quote(resolvedBus)},
             {"discovered_addrs", array(addrHex)}
         };
         if (opts.hasFlag("--dump-text") && !found.empty()) {
@@ -1897,7 +2139,6 @@ int handleRcdRead(const std::vector<std::string> &args,
         return r9EmitEnvelope(out, kCmdName, 0, 0, "", data);
     }
 
-    const std::uint8_t addr = static_cast<std::uint8_t>(addrVal);
     if (dwordMode) {
         std::array<std::uint8_t, 4> dw{{}};
         const int rdRc = core::readRcdDword(
@@ -1915,6 +2156,7 @@ int handleRcdRead(const std::vector<std::string> &args,
             {"mode", quote("dword")},
             {"hardware_accessed", boolean(true)},
             {"addr", quote(r9HexString(addr, 1u))},
+            {"bus", quote(resolvedBus)},
             {"channel", number(static_cast<double>(chVal))},
             {"page", number(static_cast<double>(pageVal))},
             {"reg", quote(r9HexString(regVal, 1u))},
@@ -1940,7 +2182,7 @@ int handleRcdRead(const std::vector<std::string> &args,
         {"mode", quote("snapshot")},
         {"hardware_accessed", boolean(true)},
         {"addr", quote(r9HexString(addr, 1u))},
-        {"bus", quote(busName)},
+        {"bus", quote(resolvedBus)},
         {"snapshot_bytes", number(576.0)},
         {"ch_a_common_hex", quote(bytesToHexLower(snap.chCommon[0].data(), snap.chCommon[0].size()))},
         {"ch_b_common_hex", quote(bytesToHexLower(snap.chCommon[1].data(), snap.chCommon[1].size()))}
@@ -1989,7 +2231,7 @@ int handleRcdWrite(const std::vector<std::string> &args,
         });
     }
 
-    const std::string busName = opts.getString("--bus", "mb-smb");
+    const std::string busName = resolveRequestedBus(opts, "mb-smb");
     if (!validateSmbusBusName(busName, false, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
@@ -1999,7 +2241,7 @@ int handleRcdWrite(const std::vector<std::string> &args,
     }
     core::R9LiveTransportConfig cfg;
     std::uint64_t smbusBase = 0u;
-    if (!parseTransportConfig(opts, cfg, smbusBase, err)) {
+    if (!parseTransportConfig(opts, busName, cfg, smbusBase, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
@@ -2103,13 +2345,16 @@ int handleRcdWrite(const std::vector<std::string> &args,
         return emitSubError(out, sub, 3, acqRc, err.empty() ? r9ErrnoMessage(acqRc) : err);
     }
 
+    const std::uint8_t addr = static_cast<std::uint8_t>(addrVal);
     core::R8SmbusI2cTransport *smbus = nullptr;
-    const int selRc = selectSmbusTransport(bundle, busName, smbus, err);
+    std::string resolvedBus;
+    const int selRc = selectSmbusTransport(
+        bundle, busName, opts.hasValue("--smbus-base"), opts.hasFlag("--mmio"),
+        addr, smbus, resolvedBus, err);
     if (selRc != 0) {
         return emitSubError(out, sub, 3, selRc, err);
     }
 
-    const std::uint8_t addr = static_cast<std::uint8_t>(addrVal);
     if (modeCmd) {
         const int rc = core::executeRcdCommand(*smbus, addr, static_cast<std::uint8_t>(cmdByte));
         if (rc != 0) return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc));
@@ -2118,6 +2363,7 @@ int handleRcdWrite(const std::vector<std::string> &args,
             {"mode", quote("command")},
             {"hardware_accessed", boolean(true)},
             {"addr", quote(r9HexString(addr, 1u))},
+            {"bus", quote(resolvedBus)},
             {"cmd", quote(r9HexString(cmdByte, 1u))}
         });
     }
@@ -2133,6 +2379,7 @@ int handleRcdWrite(const std::vector<std::string> &args,
             {"mode", quote("dword")},
             {"hardware_accessed", boolean(true)},
             {"addr", quote(r9HexString(addr, 1u))},
+            {"bus", quote(resolvedBus)},
             {"channel", number(static_cast<double>(chVal))},
             {"page", number(static_cast<double>(pageVal))},
             {"reg", quote(r9HexString(regVal, 1u))}
@@ -2159,6 +2406,7 @@ int handleRcdWrite(const std::vector<std::string> &args,
             {"mode", quote("bitfield")},
             {"hardware_accessed", boolean(true)},
             {"addr", quote(r9HexString(addr, 1u))},
+            {"bus", quote(resolvedBus)},
             {"updated_byte0", quote(r9HexString(cur[0], 1u))}
         });
     }
@@ -2172,6 +2420,7 @@ int handleRcdWrite(const std::vector<std::string> &args,
         {"mode", quote("snapshot")},
         {"hardware_accessed", boolean(true)},
         {"addr", quote(r9HexString(addr, 1u))},
+        {"bus", quote(resolvedBus)},
         {"snapshot_bytes", number(576.0)},
         {"rw04_guard_enforced", boolean(true)}
     });
@@ -2202,7 +2451,7 @@ int handleRcdErrors(const std::vector<std::string> &args,
                                  std::map<std::string, std::string>(), out);
     }
 
-    const std::string busName = opts.getString("--bus", "mb-smb");
+    const std::string busName = resolveRequestedBus(opts, "mb-smb");
     if (!validateSmbusBusName(busName, false, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
@@ -2212,7 +2461,7 @@ int handleRcdErrors(const std::vector<std::string> &args,
     }
     core::R9LiveTransportConfig cfg;
     std::uint64_t smbusBase = 0u;
-    if (!parseTransportConfig(opts, cfg, smbusBase, err)) {
+    if (!parseTransportConfig(opts, busName, cfg, smbusBase, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
@@ -2223,13 +2472,16 @@ int handleRcdErrors(const std::vector<std::string> &args,
         return emitSubError(out, sub, 3, acqRc, err.empty() ? r9ErrnoMessage(acqRc) : err);
     }
 
+    const std::uint8_t addr = static_cast<std::uint8_t>(addrVal);
     core::R8SmbusI2cTransport *smbus = nullptr;
-    const int selRc = selectSmbusTransport(bundle, busName, smbus, err);
+    std::string resolvedBus;
+    const int selRc = selectSmbusTransport(
+        bundle, busName, opts.hasValue("--smbus-base"), opts.hasFlag("--mmio"),
+        addr, smbus, resolvedBus, err);
     if (selRc != 0) {
         return emitSubError(out, sub, 3, selRc, err);
     }
 
-    const std::uint8_t addr = static_cast<std::uint8_t>(addrVal);
     core::RcdPanelCoordinator coord;
     const int rc = coord.runErrorThreadPoll(*smbus, addr);
     if (rc != 0) {
@@ -2254,7 +2506,7 @@ int handleRcdErrors(const std::vector<std::string> &args,
         {"mode", quote("live")},
         {"hardware_accessed", boolean(true)},
         {"addr", quote(r9HexString(addr, 1u))},
-        {"bus", quote(busName)},
+        {"bus", quote(resolvedBus)},
         {"ch_a_errors", array(arrA)},
         {"ch_b_errors", array(arrB)},
         {"ch_a_total", number(static_cast<double>(totalA))},
@@ -2978,17 +3230,17 @@ int runR9D10Command(const std::vector<std::string> &args,
 
 const char *r9D10HelpAppendix() {
     return "\nR9 D10 DDR5 memory subsystem commands (r84_s06_ddr5_mem):\n"
-           "  r9-ddr5-mem spd-read    [--addr 0xA0] [--bus intel|amd|mb-smb|ec-smbus] [--out FILE] [--capture FILE]\n"
-           "  r9-ddr5-mem spd-write   --file FILE --apply [--addr 0xA0] [--bus intel|amd|...] [--twr-us N]\n"
+           "  r9-ddr5-mem spd-read    [--addr 0xA0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--out FILE] [--capture FILE]\n"
+           "  r9-ddr5-mem spd-write   --file FILE --apply [--addr 0xA0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--twr-us N]\n"
            "  r9-ddr5-mem spd-decode  --file FILE | --hex HEX | --capture FILE | --xmp-name NAME\n"
-           "  r9-ddr5-mem pmic-read   [--addr 0x90 | --spd-addr 0xA0 | --addrs LIST] [--ren-hack] [--capture FILE]\n"
-           "  r9-ddr5-mem pmic-write  --apply [--swa-mv N ...] [--ec-pmic2 [--hard-reset-cf9 --allow-hard-reset]]\n"
-           "  r9-ddr5-mem pmic-raw    [--addr 0x90] [--count 64] | --reg R --value V --apply\n"
-           "  r9-ddr5-mem ckd-read    [--addr 0xB0 | --discover] [--capture FILE]\n"
-           "  r9-ddr5-mem ckd-write   --apply [--addr 0xB0] (--regs BYTES | --file FILE | --offset OFF --value V)\n"
-           "  r9-ddr5-mem rcd-read    [--addr 0xB0] [--discover] [--channel C --page P --reg R] [--dump-text]\n"
-           "  r9-ddr5-mem rcd-write   --apply [--addr 0xB0] (--cmd C | --bytes B0..B3 | --field-val V | --file FILE)\n"
-           "  r9-ddr5-mem rcd-errors  [--addr 0xB0] [--capture FILE]\n"
+           "  r9-ddr5-mem pmic-read   [--addr 0x90 | --spd-addr 0xA0 | --addrs LIST] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--ren-hack] [--capture FILE]\n"
+           "  r9-ddr5-mem pmic-write  --apply [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--swa-mv N ...] [--ec-pmic2 [--hard-reset-cf9 --allow-hard-reset]]\n"
+           "  r9-ddr5-mem pmic-raw    [--addr 0x90] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--count 64] | --reg R --value V --apply\n"
+           "  r9-ddr5-mem ckd-read    [--addr 0xB0 | --discover] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--capture FILE]\n"
+           "  r9-ddr5-mem ckd-write   --apply [--addr 0xB0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] (--regs BYTES | --file FILE | --offset OFF --value V)\n"
+           "  r9-ddr5-mem rcd-read    [--addr 0xB0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--discover] [--channel C --page P --reg R] [--dump-text]\n"
+           "  r9-ddr5-mem rcd-write   --apply [--addr 0xB0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] (--cmd C | --bytes B0..B3 | --field-val V | --file FILE)\n"
+           "  r9-ddr5-mem rcd-errors  [--addr 0xB0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--capture FILE]\n"
            "  r9-ddr5-mem dimm-flex   [--gen nvl|arl|adl] [--enable BOOL --l1 N --l2 N --apply] [--file|--csv CSV]\n"
            "  r9-ddr5-mem memtime     [--platform nvl|arl|gnr] [--sagv-read] [--sagv-set P --apply] [--capture FILE]\n"
            "  r9-ddr5-mem dram-tuners [--meta] [--path P] [--file FILE] [--offset OFF --mchbar H [--value V --apply]]\n";

@@ -16,8 +16,10 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <fstream>
 #include <map>
 #include <ostream>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -380,6 +382,7 @@ class OfflineLowLevelBus final : public core::R8LowLevelBus {
 public:
     std::map<std::uint64_t, std::uint32_t> mmio32;
     std::map<std::uint32_t, std::uint32_t> pci32;
+    std::map<std::uint32_t, core::CpuIdReply> cpuidLeaves;
 
     static std::uint32_t pciKey(unsigned b, unsigned d, unsigned f, std::uint16_t off) {
         return (b << 24) | (d << 19) | (f << 16) | off;
@@ -410,12 +413,93 @@ public:
     }
     int msrRead(unsigned, std::uint32_t, std::uint64_t &out) override { out = 0; return 0; }
     int msrWrite(unsigned, std::uint32_t, std::uint64_t) override { return 0; }
-    core::CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return core::CpuIdReply(); }
+    core::CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        const auto it = cpuidLeaves.find(leaf);
+        return (it != cpuidLeaves.end()) ? it->second : core::CpuIdReply();
+    }
     core::R8Clock &clock() override { return clk_; }
 
 private:
     OfflineClock clk_;
 };
+
+#ifdef __linux__
+bool parseLinuxCpuList(const std::string &text, std::set<unsigned> &cpusOut) {
+    cpusOut.clear();
+    const std::string t = trimAscii(text);
+    if (t.empty()) return false;
+    const std::vector<std::string> parts = splitChar(t, ',');
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+        const std::string tok = trimAscii(parts[i]);
+        if (tok.empty()) return false;
+        const std::size_t dash = tok.find('-');
+        if (dash == std::string::npos) {
+            std::uint64_t id = 0;
+            if (!R9CliOptions::parseUInt64(tok, id, 4095u)) return false;
+            cpusOut.insert(static_cast<unsigned>(id));
+        } else {
+            const std::string loStr = trimAscii(tok.substr(0u, dash));
+            const std::string hiStr = trimAscii(tok.substr(dash + 1u));
+            std::uint64_t lo = 0, hi = 0;
+            if (!R9CliOptions::parseUInt64(loStr, lo, 4095u) ||
+                !R9CliOptions::parseUInt64(hiStr, hi, 4095u) ||
+                lo > hi) {
+                return false;
+            }
+            for (std::uint64_t id = lo; id <= hi; ++id) {
+                cpusOut.insert(static_cast<unsigned>(id));
+            }
+        }
+    }
+    return !cpusOut.empty();
+}
+
+bool readLinuxIntFile(const std::string &path, int &valOut) {
+    valOut = 0;
+    std::ifstream ifs(path.c_str());
+    if (!ifs) return false;
+    std::string line;
+    if (!std::getline(ifs, line)) return false;
+    std::int64_t parsed = 0;
+    if (!R9CliOptions::parseInt64(line, parsed, -1000000, 1000000)) return false;
+    valOut = static_cast<int>(parsed);
+    return true;
+}
+
+bool readLinuxCpuTopology(const std::string &sysCpuRoot,
+                          unsigned &logicalCpusOut,
+                          unsigned &physicalCoresOut) {
+    logicalCpusOut = 0u;
+    physicalCoresOut = 0u;
+    std::ifstream onlineIfs((sysCpuRoot + "/online").c_str());
+    if (!onlineIfs) return false;
+    std::string onlineLine;
+    if (!std::getline(onlineIfs, onlineLine)) return false;
+
+    std::set<unsigned> onlineCpus;
+    if (!parseLinuxCpuList(onlineLine, onlineCpus)) return false;
+    logicalCpusOut = static_cast<unsigned>(onlineCpus.size());
+
+    std::set<std::pair<int, std::pair<int, int> > > uniqueCores;
+    for (std::set<unsigned>::const_iterator it = onlineCpus.begin();
+         it != onlineCpus.end(); ++it) {
+        const std::string topoBase =
+            sysCpuRoot + "/cpu" + std::to_string(*it) + "/topology/";
+        int pkgId = 0;
+        int coreId = 0;
+        if (readLinuxIntFile(topoBase + "physical_package_id", pkgId) &&
+            readLinuxIntFile(topoBase + "core_id", coreId)) {
+            int dieId = 0;
+            (void)readLinuxIntFile(topoBase + "die_id", dieId);
+            uniqueCores.insert(std::make_pair(pkgId, std::make_pair(dieId, coreId)));
+        }
+    }
+    physicalCoresOut = uniqueCores.empty()
+        ? logicalCpusOut
+        : static_cast<unsigned>(uniqueCores.size());
+    return true;
+}
+#endif
 
 // ---------------------------------------------------------------------------
 // Live AMD SMU Trace Serialization (uses shared core::R8LiveAmdSmuTransport)
@@ -553,6 +637,11 @@ int runDetect(const std::vector<std::string> &args,
             }
             OfflineLowLevelBus bus;
             bus.pci32[OfflineLowLevelBus::pciKey(0u, 0u, 0u, 0x00u)] = pciId;
+            if (src.has("cpuid_1_eax")) {
+                core::CpuIdReply r1;
+                r1.words[0] = core::capture_json::word(src.at("cpuid_1_eax"));
+                bus.cpuidLeaves[0x00000001u] = r1;
+            }
             const int drc = core::detectAmdPlatformContext(bus, ctx);
             if (drc != 0) {
                 return r9EmitEnvelope(out, kCmdName, 3, drc, r9ErrnoMessage(drc), {
@@ -566,9 +655,18 @@ int runDetect(const std::vector<std::string> &args,
             }
             if (src.has("physical_cores")) {
                 ctx.physicalCores = core::capture_json::uint(src.at("physical_cores"), 512u);
+                const bool eightCoreCcx = ctx.isGranite || ctx.isRaphael || ctx.isShimada ||
+                                          ctx.isStrixHalo || ctx.isGpt || ctx.isPhoenix ||
+                                          ctx.familyType >= 0x19u;
+                ctx.ccxCount = eightCoreCcx
+                    ? std::max(1u, (ctx.physicalCores + 7u) / 8u)
+                    : std::max(1u, (ctx.physicalCores + 3u) / 4u);
             }
             if (src.has("logical_cpus")) {
                 ctx.logicalCpus = core::capture_json::uint(src.at("logical_cpus"), 1024u);
+            }
+            if (src.has("ccx_count")) {
+                ctx.ccxCount = core::capture_json::uint(src.at("ccx_count"), 128u);
             }
         } catch (const std::exception &ex) {
             return r9EmitEnvelope(out, kCmdName, 3, -EINVAL, ex.what(), {
@@ -601,6 +699,21 @@ int runDetect(const std::vector<std::string> &args,
             });
         }
         (void)bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, pciId);
+#ifdef __linux__
+        unsigned osLogical = 0u;
+        unsigned osPhysical = 0u;
+        if (readLinuxCpuTopology("/sys/devices/system/cpu", osLogical, osPhysical) &&
+            osLogical > 0u) {
+            ctx.logicalCpus = osLogical;
+            ctx.physicalCores = (osPhysical > 0u) ? osPhysical : osLogical;
+            const bool eightCoreCcx = ctx.isGranite || ctx.isRaphael || ctx.isShimada ||
+                                      ctx.isStrixHalo || ctx.isGpt || ctx.isPhoenix ||
+                                      ctx.familyType >= 0x19u;
+            ctx.ccxCount = eightCoreCcx
+                ? std::max(1u, (ctx.physicalCores + 7u) / 8u)
+                : std::max(1u, (ctx.physicalCores + 3u) / 4u);
+        }
+#endif
     }
 
     if (opts.hasValue("--brand")) {
@@ -637,6 +750,8 @@ int runDetect(const std::vector<std::string> &args,
         {"is_phoenix", boolean(ctx.isPhoenix)},
         {"is_raphael", boolean(ctx.isRaphael)},
         {"is_tr5", boolean(ctx.isTr5)},
+        {"cpu_family", number(static_cast<double>(ctx.familyType))},
+        {"cpu_model", number(static_cast<double>(ctx.cpuModel))},
         {"logical_cpus", number(static_cast<double>(ctx.logicalCpus))},
         {"physical_cores", number(static_cast<double>(ctx.physicalCores))},
         {"ccx_count", number(static_cast<double>(ctx.ccxCount))},
@@ -1487,7 +1602,7 @@ int runPercoreCppc(const std::vector<std::string> &args,
                    const BackendFactory &factory) {
     R9CliOptions opts;
     std::string parseErr;
-    const std::vector<std::string> flags = {"--json", "--apply"};
+    const std::vector<std::string> flags = {"--json", "--apply", "--zen5"};
     const std::vector<std::string> keys = {
         "--capture", "--op", "--cpu", "--mode", "--freq-mhz",
         "--max-perf", "--nom-perf", "--des-perf", "--epp", "--msr-p0", "--edits"
@@ -1538,11 +1653,14 @@ int runPercoreCppc(const std::vector<std::string> &args,
                 {"op", quote(op)}
             });
         }
+        const bool isZen5 = opts.hasFlag("--zen5");
         std::uint32_t mhz = 0;
         bool dfs9Bug = false;
-        const int rc = core::decodePState0FreqMhz(msrP0, mode, mhz, &dfs9Bug);
+        const int rc = core::decodePState0FreqMhz(msrP0, mode, mhz, &dfs9Bug, isZen5);
         if (rc != 0) {
-            return r9EmitEnvelope(out, kCmdName, 3, rc, "Invalid PState0 MSR (dfs==0)", {
+            return r9EmitEnvelope(out, kCmdName, 3, rc,
+                                  isZen5 ? "Invalid PState0 MSR (fid12==0)"
+                                         : "Invalid PState0 MSR (dfs==0)", {
                 {"subcommand", quote("percore-cppc")},
                 {"op", quote(op)},
                 {"offline", boolean(true)},
@@ -1555,6 +1673,7 @@ int runPercoreCppc(const std::vector<std::string> &args,
             {"offline", boolean(true)},
             {"hardware_accessed", boolean(false)},
             {"mode", quote(s03ModeName(mode))},
+            {"is_zen5", boolean(isZen5)},
             {"msr_p0", quote(r9HexString(msrP0, 8u))},
             {"p0_freq_mhz", number(static_cast<double>(mhz))},
             {"dfs_eq_9_bug_witnessed", boolean(dfs9Bug)}
@@ -1811,10 +1930,13 @@ int runClkStretch(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(true)}
             });
         }
+        const bool isZen5 = core::isAmdZen5Bus(*bundle.lowLevel, static_cast<unsigned>(cpu));
         core::AmdVfCoreSample vf;
-        const int drc = core::decodeAmdMsrC0010293(msr293, vf);
+        const int drc = core::decodeAmdMsrC0010293(msr293, vf, isZen5);
         if (drc != 0) {
-            return r9EmitEnvelope(out, kCmdName, 3, drc, "Invalid MSR 0xC0010293 (did==0)", {
+            return r9EmitEnvelope(out, kCmdName, 3, drc,
+                                  isZen5 ? "Invalid MSR 0xC0010293 (fid12==0)"
+                                         : "Invalid MSR 0xC0010293 (did==0)", {
                 {"subcommand", quote("clkstretch")},
                 {"offline", boolean(false)},
                 {"hardware_accessed", boolean(true)}
@@ -2440,7 +2562,7 @@ int runAmdVf(const std::vector<std::string> &args,
              const BackendFactory &factory) {
     R9CliOptions opts;
     std::string parseErr;
-    const std::vector<std::string> flags = {"--json", "--apply", "--raphael", "--tr5"};
+    const std::vector<std::string> flags = {"--json", "--apply", "--raphael", "--tr5", "--zen5"};
     const std::vector<std::string> keys = {
         "--capture", "--op", "--msr", "--cpu", "--button", "--brand",
         "--elapsed-sec", "--features", "--model", "--scale-a", "--scale-b",
@@ -2491,10 +2613,13 @@ int runAmdVf(const std::vector<std::string> &args,
                 {"op", quote(op)}
             });
         }
+        const bool isZen5 = opts.hasFlag("--zen5");
         core::AmdVfCoreSample sample;
-        const int rc = core::decodeAmdMsrC0010293(rawMsr, sample);
+        const int rc = core::decodeAmdMsrC0010293(rawMsr, sample, isZen5);
         if (rc != 0) {
-            return r9EmitEnvelope(out, kCmdName, 3, rc, "Invalid MSR 0xC0010293 (did==0)", {
+            return r9EmitEnvelope(out, kCmdName, 3, rc,
+                                  isZen5 ? "Invalid MSR 0xC0010293 (fid12==0)"
+                                         : "Invalid MSR 0xC0010293 (did==0)", {
                 {"subcommand", quote("amdvf")},
                 {"op", quote(op)},
                 {"offline", boolean(true)},
@@ -2507,6 +2632,7 @@ int runAmdVf(const std::vector<std::string> &args,
             {"op", quote(op)},
             {"offline", boolean(true)},
             {"hardware_accessed", boolean(false)},
+            {"is_zen5", boolean(isZen5)},
             {"msr", quote(r9HexString(rawMsr, 8u))},
             {"freq_mhz", number(static_cast<double>(sample.freqMhz))},
             {"vid_mv", number(static_cast<double>(sample.vidMv))},
@@ -2740,10 +2866,14 @@ int runAmdVf(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(true)}
             });
         }
+        const bool isZen5 = opts.hasFlag("--zen5") ||
+                            core::isAmdZen5Bus(*bundle.lowLevel, static_cast<unsigned>(cpu));
         core::AmdVfCoreSample sample;
-        const int drc = core::decodeAmdMsrC0010293(rawMsr, sample);
+        const int drc = core::decodeAmdMsrC0010293(rawMsr, sample, isZen5);
         if (drc != 0) {
-            return r9EmitEnvelope(out, kCmdName, 3, drc, "Invalid MSR 0xC0010293 (did==0)", {
+            return r9EmitEnvelope(out, kCmdName, 3, drc,
+                                  isZen5 ? "Invalid MSR 0xC0010293 (fid12==0)"
+                                         : "Invalid MSR 0xC0010293 (did==0)", {
                 {"subcommand", quote("amdvf")},
                 {"op", quote(op)},
                 {"offline", boolean(false)},
@@ -2757,6 +2887,7 @@ int runAmdVf(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(true)},
             {"cpu", number(static_cast<double>(cpu))},
+            {"is_zen5", boolean(isZen5)},
             {"msr", quote(r9HexString(rawMsr, 8u))},
             {"freq_mhz", number(static_cast<double>(sample.freqMhz))},
             {"vid_mv", number(static_cast<double>(sample.vidMv))},
@@ -2807,9 +2938,11 @@ int runAmdVf(const std::vector<std::string> &args,
         if (rc == 0) rc = smu.setAllCoreFreqMhz(static_cast<int>(freqMhz));
         std::uint64_t rawMsr = 0;
         core::AmdVfCoreSample sample;
+        const bool isZen5 = opts.hasFlag("--zen5") ||
+                            core::isAmdZen5Bus(*bundle.lowLevel, static_cast<unsigned>(cpu));
         if (rc == 0) {
             rc = bundle.lowLevel->msrRead(static_cast<unsigned>(cpu), 0xc0010293u, rawMsr);
-            if (rc == 0) rc = core::decodeAmdMsrC0010293(rawMsr, sample);
+            if (rc == 0) rc = core::decodeAmdMsrC0010293(rawMsr, sample, isZen5);
         }
         const Fields data = {
             {"subcommand", quote("amdvf")},
@@ -3447,12 +3580,12 @@ const char *r9D06HelpAppendix() {
            "  r9-amd-oc detect [--capture FILE] [--action NAME] [--brand TEXT] [--mode safe|replay] [--json]\n"
            "  r9-amd-oc strix-pm [--capture FILE | --base HEX] [--cores N] [--layout-version HEX] [--mode safe|replay] [--json]\n"
            "  r9-amd-oc cpufunctions [--capture FILE | --op OP ...] [--apply] [--mode safe|replay] [--json]\n"
-           "  r9-amd-oc percore-cppc [--capture FILE | --op read|write|decode-p0 ...] [--cpu N] [--apply] [--mode safe|replay] [--json]\n"
+           "  r9-amd-oc percore-cppc [--capture FILE | --op read|write|decode-p0 ...] [--cpu N] [--zen5] [--apply] [--mode safe|replay] [--json]\n"
            "  r9-amd-oc clkstretch [--capture FILE | --samples C0,SET,EFF;... | --cpu N] [--restarts N] [--mode safe|replay] [--json]\n"
            "  r9-amd-oc slip [--capture FILE | --op step|parse|serialize ...] [--apply] [--mode safe|replay] [--json]\n"
            "  r9-amd-oc bycore [--capture FILE | --op step|parse|serialize ...] [--apply] [--json]\n"
            "  r9-amd-oc xfr-sim [--capture FILE | --op eval|temp-guard|close ...] [--apply] [--mode safe|replay] [--json]\n"
-           "  r9-amd-oc amdvf [--capture FILE | --op decode-msr|live-msr|dispatch|score|model|reader-step|worker-shutdown|export-csv|sweep ...] [--apply] [--json]\n"
+           "  r9-amd-oc amdvf [--capture FILE | --op decode-msr|live-msr|dispatch|score|model|reader-step|worker-shutdown|export-csv|sweep ...] [--zen5] [--apply] [--json]\n"
            "  r9-amd-oc granite-audit [--boundaries-only | --capture FILE | --raw-hex HEX --version HEX] [--full-words] [--json]\n"
            "  r9-amd-oc tr5-fallback [--capture FILE | --op mbec-boundaries|loadline-lookup|probe-ecsmb|first|second|bclk|mb2-first|mb2-second|rw-ecram ...] [--apply] [--mode safe|replay] [--json]\n";
 }

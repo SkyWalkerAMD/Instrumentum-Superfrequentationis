@@ -1,5 +1,18 @@
 # CHANGELOG
 
+<!-- r11-live-x870e-hardware-fixes-2026-12-29 -->
+## 未发布 — 2026-12-29（R11 物理机 X870E + 9950X 首次实机只读诊断修复：ASP2206、AMD FCH-SMB、Zen 5 12-bit FID 与 SMU 98.87.0）
+
+- **首次物理机（ASUS ProArt X870E-CREATOR WIFI / BIOS 2604 + AMD Ryzen 9 9950X `1Ah/44h`, Ubuntu 24.04 `6.8.0-31-generic`）纯只读验证与 8 项实机缺陷闭环**（详见 [docs/r11-live-x870e-hardware-fixes.md](docs/r11-live-x870e-hardware-fixes.md)）：
+  - **新增 `R8Vrm2206`（ASUS Digi+ ASP2206，`TypeVrm2206 = 0x089e` / `vrmCode = 0x0e` @ EC-SMBus `0x86`）**：对照原版 ELF `_ZN7vrm2206*` 精确还原双轨（Page 0 VCore / Page 1 VSOC）、`VOUT_MODE` 5 位有符号指数、Linear11、Page 0 `READ_POUT` 2 W/LSB（`(raw & 0x3ff) * 2`）及厂商 `0x8E`/`0x93` 输入遥测，补齐 `R8VrmFactory`、`checkVrm()`、`cli/r9_d04_cmd.cpp` 与 `gui/r9_d04_board_vrm_widget.cpp` 1:1 接线。
+  - **新增 `R8AmdFchSmbTransport`（对照 ELF `RW_MMIO_AMD`）与 Linux `/dev/i2c-*` PIIX4 自动优选**：在 `gui/core/r8_bus_vrm.{h,cpp}` 实现 PCI `0:20:0`（`1022:790b`）+ PMIO MMIO `0xFED80300` 发现与 PIIX4 `0x0B00`/`0x0B20` 端口协议，在 `gui/core/r9_live_transport.{h,cpp}` 新增保持零构造 I/O 不变量的懒发现接口 `ensureAmdFchSmb()`，并在 `gui/platform/linux_r9_devices.{h,cpp}` 新增 `selectPreferredLinuxSmbusAdapter()`（优选 `SMBus PIIX4 port 0` / `SMBus I801`、排斥 GPU DDC/AUX、`I2C_SLAVE_FORCE` 回退与 8-bit->7-bit 地址转换）。
+  - **修复 D04 `vrmread`/`vrmread-am5` 与 D10 DDR5 AMD 总线误触 Intel `0xefa0`（`-EIO`/`-EBUSY`）**：修正 AMD 主板误设 `pctx.isNvl = true` 问题；`vrmread-am5` 与 `r9-ddr5-mem`（`--bus auto|amd|amd-fch-smb`）优先走 Linux `/dev/i2c-*` PIIX4 并优雅回退 `R8AmdFchSmbTransport`，不再触碰 Intel `0xefa0`；可选 VDDIO `0x60` 缺失/不可达时不再阻断主轨 VCore/VSOC；GUI 控件（`r9_d04_board_vrm_widget.cpp`、`r9_d10_ddr5_mem_widget.cpp`）同步对齐。
+  - **修复 Zen 5（`Family 0x1A`）平台识别、品牌/拓扑探测与 `fid12-x5` 频率解码**：`detectAmdPlatformContext()`（`gui/core/r84_s03_amd_oc.{h,cpp}`）结合 CPUID Leaf 1 区分 Granite Ridge（`1Ah/44h`）与共享 `1022:14d8` 的 Raphael（`19h/61h`），补齐 `0x80000002..4` 品牌串与真实物理/逻辑核数（含 Linux `/sys/devices/system/cpu` SMT 关闭 16P/16L 识别）；`percore-cppc`、`amdvf --op live-msr`/`sweep` 与 `clkstretch` 对 Family `0x1A` 启用 12-bit FID `(raw & 0xFFF) * 5 MHz`（修正 `0x438` 从 `2800 MHz` 恢复至真实 `5400 MHz`）。
+  - **Granite Ridge 只读原生 PM 采集支持 BIOS `2604` SMU `0x00625700`（`98.87.0`）**：`gui/core/amd_pm_native.cpp` 允许 `0x00625400` 与 `0x00625700` 进入 `packet(5)` 严格 PM 表版本号与字节长度校验，保留前后精确版本一致性复核并修正失败快照 `platform` 标签；`amd_pbo.cpp` 与全部写路径/未验证标志位保持不动。
+  - **修复 EC-SMBus NACK（`0x90`）漏检与 WHEA/README 收口**：`gui/core/r8_unported_panels.cpp` `pollEcSmbReady()` 检出 `status & 0x1F`（NACK 返回 `-ENXIO`、其余错位返回 `-EIO`），杜绝非 TRX50 主板读取残留 `EC[0,0x04]=0x54` 伪值并加固 `Am5TunersMuxGuard` 析构时序；`gui/platform/linux_r9_devices.{h,cpp}` 改为数值序排列 `machinecheck0..N` 与 `mc0..N`；修复 [README.md](README.md) 3 处过时示例（`/dev/mydev`、`diagnose`/`inventory`、`vrmread-am5`/`vrmread-ecram`）及 `apt-get install` 安装说明。
+  - **不变红线**：`port/abi/*`、`port/hal/*`、`port/kmod/*` 零改动；`FlashEC` / `SlipstreamEC --live` / `0xCF9` / X870E 写保护红线全部维持不变。
+<!-- /r11-live-x870e-hardware-fixes-2026-12-29 -->
+
 <!-- r10-deep-rea-verification-2026-12-26 -->
 ## 未发布 — 2026-12-26（R10 深度 REA、235 函数 Ghidra 审计闭环、4,764 向量双端锁步、真 Qt5 CI 与双固件深挖）
 

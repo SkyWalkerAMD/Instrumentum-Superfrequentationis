@@ -66,19 +66,25 @@ sudo apt-get install -y ./octool-hwio-dkms-2.0.1-1.ubuntu24.04.amd64.deb \
                         ./octool-cli-2.0.1-1.ubuntu24.04.amd64.deb
 ```
 
+> **Debian / Ubuntu 安装提示**：
+> - 请始终直接通过 `sudo apt-get install -y ./...deb` 安装，以便自动解析并拉取所需依赖；**切勿**先单独执行 `dpkg -i` 而不运行 `sudo apt-get --fix-broken install -y`。
+> - 无桌面环境的 Headless 服务器可仅安装 `octool-hwio-dkms` 与 `octool-cli`（**零 Qt / X11 / Wayland 依赖**）。
+
 ### 基本只读验证与启动
 ```bash
-# 检查内核模块与设备节点
+# 检查内核模块与设备节点（内核模块名为 octool_hwio；字符设备节点沿用原版 ABI /dev/mydev，权限 0600 仅 root 可访问）
 lsmod | grep octool_hwio
-ls -l /dev/octool_hwio
+ls -l /dev/mydev
 
 # 查看全部 13 域 / 27 条 CLI <-> GUI 对齐目录
 octool-cli r9-parity --json
 octool-cli --help
 
-# 只读系统与总线探测（无写操作）
-sudo octool-cli r9-os-info --json
-sudo octool-cli r9-vrm-monitor probe --json
+# 只读系统诊断、硬件清单与 VRM 遥测（无写操作）
+sudo octool-cli diagnose
+sudo octool-cli inventory
+sudo octool-cli r9-vrm-monitor vrmread-am5 --json
+sudo octool-cli r9-vrm-monitor vrmread-ecram --json
 
 # 启动 Qt5 桌面 GUI（无显示环境可用 --diagnose）
 octool

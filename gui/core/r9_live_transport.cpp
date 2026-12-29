@@ -17,6 +17,12 @@ struct R9TransportGraphOwner {
     std::unique_ptr<R8EcSmbusTransport> ecSmbus;
     std::unique_ptr<R8MbSmbTransport> mbSmb;
     std::unique_ptr<R8NvlI2cMaster> nvlI2c;
+    std::unique_ptr<R8AmdFchSmbTransport> amdFchSmb;
+};
+
+struct R9AmdFchSmbOwner {
+    std::shared_ptr<R8LowLevelBus> lowLevel;
+    std::unique_ptr<R8AmdFchSmbTransport> transport;
 };
 
 } // namespace
@@ -243,6 +249,18 @@ R9LiveTransportBundle makeR9LiveTransportBundleFromBus(
     } else {
         owner->nvlI2c.reset(new R8NvlI2cMaster(*owner->lowLevel, config.nvlI2cConfig));
     }
+    if (config.autoDiscoverAmdFchSmb) {
+        R8AmdFchSmbConfig fchCfg;
+        if (R8AmdFchSmbTransport::discover(*owner->lowLevel, fchCfg) == 0) {
+            fchCfg.maxBusyPolls = config.amdFchSmbConfig.maxBusyPolls;
+            fchCfg.maxDonePolls = config.amdFchSmbConfig.maxDonePolls;
+            fchCfg.pollDelayUs = config.amdFchSmbConfig.pollDelayUs;
+            fchCfg.mode = config.amdFchSmbConfig.mode;
+            owner->amdFchSmb.reset(new R8AmdFchSmbTransport(*owner->lowLevel, fchCfg));
+        }
+    } else if (config.enableAmdFchSmb) {
+        owner->amdFchSmb.reset(new R8AmdFchSmbTransport(*owner->lowLevel, config.amdFchSmbConfig));
+    }
 
     bundle.clock = std::shared_ptr<R8Clock>(owner, owner->clock.get());
     bundle.lowLevel = std::shared_ptr<R8LowLevelBus>(owner, owner->lowLevel.get());
@@ -254,6 +272,11 @@ R9LiveTransportBundle makeR9LiveTransportBundleFromBus(
     bundle.mbSmb = std::shared_ptr<R8SmbusI2cTransport>(owner, owner->mbSmb.get());
     bundle.nvlI2cConcrete = std::shared_ptr<R8NvlI2cMaster>(owner, owner->nvlI2c.get());
     bundle.nvlI2c = std::shared_ptr<R8SmbusI2cTransport>(owner, owner->nvlI2c.get());
+    if (owner->amdFchSmb) {
+        bundle.amdFchSmbConcrete = std::shared_ptr<R8AmdFchSmbTransport>(owner, owner->amdFchSmb.get());
+        bundle.amdFchSmb = std::shared_ptr<R8SmbusI2cTransport>(owner, owner->amdFchSmb.get());
+        bundle.hasAmdFchSmb = true;
+    }
     return bundle;
 }
 
@@ -268,6 +291,32 @@ R9LiveTransportBundle makeR9LiveTransportBundle(
     std::shared_ptr<R8LowLevelBus> bus(new R9CallbackLowLevelBus(
         std::move(execFn), std::move(cpuidFn), std::move(checkpointFn), resolvedClock));
     return makeR9LiveTransportBundleFromBus(std::move(bus), config, std::move(resolvedClock));
+}
+
+bool ensureAmdFchSmb(R9LiveTransportBundle &bundle, int *errorOut) {
+    if (errorOut) *errorOut = 0;
+    if (bundle.hasAmdFchSmb && bundle.amdFchSmbConcrete && bundle.amdFchSmb) {
+        return true;
+    }
+    if (!bundle.lowLevel) {
+        if (errorOut) *errorOut = -ENODEV;
+        return false;
+    }
+    R8AmdFchSmbConfig cfg;
+    const int rc = R8AmdFchSmbTransport::discover(*bundle.lowLevel, cfg);
+    if (rc != 0) {
+        if (errorOut) *errorOut = rc;
+        return false;
+    }
+    auto fchOwner = std::make_shared<R9AmdFchSmbOwner>();
+    fchOwner->lowLevel = bundle.lowLevel;
+    fchOwner->transport.reset(new R8AmdFchSmbTransport(*fchOwner->lowLevel, cfg));
+    bundle.amdFchSmbConcrete =
+        std::shared_ptr<R8AmdFchSmbTransport>(fchOwner, fchOwner->transport.get());
+    bundle.amdFchSmb =
+        std::shared_ptr<R8SmbusI2cTransport>(fchOwner, fchOwner->transport.get());
+    bundle.hasAmdFchSmb = true;
+    return true;
 }
 
 } } // namespace octool::core

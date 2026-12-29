@@ -228,8 +228,11 @@ public:
     std::vector<SvidCall> svidLog;
     std::vector<std::pair<std::uint8_t, std::uint16_t> > writeLog;
     unsigned disableOcpCalls = 0;
+    int failSetLoopErr = 0;
     int failReadErr = 0;
+    int failReadOnLoop = -1;
     int failWriteErr = 0;
+    int resumeErrOnReadWord = 0;
     int resumeErrOnWriteWord = 0;
 
     static std::uint32_t k(std::uint8_t loop, std::uint16_t reg) {
@@ -249,15 +252,23 @@ public:
 
     R8VrmFamily family() const override { return fam_; }
     std::uint8_t address() const override { return addr_; }
-    int setLoopOrPage(std::uint8_t p) override { loop_ = p; return 0; }
+    int setLoopOrPage(std::uint8_t p) override {
+        if (failSetLoopErr != 0) return failSetLoopErr;
+        loop_ = p;
+        return 0;
+    }
     R8VrmTransferResult readWord(std::uint16_t r) override {
         R8VrmTransferResult tr;
-        if (failReadErr != 0) { tr.error = failReadErr; return tr; }
+        if (failReadErr != 0 && (failReadOnLoop < 0 || static_cast<int>(loop_) == failReadOnLoop)) {
+            tr.error = failReadErr;
+            return tr;
+        }
         const auto rk = k(loop_, r);
         const auto it = regs.find(rk);
         tr.rawValue = (it != regs.end()) ? it->second : 0u;
         const auto sit = scaled.find(rk);
         tr.scaledValue = (sit != scaled.end()) ? sit->second : static_cast<double>(tr.rawValue);
+        tr.resumeError = resumeErrOnReadWord;
         return tr;
     }
     R8VrmTransferResult writeWord(std::uint16_t r, std::uint16_t v) override {
@@ -699,6 +710,81 @@ void testCluster1RawVrm() {
     S02aStatus am5RepClose = am5.close(S02aExecMode::FaithfulElfReplay);
     assert(hasQuirk(am5RepClose, "LQ-C1-04") && am5.timerConnected());
     assert(am5.close(S02aExecMode::SafeHardwareWrite).error == 0 && !am5.timerConnected());
+
+    // 4b. ASP2206 (vrmCode == 0x0e @ 0x86) on VrmReadView & VrmReadAm5View with fchsmb == nullptr
+    {
+        MockVrm v2206(R8VrmFamily::Unknown, 0x86u);
+        v2206.setTelemetry(0, 1215.0, 68.0, 82.62, 44.0, 12000.0, 7.2, 86.4);
+        v2206.setTelemetry(1, 1185.0, 16.0, 18.96, 39.0, 12000.0, 1.7, 20.4);
+
+        // VrmReadView accepts 0x0e (never misrouted to ADL EC-RAM even if isAdl==true)
+        VrmReadView vread0e;
+        assert(vread0e.init(0x0e, false).error == 0);
+        assert(vread0e.initialized() && vread0e.vrmCode() == 0x0e &&
+               !vread0e.usesAdlEcram() && vread0e.timerCount() == 1u);
+        assert(vread0e.init(0x0e, true).error == 0 && !vread0e.usesAdlEcram());
+        VrmTelemetrySample s0e;
+        assert(vread0e.poll(nullptr, &v2206, s0e).error == 0);
+        assert(s0e.name == "VCore" && s0e.hasInputMetrics && !s0e.syntheticInput);
+        assert(near(s0e.voutMv, 1215.0) && near(s0e.ioutA, 68.0) && near(s0e.poutW, 82.62) &&
+               near(s0e.tempC, 44.0) && near(s0e.vinMv, 12000.0) &&
+               near(s0e.iinA, 7.2) && near(s0e.pinW, 86.4));
+
+        // setLoopOrPage error and readWord resumeError must fail cleanly and zero output
+        v2206.failSetLoopErr = -EIO;
+        assert(vread0e.poll(nullptr, &v2206, s0e).error == -EIO && s0e.name.empty() && near(s0e.voutMv, 0.0));
+        v2206.failSetLoopErr = 0;
+        v2206.resumeErrOnReadWord = -ETIMEDOUT;
+        assert(vread0e.poll(nullptr, &v2206, s0e).error == -ETIMEDOUT && s0e.name.empty() && near(s0e.voutMv, 0.0));
+        v2206.resumeErrOnReadWord = 0;
+
+        // VrmReadAm5View accepts 0x0e with fchsmb == nullptr (optional VDDIO 0x60 probe skipped)
+        MockSmbus emptyEcSmb;
+        VrmReadAm5View am5_0e;
+        assert(am5_0e.init(0x0e, &emptyEcSmb, nullptr, nullptr).error == 0);
+        assert(am5_0e.vmiscModel() == 0u && am5_0e.vddioModel() == 0u && am5_0e.timerConnected());
+
+        // Dual-rail poll: loop 0 = VCore, loop 1 = VSOC, optional vmiscVrm/vddioVrm null
+        std::array<VrmTelemetrySample, 4> out0e;
+        assert(am5_0e.poll(&v2206, nullptr, nullptr, out0e).error == 0);
+        assert(out0e[0].name == "VCore" && near(out0e[0].voutMv, 1215.0) &&
+               near(out0e[0].ioutA, 68.0) && near(out0e[0].poutW, 82.62) &&
+               near(out0e[0].tempC, 44.0) && near(out0e[0].vinMv, 12000.0) &&
+               near(out0e[0].iinA, 7.2) && near(out0e[0].pinW, 86.4));
+        assert(out0e[1].name == "VSOC" && near(out0e[1].voutMv, 1185.0) &&
+               near(out0e[1].ioutA, 16.0) && near(out0e[1].poutW, 18.96) &&
+               near(out0e[1].tempC, 39.0) && near(out0e[1].vinMv, 12000.0) &&
+               near(out0e[1].iinA, 1.7) && near(out0e[1].pinW, 20.4));
+        assert(out0e[2].name == "VMisc" && near(out0e[2].voutMv, 0.0) &&
+               near(out0e[2].ioutA, 0.0) && near(out0e[2].poutW, 0.0) && near(out0e[2].tempC, 0.0));
+        assert(out0e[3].name == "VDDIO" && near(out0e[3].voutMv, 0.0) &&
+               near(out0e[3].ioutA, 0.0) && near(out0e[3].poutW, 0.0) && near(out0e[3].tempC, 0.0));
+
+        // Loop 1 failure clears all 4 output slots cleanly
+        v2206.failReadErr = -EIO;
+        v2206.failReadOnLoop = 1;
+        assert(am5_0e.poll(&v2206, nullptr, nullptr, out0e).error == -EIO);
+        for (std::size_t i = 0; i < 4u; ++i) {
+            assert(out0e[i].name.empty() && near(out0e[i].voutMv, 0.0));
+        }
+        v2206.failReadErr = 0;
+        v2206.failReadOnLoop = -1;
+
+        assert(am5_0e.close(S02aExecMode::SafeHardwareWrite).error == 0 && !am5_0e.timerConnected());
+        assert(am5_0e.poll(&v2206, nullptr, nullptr, out0e).error == -ENODEV);
+
+        // fchsmb == nullptr still allows EC-SMB2 fallback VDDIO 0xc0 discovery
+        assert(am5_0e.init(0x0e, nullptr, nullptr, &ecsmb2).error == 0);
+        assert(am5_0e.vmiscModel() == 0u && am5_0e.vddioModel() == 0x0783u && am5_0e.timerConnected());
+
+        // Non-null fchsmb BusError on 0x60 still returns -EIO and refuses init
+        MockSmbus fchBusErr;
+        fchBusErr.probes[0x60u] = R8BusProbeStatus::BusError;
+        VrmReadAm5View am5BusErr;
+        assert(am5BusErr.init(0x0e, &emptyEcSmb, &fchBusErr, &ecsmb2).error == -EIO);
+        assert(!am5BusErr.timerConnected());
+        assert(am5BusErr.poll(&v2206, nullptr, nullptr, out0e).error == -ENODEV);
+    }
 
     // 5. VrmReadFreeView: 4-loop + ratios + TWO isolated instances (fixes LQ-C1-05!)
     std::array<double, 7> halfScale{{1.0, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0}};
