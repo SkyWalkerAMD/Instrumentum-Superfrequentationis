@@ -1936,12 +1936,12 @@ int R8AmdFchSmbTransport::writeWord(std::uint8_t address, std::uint8_t command,
 int R8AmdFchSmbTransport::readBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
                                     std::uint8_t *out, std::size_t outLen, R8BusStatus *diag) {
     if (diag) *diag = R8BusStatus{};
-    if (out != nullptr && outLen > 0) std::memset(out, 0, outLen);
     if (cmd == nullptr || cmdLen != 1u || out == nullptr || outLen == 0u ||
         outLen > R8AmdFchSmbConfig::MaxBlockLength) {
         if (diag) diag->error = -EINVAL;
         return -EINVAL;
     }
+    std::memset(out, 0, outLen);
     int rc = waitHostIdle(diag);
     if (rc == 0) rc = portWrite8(kFchSmbRegHstAdd, static_cast<std::uint8_t>((address & 0xfeu) | 0x01u));
     if (rc == 0) rc = portWrite8(kFchSmbRegHstCmd, cmd[0]);
@@ -2001,13 +2001,17 @@ int R8AmdFchSmbTransport::writeBlock(std::uint8_t address, const std::uint8_t *c
 int R8AmdFchSmbTransport::txRx(std::uint8_t address, const std::uint8_t *tx, std::size_t txLen,
                                std::uint8_t *rx, std::size_t rxLen, R8BusStatus *diag) {
     if (diag) *diag = R8BusStatus{};
-    if (rx != nullptr && rxLen > 0u) std::memset(rx, 0, rxLen);
     if ((txLen == 0u && rxLen == 0u) ||
         (txLen > 0u && tx == nullptr) ||
         (rxLen > 0u && rx == nullptr)) {
         if (diag) diag->error = -EINVAL;
         return -EINVAL;
     }
+    if (rxLen > R8AmdFchSmbConfig::MaxBlockLength) {
+        if (diag) diag->error = -ENOTSUP;
+        return -ENOTSUP;
+    }
+    if (rx != nullptr && rxLen > 0u) std::memset(rx, 0, rxLen);
 
     if (txLen == 1u && rxLen == 0u) {
         // SMBus Send Byte (RW_MMIO_AMD::SMB_Send_Byte @ 0x23a6f0).

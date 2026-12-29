@@ -2143,8 +2143,9 @@ void testAmdFchSmbTransport() {
         // readBlock / writeBlock (proto=5 -> 0x54, FIFO via +7, bounds & count checks).
         const std::uint8_t blkCmd = 0x99u;
         std::uint8_t blkOut[4] = {};
+        std::uint8_t bigBlk[33] = {};
         assert(smb.readBlock(0x86u, &blkCmd, 1u, blkOut, 0u, &diag) == -EINVAL);
-        assert(smb.readBlock(0x86u, &blkCmd, 1u, blkOut, 33u, &diag) == -EINVAL);
+        assert(smb.readBlock(0x86u, &blkCmd, 1u, bigBlk, 33u, &diag) == -EINVAL);
 
         bus.ioSeq[0x0b00u] = {0x00u, 0x02u};
         bus.ioSeq[0x0b07u] = {0x11u, 0x22u, 0x33u, 0x44u};
