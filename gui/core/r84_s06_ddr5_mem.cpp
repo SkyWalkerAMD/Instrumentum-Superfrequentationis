@@ -4,12 +4,14 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <limits>
 #include <sstream>
 #include <stdexcept>
+#include <thread>
 
 namespace octool { namespace core {
 
@@ -1220,7 +1222,8 @@ int readPmicSettings(R8SmbusI2cTransport &bus, std::uint8_t addr, PmicSettings &
 int readPmicTelemetry(R8SmbusI2cTransport &bus,
                       std::uint8_t addr,
                       S06ExecutionPolicy policy,
-                      PmicTelemetry &out) {
+                      PmicTelemetry &out,
+                      unsigned adcSettleMs) {
     out = PmicTelemetry();
 
     struct AdcSpec {
@@ -1238,6 +1241,13 @@ int readPmicTelemetry(R8SmbusI2cTransport &bus,
     };
     for (std::size_t i = 0; i < 6u; ++i) {
         int rc = rmwSmbusByte(bus, addr, 0x30u, 0x07u, specs[i].mux);
+        if (rc == 0 && adcSettleMs > 0u) {
+            const std::chrono::milliseconds::rep waitMs =
+                (i == 0u)
+                    ? (static_cast<std::chrono::milliseconds::rep>(adcSettleMs) * 2)
+                    : static_cast<std::chrono::milliseconds::rep>(adcSettleMs);
+            std::this_thread::sleep_for(std::chrono::milliseconds(waitMs));
+        }
         std::uint8_t r31 = 0u;
         if (rc == 0) rc = bus.readByte(addr, 0x31u, r31);
         if (rc != 0) {

@@ -2229,7 +2229,10 @@ bool R9D10Ddr5MemPanel::readPmicLive() {
     core::PmicTelemetry tel;
     int rc = core::readPmicSettings(*smb, addr, set);
     if (rc == 0) {
-        rc = core::readPmicTelemetry(*smb, addr, core::S06ExecutionPolicy::SafeHardwareWrite, tel);
+        // R12 live PMIC ADC settle delay (5 ms per mux step; 10 ms initial)
+        // prevents off-by-one stale R31 readback on Richtek/Renesas/MPS/Anpec PMIC5000/5010.
+        rc = core::readPmicTelemetry(
+            *smb, addr, core::S06ExecutionPolicy::SafeHardwareWrite, tel, 5u);
     }
     if (rc != 0) {
         setStatus(QStringLiteral("PMIC read @ %1 failed: %2").arg(fmtHexByte(addr), errnoHint(rc)),

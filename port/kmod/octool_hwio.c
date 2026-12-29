@@ -71,6 +71,10 @@
 #define WRITE_ONCE(x, val) do { (*(volatile typeof(x) *)&(x) = (val)); } while (0)
 #endif
 
+#ifndef READ_ONCE
+#define READ_ONCE(x) (*(const volatile typeof(x) *)&(x))
+#endif
+
 /*
  * Multi-kernel source compatibility adapters covering Linux 6.2, 6.8, 6.17
  * (plus EL7-EL10 / Debian / Ubuntu backports):
@@ -207,8 +211,63 @@ static int mmio_read(u64 phys, int width, u64 *out)
 	if (rc)
 		return rc;
 	base = ioremap(page_base, map_len);
-	if (!base)
+	if (!base) {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 3, 0) && \
+	(!defined(OCTOOL_KMOD_STUB_ENV_H) || defined(OCTOOL_STUB_HAS_MEMREMAP))
+		/*
+		 * Firmware-reserved DRAM regions (e.g. AMD SMU PM tables in
+		 * /proc/iomem "Reserved") are often tracked as write-back (WB)
+		 * in x86 PAT, causing UC- ioremap() to return NULL. Fall back
+		 * to read-only WB memremap() here; mmio_write() remains
+		 * ioremap()-only and never writes to WB RAM via memremap().
+		 */
+		void *ram_base = memremap(page_base, map_len, MEMREMAP_WB);
+
+		if (ram_base) {
+			u8 *ram_addr = (u8 *)ram_base + page_off;
+
+			if (((unsigned long)ram_addr & ((unsigned long)width - 1UL)) == 0) {
+				switch (width) {
+				case 1: *out = READ_ONCE(*(u8 *)ram_addr); break;
+				case 2: *out = READ_ONCE(*(u16 *)(void *)ram_addr); break;
+				case 4: *out = READ_ONCE(*(u32 *)(void *)ram_addr); break;
+				case 8: *out = READ_ONCE(*(u64 *)(void *)ram_addr); break;
+				default: memunmap(ram_base); return -EINVAL;
+				}
+			} else {
+				switch (width) {
+				case 2: {
+					u16 v = 0;
+
+					memcpy(&v, ram_addr, sizeof(v));
+					*out = v;
+					break;
+				}
+				case 4: {
+					u32 v = 0;
+
+					memcpy(&v, ram_addr, sizeof(v));
+					*out = v;
+					break;
+				}
+				case 8: {
+					u64 v = 0;
+
+					memcpy(&v, ram_addr, sizeof(v));
+					*out = v;
+					break;
+				}
+				default:
+					memunmap(ram_base);
+					return -EINVAL;
+				}
+			}
+			memunmap(ram_base);
+			return 0;
+		}
+#endif
 		return -ENOMEM;
+	}
 	addr = (u8 __iomem *)base + page_off;
 	switch (width) {
 	case 1: *out = readb(addr); break;

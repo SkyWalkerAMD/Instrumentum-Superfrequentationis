@@ -976,9 +976,37 @@ void testGroup3PmicAndEcPmic2() {
     PmicTelemetry telSafe;
     CHECK(readPmicTelemetry(smb, 0x90u, S06ExecutionPolicy::SafeHardwareWrite, telSafe) == 0);
     CHECK(!telSafe.sumCurrentClobberWitnessed);
-    CHECK(telSafe.vinBulkMv == 4970u && telSafe.swaMv == 1305u && telSafe.tempLabel == "105C");
+    CHECK(telSafe.vinBulkMv == 4970u && telSafe.v18Mv == 1800u && telSafe.v10Mv == 1005u);
+    CHECK(telSafe.swaMv == 1305u && telSafe.swbMv == 1290u && telSafe.swcMv == 1800u);
+    CHECK(telSafe.tempLabel == "105C");
     CHECK(approxEq(telSafe.swaCurrentA, 2.0) && approxEq(telSafe.swbCurrentA, 1.5) && approxEq(telSafe.swcCurrentA, 0.5));
     CHECK(smb.getReg(0x90u, 0x1Bu) == 0x16u); // 0x54 with bit 1 set & bit 6 cleared -- NOT 0xAA!
+
+    // Explicit adcSettleMs = 0u (fast mock path) decodes all 6 rails cleanly.
+    smb.setReg(0x90u, 0x1Bu, 0x54u);
+    PmicTelemetry telZero;
+    CHECK(readPmicTelemetry(smb, 0x90u, S06ExecutionPolicy::SafeHardwareWrite, telZero, 0u) == 0);
+    CHECK(telZero.vinBulkMv == 4970u && telZero.v18Mv == 1800u && telZero.v10Mv == 1005u);
+    CHECK(telZero.swaMv == 1305u && telZero.swbMv == 1290u && telZero.swcMv == 1800u);
+    CHECK(approxEq(telZero.swaCurrentA, 2.0) && approxEq(telZero.swbCurrentA, 1.5) && approxEq(telZero.swcCurrentA, 0.5));
+    CHECK(telZero.tempLabel == "105C" && smb.getReg(0x90u, 0x1Bu) == 0x16u);
+
+    // Non-zero adcSettleMs = 1u (JEDEC PMIC5000 ADC conversion settle path: 2x on ch 0, 1x on ch 1..5).
+    smb.setReg(0x90u, 0x1Bu, 0x54u);
+    PmicTelemetry telSettle;
+    CHECK(readPmicTelemetry(smb, 0x90u, S06ExecutionPolicy::SafeHardwareWrite, telSettle, 1u) == 0);
+    CHECK(!telSettle.sumCurrentClobberWitnessed);
+    CHECK(telSettle.vinBulkMv == 4970u && telSettle.v18Mv == 1800u && telSettle.v10Mv == 1005u);
+    CHECK(telSettle.swaMv == 1305u && telSettle.swbMv == 1290u && telSettle.swcMv == 1800u);
+    CHECK(approxEq(telSettle.swaCurrentA, 2.0) && approxEq(telSettle.swbCurrentA, 1.5) && approxEq(telSettle.swcCurrentA, 0.5));
+    CHECK(telSettle.tempLabel == "105C" && smb.getReg(0x90u, 0x1Bu) == 0x16u);
+
+    // Bus error short-circuits before sleeping/reading R31 and propagates out.error.
+    smb.forceErr = -EIO;
+    PmicTelemetry telErr;
+    CHECK(readPmicTelemetry(smb, 0x90u, S06ExecutionPolicy::SafeHardwareWrite, telErr, 1u) == -EIO);
+    CHECK(telErr.error == -EIO);
+    smb.forceErr = 0;
 
     // Replay telemetry: witnesses H06 (R1A=0xAA copied to R1B, bit 1 set, bit 6 cleared -> 0xAA)!
     smb.setReg(0x90u, 0x1Bu, 0x54u);

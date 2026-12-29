@@ -1,5 +1,13 @@
 # 功能还原状态
 
+## R12 物理机复测闭环修复（WB 保留内存 PM 读取、ASP2206 安全对齐、PMIC ADC 稳定延迟与 `--addr auto`，2026-12-29）
+
+在 `v2.0.1-r11` 于物理 **ASUS ProArt X870E-CREATOR WIFI（BIOS 2604）+ AMD Ryzen 9 9950X（`1Ah/44h`，Ubuntu 24.04）** 实测取得 7/10 一次全通并读出实机 DDR5 SPD（`0xA2`/`0xA6`）与 Richtek PMIC（`0x92`/`0x96`）后，R12 针对剩余实机根因完成了 4 项修复，详见 **[R12 X870E + 9950X 复测实机修复记录](r12-live-x870e-followup-fixes.md)**：
+
+- **Granite Ridge PM 表 WB 保留内存双路径只读修复**：`port/kmod/octool_hwio.c::mmio_read()` 在 Linux `>= 4.3.0` 上新增 `ioremap()` 失败后的只读 `memremap(MEMREMAP_WB)` 回退（`mmio_write()` 严格仅允许 `ioremap()`）；`gui/platform/linux_hwio.cpp` 在 `HWIO_BE_DIRECT` 只读返回 `-EAGAIN`/`-EINVAL` 时回退无 `O_SYNC` 只读 `/dev/mem`，彻底消除 `x86/PAT` 冲突；`port/abi/*` 与 `port/hal/*` SHA-256 锁定完全未动。
+- **ASP2206 安全模式物理对齐与 ELF 回放双轨**：`R8Vrm2206` 在 `SafeHardwareWrite` 下将 VSOC Page 1 无指数 `0x96` 解码为 `/16` W（`224 -> 14.0 W`）并使 `getIin()`/`getPin()` 读取标准 PMBus `0x89`/`0x97` Linear11（不再误读 `0x8e` 温度寄存器），同时 `FaithfulElfReplay` 保持原版 ELF 100% 一致。
+- **DDR5 PMIC ADC 稳定延迟与 `--addr auto` 自动扫描**：`readPmicTelemetry()` 新增 `adcSettleMs` 稳定等待参数，D10 CLI/GUI 实机路径统一传 `5 ms`（首通道 `10 ms`），修复 Richtek PMIC5000 6 轨电压错位 1 格；`spd-read`/`pmic-read` 新增 `--addr auto` 自动扫描 `0xA0..0xAE` / `0x90..0x9E` 并输出 `detected_addrs`（AMD EXPO 1.1 `0x11` 受既有 R3/R4 钉死测试约束暂保留原状）。
+
 ## R11 首次物理机（X870E + Ryzen 9 9950X）只读验证与 8 项实机修复（2026-12-29）
 
 在 `v2.0.1-r10` 于物理 **ASUS ProArt X870E-CREATOR WIFI（BIOS 2604）+ AMD Ryzen 9 9950X（`1Ah/44h`, Ubuntu 24.04 `6.8.0-31-generic`）** 首次完成 DKMS 编译签名加载（`/dev/mydev`）与全模块只读实测后，R11 针对实机暴露的 8 项差异完成了 ELF 对照与全链路修复，详见 **[R11 X870E + 9950X 实机诊断与修复记录](r11-live-x870e-hardware-fixes.md)**：

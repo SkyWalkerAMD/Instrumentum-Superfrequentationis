@@ -356,7 +356,8 @@ int readPmicSettings(R8SmbusI2cTransport &bus, std::uint8_t addr, PmicSettings &
 int readPmicTelemetry(R8SmbusI2cTransport &bus,
                       std::uint8_t addr,
                       S06ExecutionPolicy policy,
-                      PmicTelemetry &out);
+                      PmicTelemetry &out,
+                      unsigned adcSettleMs = 0u);
 
 int writePmicSettings(R8SmbusI2cTransport &bus,
                       std::uint8_t addr,

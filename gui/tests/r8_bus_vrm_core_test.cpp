@@ -1958,7 +1958,8 @@ void testVrm2206() {
         assert(env.stopDepth == 0u);
     }
 
-    // 8c. Full dual-loop PMBus telemetry parity (including loop 0 vs loop 1 POUT, VIN, ELF 0x8e/0x93 & 0x89/0x97 fallback).
+    // 8c. SafeHardwareWrite: dual-loop PMBus telemetry, ASP2206 loop-1 POUT /16 vs Linear11,
+    //     standard PMBus 0x89/0x97 Linear11 input metrics (ignoring 0x8e/0x93) & 0xFFFF sentinel.
     {
         MockVrmEnv env;
         env.setReg8(0x86u, 0u, 0x20u, 0x17u); // exp = -9
@@ -1966,52 +1967,93 @@ void testVrm2206() {
         // Loop 0 (page 0) telemetry
         env.setReg16(0x86u, 0u, 0x8bu, 512u); // 1000.0 mV
         env.setReg16(0x86u, 0u, 0x8cu, static_cast<std::uint16_t>((29u << 11) | 200u)); // Linear11: 200 * 2^-3 = 25.0 A
-        env.setReg16(0x86u, 0u, 0x96u, static_cast<std::uint16_t>(0xe000u | 125u)); // Loop 0 POUT: (125 & 0x3ff) * 2 = 250.0 W
+        env.setReg16(0x86u, 0u, 0x96u, 0x0019u); // Loop 0 POUT: (25 & 0x3ff) * 2 = 50.0 W
         env.setReg16(0x86u, 0u, 0x8du, 64u); // Linear11: 64 * 2^0 = 64.0 C
 
         // Loop 1 (page 1) telemetry
         env.setReg16(0x86u, 1u, 0x8bu, 640u); // 1250.0 mV
         env.setReg16(0x86u, 1u, 0x8cu, static_cast<std::uint16_t>((30u << 11) | 120u)); // Linear11: 120 * 2^-2 = 30.0 A
-        env.setReg16(0x86u, 1u, 0x96u, static_cast<std::uint16_t>((30u << 11) | 100u)); // Loop 1 POUT: Linear11 = 25.0 W!
+        env.setReg16(0x86u, 1u, 0x96u, 0x00e0u); // Loop 1 POUT: exp==0 fixed-point 1/16 W -> 224/16 = 14.0 W
         env.setReg16(0x86u, 1u, 0x8du, static_cast<std::uint16_t>((31u << 11) | 115u)); // Linear11: 115 * 2^-1 = 57.5 C
 
-        // Shared page-0 input telemetry: VIN (0x88), ELF IIN ([+0x1cc]=0x8e), ELF PIN ([+0x1ce]=0x93)
+        // Shared page-0 input telemetry:
+        //   VIN (0x88), standard PMBus IIN (0x89) & PIN (0x97) Linear11,
+        //   and ELF/vendor 0x8e (READ_TEMPERATURE_2 = 35 C) & 0x93 (raw = 7) which SafeHardwareWrite MUST ignore.
         env.setReg16(0x86u, 0u, 0x88u, static_cast<std::uint16_t>((28u << 11) | 192u)); // 192 * 2^-4 * 1000 = 12000.0 mV
-        env.setReg16(0x86u, 0u, 0x8eu, static_cast<std::uint16_t>(0x8000u | 22u)); // 22 A
-        env.setReg16(0x86u, 0u, 0x93u, static_cast<std::uint16_t>(0x8000u | 260u)); // 260 W
+        env.setReg16(0x86u, 0u, 0x89u, static_cast<std::uint16_t>((29u << 11) | 40u));  // Linear11: 40 * 2^-3 = 5.0 A
+        env.setReg16(0x86u, 0u, 0x97u, static_cast<std::uint16_t>((31u << 11) | 135u)); // Linear11: 135 * 2^-1 = 67.5 W
+        env.setReg16(0x86u, 0u, 0x8eu, 35u); // READ_TEMPERATURE_2 = 35 C
+        env.setReg16(0x86u, 0u, 0x93u, 7u);  // vendor 0x93 = 7
 
-        R8Vrm2206 vrm(&env, &env);
+        R8Vrm2206 vrm(&env, &env, R8Vrm2206::DefaultAddress, R8ExecutionMode::SafeHardwareWrite);
+        assert(vrm.executionMode() == R8ExecutionMode::SafeHardwareWrite);
         env.ecStoppedAtOp.clear();
 
+        // Page 0 Pout: 0x0019 -> 50 W, plus high-bit mask check (0xe000 | 125 -> 250 W).
         assert(vrm.selectLoop(0u) == 0);
         assert(approxEqual(vrm.readWord(0x8bu).scaledValue, 1000.0));
         assert(approxEqual(vrm.readWord(0x8cu).scaledValue, 25.0));
-        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 250.0));
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 50.0));
+        assert(approxEqual(vrm.getPout(1u).scaledValue, 50.0));
         assert(approxEqual(vrm.readWord(0x8du).scaledValue, 64.0));
+        env.setReg16(0x86u, 0u, 0x96u, static_cast<std::uint16_t>(0xe000u | 125u));
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 250.0));
 
+        // Page 1 Pout: exp==0 (0x00E0 -> 14.0 W), and non-zero Linear11 exponents (0xE0E0 -> 14.0 W, 0xF064 -> 25.0 W).
         assert(vrm.selectLoop(1u) == 0);
         assert(approxEqual(vrm.readWord(0x8bu).scaledValue, 1250.0));
         assert(approxEqual(vrm.readWord(0x8cu).scaledValue, 30.0));
-        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 25.0)); // Linear11 on loop 1!
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 14.0));
+        assert(approxEqual(vrm.getPout(2u).scaledValue, 14.0));
         assert(approxEqual(vrm.readWord(0x8du).scaledValue, 57.5));
 
-        // Even while loop 1 is selected, VIN / IIN / PIN read from page 0!
-        assert(approxEqual(vrm.readWord(0x88u).scaledValue, 12000.0));
-        assert(approxEqual(vrm.readWord(0x8eu).scaledValue, 22.0));
-        assert(approxEqual(vrm.readWord(0x89u).scaledValue, 22.0)); // prefers ELF 0x8e
-        assert(approxEqual(vrm.readWord(0x93u).scaledValue, 260.0));
-        assert(approxEqual(vrm.readWord(0x97u).scaledValue, 260.0)); // prefers ELF 0x93
-        assert(approxEqual(vrm.getVin(2u).scaledValue, 12000.0));
-        assert(approxEqual(vrm.getIin(2u).scaledValue, 22.0));
-        assert(approxEqual(vrm.getPin(2u).scaledValue, 260.0));
+        env.setReg16(0x86u, 1u, 0x96u, 0xe0e0u); // Linear11: exp=-4 (28), mant=224 -> 14.0 W
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 14.0));
+        assert(approxEqual(vrm.getPout(2u).scaledValue, 14.0));
+        env.setReg16(0x86u, 1u, 0x96u, static_cast<std::uint16_t>((30u << 11) | 100u)); // Linear11: 100 * 2^-2 = 25.0 W
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 25.0));
 
-        // Standard PMBus 0x89/0x97 fallback when ELF 0x8e/0x93 are zero.
-        env.setReg16(0x86u, 0u, 0x8eu, 0u);
-        env.setReg16(0x86u, 0u, 0x89u, 18u);
-        env.setReg16(0x86u, 0u, 0x93u, 0u);
-        env.setReg16(0x86u, 0u, 0x97u, 215u);
-        assert(approxEqual(vrm.readWord(0x89u).scaledValue, 18.0));
-        assert(approxEqual(vrm.readWord(0x97u).scaledValue, 215.0));
+        // Even while loop 1 is selected, VIN / IIN / PIN read from page 0.
+        // SafeHardwareWrite reads standard PMBus 0x89/0x97 Linear11 and NEVER reads 0x8e/0x93!
+        assert(approxEqual(vrm.readWord(0x88u).scaledValue, 12000.0));
+        assert(approxEqual(vrm.getVin(2u).scaledValue, 12000.0));
+
+        env.trace.clear();
+        assert(approxEqual(vrm.readWord(0x89u).scaledValue, 5.0));
+        assert(approxEqual(vrm.getIin(1u).scaledValue, 5.0));
+        assert(approxEqual(vrm.getIin(2u).scaledValue, 5.0));
+        assert(approxEqual(vrm.readWord(0x97u).scaledValue, 67.5));
+        assert(approxEqual(vrm.getPin(1u).scaledValue, 67.5));
+        assert(approxEqual(vrm.getPin(2u).scaledValue, 67.5));
+        for (const auto &t : env.trace) {
+            assert(t.cmd != 0x8eu && t.cmd != 0x93u);
+        }
+
+        // Zero in 0x89/0x97 MUST NOT fall back to 0x8e (35) or 0x93 (7).
+        env.setReg16(0x86u, 0u, 0x89u, 0u);
+        env.setReg16(0x86u, 0u, 0x97u, 0u);
+        assert(approxEqual(vrm.readWord(0x89u).scaledValue, 0.0));
+        assert(approxEqual(vrm.getIin(1u).scaledValue, 0.0));
+        assert(approxEqual(vrm.readWord(0x97u).scaledValue, 0.0));
+        assert(approxEqual(vrm.getPin(1u).scaledValue, 0.0));
+
+        // 0xFFFF sentinel in 0x89/0x97 -> treated as unsupported / 0.0 (not -0.5 Linear11, never falls back).
+        env.setReg16(0x86u, 0u, 0x89u, 0xffffu);
+        env.setReg16(0x86u, 0u, 0x97u, 0xffffu);
+        const auto iinUnsp = vrm.getIin(1u);
+        const auto pinUnsp = vrm.getPin(1u);
+        assert(iinUnsp.error == 0 && iinUnsp.rawValue == 0xffffu && approxEqual(iinUnsp.scaledValue, 0.0));
+        assert(pinUnsp.error == 0 && pinUnsp.rawValue == 0xffffu && approxEqual(pinUnsp.scaledValue, 0.0));
+        assert(approxEqual(vrm.readWord(0x89u).scaledValue, 0.0));
+        assert(approxEqual(vrm.readWord(0x97u).scaledValue, 0.0));
+
+        // Direct readWord(0x8e) and readWord(0x93) still read 0x8e / 0x93 when explicitly requested.
+        assert(approxEqual(vrm.readWord(0x8eu).scaledValue, 35.0));
+        assert(approxEqual(vrm.readWord(0x93u).scaledValue, 7.0));
+        env.setReg16(0x86u, 0u, 0x8eu, static_cast<std::uint16_t>(0x8000u | 22u));
+        env.setReg16(0x86u, 0u, 0x93u, static_cast<std::uint16_t>(0x8000u | 260u));
+        assert(approxEqual(vrm.readWord(0x8eu).scaledValue, 22.0));
+        assert(approxEqual(vrm.readWord(0x93u).scaledValue, 260.0));
 
         // writeByte/writeWord passthrough, readVcore, readOcp, and disableOcp(1).
         assert(vrm.writeByte(0x00u, 0x00u).error == 0 && vrm.currentLoop() == 0u);
@@ -2034,6 +2076,55 @@ void testVrm2206() {
         assert(vrm.writeSvidCmd(0u, 0x33u, 0u).error == -ENOTSUP);
 
         // Every single bus operation ran under balanced EC arbitration!
+        for (bool stopped : env.ecStoppedAtOp) assert(stopped);
+        assert(env.stopDepth == 0u && env.stopWrites == env.startWrites);
+    }
+
+    // 8d. FaithfulElfReplay: exact bit-for-bit original ELF parity for loop-1 POUT and 0x8e/0x93 IIN/PIN.
+    {
+        MockVrmEnv env;
+        env.setReg8(0x86u, 0u, 0x20u, 0x17u); // exp = -9
+        env.setReg16(0x86u, 0u, 0x96u, 0x0019u); // Loop 0 POUT: 25 * 2 = 50.0 W
+        env.setReg16(0x86u, 1u, 0x96u, 0x00e0u); // Loop 1 POUT: ELF Linear11 (exp=0) -> 224.0 W
+        env.setReg16(0x86u, 0u, 0x8eu, 35u);     // ELF [rbx+0x1cc] READ_IIN = 35
+        env.setReg16(0x86u, 0u, 0x93u, 7u);      // ELF [rbx+0x1ce] READ_PIN = 7
+        env.setReg16(0x86u, 0u, 0x89u, static_cast<std::uint16_t>((29u << 11) | 40u));  // 5.0 A Linear11
+        env.setReg16(0x86u, 0u, 0x97u, static_cast<std::uint16_t>((31u << 11) | 135u)); // 67.5 W Linear11
+
+        R8Vrm2206 vrmRep(&env, &env, R8Vrm2206::DefaultAddress, R8ExecutionMode::FaithfulElfReplay);
+        assert(vrmRep.executionMode() == R8ExecutionMode::FaithfulElfReplay);
+        env.ecStoppedAtOp.clear();
+
+        // Loop 0 POUT unchanged (50.0 W); Loop 1 POUT keeps exact ELF Linear11 (0x00E0 -> 224.0 W).
+        assert(vrmRep.selectLoop(0u) == 0);
+        assert(approxEqual(vrmRep.readWord(0x96u).scaledValue, 50.0));
+        assert(vrmRep.selectLoop(1u) == 0);
+        assert(approxEqual(vrmRep.readWord(0x96u).scaledValue, 224.0));
+        assert(approxEqual(vrmRep.getPout(2u).scaledValue, 224.0));
+
+        // getIin()/getPin() read ELF 0x8e (35.0) and 0x93 (7.0); readWord(0x89/0x97) prefer 0x8e/0x93.
+        assert(approxEqual(vrmRep.getIin(1u).scaledValue, 35.0));
+        assert(approxEqual(vrmRep.getIin(2u).scaledValue, 35.0));
+        assert(approxEqual(vrmRep.readWord(0x89u).scaledValue, 35.0));
+        assert(approxEqual(vrmRep.readWord(0x8eu).scaledValue, 35.0));
+        assert(approxEqual(vrmRep.getPin(1u).scaledValue, 7.0));
+        assert(approxEqual(vrmRep.getPin(2u).scaledValue, 7.0));
+        assert(approxEqual(vrmRep.readWord(0x97u).scaledValue, 7.0));
+        assert(approxEqual(vrmRep.readWord(0x93u).scaledValue, 7.0));
+
+        // High bits masked (& 0x7ff) and fallback to 0x89/0x97 when ELF 0x8e/0x93 are zero.
+        env.setReg16(0x86u, 0u, 0x8eu, static_cast<std::uint16_t>(0x8000u | 22u));
+        env.setReg16(0x86u, 0u, 0x93u, static_cast<std::uint16_t>(0x8000u | 260u));
+        assert(approxEqual(vrmRep.getIin(1u).scaledValue, 22.0));
+        assert(approxEqual(vrmRep.getPin(1u).scaledValue, 260.0));
+
+        env.setReg16(0x86u, 0u, 0x8eu, 0u);
+        env.setReg16(0x86u, 0u, 0x89u, 18u);
+        env.setReg16(0x86u, 0u, 0x93u, 0u);
+        env.setReg16(0x86u, 0u, 0x97u, 215u);
+        assert(approxEqual(vrmRep.readWord(0x89u).scaledValue, 18.0));
+        assert(approxEqual(vrmRep.readWord(0x97u).scaledValue, 215.0));
+
         for (bool stopped : env.ecStoppedAtOp) assert(stopped);
         assert(env.stopDepth == 0u && env.stopWrites == env.startWrites);
     }

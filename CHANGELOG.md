@@ -1,5 +1,15 @@
 # CHANGELOG
 
+<!-- r12-live-x870e-followup-fixes-2026-12-29 -->
+## 未发布 — 2026-12-29（R12 X870E + 9950X 复测修复：WB 保留内存 PM 读取、ASP2206 安全模式对齐、DDR5 PMIC ADC 延迟与 `--addr auto`）
+
+- **基于 `v2.0.1-r11` 物理机（ASUS ProArt X870E-CREATOR WIFI / BIOS 2604 + AMD Ryzen 9 9950X `1Ah/44h`，Ubuntu 24.04）实机复测的 4 项深度修复**（详见 [docs/r12-live-x870e-followup-fixes.md](docs/r12-live-x870e-followup-fixes.md)）：
+  - **修复 Granite Ridge PM 物理地址（`0x734d8000`）x86/PAT `write-back` 冲突导致 `-11`（`-EAGAIN`）**：在 `port/kmod/octool_hwio.c::mmio_read()` 中为 Linux `>= 4.3.0` 增加 `ioremap()` 失败后的只读 `memremap(MEMREMAP_WB)` 回退（`mmio_write()` 严格保持仅 `ioremap()`，且保持 EL7 3.10 与 `kmod_stub_test` 兼容）；同步在 `gui/platform/linux_hwio.cpp::LinuxHardwareBackend` 为直连 `/dev/mem` 只读路径增加无 `O_SYNC` 回退（仅在 `HWIO_BE_DIRECT` 且 `hwio_mem_read()` 返回 `-EAGAIN`/`-EINVAL` 时触发，写路径永不回退）；`port/abi/octool_hwio_abi.h` 与 `port/hal/octool_hwio.{c,h}` SHA-256 锁定完全未变。
+  - **ASP2206（`R8Vrm2206`）安全模式物理遥测对齐**：`gui/core/r8_bus_vrm.cpp` 在 `SafeHardwareWrite` 下将 Page 1（VSOC）无指数 `0x96` 按 `1/16 W` 解码（`0x00E0 -> 14.0 W`），并将 `getIin()`/`getPin()` 改走标准 PMBus `0x89`/`0x97` Linear11（`0xFFFF -> 0.0`，杜绝误读 `0x8e` 温度寄存器为输入电流）；`FaithfulElfReplay` 100% 保留原版 ELF 逐指令行为；同步更新 `r8_bus_vrm_core_test.cpp` 与 `cli/tests/r9_d04_cli_test.cpp`。
+  - **修复 Richtek DDR5 PMIC5000 ADC 切换通道错位 1 格缺陷**：`gui/core/r84_s06_ddr5_mem.{h,cpp}` 为 `readPmicTelemetry()` 新增向后兼容参数 `unsigned adcSettleMs = 0u`（首通道 `2×`、其余 5 通道 `1×` 毫秒级转换稳定等待）；`cli/r9_d10_cmd.cpp` 与 `gui/r9_d10_ddr5_mem_widget.cpp` 实机读取路径传入 `5u`（离线/捕获维持 `0u`）。
+  - **D10 `spd-read` / `pmic-read` 支持 `--addr auto` 自动发现**：`cli/r9_d10_cmd.cpp` 支持 `--addr auto` 自动探测 `0xA0..0xAE`（SPD）与 `0x90..0x9E`（PMIC，读取全部在位槽位并输出 `detected_addrs`），同时保留省略 `--addr` 时的既有默认地址；补充 `cli/tests/r9_d10_cli_test.cpp` 全量回归（619 检查通过）。
+<!-- /r12-live-x870e-followup-fixes-2026-12-29 -->
+
 <!-- r11-live-x870e-hardware-fixes-2026-12-29 -->
 ## 未发布 — 2026-12-29（R11 物理机 X870E + 9950X 首次实机只读诊断修复：ASP2206、AMD FCH-SMB、Zen 5 12-bit FID 与 SMU 98.87.0）
 

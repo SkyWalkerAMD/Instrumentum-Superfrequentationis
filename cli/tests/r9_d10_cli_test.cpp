@@ -13,6 +13,7 @@
 #endif
 #include <cassert>
 #include <cerrno>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -135,11 +136,22 @@ public:
         intelEfa0Touches = 0u;
     }
 
-    // SPD5118 device at 0xA0
+    // SPD5118 device at 0xA0 (or multi-address list when useSpdAddrList == true)
     std::uint8_t spdAddr = 0xA0u;
+    bool useSpdAddrList = false;
+    std::vector<std::uint8_t> spdAddrs;
+    std::uint8_t lastSpdNvmReadAddr = 0u;
     bool spdBiosWpLocked = false;
     std::array<std::uint8_t, 64> spdMr;
     std::array<std::uint8_t, 1024> spdNvm;
+
+    bool hasSpdDevice(std::uint8_t devAddr) const {
+        if (!useSpdAddrList) return devAddr == spdAddr;
+        for (std::size_t i = 0; i < spdAddrs.size(); ++i) {
+            if (spdAddrs[i] == devAddr) return true;
+        }
+        return false;
+    }
 
     // PMIC devices (e.g. 0x90, 0x92)
     std::map<std::uint8_t, std::array<std::uint8_t, 256>> pmicRegs;
@@ -294,11 +306,12 @@ private:
     void handleSmbusDeviceRead(std::uint8_t devAddr, std::uint8_t reg, bool &acked, std::uint8_t &val) {
         acked = false;
         val = 0u;
-        if (devAddr == spdAddr) {
+        if (hasSpdDevice(devAddr)) {
             acked = true;
             if ((reg & 0x80u) == 0u) {
                 val = (reg < 64u) ? spdMr[reg] : 0u;
             } else {
+                lastSpdNvmReadAddr = devAddr;
                 const std::size_t off =
                     static_cast<std::size_t>(spdMr[0x0Bu] & 0x07u) * 128u +
                     static_cast<std::size_t>(reg & 0x7Fu);
@@ -403,7 +416,7 @@ private:
 
     void handleSmbusDeviceWrite(std::uint8_t devAddr, std::uint8_t reg, std::uint8_t val, bool &acked) {
         acked = false;
-        if (devAddr == spdAddr) {
+        if (hasSpdDevice(devAddr)) {
             acked = true;
             if (spdBiosWpLocked) return;
             if ((reg & 0x80u) == 0u) {
@@ -725,6 +738,8 @@ void testApiAndCatalogParity() {
     CHECK(helpStr.find("r9-ddr5-mem") != std::string::npos);
     CHECK(helpStr.find("--apply") != std::string::npos);
     CHECK(helpStr.find("--allow-hard-reset") != std::string::npos);
+    CHECK(helpStr.find("[--addr 0xA0|auto]") != std::string::npos);
+    CHECK(helpStr.find("[--addr 0x90|auto") != std::string::npos);
     CHECK(helpStr.find("auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev") != std::string::npos);
 
     const R9ParityEntry *entry = findR9ParityByCliCommand("r9-ddr5-mem");
@@ -1492,6 +1507,203 @@ void testAmdAm5FchSmbAutoAndExplicit() {
     CHECK(amdDev.intelEfa0Touches > 0u);
 }
 
+void testAutoAddrDiscovery() {
+    const std::string enxioErr = "\"error\":" + std::to_string(-ENXIO);
+
+    // 1. spd-read --addr auto on AMD AM5 (2 DIMMs populated ONLY in A2/B2 -> 0xA2 & 0xA6; absent at 0xA0/0xA4)
+    {
+        MockDdr5Backend amdDev;
+        amdDev.enableAmdAm5Host(0x0B00u);
+        amdDev.useSpdAddrList = true;
+        amdDev.spdAddrs = {0xA2u, 0xA6u};
+        amdDev.lastSpdNvmReadAddr = 0u;
+        amdDev.ecRam[0x0040u] = 0x77u;
+
+        RunResult r = runCmd(amdDev, {
+            "r9-ddr5-mem", "spd-read", "--addr", "auto", "--release-ec-mux", "--json"
+        });
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"ok\":true") != std::string::npos);
+        CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+        CHECK(r.json.find("\"addr\":\"0xa2\"") != std::string::npos);
+        CHECK(r.json.find("\"pmic_pair_addr\":\"0x92\"") != std::string::npos);
+        CHECK(r.json.find("\"detected_addrs\":[\"0xa2\",\"0xa6\"]") != std::string::npos);
+        CHECK(r.json.find("\"crc_valid\":true") != std::string::npos);
+        CHECK(amdDev.lastSpdNvmReadAddr == 0xA2u);
+        CHECK(amdDev.ecRam[0x0040u] == 0x00u);
+        CHECK(amdDev.intelEfa0Touches == 0u);
+
+        // Case-insensitive --addr AUTO also works
+        amdDev.lastSpdNvmReadAddr = 0u;
+        r = runCmd(amdDev, {"r9-ddr5-mem", "spd-read", "--addr", "AUTO", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"addr\":\"0xa2\"") != std::string::npos);
+        CHECK(r.json.find("\"detected_addrs\":[\"0xa2\",\"0xa6\"]") != std::string::npos);
+        CHECK(amdDev.lastSpdNvmReadAddr == 0xA2u);
+
+        // Zero populated DIMMs -> -ENXIO, ok:false
+        amdDev.spdAddrs.clear();
+        r = runCmd(amdDev, {"r9-ddr5-mem", "spd-read", "--addr", "auto", "--json"});
+        CHECK(r.code == 3 && r.opened == 1u);
+        CHECK(r.json.find("\"ok\":false") != std::string::npos);
+        CHECK(r.json.find(enxioErr) != std::string::npos);
+        CHECK(r.json.find("No DDR5 SPD devices responded on 0xA0..0xAE") != std::string::npos);
+        CHECK(amdDev.intelEfa0Touches == 0u);
+    }
+
+    // 2. spd-read --addr auto on Intel PCH host (populated ONLY at 0xA2 & 0xA6, then empty)
+    {
+        MockDdr5Backend intelDev;
+        intelDev.pci000Id = 0xA7008086u;
+        intelDev.useSpdAddrList = true;
+        intelDev.spdAddrs = {0xA2u, 0xA6u};
+        intelDev.lastSpdNvmReadAddr = 0u;
+
+        RunResult r = runCmd(intelDev, {"r9-ddr5-mem", "spd-read", "--addr", "auto", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"bus\":\"intel\"") != std::string::npos);
+        CHECK(r.json.find("\"addr\":\"0xa2\"") != std::string::npos);
+        CHECK(r.json.find("\"detected_addrs\":[\"0xa2\",\"0xa6\"]") != std::string::npos);
+        CHECK(r.json.find("\"crc_valid\":true") != std::string::npos);
+        CHECK(intelDev.lastSpdNvmReadAddr == 0xA2u);
+
+        intelDev.spdAddrs.clear();
+        r = runCmd(intelDev, {"r9-ddr5-mem", "spd-read", "--addr", "auto", "--json"});
+        CHECK(r.code == 3 && r.opened == 1u);
+        CHECK(r.json.find("\"ok\":false") != std::string::npos);
+        CHECK(r.json.find(enxioErr) != std::string::npos);
+        CHECK(r.json.find("No DDR5 SPD devices responded on 0xA0..0xAE") != std::string::npos);
+    }
+
+    // 2b. spd-read --addr auto with offline --capture (zero hardware opened)
+    {
+        MockDdr5Backend dev;
+        const std::string capPath = makeTempPath("spd_auto_cap.json");
+        TempFileGuard gCap(capPath);
+        writeFileText(capPath,
+                      "{\"schema\":1,\"pci_vendor\":32902,\"board\":\"global\",\"action\":\"s06-ddr5-spd-decode\","
+                      "\"inputs\":{\"policy\":\"safe\",\"has_xmp3\":true,\"xmp_name\":\"XMP;1\"}}");
+        RunResult r = runCmd(dev, {
+            "r9-ddr5-mem", "spd-read", "--addr", "auto", "--capture", capPath, "--json"
+        });
+        CHECK(r.code == 0 && r.opened == 0u);
+        CHECK(r.json.find("\"offline\":true") != std::string::npos);
+    }
+
+    // 3. pmic-read --addr auto on AMD AM5 (2 PMICs populated ONLY at 0x92 & 0x96; absent at 0x90/0x94)
+    {
+        MockDdr5Backend amdDev;
+        amdDev.enableAmdAm5Host(0x0B00u);
+        amdDev.pmicRegs.clear();
+        amdDev.pmicAdcByMux.clear();
+        amdDev.initPmic(0x92u, 0x78u); // 1100 mV
+        amdDev.initPmic(0x96u, 0x8Cu); // 1150 mV
+        amdDev.pmicRegs[0x92u][0x3Cu] = 0x8Au; // Richtek
+        amdDev.pmicRegs[0x92u][0x3Du] = 0x8Cu;
+        amdDev.pmicRegs[0x96u][0x3Cu] = 0x8Au; // Richtek
+        amdDev.pmicRegs[0x96u][0x3Du] = 0x8Cu;
+
+        const auto t0 = std::chrono::steady_clock::now();
+        RunResult r = runCmd(amdDev, {"r9-ddr5-mem", "pmic-read", "--addr", "auto", "--json"});
+        const auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - t0).count();
+        CHECK(r.code == 0 && r.opened == 1u);
+        // 2 DIMMs * (10 ms initial + 5 * 5 ms) = 70 ms minimum live ADC settling delay
+        CHECK(elapsedMs >= 50);
+        CHECK(r.json.find("\"ok\":true") != std::string::npos);
+        CHECK(r.json.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+        CHECK(r.json.find("\"dimm_count\":2") != std::string::npos);
+        CHECK(r.json.find("\"detected_addrs\":[\"0x92\",\"0x96\"]") != std::string::npos);
+        CHECK(r.json.find("\"addr\":\"0x92\"") != std::string::npos);
+        CHECK(r.json.find("\"addr\":\"0x96\"") != std::string::npos);
+        CHECK(r.json.find("\"vendor_name\":\"Richtek\"") != std::string::npos);
+        CHECK(r.json.find("\"swa_mv\":1100") != std::string::npos);
+        CHECK(r.json.find("\"swa_mv\":1150") != std::string::npos);
+        CHECK(amdDev.intelEfa0Touches == 0u);
+
+        // Case-insensitive --addr AUTO
+        r = runCmd(amdDev, {"r9-ddr5-mem", "pmic-read", "--addr", "AUTO", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"dimm_count\":2") != std::string::npos);
+        CHECK(r.json.find("\"detected_addrs\":[\"0x92\",\"0x96\"]") != std::string::npos);
+
+        // Conflict checks MUST fail BEFORE opening hardware!
+        r = runCmd(amdDev, {
+            "r9-ddr5-mem", "pmic-read", "--addr", "auto", "--addrs", "0x92,0x96", "--json"
+        });
+        CHECK(r.code == 2 && r.opened == 0u);
+
+        r = runCmd(amdDev, {
+            "r9-ddr5-mem", "pmic-read", "--addr", "auto", "--spd-addr", "0xA2", "--json"
+        });
+        CHECK(r.code == 2 && r.opened == 0u);
+
+        // Zero populated PMICs -> -ENXIO, ok:false
+        amdDev.pmicRegs.clear();
+        amdDev.pmicAdcByMux.clear();
+        r = runCmd(amdDev, {"r9-ddr5-mem", "pmic-read", "--addr", "auto", "--json"});
+        CHECK(r.code == 3 && r.opened == 1u);
+        CHECK(r.json.find("\"ok\":false") != std::string::npos);
+        CHECK(r.json.find(enxioErr) != std::string::npos);
+        CHECK(r.json.find("No DDR5 PMIC devices responded on 0x90..0x9E") != std::string::npos);
+        CHECK(amdDev.intelEfa0Touches == 0u);
+    }
+
+    // 4. pmic-read --addr auto on Intel PCH (populated ONLY at 0x92 & 0x96, then empty)
+    {
+        MockDdr5Backend intelDev;
+        intelDev.pci000Id = 0xA7008086u;
+        intelDev.pmicRegs.clear();
+        intelDev.pmicAdcByMux.clear();
+        intelDev.initPmic(0x92u, 0x78u);
+        intelDev.initPmic(0x96u, 0x8Cu);
+
+        RunResult r = runCmd(intelDev, {"r9-ddr5-mem", "pmic-read", "--addr", "auto", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"bus\":\"mb-smb\"") != std::string::npos);
+        CHECK(r.json.find("\"dimm_count\":2") != std::string::npos);
+        CHECK(r.json.find("\"detected_addrs\":[\"0x92\",\"0x96\"]") != std::string::npos);
+
+        intelDev.pmicRegs.clear();
+        intelDev.pmicAdcByMux.clear();
+        r = runCmd(intelDev, {"r9-ddr5-mem", "pmic-read", "--addr", "auto", "--json"});
+        CHECK(r.code == 3 && r.opened == 1u);
+        CHECK(r.json.find("\"ok\":false") != std::string::npos);
+        CHECK(r.json.find(enxioErr) != std::string::npos);
+        CHECK(r.json.find("No DDR5 PMIC devices responded on 0x90..0x9E") != std::string::npos);
+    }
+
+    // 4b. pmic-read --addr auto with offline --capture (zero hardware opened)
+    {
+        MockDdr5Backend dev;
+        const std::string capPath = makeTempPath("pmic_auto_cap.json");
+        TempFileGuard gCap(capPath);
+        writeFileText(capPath,
+                      "{\"schema\":1,\"pci_vendor\":32902,\"board\":\"global\",\"action\":\"s06-pmic-telemetry\","
+                      "\"inputs\":{\"policy\":\"safe\",\"r1a\":170,\"r1b\":84,\"ren_hack\":true}}");
+        RunResult r = runCmd(dev, {
+            "r9-ddr5-mem", "pmic-read", "--addr", "auto", "--capture", capPath, "--json"
+        });
+        CHECK(r.code == 0 && r.opened == 0u);
+        CHECK(r.json.find("\"offline\":true") != std::string::npos);
+    }
+
+    // 5. Default behavior preserved when --addr is omitted (0xA0 for spd-read, 0x90 for pmic-read)
+    {
+        MockDdr5Backend dev;
+        RunResult r = runCmd(dev, {"r9-ddr5-mem", "spd-read", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"addr\":\"0xa0\"") != std::string::npos);
+        CHECK(r.json.find("\"detected_addrs\"") == std::string::npos);
+
+        r = runCmd(dev, {"r9-ddr5-mem", "pmic-read", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"dimm_count\":1") != std::string::npos);
+        CHECK(r.json.find("\"addr\":\"0x90\"") != std::string::npos);
+        CHECK(r.json.find("\"detected_addrs\"") == std::string::npos);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1501,6 +1713,7 @@ int main() {
     testCkdAndRcdSubcommands();
     testDimmFlexMemtimeAndDramTuners();
     testAmdAm5FchSmbAutoAndExplicit();
+    testAutoAddrDiscovery();
     std::cout << "r9_d10_cli_test: ALL PASS (" << gChecks << " checks)\n";
     return 0;
 }

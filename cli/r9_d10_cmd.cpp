@@ -35,6 +35,36 @@ std::string trimAscii(const std::string &s) {
     return s.substr(b, e - b + 1u);
 }
 
+bool isAutoKeyword(const std::string &text) {
+    const std::string trimmed = trimAscii(text);
+    if (trimmed.size() != 4u) return false;
+    return (std::tolower(static_cast<unsigned char>(trimmed[0])) == 'a' &&
+            std::tolower(static_cast<unsigned char>(trimmed[1])) == 'u' &&
+            std::tolower(static_cast<unsigned char>(trimmed[2])) == 't' &&
+            std::tolower(static_cast<unsigned char>(trimmed[3])) == 'o');
+}
+
+std::vector<std::uint8_t> probeCandidateAddresses(core::R8SmbusI2cTransport &bus,
+                                                  const std::uint8_t *candidates,
+                                                  std::size_t count) {
+    std::vector<std::uint8_t> detected;
+    for (std::size_t i = 0; i < count; ++i) {
+        if (bus.probeAddress(candidates[i]) == core::R8BusProbeStatus::Hit) {
+            detected.push_back(candidates[i]);
+        }
+    }
+    return detected;
+}
+
+std::vector<std::string> formatHexAddrArray(const std::vector<std::uint8_t> &addrs) {
+    std::vector<std::string> out;
+    out.reserve(addrs.size());
+    for (std::size_t i = 0; i < addrs.size(); ++i) {
+        out.push_back(quote(r9HexString(addrs[i], 1u)));
+    }
+    return out;
+}
+
 std::string bytesToHexLower(const std::uint8_t *data, std::size_t len) {
     static const char kHex[] = "0123456789abcdef";
     std::string out;
@@ -659,14 +689,18 @@ int handleSpdRead(const std::vector<std::string> &args,
     if (!validateSmbusBusName(busName, true, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
-    std::uint64_t addrVal = 0xA0u;
-    if (!opts.getUInt64("--addr", addrVal, err, 0xFEu, false, 0xA0u)) {
-        return emitSubError(out, sub, 2, -EINVAL, err);
+    const bool autoAddr = opts.hasValue("--addr") && isAutoKeyword(opts.getString("--addr"));
+    std::uint8_t addr = 0xA0u;
+    if (!autoAddr) {
+        std::uint64_t addrVal = 0xA0u;
+        if (!opts.getUInt64("--addr", addrVal, err, 0xFEu, false, 0xA0u)) {
+            return emitSubError(out, sub, 2, -EINVAL, err);
+        }
+        if ((addrVal & 0x01u) != 0u) {
+            return emitSubError(out, sub, 2, -EINVAL, "SPD address must be even (e.g. 0xA0..0xAE)");
+        }
+        addr = static_cast<std::uint8_t>(addrVal);
     }
-    if ((addrVal & 0x01u) != 0u) {
-        return emitSubError(out, sub, 2, -EINVAL, "SPD address must be even (e.g. 0xA0..0xAE)");
-    }
-    const std::uint8_t addr = static_cast<std::uint8_t>(addrVal);
 
     core::R9LiveTransportConfig cfg;
     std::uint64_t smbusBase = 0u;
@@ -714,6 +748,45 @@ int handleSpdRead(const std::vector<std::string> &args,
         }
     }
 
+    bool ecMuxReleasedEarly = false;
+    std::vector<std::uint8_t> detectedAddrs;
+    if (autoAddr) {
+        if (!useIntelPchSpd && opts.hasFlag("--release-ec-mux")) {
+            if (!bundle.ec) {
+                return emitSubError(out, sub, 3, -ENODEV,
+                                    "EC transport unavailable for --release-ec-mux", {
+                    {"bus", quote(resolvedBus)}
+                });
+            }
+            rc = bundle.ec->writeEcRamByte(0u, 0x40u, 0x00u);
+            if (rc != 0) {
+                return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc), {
+                    {"bus", quote(resolvedBus)}
+                });
+            }
+            ecMuxReleasedEarly = true;
+        }
+        core::R8SmbusI2cTransport *probeBus = useIntelPchSpd ? bundle.mbSmb.get() : smbus;
+        if (!probeBus) {
+            return emitSubError(out, sub, 3, -ENODEV,
+                                "Selected SMBus transport is unavailable for SPD auto-discovery", {
+                {"bus", quote(resolvedBus)}
+            });
+        }
+        static const std::uint8_t kSpdCandidates[8] = {
+            0xA0u, 0xA2u, 0xA4u, 0xA6u, 0xA8u, 0xAAu, 0xACu, 0xAEu
+        };
+        detectedAddrs = probeCandidateAddresses(*probeBus, kSpdCandidates, 8u);
+        if (detectedAddrs.empty()) {
+            return emitSubError(out, sub, 3, -ENXIO,
+                                "No DDR5 SPD devices responded on 0xA0..0xAE", {
+                {"bus", quote(resolvedBus)},
+                {"detected_addrs", array(std::vector<std::string>())}
+            });
+        }
+        addr = detectedAddrs.front();
+    }
+
     if (useIntelPchSpd) {
         core::IntelPchSmbusConfig pchCfg;
         pchCfg.isMmio = opts.hasFlag("--mmio");
@@ -727,7 +800,7 @@ int handleSpdRead(const std::vector<std::string> &args,
         }
     } else {
         core::AmdSpd5118Transport spdBus(*smbus, *bundle.clock, bundle.ec.get(),
-                                         opts.hasFlag("--release-ec-mux"));
+                                         opts.hasFlag("--release-ec-mux") && !ecMuxReleasedEarly);
         rc = session.readFromTarget(spdBus, addr, &readRep);
         if (rc == 0 && opts.hasFlag("--check-wp")) {
             wpChecked = true;
@@ -777,6 +850,11 @@ int handleSpdRead(const std::vector<std::string> &args,
         {"spd_decode", serializeSpdSnapshot(snap)},
         {"log", array(logItems)}
     };
+    if (autoAddr) {
+        data.push_back(std::make_pair(
+            std::string("detected_addrs"),
+            array(formatHexAddrArray(detectedAddrs))));
+    }
     if (wpChecked) {
         data.push_back(std::make_pair(std::string("bios_write_enabled"), boolean(wpEnabled)));
     }
@@ -1110,6 +1188,7 @@ int handlePmicRead(const std::vector<std::string> &args,
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
+    const bool autoAddr = opts.hasValue("--addr") && isAutoKeyword(opts.getString("--addr"));
     std::vector<std::uint8_t> targetAddrs;
     if (opts.hasValue("--addrs")) {
         if (opts.hasValue("--addr") || opts.hasValue("--spd-addr")) {
@@ -1118,6 +1197,11 @@ int handlePmicRead(const std::vector<std::string> &args,
         }
         if (!parseByteCsv(opts.getString("--addrs"), targetAddrs, err, 8u)) {
             return emitSubError(out, sub, 2, -EINVAL, err);
+        }
+    } else if (autoAddr) {
+        if (opts.hasValue("--spd-addr")) {
+            return emitSubError(out, sub, 2, -EINVAL,
+                                "Cannot specify both --addr and --spd-addr");
         }
     } else {
         std::uint8_t singleAddr = 0x90u;
@@ -1155,6 +1239,20 @@ int handlePmicRead(const std::vector<std::string> &args,
         return emitSubError(out, sub, 3, selRc, err);
     }
 
+    if (autoAddr) {
+        static const std::uint8_t kPmicCandidates[8] = {
+            0x90u, 0x92u, 0x94u, 0x96u, 0x98u, 0x9Au, 0x9Cu, 0x9Eu
+        };
+        targetAddrs = probeCandidateAddresses(*smbus, kPmicCandidates, 8u);
+        if (targetAddrs.empty()) {
+            return emitSubError(out, sub, 3, -ENXIO,
+                                "No DDR5 PMIC devices responded on 0x90..0x9E", {
+                {"bus", quote(resolvedBus)},
+                {"detected_addrs", array(std::vector<std::string>())}
+            });
+        }
+    }
+
     bool renHack = opts.hasFlag("--ren-hack");
     bool ecRenHackDetected = false;
     if (opts.hasFlag("--detect-ec-ren-hack")) {
@@ -1166,17 +1264,22 @@ int handlePmicRead(const std::vector<std::string> &args,
         if (ecRenHackDetected) renHack = true;
     }
 
-    core::AmdPmicDualBankController dualCtrl(core::S06ExecutionPolicy::SafeHardwareWrite);
-    dualCtrl.configureWindow(0u, targetAddrs, renHack);
-    dualCtrl.setTelemetryEnabled(0u, true);
-    const int telRc = dualCtrl.runTelemetryWorkerPass(0u, *smbus);
-    if (telRc != 0) {
-        return emitSubError(out, sub, 3, telRc, r9ErrnoMessage(telRc), {
-            {"bus", quote(resolvedBus)}
-        });
+    // R12 live PMIC ADC settle delay (5 ms per mux step; 10 ms initial)
+    // prevents off-by-one stale R31 readback on Richtek/Renesas/MPS/Anpec PMIC5000/5010.
+    static const unsigned kLivePmicAdcSettleMs = 5u;
+    std::vector<core::PmicTelemetry> telVec(targetAddrs.size());
+    for (std::size_t i = 0; i < targetAddrs.size(); ++i) {
+        const int telRc = core::readPmicTelemetry(
+            *smbus, targetAddrs[i], core::S06ExecutionPolicy::SafeHardwareWrite,
+            telVec[i], kLivePmicAdcSettleMs);
+        if (telRc != 0) {
+            return emitSubError(out, sub, 3, telRc, r9ErrnoMessage(telRc), {
+                {"addr", quote(r9HexString(targetAddrs[i], 1u))},
+                {"bus", quote(resolvedBus)}
+            });
+        }
     }
 
-    const std::vector<core::PmicTelemetry> &telVec = dualCtrl.windowTelemetry(0u);
     std::vector<std::string> dimmObjs;
     dimmObjs.reserve(targetAddrs.size());
     for (std::size_t i = 0; i < targetAddrs.size(); ++i) {
@@ -1204,6 +1307,11 @@ int handlePmicRead(const std::vector<std::string> &args,
         {"dimm_count", number(static_cast<double>(dimmObjs.size()))},
         {"dimms", array(dimmObjs)}
     };
+    if (autoAddr) {
+        data.push_back(std::make_pair(
+            std::string("detected_addrs"),
+            array(formatHexAddrArray(targetAddrs))));
+    }
     if (opts.hasFlag("--detect-ec-ren-hack")) {
         data.push_back(std::make_pair(std::string("ec_ren_hack_detected"), boolean(ecRenHackDetected)));
     }
@@ -3230,10 +3338,10 @@ int runR9D10Command(const std::vector<std::string> &args,
 
 const char *r9D10HelpAppendix() {
     return "\nR9 D10 DDR5 memory subsystem commands (r84_s06_ddr5_mem):\n"
-           "  r9-ddr5-mem spd-read    [--addr 0xA0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--out FILE] [--capture FILE]\n"
+           "  r9-ddr5-mem spd-read    [--addr 0xA0|auto] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--out FILE] [--capture FILE]\n"
            "  r9-ddr5-mem spd-write   --file FILE --apply [--addr 0xA0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--twr-us N]\n"
            "  r9-ddr5-mem spd-decode  --file FILE | --hex HEX | --capture FILE | --xmp-name NAME\n"
-           "  r9-ddr5-mem pmic-read   [--addr 0x90 | --spd-addr 0xA0 | --addrs LIST] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--ren-hack] [--capture FILE]\n"
+           "  r9-ddr5-mem pmic-read   [--addr 0x90|auto | --spd-addr 0xA0 | --addrs LIST] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--ren-hack] [--capture FILE]\n"
            "  r9-ddr5-mem pmic-write  --apply [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--swa-mv N ...] [--ec-pmic2 [--hard-reset-cf9 --allow-hard-reset]]\n"
            "  r9-ddr5-mem pmic-raw    [--addr 0x90] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--count 64] | --reg R --value V --apply\n"
            "  r9-ddr5-mem ckd-read    [--addr 0xB0 | --discover] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--capture FILE]\n"

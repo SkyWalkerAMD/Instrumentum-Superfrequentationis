@@ -1538,16 +1538,18 @@ void testAmdAm5Asp2206AndFchSmb() {
     //   POUT 0x96 = 0x082D ((raw & 0x3ff) * 2 = 45 * 2 = 90 W; high bit tests mask!)
     //   TEMP 0x8D = 0x0030 (48 C)
     //   VIN  0x88 = 0xE0C0 (exp=-4, mant=192 -> 12000 mV)
-    //   IIN  0x8E = 0x0009 (9 A)
-    //   PIN  0x93 = 0x0064 (100 W)
+    //   IIN  0x89 = 0x0009 (9 A, standard PMBus LINEAR11; decoy 0x8E=35 C must be ignored in SafeHardwareWrite)
+    //   PIN  0x97 = 0x0064 (100 W, standard PMBus LINEAR11; decoy 0x93=7 must be ignored in SafeHardwareWrite)
     //   VOUT_CMD 0x21 = 201 (201 * 5 + 245 = 1250 mV for asusvrm)
     hw.setEcSmbWord(0x86u, 0u, 0x8bu, 0x0280u);
     hw.setEcSmbWord(0x86u, 0u, 0x8cu, 0xf0c8u);
     hw.setEcSmbWord(0x86u, 0u, 0x96u, 0x082du);
     hw.setEcSmbWord(0x86u, 0u, 0x8du, 0x0030u);
     hw.setEcSmbWord(0x86u, 0u, 0x88u, 0xe0c0u);
-    hw.setEcSmbWord(0x86u, 0u, 0x8eu, 0x0009u);
-    hw.setEcSmbWord(0x86u, 0u, 0x93u, 0x0064u);
+    hw.setEcSmbWord(0x86u, 0u, 0x89u, 0x0009u);
+    hw.setEcSmbWord(0x86u, 0u, 0x97u, 0x0064u);
+    hw.setEcSmbWord(0x86u, 0u, 0x8eu, 0x0023u);
+    hw.setEcSmbWord(0x86u, 0u, 0x93u, 0x0007u);
     hw.setEcSmbWord(0x86u, 0u, 0x21u, 201u);
 
     // Page 1 (VSOC):
@@ -1623,8 +1625,14 @@ void testAmdAm5Asp2206AndFchSmb() {
         hw.setEcSmbWord(0x88u, 0u, 0x96u, 0x0023u); // 35 * 2 = 70 W
         hw.setEcSmbWord(0x88u, 0u, 0x8du, 0x002bu); // 43 C
         hw.setEcSmbWord(0x88u, 0u, 0x88u, 0xe0c0u); // 12000 mV
-        hw.setEcSmbWord(0x88u, 0u, 0x8eu, 0x0006u); // 6 A
-        hw.setEcSmbWord(0x88u, 0u, 0x93u, 0x004bu); // 75 W
+        hw.setEcSmbWord(0x88u, 0u, 0x89u, 0x0006u); // 6 A (PMBus READ_IIN)
+        hw.setEcSmbWord(0x88u, 0u, 0x97u, 0x004bu); // 75 W (PMBus READ_PIN)
+        hw.setEcSmbWord(0x88u, 0u, 0x8eu, 0x0023u); // decoy 35 C (READ_TEMPERATURE_2)
+        hw.setEcSmbWord(0x88u, 0u, 0x93u, 0x0007u); // decoy vendor reg
+        hw.setEcSmbWord(0x88u, 1u, 0x8bu, 0x025eu); // ~1183.6 mV
+        hw.setEcSmbWord(0x88u, 1u, 0x8cu, 0xe0c2u); // ~12.125 A
+        hw.setEcSmbWord(0x88u, 1u, 0x96u, 0x00e0u); // ASP2206 Page 1 1/16 W -> 224/16 = 14 W
+        hw.setEcSmbWord(0x88u, 1u, 0x8du, 0x0023u); // 35 C
 
         hw.intelSmbIoCount = 0;
         const std::string outA = runCmd(hw, {
@@ -1635,6 +1643,8 @@ void testAmdAm5Asp2206AndFchSmb() {
         assertHas(outA, "\"vout_mv\":1187.5");
         assertHas(outA, "\"iout_a\":0");
         assertHas(outA, "\"pout_w\":70");
+        assertHas(outA, "\"iin_a\":6");
+        assertHas(outA, "\"pin_w\":75");
 
         const std::string outB = runCmd(hw, {
             "r9-vrm-monitor", "vrmread", "--vrm-type", "asp2206", "--vrm-addr", "0x88", "--json"
@@ -1644,11 +1654,11 @@ void testAmdAm5Asp2206AndFchSmb() {
         assertHas(outB, "\"vout_mv\":1187.5");
 
         const std::string outFree = runCmd(hw, {
-            "r9-vrm-monitor", "vrmread-free", "--vrm-type", "vrm2206", "--loops", "0,1", "--names", "VCore,VSOC", "--json"
+            "r9-vrm-monitor", "vrmread-free", "--vrm-type", "vrm2206", "--vrm-addr", "0x88", "--loops", "0,1", "--names", "VCore,VSOC", "--json"
         }, 0, calls);
         assert(hw.intelSmbIoCount == 0);
-        assertHas(outFree, "\"vout_mv\":1250");
-        assertHas(outFree, "\"vout_mv\":1125");
+        assertHas(outFree, "\"vout_mv\":1187.5");
+        assertHas(outFree, "\"pout_w\":14");
     }
 
     // 5. asusvrm on AMD AM5 auto-detects 0x0e (isNvl=false) and decodes VCore via R8Vrm2206::readVcore

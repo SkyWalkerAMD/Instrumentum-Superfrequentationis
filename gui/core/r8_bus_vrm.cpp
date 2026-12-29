@@ -3705,13 +3705,19 @@ R8VrmTransferResult R8Vrm2206::readWord(std::uint16_t reg) {
             res.scaledValue = r8DecodeLinear11(raw, R8ExecutionMode::SafeHardwareWrite);
         }
         break;
-    case 0x96u: // READ_POUT ([rbx+0x174]): loop 0 = (raw & 0x3ff) * 2 W; loop 1 = Linear11 W
+    case 0x96u: // READ_POUT ([rbx+0x174]):
+                // loop 0 = (raw & 0x3ff) * 2 W;
+                // loop 1 = ASP2206 1/16 W fixed-point when exp==0 (or Linear11 W) in SafeHardwareWrite;
+                //          exact ELF Linear11 W (0x3bac10) in FaithfulElfReplay
         res.error = bus_->writeByte(addr_, 0x00u, loop_);
         if (res.error == 0) res.error = bus_->readWord(addr_, 0x96u, raw);
         if (res.error == 0) {
             res.rawValue = raw;
             if (loop_ == 0u) {
                 res.scaledValue = static_cast<double>((raw & 0x03ffu) * 2u);
+            } else if (mode_ == R8ExecutionMode::SafeHardwareWrite &&
+                       loop_ == 1u && (raw & 0xf800u) == 0u) {
+                res.scaledValue = static_cast<double>(raw & 0x07ffu) / 16.0;
             } else {
                 res.scaledValue = r8DecodeLinear11(raw, R8ExecutionMode::SafeHardwareWrite);
             }
@@ -3741,16 +3747,28 @@ R8VrmTransferResult R8Vrm2206::readWord(std::uint16_t reg) {
             res.scaledValue = static_cast<double>(raw & 0x07ffu);
         }
         break;
-    case 0x89u: // Standard PMBus READ_IIN -> prefer ELF [rbx+0x1cc]=0x8e, fallback 0x89 if 0
+    case 0x89u: // Standard PMBus READ_IIN (page 0):
+                // SafeHardwareWrite: standard PMBus 0x89 Linear11 (0xffff -> 0.0, never falls back to 0x8e)
+                // FaithfulElfReplay: prefer ELF [rbx+0x1cc]=0x8e, fallback 0x89 if 0 (raw & 0x7ff)
         res.error = bus_->writeByte(addr_, 0x00u, 0x00u);
-        if (res.error == 0) res.error = bus_->readWord(addr_, 0x8eu, raw);
-        if (res.error == 0 && raw == 0u) {
-            std::uint16_t rawStd = 0;
-            if (bus_->readWord(addr_, 0x89u, rawStd) == 0) raw = rawStd;
-        }
-        if (res.error == 0) {
-            res.rawValue = raw;
-            res.scaledValue = static_cast<double>(raw & 0x07ffu);
+        if (mode_ == R8ExecutionMode::SafeHardwareWrite) {
+            if (res.error == 0) res.error = bus_->readWord(addr_, 0x89u, raw);
+            if (res.error == 0) {
+                res.rawValue = raw;
+                res.scaledValue = (raw == 0xffffu)
+                                      ? 0.0
+                                      : r8DecodeLinear11(raw, R8ExecutionMode::SafeHardwareWrite);
+            }
+        } else {
+            if (res.error == 0) res.error = bus_->readWord(addr_, 0x8eu, raw);
+            if (res.error == 0 && raw == 0u) {
+                std::uint16_t rawStd = 0;
+                if (bus_->readWord(addr_, 0x89u, rawStd) == 0) raw = rawStd;
+            }
+            if (res.error == 0) {
+                res.rawValue = raw;
+                res.scaledValue = static_cast<double>(raw & 0x07ffu);
+            }
         }
         break;
     case 0x93u: // ELF [rbx+0x1ce] READ_PIN (page 0, raw & 0x7ff)
@@ -3761,16 +3779,28 @@ R8VrmTransferResult R8Vrm2206::readWord(std::uint16_t reg) {
             res.scaledValue = static_cast<double>(raw & 0x07ffu);
         }
         break;
-    case 0x97u: // Standard PMBus READ_PIN -> prefer ELF [rbx+0x1ce]=0x93, fallback 0x97 if 0
+    case 0x97u: // Standard PMBus READ_PIN (page 0):
+                // SafeHardwareWrite: standard PMBus 0x97 Linear11 (0xffff -> 0.0, never falls back to 0x93)
+                // FaithfulElfReplay: prefer ELF [rbx+0x1ce]=0x93, fallback 0x97 if 0 (raw & 0x7ff)
         res.error = bus_->writeByte(addr_, 0x00u, 0x00u);
-        if (res.error == 0) res.error = bus_->readWord(addr_, 0x93u, raw);
-        if (res.error == 0 && raw == 0u) {
-            std::uint16_t rawStd = 0;
-            if (bus_->readWord(addr_, 0x97u, rawStd) == 0) raw = rawStd;
-        }
-        if (res.error == 0) {
-            res.rawValue = raw;
-            res.scaledValue = static_cast<double>(raw & 0x07ffu);
+        if (mode_ == R8ExecutionMode::SafeHardwareWrite) {
+            if (res.error == 0) res.error = bus_->readWord(addr_, 0x97u, raw);
+            if (res.error == 0) {
+                res.rawValue = raw;
+                res.scaledValue = (raw == 0xffffu)
+                                      ? 0.0
+                                      : r8DecodeLinear11(raw, R8ExecutionMode::SafeHardwareWrite);
+            }
+        } else {
+            if (res.error == 0) res.error = bus_->readWord(addr_, 0x93u, raw);
+            if (res.error == 0 && raw == 0u) {
+                std::uint16_t rawStd = 0;
+                if (bus_->readWord(addr_, 0x97u, rawStd) == 0) raw = rawStd;
+            }
+            if (res.error == 0) {
+                res.rawValue = raw;
+                res.scaledValue = static_cast<double>(raw & 0x07ffu);
+            }
         }
         break;
     default:
@@ -3889,13 +3919,13 @@ R8VrmTransferResult R8Vrm2206::getVin(unsigned rail) {
 R8VrmTransferResult R8Vrm2206::getIin(unsigned rail) {
     R8VrmTransferResult res;
     if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
-    return readWord(0x8eu);
+    return readWord(mode_ == R8ExecutionMode::FaithfulElfReplay ? 0x8eu : 0x89u);
 }
 
 R8VrmTransferResult R8Vrm2206::getPin(unsigned rail) {
     R8VrmTransferResult res;
     if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
-    return readWord(0x93u);
+    return readWord(mode_ == R8ExecutionMode::FaithfulElfReplay ? 0x93u : 0x97u);
 }
 
 R8VrmTransferResult R8Vrm2206::readVcore(unsigned rail) {

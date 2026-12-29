@@ -2,15 +2,42 @@
 #include "linux_hwio.h"
 #include "linux_cpu.h"
 #include <cerrno>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <unistd.h>
 
 namespace octool {
 namespace platform {
 namespace {
 
+#if defined(__GNUC__) || defined(__clang__)
+typedef std::uint16_t __attribute__((aligned(1))) HwioU16Ua;
+typedef std::uint32_t __attribute__((aligned(1))) HwioU32Ua;
+typedef std::uint64_t __attribute__((aligned(1))) HwioU64Ua;
+#else
+typedef std::uint16_t HwioU16Ua;
+typedef std::uint32_t HwioU32Ua;
+typedef std::uint64_t HwioU64Ua;
+#endif
+
+int negErrnoOrEio()
+{
+    return errno > 0 ? -errno : -EIO;
+}
+
 class LinuxHardwareBackend final : public core::HardwareBackend {
 public:
     explicit LinuxHardwareBackend(hwio_t *handle) : handle_(handle) {}
-    ~LinuxHardwareBackend() override { hwio_close(handle_); }
+    ~LinuxHardwareBackend() override {
+        if (roMemFd_ >= 0) {
+            close(roMemFd_);
+            roMemFd_ = -1;
+        }
+        hwio_close(handle_);
+    }
 
     core::Reply execute(const core::Request &r) override {
         core::Reply result;
@@ -28,8 +55,19 @@ public:
                 hwio_rdmsr(handle_, r.cpu, std::uint32_t(r.address), &value);
             break;
         case core::Space::Memory:
-            result.error = r.write ? hwio_mem_write(handle_, r.address, r.width, r.value) :
-                hwio_mem_read(handle_, r.address, r.width, &value);
+            if (r.write) {
+                result.error = hwio_mem_write(handle_, r.address, r.width, r.value);
+            } else {
+                result.error = hwio_mem_read(handle_, r.address, r.width, &value);
+                if ((result.error == -EAGAIN || result.error == -EINVAL) &&
+                    hwio_backend_for(handle_, HWIO_FAM_MMIO) == HWIO_BE_DIRECT) {
+                    std::uint64_t wbValue = 0;
+                    if (readDirectMemWb(r.address, r.width, wbValue) == 0) {
+                        value = wbValue;
+                        result.error = 0;
+                    }
+                }
+            }
             break;
         case core::Space::Pci: {
             const auto bus = static_cast<std::uint8_t>(r.bus);
@@ -111,7 +149,64 @@ public:
         }
     }
 private:
+    int readDirectMemWb(std::uint64_t phys, int width, std::uint64_t &out) {
+        if (width != 1 && width != 2 && width != 4 && width != 8)
+            return -EINVAL;
+        if (phys > std::numeric_limits<std::uint64_t>::max() - static_cast<std::uint64_t>(width - 1))
+            return -EINVAL;
+
+        const long pg = sysconf(_SC_PAGESIZE);
+        if (pg <= 0)
+            return -EINVAL;
+        const std::uint64_t pageSize = static_cast<std::uint64_t>(pg);
+        const std::uint64_t pageMask = pageSize - 1;
+        if ((pageSize & pageMask) != 0)
+            return -EINVAL;
+
+        const std::uint64_t baseU64 = phys & ~pageMask;
+        const std::uint64_t offU64 = phys & pageMask;
+        const std::uint64_t lenU64 = offU64 + static_cast<std::uint64_t>(width);
+        const std::uint64_t mapBytes = (lenU64 > pageSize) ? (2ULL * pageSize) : pageSize;
+        const std::uint64_t maxOff = static_cast<std::uint64_t>(std::numeric_limits<off_t>::max());
+
+        if (maxOff < mapBytes || baseU64 > maxOff - (mapBytes - 1))
+            return -EINVAL;
+        if (offU64 > std::numeric_limits<std::size_t>::max() - static_cast<std::uint64_t>(width))
+            return -EINVAL;
+
+        const off_t base = static_cast<off_t>(baseU64);
+        if (base < 0)
+            return -EINVAL;
+        const std::size_t off = static_cast<std::size_t>(offU64);
+        const std::size_t length = static_cast<std::size_t>(lenU64);
+
+        if (roMemFd_ < 0) {
+            // Open /dev/mem read-only without O_SYNC so x86 PAT keeps the
+            // write-back (WB) cache attribute on firmware-reserved DRAM (e.g.
+            // AMD SMU PM tables) instead of failing UC- mapping with -EAGAIN.
+            roMemFd_ = open("/dev/mem", O_RDONLY | O_CLOEXEC);
+            if (roMemFd_ < 0)
+                return negErrnoOrEio();
+        }
+
+        void *map = mmap(nullptr, length, PROT_READ, MAP_SHARED, roMemFd_, base);
+        if (map == MAP_FAILED)
+            return negErrnoOrEio();
+
+        const volatile void *p = static_cast<const char *>(map) + off;
+        switch (width) {
+        case 1: out = *static_cast<const volatile std::uint8_t *>(p); break;
+        case 2: out = *static_cast<const volatile HwioU16Ua *>(p); break;
+        case 4: out = *static_cast<const volatile HwioU32Ua *>(p); break;
+        case 8: out = *static_cast<const volatile HwioU64Ua *>(p); break;
+        default: munmap(map, length); return -EINVAL;
+        }
+        munmap(map, length);
+        return 0;
+    }
+
     hwio_t *handle_;
+    int roMemFd_ = -1;
 };
 
 } // namespace
