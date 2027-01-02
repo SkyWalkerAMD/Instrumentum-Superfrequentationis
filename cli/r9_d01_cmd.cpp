@@ -687,6 +687,16 @@ int runNvlMb3(int mode,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        std::string cpuVendor;
+        if (core::r9RequireIntelLiveHost(bundle, &cpuVendor) != 0) {
+            return emitOpError(out, cmd, -ENODEV,
+                               "Intel-only command refused on non-Intel host (" + cpuVendor + ")", {
+                {"subcommand", quote(sub)},
+                {"mode", number(static_cast<double>(mode))},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
         core::R8NvlMb3Controller ctrl(mode, bundle.ec.get(), bundle.nvlI2c.get(),
                                       bundle.mbSmb.get(), bundle.ecSmbus.get(),
                                       core::R8PanelPolicy::SafeHardwareWrite);
@@ -808,6 +818,16 @@ int runNvlMb3(int mode,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        std::string cpuVendor;
+        if (core::r9RequireIntelLiveHost(bundle, &cpuVendor) != 0) {
+            return emitOpError(out, cmd, -ENODEV,
+                               "Intel-only command refused on non-Intel host (" + cpuVendor + ")", {
+                {"subcommand", quote(sub)},
+                {"mode", number(static_cast<double>(mode))},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
         core::R8NvlMb3Controller ctrl(mode, bundle.ec.get(), bundle.nvlI2c.get(),
                                       bundle.mbSmb.get(), bundle.ecSmbus.get(),
                                       core::R8PanelPolicy::SafeHardwareWrite);
@@ -896,6 +916,16 @@ int runNvlMb3(int mode,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        std::string cpuVendor;
+        if (core::r9RequireIntelLiveHost(bundle, &cpuVendor) != 0) {
+            return emitOpError(out, cmd, -ENODEV,
+                               "Intel-only command refused on non-Intel host (" + cpuVendor + ")", {
+                {"subcommand", quote(sub)},
+                {"mode", number(static_cast<double>(mode))},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
         core::R8NvlMb3Controller ctrl(mode, bundle.ec.get(), bundle.nvlI2c.get(),
                                       bundle.mbSmb.get(), bundle.ecSmbus.get(),
                                       core::R8PanelPolicy::SafeHardwareWrite);
@@ -942,6 +972,16 @@ int runNvlMb3(int mode,
         core::R9LiveTransportBundle bundle;
         if (hw.acquire(bundle, &err) != 0) {
             return emitOpError(out, cmd, hw.openError(), err, {
+                {"subcommand", quote(sub)},
+                {"mode", number(static_cast<double>(mode))},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
+        std::string cpuVendor;
+        if (core::r9RequireIntelLiveHost(bundle, &cpuVendor) != 0) {
+            return emitOpError(out, cmd, -ENODEV,
+                               "Intel-only command refused on non-Intel host (" + cpuVendor + ")", {
                 {"subcommand", quote(sub)},
                 {"mode", number(static_cast<double>(mode))},
                 {"offline", boolean(false)},
@@ -1061,6 +1101,16 @@ int runNvlMb3(int mode,
         core::R9LiveTransportBundle bundle;
         if (hw.acquire(bundle, &err) != 0) {
             return emitOpError(out, cmd, hw.openError(), err, {
+                {"subcommand", quote(sub)},
+                {"mode", number(static_cast<double>(mode))},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
+        std::string cpuVendor;
+        if (core::r9RequireIntelLiveHost(bundle, &cpuVendor) != 0) {
+            return emitOpError(out, cmd, -ENODEV,
+                               "Intel-only command refused on non-Intel host (" + cpuVendor + ")", {
                 {"subcommand", quote(sub)},
                 {"mode", number(static_cast<double>(mode))},
                 {"offline", boolean(false)},
@@ -2015,6 +2065,18 @@ int runDramRgb(const std::vector<std::string> &args,
             rawBus = bundle.ecSmbus.get();
             resolvedBus = "ecsmb";
         } else {
+            std::string cpuVendor;
+            if (core::r9RequireIntelLiveHost(bundle, &cpuVendor) != 0) {
+                return emitOpError(
+                    out, cmd, -ENODEV,
+                    "Intel-only DRAM RGB bus 'nvl-i2c' refused on non-Intel host (" + cpuVendor + ")", {
+                        {"subcommand", quote(sub)},
+                        {"bus", quote("nvl-i2c")},
+                        {"requested_bus", quote(dramRgbBusName(busKind))},
+                        {"offline", boolean(false)},
+                        {"hardware_accessed", boolean(false)}
+                    });
+            }
             rawBus = bundle.nvlI2c.get();
             resolvedBus = "nvl-i2c";
         }

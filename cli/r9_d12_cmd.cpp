@@ -1490,6 +1490,19 @@ int runDbIntelVf(const std::vector<std::string> &args,
                                       {"hardware_accessed", boolean(false)}
                                   });
         }
+        std::string cpuVendor;
+        const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+        if (intelRc != 0) {
+            return r9EmitEnvelope(out, cmd, 3, intelRc,
+                                  "Intel-only command refused on non-Intel host (" +
+                                      (cpuVendor.empty() ? std::string("unknown") : cpuVendor) + ")",
+                                  {
+                                      {"subcommand", quote("intelvf")},
+                                      {"cpu_vendor", quote(cpuVendor)},
+                                      {"offline", boolean(false)},
+                                      {"hardware_accessed", boolean(false)}
+                                  });
+        }
         hardwareAccessed = true;
         source = "live";
         if (opts.hasFlag("--virtual-clock")) {
@@ -1954,6 +1967,20 @@ int runDbHedtQuery(const std::vector<std::string> &args,
                                       {"hardware_accessed", boolean(false)}
                                   });
         }
+        std::string cpuVendor;
+        const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+        if (intelRc != 0) {
+            return r9EmitEnvelope(out, cmd, 3, intelRc,
+                                  "Intel-only command refused on non-Intel host (" +
+                                      (cpuVendor.empty() ? std::string("unknown") : cpuVendor) + ")",
+                                  {
+                                      {"subcommand", quote("hedt-query")},
+                                      {"mode", quote("read-and-set")},
+                                      {"cpu_vendor", quote(cpuVendor)},
+                                      {"offline", boolean(false)},
+                                      {"hardware_accessed", boolean(false)}
+                                  });
+        }
         busPtr = bundle.lowLevel.get();
         hardwareAccessed = true;
     } else if (mode == HedtCliMode::CheckBios) {
@@ -1966,6 +1993,20 @@ int runDbHedtQuery(const std::vector<std::string> &args,
                                       {
                                           {"subcommand", quote("hedt-query")},
                                           {"mode", quote("check-bios")},
+                                          {"offline", boolean(false)},
+                                          {"hardware_accessed", boolean(false)}
+                                      });
+            }
+            std::string cpuVendor;
+            const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+            if (intelRc != 0) {
+                return r9EmitEnvelope(out, cmd, 3, intelRc,
+                                      "Intel-only command refused on non-Intel host (" +
+                                          (cpuVendor.empty() ? std::string("unknown") : cpuVendor) + ")",
+                                      {
+                                          {"subcommand", quote("hedt-query")},
+                                          {"mode", quote("check-bios")},
+                                          {"cpu_vendor", quote(cpuVendor)},
                                           {"offline", boolean(false)},
                                           {"hardware_accessed", boolean(false)}
                                       });
@@ -2263,6 +2304,22 @@ int runDbIntelClient(const std::vector<std::string> &args,
                                       {"offline", boolean(false)},
                                       {"hardware_accessed", boolean(false)}
                                   });
+        }
+        if (!cfg.isAmd) {
+            std::string cpuVendor;
+            const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+            if (intelRc != 0) {
+                return r9EmitEnvelope(out, cmd, 3, intelRc,
+                                      "Intel-only command refused on non-Intel host (" +
+                                          (cpuVendor.empty() ? std::string("unknown") : cpuVendor) + ")",
+                                      {
+                                          {"subcommand", quote("intel-client")},
+                                          {"cpu_vendor", quote(cpuVendor)},
+                                          {"amd_rejected", boolean(true)},
+                                          {"offline", boolean(false)},
+                                          {"hardware_accessed", boolean(false)}
+                                      });
+            }
         }
         hardwareAccessed = true;
         source = "live";

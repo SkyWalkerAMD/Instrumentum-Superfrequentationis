@@ -6,6 +6,7 @@
 #include "core/board_panel.h"
 #include "core/r84_s02a_board_vrm.h"
 #include "core/r8_bus_vrm.h"
+#include "core/r9_live_transport.h"
 
 #include <algorithm>
 #include <array>
@@ -103,6 +104,56 @@ bool isValidVrmTypeName(const std::string &t) {
            t == "vrm3701" || t == "vrm3701-nvl";
 }
 
+bool isIntelOnlyVrmType(const std::string &t) {
+    return t == "vrm3701" || t == "vrm3701-nvl";
+}
+
+bool isIntelOnlyVrmModel(std::uint16_t modelId) {
+    return modelId == core::R8VrmFactory::TypeVrm3701Ec ||
+           modelId == core::R8VrmFactory::TypeVrm3701NvlI2c;
+}
+
+bool parseExecutionMode(const std::string &modeStr,
+                        core::R8ExecutionMode &r8Out,
+                        s02a::S02aExecMode &s02aOut) {
+    if (modeStr == "safe") {
+        r8Out = core::R8ExecutionMode::SafeHardwareWrite;
+        s02aOut = s02a::S02aExecMode::SafeHardwareWrite;
+        return true;
+    }
+    if (modeStr == "replay") {
+        r8Out = core::R8ExecutionMode::FaithfulElfReplay;
+        s02aOut = s02a::S02aExecMode::FaithfulElfReplay;
+        return true;
+    }
+    return false;
+}
+
+const char *executionModeName(core::R8ExecutionMode mode) {
+    return (mode == core::R8ExecutionMode::FaithfulElfReplay) ? "replay" : "safe";
+}
+
+int checkIntelLiveHostOrEmit(const core::R9LiveTransportBundle &bundle,
+                             std::ostream &out,
+                             const std::string &cmd,
+                             const std::string &sub,
+                             const std::string &contextLabel) {
+    std::string vendor;
+    const int rc = core::r9RequireIntelLiveHost(bundle, &vendor);
+    if (rc != 0) {
+        const std::string vendorLabel = vendor.empty() ? std::string("unknown") : vendor;
+        return r9EmitEnvelope(
+            out, cmd, 3, -ENODEV,
+            "Intel-only " + contextLabel + " refused on non-Intel host (" + vendorLabel + ")",
+            {
+                {"subcommand", quote(sub)},
+                {"hardware_accessed", boolean(false)},
+                {"cpu_vendor", quote(vendorLabel)}
+            });
+    }
+    return 0;
+}
+
 std::uint16_t vrmTypeIdFromName(const std::string &name, int fallbackCode) {
     if (name == "vrm1356") return core::R8VrmFactory::TypeVrm1356;
     if (name == "vrm2206" || name == "asp2206") return core::R8VrmFactory::TypeVrm2206;
@@ -141,6 +192,36 @@ bool isAmdPciHost(core::R8LowLevelBus *lowLevel) {
     if (lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) return false;
     const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xffffu);
     return vendor == 0x1022u || vendor == 0x1002u;
+}
+
+// Lightweight read-only probe for ASP2206 (MPS MP2857 @ EC-SMBus 0x86, MFR_ID=0x02)
+// on AMD hosts so vrmread-ecram can enable SafeHardwareWrite Bank 4 pout_w modular unwrap.
+// Never masks EC arbitration resumeError; cleanly returns false on Miss/BusError.
+bool detectAsp2206ForEcram(const core::R9LiveTransportBundle &bundle,
+                           int *resumeErrorOut = nullptr) {
+    if (resumeErrorOut) *resumeErrorOut = 0;
+    if (!bundle.ec || !bundle.ecSmbus || !isAmdPciHost(bundle.lowLevel.get())) {
+        return false;
+    }
+    int resumeErr = 0;
+    core::R8EcArbitrationGuard guard(bundle.ec.get(), &resumeErr);
+    if (guard.acquireError() != 0) {
+        return false;
+    }
+    bool detected = false;
+    if (bundle.ecSmbus->probeAddress(0x86u) == core::R8BusProbeStatus::Hit) {
+        std::uint8_t b99[1] = {0u};
+        const std::uint8_t cmd99 = 0x99u;
+        if (bundle.ecSmbus->writeByte(0x86u, 0x00u, 0x00u) == 0 &&
+            bundle.ecSmbus->readBlock(0x86u, &cmd99, 1u, b99, 1u) == 0 &&
+            b99[0] == 0x02u) {
+            detected = true;
+        }
+    }
+    const int relRc = guard.release();
+    if (resumeErr == 0 && relRc != 0) resumeErr = relRc;
+    if (resumeErrorOut) *resumeErrorOut = resumeErr;
+    return detected;
 }
 
 // Selects the AM5 FCH-SMB transport for optional VDDIO 0x60 without ever
@@ -495,9 +576,10 @@ std::unique_ptr<core::R8VrmController> createLiveVrm(
     bool hasAddrOverride,
     std::uint8_t addrOverride,
     bool isStrixHalo,
-    bool useMbSmb = false) {
+    bool useMbSmb = false,
+    core::R8ExecutionMode execMode = core::R8ExecutionMode::SafeHardwareWrite) {
     const core::R8VrmFactoryDeps deps =
-        bundle.makeVrmFactoryDeps(isStrixHalo, core::R8ExecutionMode::SafeHardwareWrite);
+        bundle.makeVrmFactoryDeps(isStrixHalo, execMode);
 
     std::unique_ptr<core::R8VrmController> raw;
     core::R8SmbusI2cTransport *activeBus = bundle.ecSmbus.get();
@@ -508,7 +590,7 @@ std::unique_ptr<core::R8VrmController> createLiveVrm(
         const std::uint8_t addr = hasAddrOverride ? addrOverride : 0x40u;
         raw.reset(new core::R8Vrm2308(
             core::R8Vrm2308BusMode::MbSmb, bundle.mbSmb.get(), nullptr, addr,
-            core::R8ExecutionMode::SafeHardwareWrite));
+            execMode));
         activeBus = bundle.mbSmb.get();
         activeEcSmb = nullptr;
         usesEcArb = false;
@@ -553,11 +635,12 @@ std::unique_ptr<core::R8VrmController> createLiveVrm(
 
 std::unique_ptr<core::R8VrmController> createLiveVrmOnAmdFchSmb(
     core::R8SmbusI2cTransport *fchSmb,
-    std::uint8_t addr) {
+    std::uint8_t addr,
+    core::R8ExecutionMode execMode = core::R8ExecutionMode::SafeHardwareWrite) {
     if (!fchSmb) return std::unique_ptr<core::R8VrmController>();
     std::unique_ptr<core::R8VrmController> raw(new core::R8Vrm2308(
         core::R8Vrm2308BusMode::MmioAmd, fchSmb, nullptr, addr,
-        core::R8ExecutionMode::SafeHardwareWrite));
+        execMode));
     return std::unique_ptr<core::R8VrmController>(
         new D04LiveVrmAdapter(std::move(raw), nullptr, fchSmb, nullptr, false));
 }
@@ -575,8 +658,9 @@ std::string jsonStringArray(const std::vector<std::string> &items) {
     return array(encoded);
 }
 
-std::string serializeVrmSample(const s02a::VrmTelemetrySample &s) {
-    const std::vector<std::string> disp = s02a::formatVrmTelemetryDisplay(s);
+std::string serializeVrmSample(const s02a::VrmTelemetrySample &s,
+                               s02a::S02aExecMode mode = s02a::S02aExecMode::SafeHardwareWrite) {
+    const std::vector<std::string> disp = s02a::formatVrmTelemetryDisplay(s, mode);
     return object({
         {"name", quote(s.name)},
         {"vout_mv", number(s.voutMv)},
@@ -763,7 +847,7 @@ int runVrmMonitor(const std::vector<std::string> &args,
             "--json", "--adl", "--nvl", "--strix-halo", "--ecram", "--apply"
         };
         const std::vector<std::string> keys = {
-            "--capture", "--vrm-code", "--vrm-type", "--vrm-addr", "--mobo"
+            "--capture", "--vrm-code", "--vrm-type", "--vrm-addr", "--mobo", "--mode"
         };
         if (opts.parse(args, 2u, flags, keys, parseErr) != 0) {
             return r9EmitEnvelope(out, cmd, 2, -EINVAL, parseErr, {{"subcommand", quote(sub)}});
@@ -787,6 +871,14 @@ int runVrmMonitor(const std::vector<std::string> &args,
             return r9EmitEnvelope(out, cmd, 2, -EINVAL, "Invalid --vrm-type: " + vrmType,
                                   {{"subcommand", quote(sub)}});
         }
+        const std::string modeStr = opts.getString("--mode", "safe");
+        core::R8ExecutionMode r8Mode = core::R8ExecutionMode::SafeHardwareWrite;
+        s02a::S02aExecMode s02aMode = s02a::S02aExecMode::SafeHardwareWrite;
+        if (!parseExecutionMode(modeStr, r8Mode, s02aMode)) {
+            return r9EmitEnvelope(out, cmd, 2, -EINVAL,
+                                  "Invalid --mode: " + modeStr + " (expected: safe or replay)",
+                                  {{"subcommand", quote(sub)}});
+        }
         std::uint64_t vrmCodeVal = 0;
         std::uint64_t vrmAddrVal = 0;
         if (!opts.getUInt64("--vrm-code", vrmCodeVal, parseErr, 0xffffu, false, 0u) ||
@@ -808,6 +900,10 @@ int runVrmMonitor(const std::vector<std::string> &args,
                 {"subcommand", quote(sub)},
                 {"hardware_accessed", boolean(false)}
             });
+        }
+        if (isIntelOnlyVrmType(vrmType)) {
+            const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "--vrm-type " + vrmType);
+            if (guardRc != 0) return guardRc;
         }
 
         bool isAdl = opts.hasFlag("--adl");
@@ -848,7 +944,7 @@ int runVrmMonitor(const std::vector<std::string> &args,
             const std::uint16_t typeId = vrmTypeIdFromName(vrmType, vrmCode);
             vrm = createLiveVrm(bundle, typeId, opts.hasValue("--vrm-addr"),
                                 static_cast<std::uint8_t>(vrmAddrVal),
-                                opts.hasFlag("--strix-halo"));
+                                opts.hasFlag("--strix-halo"), false, r8Mode);
             if (!vrm) {
                 return r9EmitEnvelope(out, cmd, 3, -ENODEV, "Failed to instantiate VRM controller", {
                     {"subcommand", quote(sub)},
@@ -868,10 +964,11 @@ int runVrmMonitor(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(true)},
             {"read_only", boolean(true)},
+            {"execution_mode", quote(executionModeName(r8Mode))},
             {"vrm_code", quote(r9HexString(static_cast<std::uint64_t>(vrmCode), 1u))},
             {"uses_adl_ecram", boolean(view.usesAdlEcram())},
             {"poll_interval_ms", number(s02a::VrmReadView::kPollIntervalMs)},
-            {"sample", serializeVrmSample(sample)}
+            {"sample", serializeVrmSample(sample, s02aMode)}
         });
     }
 
@@ -883,7 +980,7 @@ int runVrmMonitor(const std::vector<std::string> &args,
         std::string parseErr;
         const std::vector<std::string> flags = {"--json", "--apply"};
         const std::vector<std::string> keys = {
-            "--capture", "--vrm-code", "--vrm-type", "--vrm-addr", "--vmisc-addr", "--vddio-addr"
+            "--capture", "--vrm-code", "--vrm-type", "--vrm-addr", "--vmisc-addr", "--vddio-addr", "--mode"
         };
         if (opts.parse(args, 2u, flags, keys, parseErr) != 0) {
             return r9EmitEnvelope(out, cmd, 2, -EINVAL, parseErr, {{"subcommand", quote(sub)}});
@@ -905,6 +1002,14 @@ int runVrmMonitor(const std::vector<std::string> &args,
         const std::string vrmType = opts.getString("--vrm-type", "auto");
         if (!isValidVrmTypeName(vrmType)) {
             return r9EmitEnvelope(out, cmd, 2, -EINVAL, "Invalid --vrm-type: " + vrmType,
+                                  {{"subcommand", quote(sub)}});
+        }
+        const std::string modeStr = opts.getString("--mode", "safe");
+        core::R8ExecutionMode r8Mode = core::R8ExecutionMode::SafeHardwareWrite;
+        s02a::S02aExecMode s02aMode = s02a::S02aExecMode::SafeHardwareWrite;
+        if (!parseExecutionMode(modeStr, r8Mode, s02aMode)) {
+            return r9EmitEnvelope(out, cmd, 2, -EINVAL,
+                                  "Invalid --mode: " + modeStr + " (expected: safe or replay)",
                                   {{"subcommand", quote(sub)}});
         }
         std::uint64_t vrmCodeVal = 0;
@@ -932,6 +1037,10 @@ int runVrmMonitor(const std::vector<std::string> &args,
                 {"subcommand", quote(sub)},
                 {"hardware_accessed", boolean(false)}
             });
+        }
+        if (isIntelOnlyVrmType(vrmType)) {
+            const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "--vrm-type " + vrmType);
+            if (guardRc != 0) return guardRc;
         }
 
         int vrmCode = 0;
@@ -979,26 +1088,26 @@ int runVrmMonitor(const std::vector<std::string> &args,
         const std::uint16_t primaryType = vrmTypeIdFromName(vrmType, vrmCode);
         std::unique_ptr<core::R8VrmController> primaryVrm = createLiveVrm(
             bundle, primaryType, opts.hasValue("--vrm-addr"),
-            static_cast<std::uint8_t>(vrmAddrVal), false);
+            static_cast<std::uint8_t>(vrmAddrVal), false, false, r8Mode);
 
         std::unique_ptr<core::R8VrmController> vmiscVrm;
         if (opts.hasValue("--vmisc-addr") || view.vmiscModel() != 0u) {
             const std::uint8_t addr = opts.hasValue("--vmisc-addr")
                 ? static_cast<std::uint8_t>(vmiscAddrVal)
                 : ((view.vmiscModel() == 0x08f8u) ? 0xc2u : 0x1cu);
-            vmiscVrm = createLiveVrm(bundle, core::R8VrmFactory::TypeVrm2308, true, addr, false);
+            vmiscVrm = createLiveVrm(bundle, core::R8VrmFactory::TypeVrm2308, true, addr, false, false, r8Mode);
         }
 
         std::unique_ptr<core::R8VrmController> vddioVrm;
         if (opts.hasValue("--vddio-addr") || view.vddioModel() != 0u) {
             const bool onFchSmb = !opts.hasValue("--vddio-addr") && (view.vddioModel() == 0x0788u);
             if (onFchSmb) {
-                vddioVrm = createLiveVrmOnAmdFchSmb(fchSmb, 0x60u);
+                vddioVrm = createLiveVrmOnAmdFchSmb(fchSmb, 0x60u, r8Mode);
             } else {
                 const std::uint8_t addr = opts.hasValue("--vddio-addr")
                     ? static_cast<std::uint8_t>(vddioAddrVal)
                     : 0xc0u;
-                vddioVrm = createLiveVrm(bundle, core::R8VrmFactory::TypeVrm2308, true, addr, false);
+                vddioVrm = createLiveVrm(bundle, core::R8VrmFactory::TypeVrm2308, true, addr, false, false, r8Mode);
             }
         }
 
@@ -1012,7 +1121,7 @@ int runVrmMonitor(const std::vector<std::string> &args,
         std::vector<std::string> sampleJson;
         sampleJson.reserve(4u);
         for (std::size_t i = 0; i < 4u; ++i) {
-            sampleJson.push_back(serializeVrmSample(samples[i]));
+            sampleJson.push_back(serializeVrmSample(samples[i], s02aMode));
         }
 
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
@@ -1020,6 +1129,7 @@ int runVrmMonitor(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(true)},
             {"read_only", boolean(true)},
+            {"execution_mode", quote(executionModeName(r8Mode))},
             {"vrm_code", quote(r9HexString(static_cast<std::uint64_t>(vrmCode), 1u))},
             {"vmisc_model", quote(r9HexString(view.vmiscModel(), 2u))},
             {"vddio_model", quote(r9HexString(view.vddioModel(), 2u))},
@@ -1034,9 +1144,12 @@ int runVrmMonitor(const std::vector<std::string> &args,
     if (sub == "vrmread-free") {
         R9CliOptions opts;
         std::string parseErr;
-        const std::vector<std::string> flags = {"--json", "--four-loop", "--apply"};
+        const std::vector<std::string> flags = {
+            "--json", "--four-loop", "--strix-halo", "--nvl", "--apply"
+        };
         const std::vector<std::string> keys = {
-            "--capture", "--vrm-type", "--vrm-addr", "--channels", "--loops", "--names", "--models", "--addrs"
+            "--capture", "--vrm-code", "--vrm-type", "--vrm-addr", "--mobo", "--mode",
+            "--channels", "--loops", "--names", "--models", "--addrs"
         };
         if (opts.parse(args, 2u, flags, keys, parseErr) != 0) {
             return r9EmitEnvelope(out, cmd, 2, -EINVAL, parseErr, {{"subcommand", quote(sub)}});
@@ -1055,14 +1168,24 @@ int runVrmMonitor(const std::vector<std::string> &args,
             });
         }
 
-        const std::string vrmType = opts.getString("--vrm-type", "vrm3701");
+        const std::string vrmType = opts.getString("--vrm-type", "auto");
         if (!isValidVrmTypeName(vrmType)) {
             return r9EmitEnvelope(out, cmd, 2, -EINVAL, "Invalid --vrm-type: " + vrmType,
                                   {{"subcommand", quote(sub)}});
         }
+        const std::string modeStr = opts.getString("--mode", "safe");
+        core::R8ExecutionMode r8Mode = core::R8ExecutionMode::SafeHardwareWrite;
+        s02a::S02aExecMode s02aMode = s02a::S02aExecMode::SafeHardwareWrite;
+        if (!parseExecutionMode(modeStr, r8Mode, s02aMode)) {
+            return r9EmitEnvelope(out, cmd, 2, -EINVAL,
+                                  "Invalid --mode: " + modeStr + " (expected: safe or replay)",
+                                  {{"subcommand", quote(sub)}});
+        }
+        std::uint64_t vrmCodeVal = 0;
         std::uint64_t vrmAddrVal = 0;
         std::uint64_t channelCountVal = 2u;
-        if (!opts.getUInt64("--vrm-addr", vrmAddrVal, parseErr, 0xffu, false, 0u) ||
+        if (!opts.getUInt64("--vrm-code", vrmCodeVal, parseErr, 0xffffu, false, 0u) ||
+            !opts.getUInt64("--vrm-addr", vrmAddrVal, parseErr, 0xffu, false, 0u) ||
             !opts.getUInt64("--channels", channelCountVal, parseErr, 8u, false, 2u)) {
             return r9EmitEnvelope(out, cmd, 2, -EINVAL, parseErr, {{"subcommand", quote(sub)}});
         }
@@ -1103,7 +1226,6 @@ int runVrmMonitor(const std::vector<std::string> &args,
             }
         }
 
-        const std::uint16_t defaultModel = vrmTypeIdFromName(vrmType, 0x17);
         std::vector<std::uint16_t> models;
         if (opts.hasValue("--models")) {
             if (!parseCsvUInt16List(opts.getString("--models"), models, parseErr)) {
@@ -1114,8 +1236,6 @@ int runVrmMonitor(const std::vector<std::string> &args,
                                       "--models count must match channel/loop count",
                                       {{"subcommand", quote(sub)}});
             }
-        } else {
-            models.assign(loops.size(), defaultModel);
         }
 
         std::vector<std::uint8_t> addrs;
@@ -1133,6 +1253,99 @@ int runVrmMonitor(const std::vector<std::string> &args,
         if (opts.hasValue("--capture")) {
             const std::vector<std::string> actions = {"vrmread-free"};
             return runOfflineCapture(out, cmd, sub, opts.getString("--capture"), actions, true);
+        }
+
+        R9CliLazyHardware hw(factory);
+        core::R9LiveTransportBundle bundle;
+        std::string hwErr;
+        const int acqRc = hw.acquire(bundle, &hwErr);
+        if (acqRc != 0) {
+            return r9EmitEnvelope(out, cmd, 3, acqRc, hwErr, {
+                {"subcommand", quote(sub)},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
+
+        if (isIntelOnlyVrmType(vrmType)) {
+            const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "--vrm-type " + vrmType);
+            if (guardRc != 0) return guardRc;
+        } else if (!models.empty()) {
+            for (std::size_t i = 0; i < models.size(); ++i) {
+                if (isIntelOnlyVrmModel(models[i])) {
+                    const int guardRc = checkIntelLiveHostOrEmit(
+                        bundle, out, cmd, sub, "--models " + r9HexString(models[i], 2u));
+                    if (guardRc != 0) return guardRc;
+                    break;
+                }
+            }
+        }
+
+        int resolvedVrmCode = 0;
+        bool hasResolvedVrmCode = false;
+        if (models.empty()) {
+            if (vrmType != "auto") {
+                const std::uint16_t explicitModel = vrmTypeIdFromName(vrmType, 0x17);
+                models.assign(loops.size(), explicitModel);
+                resolvedVrmCode = opts.hasValue("--vrm-code")
+                    ? static_cast<int>(vrmCodeVal)
+                    : defaultVrmCodeForTypeName(vrmType);
+                hasResolvedVrmCode = (resolvedVrmCode != 0);
+            } else if (opts.hasValue("--vrm-code")) {
+                resolvedVrmCode = static_cast<int>(vrmCodeVal);
+                hasResolvedVrmCode = true;
+                if (resolvedVrmCode == 0) {
+                    if (opts.hasValue("--vrm-addr") || !addrs.empty()) {
+                        models.assign(loops.size(), core::R8VrmFactory::TypeVrm2308);
+                    } else {
+                        return r9EmitEnvelope(
+                            out, cmd, 3, -ENODEV,
+                            "vrmread-free auto-probe missed (checkvrm()==0); specify --vrm-type or --models explicitly",
+                            {
+                                {"subcommand", quote(sub)},
+                                {"hardware_accessed", boolean(true)},
+                                {"vrm_code", quote("0x00")}
+                            });
+                    }
+                } else {
+                    models.assign(loops.size(), vrmTypeIdFromName("auto", resolvedVrmCode));
+                }
+            } else {
+                const bool amdHost = isAmdPciHost(bundle.lowLevel.get());
+                core::R8VrmProbeContext pctx;
+                pctx.isStrixHalo = opts.hasFlag("--strix-halo");
+                pctx.isAmd = !opts.hasFlag("--nvl") && (amdHost || pctx.isStrixHalo);
+                pctx.isNvl = opts.hasFlag("--nvl") || (!pctx.isStrixHalo && !amdHost);
+                pctx.motherboardProduct = opts.getString("--mobo");
+                const core::R8VrmCheckResult chk = core::checkVrm(
+                    *bundle.ec, *bundle.ecSmbus, pctx, bundle.ecPort.get());
+                if (chk.error != 0) {
+                    return r9EmitEnvelope(out, cmd, 3, chk.error, r9ErrnoMessage(chk.error), {
+                        {"subcommand", quote(sub)},
+                        {"hardware_accessed", boolean(true)}
+                    });
+                }
+                resolvedVrmCode = static_cast<int>(chk.vrmCode);
+                hasResolvedVrmCode = true;
+                if (chk.vrmCode != 0u) {
+                    const std::uint16_t detectedModel =
+                        (chk.typeId == core::R8VrmFactory::TypeVrm2902)
+                            ? core::R8VrmFactory::TypeVrm2901
+                            : (chk.typeId != 0u ? chk.typeId
+                                                : vrmTypeIdFromName("auto", resolvedVrmCode));
+                    models.assign(loops.size(), detectedModel);
+                } else if (opts.hasValue("--vrm-addr") || !addrs.empty()) {
+                    models.assign(loops.size(), core::R8VrmFactory::TypeVrm2308);
+                } else {
+                    return r9EmitEnvelope(
+                        out, cmd, 3, -ENODEV,
+                        "vrmread-free auto-probe missed (checkvrm()==0); specify --vrm-type or --models explicitly",
+                        {
+                            {"subcommand", quote(sub)},
+                            {"hardware_accessed", boolean(true)},
+                            {"vrm_code", quote("0x00")}
+                        });
+                }
+            }
         }
 
         bool use4Loop = opts.hasFlag("--four-loop");
@@ -1156,17 +1369,6 @@ int runVrmMonitor(const std::vector<std::string> &args,
             }
         }
 
-        R9CliLazyHardware hw(factory);
-        core::R9LiveTransportBundle bundle;
-        std::string hwErr;
-        const int acqRc = hw.acquire(bundle, &hwErr);
-        if (acqRc != 0) {
-            return r9EmitEnvelope(out, cmd, 3, acqRc, hwErr, {
-                {"subcommand", quote(sub)},
-                {"hardware_accessed", boolean(false)}
-            });
-        }
-
         std::vector<std::unique_ptr<core::R8VrmController> > owned;
         std::vector<core::R8VrmController *> ptrs;
         owned.reserve(loops.size());
@@ -1174,7 +1376,8 @@ int runVrmMonitor(const std::vector<std::string> &args,
         for (std::size_t i = 0; i < loops.size(); ++i) {
             const bool hasAddr = !addrs.empty() || opts.hasValue("--vrm-addr");
             const std::uint8_t addr = !addrs.empty() ? addrs[i] : static_cast<std::uint8_t>(vrmAddrVal);
-            std::unique_ptr<core::R8VrmController> c = createLiveVrm(bundle, models[i], hasAddr, addr, false);
+            std::unique_ptr<core::R8VrmController> c = createLiveVrm(
+                bundle, models[i], hasAddr, addr, opts.hasFlag("--strix-halo"), false, r8Mode);
             if (!c) {
                 return r9EmitEnvelope(out, cmd, 3, -ENODEV, "Failed to create VRM channel controller", {
                     {"subcommand", quote(sub)},
@@ -1194,19 +1397,32 @@ int runVrmMonitor(const std::vector<std::string> &args,
         std::vector<std::string> sampleJson;
         sampleJson.reserve(samples.size());
         for (std::size_t i = 0; i < samples.size(); ++i) {
-            sampleJson.push_back(serializeVrmSample(samples[i]));
+            sampleJson.push_back(serializeVrmSample(samples[i], s02aMode));
         }
 
-        return r9EmitEnvelope(out, cmd, 0, 0, "", {
-            {"subcommand", quote(sub)},
-            {"offline", boolean(false)},
-            {"hardware_accessed", boolean(true)},
-            {"read_only", boolean(true)},
-            {"uses_4loop", boolean(view.uses4LoopThread())},
-            {"channel_count", number(static_cast<double>(samples.size()))},
-            {"poll_interval_ms", number(s02a::VrmReadFreeView::kPollIntervalMs)},
-            {"samples", array(sampleJson)}
-        });
+        std::vector<std::string> modelHex;
+        modelHex.reserve(models.size());
+        for (std::size_t i = 0; i < models.size(); ++i) {
+            modelHex.push_back(r9HexString(models[i], 2u));
+        }
+
+        Fields data;
+        data.push_back(std::make_pair(std::string("subcommand"), quote(sub)));
+        data.push_back(std::make_pair(std::string("offline"), boolean(false)));
+        data.push_back(std::make_pair(std::string("hardware_accessed"), boolean(true)));
+        data.push_back(std::make_pair(std::string("read_only"), boolean(true)));
+        data.push_back(std::make_pair(std::string("execution_mode"), quote(executionModeName(r8Mode))));
+        if (hasResolvedVrmCode) {
+            data.push_back(std::make_pair(
+                std::string("vrm_code"),
+                quote(r9HexString(static_cast<std::uint64_t>(resolvedVrmCode), 1u))));
+        }
+        data.push_back(std::make_pair(std::string("models"), jsonStringArray(modelHex)));
+        data.push_back(std::make_pair(std::string("uses_4loop"), boolean(view.uses4LoopThread())));
+        data.push_back(std::make_pair(std::string("channel_count"), number(static_cast<double>(samples.size()))));
+        data.push_back(std::make_pair(std::string("poll_interval_ms"), number(s02a::VrmReadFreeView::kPollIntervalMs)));
+        data.push_back(std::make_pair(std::string("samples"), array(sampleJson)));
+        return r9EmitEnvelope(out, cmd, 0, 0, "", data);
     }
 
     // -----------------------------------------------------------------------
@@ -1216,7 +1432,7 @@ int runVrmMonitor(const std::vector<std::string> &args,
         R9CliOptions opts;
         std::string parseErr;
         const std::vector<std::string> flags = {"--json", "--apply"};
-        const std::vector<std::string> keys = {"--capture", "--rails", "--names"};
+        const std::vector<std::string> keys = {"--capture", "--rails", "--names", "--mode"};
         if (opts.parse(args, 2u, flags, keys, parseErr) != 0) {
             return r9EmitEnvelope(out, cmd, 2, -EINVAL, parseErr, {{"subcommand", quote(sub)}});
         }
@@ -1232,6 +1448,15 @@ int runVrmMonitor(const std::vector<std::string> &args,
                 {"read_only", boolean(true)},
                 {"hardware_accessed", boolean(false)}
             });
+        }
+
+        const std::string modeStr = opts.getString("--mode", "safe");
+        core::R8ExecutionMode r8Mode = core::R8ExecutionMode::SafeHardwareWrite;
+        s02a::S02aExecMode s02aMode = s02a::S02aExecMode::SafeHardwareWrite;
+        if (!parseExecutionMode(modeStr, r8Mode, s02aMode)) {
+            return r9EmitEnvelope(out, cmd, 2, -EINVAL,
+                                  "Invalid --mode: " + modeStr + " (expected: safe or replay)",
+                                  {{"subcommand", quote(sub)}});
         }
 
         std::vector<std::uint8_t> rails;
@@ -1277,9 +1502,19 @@ int runVrmMonitor(const std::vector<std::string> &args,
             });
         }
 
+        int probeResumeErr = 0;
+        const bool asp2206Detected = detectAsp2206ForEcram(bundle, &probeResumeErr);
+        if (probeResumeErr != 0) {
+            s02a::S02aStatus resumeFail;
+            resumeFail.error = probeResumeErr;
+            resumeFail.resumeError = probeResumeErr;
+            resumeFail.detail = "EC arbitration resume failed during ASP2206 EC-RAM detection";
+            return emitS02aFailure(out, cmd, sub, resumeFail, true);
+        }
+
         s02a::VrmReadFreeEcramView view(rails, names);
         std::vector<s02a::VrmTelemetrySample> samples;
-        const s02a::S02aStatus st = view.poll(*bundle.ec, samples);
+        const s02a::S02aStatus st = view.poll(*bundle.ec, samples, s02aMode, asp2206Detected);
         if (st.error != 0) {
             return emitS02aFailure(out, cmd, sub, st, true);
         }
@@ -1287,17 +1522,24 @@ int runVrmMonitor(const std::vector<std::string> &args,
         std::vector<std::string> sampleJson;
         sampleJson.reserve(samples.size());
         for (std::size_t i = 0; i < samples.size(); ++i) {
-            sampleJson.push_back(serializeVrmSample(samples[i]));
+            sampleJson.push_back(serializeVrmSample(samples[i], s02aMode));
         }
 
-        return r9EmitEnvelope(out, cmd, 0, 0, "", {
-            {"subcommand", quote(sub)},
-            {"offline", boolean(false)},
-            {"hardware_accessed", boolean(true)},
-            {"read_only", boolean(true)},
-            {"rail_count", number(static_cast<double>(samples.size()))},
-            {"samples", array(sampleJson)}
-        });
+        Fields data;
+        data.push_back(std::make_pair(std::string("subcommand"), quote(sub)));
+        data.push_back(std::make_pair(std::string("offline"), boolean(false)));
+        data.push_back(std::make_pair(std::string("hardware_accessed"), boolean(true)));
+        data.push_back(std::make_pair(std::string("read_only"), boolean(true)));
+        data.push_back(std::make_pair(std::string("execution_mode"), quote(executionModeName(r8Mode))));
+        data.push_back(std::make_pair(
+            std::string("asp2206_ecram_pout_unwrap"),
+            boolean(asp2206Detected && s02aMode == s02a::S02aExecMode::SafeHardwareWrite)));
+        if (!st.quirksTriggered.empty()) {
+            data.push_back(std::make_pair(std::string("quirks"), jsonStringArray(st.quirksTriggered)));
+        }
+        data.push_back(std::make_pair(std::string("rail_count"), number(static_cast<double>(samples.size()))));
+        data.push_back(std::make_pair(std::string("samples"), array(sampleJson)));
+        return r9EmitEnvelope(out, cmd, 0, 0, "", data);
     }
 
     // -----------------------------------------------------------------------
@@ -1353,6 +1595,10 @@ int runVrmMonitor(const std::vector<std::string> &args,
                 {"subcommand", quote(sub)},
                 {"hardware_accessed", boolean(false)}
             });
+        }
+        if (isIntelOnlyVrmType(vrmType)) {
+            const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "--vrm-type " + vrmType);
+            if (guardRc != 0) return guardRc;
         }
 
         const std::uint16_t typeId = vrmTypeIdFromName(vrmType, 0x0904);
@@ -1484,6 +1730,10 @@ int runBoardVrmAsusVrm(const std::string &cmd,
             {"hardware_accessed", boolean(false)}
         });
     }
+    if (isIntelOnlyVrmType(vrmType)) {
+        const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "--vrm-type " + vrmType);
+        if (guardRc != 0) return guardRc;
+    }
 
     const bool isAmd = opts.hasFlag("--amd")
                            ? true
@@ -1610,7 +1860,7 @@ int runBoardVrmVClamp(const std::string &cmd,
     R9CliOptions opts;
     std::string parseErr;
     const std::vector<std::string> flags = {
-        "--json", "--apply", "--amd", "--arl", "--dynamic"
+        "--json", "--apply", "--amd", "--intel", "--arl", "--dynamic"
     };
     const std::vector<std::string> keys = {
         "--capture", "--bank1-base", "--cpu", "--hwm-port",
@@ -1627,14 +1877,20 @@ int runBoardVrmVClamp(const std::string &cmd,
                               {{"subcommand", quote(sub)}});
     }
 
-    const bool isAmd = opts.hasFlag("--amd");
+    const bool hasAmdFlag = opts.hasFlag("--amd");
+    const bool hasIntelFlag = opts.hasFlag("--intel");
     const bool isArl = opts.hasFlag("--arl");
-    if (isAmd && isArl) {
+    if (hasAmdFlag && hasIntelFlag) {
+        return r9EmitEnvelope(out, cmd, 2, -EINVAL, "Conflicting flags: --amd and --intel",
+                              {{"subcommand", quote(sub)}});
+    }
+    if (hasAmdFlag && isArl) {
         return r9EmitEnvelope(out, cmd, 2, -EINVAL, "Conflicting flags: --amd and --arl",
                               {{"subcommand", quote(sub)}});
     }
 
     const double maxMv = isArl ? 16383.75 : (65535.0 * 6.25);
+    const bool hasBank1Base = opts.hasValue("--bank1-base");
     std::uint64_t bank1BaseVal = isArl ? 0x00u : 0x12u;
     std::uint64_t cpuVal = 0u;
     std::uint64_t hwmPortVal = 0u;
@@ -1661,13 +1917,13 @@ int runBoardVrmVClamp(const std::string &cmd,
         return r9EmitEnvelope(out, cmd, 2, -EINVAL, parseErr, {{"subcommand", quote(sub)}});
     }
 
-    if (opts.hasValue("--co-mitigator-mv") && !isAmd) {
-        return r9EmitEnvelope(out, cmd, 2, -EINVAL, "--co-mitigator-mv requires --amd",
-                              {{"subcommand", quote(sub)}});
-    }
-
     const bool hasStaticOnlyWrite = opts.hasValue("--vmin-mv") || opts.hasValue("--vmax-mv");
     const bool hasCoMitigator = opts.hasValue("--co-mitigator-mv");
+    if (hasCoMitigator && (hasIntelFlag || isArl)) {
+        return r9EmitEnvelope(out, cmd, 2, -EINVAL,
+                              "--co-mitigator-mv requires --amd (not supported with --intel or --arl)",
+                              {{"subcommand", quote(sub)}});
+    }
     const bool hasDynWrite = opts.hasValue("--ceil-low-mv") || opts.hasValue("--ceil-high-mv") ||
                              opts.hasValue("--ceil-cold-c") || opts.hasValue("--ceil-hot-c") ||
                              opts.hasValue("--floor-low-mv") || opts.hasValue("--floor-high-mv") ||
@@ -1715,6 +1971,23 @@ int runBoardVrmVClamp(const std::string &cmd,
         });
     }
 
+    const bool isAmd = hasAmdFlag
+                           ? true
+                           : ((hasIntelFlag || isArl)
+                                  ? false
+                                  : isAmdPciHost(bundle.lowLevel.get()));
+    const bool isAmdAutoDetected = !hasAmdFlag && !hasIntelFlag && !isArl && isAmd;
+    if (hasCoMitigator && !isAmd) {
+        return r9EmitEnvelope(out, cmd, 2, -EINVAL, "--co-mitigator-mv requires --amd",
+                              {
+                                  {"subcommand", quote(sub)},
+                                  {"hardware_accessed", boolean(false)}
+                              });
+    }
+    if (isDynamic && !hasBank1Base) {
+        bank1BaseVal = isAmd ? 0x12u : 0x00u;
+    }
+
     if (!hasWrite) {
         if (isDynamic) {
             s02a::VClampDynamicConfig cfg;
@@ -1728,6 +2001,8 @@ int runBoardVrmVClamp(const std::string &cmd,
                 {"hardware_accessed", boolean(true)},
                 {"applied", boolean(false)},
                 {"mode", quote("dynamic")},
+                {"is_amd", boolean(isAmd)},
+                {"is_amd_auto_detected", boolean(isAmdAutoDetected)},
                 {"is_arl_vclamp3", boolean(cfg.isArlVClamp3)},
                 {"bank1_base", quote(r9HexString(cfg.bank1Base, 1u))},
                 {"ceil_low_mv", number(cfg.ceilLowMv)},
@@ -1753,6 +2028,7 @@ int runBoardVrmVClamp(const std::string &cmd,
         data.push_back(std::make_pair(std::string("applied"), boolean(false)));
         data.push_back(std::make_pair(std::string("mode"), quote("static")));
         data.push_back(std::make_pair(std::string("is_amd"), boolean(cfg.isAmd)));
+        data.push_back(std::make_pair(std::string("is_amd_auto_detected"), boolean(isAmdAutoDetected)));
         data.push_back(std::make_pair(std::string("is_arl_vclamp3"), boolean(cfg.isArlVClamp3)));
         data.push_back(std::make_pair(std::string("vmin_mv"), number(cfg.vminMv)));
         data.push_back(std::make_pair(std::string("vmax_mv"), number(cfg.vmaxMv)));
@@ -1806,7 +2082,10 @@ int runBoardVrmVClamp(const std::string &cmd,
         data.push_back(std::make_pair(std::string("hardware_accessed"), boolean(true)));
         data.push_back(std::make_pair(std::string("applied"), boolean(true)));
         data.push_back(std::make_pair(std::string("mode"), quote("dynamic")));
+        data.push_back(std::make_pair(std::string("is_amd"), boolean(isAmd)));
+        data.push_back(std::make_pair(std::string("is_amd_auto_detected"), boolean(isAmdAutoDetected)));
         data.push_back(std::make_pair(std::string("is_arl_vclamp3"), boolean(cfg.isArlVClamp3)));
+        data.push_back(std::make_pair(std::string("bank1_base"), quote(r9HexString(cfg.bank1Base, 1u))));
         data.push_back(std::make_pair(std::string("enable_dynamic"), boolean(cfg.enableDynamic)));
         if (cfg.writeCoMitigator) {
             data.push_back(std::make_pair(std::string("co_mitigator_mv"), number(cfg.coMitigatorMv)));
@@ -1840,6 +2119,7 @@ int runBoardVrmVClamp(const std::string &cmd,
         {"applied", boolean(true)},
         {"mode", quote("static")},
         {"is_amd", boolean(cfg.isAmd)},
+        {"is_amd_auto_detected", boolean(isAmdAutoDetected)},
         {"is_arl_vclamp3", boolean(cfg.isArlVClamp3)},
         {"enable_static", boolean(cfg.enableStatic)}
     });
@@ -2121,6 +2401,10 @@ int runBoardVrmHeavyDos(const std::string &cmd,
             {"subcommand", quote(sub)},
             {"hardware_accessed", boolean(false)}
         });
+    }
+    if (isIntelOnlyVrmType(vrmType)) {
+        const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "--vrm-type " + vrmType);
+        if (guardRc != 0) return guardRc;
     }
 
     std::unique_ptr<core::R8VrmController> vrm;
@@ -2889,6 +3173,10 @@ int runBoardVrmAdlMb(const std::string &cmd,
             {"hardware_accessed", boolean(false)}
         });
     }
+    {
+        const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "command 'adl-mb'");
+        if (guardRc != 0) return guardRc;
+    }
 
     const s02a::AdlBoardKind kind = s02a::classifyAdlBoard(opts.getString("--mobo", "MAXIMUS"));
     const std::uint16_t typeId = vrmTypeIdFromName(vrmType, 0x0904);
@@ -3064,6 +3352,10 @@ int runBoardVrmArlMb(const std::string &cmd,
             {"subcommand", quote(sub)},
             {"hardware_accessed", boolean(false)}
         });
+    }
+    {
+        const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "command 'arl-mb'");
+        if (guardRc != 0) return guardRc;
     }
 
     const std::uint16_t typeId = vrmTypeIdFromName(vrmType, 0x0904);
@@ -3327,6 +3619,10 @@ int runBoardVrmNvlMb(const std::string &cmd,
             {"subcommand", quote(sub)},
             {"hardware_accessed", boolean(false)}
         });
+    }
+    {
+        const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "command 'nvl-mb'");
+        if (guardRc != 0) return guardRc;
     }
 
     // Mode A: --tuners (nvl_tuners)

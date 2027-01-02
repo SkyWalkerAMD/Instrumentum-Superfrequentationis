@@ -873,10 +873,15 @@ public:
     }
 private: HardwareSession &s_;
 };
+std::string graniteReadSmuVersionsJson() {
+    std::vector<std::string> items;
+    for (std::uint32_t v : amdGraniteReadSmuVersions()) items.push_back(hex(v));
+    return array(items);
+}
 Fields curveShaperState(const AmdCurveShaper &r) {
     std::vector<std::string> rows,words;
     bool ready=r.valid && !r.error && r.rawValid && r.firmwareValid &&
-        r.firmwareVersion==0x00625400u && amdAllCoreCurveAvailable(r.capabilities.raw);
+        isSupportedGraniteWriteSmuVersion(r.firmwareVersion) && amdAllCoreCurveAvailable(r.capabilities.raw);
     if(r.valid && !r.error)for(unsigned tier=0;tier<5;++tier) {
         std::vector<std::string> counts;
         for(unsigned point=0;point<3;++point)counts.push_back(number(r.counts[tier][point]));
@@ -885,7 +890,9 @@ Fields curveShaperState(const AmdCurveShaper &r) {
         std::uint32_t unused=0;
         if(encodeAmdCurveShaper(tier,r.counts[tier],unused))ready=false;
     }
-    return {{"platform",quote("granite-ridge")},{"supported_firmware_version",hex(0x00625400)},
+    return {{"platform",quote("granite-ridge")},{"supported_firmware_version",hex(amdGraniteWriteSmuVersion)},
+        {"write_supported_firmware_version",hex(amdGraniteWriteSmuVersion)},
+        {"read_supported_firmware_versions",graniteReadSmuVersionsJson()},
         {"error",number(r.error)},{"firmware_version",r.firmwareValid?hex(r.firmwareVersion):"null"},
         {"capabilities_raw",r.capabilities.valid?hex(r.capabilities.raw):"null"},
         {"capabilities_after",r.capabilitiesAfter.valid?hex(r.capabilitiesAfter.raw):"null"},
@@ -899,7 +906,7 @@ Fields curveShaperState(const AmdCurveShaper &r) {
         {"hardware_effect_measured","false"},{"write_supported","true"},{"write_ready",boolean(ready)},
         {"write_requires_full_snapshot","true"},{"setting_commands_sent","false"},
         {"physical_mapping_verified","false"},
-        {"detail",quote("Five frequency tiers by three temperature points: saved signed-byte count offsets only. Hidden baselines, fuse anchors and interpolated effects are not read here. The separate setter requires all 15 previous offsets in -50..30 and compares the entire table; values outside that range remain readable.")}};
+        {"detail",quote("Five frequency tiers by three temperature points: saved signed-byte count offsets only (read-only SMU 98.84.0 / 98.87.0; writes strictly SMU 98.84.0 only). Hidden baselines, fuse anchors and interpolated effects are not read here. The separate setter requires all 15 previous offsets in -50..30 and compares the entire table; values outside that range remain readable.")}};
 }
 Result hardware(const Command &c, HardwareSession &s) {
     Result out;
@@ -1337,7 +1344,9 @@ Result hardware(const Command &c, HardwareSession &s) {
         for(auto v:c.shaperExpected)expected.push_back(hex(v));
         for(auto v:r.requestedRaw)requested.push_back(hex(v));
         for(auto v:c.shaperCounts)counts.push_back(number(v));
-        out.data={{"platform",quote("granite-ridge")},{"supported_firmware_version",hex(0x00625400)},
+        out.data={{"platform",quote("granite-ridge")},{"supported_firmware_version",hex(amdGraniteWriteSmuVersion)},
+            {"write_supported_firmware_version",hex(amdGraniteWriteSmuVersion)},
+            {"read_supported_firmware_versions",graniteReadSmuVersionsJson()},
             {"frequency_tier",number(c.shaperTier)},{"requested_counts",array(counts)},{"unit",quote("count")},
             {"expected_words",array(expected)},{"expected_capabilities",hex(c.pboExpectedCaps)},
             {"requested_words",array(requested)},{"before",object(curveShaperState(r.before))},
@@ -1353,10 +1362,12 @@ Result hardware(const Command &c, HardwareSession &s) {
     } else if (c.name == "amd-pbo-capabilities") {
         const auto r = readAmdPboCapabilities(s, c.smu); out.error = r.error;
         const bool granite=c.smu.profile==SmuProfile::GraniteRidge;
-        const bool graniteWriteVersion=!granite || (r.firmwareValid && r.firmwareVersion==0x00625400u);
+        const bool graniteWriteVersion=!granite || (r.firmwareValid && isSupportedGraniteWriteSmuVersion(r.firmwareVersion));
         out.data = {{"capabilities_raw", r.valid ? hex(r.raw) : "null"}, {"valid", boolean(r.valid)},
             {"platform",quote(granite?"granite-ridge":"shimada")},
             {"firmware_version",r.firmwareValid?hex(r.firmwareVersion):"null"},
+            {"write_supported_firmware_version",granite?hex(amdGraniteWriteSmuVersion):"null"},
+            {"read_supported_firmware_versions",granite?graniteReadSmuVersionsJson():"null"},
             {"pbo_available", r.valid ? boolean(r.raw & 4u) : "null"},
             {"manual_oc_available", r.valid ? boolean(amdManualOcAvailable(r.raw)) : "null"},
             {"manual_oc_enabled", r.valid ? boolean(amdManualOcEnabled(r.raw)) : "null"},
@@ -1367,7 +1378,7 @@ Result hardware(const Command &c, HardwareSession &s) {
             {"manual_oc_frequency_command_available",boolean(!granite && r.valid && amdManualOcEnabled(r.raw))},
             {"current_fmax_mhz", "null"}, {"readback_supported", "null"},
             {"fmax_readback_command",quote("amd-pbo-fmax-read")},
-            {"detail",quote(granite?"Exact SMU 98.84.0 capability flags. Effective power/current/temperature limits are unverified. Scalar and Fmax require separate stored-policy reads.":
+            {"detail",quote(granite?"Granite Ridge capability flags (read-only SMU 98.84.0 / 98.87.0; writes strictly SMU 98.84.0 only). Effective power/current/temperature limits are unverified. Scalar and Fmax require separate stored-policy reads.":
                 "Capability bits only. Fmax readback requires a separate SMU 115.46.0 version check.")},
             {"response", hex(r.response)}};
     } else if (c.name == "amd-oc-mode-set") {
@@ -1383,7 +1394,9 @@ Result hardware(const Command &c, HardwareSession &s) {
         };
         out.data = {{"requested_enabled",boolean(c.ocEnabled)},{"expected_capabilities",hex(c.pboExpected)},
             {"platform",quote(granite?"granite-ridge":"shimada")},
-            {"supported_firmware_version",granite?hex(0x00625400):"null"},
+            {"supported_firmware_version",granite?hex(amdGraniteWriteSmuVersion):"null"},
+            {"write_supported_firmware_version",granite?hex(amdGraniteWriteSmuVersion):"null"},
+            {"read_supported_firmware_versions",granite?graniteReadSmuVersionsJson():"null"},
             {"before",snapshot(r.before)},{"after",snapshot(r.after)},{"command",hex(r.command)},
             {"phase",quote(amdPboPhaseName(r.phase))},{"write_attempted",boolean(r.writeAttempted)},
             {"accepted",boolean(r.accepted)},{"verified",boolean(r.verified && !r.error)},{"unchanged",boolean(r.unchanged)},
@@ -1423,9 +1436,12 @@ Result hardware(const Command &c, HardwareSession &s) {
             {"detail",quote("Firmware acknowledgement only. Explicit firmware indices are not Linux CPU IDs. No mode, VID or scalar command, automatic retry or rollback.")}};
     } else if (c.name == "amd-curve-all-set") {
         const auto r = setAmdAllCoreCurve(s,c.smu,c.pboExpected,c.margin); out.error = r.error;
+        const bool granite = c.smu.profile == SmuProfile::GraniteRidge;
         out.data = {{"scope",quote("all-cores")},{"margin_counts",number(c.margin)},
-            {"platform",quote(c.smu.profile==SmuProfile::GraniteRidge?"granite-ridge":"shimada")},
+            {"platform",quote(granite?"granite-ridge":"shimada")},
             {"firmware_version",r.before.firmwareValid?hex(r.before.firmwareVersion):"null"},
+            {"write_supported_firmware_version",granite?hex(amdGraniteWriteSmuVersion):"null"},
+            {"read_supported_firmware_versions",granite?graniteReadSmuVersionsJson():"null"},
             {"expected_capabilities",hex(c.pboExpected)},{"capabilities_raw",r.before.valid?hex(r.before.raw):"null"},
             {"command",hex(7)},{"argument",hex(r.argument)},{"phase",quote(amdPboPhaseName(r.phase))},
             {"write_attempted",boolean(r.writeAttempted)},{"accepted",boolean(r.accepted)},
@@ -1435,9 +1451,12 @@ Result hardware(const Command &c, HardwareSession &s) {
             {"detail",quote("Host acknowledgement only. Per-target application, physical core identities and current margins are unverified. No automatic retry or rollback.")}};
     } else if (c.name == "amd-pbo-limit-set") {
         const auto r = setAmdPboLimit(s, c.smu, c.pboExpected, c.pboLimit, c.pboLimitValue); out.error = r.error;
+        const bool granite = c.smu.profile == SmuProfile::GraniteRidge;
         out.data = {{"limit", quote(amdPboLimitName(c.pboLimit))}, {"unit", quote(amdPboLimitUnit(c.pboLimit))},
-            {"platform",quote(c.smu.profile==SmuProfile::GraniteRidge?"granite-ridge":"shimada")},
+            {"platform",quote(granite?"granite-ridge":"shimada")},
             {"firmware_version",r.before.firmwareValid?hex(r.before.firmwareVersion):"null"},
+            {"write_supported_firmware_version",granite?hex(amdGraniteWriteSmuVersion):"null"},
+            {"read_supported_firmware_versions",granite?graniteReadSmuVersionsJson():"null"},
             {"requested_value", number(c.pboLimitValue)}, {"expected_capabilities", hex(c.pboExpected)},
             {"capabilities_raw", r.before.valid ? hex(r.before.raw) : "null"},
             {"command", hex(r.command)}, {"argument", hex(r.argument)}, {"phase", quote(amdPboPhaseName(r.phase))},
@@ -1453,11 +1472,16 @@ Result hardware(const Command &c, HardwareSession &s) {
                 {"raw",r.rawValid?hex(r.raw):"null"},{"ceiling_mhz",r.valid && !r.error?number(r.raw):"null"},
                 {"query_attempted",boolean(r.messageAttempted)},{"response",hex(r.response)}});
         };
+        const bool granite = c.smu.profile == SmuProfile::GraniteRidge;
         out.data={{"scope",quote("shared firmware ceiling")},{"hardware_effect_measured","false"},
             {"operating_frequency_mhz","null"},{"readback_supported","true"},
-            {"platform",quote(c.smu.profile == SmuProfile::GraniteRidge ? "granite-ridge" : "shimada")},
-            {"supported_firmware_version",hex(c.smu.profile == SmuProfile::GraniteRidge ? 0x00625400 : 0x00732e00)},
-            {"detail",quote("Stored ceiling in integer MHz; firmware may clamp requests. Operating clocks are not measured. No retry or rollback.")}};
+            {"platform",quote(granite ? "granite-ridge" : "shimada")},
+            {"supported_firmware_version",hex(granite ? amdGraniteWriteSmuVersion : 0x00732e00u)},
+            {"write_supported_firmware_version",hex(granite ? amdGraniteWriteSmuVersion : 0x00732e00u)},
+            {"read_supported_firmware_versions",granite ? graniteReadSmuVersionsJson() : array({hex(0x00732e00u)})},
+            {"detail",quote(granite ?
+                "Stored ceiling in integer MHz (read-only SMU 98.84.0 / 98.87.0; writes strictly SMU 98.84.0 only); firmware may clamp requests. Operating clocks are not measured. No retry or rollback." :
+                "Stored ceiling in integer MHz; firmware may clamp requests. Operating clocks are not measured. No retry or rollback.")}};
         if (c.name == "amd-pbo-fmax-read") {
             const auto r=readAmdPboFmax(s,c.smu); out.error=r.error;
             out.data.push_back({"fmax",snapshot(r)});
@@ -1482,15 +1506,17 @@ Result hardware(const Command &c, HardwareSession &s) {
                 {"raw", r.rawValid ? hex(r.raw) : "null"}, {"multiplier", r.valid && !r.error ? number(r.multiplier) : "null"},
                 {"firmware_version",r.firmwareValid?hex(r.firmwareVersion):"null"},
                 {"capabilities",r.capabilities.valid?hex(r.capabilities.raw):"null"},
-                {"write_available",boolean(r.valid && !r.error && (!r.firmwareValid || (r.firmwareVersion == 0x00625400u && amdPboFmaxAvailable(r.capabilities.raw))))}});
+                {"write_available",boolean(r.valid && !r.error && (!r.firmwareValid || (isSupportedGraniteWriteSmuVersion(r.firmwareVersion) && amdPboFmaxAvailable(r.capabilities.raw))))}});
         };
         const bool granite = c.smu.profile == SmuProfile::GraniteRidge;
         out.data.push_back({"platform",quote(granite?"granite-ridge":"shimada")});
         out.data.push_back({"scope", quote("Shared PBO scalar via selected CPU and domain 0 / BDF 0")});
-        out.data.push_back({"supported_firmware_version",granite?hex(0x00625400):"null"});
+        out.data.push_back({"supported_firmware_version",granite?hex(amdGraniteWriteSmuVersion):"null"});
+        out.data.push_back({"write_supported_firmware_version",granite?hex(amdGraniteWriteSmuVersion):"null"});
+        out.data.push_back({"read_supported_firmware_versions",granite?graniteReadSmuVersionsJson():"null"});
         out.data.push_back({"readback_supported","true"});
         out.data.push_back({"detail",quote(granite?
-            "Exact SMU 98.84.0. Stored policy readback; manual OC returns zero. Firmware may clamp or override an accepted request. Electrical effects are not measured.":
+            "Granite Ridge stored policy readback (read-only SMU 98.84.0 / 98.87.0; writes strictly SMU 98.84.0 only); manual OC returns zero. Firmware may clamp or override an accepted request. Electrical effects are not measured.":
             "Shimada stored scalar readback; zero's policy meaning is unverified. Electrical effects are not measured.")});
         out.data.push_back({"hardware_effect_measured", "false"});
         if (c.name == "amd-pbo-scalar-read") {
@@ -2259,7 +2285,7 @@ Usage: octool-cli COMMAND [OPTIONS]
     Writes require PBO available/manual OC off; firmware clamping is reported as a readback mismatch.
   amd-pbo-capabilities --cpu N [--platform shimada|granite-ridge]
   amd-curve-shaper-read --cpu N --platform granite-ridge
-    Read the 5x3 saved count-offset table on exact SMU 98.84.0; no anchors or baseline.
+    Read the 5x3 saved count-offset table on SMU 98.84.0 / 98.87.0 (writes strictly 98.84.0); no anchors or baseline.
   amd-curve-shaper-preview (--file PATH | --save-area PATH | --smu-local PATH) [--mp5-file PATH] [--host-config PATH]
     Preview counts from a Granite SMU 98.84.0 configuration (1428 bytes), save-area slot 5 or SMU-local image.
     For --smu-local, file byte zero is local address zero. Supply 0x13a58 bytes through 1 MiB for the callback gate.
@@ -2284,7 +2310,7 @@ Usage: octool-cli COMMAND [OPTIONS]
   amd-pbo-fmax-read --cpu N [--platform shimada|granite-ridge]
   amd-pbo-fmax-set --cpu N [--platform shimada|granite-ridge] --mhz N --expect-mhz PREVIOUS --expect-caps RAW --apply
                                    Stored ceiling readback; operating clocks not measured
-                                   Shimada SMU 115.46.0 / Granite Ridge SMU 98.84.0 only
+                                   Shimada SMU 115.46.0 / Granite Ridge SMU 98.84.0 (read-only 98.87.0)
   amd-pbo-limit-set --cpu N [--platform shimada|granite-ridge] --limit ppt|tdc|edc|temperature --value N --expect-caps RAW --apply
                                    One shared limit; firmware acknowledgement only
     Shimada 1Ah/08h or Granite Ridge SMU 98.84.0 at domain 0 / BDF 0 only.

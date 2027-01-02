@@ -7,6 +7,7 @@
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
+#include <array>
 #include <cassert>
 #include <cerrno>
 #include <cstdint>
@@ -75,6 +76,11 @@ public:
           intelSmbIoCount(0),
           fchSmbIoCount(0),
           fchSmbForceBusError(false),
+          ecIoOpCount(0),
+          ecSmbMailboxCount(0),
+          ecSmbAddr40Count(0),
+          msrOpCount(0),
+          mmioOpCount(0),
           ecBank_(0u),
           ecCmd_(0u),
           ecState_(EcIdle),
@@ -147,6 +153,29 @@ public:
                        const std::vector<std::uint8_t> &bytes) {
         ecSmbPresent_.insert(addr);
         ecSmbBlocks_[devKey(addr, page, reg)] = bytes;
+    }
+    void removeEcSmbDevice(std::uint8_t addr) {
+        ecSmbPresent_.erase(addr);
+    }
+    void setEcBank4Rail(std::uint8_t rail, std::uint16_t tempC,
+                        std::uint16_t ioutA, std::uint16_t voutMv, std::uint16_t poutW) {
+        ecBank4Rails_[rail] = {{
+            static_cast<std::uint8_t>((tempC >> 8) & 0xffu), static_cast<std::uint8_t>(tempC & 0xffu),
+            static_cast<std::uint8_t>((ioutA >> 8) & 0xffu), static_cast<std::uint8_t>(ioutA & 0xffu),
+            static_cast<std::uint8_t>((voutMv >> 8) & 0xffu), static_cast<std::uint8_t>(voutMv & 0xffu),
+            static_cast<std::uint8_t>((poutW >> 8) & 0xffu), static_cast<std::uint8_t>(poutW & 0xffu)
+        }};
+    }
+    void clearEcBank4Rails() { ecBank4Rails_.clear(); }
+    void setCpuidVendor(const std::string &vendor) { cpuidVendor_ = vendor; }
+    void resetOpCounters() {
+        intelSmbIoCount = 0;
+        fchSmbIoCount = 0;
+        ecIoOpCount = 0;
+        ecSmbMailboxCount = 0;
+        ecSmbAddr40Count = 0;
+        msrOpCount = 0;
+        mmioOpCount = 0;
     }
 
     void setEcByte(std::uint8_t bank, std::uint8_t off, std::uint8_t val) {
@@ -227,6 +256,7 @@ public:
             return rep;
         }
         if (req.space == Space::Msr) {
+            ++msrOpCount;
             if (!req.write) {
                 const auto it = msrs_.find(static_cast<std::uint32_t>(req.address));
                 rep.value = (it != msrs_.end()) ? it->second : 0u;
@@ -236,6 +266,7 @@ public:
             return rep;
         }
         if (req.space == Space::Memory) {
+            ++mmioOpCount;
             if (!req.write) {
                 const auto it = mmioRegs_.find(req.address);
                 rep.value = (it != mmioRegs_.end()) ? it->second : 0u;
@@ -254,8 +285,21 @@ public:
         return rep;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
-        return CpuIdReply{};
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        CpuIdReply r;
+        if (leaf == 0u && cpuidVendor_.size() == 12u) {
+            auto pack4 = [&](std::size_t off) -> std::uint32_t {
+                return static_cast<std::uint32_t>(static_cast<unsigned char>(cpuidVendor_[off + 0u])) |
+                       (static_cast<std::uint32_t>(static_cast<unsigned char>(cpuidVendor_[off + 1u])) << 8) |
+                       (static_cast<std::uint32_t>(static_cast<unsigned char>(cpuidVendor_[off + 2u])) << 16) |
+                       (static_cast<std::uint32_t>(static_cast<unsigned char>(cpuidVendor_[off + 3u])) << 24);
+            };
+            r.words[0] = 0x10u;
+            r.words[1] = pack4(0u);
+            r.words[3] = pack4(4u);
+            r.words[2] = pack4(8u);
+        }
+        return r;
     }
 
     Backend backend(Space) const override {
@@ -271,6 +315,11 @@ public:
     int intelSmbIoCount;
     int fchSmbIoCount;
     bool fchSmbForceBusError;
+    int ecIoOpCount;
+    int ecSmbMailboxCount;
+    int ecSmbAddr40Count;
+    int msrOpCount;
+    int mmioOpCount;
     std::uint32_t fchPciId = 0x80861234u;
     std::vector<std::uint32_t> svidBlocks;
     std::vector<std::pair<std::uint16_t, std::uint8_t> > ioWriteLog;
@@ -280,6 +329,13 @@ private:
     enum EcState { EcIdle, EcWaitReadAddr, EcWaitWriteAddr, EcWaitWriteVal };
 
     std::uint8_t readEcMuxed(std::uint8_t bank, std::uint8_t off) const {
+        if (!ecBank4Rails_.empty() && bank == 4u && off >= 0x17u && off <= 0x1eu) {
+            const std::uint8_t rail = getEcByte(4u, 0x02u);
+            const auto it = ecBank4Rails_.find(rail);
+            if (it != ecBank4Rails_.end()) {
+                return it->second[static_cast<std::size_t>(off - 0x17u)];
+            }
+        }
         if (vclampMuxEnabled && bank == 1u && off >= 0x81u && off <= 0x88u) {
             const std::uint8_t sel = getEcByte(1u, 0x80u);
             const auto it = vclampMux_.find(ecKey(sel, off));
@@ -307,6 +363,8 @@ private:
         const std::uint8_t addr = getEcByte(0u, 0x02u);
         const std::uint8_t reg  = getEcByte(0u, 0x03u);
         const std::uint8_t len  = getEcByte(0u, 0x24u);
+        ++ecSmbMailboxCount;
+        if (addr == 0x40u) ++ecSmbAddr40Count;
         if (ecSmbPresent_.count(addr) == 0u) {
             ecRam_[ecKey(0u, 0x01u)] = 0x81u; // Complete + NACK/err bit
             return;
@@ -447,6 +505,7 @@ private:
     void handleIoWrite(std::uint16_t port, std::uint8_t val) {
         ioWriteLog.push_back(std::make_pair(port, val));
         if (port == 0x66u) {
+            ++ecIoOpCount;
             ecCmd_ = val;
             ecObf_ = false;
             if (val == 0x80u) ecState_ = EcWaitReadAddr;
@@ -566,6 +625,8 @@ private:
     bool ecObf_;
     std::map<std::uint16_t, std::uint8_t> ecRam_;
     std::map<std::uint16_t, std::uint8_t> vclampMux_;
+    std::map<std::uint8_t, std::array<std::uint8_t, 8> > ecBank4Rails_;
+    std::string cpuidVendor_;
 
     std::set<std::uint8_t> ecSmbPresent_;
     std::map<std::uint8_t, std::uint8_t> ecSmbPage_;
@@ -696,6 +757,10 @@ void testCatalogAndDispatchGuards() {
         {"r9-vrm-monitor", "vrmread", "--unknown-flag"},
         {"r9-vrm-monitor", "vrmread", "extra-pos"},
         {"r9-vrm-monitor", "vrmread", "--vrm-type", "invalid"},
+        {"r9-vrm-monitor", "vrmread", "--mode", "bogus"},
+        {"r9-vrm-monitor", "vrmread-am5", "--mode", "bogus"},
+        {"r9-vrm-monitor", "vrmread-free", "--mode", "bogus"},
+        {"r9-vrm-monitor", "vrmread-ecram", "--mode", "bogus"},
         {"r9-vrm-monitor", "vrmread-free", "--loops", "0,5"},
         {"r9-vrm-monitor", "vrmread-free", "--loops", "0,1", "--names", "OnlyOne"},
         {"r9-vrm-monitor", "vrmread-ecram", "--rails", "0,1", "--names", "OnlyOne"},
@@ -703,8 +768,11 @@ void testCatalogAndDispatchGuards() {
         {"r9-board-vrm", "bogus"},
         {"r9-board-vrm", "asusvrm", "--apply"},
         {"r9-board-vrm", "asusvrm", "--amd", "--intel"},
+        {"r9-board-vrm", "vclamp", "--amd", "--intel"},
         {"r9-board-vrm", "vclamp", "--amd", "--arl"},
         {"r9-board-vrm", "vclamp", "--co-mitigator-mv", "100"},
+        {"r9-board-vrm", "vclamp", "--intel", "--co-mitigator-mv", "100", "--apply"},
+        {"r9-board-vrm", "vclamp", "--arl", "--co-mitigator-mv", "100", "--apply"},
         {"r9-board-vrm", "vclamp", "--vmin-mv", "900", "--ceil-low-mv", "1200", "--apply"},
         {"r9-board-vrm", "vlatch", "--start", "--stop", "--apply"},
         {"r9-board-vrm", "vlatch", "--apply"},
@@ -1539,18 +1607,19 @@ void testAmdAm5Asp2206AndFchSmb() {
     //   POUT 0x96 = 0x082D ((raw & 0x3ff) * 2 = 45 * 2 = 90 W; high bit tests mask!)
     //   TEMP 0x8D = 0x0030 (48 C)
     //   VIN  0x88 = 0xE0C0 (exp=-4, mant=192 -> 12000 mV)
-    //   IIN  0x89 = 0x0009 (9 A, standard PMBus LINEAR11; decoy 0x8E=35 C must be ignored in SafeHardwareWrite)
-    //   PIN  0x97 = 0x0064 (100 W, standard PMBus LINEAR11; decoy 0x93=7 must be ignored in SafeHardwareWrite)
+    //   MFR_READ_IIN_EST 0x8E = 0xE8A3 (MP2857 live Linear11: 163 * 2^-3 = 20.375 A)
+    //   MFR_READ_PIN_EST 0x93 = 0x181F (MP2857 live Linear11: 31 * 2^+3 = 248.0 W)
+    //   Standard PMBus 0x89 = 0xE801 (0.125 A noise floor) & 0x97 = 0x0002 (2 W noise floor)
     //   VOUT_CMD 0x21 = 201 (201 * 5 + 245 = 1250 mV for asusvrm)
     hw.setEcSmbWord(0x86u, 0u, 0x8bu, 0x0280u);
     hw.setEcSmbWord(0x86u, 0u, 0x8cu, 0xf0c8u);
     hw.setEcSmbWord(0x86u, 0u, 0x96u, 0x082du);
     hw.setEcSmbWord(0x86u, 0u, 0x8du, 0x0030u);
     hw.setEcSmbWord(0x86u, 0u, 0x88u, 0xe0c0u);
-    hw.setEcSmbWord(0x86u, 0u, 0x89u, 0x0009u);
-    hw.setEcSmbWord(0x86u, 0u, 0x97u, 0x0064u);
-    hw.setEcSmbWord(0x86u, 0u, 0x8eu, 0x0023u);
-    hw.setEcSmbWord(0x86u, 0u, 0x93u, 0x0007u);
+    hw.setEcSmbWord(0x86u, 0u, 0x89u, 0xe801u);
+    hw.setEcSmbWord(0x86u, 0u, 0x97u, 0x0002u);
+    hw.setEcSmbWord(0x86u, 0u, 0x8eu, 0xe8a3u);
+    hw.setEcSmbWord(0x86u, 0u, 0x93u, 0x181fu);
     hw.setEcSmbWord(0x86u, 0u, 0x21u, 201u);
 
     // Page 1 (VSOC):
@@ -1563,13 +1632,14 @@ void testAmdAm5Asp2206AndFchSmb() {
     hw.setEcSmbWord(0x86u, 1u, 0x96u, 0xf050u);
     hw.setEcSmbWord(0x86u, 1u, 0x8du, 0x002au);
 
-    // 1. vrmread --json: auto-detects AMD (isNvl=false), finds 0x0e (R8Vrm2206), ZERO 0xefa0 I/O
+    // 1. vrmread --json: auto-detects AMD (isNvl=false), finds 0x0e (R8Vrm2206), MP2857 0x8e/0x93 Linear11, ZERO 0xefa0 I/O
     {
         hw.intelSmbIoCount = 0;
         const std::string out = runCmd(hw, {"r9-vrm-monitor", "vrmread", "--json"}, 0, calls);
         assert(hw.intelSmbIoCount == 0);
         assert(hw.stopEcCount > 0 && hw.stopEcCount == hw.startEcCount);
         assertHas(out, "\"ok\":true");
+        assertHas(out, "\"execution_mode\":\"safe\"");
         assertHas(out, "\"vrm_code\":\"0x0e\"");
         assertHas(out, "\"name\":\"VCore\"");
         assertHas(out, "\"vout_mv\":1250");
@@ -1577,8 +1647,14 @@ void testAmdAm5Asp2206AndFchSmb() {
         assertHas(out, "\"pout_w\":90");
         assertHas(out, "\"temp_c\":48");
         assertHas(out, "\"vin_mv\":12000");
-        assertHas(out, "\"iin_a\":9");
-        assertHas(out, "\"pin_w\":100");
+        assertHas(out, "\"iin_a\":20.375");
+        assertHas(out, "\"pin_w\":248");
+
+        // --mode replay preserves ELF raw & 0x7ff (163 A, 31 W)
+        const std::string outRep = runCmd(hw, {"r9-vrm-monitor", "vrmread", "--mode", "replay", "--json"}, 0, calls);
+        assertHas(outRep, "\"execution_mode\":\"replay\"");
+        assertHas(outRep, "\"iin_a\":163");
+        assertHas(outRep, "\"pin_w\":31");
     }
 
     // 2. vrmread-am5 --json: dual-rail VCore (loop 0) + VSOC (loop 1), skips NACK'd VDDIO 0x60 cleanly, ZERO 0xefa0 I/O
@@ -1590,12 +1666,15 @@ void testAmdAm5Asp2206AndFchSmb() {
         assert(hw.fchSmbIoCount > 0);
         assert(hw.stopEcCount == hw.startEcCount);
         assertHas(out, "\"ok\":true");
+        assertHas(out, "\"execution_mode\":\"safe\"");
         assertHas(out, "\"vrm_code\":\"0x0e\"");
         assertHas(out, "\"vddio_model\":\"0x0000\"");
         assertHas(out, "\"name\":\"VCore\"");
         assertHas(out, "\"vout_mv\":1250");
         assertHas(out, "\"iout_a\":50");
         assertHas(out, "\"pout_w\":90");
+        assertHas(out, "\"iin_a\":20.375");
+        assertHas(out, "\"pin_w\":248");
         assertHas(out, "\"name\":\"VSOC\"");
         assertHas(out, "\"vout_mv\":1125");
         assertHas(out, "\"iout_a\":18");
@@ -1603,7 +1682,7 @@ void testAmdAm5Asp2206AndFchSmb() {
         assertHas(out, "\"temp_c\":42");
     }
 
-    // 2b. Live ASP2206 Page 1 (VSOC) READ_POUT 0x1821 -> 16.5 W & 0x181C -> 14.0 W (NOT 264 W / 224 W!)
+    // 2b. Live ASP2206 Page 1 (VSOC) READ_POUT 0x1821 -> 16.5 W (safe) vs 264 W (replay) & 0x181C -> 14.0 W
     {
         hw.setEcSmbWord(0x86u, 1u, 0x96u, 0x1821u);
         const std::string out1821 = runCmd(hw, {"r9-vrm-monitor", "vrmread-am5", "--json"}, 0, calls);
@@ -1611,6 +1690,10 @@ void testAmdAm5Asp2206AndFchSmb() {
         assertHas(out1821, "\"name\":\"VSOC\"");
         assertHas(out1821, "\"pout_w\":16.5");
         assertHas(out1821, "\"16.5w\"");
+
+        const std::string out1821Rep = runCmd(hw, {"r9-vrm-monitor", "vrmread-am5", "--mode", "replay", "--json"}, 0, calls);
+        assertHas(out1821Rep, "\"execution_mode\":\"replay\"");
+        assertHas(out1821Rep, "\"pout_w\":264");
 
         hw.setEcSmbWord(0x86u, 1u, 0x96u, 0x181cu);
         const std::string out181c = runCmd(hw, {"r9-vrm-monitor", "vrmread-am5", "--json"}, 0, calls);
@@ -1621,6 +1704,40 @@ void testAmdAm5Asp2206AndFchSmb() {
 
         // Restore 0xF050 (20 W) for subsequent sub-checks.
         hw.setEcSmbWord(0x86u, 1u, 0x96u, 0xf050u);
+    }
+
+    // 2c. R15: bare `vrmread-free --json` (NO --vrm-type!) auto-probes AMD AM5 ASP2206 -> 0x0e / 0x089e,
+    //     returns 2 loops (VCore + VSOC) with exact 20.375 A / 248 W and ZERO touches to 0x40 or 0xefa0!
+    {
+        hw.resetOpCounters();
+        const std::string outFreeAuto = runCmd(hw, {"r9-vrm-monitor", "vrmread-free", "--json"}, 0, calls);
+        assert(hw.intelSmbIoCount == 0);
+        assert(hw.ecSmbAddr40Count == 0);
+        assert(hw.stopEcCount == hw.startEcCount);
+        assertHas(outFreeAuto, "\"ok\":true");
+        assertHas(outFreeAuto, "\"execution_mode\":\"safe\"");
+        assertHas(outFreeAuto, "\"vrm_code\":\"0x0e\"");
+        assertHas(outFreeAuto, "\"models\":[\"0x089e\",\"0x089e\"]");
+        assertHas(outFreeAuto, "\"channel_count\":2");
+        assertHas(outFreeAuto, "\"name\":\"Loop0\"");
+        assertHas(outFreeAuto, "\"vout_mv\":1250");
+        assertHas(outFreeAuto, "\"iin_a\":20.375");
+        assertHas(outFreeAuto, "\"pin_w\":248");
+        assertHas(outFreeAuto, "\"name\":\"Loop1\"");
+        assertHas(outFreeAuto, "\"vout_mv\":1125");
+        assertHas(outFreeAuto, "\"pout_w\":20");
+
+        // Empty EC-SMB mock -> clean -ENODEV (exit 3) with ZERO blind 0x40 telemetry reads!
+        MockD04HardwareBackend emptyHw;
+        emptyHw.setPciReg(0u, 0u, 0u, 0x00u, 0x14d81022u);
+        emptyHw.resetOpCounters();
+        const std::string outMiss = runCmd(emptyHw, {"r9-vrm-monitor", "vrmread-free", "--json"}, 3, calls);
+        assertHas(outMiss, "\"ok\":false");
+        assertHas(outMiss, "\"error\":-19");
+        assertHas(outMiss, "auto-probe missed");
+        assert(emptyHw.intelSmbIoCount == 0);
+        // On AMD empty bus, checkVrm probes 0x40 once (Miss), NEVER performs telemetry reads after Miss!
+        assert(emptyHw.ecSmbAddr40Count <= 1);
     }
 
     // 3. vrmread-am5 --json when FCH-SMB returns 0xFF (BusError): MUST still return VCore + VSOC cleanly!
@@ -1638,7 +1755,7 @@ void testAmdAm5Asp2206AndFchSmb() {
         assertHas(out, "\"vout_mv\":1125");
     }
 
-    // 4. Explicit --vrm-type vrm2206 / asp2206 & --vrm-addr override (0x88) + zero-mantissa LINEAR11 guard
+    // 4. Explicit --vrm-type vrm2206 / asp2206 & --vrm-addr override (0x88) + 0x8e=0/0x93=0 fallback to 0x89/0x97
     {
         hw.setEcSmbByte(0x88u, 0u, 0x20u, 0x17u);
         hw.setEcSmbWord(0x88u, 0u, 0x8bu, 0x0260u); // 608 * 2^-9 * 1000 = 1187.5 mV
@@ -1646,10 +1763,10 @@ void testAmdAm5Asp2206AndFchSmb() {
         hw.setEcSmbWord(0x88u, 0u, 0x96u, 0x0023u); // 35 * 2 = 70 W
         hw.setEcSmbWord(0x88u, 0u, 0x8du, 0x002bu); // 43 C
         hw.setEcSmbWord(0x88u, 0u, 0x88u, 0xe0c0u); // 12000 mV
-        hw.setEcSmbWord(0x88u, 0u, 0x89u, 0x0006u); // 6 A (PMBus READ_IIN)
-        hw.setEcSmbWord(0x88u, 0u, 0x97u, 0x004bu); // 75 W (PMBus READ_PIN)
-        hw.setEcSmbWord(0x88u, 0u, 0x8eu, 0x0023u); // decoy 35 C (READ_TEMPERATURE_2)
-        hw.setEcSmbWord(0x88u, 0u, 0x93u, 0x0007u); // decoy vendor reg
+        hw.setEcSmbWord(0x88u, 0u, 0x89u, 0x0006u); // 6 A (PMBus READ_IIN fallback)
+        hw.setEcSmbWord(0x88u, 0u, 0x97u, 0x004bu); // 75 W (PMBus READ_PIN fallback)
+        hw.setEcSmbWord(0x88u, 0u, 0x8eu, 0x0000u); // 0x8e==0 -> triggers fallback to 0x89
+        hw.setEcSmbWord(0x88u, 0u, 0x93u, 0x0000u); // 0x93==0 -> triggers fallback to 0x97
         hw.setEcSmbWord(0x88u, 1u, 0x8bu, 0x025eu); // ~1183.6 mV
         hw.setEcSmbWord(0x88u, 1u, 0x8cu, 0xe0c2u); // ~12.125 A
         hw.setEcSmbWord(0x88u, 1u, 0x96u, 0x00e0u); // ASP2206 Page 1 1/16 W -> 224/16 = 14 W
@@ -1680,6 +1797,149 @@ void testAmdAm5Asp2206AndFchSmb() {
         assert(hw.intelSmbIoCount == 0);
         assertHas(outFree, "\"vout_mv\":1187.5");
         assertHas(outFree, "\"pout_w\":14");
+    }
+
+    // 4b. R15: vrmread-ecram ASP2206 Bank 4 pout_w modular unwrap (AMD+0x86 MFR=0x02 vs replay vs Intel/missing 0x86)
+    {
+        hw.setEcBank4Rail(0u, 64u, 176u, 1199u, 80u);  // 212 W wrapped -> 80
+        hw.setEcBank4Rail(1u, 34u, 12u, 1253u, 248u);  // 15.5 W -> 248
+        const std::string outWrap1 = runCmd(hw, {
+            "r9-vrm-monitor", "vrmread-ecram", "--rails", "0,1", "--names", "VCore,VSOC", "--json"
+        }, 0, calls);
+        assertHas(outWrap1, "\"asp2206_ecram_pout_unwrap\":true");
+        assertHas(outWrap1, "\"ASP2206-ECRAM-POUT-WRAP\"");
+        assertHas(outWrap1, "\"pout_w\":212");
+        assertHas(outWrap1, "\"212w\"");
+        assertHas(outWrap1, "\"pout_w\":15.5");
+        assertHas(outWrap1, "\"15.5w\"");
+
+        // Rail 1 raw=0 (16.0 W exact wrap!)
+        hw.setEcBank4Rail(1u, 35u, 12u, 1253u, 0u);
+        const std::string outWrap0 = runCmd(hw, {
+            "r9-vrm-monitor", "vrmread-ecram", "--rails", "0,1", "--names", "VCore,VSOC", "--json"
+        }, 0, calls);
+        assertHas(outWrap0, "\"asp2206_ecram_pout_unwrap\":true");
+        assertHas(outWrap0, "\"pout_w\":16");
+        assertHas(outWrap0, "\"16w\"");
+
+        // --mode replay preserves raw BE16 verbatim (80 / 0) with quirk tag and unwrap=false!
+        const std::string outRep = runCmd(hw, {
+            "r9-vrm-monitor", "vrmread-ecram", "--rails", "0,1", "--names", "VCore,VSOC", "--mode", "replay", "--json"
+        }, 0, calls);
+        assertHas(outRep, "\"execution_mode\":\"replay\"");
+        assertHas(outRep, "\"asp2206_ecram_pout_unwrap\":false");
+        assertHas(outRep, "\"ASP2206-ECRAM-POUT-WRAP\"");
+        assertHas(outRep, "\"pout_w\":80");
+        assertHas(outRep, "\"pout_w\":0");
+
+        // Intel host or missing 0x86 -> raw BE16 untouched & asp2206_ecram_pout_unwrap: false!
+        hw.setPciReg(0u, 0u, 0u, 0x00u, 0x12348086u);
+        const std::string outIntel = runCmd(hw, {
+            "r9-vrm-monitor", "vrmread-ecram", "--rails", "0,1", "--names", "VCore,VSOC", "--json"
+        }, 0, calls);
+        assertHas(outIntel, "\"asp2206_ecram_pout_unwrap\":false");
+        assertHas(outIntel, "\"pout_w\":80");
+        assertHas(outIntel, "\"pout_w\":0");
+        hw.setPciReg(0u, 0u, 0u, 0x00u, 0x14d81022u);
+
+        hw.removeEcSmbDevice(0x86u);
+        const std::string outNo86 = runCmd(hw, {
+            "r9-vrm-monitor", "vrmread-ecram", "--rails", "0,1", "--names", "VCore,VSOC", "--json"
+        }, 0, calls);
+        assertHas(outNo86, "\"asp2206_ecram_pout_unwrap\":false");
+        assertHas(outNo86, "\"pout_w\":80");
+        hw.setEcSmbBlock(0x86u, 0u, 0x99u, std::vector<std::uint8_t>(1u, 0x02u));
+        hw.clearEcBank4Rails();
+    }
+
+    // 4c. R15: vclamp AMD PCI auto-detection (no --amd -> is_amd:true, Bank 3 0x36/37, --dynamic bank1_base=0x12,
+    //     --intel override, CO mitigator on AMD vs Intel rejection)
+    {
+        hw.setEcBe16(3u, 0x36u, 480u); // AMD VMax = 480 * 6.25 = 3000 mV
+        hw.setEcBe16(3u, 0x38u, 160u); // AMD VMin = 1000 mV (Intel VMax = 1000 mV)
+        hw.setEcBe16(3u, 0x3au, 16u);  // AMD CO = 100 mV (Intel VMin = 100 mV)
+        const std::string outAuto = runCmd(hw, {"r9-board-vrm", "vclamp", "--json"}, 0, calls);
+        assertHas(outAuto, "\"is_amd\":true");
+        assertHas(outAuto, "\"is_amd_auto_detected\":true");
+        assertHas(outAuto, "\"vmax_mv\":3000");
+        assertHas(outAuto, "\"vmin_mv\":1000");
+        assertHas(outAuto, "\"co_mitigator_mv\":100");
+
+        const std::string outDynAuto = runCmd(hw, {"r9-board-vrm", "vclamp", "--dynamic", "--json"}, 0, calls);
+        assertHas(outDynAuto, "\"is_amd\":true");
+        assertHas(outDynAuto, "\"is_amd_auto_detected\":true");
+        assertHas(outDynAuto, "\"bank1_base\":\"0x12\"");
+
+        const std::string outIntelOv = runCmd(hw, {"r9-board-vrm", "vclamp", "--intel", "--json"}, 0, calls);
+        assertHas(outIntelOv, "\"is_amd\":false");
+        assertHas(outIntelOv, "\"is_amd_auto_detected\":false");
+        assertHas(outIntelOv, "\"vmax_mv\":1000");
+        assertHas(outIntelOv, "\"vmin_mv\":100");
+
+        // Auto-detected AMD allows --co-mitigator-mv --apply without explicit --amd!
+        const std::string outCoAmd = runCmd(hw, {
+            "r9-board-vrm", "vclamp", "--co-mitigator-mv", "125", "--apply", "--json"
+        }, 0, calls);
+        assertHas(outCoAmd, "\"applied\":true");
+        assertHas(outCoAmd, "\"is_amd\":true");
+        assert(hw.getEcBe16(3u, 0x3au) == 20u);
+
+        // On Intel host (PCI 0:0:0 = 0x8086), bare vclamp reports is_amd:false & is_amd_auto_detected:false,
+        // and --co-mitigator-mv --apply without --amd fails cleanly (0 EC ops!)
+        hw.setPciReg(0u, 0u, 0u, 0x00u, 0x12348086u);
+        const std::string outBareIntel = runCmd(hw, {"r9-board-vrm", "vclamp", "--json"}, 0, calls);
+        assertHas(outBareIntel, "\"is_amd\":false");
+        assertHas(outBareIntel, "\"is_amd_auto_detected\":false");
+        hw.resetOpCounters();
+        const std::string outCoIntel = runCmd(hw, {
+            "r9-board-vrm", "vclamp", "--co-mitigator-mv", "125", "--apply", "--json"
+        }, 2, calls);
+        assertHas(outCoIntel, "\"ok\":false");
+        assert(hw.ecIoOpCount == 0);
+        hw.setPciReg(0u, 0u, 0u, 0x00u, 0x14d81022u);
+        const std::string outExplicitAmd = runCmd(hw, {"r9-board-vrm", "vclamp", "--amd", "--json"}, 0, calls);
+        assertHas(outExplicitAmd, "\"is_amd\":true");
+        assertHas(outExplicitAmd, "\"is_amd_auto_detected\":false");
+    }
+
+    // 4d. R15: D04 Intel-only live guards on AuthenticAMD CPUID (adl-mb, arl-mb, nvl-mb, explicit vrm3701)
+    {
+        hw.setCpuidVendor("AuthenticAMD");
+        const std::vector<std::vector<std::string> > amdRefused = {
+            {"r9-board-vrm", "adl-mb", "--json"},
+            {"r9-board-vrm", "adl-mb", "--vcore-mv", "1300", "--apply", "--json"},
+            {"r9-board-vrm", "arl-mb", "--json"},
+            {"r9-board-vrm", "arl-mb", "--1v8-soc-mv", "1900", "--apply", "--json"},
+            {"r9-board-vrm", "nvl-mb", "--json"},
+            {"r9-board-vrm", "nvl-mb", "--tuners", "--json"},
+            {"r9-board-vrm", "nvl-mb", "--vrm-module", "--json"},
+            {"r9-board-vrm", "nvl-mb", "--vzedc", "--json"},
+            {"r9-board-vrm", "nvl-mb", "--vcore-mv", "1300", "--apply", "--json"},
+            {"r9-vrm-monitor", "vrmread", "--vrm-type", "vrm3701", "--json"},
+            {"r9-vrm-monitor", "vrmread", "--vrm-type", "vrm3701-nvl", "--json"},
+            {"r9-vrm-monitor", "vrmread-free", "--vrm-type", "vrm3701", "--json"},
+            {"r9-vrm-monitor", "vrmread-free", "--vrm-type", "vrm3701-nvl", "--json"},
+            {"r9-vrm-monitor", "vrmread-free", "--models", "0x0e76,0x0e76", "--json"},
+            {"r9-board-vrm", "asusvrm", "--vrm-type", "vrm3701", "--json"},
+            {"r9-board-vrm", "heavy-dos", "--vrm-type", "vrm3701", "--json"}
+        };
+        for (std::size_t i = 0; i < amdRefused.size(); ++i) {
+            hw.resetOpCounters();
+            const std::string out = runCmd(hw, amdRefused[i], 3, calls);
+            assertHas(out, "\"ok\":false");
+            assertHas(out, "\"error\":-19");
+            assertHas(out, "\"cpu_vendor\":\"AuthenticAMD\"");
+            assert(hw.ecIoOpCount == 0);
+            assert(hw.ecSmbMailboxCount == 0);
+            assert(hw.intelSmbIoCount == 0);
+            assert(hw.fchSmbIoCount == 0);
+            assert(hw.msrOpCount == 0);
+            assert(hw.mmioOpCount == 0);
+        }
+        // AMD-native commands MUST still work cleanly on AuthenticAMD!
+        const std::string okAmdFree = runCmd(hw, {"r9-vrm-monitor", "vrmread-free", "--json"}, 0, calls);
+        assertHas(okAmdFree, "\"vrm_code\":\"0x0e\"");
+        hw.setCpuidVendor("");
     }
 
     // 5. asusvrm on AMD AM5 auto-detects 0x0e (isNvl=false), emits is_amd:true without --amd,

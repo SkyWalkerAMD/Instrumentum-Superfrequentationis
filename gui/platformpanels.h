@@ -14,6 +14,7 @@ class QCheckBox;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
+class QPushButton;
 class QTableWidget;
 class QTabWidget;
 class QComboBox;
@@ -47,7 +48,8 @@ public:
     bool loadShaperConfiguration(const QString &path, const QString &mp5Path = QString(),
                                  const QString &hostPath = QString());
 private:
-    void submit(bool probeOnly);
+    enum class SmuAction { Probe, Read, Send };
+    void submit(SmuAction action);
     void readTopology();
     void readTopologyCatalog();
     void compareTopologyRecord();
@@ -105,6 +107,8 @@ private:
     QString coreStatusSummary_;
     QString coreStatusLookupSummary_;
     unsigned curveRevision_ = 0;
+    QPushButton *shaperApply_ = nullptr, *allCurveApply_ = nullptr, *pboFmaxApply_ = nullptr;
+    QPushButton *pboLimitApply_ = nullptr, *ocModeApply_ = nullptr, *pboScalarApply_ = nullptr;
     QComboBox *profile_, *command_;
     QLabel *status_;
     QTableWidget *table_;

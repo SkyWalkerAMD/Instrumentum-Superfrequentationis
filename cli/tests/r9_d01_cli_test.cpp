@@ -83,8 +83,12 @@ public:
 
     unsigned ioOps = 0;
     unsigned memOps = 0;
+    unsigned pciOps = 0;
     unsigned intelMbSmbIoOps = 0;
     unsigned amdFchSmbIoOps = 0;
+    bool mockAmdCpu = false;
+    bool mockIntelCpu = false;
+    unsigned cpuidOps = 0;
 
     static std::uint16_t ecKey(std::uint8_t bank, std::uint8_t off) {
         return static_cast<std::uint16_t>((static_cast<unsigned>(bank) << 8) | off);
@@ -107,9 +111,23 @@ public:
 
     Backend backend(Space) const override { return Backend::Module; }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        ++cpuidOps;
         CpuIdReply r;
         r.error = 0;
+        if (leaf == 0u) {
+            if (mockAmdCpu) {
+                r.words[0] = 0x10u;
+                r.words[1] = 0x68747541u; // "Auth"
+                r.words[3] = 0x69746e65u; // "enti"
+                r.words[2] = 0x444d4163u; // "cAMD"
+            } else if (mockIntelCpu) {
+                r.words[0] = 0x20u;
+                r.words[1] = 0x756e6547u; // "Genu"
+                r.words[3] = 0x49656e69u; // "ineI"
+                r.words[2] = 0x6c65746eu; // "ntel"
+            }
+        }
         return r;
     }
 
@@ -128,6 +146,7 @@ public:
             return rep;
         }
         if (req.space == Space::Pci && enablePciMock) {
+            ++pciOps;
             if (!req.write && req.bus == 0u && req.device == 0u && req.function == 0u && req.address == 0x00u) {
                 rep.value = pciHostId;
                 return rep;
@@ -1382,6 +1401,120 @@ void testOfflineCapturesZeroFactory() {
     std::remove(vrmCap.c_str());
 }
 
+// ---------------------------------------------------------------------------
+// Test 5: Intel-Only Live -ENODEV Guards on AuthenticAMD (D01)
+//   - r9-nvl-mb3-i2c (all 5 subcommands) -> -ENODEV, 0 PCI/MMIO/IO/EC-SMB ops
+//   - r9-nvl-mb3-ecsmb (all 5 subcommands) -> -ENODEV, 0 PCI/MMIO/IO/EC-SMB ops
+//   - r9-dram-rgb --bus nvl-i2c (probe/apply/dark) -> -ENODEV, 0 ops
+//   - AMD-valid commands (dram-rgb auto/amd-fch-smb, mount-compass,
+//     force-sensor, gpt-mb) continue working 100% on AuthenticAMD!
+// ---------------------------------------------------------------------------
+void testIntelOnlyAmdGuards() {
+    const std::string vroPath = makeTempPath("amd_guard.vro");
+    writeTextFile(
+        vroPath,
+        "1200,\n1100,\n770,\n770,\n3,\n1250,\n1800,\n1800,\n1800,\n1800,\n1100,\n1800,\n850,\n1250,\n");
+
+    // 1. AuthenticAMD host: Intel-only live commands cleanly fail -ENODEV (-19) with ZERO HW ops
+    {
+        D01MockHardwareBackend hw;
+        hw.mockAmdCpu = true;
+        hw.enablePciMock = true;
+        hw.pciHostId = 0x14d81022u;
+        hw.pciFchSmbId = 0x790b1022u;
+        hw.enableAmdFchSmb = true;
+        seedNvlMode3(hw);
+
+        const std::vector<std::vector<std::string>> intelOnlyLiveCmds = {
+            {"r9-nvl-mb3-i2c", "refresh"},
+            {"r9-nvl-mb3-i2c", "apply-voltages", "--vcore", "1250", "--apply"},
+            {"r9-nvl-mb3-i2c", "apply-tuning", "--vcore-ll", "4", "--apply"},
+            {"r9-nvl-mb3-i2c", "save-vro"},
+            {"r9-nvl-mb3-i2c", "load-vro", "--file", vroPath, "--apply"},
+            {"r9-nvl-mb3-ecsmb", "refresh"},
+            {"r9-nvl-mb3-ecsmb", "apply-voltages", "--vcore", "1250", "--apply"},
+            {"r9-nvl-mb3-ecsmb", "apply-tuning", "--vcore-ll", "4", "--apply"},
+            {"r9-nvl-mb3-ecsmb", "save-vro"},
+            {"r9-nvl-mb3-ecsmb", "load-vro", "--file", vroPath, "--apply"},
+            {"r9-dram-rgb", "probe", "--bus", "nvl-i2c"},
+            {"r9-dram-rgb", "apply", "--bus", "nvl-i2c", "--r", "10", "--g", "20", "--b", "30", "--apply"},
+            {"r9-dram-rgb", "dark", "--bus", "nvl-i2c", "--apply"}
+        };
+
+        for (std::size_t i = 0; i < intelOnlyLiveCmds.size(); ++i) {
+            hw.ioOps = 0u;
+            hw.memOps = 0u;
+            hw.pciOps = 0u;
+            hw.cpuidOps = 0u;
+            unsigned calls = 0u;
+            const std::string out = runCmd(hw, intelOnlyLiveCmds[i], 3, &calls);
+            assert(calls == 1u);
+            assert(out.find("\"ok\":false") != std::string::npos);
+            assert(out.find("\"error\":-19") != std::string::npos);
+            assert(out.find("\"hardware_accessed\":false") != std::string::npos);
+            assert(out.find("AuthenticAMD") != std::string::npos);
+            assert(hw.cpuidOps >= 1u);
+            assert(hw.ioOps == 0u);
+            assert(hw.memOps == 0u);
+            assert(hw.pciOps == 0u);
+        }
+
+        // Offline --capture on Intel-only commands still works on AMD with ZERO factory calls
+        const std::string nvlCap = makeTempPath("amd_guard_nvl_cap.json");
+        writeTextFile(
+            nvlCap,
+            "{\"schema\":1,\"board\":\"nvl\",\"pci_vendor\":32902,\"action\":\"nvl-mb3-refresh\",\"inputs\":{"
+            "\"mode\":3,\"policy\":\"safe\","
+            "\"vrm3701\":{\"p0_cf\":2048,\"p0_21\":191,\"p1_cf\":2048,\"p1_21\":151,"
+            "\"p2_cf\":2048,\"p2_21\":171,\"p51_02\":120,\"p55_02\":217,\"p52_64\":50,\"p56_64\":25},"
+            "\"aux\":{\"0x20_1\":131,\"0x20_2\":133,\"0x20_3\":5,\"0x22_1\":0,\"0x22_2\":0,"
+            "\"0x22_3\":0,\"0x2a_1\":0,\"0x2a_2\":0,\"0x2a_3\":0}}}\n");
+        unsigned calls = 99u;
+        const std::string capOut = runCmd(hw, {"r9-nvl-mb3-i2c", "refresh", "--capture", nvlCap}, 0, &calls);
+        assert(calls == 0u);
+        assert(capOut.find("\"offline\":true") != std::string::npos);
+        std::remove(nvlCap.c_str());
+
+        // AMD-safe D01 commands STILL work 100% with AuthenticAMD CPUID active!
+        hw.amdFchPresent.insert(0xA2u);
+        hw.amdFchPresent.insert(0xE2u);
+        const std::string dramAuto = runCmd(hw, {"r9-dram-rgb", "probe"}, 0);
+        assert(dramAuto.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+        const std::string dramFch = runCmd(hw, {"r9-dram-rgb", "probe", "--bus", "amd-fch-smb"}, 0);
+        assert(dramFch.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+
+        for (std::uint8_t off = 0x0bu; off <= 0x12u; ++off) {
+            hw.ecRam[D01MockHardwareBackend::ecKey(2, off)] = 42u;
+        }
+        const std::string mcOut = runCmd(hw, {"r9-mount-compass", "poll"}, 0);
+        assert(mcOut.find("\"ok\":true") != std::string::npos);
+
+        hw.ecRam[D01MockHardwareBackend::ecKey(3, 0x00u)] = 0x03u;
+        hw.ecRam[D01MockHardwareBackend::ecKey(3, 0x01u)] = 0x40u;
+        const std::string fsOut = runCmd(hw, {"r9-force-sensor", "poll"}, 0);
+        assert(fsOut.find("\"ok\":true") != std::string::npos);
+
+        hw.ecSmbWords[D01MockHardwareBackend::ecSmbKey(0, 0x42, 0, 0x5f)] = 0x0200u;
+        hw.ecSmbWords[D01MockHardwareBackend::ecSmbKey(0, 0x42, 0, 0x21)] = 240u;
+        hw.ecSmbWords[D01MockHardwareBackend::ecSmbKey(0, 0x48, 0, 0x62)] = 0x5007u;
+        hw.ecSmbWords[D01MockHardwareBackend::ecSmbKey(0, 0x48, 0, 0x21)] = 171u;
+        const std::string gptOut = runCmd(hw, {"r9-gpt-mb", "refresh"}, 0);
+        assert(gptOut.find("\"vcore_mv\":1200") != std::string::npos);
+    }
+
+    // 2. GenuineIntel host: Intel-only NVL MB3 I2C refresh succeeds normally
+    {
+        D01MockHardwareBackend hw;
+        hw.mockIntelCpu = true;
+        seedNvlMode3(hw);
+        const std::string okOut = runCmd(hw, {"r9-nvl-mb3-i2c", "refresh"}, 0);
+        assert(okOut.find("\"vcore_mv\":1200") != std::string::npos);
+        assert(hw.memOps > 0u);
+    }
+
+    std::remove(vroPath.c_str());
+}
+
 } // namespace
 
 int main() {
@@ -1396,6 +1529,7 @@ int main() {
     testLiveAm5Tuners();
     testLiveTr5Vrm0AndVrm1();
     testOfflineCapturesZeroFactory();
+    testIntelOnlyAmdGuards();
     // SA-09 regression: r9ErrnoMessage(INT_MIN) must not invoke signed negation UB.
     assert(!r9ErrnoMessage(std::numeric_limits<int>::min()).empty());
     assert(!r9ErrnoMessage(-EINVAL).empty());

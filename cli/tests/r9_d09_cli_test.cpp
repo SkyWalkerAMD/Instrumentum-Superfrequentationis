@@ -106,20 +106,46 @@ public:
     int lastWrittenRingRatio = 0;
 
     std::size_t writeCount = 0u;
+    std::size_t totalHwOps = 0u;
+    std::size_t pciOpCount = 0u;
+    std::size_t msrOpCount = 0u;
+    std::size_t mmioOpCount = 0u;
+    std::size_t cpuidCount = 0u;
     std::size_t nvlTurboSetCount = 0u;
     std::size_t nvlTurboCommitSeen = 0u;
+    CpuIdReply cpuidLeaf0;
+
+    void setAuthenticAmd() {
+        cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf0.words[0] = 0x00000010u;
+        cpuidLeaf0.words[1] = 0x68747541u; // "Auth"
+        cpuidLeaf0.words[2] = 0x444d4163u; // "cAMD"
+        cpuidLeaf0.words[3] = 0x69746e65u; // "enti"
+    }
+
+    void setGenuineIntel() {
+        cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf0.words[0] = 0x00000020u;
+        cpuidLeaf0.words[1] = 0x756e6547u; // "Genu"
+        cpuidLeaf0.words[2] = 0x6c65746eu; // "ntel"
+        cpuidLeaf0.words[3] = 0x49656e69u; // "ineI"
+    }
 
     Backend backend(Space) const override { return Backend::Module; }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        ++cpuidCount;
+        if (leaf == 0u) return cpuidLeaf0;
         return CpuIdReply();
     }
 
     Reply execute(const Request &req) override {
         Reply rep;
+        ++totalHwOps;
         if (req.write) ++writeCount;
 
         if (req.space == Space::Pci) {
+            ++pciOpCount;
             const std::uint16_t off = static_cast<std::uint16_t>(req.address & 0xffffu);
             if (req.write) {
                 pciHost[off] = static_cast<std::uint32_t>(req.value & 0xffffffffu);
@@ -131,6 +157,7 @@ public:
         }
 
         if (req.space == Space::Memory) {
+            ++mmioOpCount;
             if (req.write) {
                 mmio[req.address] = req.value;
             } else {
@@ -141,6 +168,7 @@ public:
         }
 
         if (req.space == Space::Msr) {
+            ++msrOpCount;
             const std::uint32_t reg = static_cast<std::uint32_t>(req.address & 0xffffffffu);
             if (req.write) {
                 if (reg == 0x150u) {
@@ -992,6 +1020,89 @@ void testVfCurveTraceAndOcGate() {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Test 6: AuthenticAMD Live Host Refusal (-ENODEV + 0 MSR/PCI/MMIO Ops)
+// ---------------------------------------------------------------------------
+void testAuthenticAmdEnodevGuards() {
+    MockD09Hardware amdHw;
+    amdHw.setAuthenticAmd();
+    // Simulate physical AMD host: PCI 0:0:0+0xE8 == 0x00000000 (previously caused
+    // silent-bogus rc=0 on default `oc-gate` NVL!).
+    amdHw.pciHost[0xe8u] = 0u;
+
+    auto assertAmdEnodev = [&](const std::vector<std::string> &argv) {
+        const std::size_t opsBefore = amdHw.totalHwOps;
+        const std::size_t pciBefore = amdHw.pciOpCount;
+        const std::size_t msrBefore = amdHw.msrOpCount;
+        const std::size_t mmioBefore = amdHw.mmioOpCount;
+        const std::size_t wrBefore = amdHw.writeCount;
+        const RunOut r = runCmd(amdHw, argv);
+        assert(r.code == 3);
+        assert(r.json.at("error").text == std::to_string(-ENODEV));
+        assert(r.json.at("error_message").text.find("AuthenticAMD") != std::string::npos);
+        assert(r.json.at("data").at("cpu_vendor").text == "AuthenticAMD");
+        assert(r.json.at("data").at("hardware_accessed").text == "false");
+        assert(amdHw.totalHwOps == opsBefore);
+        assert(amdHw.pciOpCount == pciBefore);
+        assert(amdHw.msrOpCount == msrBefore);
+        assert(amdHw.mmioOpCount == mmioBefore);
+        assert(amdHw.writeCount == wrBefore);
+    };
+
+    // 1. Regression for silent-bogus `oc-gate` (default nvl) AND `--gen arl --read-octvb-support`
+    assertAmdEnodev({"r9-octvb-vf", "oc-gate"});
+    assertAmdEnodev({"r9-octvb-vf", "oc-gate", "--gen", "arl", "--read-octvb-support"});
+    assertAmdEnodev({"r9-octvb-vf", "oc-gate", "--capid0b", "0x20000000", "--read-bclk", "--read-acdc-ll"});
+
+    // 2. All remaining 8 live subcommands (including vf-curve --launch-check --gen nvl)
+    assertAmdEnodev({"r9-octvb-vf", "octvb-read"});
+    assertAmdEnodev({"r9-octvb-vf", "octvb-read", "--gen", "nvl", "--read-bclk", "--read-nvl-trl"});
+    assertAmdEnodev({"r9-octvb-vf", "octvb-write", "--apply", "--gen", "adl", "--rows", "70:1:90:1"});
+    assertAmdEnodev({"r9-octvb-vf", "octvb-boost", "--apply", "--gen", "adl", "--kind", "plus1"});
+    assertAmdEnodev({"r9-octvb-vf", "vf-read", "--gen", "adl", "--domain", "0", "--read-telemetry"});
+    assertAmdEnodev({"r9-octvb-vf", "vf-read", "--gen", "nvl", "--domain", "2", "--tile", "0"});
+    assertAmdEnodev({"r9-octvb-vf", "vf-write", "--apply", "--gen", "adl", "--domain", "0", "--row", "0", "--offset-mv", "-25"});
+    assertAmdEnodev({"r9-octvb-vf", "diesense-propose", "--gen", "adl", "--llc-level", "4", "--row", "0", "--target-mv", "1280"});
+    assertAmdEnodev({"r9-octvb-vf", "vf-curve", "--launch-check", "--gen", "nvl"});
+    assertAmdEnodev({"r9-octvb-vf", "vf-curve", "--apply", "--gen", "adl", "--ratios", "48,50"});
+    assertAmdEnodev({"r9-octvb-vf", "vf-curve", "--apply", "--gen", "nvl", "--ratios", "48,50"});
+    assertAmdEnodev({"r9-octvb-vf", "vf-trace", "--gen", "adl", "--cpu", "0", "--samples", "1"});
+    assertAmdEnodev({"r9-octvb-vf", "vf-trace", "--gen", "nvl", "--cpu", "0", "--samples", "1"});
+    assert(amdHw.totalHwOps == 0u && amdHw.pciOpCount == 0u && amdHw.msrOpCount == 0u && amdHw.mmioOpCount == 0u);
+    assert(amdHw.cpuidCount > 0u);
+
+    // 3. Offline paths & --apply gates still execute BEFORE hw.acquire() (0 factory calls!)
+    const RunOut noApply = runCmd(amdHw, {"r9-octvb-vf", "vf-write", "--row", "0", "--offset-mv", "-25"});
+    assert(noApply.code == 2 && noApply.factoryCalls == 0u);
+
+    const RunOut offDs = runCmd(amdHw, {
+        "r9-octvb-vf", "diesense-propose",
+        "--vf-points", "1:45:0;2:55:0",
+        "--llc-level", "4", "--ac-ll-mohm", "0.5", "--dc-ll-mohm", "0.98",
+        "--row", "1", "--target-mv", "1280"
+    });
+    assert(offDs.code == 0 && offDs.factoryCalls == 0u && amdHw.totalHwOps == 0u);
+
+    TempCaptureFile gateCap(
+        "{\"capid0b\":\"0x20000000\",\"msr_194\":\"0x00000000\",\"msr_195\":\"0x00000018\","
+        "\"octvb_supported\":true,\"oc_misc_config\":\"0x00000000\"}");
+    const RunOut offGate = runCmd(amdHw, {"r9-octvb-vf", "oc-gate", "--capture", gateCap.path()});
+    assert(offGate.code == 0 && offGate.factoryCalls == 0u && amdHw.totalHwOps == 0u);
+
+    // 4. Positive control: GenuineIntel CPUID works cleanly on oc-gate & vf-trace
+    MockD09Hardware intelHw;
+    intelHw.setGenuineIntel();
+    intelHw.pciHost[0xe8u] = (1u << 29);
+    intelHw.msrs[std::make_pair(0u, 0x194u)] = 0u;
+    intelHw.msrs[std::make_pair(0u, 0x195u)] = 0x18u;
+    intelHw.msrs[std::make_pair(0u, 0x196u)] = (480ULL << 16) | 300ULL;
+    const RunOut okGate = runCmd(intelHw, {"r9-octvb-vf", "oc-gate", "--gen", "nvl", "--read-octvb-support"});
+    assert(okGate.code == 0 && okGate.json.at("data").at("ok").text == "true");
+    assert(intelHw.pciOpCount == 1u && intelHw.msrOpCount > 0u);
+    const RunOut okTrace = runCmd(intelHw, {"r9-octvb-vf", "vf-trace", "--gen", "nvl", "--cpu", "0"});
+    assert(okTrace.code == 0 && okTrace.json.at("data").at("samples").items[0].at("volt_mv").text == "1200");
+}
+
 } // namespace
 
 int main() {
@@ -1000,6 +1111,7 @@ int main() {
     testOctvbReadWriteBoost();
     testVfAndDieSense();
     testVfCurveTraceAndOcGate();
-    std::cout << "r9_d09_cli_test: all 9 subcommands, --apply gates, live mock & offline captures passed\n";
+    testAuthenticAmdEnodevGuards();
+    std::cout << "r9_d09_cli_test: all 9 subcommands, --apply gates, live mock, offline captures & AMD -ENODEV guards passed\n";
     return 0;
 }

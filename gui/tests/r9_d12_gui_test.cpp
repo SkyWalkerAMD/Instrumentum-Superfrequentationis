@@ -111,14 +111,33 @@ public:
         }
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        ++cpuidCalls_;
         CpuIdReply r;
+        if (cpuVendorMode_ == 1 && leaf == 0u) {
+            r.error = 0;
+            r.words[0] = 0x10u;
+            r.words[1] = 0x68747541u; // "Auth"
+            r.words[2] = 0x444d4163u; // "cAMD"
+            r.words[3] = 0x69746e65u; // "enti"
+            return r;
+        }
+        if (cpuVendorMode_ == 2 && leaf == 0u) {
+            r.error = 0;
+            r.words[0] = 0x10u;
+            r.words[1] = 0x756e6547u; // "Genu"
+            r.words[2] = 0x6c65746eu; // "ntel"
+            r.words[3] = 0x49656e69u; // "ineI"
+            return r;
+        }
         r.error = -ENOTSUP;
         return r;
     }
     R8Clock &clock() override { return clock_; }
 
     GuiTestClock clock_;
+    int cpuVendorMode_ = 0; // 0: -ENOTSUP, 1: AuthenticAMD, 2: GenuineIntel
+    unsigned cpuidCalls_ = 0u;
     std::uint32_t domain0_;
     std::uint32_t domain5_;
     std::uint32_t domain2_;
@@ -853,6 +872,94 @@ private slots:
         offPanel.setSuppressDialogs(true);
         qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
         offPanel.close();
+    }
+
+    void dbQueryAmdHostRefusesIntelOnlyLivePaths() {
+        auto bus = std::make_shared<GuiMockLowLevelBus>();
+        bus->cpuVendorMode_ = 1; // AuthenticAMD
+        auto ec = std::make_shared<GuiMockEc>();
+        ec->setByte(1u, 0x45u, 0x10u);
+        ec->setByte(4u, 5u, 1u);
+        auto sampler = std::make_shared<GuiScriptedSampler>(1210, 80);
+
+        const R9PanelLiveContext ctx = makeMockContext(bus, ec, nullptr, nullptr);
+        R9D12DbQueryPanel panel(ctx);
+        panel.setSampleSource(sampler);
+
+        // STRICT INVARIANT: ZERO ctor I/O (including ZERO cpuid calls)!
+        QCOMPARE(bus->cpuidCalls_, 0u);
+        QCOMPARE(bus->readCalls_, 0u);
+        QCOMPARE(static_cast<int>(bus->msrWrites_.size()), 0);
+        QCOMPARE(ec->readCalls_, 0u);
+        QCOMPARE(ec->writeCalls_, 0u);
+
+        // Offline paths remain 100% functional on an AMD host with ZERO live HW ops!
+        QCOMPARE(panel.runDieSensePredict().status.error, 0);
+        QCOMPARE(panel.runEffEval().status.error, 0);
+        QCOMPARE(panel.runIntelVf(false, true).status.error, 0);
+        QCOMPARE(panel.runIntelVfCompare(), 0);
+        QCOMPARE(panel.runHedtOutputs().status.error, 0);
+        QCOMPARE(panel.runHedtX2999(R84HedtX2999Mode::Predict).status.error, 0);
+        QCOMPARE(panel.runIntelClientGet().status.error, 0);
+        QCOMPARE(bus->cpuidCalls_, 0u);
+        QCOMPARE(bus->readCalls_, 0u);
+        QCOMPARE(static_cast<int>(bus->msrWrites_.size()), 0);
+        QCOMPARE(ec->readCalls_, 0u);
+        QCOMPARE(ec->writeCalls_, 0u);
+
+        // Live mode: cancelled confirmation dialogs remain 0-I/O (0 cpuid, 0 MSR, 0 EC)!
+        auto *liveCheck = panel.findChild<QCheckBox *>(QStringLiteral("r9D12DbLiveModeCheck"));
+        auto *armCheck = panel.findChild<QCheckBox *>(QStringLiteral("r9D12HedtArmWriteCheck"));
+        QVERIFY(liveCheck && armCheck);
+        liveCheck->setChecked(true);
+        armCheck->setChecked(true);
+        panel.setConfirmHook([](const QString &, const QString &) { return false; });
+
+        QCOMPARE(panel.runIntelVf(false, true).status.error, -ECANCELED);
+        QCOMPARE(panel.runIntelVfCompare(), -ECANCELED);
+        QCOMPARE(panel.runHedtX2999(R84HedtX2999Mode::ReadAndSet).status.error, -ECANCELED);
+        QCOMPARE(panel.runIntelClientGet().status.error, -ECANCELED);
+        QCOMPARE(bus->cpuidCalls_, 0u);
+        QCOMPARE(bus->readCalls_, 0u);
+        QCOMPARE(static_cast<int>(bus->msrWrites_.size()), 0);
+        QCOMPARE(ec->readCalls_, 0u);
+        QCOMPARE(ec->writeCalls_, 0u);
+
+        // Live mode confirmed on AuthenticAMD -> -ENODEV with 0 MSR & 0 EC ops!
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+
+        const R84IntelVfPlotResult vfRes = panel.runIntelVf(false, true);
+        QCOMPARE(vfRes.status.error, -ENODEV);
+        QVERIFY(panel.statusText().contains(QStringLiteral("AuthenticAMD")));
+
+        QCOMPARE(panel.runIntelVfCompare(), -ENODEV);
+        QVERIFY(panel.statusText().contains(QStringLiteral("AuthenticAMD")));
+
+        const R84HedtX2999Result hedtWrite = panel.runHedtX2999(R84HedtX2999Mode::ReadAndSet);
+        QCOMPARE(hedtWrite.status.error, -ENODEV);
+        QCOMPARE(hedtWrite.hwWritesPerformed, 0u);
+        QVERIFY(!hedtWrite.wroteMsr1Ad && !hedtWrite.wroteMsr1Ae);
+
+        const R84HedtX2999Result hedtBios = panel.runHedtX2999(R84HedtX2999Mode::CheckBios);
+        QCOMPARE(hedtBios.status.error, -ENODEV);
+
+        const R84IntelClientGetResult clientRes = panel.runIntelClientGet();
+        QCOMPARE(clientRes.status.error, -ENODEV);
+        QVERIFY(clientRes.amdRejected);
+
+        QCOMPARE(bus->readCalls_, 0u);
+        QCOMPARE(static_cast<int>(bus->msrWrites_.size()), 0);
+        QCOMPARE(ec->readCalls_, 0u);
+        QCOMPARE(ec->writeCalls_, 0u);
+        QVERIFY(bus->cpuidCalls_ >= 5u);
+
+        // Positive check: switching bus to GenuineIntel allows all live D12 paths to pass!
+        bus->cpuVendorMode_ = 2; // GenuineIntel
+        QCOMPARE(panel.runIntelVf(false, true).status.error, 0);
+        QCOMPARE(panel.runIntelVfCompare(), 0);
+        QCOMPARE(panel.runHedtX2999(R84HedtX2999Mode::ReadAndSet).status.error, 0);
+        QCOMPARE(panel.runHedtX2999(R84HedtX2999Mode::CheckBios).status.error, 0);
+        QCOMPARE(panel.runIntelClientGet().status.error, 0);
     }
 };
 

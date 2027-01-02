@@ -57,6 +57,7 @@ public:
     // Status & state inspection
     QString statusText() const;
     bool hasError() const { return lastError_; }
+    int lastErrorCode() const { return lastErrorCode_; }
     bool isLiveTraceActive() const;
 
     R9SimpleCurveWidget *vfCurvePlot() const { return vfCurvePlot_; }
@@ -140,8 +141,8 @@ private:
     QWidget *buildCurveTraceTab();
     QWidget *buildOcGateTab();
 
-    void setStatus(const QString &text, bool isError);
-    bool requireLiveBus(const QString &operationName);
+    void setStatus(const QString &text, bool isError, int errorCode = 0);
+    bool requireLiveBus(const QString &operationName, bool checkIntelHost = true);
     bool parseCoreIds(std::vector<std::uint32_t> &out, QString &errorOut) const;
     bool parseIntCsv(const QString &text, int minVal, int maxVal,
                      std::vector<int> &out, QString &errorOut) const;
@@ -173,6 +174,7 @@ private:
     bool suppressDialogs_;
     bool defaultConfirmWhenSuppressed_;
     bool lastError_;
+    int lastErrorCode_;
 
     // Backing domain state
     std::vector<core::OctvbEntry> octvbEntries_;

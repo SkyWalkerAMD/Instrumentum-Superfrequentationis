@@ -107,6 +107,9 @@ private:
     };
 
     void updateModeControls();
+    core::R8ExecutionMode selectedExecMode() const;
+    core::s02a::S02aExecMode selectedS02aExecMode() const;
+    bool requireIntelLiveHostForVrm3701(std::uint16_t typeId);
     void applySamples(const std::vector<core::s02a::VrmTelemetrySample> &samples,
                       const QString &modeTag,
                       const QString &statusDetail);
@@ -127,6 +130,7 @@ private:
 
     QLabel *statusBanner_;
     QComboBox *modeCombo_;
+    QComboBox *execModeCombo_;
     QSpinBox *vrmCodeSpin_;
     QCheckBox *adlEcramCheck_;
     QCheckBox *probeStrixHaloCheck_;
@@ -226,6 +230,7 @@ public slots:
     // 8. fan-read & 9. fan-apply
     bool probeFanSio();
     bool readFanChannelAction();
+    bool readAllFanChannelsAction();
     bool applyFanChannelAction();
     bool importFanProfileCsv(const QString &csvText);
     bool applyFanProfileCsvAction(const QString &csvText = QString());
@@ -297,6 +302,9 @@ private:
     QWidget *buildOfflineCaptureTab();
 
     bool confirmWrite(const QString &title, const QString &details);
+    bool isAmdHostFromContext() const;
+    bool requireIntelLiveHost(const QString &actionLabel);
+    void autoDetectVClampHostIfNeeded();
     void setStatus(const QString &text, bool isError);
     void updateVClampCurvePlot();
     void loadFanChannelToUi(const core::s02a::FanChannelSettings &cfg);
@@ -316,6 +324,11 @@ private:
     bool defaultConfirmWhenSuppressed_;
     R9ConfirmHook confirmHook_;
     std::array<std::shared_ptr<core::R8VrmController>, 3> overrideVrms_;
+    bool asusVrmCodeUserOverridden_;
+    bool asusAmdUserOverridden_;
+    bool asusAutoProbed_;
+    bool vclampAmdUserOverridden_;
+    bool vclampBank1UserOverridden_;
 
     core::s02a::AsusVrmController asusVrmCtrl_;
     core::s02a::FanControlSession fanSession_;

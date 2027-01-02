@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -1348,6 +1349,108 @@ R84IntelAvgFreqResult readIntelAvgFreq(
     bool isArlOrNvl = false,
     const std::vector<double> &granularMinusPerCore = std::vector<double>(),
     R84S07Mode mode = R84S07Mode::SafeHardwareMode);
+
+// Cross-vendor PF Monitor live CPU telemetry (Intel MSR 0x19C/0x198 + AMD Zen 1-5 MSR 0xC0010293 & SMN 0x59800).
+enum class R84PfCpuVendor {
+    Intel,
+    Amd,
+    Unsupported
+};
+
+const char *pfCpuVendorName(R84PfCpuVendor vendor);
+
+// Detects host CPU vendor for PF Monitor live telemetry.
+// Checks CPUID leaf 0 ("GenuineIntel" / "AuthenticAMD" / other -> Unsupported),
+// falling back to PCI 0:0:0 vendor (0x1022/0x1002 -> Amd, 0x8086 -> Intel),
+// and defaulting to Intel when both are unimplemented/unpopulated (legacy mocks).
+R84PfCpuVendor detectPfCpuVendor(R8LowLevelBus &bus,
+                                 unsigned cpu = 0u,
+                                 std::string *vendorOut = nullptr);
+
+using R84OsTempFallbackFn = std::function<int(double &avgC, double &maxC)>;
+
+struct R84AmdPfLiveResult {
+    int error;
+    bool isZen5;
+    unsigned cpuFamily;
+    double avgMhz;
+    double minMhz;
+    double maxMhz;
+    std::vector<double> perCoreMhz;
+    std::vector<unsigned> cpusQueried;
+    bool tempAvailable;
+    double avgTempC;
+    double maxTempC;
+    int tempError;
+    std::uint32_t smnRawTemp;
+    std::string freqSource;
+    std::string tempSource;
+
+    R84AmdPfLiveResult()
+        : error(0),
+          isZen5(false),
+          cpuFamily(0u),
+          avgMhz(0.0),
+          minMhz(0.0),
+          maxMhz(0.0),
+          tempAvailable(false),
+          avgTempC(0.0),
+          maxTempC(0.0),
+          tempError(0),
+          smnRawTemp(0u) {}
+};
+
+// Reads live AMD Zen 1-5 per-core frequency via MSR 0xC0010293 and CPU Tctl temperature
+// via NBIO SMN 0x00059800 (PCI 0:0:0 0xE0/0xE4 with optional 0xB8/0xBC retry), falling back
+// to caller-supplied osTempFallback (e.g. Linux k10temp) or graceful tempAvailable=false.
+// NEVER touches Intel MSRs 0x19C / 0x1B1 / 0x198.
+int readAmdPfLiveTelemetry(
+    R8LowLevelBus &bus,
+    const std::vector<unsigned> &logicalCpus,
+    R84AmdPfLiveResult &out,
+    const R84OsTempFallbackFn &osTempFallback = R84OsTempFallbackFn());
+
+struct R84PfLiveCpuTelemetryResult {
+    int error;
+    R84PfCpuVendor vendor;
+    std::string vendorString;
+    bool isZen5;
+    double avgFreqMhz;
+    double slowestFreqMhz;
+    double fastestFreqMhz;
+    bool tempAvailable;
+    double avgTempC;
+    double hottestTempC;
+    int tempError;
+    std::string freqSource;
+    std::string tempSource;
+    std::vector<unsigned> cpusQueried;
+    std::string detail;
+
+    R84PfLiveCpuTelemetryResult()
+        : error(0),
+          vendor(R84PfCpuVendor::Intel),
+          isZen5(false),
+          avgFreqMhz(0.0),
+          slowestFreqMhz(0.0),
+          fastestFreqMhz(0.0),
+          tempAvailable(false),
+          avgTempC(0.0),
+          hottestTempC(0.0),
+          tempError(0) {}
+};
+
+// Unified cross-vendor PF Monitor live telemetry entry point:
+//   Intel       -> existing readIntelTjTemp + readIntelAvgMinMaxFreq
+//   Amd         -> readAmdPfLiveTelemetry (ZERO reads of Intel MSR 0x19C/0x1B1/0x198)
+//   Unsupported -> -ENODEV (ZERO MSR reads)
+R84PfLiveCpuTelemetryResult readPfLiveCpuTelemetry(
+    R8LowLevelBus &bus,
+    const std::vector<unsigned> &logicalCpus,
+    int intelTjMaxC,
+    double intelBclkMhz,
+    R84S07Mode mode = R84S07Mode::SafeHardwareMode,
+    const R84OsTempFallbackFn &osTempFallback = R84OsTempFallbackFn());
 
 // Injectable VRM/SIO telemetry sample source for mainwindow2::getpvec() (0x915e90).
 // All voltages are in millivolts (mV), matching ELF "Voltage in mV" / vrm*::get_v / SIO Read_VCORE.

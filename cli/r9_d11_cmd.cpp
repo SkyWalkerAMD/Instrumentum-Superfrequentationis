@@ -8,10 +8,7 @@
 #include "core/r84_s07_ui_util.h"
 #include "core/r9_live_transport.h"
 #include "core/r9_parity_catalog.h"
-
-#ifdef __linux__
 #include "platform/linux_r9_devices.h"
-#endif
 
 #include <algorithm>
 #include <cctype>
@@ -43,6 +40,42 @@ using core::capture_json::Json;
 const char *const kCmdUiUtil = "r9-ui-util";
 const char *const kFeatureIdD11 = "r9.d11.ui_util";
 const char *const kDomainD11 = "D11";
+
+struct LiveAmdDetectResult {
+    bool detected;
+    bool isAmd;
+
+    LiveAmdDetectResult() : detected(false), isAmd(false) {}
+};
+
+LiveAmdDetectResult detectLiveVClampAmdHost(core::R8LowLevelBus *lowLevel) {
+    LiveAmdDetectResult r;
+    if (!lowLevel) return r;
+    std::uint32_t idReg = 0u;
+    if (lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) == 0 &&
+        idReg != 0u && idReg != 0xFFFFFFFFu) {
+        const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+        if (vendor == 0x1022u || vendor == 0x1002u) {
+            r.detected = true;
+            r.isAmd = true;
+            return r;
+        }
+        if (vendor == 0x8086u) {
+            r.detected = true;
+            r.isAmd = false;
+            return r;
+        }
+    }
+    const core::CpuIdReply r0 = lowLevel->cpuid(0u, 0x00000000u, 0u);
+    if (r0.error == 0 && (r0.words[1] != 0u || r0.words[2] != 0u || r0.words[3] != 0u)) {
+        r.detected = true;
+        r.isAmd = (r0.words[1] == 0x68747541u &&  // "Auth"
+                   r0.words[3] == 0x69746e65u &&  // "enti"
+                   r0.words[2] == 0x444d4163u);   // "cAMD"
+        return r;
+    }
+    return r;
+}
 
 std::string trimCopy(const std::string &s) {
     const std::size_t b = s.find_first_not_of(" \t\r\n");
@@ -2051,6 +2084,26 @@ int runAffinityOc(const std::vector<std::string> &args,
         });
     }
 
+    if (platform == core::R84AffinityPlatform::IntelAdlRpl ||
+        platform == core::R84AffinityPlatform::IntelSpr) {
+        std::string cpuVendor;
+        const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+        if (intelRc != 0) {
+            const std::string msg =
+                "Intel-only command refused on non-Intel host" +
+                (cpuVendor.empty() ? std::string() : (" (" + cpuVendor + ")"));
+            return r9EmitEnvelope(out, args[0], 3, intelRc, msg, {
+                {"subcommand", quote("affinity-oc")},
+                {"feature_id", quote(kFeatureIdD11)},
+                {"domain", quote(kDomainD11)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)},
+                {"platform", quote(platformName(platform))},
+                {"cpu_vendor", quote(cpuVendor)}
+            });
+        }
+    }
+
     core::R84OcProfileRequest req;
     req.wparam = wparam;
     req.hasRatio = hasRatio;
@@ -2286,6 +2339,11 @@ int runPfMonitor(const std::vector<std::string> &args,
     bool hardwareAccessed = false;
     bool offline = true;
     std::vector<unsigned> queriedCpus;
+    core::R84PfCpuVendor liveVendor = core::R84PfCpuVendor::Intel;
+    std::string liveFreqSource;
+    std::string liveTempSource;
+    bool liveTempAvailable = false;
+    bool liveIsZen5 = false;
 
     if (!opts.hasValue("--capture") && (opts.hasFlag("--live-msr") || opts.hasValue("--cpus")) && ctorMode == 1) {
         R9CliLazyHardware hw(factory);
@@ -2310,32 +2368,36 @@ int runPfMonitor(const std::vector<std::string> &args,
             cpus.push_back(0u);
 #endif
         }
-        const core::R84IntelTjTempResult tempRes =
-            core::readIntelTjTemp(*bundle.lowLevel, cpus, static_cast<int>(tjMax), mode);
-        if (tempRes.error != 0) {
-            return r9EmitEnvelope(out, args[0], 3, tempRes.error,
-                                  "Live Intel Tj temp MSR read failed: " + r9ErrnoMessage(tempRes.error), {
+        core::R84OsTempFallbackFn k10Fallback = [](double &avgCOut, double &maxCOut) -> int {
+            return platform::readLinuxK10TempC(avgCOut, maxCOut);
+        };
+        const core::R84PfLiveCpuTelemetryResult liveRes = core::readPfLiveCpuTelemetry(
+            *bundle.lowLevel, cpus, static_cast<int>(tjMax), bclkMhz, mode, k10Fallback);
+        if (liveRes.error != 0) {
+            const bool touchedMsr = (liveRes.vendor != core::R84PfCpuVendor::Unsupported);
+            const std::string detailMsg = liveRes.detail.empty()
+                ? ("Live CPU telemetry read failed: " + r9ErrnoMessage(liveRes.error))
+                : (liveRes.detail + ": " + r9ErrnoMessage(liveRes.error));
+            return r9EmitEnvelope(out, args[0], 3, liveRes.error, detailMsg, {
                 {"subcommand", quote("pf-monitor")},
+                {"feature_id", quote(kFeatureIdD11)},
+                {"domain", quote(kDomainD11)},
                 {"offline", boolean(false)},
-                {"hardware_accessed", boolean(true)}
+                {"hardware_accessed", boolean(touchedMsr)},
+                {"cpu_vendor", quote(core::pfCpuVendorName(liveRes.vendor))}
             });
         }
-        const core::R84IntelAvgMinMaxFreqResult freqRes =
-            core::readIntelAvgMinMaxFreq(*bundle.lowLevel, cpus, bclkMhz, mode);
-        if (freqRes.error != 0) {
-            return r9EmitEnvelope(out, args[0], 3, freqRes.error,
-                                  "Live Intel frequency MSR read failed: " + r9ErrnoMessage(freqRes.error), {
-                {"subcommand", quote("pf-monitor")},
-                {"offline", boolean(false)},
-                {"hardware_accessed", boolean(true)}
-            });
-        }
-        avgFreq = freqRes.avgMhz;
-        slowestFreq = freqRes.minMhz;
-        fastestFreq = freqRes.maxMhz;
-        avgTemp = static_cast<double>(tempRes.avgTempC);
-        hottestTemp = static_cast<double>(tempRes.maxTempC);
-        queriedCpus = tempRes.cpusQueried;
+        avgFreq = liveRes.avgFreqMhz;
+        slowestFreq = liveRes.slowestFreqMhz;
+        fastestFreq = liveRes.fastestFreqMhz;
+        avgTemp = liveRes.avgTempC;
+        hottestTemp = liveRes.hottestTempC;
+        queriedCpus = liveRes.cpusQueried;
+        liveVendor = liveRes.vendor;
+        liveFreqSource = liveRes.freqSource;
+        liveTempSource = liveRes.tempSource;
+        liveTempAvailable = liveRes.tempAvailable;
+        liveIsZen5 = liveRes.isZen5;
         hardwareAccessed = true;
         offline = false;
     }
@@ -2383,8 +2445,7 @@ int runPfMonitor(const std::vector<std::string> &args,
     const std::string tooltip = mw.hoverPoint(
         core::R84TooltipKind::Voltage, mw.chart().xCursor(), vrm.voltageMv, true);
 
-    return r9EmitEnvelope(out, args[0], tickRc == 0 ? 0 : 3, tickRc,
-                          tickRc == 0 ? std::string() : r9ErrnoMessage(tickRc), {
+    Fields pfData = {
         {"subcommand", quote("pf-monitor")},
         {"feature_id", quote(kFeatureIdD11)},
         {"domain", quote(kDomainD11)},
@@ -2411,7 +2472,16 @@ int runPfMonitor(const std::vector<std::string> &args,
         {"hottest_core_temp_c", number(hottestTemp)},
         {"cpus_queried", jsonUintVector(queriedCpus)},
         {"tooltip_sample", quote(tooltip)}
-    });
+    };
+    if (hardwareAccessed) {
+        pfData.push_back({"cpu_vendor", quote(core::pfCpuVendorName(liveVendor))});
+        pfData.push_back({"freq_source", quote(liveFreqSource)});
+        pfData.push_back({"temp_source", quote(liveTempSource)});
+        pfData.push_back({"temp_available", boolean(liveTempAvailable)});
+        pfData.push_back({"is_zen5", boolean(liveIsZen5)});
+    }
+    return r9EmitEnvelope(out, args[0], tickRc == 0 ? 0 : 3, tickRc,
+                          tickRc == 0 ? std::string() : r9ErrnoMessage(tickRc), pfData);
 }
 
 // ---------------------------------------------------------------------------
@@ -2441,8 +2511,13 @@ int runVClampMonitor(const std::vector<std::string> &args,
                               "Conflicting flags: --amd and --intel", {});
     }
 
-    bool isAmd = opts.hasFlag("--amd");
+    const bool explicitAmd = opts.hasFlag("--amd");
+    const bool explicitIntel = opts.hasFlag("--intel");
+    const bool hasCliBoard = opts.hasValue("--board");
+    bool isAmd = explicitAmd;
+    bool isAmdAutoDetected = false;
     std::string boardProduct = opts.getString("--board");
+    std::string boardProductSource = hasCliBoard ? "cli" : "none";
     double tempC = 50.0;
     double amdTempC = 50.0;
     double intelTempC = 50.0;
@@ -2476,7 +2551,9 @@ int runVClampMonitor(const std::vector<std::string> &args,
             {"offline", boolean(offline)},
             {"hardware_accessed", boolean(hardwareAccessed)},
             {"is_amd", boolean(c.isAmd)},
+            {"is_amd_auto_detected", boolean(isAmdAutoDetected)},
             {"board_product", quote(boardProduct)},
+            {"board_product_source", quote(boardProductSource)},
             {"ec_mv_per_lsb", number(core::R84DynamicVClampCurves::kEcMvPerLsb)},
             {"raw_pair_36_37", quote(r9HexString(c.rawPair36_37, 2u))},
             {"raw_pair_38_39", quote(r9HexString(c.rawPair38_39, 2u))},
@@ -2550,11 +2627,12 @@ int runVClampMonitor(const std::vector<std::string> &args,
 
         CaptureEcTransport ec;
         try {
-            if (!opts.hasFlag("--amd") && !opts.hasFlag("--intel") && root.has("is_amd")) {
+            if (!explicitAmd && !explicitIntel && root.has("is_amd")) {
                 isAmd = jsonToBool(root.at("is_amd"), "is_amd");
             }
-            if (!opts.hasValue("--board") && root.has("board_product")) {
+            if (!hasCliBoard && root.has("board_product")) {
                 boardProduct = jsonToString(root.at("board_product"), "board_product");
+                boardProductSource = boardProduct.empty() ? "none" : "capture";
             }
             if (!opts.hasValue("--temp-c") && root.has("temp_c")) {
                 const double t = jsonToDouble(root.at("temp_c"), "temp_c");
@@ -2619,6 +2697,25 @@ int runVClampMonitor(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(false)}
         });
+    }
+
+    // Live-mode-only AMD auto-detection (PCI 0:0:0 0x1022/0x1002 or CPUID AuthenticAMD)
+    // and bounded Linux DMI baseboard product auto-population when omitted on CLI.
+    if (!explicitAmd && !explicitIntel) {
+        const LiveAmdDetectResult det = detectLiveVClampAmdHost(bundle.lowLevel.get());
+        if (det.detected) {
+            isAmd = det.isAmd;
+            isAmdAutoDetected = true;
+        }
+    }
+    if (!hasCliBoard) {
+        const std::string dmiBoard = platform::readLinuxDmiBoardName();
+        if (!dmiBoard.empty()) {
+            boardProduct = dmiBoard;
+            boardProductSource = "dmi";
+        } else {
+            boardProductSource = "none";
+        }
     }
 
     const std::vector<std::string> labels(1u, "Dynamic VClamp");
@@ -2814,6 +2911,22 @@ int runIntelTempFreq(const std::vector<std::string> &args,
             {"domain", quote(kDomainD11)},
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(false)}
+        });
+    }
+
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+    if (intelRc != 0) {
+        const std::string msg =
+            "Intel-only command refused on non-Intel host" +
+            (cpuVendor.empty() ? std::string() : (" (" + cpuVendor + ")"));
+        return r9EmitEnvelope(out, args[0], 3, intelRc, msg, {
+            {"subcommand", quote("intel-temp-freq")},
+            {"feature_id", quote(kFeatureIdD11)},
+            {"domain", quote(kDomainD11)},
+            {"offline", boolean(false)},
+            {"hardware_accessed", boolean(false)},
+            {"cpu_vendor", quote(cpuVendor)}
         });
     }
 

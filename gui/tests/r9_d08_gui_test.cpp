@@ -66,24 +66,27 @@ struct TestOcmbReply {
 class GuiMockBus final : public R8LowLevelBus {
 public:
     int checkpoint() const override { return 0; }
-    int ioRead(std::uint16_t, int, std::uint32_t &out) override { ++totalOps; out = 0; return -ENOTSUP; }
-    int ioWrite(std::uint16_t, int, std::uint32_t) override { ++totalOps; return -ENOTSUP; }
-    int ecRead(std::uint8_t, std::uint8_t &out) override { ++totalOps; out = 0; return -ENOTSUP; }
-    int ecWrite(std::uint8_t, std::uint8_t) override { ++totalOps; return -ENOTSUP; }
-    int memRead(std::uint64_t, int, std::uint64_t &out) override { ++totalOps; out = 0; return -ENOTSUP; }
-    int memWrite(std::uint64_t, int, std::uint64_t) override { ++totalOps; return -ENOTSUP; }
+    int ioRead(std::uint16_t, int, std::uint32_t &out) override { ++totalOps; ++nonCpuidOps; out = 0; return -ENOTSUP; }
+    int ioWrite(std::uint16_t, int, std::uint32_t) override { ++totalOps; ++nonCpuidOps; return -ENOTSUP; }
+    int ecRead(std::uint8_t, std::uint8_t &out) override { ++totalOps; ++nonCpuidOps; out = 0; return -ENOTSUP; }
+    int ecWrite(std::uint8_t, std::uint8_t) override { ++totalOps; ++nonCpuidOps; return -ENOTSUP; }
+    int memRead(std::uint64_t, int, std::uint64_t &out) override { ++totalOps; ++nonCpuidOps; out = 0; return -ENOTSUP; }
+    int memWrite(std::uint64_t, int, std::uint64_t) override { ++totalOps; ++nonCpuidOps; return -ENOTSUP; }
     int pciRead(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t &out) override {
         ++totalOps;
+        ++nonCpuidOps;
         out = 0;
         return -ENOTSUP;
     }
     int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override {
         ++totalOps;
+        ++nonCpuidOps;
         return -ENOTSUP;
     }
 
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
         ++totalOps;
+        ++nonCpuidOps;
         ++msrReads;
         out = 0;
         if (reg == kMsrOcMailbox) {
@@ -115,6 +118,7 @@ public:
 
     int msrWrite(unsigned cpu, std::uint32_t reg, std::uint64_t value) override {
         ++totalOps;
+        ++nonCpuidOps;
         ++msrWrites;
         writes.push_back(TestMsrWrite{cpu, reg, value});
         if (reg == kMsrOcMailbox) {
@@ -141,12 +145,31 @@ public:
         return 0;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
         ++totalOps;
+        if (leaf == 0u) return cpuidLeaf0;
         return CpuIdReply();
     }
 
     R8Clock &clock() override { return clk; }
+
+    void setAmdCpuid() {
+        cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf0.error = 0;
+        cpuidLeaf0.words[0] = 0x10u;
+        cpuidLeaf0.words[1] = 0x68747541u; // "Auth"
+        cpuidLeaf0.words[3] = 0x69746e65u; // "enti"
+        cpuidLeaf0.words[2] = 0x444d4163u; // "cAMD"
+    }
+
+    void setIntelCpuid() {
+        cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf0.error = 0;
+        cpuidLeaf0.words[0] = 0x20u;
+        cpuidLeaf0.words[1] = 0x756e6547u; // "Genu"
+        cpuidLeaf0.words[3] = 0x49656e69u; // "ineI"
+        cpuidLeaf0.words[2] = 0x6c65746eu; // "ntel"
+    }
 
     void setMsr(unsigned cpu, std::uint32_t reg, std::uint64_t val) {
         msrs[std::make_pair(cpu, reg)] = val;
@@ -159,6 +182,7 @@ public:
 
     void clearCounters() {
         totalOps = 0u;
+        nonCpuidOps = 0u;
         msrReads = 0u;
         msrWrites = 0u;
         ocmbReads = 0u;
@@ -168,12 +192,14 @@ public:
     }
 
     GuiTestClock clk;
+    CpuIdReply cpuidLeaf0;
     std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs;
     std::vector<TestMsrWrite> writes;
     std::vector<TestMsrWrite> ocmbWrites;
     std::deque<TestOcmbReply> ocmbQueue;
     std::map<std::uint32_t, TestOcmbReply> ocmbByCmd;
     unsigned totalOps = 0u;
+    unsigned nonCpuidOps = 0u;
     unsigned msrReads = 0u;
     unsigned msrWrites = 0u;
     unsigned ocmbReads = 0u;
@@ -189,6 +215,7 @@ public:
     std::uint8_t address() const override { return 0x40u; }
     int setLoopOrPage(std::uint8_t) override { return 0; }
     R8VrmTransferResult readWord(std::uint16_t reg) override {
+        ++readCount;
         R8VrmTransferResult r;
         r.rawValue = regs[reg];
         return r;
@@ -208,6 +235,7 @@ public:
         return R8VrmTransferResult();
     }
 
+    unsigned readCount = 0u;
     std::map<std::uint16_t, std::uint16_t> regs;
     std::vector<std::pair<std::uint16_t, std::uint16_t> > writeHistory;
 };
@@ -252,6 +280,7 @@ public:
 
     R8BusProbeStatus probeAddress(std::uint8_t, R8BusStatus *) override { return R8BusProbeStatus::Hit; }
     int readByte(std::uint8_t, std::uint8_t, std::uint8_t &out, R8BusStatus *) override {
+        ++readCount;
         out = 0u;
         return 0;
     }
@@ -262,6 +291,7 @@ public:
         return 0;
     }
     int readWord(std::uint8_t address, std::uint8_t command, std::uint16_t &out, R8BusStatus *) override {
+        ++readCount;
         const auto it = words.find(wordKey(address, curPage(address), command));
         if (it != words.end()) {
             out = it->second;
@@ -283,6 +313,7 @@ public:
                    const std::uint8_t *, std::size_t, R8BusStatus *) override { return 0; }
     int resetController() override { return 0; }
 
+    unsigned readCount = 0u;
     std::map<std::uint8_t, std::uint8_t> pages;
     std::map<std::uint32_t, std::uint16_t> words;
     std::vector<ByteWrite> byteWrites;
@@ -455,6 +486,7 @@ private slots:
     void liveVrmBridgeAdapterVidEncodingAndArb();
     void liveFallbackMemCfgSeamTrlAndAdcParity();
     void dialogSuppressionEnvVarAndSetLiveContext();
+    void amdHostIntelOnlyGuardsAndArcExempt();
 };
 
 void R9D08GuiTest::parityCatalogAndZeroIoConstructor() {
@@ -1396,6 +1428,182 @@ void R9D08GuiTest::dialogSuppressionEnvVarAndSetLiveContext() {
     QCOMPARE(arlPanel.lastError(), 0);
     QCOMPARE(bus->getMsr(0u, kMsrTurboRatioLimit), fillEightBytes(56u));
     QCOMPARE(bus->getMsr(0u, kMsrAtomTurboLimit), fillEightBytes(45u));
+}
+
+void R9D08GuiTest::amdHostIntelOnlyGuardsAndArcExempt() {
+    auto amdBus = std::make_shared<GuiMockBus>();
+    amdBus->setAmdCpuid();
+    amdBus->setMsr(0u, kMsrSpecCtrl, 0x55ULL); // Canary: AMD IA32_SPEC_CTRL MUST NEVER be touched!
+    auto ec = std::make_shared<GuiMockEc>();
+    auto smbus = std::make_shared<GuiMockSmbus>();
+    auto vrm = std::make_shared<GuiMockVrm>();
+    auto writableIgcl = std::make_shared<GuiMockWritableIgcl>();
+
+    R9PanelLiveContext amdCtx = makeMockContext(amdBus, smbus);
+    amdCtx.transports.ec = ec;
+
+    // 1. ZERO I/O in constructor (not even cpuid!)
+    R9D08XocPmToolsPanel panel(amdCtx);
+    panel.setCoreDescriptors(makeHybridCores());
+    panel.setVrmOverrides(vrm, vrm);
+    panel.setIgclAdapterOverride(writableIgcl);
+    QCOMPARE(amdBus->totalOps, 0u);
+    QCOMPARE(ec->stopCalls, 0u);
+    QCOMPARE(smbus->readCount, 0u);
+    QCOMPARE(vrm->readCount, 0u);
+
+    // 2. Cancelled write dialogs MUST remain 0-I/O (not even cpuid!)
+    panel.setConfirmHook([](const QString &, const QString &) { return false; });
+    panel.findChild<QLineEdit *>("arlVcoreEdit")->setText(QStringLiteral("1300"));
+    panel.findChild<QLineEdit *>("nvlVcoreEdit")->setText(QStringLiteral("1350"));
+    panel.onPerfBiasApplyIntel();
+    panel.onAdlApplyVoltages();
+    panel.onHgsWriteRow();
+    QCOMPARE(amdBus->totalOps, 0u);
+    QCOMPARE(panel.lastError(), -ECANCELED);
+
+    // 3. Confirmed live actions across ALL Intel-only tabs refuse with -ENODEV & 0 HW ops!
+    panel.setConfirmHook([](const QString &, const QString &) { return true; });
+    const auto assertRefused = [&panel](const char *label) {
+        QVERIFY2(panel.lastError() == -ENODEV, label);
+        QVERIFY2(panel.statusText().contains(QStringLiteral("AuthenticAMD")), label);
+    };
+
+    // ADL / ARL / GNR / NVL XOC (including onNvlRefreshVcore!)
+    panel.onAdlStepPPlus();          assertRefused("onAdlStepPPlus");
+    panel.onAdlStepEPlus();          assertRefused("onAdlStepEPlus");
+    panel.onAdlStepRingPlus();       assertRefused("onAdlStepRingPlus");
+    panel.onAdlApplyVoltages();      assertRefused("onAdlApplyVoltages");
+    panel.onArlInit();               assertRefused("onArlInit");
+    panel.onArlStepPPlus();          assertRefused("onArlStepPPlus");
+    panel.onArlStepEPlus();          assertRefused("onArlStepEPlus");
+    panel.onArlStepRingPlus();       assertRefused("onArlStepRingPlus");
+    panel.onArlApplyVoltages();      assertRefused("onArlApplyVoltages");
+    panel.onGnrInit();               assertRefused("onGnrInit");
+    panel.onGnrStepCorePlus();       assertRefused("onGnrStepCorePlus");
+    panel.onGnrStepRingPlus();       assertRefused("onGnrStepRingPlus");
+    panel.onGnrApplyManualVoltages(); assertRefused("onGnrApplyManualVoltages");
+    panel.onGnrApplyR23Config();     assertRefused("onGnrApplyR23Config");
+    panel.onNvlInit();               assertRefused("onNvlInit");
+    panel.onNvlRefreshVcore();       assertRefused("onNvlRefreshVcore");
+    panel.onNvlStepPPlus();          assertRefused("onNvlStepPPlus");
+    panel.onNvlStepEPlus();          assertRefused("onNvlStepEPlus");
+    panel.onNvlStepRingPlus();       assertRefused("onNvlStepRingPlus");
+    panel.onNvlApplyVoltages();      assertRefused("onNvlApplyVoltages");
+
+    // PM0 / PM2 / PM3 + poll toggle refusals
+    panel.onPm0Init();               assertRefused("onPm0Init");
+    panel.onPm0SampleTick();         assertRefused("onPm0SampleTick");
+    panel.onPm0TogglePoll(true);     assertRefused("onPm0TogglePoll");
+    QVERIFY(!panel.pm0Timer()->isActive());
+    panel.onPm2SampleTick();         assertRefused("onPm2SampleTick");
+    panel.onPm2TogglePoll(true);     assertRefused("onPm2TogglePoll");
+    QVERIFY(!panel.pm2Timer()->isActive());
+    panel.onPm3Init();               assertRefused("onPm3Init");
+    panel.onPm3SampleTick();         assertRefused("onPm3SampleTick");
+    panel.onPm3TogglePoll(true);     assertRefused("onPm3TogglePoll");
+    QVERIFY(!panel.pm3Timer()->isActive());
+
+    // P0 PerfBias (MSR 0x48 IA32_SPEC_CTRL hazard!)
+    panel.onPerfBiasReadIntel();     assertRefused("onPerfBiasReadIntel");
+    panel.onPerfBiasApplyIntel();    assertRefused("onPerfBiasApplyIntel");
+    panel.onPerfBiasApplyArl();      assertRefused("onPerfBiasApplyArl");
+    panel.onPerfBiasApplyGnr();      assertRefused("onPerfBiasApplyGnr");
+    QCOMPARE(amdBus->getMsr(0u, kMsrSpecCtrl), static_cast<std::uint64_t>(0x55ULL));
+
+    // HGS & PerfMetrics
+    panel.onHgsProbeSupport();       assertRefused("onHgsProbeSupport");
+    panel.onHgsReadRow();            assertRefused("onHgsReadRow");
+    panel.onHgsReadAllRows();        assertRefused("onHgsReadAllRows");
+    panel.onHgsWriteRow();           assertRefused("onHgsWriteRow");
+    panel.onPerfMetricsCheckAvail(); assertRefused("onPerfMetricsCheckAvail");
+    panel.onPerfMetricsEnable();     assertRefused("onPerfMetricsEnable");
+    panel.onPerfMetricsDisable();    assertRefused("onPerfMetricsDisable");
+    panel.onPerfMetricsSample();     assertRefused("onPerfMetricsSample");
+    panel.onPerfMetricsTogglePoll(true); assertRefused("onPerfMetricsTogglePoll");
+    QVERIFY(!panel.perfMetricTimer()->isActive());
+
+    // HEDT Skew & FreqValid
+    panel.onHedtApplyVoltageSkew();  assertRefused("onHedtApplyVoltageSkew");
+    panel.onHedtApplyRatioSkew();    assertRefused("onHedtApplyRatioSkew");
+    panel.onFreqValidInit();         assertRefused("onFreqValidInit");
+    panel.onFreqValidApply();        assertRefused("onFreqValidApply");
+    panel.onFreqValidCloseRestore(); assertRefused("onFreqValidCloseRestore");
+
+    // GNR-SP report generation & Launch Audit on AMD bus perform ZERO MSR/OCMB ops!
+    panel.findChild<QCheckBox *>("repGnrSpCheck")->setChecked(true);
+    panel.onIntelReportGenerate();
+    panel.findChild<QComboBox *>("launchPlatformCombo")->setCurrentIndex(0);
+    panel.onLaunchAuditRun();
+    QTableWidget *hedtTbl = panel.tableForTab(R9D08XocPmToolsPanel::TabHedtTools);
+    QCOMPARE(hedtTbl->item(2, 1)->text(), QStringLiteral("false")); // HGS refused
+    QCOMPARE(hedtTbl->item(2, 4)->text(), QString::number(-ENODEV));
+    QCOMPARE(hedtTbl->item(3, 1)->text(), QStringLiteral("false")); // Perf_Metrics refused
+    QCOMPARE(hedtTbl->item(3, 4)->text(), QString::number(-ENODEV));
+
+    // Strict ZERO hardware I/O across ALL Intel-only slots on AMD!
+    QCOMPARE(amdBus->nonCpuidOps, 0u);
+    QCOMPARE(amdBus->msrReads, 0u);
+    QCOMPARE(amdBus->msrWrites, 0u);
+    QCOMPARE(amdBus->ocmbReads, 0u);
+    QCOMPARE(amdBus->ocmbWrites.size(), static_cast<std::size_t>(0u));
+    QCOMPARE(vrm->readCount, 0u);
+    QCOMPARE(vrm->writeHistory.size(), static_cast<std::size_t>(0u));
+    QCOMPARE(ec->stopCalls, 0u);
+    QCOMPARE(ec->startCalls, 0u);
+    QCOMPARE(smbus->readCount, 0u);
+    QCOMPARE(smbus->byteWrites.size(), static_cast<std::size_t>(0u));
+    QCOMPARE(smbus->wordWrites.size(), static_cast<std::size_t>(0u));
+
+    // 4. Active polling timers stop cleanly when a live tick hits -ENODEV!
+    auto intelBus = std::make_shared<GuiMockBus>();
+    intelBus->setIntelCpuid();
+    intelBus->ocmbByCmd[0x80000026u] = TestOcmbReply(0u, 0u, 0u, false);
+    panel.setLiveContext(makeMockContext(intelBus, smbus));
+    panel.onPm0TogglePoll(true);
+    panel.onPm2TogglePoll(true);
+    panel.onPm3TogglePoll(true);
+    panel.onPerfMetricsTogglePoll(true);
+    QVERIFY(panel.pm0Timer()->isActive());
+    QVERIFY(panel.pm2Timer()->isActive());
+    QVERIFY(panel.pm3Timer()->isActive());
+    QVERIFY(panel.perfMetricTimer()->isActive());
+
+    panel.setLiveContext(amdCtx);
+    panel.onPm0SampleTick();
+    QVERIFY(!panel.pm0Timer()->isActive());
+    QCOMPARE(panel.lastError(), -ENODEV);
+    panel.onPm2SampleTick();
+    QVERIFY(!panel.pm2Timer()->isActive());
+    QCOMPARE(panel.lastError(), -ENODEV);
+    panel.onPm3SampleTick();
+    QVERIFY(!panel.pm3Timer()->isActive());
+    QCOMPARE(panel.lastError(), -ENODEV);
+    panel.onPerfMetricsSample();
+    QVERIFY(!panel.perfMetricTimer()->isActive());
+    QCOMPARE(panel.lastError(), -ENODEV);
+    QVERIFY(!panel.isPollingActive());
+    QCOMPARE(amdBus->nonCpuidOps, 0u);
+
+    // 5. ARC OC MUST remain 100% EXEMPT on AMD hosts!
+    panel.onArcOcInit();
+    QCOMPARE(panel.lastError(), 0);
+    QVERIFY(panel.arcOcTool().initialized());
+    panel.onArcOcRefresh();
+    QCOMPARE(panel.lastError(), 0);
+    panel.onArcOcApply();
+    QCOMPARE(panel.lastError(), 0);
+    QCOMPARE(writableIgcl->applyCalls, 1u);
+    panel.onArcOcClose();
+    QCOMPARE(panel.lastError(), 0);
+    QCOMPARE(writableIgcl->closeCalls, 1u);
+
+    // 6. Positive GenuineIntel CPUID check confirms Intel hosts proceed normally
+    panel.setLiveContext(makeMockContext(intelBus, smbus));
+    panel.onHgsProbeSupport();
+    QCOMPARE(panel.lastError(), 0);
+    panel.onPerfBiasReadIntel();
+    QCOMPARE(panel.lastError(), 0);
 }
 
 QTEST_MAIN(R9D08GuiTest)

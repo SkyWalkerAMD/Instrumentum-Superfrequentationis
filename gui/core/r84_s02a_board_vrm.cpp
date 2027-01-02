@@ -708,17 +708,23 @@ S02aStatus pollAdlVrmEcram(R8EcTransport &ec, VrmTelemetrySample &out) {
 //   - get_t (0x3c5210): BE16 EC[4, 0x17..0x18] (raw C,  zero scaling; 16-bit BE)
 //   - vrm_free_ecram_Reader_Thread::run (0xa3d890) & vrmread_free_ecram::starter
 //     (0xa3e0f0, 0xa3e4a3..0xa3e4e8) format the 4 raw integers verbatim.
-// Note: MainWindow::on_actionVRM_triggered (0x909056..0x9091d2, 0x90a620..0x90a733)
-// only dispatches vrmread_free_ecram when checkvrm() == 0x14 (TR5/WRX90E/TRX50 or
-// X670 0xa0 EC-backed rails). On ASP2206 (0x0e) AM5 boards (e.g. X870E), the board
-// EC firmware populates Bank 4 0x1d..0x1e with mis-scaled raw power values (observed
-// live: Rail0=0x00c8 [200, ~4x 50 W], Rail1=0x0008 [8, ~0.5x 16.5 W], verified via
-// raw Bank 4 dump 0x17..0x1e = 00 1E 00 0D 04 E9 00 08). Because VRM_ECRAM is a
-// generic raw EC-RAM reader whose target checkvrm()==0x14 boards emit 1 W/LSB,
-// pollVrmEcramRail preserves exact ELF raw BE16 decoding without per-rail hacks;
-// ASP2206 boards should use direct PMBus vrmread / vrmread-am5 instead.
+// MainWindow::on_actionVRM_triggered (0x909040 -> 0x90a620 find("X670") -> 0x90af98
+// find("X870") -> 0x90a650) dispatches vrmread_free_ecram on X670 and X870 boards
+// even when checkvrm() == 0x0e (ASP2206 / MPS MP2857).
+// On ASP2206 AM5 boards (e.g. ASUS ProArt X870E), the EC firmware suffers a 2-stage
+// bug when populating Bank 4 0x1d..0x1e from ASP2206 READ_POUT (0x96, top 5 bits
+// fixed 0x1800 / Linear11 exp=+3):
+//   1. EC decodes 0x96 as generic Linear11 (m << 3 = m * 8), inflating Rail 0
+//      (true 2.0 W/LSB) by 4x and Rail 1 (true 0.5 W/LSB) by 16x;
+//   2. EC truncates (m << 3) to 8 bits: EC[4,0x1d]=0x00, EC[4,0x1e]=(m<<3)&0xFF.
+//      Only 5 mantissa bits survive (Rail 0 wraps every 64 W; Rail 1 wraps every 16 W).
+// When asp2206PoutQuirk is enabled in SafeHardwareWrite, modular unwrapping with
+// Bank 4 V*I disambiguation recovers exact ASP2206 power while a 1.5 W margin guard
+// preserves raw BE16 if a future BIOS fixes EC firmware to true 1 W/LSB.
+// FaithfulElfReplay always preserves raw BE16 verbatim and records the quirk tag.
 S02aStatus pollVrmEcramRail(R8EcTransport &ec, std::uint8_t railIndex,
-                            const std::string &name, VrmTelemetrySample &out) {
+                            const std::string &name, VrmTelemetrySample &out,
+                            S02aExecMode mode, bool asp2206PoutQuirk) {
     S02aStatus st;
     out = VrmTelemetrySample();
 
@@ -749,6 +755,28 @@ S02aStatus pollVrmEcramRail(R8EcTransport &ec, std::uint8_t railIndex,
     out.pinW   = 0.0;
     out.hasInputMetrics = false;
     out.syntheticInput  = false;
+
+    if (asp2206PoutQuirk && railIndex <= 1u && rawVout > 0u &&
+        rawPout <= 0x00ffu && (rawPout & 0x0007u) == 0u) {
+        const double scaleDiv = (railIndex == 0u) ? 4.0 : 16.0;
+        const double periodW  = (railIndex == 0u) ? 64.0 : 16.0;
+        const double baseW    = static_cast<double>(rawPout) / scaleDiv;
+        const double vVolts   = static_cast<double>(rawVout) / 1000.0;
+        const double viRefW   = (rawIout > 0u || rawPout > 0u)
+                                    ? (vVolts * (static_cast<double>(rawIout) + 0.5))
+                                    : 0.0;
+        double k = std::floor((viRefW - baseW) / periodW + 0.5);
+        if (k < 0.0) k = 0.0;
+        const double unwrappedW = baseW + k * periodW;
+        const double rawW       = static_cast<double>(rawPout);
+        // Future-BIOS guard: only override if unwrapped is clearly closer to V*I than raw BE16.
+        if (std::fabs(unwrappedW - viRefW) + 1.5 < std::fabs(rawW - viRefW)) {
+            if (mode == S02aExecMode::SafeHardwareWrite) {
+                out.poutW = unwrappedW;
+            }
+            st.addQuirk("ASP2206-ECRAM-POUT-WRAP");
+        }
+    }
     return st;
 }
 
@@ -1115,17 +1143,23 @@ VrmReadFreeEcramView::VrmReadFreeEcramView(const std::vector<std::uint8_t> &rail
     : rails_(rails), names_(names) {}
 
 S02aStatus VrmReadFreeEcramView::poll(R8EcTransport &ec,
-                                      std::vector<VrmTelemetrySample> &out) const {
+                                      std::vector<VrmTelemetrySample> &out,
+                                      S02aExecMode mode,
+                                      bool asp2206PoutQuirk) const {
     S02aStatus st;
     out.clear();
     const std::size_t n = std::min(rails_.size(), names_.size());
     out.reserve(n);
     for (std::size_t i = 0; i < n; ++i) {
         VrmTelemetrySample sample;
-        const S02aStatus s = pollVrmEcramRail(ec, rails_[i], names_[i], sample);
+        const S02aStatus s = pollVrmEcramRail(ec, rails_[i], names_[i], sample,
+                                              mode, asp2206PoutQuirk);
         if (s.error != 0) {
             out.clear();
             return s;
+        }
+        for (std::size_t q = 0; q < s.quirksTriggered.size(); ++q) {
+            st.addQuirk(s.quirksTriggered[q].c_str());
         }
         out.push_back(sample);
     }

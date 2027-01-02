@@ -69,21 +69,24 @@ struct OcmbScriptReply {
 class MockBus final : public R8LowLevelBus {
 public:
     int checkpoint() const override { return 0; }
-    int ioRead(std::uint16_t, int, std::uint32_t &out) override { out = 0; return -ENOTSUP; }
-    int ioWrite(std::uint16_t, int, std::uint32_t) override { return -ENOTSUP; }
-    int ecRead(std::uint8_t, std::uint8_t &out) override { out = 0; return -ENOTSUP; }
-    int ecWrite(std::uint8_t, std::uint8_t) override { return -ENOTSUP; }
-    int memRead(std::uint64_t, int, std::uint64_t &out) override { out = 0; return -ENOTSUP; }
-    int memWrite(std::uint64_t, int, std::uint64_t) override { return -ENOTSUP; }
+    int ioRead(std::uint16_t, int, std::uint32_t &out) override { ++ioOps; out = 0; return -ENOTSUP; }
+    int ioWrite(std::uint16_t, int, std::uint32_t) override { ++ioOps; return -ENOTSUP; }
+    int ecRead(std::uint8_t, std::uint8_t &out) override { ++ecOps; out = 0; return -ENOTSUP; }
+    int ecWrite(std::uint8_t, std::uint8_t) override { ++ecOps; return -ENOTSUP; }
+    int memRead(std::uint64_t, int, std::uint64_t &out) override { ++memOps; out = 0; return -ENOTSUP; }
+    int memWrite(std::uint64_t, int, std::uint64_t) override { ++memOps; return -ENOTSUP; }
     int pciRead(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t &out) override {
+        ++pciOps;
         out = 0;
         return -ENOTSUP;
     }
     int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override {
+        ++pciOps;
         return -ENOTSUP;
     }
 
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
+        ++msrReads;
         out = 0;
         if (reg == kMsrOcMailbox) {
             ++ocmbReads;
@@ -141,8 +144,29 @@ public:
         return 0;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply(); }
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        if (leaf == 0u) return cpuidLeaf0;
+        return CpuIdReply();
+    }
     R8Clock &clock() override { return clk; }
+
+    void setAmdCpuid() {
+        cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf0.error = 0;
+        cpuidLeaf0.words[0] = 0x10u;
+        cpuidLeaf0.words[1] = 0x68747541u; // "Auth"
+        cpuidLeaf0.words[3] = 0x69746e65u; // "enti"
+        cpuidLeaf0.words[2] = 0x444d4163u; // "cAMD"
+    }
+
+    void setIntelCpuid() {
+        cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf0.error = 0;
+        cpuidLeaf0.words[0] = 0x20u;
+        cpuidLeaf0.words[1] = 0x756e6547u; // "Genu"
+        cpuidLeaf0.words[3] = 0x49656e69u; // "ineI"
+        cpuidLeaf0.words[2] = 0x6c65746eu; // "ntel"
+    }
 
     void setMsr(unsigned cpu, std::uint32_t reg, std::uint64_t val) {
         msrs[std::make_pair(cpu, reg)] = val;
@@ -153,18 +177,33 @@ public:
         return (it != msrs.end()) ? it->second : 0ULL;
     }
 
+    unsigned totalNonCpuidOps() const {
+        return msrReads + static_cast<unsigned>(writes.size()) + ioOps + ecOps + memOps + pciOps;
+    }
+
     void resetTraces() {
         writes.clear();
         ocmbWrites.clear();
+        msrReads = 0u;
         ocmbReads = 0u;
+        ioOps = 0u;
+        ecOps = 0u;
+        memOps = 0u;
+        pciOps = 0u;
         clk.delays.clear();
     }
 
     MockClock clk;
+    CpuIdReply cpuidLeaf0;
     std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs;
     std::vector<MsrWriteRecord> writes;
     std::vector<MsrWriteRecord> ocmbWrites;
+    unsigned msrReads = 0u;
     unsigned ocmbReads = 0u;
+    unsigned ioOps = 0u;
+    unsigned ecOps = 0u;
+    unsigned memOps = 0u;
+    unsigned pciOps = 0u;
     std::deque<OcmbScriptReply> ocmbQueue;
     std::map<std::uint32_t, OcmbScriptReply> ocmbByCmd;
 
@@ -179,6 +218,7 @@ public:
     std::uint8_t address() const override { return 0x20u; }
     int setLoopOrPage(std::uint8_t) override { return 0; }
     R8VrmTransferResult readWord(std::uint16_t reg) override {
+        ++readCount;
         R8VrmTransferResult r;
         r.rawValue = regs[reg];
         return r;
@@ -198,6 +238,7 @@ public:
         return R8VrmTransferResult();
     }
 
+    unsigned readCount = 0u;
     std::map<std::uint16_t, std::uint16_t> regs;
     std::vector<std::pair<std::uint16_t, std::uint16_t> > writeHistory;
 };
@@ -208,6 +249,7 @@ public:
     R8BusProbeStatus probeAddress(std::uint8_t, R8BusStatus *) override { return R8BusProbeStatus::Hit; }
     int readByte(std::uint8_t address, std::uint8_t command,
                  std::uint8_t &out, R8BusStatus *) override {
+        ++readCount;
         const auto it = byteRegs.find(std::make_pair(address, command));
         out = (it != byteRegs.end()) ? it->second : 0u;
         return 0;
@@ -219,6 +261,7 @@ public:
         return 0;
     }
     int readWord(std::uint8_t, std::uint8_t, std::uint16_t &out, R8BusStatus *) override {
+        ++readCount;
         out = 0u;
         return 0;
     }
@@ -229,6 +272,7 @@ public:
                    const std::uint8_t *, std::size_t, R8BusStatus *) override { return 0; }
     int resetController() override { return 0; }
 
+    unsigned readCount = 0u;
     std::map<std::pair<std::uint8_t, std::uint8_t>, std::uint8_t> byteRegs;
     std::vector<ByteWrite> byteWrites;
 };
@@ -2058,6 +2102,217 @@ void testR10Wave2Regressions() {
             ExecutionMode::FaithfulElfReplay);
         assert(repRes.status.error == 0);
         assert(approxEq(repRes.computedVoltagesMv[0], 1002.0, 1e-6)); // exact ELF floor(5/2)
+    }
+
+    // 11. R15 Intel-only live -ENODEV guards on AuthenticAMD CPUID (ZERO MSR/MMIO/PCI/EC/SMBus/VRM ops!)
+    {
+        MockBus amdBus;
+        amdBus.setAmdCpuid();
+        amdBus.setMsr(0u, kMsrSpecCtrl, 0x55ULL); // Canary: AMD IA32_SPEC_CTRL MUST NEVER be touched!
+        amdBus.setMsr(1u, kMsrSpecCtrl, 0x55ULL);
+        MockVrm vrm1;
+        MockVrm vrm2;
+        vrm1.regs[kVrmRegVcoreMv] = 1650u;
+        MockSmbus smbus;
+        MockMemCfg memCfg;
+        MockPlatformEnv env;
+        env.mobo = "ROG MAXIMUS VZEDC HERO";
+        MockProfileStore store;
+        const std::string adlSav = "1380\n1820\n1210\n1170\n57\n45\n47\n";
+        store.files["adl.sav"] = std::vector<std::uint8_t>(adlSav.begin(), adlSav.end());
+        const std::string arlSav = "1310\n1340\n1160\n1200\n1820\n55.0\n44.0\n41\n";
+        store.files["arl.sav"] = std::vector<std::uint8_t>(arlSav.begin(), arlSav.end());
+
+        std::vector<CoreDescriptor> cores(2);
+        cores[0].cpuIndex = 0u; cores[0].physId = 1u; cores[0].isPCore = true;  cores[0].ccd = 0u; cores[0].fusedRatio = 55u; cores[0].fusedVidMv = 1050.0;
+        cores[1].cpuIndex = 1u; cores[1].physId = 2u; cores[1].isPCore = false; cores[1].ccd = 1u; cores[1].fusedRatio = 44u; cores[1].fusedVidMv = 1150.0;
+        const std::vector<unsigned> cpus = {0u, 1u};
+
+        amdBus.resetTraces();
+        std::string vendor;
+        assert(r8RequireIntelCpu(amdBus, &vendor) == -ENODEV);
+        assert(vendor == "AuthenticAMD");
+
+        // Shared helpers
+        {
+            OcmbMailbox mb(amdBus);
+            assert(mb.transact(0u, 0x80000026u, 0u).error == -ENODEV);
+            assert(writeUfsMinMaxRatioMsr(amdBus, 0u, 40u, 40u) == -ENODEV);
+            assert(writeNvlOcTurboRatioLimitsOcmb(amdBus, false, 0u, {50u}) == -ENODEV);
+            double f = 0.0; int v = 0;
+            assert(rdCorePllRatioVoltageNew(amdBus, 0u, f, v) == -ENODEV);
+            assert(setGranularFrequencyMinus(amdBus, 0u, false, 0u, 16.67).error == -ENODEV);
+            double gm = 0.0;
+            assert(readGranularFrequencyMinus(amdBus, 0u, false, 0u, gm) == -ENODEV);
+        }
+
+        // P0 PerfBias (MSR 0x48 IA32_SPEC_CTRL hazard!)
+        {
+            bool en = false;
+            assert(IntelPerfBiasTool::isEnabled(amdBus, 0u, en) == -ENODEV);
+            assert(IntelPerfBiasTool::apply(amdBus, cpus, true).error == -ENODEV);
+            assert(amdBus.getMsr(0u, kMsrSpecCtrl) == 0x55ULL);
+            assert(amdBus.getMsr(1u, kMsrSpecCtrl) == 0x55ULL);
+            assert(ArlPerfBiasTool::apply(amdBus, cores, ArlPerfBiasPreset::GbBias).error == -ENODEV);
+            bool flushCalled = false;
+            assert(GnrSpPerfBiasTool::apply(
+                amdBus, cpus, GnrSpPerfBiasPreset::GbBias,
+                [&]() { flushCalled = true; return 0; }).error == -ENODEV);
+            assert(!flushCalled);
+        }
+
+        // HGS & PerfMetrics
+        {
+            bool sup = true;
+            assert(IntelHgsTool::probeSupport(amdBus, -1, sup).error == -ENODEV && !sup);
+            HgsRowValue rowVal;
+            assert(IntelHgsTool::readRow(amdBus, 0u, 0u, rowVal).error == -ENODEV);
+            HgsRowWrite rowWr;
+            rowWr.row = 0u; rowWr.cls = 0u; rowWr.perfValue = 10u; rowWr.eeValue = 20u;
+            assert(IntelHgsTool::writeRow(amdBus, rowWr).error == -ENODEV);
+
+            bool avail = true;
+            assert(IntelPerfMetricTool::isAvailable(amdBus, avail) == -ENODEV && !avail);
+            IntelPerfMetricTool pm;
+            assert(pm.enableCounters(amdBus, cpus).error == -ENODEV);
+            assert(pm.disableCounters(amdBus, cpus).error == -ENODEV);
+            assert(pm.sample(amdBus, cpus).status.error == -ENODEV);
+            assert(pm.sampleCount() == 0u);
+        }
+
+        // Group D: ADL / ARL / GNR / NVL XOC
+        {
+            AdlXocController adl;
+            adl.setXocRiskyChecked(true);
+            AdlXocProfile ap; ap.pRatio = 55; ap.eRatio = 42; ap.ringRatio = 45;
+            adl.setState(ap);
+            assert(adl.patchitIn(amdBus, vrm1, 0).error == -ENODEV);
+            assert(adl.patchitOut(amdBus, vrm1).error == -ENODEV);
+            assert(adl.stepBigCoreRatio(amdBus, vrm1, +1, 0).error == -ENODEV);
+            assert(adl.stepSmallCoreRatio(amdBus, +1).error == -ENODEV);
+            assert(adl.stepRingRatio(amdBus, +1).error == -ENODEV);
+            AdlXocVoltages av; av.vcoreMv = 1350; av.applyVcore = true; av.applyIvrSa = true; av.ivrSaMv = 1200;
+            assert(adl.applyVoltages(amdBus, vrm1, vrm2, av).error == -ENODEV);
+            assert(adl.loadProfile(store, "adl.sav", &amdBus, &vrm1, &vrm2).error == -ENODEV);
+            // Offline loadProfile (bus==nullptr) still succeeds!
+            assert(adl.loadProfile(store, "adl.sav", nullptr, nullptr, nullptr).error == 0);
+
+            ArlXocController arl;
+            ArlXocProfile arlp; arlp.pRatio = 55.0; arlp.eRatio = 44.0; arlp.ringRatio = 40;
+            arl.setState(arlp);
+            assert(arl.init(amdBus, vrm1).error == -ENODEV);
+            assert(arl.stepBigCoreRatio(amdBus, cores, +1).error == -ENODEV);
+            assert(arl.stepSmallCoreRatio(amdBus, +1).error == -ENODEV);
+            assert(arl.stepRingRatio(amdBus, +1).error == -ENODEV);
+            ArlXocVoltageInputs arlVin; arlVin.vcoreIn = "1320"; arlVin.pcoreV = "1350"; arlVin.v1p8Cpu = "1850";
+            assert(arl.applyVoltages(amdBus, vrm1, smbus, cores, arlVin).error == -ENODEV);
+            assert(arl.loadProfile(store, "arl.sav", amdBus, vrm1, smbus, cores).error == -ENODEV);
+
+            GnrXocController gnr;
+            assert(gnr.init(amdBus, vrm1).error == -ENODEV);
+            assert(gnr.stepCoreRatio(amdBus, cores, +1).error == -ENODEV);
+            assert(gnr.stepRingRatio(amdBus, memCfg, +1, 2u).error == -ENODEV);
+            GnrXocManualVoltages gv; gv.vcoreMv = 1300; gv.applyVcore = true;
+            assert(gnr.applyManualVoltages(amdBus, vrm1, cores, gv).error == -ENODEV);
+            GnrXocR23Config gcfg;
+            assert(gnr.applyMinus110CR23Config(amdBus, cores, gcfg).status.error == -ENODEV);
+
+            NvlXocController nvl;
+            NvlXocProfile np; np.pRatio = 54.0; np.eRatio = 44.0; np.ringRatio = 40;
+            nvl.setState(np);
+            assert(nvl.init(amdBus, vrm1, memCfg, 0x16).error == -ENODEV);
+            assert(nvl.refresh(amdBus, vrm1, smbus, cores, 2u).error == -ENODEV);
+            assert(nvl.stepPCoreRatio(amdBus, memCfg, cores, +1, 2u).error == -ENODEV);
+            assert(nvl.stepECoreRatio(amdBus, memCfg, cores, +1, 2u).error == -ENODEV);
+            assert(nvl.stepRingRatio(amdBus, memCfg, +1, 2u, ExecutionMode::SafeHardwareWrite, &cores).error == -ENODEV);
+            NvlXocVoltageInputs nvlVin; nvlVin.vcoreIn = "1350"; nvlVin.pcoreV = "1300"; nvlVin.v1p8Cpu = "1850";
+            assert(nvl.applyVoltages(amdBus, vrm1, smbus, cores, nvlVin, 2u).error == -ENODEV);
+            assert(nvl.loadProfile(store, "arl.sav", amdBus, vrm1, smbus, memCfg, cores, 2u).error == -ENODEV);
+        }
+
+        // Group E: PM0 / PM2 / PM3
+        {
+            IntelPm0Monitor pm0;
+            IntelPm0StaticSnapshot pm0Snap;
+            assert(pm0.init(amdBus, false, pm0Snap).error == -ENODEV && !pm0.timerActive());
+            assert(pm0.tick(amdBus, cores, 100.0, 100, 0.0625, 0, 0).error == -ENODEV);
+
+            IntelPm2Worker2 pm2w2;
+            IntelPm2Monitor pm2;
+            Pm1DoneEvent ev;
+            assert(pm2w2.runOnce(amdBus, cores, 100.0, 100).error == -ENODEV);
+            const Pm2DoneResult pm2Done = pm2.onPm2Done(amdBus, cores, ev);
+            assert(pm2Done.status.error == -ENODEV && !pm2Done.workerRestarted);
+
+            IntelPm3Worker2 pm3w2;
+            IntelPm3Monitor pm3;
+            assert(pm3.init(amdBus, cores, env, true).status.error == -ENODEV);
+            assert(pm3w2.runOnce(amdBus, cores, 100.0, 100, &memCfg, true).error == -ENODEV);
+            const Pm3DoneResult pm3Done = pm3.onPm2Done(amdBus, cores, ev, &memCfg, 2u);
+            assert(pm3Done.status.error == -ENODEV && !pm3Done.workerRestarted);
+        }
+
+        // Group F: HEDT Skew, FreqValid, Launch Audit
+        {
+            assert(IntelHedtWindowTool::applyVoltageSkew(
+                amdBus, cores, 1200.0, HedtVoltageSkewMode::NormalLinearSkew).status.error == -ENODEV);
+            assert(IntelHedtWindowTool::applyRatioSkew(amdBus, cores, 50u, 25).status.error == -ENODEV);
+
+            FreqValidTool fv;
+            assert(fv.init(amdBus, cpus).error == -ENODEV && !fv.initialized());
+            FreqValidRequest fvReq;
+            fvReq.targetCpuIndex = 0u; fvReq.baseRatio = 30u; fvReq.validationRatio = 60u;
+            assert(fv.applyValidation(amdBus, env, fvReq).error == -ENODEV);
+
+            S04bLaunchContext baseCtx; // isAmd == false -> auto-detected from AMD CPUID!
+            assert(evaluateS04bMainWindowLaunch(baseCtx, "HGS", &amdBus).error == -ENODEV);
+            assert(evaluateS04bMainWindowLaunch(baseCtx, "Perf_Metrics", &amdBus).error == -ENODEV);
+            assert(evaluateS04bMainWindowLaunch(baseCtx, "Monitoring", &amdBus).error == -ENODEV);
+            assert(evaluateS04bMainWindowLaunch(baseCtx, "Intel_Perf_Bais", &amdBus).error == -ENODEV);
+            assert(evaluateS04bMainWindowLaunch(baseCtx, "Freq_Validation", &amdBus).error == -ENODEV);
+            assert(evaluateS04bMainWindowLaunch(baseCtx, "ARC_OC", &amdBus).allowed);
+        }
+
+        // Strict ZERO hardware I/O assertion across EVERY call above!
+        assert(amdBus.totalNonCpuidOps() == 0u);
+        assert(amdBus.msrReads == 0u);
+        assert(amdBus.writes.empty());
+        assert(amdBus.ocmbReads == 0u);
+        assert(amdBus.ocmbWrites.empty());
+        assert(amdBus.clk.delays.empty());
+        assert(vrm1.readCount == 0u && vrm1.writeHistory.empty());
+        assert(vrm2.readCount == 0u && vrm2.writeHistory.empty());
+        assert(smbus.readCount == 0u && smbus.byteWrites.empty());
+        assert(memCfg.maxOutCalls == 0u && memCfg.ufsCalls.empty() && memCfg.trlCalls.empty());
+
+        // Exempt ArcOcTool still works cleanly (discrete Intel Arc GPUs run on AMD hosts!)
+        {
+            MockWorkingIgcl igcl;
+            ArcOcTool arc;
+            assert(arc.init(igcl).error == 0 && arc.initialized());
+            std::string summary;
+            assert(arc.refresh(igcl, summary).error == 0);
+            ArcOcApplyRequest req;
+            req.freqOffsetMhz = 100.0; req.powerLimitW = 200.0; req.tempLimitC = 85.0;
+            assert(arc.apply(igcl, req).error == 0 && igcl.applyCount == 1u);
+            arc.close(igcl);
+            assert(igcl.closed);
+        }
+
+        // Positive GenuineIntel CPUID sanity check
+        {
+            MockBus intelBus;
+            intelBus.setIntelCpuid();
+            intelBus.setMsr(0u, kMsrSpecCtrl, 0x05ULL);
+            intelBus.setMsr(0u, kMsrPerfCapabilities, 1ULL << 15);
+            intelBus.ocmbByCmd[0x80000026u] = OcmbScriptReply(0u, 0u, 0u, false);
+            bool sup = false;
+            assert(IntelHgsTool::probeSupport(intelBus, -1, sup).error == 0 && sup);
+            bool avail = false;
+            assert(IntelPerfMetricTool::isAvailable(intelBus, avail) == 0 && avail);
+            assert(IntelPerfBiasTool::apply(intelBus, {0u}, true).error == 0);
+            assert(intelBus.getMsr(0u, kMsrSpecCtrl) == 0x07ULL);
+        }
     }
 }
 

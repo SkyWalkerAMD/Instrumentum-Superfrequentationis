@@ -584,6 +584,7 @@ R9D10Ddr5MemPanel::R9D10Ddr5MemPanel(const R9PanelLiveContext &ctx, QWidget *par
       spdSession_(core::S06ExecutionPolicy::SafeHardwareWrite),
       lastPmicSettings_(),
       lastPmicTelemetry_(),
+      lastPmicReadings_(),
       pmicRawCtrl_(core::S06ExecutionPolicy::SafeHardwareWrite),
       lastCkdRegs_(),
       lastRcdSnap_(),
@@ -689,6 +690,8 @@ R9D10Ddr5MemPanel::R9D10Ddr5MemPanel(const R9PanelLiveContext &ctx, QWidget *par
       flexCsvEncodeBtn_(nullptr),
       flexTable_(nullptr),
       memtimeGenCombo_(nullptr),
+      umcBankCombo_(nullptr),
+      umcRefreshSlotCombo_(nullptr),
       memtimeBarEdit_(nullptr),
       memtimeResolveBarBtn_(nullptr),
       memtimeReadFreqBtn_(nullptr),
@@ -1794,29 +1797,43 @@ QWidget *R9D10Ddr5MemPanel::buildMemtimeTab() {
     auto *readAmdUmcBtn = new QPushButton(QStringLiteral("Read AMD UMC Timings"), tab);
     readAmdUmcBtn->setObjectName(QStringLiteral("d10MemtimeReadAmdUmcBtn"));
     connect(readAmdUmcBtn, &QPushButton::clicked, this, [this]() {
-        if (!ctx_.transports.lowLevel) {
-            setStatus(QStringLiteral("AMD UMC timing read unavailable: no LowLevel bus bound."), true, -ENODEV);
-            return;
-        }
-        const core::AmdUmcMemtimeSnapshot umc = core::readAmdUmcMemtime(*ctx_.transports.lowLevel);
-        if (umc.error != 0) {
-            const QString msg = (umc.error == -ENODEV)
-                                    ? QStringLiteral("AMD UMC timing read refused on non-AMD host (-ENODEV).")
-                                    : (umc.error == -ENODATA)
-                                          ? QStringLiteral("No active AMD UMC memory channels detected (-ENODATA).")
-                                          : QStringLiteral("AMD UMC timing read failed: %1").arg(errnoHint(umc.error));
-            setStatus(msg, true, umc.error);
-            return;
-        }
-        populateAmdUmcMemtimeTable(memtimeTable_, umc);
-        setStatus(QStringLiteral("AMD UMC timings read OK (%1 MT/s, CL%2-%3-%4-%5, %6 active bank(s)).")
-                      .arg(umc.mtS).arg(umc.tcl).arg(umc.trcdrd).arg(umc.trp).arg(umc.tras)
-                      .arg(static_cast<qulonglong>(umc.banks.size())),
-                  false, 0);
+        (void)readAmdUmcLive();
     });
     barRow->addWidget(readAmdUmcBtn);
     barRow->addStretch(1);
     lay->addLayout(barRow);
+
+    // AMD UMC Bank & Refresh Slot selectors (1:1 with CLI `memtime --bank` / `--refresh-slot`)
+    auto *umcRow = new QHBoxLayout();
+    umcRow->addWidget(new QLabel(QStringLiteral("UMC Bank:"), tab));
+    umcBankCombo_ = new QComboBox(tab);
+    umcBankCombo_->setObjectName(QStringLiteral("d10UmcBankCombo"));
+    umcBankCombo_->addItem(QStringLiteral("Auto (Scan Active Banks)"), QVariant(-1));
+    for (unsigned b = 0u; b <= 22u; ++b) {
+        const std::uint32_t smnBase = 0x50000u + b * 0x100000u;
+        umcBankCombo_->addItem(
+            QStringLiteral("Bank %1 (0x%2)")
+                .arg(b)
+                .arg(static_cast<qulonglong>(smnBase), 5, 16, QLatin1Char('0')).toUpper(),
+            QVariant(static_cast<int>(b)));
+    }
+    umcRow->addWidget(umcBankCombo_);
+
+    umcRow->addWidget(new QLabel(QStringLiteral("Refresh Slot:"), tab));
+    umcRefreshSlotCombo_ = new QComboBox(tab);
+    umcRefreshSlotCombo_->setObjectName(QStringLiteral("d10UmcRefreshSlotCombo"));
+    umcRefreshSlotCombo_->addItem(QStringLiteral("Auto (Detect Populated)"), QVariant(-1));
+    for (unsigned s = 0u; s < 16u; ++s) {
+        const unsigned delta = (s / 4u) * 0x100u + (s % 4u) * 4u;
+        umcRefreshSlotCombo_->addItem(
+            QStringLiteral("Slot %1 (+0x%2)")
+                .arg(s)
+                .arg(delta, 2, 16, QLatin1Char('0')).toUpper(),
+            QVariant(static_cast<int>(s)));
+    }
+    umcRow->addWidget(umcRefreshSlotCombo_);
+    umcRow->addStretch(1);
+    lay->addLayout(umcRow);
 
     // NVL SAGV Dynamic Frequency
     auto *sagvRow = new QHBoxLayout();
@@ -2148,14 +2165,69 @@ void R9D10Ddr5MemPanel::populateSpdTableFromImage(const core::Ddr5SpdImage &img,
     }
 
     if (snap.expo.present) {
+        const core::SpdExpo &expo = snap.expo;
+        const QString expoRevLabel = !expo.crc.checked
+            ? QStringLiteral("Block truncated")
+            : (expo.revision == 0x10u
+                   ? QStringLiteral("Rev 0x10 (1.0)")
+                   : (expo.revision == 0x11u
+                          ? QStringLiteral("Rev 0x11 (1.1)")
+                          : QStringLiteral("Rev 0x%1").arg(expo.revision, 2, 16, QLatin1Char('0'))));
+        const QString expoState = !expo.crc.checked
+            ? QStringLiteral("Block truncated")
+            : (!expo.crc.valid
+                   ? QStringLiteral("Bundle CRC INVALID")
+                   : ((expo.revision != 0x10u && expo.revision != 0x11u)
+                          ? QStringLiteral("Unsupported revision")
+                          : QStringLiteral("Bundle CRC VALID")));
         appendKvRow(spdTable_, QStringLiteral("AMD EXPO"),
-                    QStringLiteral("Rev 0x%1 (%2 profiles)")
-                        .arg(snap.expo.revision, 2, 16, QLatin1Char('0'))
-                        .arg(static_cast<qulonglong>(snap.expo.profiles.size())),
-                    snap.expo.crc.checked
-                        ? (snap.expo.crc.valid ? QStringLiteral("Bundle CRC VALID")
-                                               : QStringLiteral("Bundle CRC INVALID"))
-                        : QStringLiteral("Unchecked"));
+                    QStringLiteral("%1 (%2 profiles)")
+                        .arg(expoRevLabel)
+                        .arg(static_cast<qulonglong>(expo.profiles.size())),
+                    expoState);
+        if (expo.crc.checked) {
+            appendKvRow(spdTable_, QStringLiteral("EXPO CRC stored / computed"),
+                        QStringLiteral("%1 / %2")
+                            .arg(expo.crc.stored, 4, 16, QLatin1Char('0'))
+                            .arg(expo.crc.computed, 4, 16, QLatin1Char('0')),
+                        expoState);
+            appendKvRow(spdTable_, QStringLiteral("EXPO Configuration / feature bytes"),
+                        QStringLiteral("%1 / %2")
+                            .arg(expo.configurationRaw, 2, 16, QLatin1Char('0'))
+                            .arg(expo.featuresRaw, 2, 16, QLatin1Char('0')),
+                        QStringLiteral("hex | %1").arg(expoState));
+        }
+        for (std::size_t i = 0; i < expo.profiles.size(); ++i) {
+            const core::SpdExpoProfile &prof = expo.profiles[i];
+            const QString prefix = QStringLiteral("EXPO %1").arg(prof.index);
+            const QString profStatus = !prof.enabled
+                ? QStringLiteral("Disabled")
+                : (prof.error != 0 ? errnoHint(prof.error) : QStringLiteral("Block CRC valid"));
+            appendKvRow(spdTable_,
+                        QStringLiteral("%1 Stored profile").arg(prefix),
+                        prof.enabled ? QStringLiteral("Enabled") : QStringLiteral("Disabled"),
+                        profStatus);
+            for (std::size_t vi = 0; vi < prof.values.size(); ++vi) {
+                const core::SpdQuantity &q = prof.values[vi];
+                const QString valWithUnit = q.unit.empty()
+                    ? QString::number(q.value)
+                    : QStringLiteral("%1 %2").arg(q.value).arg(QString::fromStdString(q.unit));
+                appendKvRow(spdTable_,
+                            QStringLiteral("%1 %2").arg(prefix, QString::fromStdString(q.name)),
+                            valWithUnit,
+                            profStatus);
+            }
+            for (std::size_t ei = 0; ei < prof.storedEnhancedTimings.size(); ++ei) {
+                const core::SpdQuantity &q = prof.storedEnhancedTimings[ei];
+                const QString valWithUnit = q.unit.empty()
+                    ? QString::number(q.value)
+                    : QStringLiteral("%1 %2").arg(q.value).arg(QString::fromStdString(q.unit));
+                appendKvRow(spdTable_,
+                            QStringLiteral("%1 Stored enhanced %2").arg(prefix, QString::fromStdString(q.name)),
+                            valWithUnit,
+                            QStringLiteral("CRC OK; enable unknown"));
+            }
+        }
     }
 }
 
@@ -2171,41 +2243,63 @@ void R9D10Ddr5MemPanel::populateSpdHexPreview(const core::Ddr5SpdImage &img) {
     spdHexEdit_->setPlainText(out);
 }
 
-void R9D10Ddr5MemPanel::populatePmicTable(const core::PmicSettings &set,
-                                          const core::PmicTelemetry &tel) {
-    pmicTable_->setRowCount(0);
+void R9D10Ddr5MemPanel::appendPmicTableRows(std::uint8_t addr,
+                                            const core::PmicSettings &set,
+                                            const core::PmicTelemetry &tel,
+                                            bool prefixAddr) {
     const bool renHack = pmicRenHackCheck_ && pmicRenHackCheck_->isChecked();
     const unsigned dispSwa = core::applyRenesasHackReadMv(set.swaMv, renHack);
     const unsigned dispSwb = core::applyRenesasHackReadMv(set.swbMv, renHack);
+    const QString pfx = prefixAddr ? QStringLiteral("[%1] ").arg(fmtHexByte(addr)) : QString();
 
-    appendKvRow(pmicTable_, QStringLiteral("Vendor"),
+    appendKvRow(pmicTable_, pfx + QStringLiteral("Vendor"),
                 QString::fromLatin1(core::pmicVendorName(set.vendor, core::S06ExecutionPolicy::SafeHardwareWrite)),
                 set.secureMode ? QStringLiteral("Secure Mode (Locked)") : QStringLiteral("Programmable Mode"));
-    appendKvRow(pmicTable_, QStringLiteral("SWA / SWB Step"),
+    appendKvRow(pmicTable_, pfx + QStringLiteral("SWA / SWB Step"),
                 QStringLiteral("%1 mV / %2 mV").arg(set.swaStepMv).arg(set.swbStepMv),
                 renHack ? QStringLiteral("Renesas +650 mV offset active") : QStringLiteral("Standard"));
-    appendKvRow(pmicTable_, QStringLiteral("SWA Setpoint / ADC"),
+    appendKvRow(pmicTable_, pfx + QStringLiteral("SWA Setpoint / ADC"),
                 QStringLiteral("%1 mV / %2 mV").arg(dispSwa).arg(tel.swaMv),
                 QStringLiteral("Iout = %1 A").arg(QString::number(tel.swaCurrentA, 'f', 3)));
-    appendKvRow(pmicTable_, QStringLiteral("SWB Setpoint / ADC"),
+    appendKvRow(pmicTable_, pfx + QStringLiteral("SWB Setpoint / ADC"),
                 QStringLiteral("%1 mV / %2 mV").arg(dispSwb).arg(tel.swbMv),
                 QStringLiteral("Iout = %1 A").arg(QString::number(tel.swbCurrentA, 'f', 3)));
-    appendKvRow(pmicTable_, QStringLiteral("SWC Setpoint / ADC"),
+    appendKvRow(pmicTable_, pfx + QStringLiteral("SWC Setpoint / ADC"),
                 QStringLiteral("%1 mV / %2 mV").arg(set.swcMv).arg(tel.swcMv),
                 QStringLiteral("Iout = %1 A").arg(QString::number(tel.swcCurrentA, 'f', 3)));
-    appendKvRow(pmicTable_, QStringLiteral("VIN_BULK"),
+    appendKvRow(pmicTable_, pfx + QStringLiteral("VIN_BULK"),
                 QStringLiteral("%1 mV").arg(tel.vinBulkMv),
                 QStringLiteral("ADC mux 0xA8"));
-    appendKvRow(pmicTable_, QStringLiteral("V18 / V10 Setpoint (ADC)"),
+    appendKvRow(pmicTable_, pfx + QStringLiteral("V18 / V10 Setpoint (ADC)"),
                 QStringLiteral("%1 / %2 mV (%3 / %4 mV)")
                     .arg(set.v18Mv).arg(set.v10Mv).arg(tel.v18Mv).arg(tel.v10Mv),
                 QStringLiteral("LDO Rails"));
-    appendKvRow(pmicTable_, QStringLiteral("Switching Freq A/B/C"),
+    appendKvRow(pmicTable_, pfx + QStringLiteral("Switching Freq A/B/C"),
                 QStringLiteral("%1 / %2 / %3 kHz").arg(set.fswAKhz).arg(set.fswBKhz).arg(set.fswCKhz),
                 QStringLiteral("R29 / R2A"));
-    appendKvRow(pmicTable_, QStringLiteral("PMIC Temperature"),
+    appendKvRow(pmicTable_, pfx + QStringLiteral("PMIC Temperature"),
                 QString::fromStdString(tel.tempLabel),
                 QStringLiteral("R33 code=%1").arg(static_cast<unsigned>(tel.tempCode)));
+}
+
+void R9D10Ddr5MemPanel::populatePmicTable(const core::PmicSettings &set,
+                                          const core::PmicTelemetry &tel) {
+    pmicTable_->setRowCount(0);
+    appendPmicTableRows(comboAddrByte(pmicAddrCombo_, 0x90u), set, tel, false);
+}
+
+void R9D10Ddr5MemPanel::populatePmicTableMulti(const std::vector<PmicDimmReading> &readings,
+                                               const std::vector<std::uint8_t> &detectedAddrs) {
+    pmicTable_->setRowCount(0);
+    if (!detectedAddrs.empty()) {
+        appendKvRow(pmicTable_, QStringLiteral("Detected PMIC Addrs"),
+                    joinHexAddrs(detectedAddrs),
+                    QStringLiteral("%1 DIMM(s) read").arg(static_cast<qulonglong>(readings.size())));
+    }
+    const bool multi = readings.size() > 1u;
+    for (std::size_t i = 0; i < readings.size(); ++i) {
+        appendPmicTableRows(readings[i].addr, readings[i].settings, readings[i].telemetry, multi);
+    }
 }
 
 void R9D10Ddr5MemPanel::populatePmicRawTable(const std::vector<std::uint8_t> &regs) {
@@ -2586,7 +2680,7 @@ bool R9D10Ddr5MemPanel::readPmicLive() {
         return false;
     }
     const bool autoAddr = isComboAutoAddr(pmicAddrCombo_);
-    std::uint8_t addr = comboAddrByte(pmicAddrCombo_, 0x90u);
+    std::vector<std::uint8_t> targetAddrs;
     std::vector<std::uint8_t> detectedAddrs;
     if (autoAddr) {
         detectedAddrs = probeEvenAddressRange(*smb, 0x90u, 0x9Eu);
@@ -2594,54 +2688,89 @@ bool R9D10Ddr5MemPanel::readPmicLive() {
             setStatus(QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E."), true, -ENXIO);
             return false;
         }
-        addr = detectedAddrs.front();
-    }
-    core::PmicSettings set;
-    core::PmicTelemetry tel;
-    int rc = core::readPmicSettings(*smb, addr, set);
-    if (rc == 0) {
-        // R12 live PMIC ADC settle delay (5 ms per mux step; 10 ms initial)
-        // prevents off-by-one stale R31 readback on Richtek/Renesas/MPS/Anpec PMIC5000/5010.
-        rc = core::readPmicTelemetry(
-            *smb, addr, core::S06ExecutionPolicy::SafeHardwareWrite, tel, 5u);
-    }
-    if (rc != 0) {
-        setStatus(QStringLiteral("PMIC read @ %1 failed: %2").arg(fmtHexByte(addr), errnoHint(rc)),
-                  true, rc);
-        return false;
-    }
-    lastPmicSettings_ = set;
-    lastPmicTelemetry_ = tel;
-    populatePmicTable(set, tel);
-    if (!detectedAddrs.empty()) {
-        appendKvRow(pmicTable_, QStringLiteral("Detected PMIC Addrs"),
-                    joinHexAddrs(detectedAddrs),
-                    QStringLiteral("Active target: %1").arg(fmtHexByte(addr)));
+        targetAddrs = detectedAddrs;
+    } else {
+        targetAddrs.push_back(comboAddrByte(pmicAddrCombo_, 0x90u));
     }
 
-    const bool allowAnpecHighV = (set.vendor == core::PmicVendor::Anpec && !set.secureMode);
+    std::vector<PmicDimmReading> readings;
+    readings.reserve(targetAddrs.size());
+    for (std::size_t i = 0; i < targetAddrs.size(); ++i) {
+        PmicDimmReading item;
+        item.addr = targetAddrs[i];
+        int rc = core::readPmicSettings(*smb, item.addr, item.settings);
+        if (rc == 0) {
+            // R12 live PMIC ADC settle delay (5 ms per mux step; 10 ms initial)
+            // prevents off-by-one stale R31 readback on Richtek/Renesas/MPS/Anpec PMIC5000/5010.
+            rc = core::readPmicTelemetry(
+                *smb, item.addr, core::S06ExecutionPolicy::SafeHardwareWrite, item.telemetry, 5u);
+        }
+        if (rc != 0) {
+            setStatus(QStringLiteral("PMIC read @ %1 failed: %2").arg(fmtHexByte(item.addr), errnoHint(rc)),
+                      true, rc);
+            return false;
+        }
+        readings.push_back(item);
+    }
+
+    lastPmicReadings_ = readings;
+    const PmicDimmReading &primary = readings.front();
+    lastPmicSettings_ = primary.settings;
+    lastPmicTelemetry_ = primary.telemetry;
+    if (readings.size() > 1u) {
+        populatePmicTableMulti(readings, detectedAddrs);
+    } else {
+        populatePmicTable(primary.settings, primary.telemetry);
+        if (!detectedAddrs.empty()) {
+            appendKvRow(pmicTable_, QStringLiteral("Detected PMIC Addrs"),
+                        joinHexAddrs(detectedAddrs),
+                        QStringLiteral("Active target: %1").arg(fmtHexByte(primary.addr)));
+        }
+    }
+
+    const bool allowAnpecHighV = (primary.settings.vendor == core::PmicVendor::Anpec && !primary.settings.secureMode);
     pmicAnpecHighVCheck_->setEnabled(allowAnpecHighV);
     pmicAnpecHighVCheck_->setChecked(
-        allowAnpecHighV && (set.swaStepMv == 10u || set.swbStepMv == 10u));
+        allowAnpecHighV && (primary.settings.swaStepMv == 10u || primary.settings.swbStepMv == 10u));
 
     const bool renHack = pmicRenHackCheck_->isChecked();
-    const unsigned dispSwa = core::applyRenesasHackReadMv(set.swaMv, renHack);
-    const unsigned dispSwb = core::applyRenesasHackReadMv(set.swbMv, renHack);
+    const unsigned dispSwa = core::applyRenesasHackReadMv(primary.settings.swaMv, renHack);
+    const unsigned dispSwb = core::applyRenesasHackReadMv(primary.settings.swbMv, renHack);
     pmicSwaSpin_->setValue(static_cast<int>(std::min(2500u, std::max(800u, dispSwa))));
     pmicSwbSpin_->setValue(static_cast<int>(std::min(2500u, std::max(800u, dispSwb))));
-    pmicSwcSpin_->setValue(static_cast<int>(std::min(2135u, std::max(1500u, set.swcMv))));
+    pmicSwcSpin_->setValue(static_cast<int>(std::min(2135u, std::max(1500u, primary.settings.swcMv))));
 
-    const QString detectedSuffix =
-        detectedAddrs.empty()
-            ? QString()
-            : QStringLiteral(" [detected: %1]").arg(joinHexAddrs(detectedAddrs));
-    setStatus(QStringLiteral("PMIC @ %1 read OK (%2, SWA=%3 mV, SWB=%4 mV, Temp=%5)%6.")
-                  .arg(fmtHexByte(addr),
-                       QString::fromLatin1(core::pmicVendorName(set.vendor)))
-                  .arg(dispSwa)
-                  .arg(dispSwb)
-                  .arg(QString::fromStdString(tel.tempLabel), detectedSuffix),
-              false, 0);
+    if (readings.size() > 1u) {
+        QStringList summaries;
+        for (std::size_t i = 0; i < readings.size(); ++i) {
+            const PmicDimmReading &d = readings[i];
+            const unsigned dSwa = core::applyRenesasHackReadMv(d.settings.swaMv, renHack);
+            const unsigned dSwb = core::applyRenesasHackReadMv(d.settings.swbMv, renHack);
+            summaries.push_back(
+                QStringLiteral("%1(%2, SWA=%3 mV, SWB=%4 mV, Temp=%5)")
+                    .arg(fmtHexByte(d.addr),
+                         QString::fromLatin1(core::pmicVendorName(d.settings.vendor)))
+                    .arg(dSwa)
+                    .arg(dSwb)
+                    .arg(QString::fromStdString(d.telemetry.tempLabel)));
+        }
+        setStatus(QStringLiteral("PMIC Auto read OK (%1 DIMMs: %2): %3.")
+                      .arg(static_cast<qulonglong>(readings.size()))
+                      .arg(joinHexAddrs(detectedAddrs), summaries.join(QStringLiteral("; "))),
+                  false, 0);
+    } else {
+        const QString detectedSuffix =
+            detectedAddrs.empty()
+                ? QString()
+                : QStringLiteral(" [detected: %1]").arg(joinHexAddrs(detectedAddrs));
+        setStatus(QStringLiteral("PMIC @ %1 read OK (%2, SWA=%3 mV, SWB=%4 mV, Temp=%5)%6.")
+                      .arg(fmtHexByte(primary.addr),
+                           QString::fromLatin1(core::pmicVendorName(primary.settings.vendor)))
+                      .arg(dispSwa)
+                      .arg(dispSwb)
+                      .arg(QString::fromStdString(primary.telemetry.tempLabel), detectedSuffix),
+                  false, 0);
+    }
     return true;
 }
 
@@ -3312,6 +3441,16 @@ bool R9D10Ddr5MemPanel::readDimmFlexLive() {
         setStatus(QStringLiteral("DIMM Flex read unavailable: no EC transport bound."), true, -ENODEV);
         return false;
     }
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+    if (intelRc != 0) {
+        const QString detail = cpuVendor.empty()
+            ? QStringLiteral("DIMM Flex read refused: Intel-only feature on non-Intel host (-ENODEV).")
+            : QStringLiteral("DIMM Flex read refused: Intel-only feature on non-Intel host (%1, -ENODEV).")
+                  .arg(QString::fromStdString(cpuVendor));
+        setStatus(detail, true, intelRc);
+        return false;
+    }
     const int genIdx = flexGenCombo_->currentData().toInt();
     const core::DimmFlexGen gen = (genIdx == 0) ? core::DimmFlexGen::AdlFlex1
                                                 : (genIdx == 1) ? core::DimmFlexGen::ArlFlex2
@@ -3353,6 +3492,16 @@ bool R9D10Ddr5MemPanel::applyDimmFlexLive() {
                 .arg(static_cast<unsigned>(l1))
                 .arg(static_cast<unsigned>(l2)))) {
         setStatus(QStringLiteral("DIMM Flex write cancelled by user."), false, -ECANCELED);
+        return false;
+    }
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+    if (intelRc != 0) {
+        const QString detail = cpuVendor.empty()
+            ? QStringLiteral("DIMM Flex write refused: Intel-only feature on non-Intel host (-ENODEV).")
+            : QStringLiteral("DIMM Flex write refused: Intel-only feature on non-Intel host (%1, -ENODEV).")
+                  .arg(QString::fromStdString(cpuVendor));
+        setStatus(detail, true, intelRc);
         return false;
     }
     int rc = core::setDimmFlexEnable(*ctx_.transports.ec, enable);
@@ -3436,6 +3585,41 @@ bool R9D10Ddr5MemPanel::resolveMchbarLive() {
     return true;
 }
 
+bool R9D10Ddr5MemPanel::readAmdUmcLive() {
+    if (!ctx_.transports.lowLevel) {
+        setStatus(QStringLiteral("AMD UMC timing read unavailable: no LowLevel bus bound."), true, -ENODEV);
+        return false;
+    }
+    core::AmdUmcMemtimeOptions opts;
+    const int bankSel = umcBankCombo_ ? umcBankCombo_->currentData().toInt() : -1;
+    if (bankSel >= 0 && bankSel <= 22) {
+        opts.explicitBank = true;
+        opts.bank = static_cast<unsigned>(bankSel);
+    }
+    const int slotSel = umcRefreshSlotCombo_ ? umcRefreshSlotCombo_->currentData().toInt() : -1;
+    if (slotSel >= 0 && slotSel <= 15) {
+        opts.explicitRefreshSlot = true;
+        opts.refreshSlot = static_cast<unsigned>(slotSel);
+    }
+    const core::AmdUmcMemtimeSnapshot umc = core::readAmdUmcMemtime(*ctx_.transports.lowLevel, opts);
+    if (umc.error != 0) {
+        const QString msg = (umc.error == -ENODEV)
+                                ? QStringLiteral("AMD UMC timing read refused on non-AMD host (-ENODEV).")
+                                : (umc.error == -ENODATA)
+                                      ? QStringLiteral("No active AMD UMC memory channels detected (-ENODATA).")
+                                      : QStringLiteral("AMD UMC timing read failed: %1").arg(errnoHint(umc.error));
+        setStatus(msg, true, umc.error);
+        return false;
+    }
+    populateAmdUmcMemtimeTable(memtimeTable_, umc);
+    setStatus(QStringLiteral("AMD UMC timings read OK (bank %1, slot %2, %3 MT/s, CL%4-%5-%6-%7, %8 active bank(s)).")
+                  .arg(umc.primaryBank).arg(umc.refreshSlot)
+                  .arg(umc.mtS).arg(umc.tcl).arg(umc.trcdrd).arg(umc.trp).arg(umc.tras)
+                  .arg(static_cast<qulonglong>(umc.banks.size())),
+              false, 0);
+    return true;
+}
+
 bool R9D10Ddr5MemPanel::readMemFreqAndOdtLive() {
     if (!ctx_.transports.lowLevel) {
         setStatus(QStringLiteral("Memory frequency read unavailable: no LowLevel bus bound."), true, -ENODEV);
@@ -3444,22 +3628,7 @@ bool R9D10Ddr5MemPanel::readMemFreqAndOdtLive() {
     const int sel = memtimeGenCombo_->currentData().toInt();
     const bool useAmdUmc = (sel == 4) || (sel == 3 && isAmdHostPlatform(ctx_.transports));
     if (useAmdUmc) {
-        const core::AmdUmcMemtimeSnapshot umc = core::readAmdUmcMemtime(*ctx_.transports.lowLevel);
-        if (umc.error != 0) {
-            const QString msg = (umc.error == -ENODEV)
-                                    ? QStringLiteral("AMD UMC timing read refused on non-AMD host (-ENODEV).")
-                                    : (umc.error == -ENODATA)
-                                          ? QStringLiteral("No active AMD UMC memory channels detected (-ENODATA).")
-                                          : QStringLiteral("AMD UMC timing read failed: %1").arg(errnoHint(umc.error));
-            setStatus(msg, true, umc.error);
-            return false;
-        }
-        populateAmdUmcMemtimeTable(memtimeTable_, umc);
-        setStatus(QStringLiteral("AMD UMC timings read OK (%1 MT/s, CL%2-%3-%4-%5, %6 active bank(s)).")
-                      .arg(umc.mtS).arg(umc.tcl).arg(umc.trcdrd).arg(umc.trp).arg(umc.tras)
-                      .arg(static_cast<qulonglong>(umc.banks.size())),
-                  false, 0);
-        return true;
+        return readAmdUmcLive();
     }
     if (!isIntelHostPlatform(ctx_.transports)) {
         setStatus(QStringLiteral("Intel MCHBAR timing read refused on non-Intel host; use Auto or AMD UMC."),

@@ -244,6 +244,8 @@ public:
 
     int setUfsMinMaxRatio(unsigned ccd, std::uint8_t minRatio, std::uint8_t maxRatio) override {
         if (!bus_) return -ENODEV;
+        const int vrc = r8RequireIntelCpu(*bus_);
+        if (vrc != 0) return vrc;
         const unsigned targetCpu = representativeCpuForCcd(cores_, ccd);
         return writeUfsMinMaxRatioMsr(*bus_, targetCpu, minRatio, maxRatio);
     }
@@ -252,6 +254,8 @@ public:
                               const std::vector<std::uint8_t> &ratios) override {
         if (!bus_) return -ENODEV;
         if (ratios.empty()) return -EINVAL;
+        const int vrc = r8RequireIntelCpu(*bus_);
+        if (vrc != 0) return vrc;
         return writeNvlOcTurboRatioLimitsOcmb(*bus_, isECore, ccd, ratios, mode_);
     }
 
@@ -266,12 +270,16 @@ public:
 
     int maxOutAllLimits() override {
         if (!bus_) return -ENODEV;
+        const int vrc = r8RequireIntelCpu(*bus_);
+        if (vrc != 0) return vrc;
         return bus_->msrWrite(0u, kMsrPkgPowerLimit, 0x00007fff00007fffULL);
     }
 
     int readPm1Telemetry(std::vector<double> &valuesOut) override {
         valuesOut.clear();
         if (!bus_) return -ENODEV;
+        const int vrc = r8RequireIntelCpu(*bus_);
+        if (vrc != 0) return vrc;
         std::uint64_t pkgEnergy = 0ULL;
         std::uint64_t pkgPowerLimit = 0ULL;
         std::uint64_t uncoreLimit = 0ULL;
@@ -326,10 +334,11 @@ public:
     int printGnrReportSections(
         std::vector<std::pair<std::string, std::string> > &sectionsOut) override {
         sectionsOut.clear();
+        const bool intelLiveBus = (bus_ != nullptr && r8RequireIntelCpu(*bus_) == 0);
         const auto &names = IntelReportUiTool::gnrSpReportSectionNames();
         for (std::size_t i = 0; i < names.size(); ++i) {
             std::string body = "offline";
-            if (bus_) {
+            if (intelLiveBus) {
                 std::uint64_t val = 0ULL;
                 const std::uint32_t probeMsr = (i == 0u) ? kMsrUcodeRev
                                              : (i == 2u) ? kMsrUncoreRatioLimit
@@ -1254,6 +1263,34 @@ bool R9D08XocPmToolsPanel::confirmWrite(const QString &title, const QString &det
 
 R8LowLevelBus *R9D08XocPmToolsPanel::liveLowLevelBus() const {
     return ctx_.transports.lowLevel.get();
+}
+
+bool R9D08XocPmToolsPanel::requireIntelLiveHost(const QString &opLabel) {
+    std::string vendor;
+    const int rc = r9RequireIntelLiveHost(ctx_.transports, &vendor);
+    if (rc != 0) {
+        const QString msg = vendor.empty()
+            ? QStringLiteral("%1 refused: Intel-only live operation on non-Intel host (-ENODEV).")
+                  .arg(opLabel)
+            : QStringLiteral("%1 refused: Intel-only live operation on non-Intel host (%2) (-ENODEV).")
+                  .arg(opLabel, QString::fromStdString(vendor));
+        setStatus(msg, true, rc);
+        return false;
+    }
+    return true;
+}
+
+R8LowLevelBus *R9D08XocPmToolsPanel::requireIntelLiveBus(const QString &opLabel) {
+    R8LowLevelBus *bus = liveLowLevelBus();
+    if (!bus) {
+        setStatus(QStringLiteral("%1 requires live low-level bus (-ENODEV).").arg(opLabel),
+                  true, -ENODEV);
+        return nullptr;
+    }
+    if (!requireIntelLiveHost(opLabel)) {
+        return nullptr;
+    }
+    return bus;
 }
 
 std::shared_ptr<R8VrmController> R9D08XocPmToolsPanel::resolvePrimaryVrm(
@@ -2822,8 +2859,7 @@ void R9D08XocPmToolsPanel::onExportJsonClicked() {
 // ============================================================================
 
 void R9D08XocPmToolsPanel::doAdlStepP(int delta) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("ADL XOC P-core step requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -2834,6 +2870,8 @@ void R9D08XocPmToolsPanel::doAdlStepP(int delta) {
         details += QStringLiteral("\nWARNING: XOC! Risky! is checked -- LN2 2050 mV patch may trigger at 0 C!");
     }
     if (!confirmWrite(QStringLiteral("ADL XOC Step P-Core Ratio"), details)) return;
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ADL XOC P-core step"));
+    if (!bus) return;
 
     AdlXocProfile cur = adlCtl_.state();
     cur.pRatio = adlPRatioSpin_->value();
@@ -2854,8 +2892,7 @@ void R9D08XocPmToolsPanel::doAdlStepP(int delta) {
 }
 
 void R9D08XocPmToolsPanel::doAdlStepE(int delta) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("ADL XOC E-core step requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -2863,6 +2900,8 @@ void R9D08XocPmToolsPanel::doAdlStepE(int delta) {
                       QStringLiteral("Step ADL E-core ratio by %1 via MSR 0x650.").arg(delta))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ADL XOC E-core step"));
+    if (!bus) return;
     AdlXocProfile cur = adlCtl_.state();
     cur.eRatio = adlERatioSpin_->value();
     adlCtl_.setState(cur);
@@ -2877,8 +2916,7 @@ void R9D08XocPmToolsPanel::doAdlStepE(int delta) {
 }
 
 void R9D08XocPmToolsPanel::doAdlStepRing(int delta) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("ADL XOC Ring step requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -2886,6 +2924,8 @@ void R9D08XocPmToolsPanel::doAdlStepRing(int delta) {
                       QStringLiteral("Step ADL Ring ratio by %1 via OCMB + MSR 0x620.").arg(delta))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ADL XOC Ring step"));
+    if (!bus) return;
     AdlXocProfile cur = adlCtl_.state();
     cur.ringRatio = adlRingRatioSpin_->value();
     adlCtl_.setState(cur);
@@ -2907,8 +2947,7 @@ void R9D08XocPmToolsPanel::onAdlStepRingMinus() { doAdlStepRing(-1); }
 void R9D08XocPmToolsPanel::onAdlStepRingPlus() { doAdlStepRing(1); }
 
 void R9D08XocPmToolsPanel::onAdlApplyVoltages() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("ADL XOC Apply Voltages requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -2931,6 +2970,8 @@ void R9D08XocPmToolsPanel::onAdlApplyVoltages() {
                           .arg(v.vcoreMv).arg(v.vrm2940Mv).arg(v.ivrSaMv).arg(v.ivrL2Mv))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ADL XOC Apply Voltages"));
+    if (!bus) return;
     std::shared_ptr<R8VrmController> vrm6926 = resolvePrimaryVrm(R8VrmFactory::TypeVrm1356);
     std::shared_ptr<R8VrmController> vrm2940 = resolveAuxVrm();
     const ActionStatus st = adlCtl_.applyVoltages(*bus, *vrm6926, *vrm2940, v, executionMode());
@@ -2967,8 +3008,7 @@ bool R9D08XocPmToolsPanel::loadAdlProfileFile(const QString &filePath, bool appl
     std::shared_ptr<R8VrmController> vrm6926;
     std::shared_ptr<R8VrmController> vrm2940;
     if (applyToHardware) {
-        bus = liveLowLevelBus();
-        if (!bus) {
+        if (!liveLowLevelBus()) {
             setStatus(QStringLiteral("ADL profile load+apply requires live low-level bus (-ENODEV)."), true, -ENODEV);
             return false;
         }
@@ -2976,6 +3016,8 @@ bool R9D08XocPmToolsPanel::loadAdlProfileFile(const QString &filePath, bool appl
                           QStringLiteral("Load %1 and apply VRM/IVR voltages to hardware?").arg(filePath))) {
             return false;
         }
+        bus = requireIntelLiveBus(QStringLiteral("ADL profile load+apply"));
+        if (!bus) return false;
         vrm6926 = resolvePrimaryVrm(R8VrmFactory::TypeVrm1356);
         vrm2940 = resolveAuxVrm();
     }
@@ -3025,8 +3067,7 @@ void R9D08XocPmToolsPanel::onAdlLoadProfile() {
 // ============================================================================
 
 void R9D08XocPmToolsPanel::onArlInit() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("ARL XOC Init requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3034,6 +3075,8 @@ void R9D08XocPmToolsPanel::onArlInit() {
                       QStringLiteral("Initialize ARL XOC (HWP=1, OCMB max voltage limits 1620mV, PerfCtl=0)?"))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL XOC Init"));
+    if (!bus) return;
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(ArlXocController::kArlVrmId);
     const ActionStatus st = arlCtl_.init(*bus, *vrm, executionMode());
     arlGranularStepLabel_->setText(
@@ -3051,8 +3094,7 @@ void R9D08XocPmToolsPanel::onArlInit() {
 }
 
 void R9D08XocPmToolsPanel::doArlStepP(int sign) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("ARL XOC P-core step requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3061,6 +3103,8 @@ void R9D08XocPmToolsPanel::doArlStepP(int sign) {
                           .arg(sign > 0 ? QStringLiteral("+1") : QStringLiteral("-1")))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL XOC P-core step"));
+    if (!bus) return;
     ArlXocProfile cur = arlCtl_.state();
     cur.pRatio = arlPRatioSpin_->value();
     arlCtl_.setState(cur);
@@ -3076,8 +3120,7 @@ void R9D08XocPmToolsPanel::doArlStepP(int sign) {
 }
 
 void R9D08XocPmToolsPanel::doArlStepE(int delta) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("ARL XOC E-core step requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3085,6 +3128,8 @@ void R9D08XocPmToolsPanel::doArlStepE(int delta) {
                       QStringLiteral("Step ARL E-core ratio by %1 via MSR 0x650?").arg(delta))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL XOC E-core step"));
+    if (!bus) return;
     ArlXocProfile cur = arlCtl_.state();
     cur.eRatio = arlERatioSpin_->value();
     arlCtl_.setState(cur);
@@ -3099,8 +3144,7 @@ void R9D08XocPmToolsPanel::doArlStepE(int delta) {
 }
 
 void R9D08XocPmToolsPanel::doArlStepRing(int delta) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("ARL XOC Ring step requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3108,6 +3152,8 @@ void R9D08XocPmToolsPanel::doArlStepRing(int delta) {
                       QStringLiteral("Step ARL Ring ratio by %1 via OCMB 0x80000211 + MSR 0x620?").arg(delta))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL XOC Ring step"));
+    if (!bus) return;
     ArlXocProfile cur = arlCtl_.state();
     cur.ringRatio = arlRingRatioSpin_->value();
     arlCtl_.setState(cur);
@@ -3129,8 +3175,7 @@ void R9D08XocPmToolsPanel::onArlStepRingMinus() { doArlStepRing(-1); }
 void R9D08XocPmToolsPanel::onArlStepRingPlus() { doArlStepRing(1); }
 
 void R9D08XocPmToolsPanel::onArlApplyVoltages() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("ARL XOC Apply Voltages requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3155,6 +3200,8 @@ void R9D08XocPmToolsPanel::onArlApplyVoltages() {
                                QString::fromStdString(in.ringV)))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL XOC Apply Voltages"));
+    if (!bus) return;
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(ArlXocController::kArlVrmId);
     std::shared_ptr<R8SmbusI2cTransport> ecSmb = resolveEcSmbus();
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
@@ -3187,8 +3234,7 @@ bool R9D08XocPmToolsPanel::loadArlProfileFile(const QString &filePath, bool appl
     std::shared_ptr<ProfileStore> store = resolveProfileStore();
     ActionStatus st;
     if (applyToHardware) {
-        R8LowLevelBus *bus = liveLowLevelBus();
-        if (!bus) {
+        if (!liveLowLevelBus()) {
             setStatus(QStringLiteral("ARL profile load+apply requires live low-level bus (-ENODEV)."),
                       true, -ENODEV);
             return false;
@@ -3198,6 +3244,8 @@ bool R9D08XocPmToolsPanel::loadArlProfileFile(const QString &filePath, bool appl
                               .arg(filePath))) {
             return false;
         }
+        R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL profile load+apply"));
+        if (!bus) return false;
         std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(ArlXocController::kArlVrmId);
         std::shared_ptr<R8SmbusI2cTransport> ecSmb = resolveEcSmbus();
         const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
@@ -3248,8 +3296,7 @@ void R9D08XocPmToolsPanel::onArlLoadProfile() {
 // ============================================================================
 
 void R9D08XocPmToolsPanel::onGnrInit() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("GNR XOC Init requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3257,6 +3304,8 @@ void R9D08XocPmToolsPanel::onGnrInit() {
                       QStringLiteral("Initialize GNR-SP XOC (HWP=1, PerfCtl=0, per-core override enable)?"))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR XOC Init"));
+    if (!bus) return;
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(GnrXocController::kGnrVrmId);
     const ActionStatus st = gnrCtl_.init(*bus, *vrm, executionMode());
     appendOpsLogRows(gnrTable_, QStringLiteral("gnr-xoc init"), st);
@@ -3267,8 +3316,7 @@ void R9D08XocPmToolsPanel::onGnrInit() {
 }
 
 void R9D08XocPmToolsPanel::doGnrStepCore(int delta) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("GNR XOC core step requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3276,6 +3324,8 @@ void R9D08XocPmToolsPanel::doGnrStepCore(int delta) {
                       QStringLiteral("Step GNR-SP per-core ratio by %1 via OCMB + MSR 0x1AD?").arg(delta))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR XOC core step"));
+    if (!bus) return;
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
     const ActionStatus st = gnrCtl_.stepCoreRatio(*bus, cores, delta, executionMode());
     appendOpsLogRows(gnrTable_, QStringLiteral("gnr-xoc stepCoreRatio"), st);
@@ -3286,8 +3336,7 @@ void R9D08XocPmToolsPanel::doGnrStepCore(int delta) {
 }
 
 void R9D08XocPmToolsPanel::doGnrStepRing(int delta) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("GNR XOC ring step requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3296,6 +3345,8 @@ void R9D08XocPmToolsPanel::doGnrStepRing(int delta) {
                           .arg(delta).arg(gnrCcdCountSpin_->value()))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR XOC ring step"));
+    if (!bus) return;
     std::shared_ptr<PlatformMemCfgSeam> seam = resolveMemCfgSeam();
     const ActionStatus st = gnrCtl_.stepRingRatio(
         *bus, *seam, delta, static_cast<unsigned>(gnrCcdCountSpin_->value()), executionMode());
@@ -3312,8 +3363,7 @@ void R9D08XocPmToolsPanel::onGnrStepRingMinus() { doGnrStepRing(-1); }
 void R9D08XocPmToolsPanel::onGnrStepRingPlus() { doGnrStepRing(1); }
 
 void R9D08XocPmToolsPanel::onGnrApplyManualVoltages() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("GNR XOC manual voltages require live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3333,6 +3383,8 @@ void R9D08XocPmToolsPanel::onGnrApplyManualVoltages() {
                           .arg(mv.vcoreMv).arg(mv.perCoreMv).arg(mv.ringMv))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR XOC manual voltages"));
+    if (!bus) return;
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(GnrXocController::kGnrVrmId);
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
     const ActionStatus st = gnrCtl_.applyManualVoltages(*bus, *vrm, cores, mv, executionMode());
@@ -3394,8 +3446,7 @@ void R9D08XocPmToolsPanel::onGnrPreviewR23Curve() {
 }
 
 void R9D08XocPmToolsPanel::onGnrApplyR23Config() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("GNR -110C R23 Apply requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3412,6 +3463,8 @@ void R9D08XocPmToolsPanel::onGnrApplyR23Config() {
                           .arg(cfg.maxVoltageMv).arg(cfg.minFreqMhz).arg(cfg.maxFreqMhz))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR -110C R23 Apply"));
+    if (!bus) return;
 
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
     const GnrXocR23Result res = gnrCtl_.applyMinus110CR23Config(*bus, cores, cfg, executionMode());
@@ -3449,8 +3502,7 @@ void R9D08XocPmToolsPanel::onGnrApplyR23Config() {
 // ============================================================================
 
 void R9D08XocPmToolsPanel::onNvlInit() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("NVL XOC Init requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3461,6 +3513,8 @@ void R9D08XocPmToolsPanel::onNvlInit() {
                           .arg(formatHex16Q(expectedVrm)))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL XOC Init"));
+    if (!bus) return;
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(expectedVrm);
     std::shared_ptr<PlatformMemCfgSeam> seam = resolveMemCfgSeam();
     const ActionStatus st = nvlCtl_.init(*bus, *vrm, *seam, checkCode, executionMode());
@@ -3478,6 +3532,7 @@ void R9D08XocPmToolsPanel::onNvlInit() {
 }
 
 void R9D08XocPmToolsPanel::onNvlRefreshVcore() {
+    if (!requireIntelLiveHost(QStringLiteral("NVL VCore refresh"))) return;
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(nvlCtl_.selectedVrmId());
     int mv = 0;
     const ActionStatus st = nvlCtl_.refresh(*vrm, mv);
@@ -3496,8 +3551,7 @@ void R9D08XocPmToolsPanel::onNvlRefreshVcore() {
 }
 
 void R9D08XocPmToolsPanel::doNvlStepP(int sign) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("NVL XOC P-core step requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3507,6 +3561,8 @@ void R9D08XocPmToolsPanel::doNvlStepP(int sign) {
                           .arg(nvlCcdCountSpin_->value()))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL XOC P-core step"));
+    if (!bus) return;
     NvlXocProfile cur = nvlCtl_.state();
     cur.pRatio = nvlPRatioSpin_->value();
     nvlCtl_.setState(cur);
@@ -3524,8 +3580,7 @@ void R9D08XocPmToolsPanel::doNvlStepP(int sign) {
 }
 
 void R9D08XocPmToolsPanel::doNvlStepE(int sign) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("NVL XOC E-core step requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3535,6 +3590,8 @@ void R9D08XocPmToolsPanel::doNvlStepE(int sign) {
                           .arg(nvlCcdCountSpin_->value()))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL XOC E-core step"));
+    if (!bus) return;
     NvlXocProfile cur = nvlCtl_.state();
     cur.eRatio = nvlERatioSpin_->value();
     nvlCtl_.setState(cur);
@@ -3552,8 +3609,7 @@ void R9D08XocPmToolsPanel::doNvlStepE(int sign) {
 }
 
 void R9D08XocPmToolsPanel::doNvlStepRing(int delta) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("NVL XOC Ring step requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3562,6 +3618,8 @@ void R9D08XocPmToolsPanel::doNvlStepRing(int delta) {
                           .arg(delta).arg(nvlCcdCountSpin_->value()))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL XOC Ring step"));
+    if (!bus) return;
     NvlXocProfile cur = nvlCtl_.state();
     cur.ringRatio = nvlRingRatioSpin_->value();
     nvlCtl_.setState(cur);
@@ -3591,8 +3649,7 @@ void R9D08XocPmToolsPanel::onNvlStepRingMinus() { doNvlStepRing(-1); }
 void R9D08XocPmToolsPanel::onNvlStepRingPlus() { doNvlStepRing(1); }
 
 void R9D08XocPmToolsPanel::onNvlApplyVoltages() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("NVL XOC Apply Voltages requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -3616,6 +3673,8 @@ void R9D08XocPmToolsPanel::onNvlApplyVoltages() {
                                QString::fromStdString(in.ringV)))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL XOC Apply Voltages"));
+    if (!bus) return;
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(nvlCtl_.selectedVrmId());
     std::shared_ptr<R8SmbusI2cTransport> ecSmb = resolveEcSmbus();
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
@@ -3651,8 +3710,7 @@ bool R9D08XocPmToolsPanel::saveNvlProfileFile(const QString &filePath) {
 }
 
 bool R9D08XocPmToolsPanel::loadNvlProfileFile(const QString &filePath) {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("NVL profile load & apply requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return false;
     }
@@ -3660,6 +3718,8 @@ bool R9D08XocPmToolsPanel::loadNvlProfileFile(const QString &filePath) {
                       QStringLiteral("Load %1 and apply NVL voltages, ratios, and ring UFS to hardware?").arg(filePath))) {
         return false;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL profile load & apply"));
+    if (!bus) return false;
     std::shared_ptr<ProfileStore> store = resolveProfileStore();
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(nvlCtl_.selectedVrmId());
     std::shared_ptr<R8SmbusI2cTransport> ecSmb = resolveEcSmbus();
@@ -3711,11 +3771,8 @@ void R9D08XocPmToolsPanel::onNvlLoadProfile() {
 // ============================================================================
 
 void R9D08XocPmToolsPanel::onPm0Init() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
-        setStatus(QStringLiteral("PM0 Init requires live low-level bus (-ENODEV)."), true, -ENODEV);
-        return;
-    }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("PM0 Init"));
+    if (!bus) return;
     IntelPm0StaticSnapshot snap;
     const ActionStatus st = pm0Mon_.init(*bus, pm0IsArlCheck_->isChecked(), snap);
     pm0SummaryLabel_->setText(
@@ -3731,10 +3788,9 @@ void R9D08XocPmToolsPanel::onPm0Init() {
 }
 
 void R9D08XocPmToolsPanel::onPm0SampleTick() {
-    R8LowLevelBus *bus = liveLowLevelBus();
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("PM0 sample"));
     if (!bus) {
         if (pm0Timer_ && pm0Timer_->isActive()) onPm0TogglePoll(false);
-        setStatus(QStringLiteral("PM0 sample requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
@@ -3780,10 +3836,9 @@ void R9D08XocPmToolsPanel::onPm0SampleTick() {
 
 void R9D08XocPmToolsPanel::onPm0TogglePoll(bool checked) {
     if (checked) {
-        if (!liveLowLevelBus()) {
+        if (!requireIntelLiveBus(QStringLiteral("PM0 poll"))) {
             const QSignalBlocker b(pm0PollBtn_);
             pm0PollBtn_->setChecked(false);
-            setStatus(QStringLiteral("PM0 poll requires live low-level bus (-ENODEV)."), true, -ENODEV);
             return;
         }
         pm0PollBtn_->setText(QStringLiteral("Stop Poll"));
@@ -3802,10 +3857,9 @@ void R9D08XocPmToolsPanel::onPm0TogglePoll(bool checked) {
 // ============================================================================
 
 void R9D08XocPmToolsPanel::onPm2SampleTick() {
-    R8LowLevelBus *bus = liveLowLevelBus();
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("PM2 sample"));
     if (!bus) {
         if (pm2Timer_ && pm2Timer_->isActive()) onPm2TogglePoll(false);
-        setStatus(QStringLiteral("PM2 sample requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
     std::shared_ptr<PlatformMemCfgSeam> seam = resolveMemCfgSeam();
@@ -3857,10 +3911,9 @@ void R9D08XocPmToolsPanel::onPm2SampleTick() {
 
 void R9D08XocPmToolsPanel::onPm2TogglePoll(bool checked) {
     if (checked) {
-        if (!liveLowLevelBus()) {
+        if (!requireIntelLiveBus(QStringLiteral("PM2 poll"))) {
             const QSignalBlocker b(pm2PollBtn_);
             pm2PollBtn_->setChecked(false);
-            setStatus(QStringLiteral("PM2 poll requires live low-level bus (-ENODEV)."), true, -ENODEV);
             return;
         }
         pm2PollBtn_->setText(QStringLiteral("Stop Poll"));
@@ -3879,11 +3932,8 @@ void R9D08XocPmToolsPanel::onPm2TogglePoll(bool checked) {
 // ============================================================================
 
 void R9D08XocPmToolsPanel::onPm3Init() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
-        setStatus(QStringLiteral("PM3 Init requires live low-level bus (-ENODEV)."), true, -ENODEV);
-        return;
-    }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("PM3 Init"));
+    if (!bus) return;
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
     std::shared_ptr<PlatformEnv> env = resolvePlatformEnv();
     const Pm3InitResult res = pm3Mon_.init(*bus, cores, *env, pm3UseAdcCheck_->isChecked());
@@ -3902,10 +3952,9 @@ void R9D08XocPmToolsPanel::onPm3Init() {
 }
 
 void R9D08XocPmToolsPanel::onPm3SampleTick() {
-    R8LowLevelBus *bus = liveLowLevelBus();
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("PM3 sample"));
     if (!bus) {
         if (pm3Timer_ && pm3Timer_->isActive()) onPm3TogglePoll(false);
-        setStatus(QStringLiteral("PM3 sample requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
     std::shared_ptr<PlatformMemCfgSeam> seam = resolveMemCfgSeam();
@@ -3964,10 +4013,9 @@ void R9D08XocPmToolsPanel::onPm3SampleTick() {
 
 void R9D08XocPmToolsPanel::onPm3TogglePoll(bool checked) {
     if (checked) {
-        if (!liveLowLevelBus()) {
+        if (!requireIntelLiveBus(QStringLiteral("PM3 poll"))) {
             const QSignalBlocker b(pm3PollBtn_);
             pm3PollBtn_->setChecked(false);
-            setStatus(QStringLiteral("PM3 poll requires live low-level bus (-ENODEV)."), true, -ENODEV);
             return;
         }
         pm3PollBtn_->setText(QStringLiteral("Stop Poll"));
@@ -3986,11 +4034,8 @@ void R9D08XocPmToolsPanel::onPm3TogglePoll(bool checked) {
 // ============================================================================
 
 void R9D08XocPmToolsPanel::onPerfBiasReadIntel() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
-        setStatus(QStringLiteral("PerfBias read requires live low-level bus (-ENODEV)."), true, -ENODEV);
-        return;
-    }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("PerfBias read"));
+    if (!bus) return;
     const unsigned cpu0 = baseCpuSpin_ ? static_cast<unsigned>(baseCpuSpin_->value()) : 0u;
     bool enabled = false;
     const int rc = IntelPerfBiasTool::isEnabled(*bus, cpu0, enabled);
@@ -4012,8 +4057,7 @@ void R9D08XocPmToolsPanel::onPerfBiasReadIntel() {
 }
 
 void R9D08XocPmToolsPanel::onPerfBiasApplyIntel() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("Intel PerfBias apply requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -4024,6 +4068,8 @@ void R9D08XocPmToolsPanel::onPerfBiasApplyIntel() {
                           .arg(enable ? 1 : 0).arg(static_cast<unsigned>(cpus.size())))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("Intel PerfBias apply"));
+    if (!bus) return;
     const ActionStatus st = IntelPerfBiasTool::apply(*bus, cpus, enable);
     if (st.error == 0) {
         pbIntelStateLabel_->setText(
@@ -4038,8 +4084,7 @@ void R9D08XocPmToolsPanel::onPerfBiasApplyIntel() {
 }
 
 void R9D08XocPmToolsPanel::onPerfBiasApplyArl() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("ARL PerfBias apply requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -4050,6 +4095,8 @@ void R9D08XocPmToolsPanel::onPerfBiasApplyArl() {
                       QStringLiteral("Write ARL PerfBias preset '%1' (MSR 0x48/0x1a4/0x1320..0x1327)?").arg(label))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL PerfBias apply"));
+    if (!bus) return;
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
     const ActionStatus st = ArlPerfBiasTool::apply(*bus, cores, preset);
     appendOpsLogRows(pbTable_, QStringLiteral("perfbias arl_perf_bias (%1)").arg(label), st);
@@ -4078,8 +4125,7 @@ void R9D08XocPmToolsPanel::onPerfBiasPreviewGnr() {
 }
 
 void R9D08XocPmToolsPanel::onPerfBiasApplyGnr() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("GNR-SP PerfBias apply requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -4092,6 +4138,8 @@ void R9D08XocPmToolsPanel::onPerfBiasApplyGnr() {
                           .arg(label).arg(static_cast<unsigned>(cpus.size())))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR-SP PerfBias apply"));
+    if (!bus) return;
     const ActionStatus st = GnrSpPerfBiasTool::apply(
         *bus, cpus, preset, std::function<int()>(), executionMode());
     appendOpsLogRows(pbTable_, QStringLiteral("perfbias gnr_sp_perf_bias (%1)").arg(label), st);
@@ -4212,11 +4260,8 @@ void R9D08XocPmToolsPanel::onArcOcClose() {
 // ============================================================================
 
 void R9D08XocPmToolsPanel::onHgsProbeSupport() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
-        setStatus(QStringLiteral("HGS probe requires live low-level bus (-ENODEV)."), true, -ENODEV);
-        return;
-    }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("HGS probe"));
+    if (!bus) return;
     bool supported = false;
     const ActionStatus st = IntelHgsTool::probeSupport(
         *bus, -1, supported, executionMode(), static_cast<unsigned>(hgsMaxPollsSpin_->value()));
@@ -4231,11 +4276,8 @@ void R9D08XocPmToolsPanel::onHgsProbeSupport() {
 }
 
 void R9D08XocPmToolsPanel::onHgsReadRow() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
-        setStatus(QStringLiteral("HGS read requires live low-level bus (-ENODEV)."), true, -ENODEV);
-        return;
-    }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("HGS read"));
+    if (!bus) return;
     HgsRowValue val;
     const ActionStatus st = IntelHgsTool::readRow(
         *bus,
@@ -4272,11 +4314,8 @@ void R9D08XocPmToolsPanel::onHgsReadRow() {
 }
 
 void R9D08XocPmToolsPanel::onHgsReadAllRows() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
-        setStatus(QStringLiteral("HGS read all requires live low-level bus (-ENODEV)."), true, -ENODEV);
-        return;
-    }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("HGS read all"));
+    if (!bus) return;
     const std::uint8_t cls = static_cast<std::uint8_t>(hgsClassSpin_->value());
     const unsigned maxPolls = static_cast<unsigned>(hgsMaxPollsSpin_->value());
     const unsigned maxRows = static_cast<unsigned>(IntelHgsTool::kMaxRows);
@@ -4313,8 +4352,7 @@ void R9D08XocPmToolsPanel::onHgsReadAllRows() {
 }
 
 void R9D08XocPmToolsPanel::onHgsWriteRow() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("HGS write requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -4336,6 +4374,8 @@ void R9D08XocPmToolsPanel::onHgsWriteRow() {
                                req.eeNoOverride ? QStringLiteral("true") : QStringLiteral("false")))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("HGS write"));
+    if (!bus) return;
 
     const ActionStatus st = IntelHgsTool::writeRow(
         *bus, req, executionMode(), static_cast<unsigned>(hgsMaxPollsSpin_->value()));
@@ -4353,12 +4393,8 @@ void R9D08XocPmToolsPanel::onHgsWriteRow() {
 // ============================================================================
 
 void R9D08XocPmToolsPanel::onPerfMetricsCheckAvail() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
-        setStatus(QStringLiteral("PerfMetrics availability check requires live low-level bus (-ENODEV)."),
-                  true, -ENODEV);
-        return;
-    }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("PerfMetrics availability check"));
+    if (!bus) return;
     bool avail = false;
     const int rc = IntelPerfMetricTool::isAvailable(*bus, avail);
     perfMetricSummaryLabel_->setText(
@@ -4373,8 +4409,7 @@ void R9D08XocPmToolsPanel::onPerfMetricsCheckAvail() {
 }
 
 void R9D08XocPmToolsPanel::onPerfMetricsEnable() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("PerfMetrics enable requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -4384,6 +4419,8 @@ void R9D08XocPmToolsPanel::onPerfMetricsEnable() {
                           .arg(static_cast<unsigned>(cpus.size())))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("PerfMetrics enable"));
+    if (!bus) return;
     const ActionStatus st = perfMetricTool_.enableCounters(*bus, cpus);
     setStatus(st.error == 0
                   ? QStringLiteral("PerfMetrics counters enabled across %1 CPU(s).")
@@ -4393,8 +4430,7 @@ void R9D08XocPmToolsPanel::onPerfMetricsEnable() {
 }
 
 void R9D08XocPmToolsPanel::onPerfMetricsDisable() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("PerfMetrics disable requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -4404,6 +4440,8 @@ void R9D08XocPmToolsPanel::onPerfMetricsDisable() {
                           .arg(static_cast<unsigned>(cpus.size())))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("PerfMetrics disable"));
+    if (!bus) return;
     const ActionStatus st = perfMetricTool_.disableCounters(*bus, cpus);
     setStatus(st.error == 0
                   ? QStringLiteral("PerfMetrics counters disabled.")
@@ -4412,10 +4450,9 @@ void R9D08XocPmToolsPanel::onPerfMetricsDisable() {
 }
 
 void R9D08XocPmToolsPanel::onPerfMetricsSample() {
-    R8LowLevelBus *bus = liveLowLevelBus();
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("PerfMetrics sample"));
     if (!bus) {
         if (perfMetricTimer_ && perfMetricTimer_->isActive()) onPerfMetricsTogglePoll(false);
-        setStatus(QStringLiteral("PerfMetrics sample requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
     const std::vector<unsigned> cpus = currentCpuIndices();
@@ -4478,10 +4515,9 @@ void R9D08XocPmToolsPanel::onPerfMetricsClearStats() {
 
 void R9D08XocPmToolsPanel::onPerfMetricsTogglePoll(bool checked) {
     if (checked) {
-        if (!liveLowLevelBus()) {
+        if (!requireIntelLiveBus(QStringLiteral("PerfMetrics poll"))) {
             const QSignalBlocker b(perfMetricPollBtn_);
             perfMetricPollBtn_->setChecked(false);
-            setStatus(QStringLiteral("PerfMetrics poll requires live low-level bus (-ENODEV)."), true, -ENODEV);
             return;
         }
         perfMetricPollBtn_->setText(QStringLiteral("Stop Poll"));
@@ -4499,8 +4535,7 @@ void R9D08XocPmToolsPanel::onPerfMetricsTogglePoll(bool checked) {
 // ============================================================================
 
 void R9D08XocPmToolsPanel::onHedtApplyVoltageSkew() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("HEDT voltage skew requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -4513,6 +4548,8 @@ void R9D08XocPmToolsPanel::onHedtApplyVoltageSkew() {
                           .arg(targetMv, 0, 'f', 1).arg(hedtSkewModeCombo_->currentText()))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("HEDT voltage skew"));
+    if (!bus) return;
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
     const HedtVoltageSkewResult res = IntelHedtWindowTool::applyVoltageSkew(
         *bus, cores, targetMv, skewMode, executionMode());
@@ -4537,8 +4574,7 @@ void R9D08XocPmToolsPanel::onHedtApplyVoltageSkew() {
 }
 
 void R9D08XocPmToolsPanel::onHedtApplyRatioSkew() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("HEDT ratio skew requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -4549,6 +4585,8 @@ void R9D08XocPmToolsPanel::onHedtApplyRatioSkew() {
                           .arg(static_cast<unsigned>(baseRatio)).arg(pctWorst))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("HEDT ratio skew"));
+    if (!bus) return;
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
     const HedtRatioSkewResult res = IntelHedtWindowTool::applyRatioSkew(
         *bus, cores, baseRatio, pctWorst, executionMode());
@@ -4582,8 +4620,7 @@ void R9D08XocPmToolsPanel::onHedtTestHotkeyLoop() {
 }
 
 void R9D08XocPmToolsPanel::onFreqValidInit() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("FreqValid Init requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -4592,6 +4629,8 @@ void R9D08XocPmToolsPanel::onFreqValidInit() {
                       QStringLiteral("Save MSR 0x1AD/1AE/650/19A and max out PL1/PL2 + ICCMAX?"))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("FreqValid Init"));
+    if (!bus) return;
     const ActionStatus st = freqValidTool_.init(*bus, cpus, executionMode());
     appendOpsLogRows(hedtTable_, QStringLiteral("hedt-tools freq_valid init"), st);
     setStatus(st.error == 0
@@ -4601,8 +4640,7 @@ void R9D08XocPmToolsPanel::onFreqValidInit() {
 }
 
 void R9D08XocPmToolsPanel::onFreqValidApply() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("FreqValid Apply requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -4620,6 +4658,8 @@ void R9D08XocPmToolsPanel::onFreqValidApply() {
                           .arg(static_cast<unsigned>(req.validationRatio)))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("FreqValid Apply"));
+    if (!bus) return;
     std::shared_ptr<PlatformEnv> env = resolvePlatformEnv();
     const ActionStatus st = freqValidTool_.applyValidation(*bus, *env, req, executionMode());
     appendOpsLogRows(hedtTable_, QStringLiteral("hedt-tools freq_valid apply"), st);
@@ -4632,8 +4672,7 @@ void R9D08XocPmToolsPanel::onFreqValidApply() {
 }
 
 void R9D08XocPmToolsPanel::onFreqValidCloseRestore() {
-    R8LowLevelBus *bus = liveLowLevelBus();
-    if (!bus) {
+    if (!liveLowLevelBus()) {
         setStatus(QStringLiteral("FreqValid Close/Restore requires live low-level bus (-ENODEV)."), true, -ENODEV);
         return;
     }
@@ -4644,6 +4683,8 @@ void R9D08XocPmToolsPanel::onFreqValidCloseRestore() {
                           .arg(static_cast<unsigned>(cpus.size())))) {
         return;
     }
+    R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("FreqValid Close/Restore"));
+    if (!bus) return;
     const ActionStatus st = freqValidTool_.closeRestore(*bus, cpus, restoreRing, executionMode());
     appendOpsLogRows(hedtTable_, QStringLiteral("hedt-tools freq_valid closeRestore"), st);
     setStatus(st.error == 0

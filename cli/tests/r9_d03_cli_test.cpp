@@ -259,8 +259,28 @@ struct MockHardwareBackend final : public HardwareBackend {
         return rep;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
-        return CpuIdReply();
+    bool mockAmdCpu = false;
+    bool mockIntelCpu = false;
+    unsigned cpuidCalls = 0u;
+
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        ++cpuidCalls;
+        CpuIdReply r;
+        r.error = 0;
+        if (leaf == 0u) {
+            if (mockAmdCpu) {
+                r.words[0] = 0x10u;
+                r.words[1] = 0x68747541u; // "Auth"
+                r.words[3] = 0x69746e65u; // "enti"
+                r.words[2] = 0x444d4163u; // "cAMD"
+            } else if (mockIntelCpu) {
+                r.words[0] = 0x20u;
+                r.words[1] = 0x756e6547u; // "Genu"
+                r.words[3] = 0x49656e69u; // "ineI"
+                r.words[2] = 0x6c65746eu; // "ntel"
+            }
+        }
+        return r;
     }
 
     Backend backend(Space) const override {
@@ -853,6 +873,102 @@ void testOfflineCaptureReplay() {
     ++gTestsPassed;
 }
 
+// ---------------------------------------------------------------------------
+// Test 11: Intel-Only Live -ENODEV Guards on AuthenticAMD (OCMB & BIOSMB)
+//   - ocmb-read / ocmb-write / biosmb-read / biosmb-write refuse with -ENODEV
+//     and ZERO MSR/PCI/IO/MMIO ops on AuthenticAMD.
+//   - Raw primitives (msr/io/pci/mem/ecram) remain 100% vendor-agnostic!
+// ---------------------------------------------------------------------------
+void testIntelOnlyAmdGuards() {
+    // 1. AuthenticAMD refuses all live OCMB & BIOSMB subcommands with 0 HW ops
+    {
+        MockHardwareBackend mock;
+        mock.mockAmdCpu = true;
+
+        const std::vector<std::vector<std::string>> intelOnlyCases = {
+            {"r9-rw-debug", "ocmb-read", "--cmd", "0x10", "--param", "0x00"},
+            {"r9-rw-debug", "ocmb-read", "--gnr", "--cmd", "0x10", "--param", "0x02", "--param2", "0x201"},
+            {"r9-rw-debug", "ocmb-read", "--nvl", "--cmd", "0x10", "--param", "0x00"},
+            {"r9-rw-debug", "ocmb-write", "--cmd", "0x11", "--param", "0x00", "--data", "0x1234", "--apply"},
+            {"r9-rw-debug", "biosmb-read", "--cmd", "0x37", "--param", "0x00"},
+            {"r9-rw-debug", "biosmb-read", "--gnr", "--cmd", "0x37", "--param", "0x00"},
+            {"r9-rw-debug", "biosmb-write", "--cmd", "0x37", "--param", "0x05", "--data", "0xCAFE", "--apply"},
+            {"r9-rw-debug", "biosmb-write", "--gnr", "--cmd", "0x37", "--param", "0x05", "--data", "0xCAFE", "--apply"}
+        };
+
+        for (std::size_t i = 0; i < intelOnlyCases.size(); ++i) {
+            mock.log.clear();
+            mock.cpuidCalls = 0u;
+            const RunOutcome r = invoke(mock, intelOnlyCases[i]);
+            assert(r.code == 3 && r.factoryCalls == 1u);
+            assert(r.json.at("error").text == std::to_string(-ENODEV));
+            assert(r.json.at("data").at("hardware_accessed").text == "false");
+            assert(r.rawOut.find("AuthenticAMD") != std::string::npos);
+            assert(mock.cpuidCalls >= 1u);
+            assert(mock.log.empty()); // STRICT: 0 MSR 0x150/0x607/0x608 or PCI ops!
+        }
+
+        // Offline --capture on AMD still works with ZERO factory calls
+        const std::string pOcmb = writeTempCapture(
+            "r9_d03_amd_ocmb_cap.json",
+            "{\"schema\":1,\"board\":\"global\",\"action\":\"r84-s01-rw-ocmb\",\"pci_vendor\":32902,"
+            "\"inputs\":{\"cmd_hex\":\"10\",\"param1_hex\":\"0\",\"param2_hex\":\"0\","
+            "\"completion_code\":0,\"response_data_hex\":\"1234\"}}");
+        const RunOutcome cCap = invoke(mock, {"r9-rw-debug", "ocmb-read", "--capture", pOcmb});
+        std::remove(pOcmb.c_str());
+        assert(cCap.code == 0 && cCap.factoryCalls == 0u);
+
+        // Missing --apply still rejected BEFORE acquiring hardware on AMD
+        const RunOutcome noApply = invoke(mock, {
+            "r9-rw-debug", "ocmb-write", "--cmd", "0x11", "--data", "0x1234"
+        });
+        assert(noApply.code == 2 && noApply.factoryCalls == 0u);
+
+        // Raw vendor-agnostic debug primitives STILL work 100% on AuthenticAMD!
+        mock.msrs[MockHardwareBackend::msrKey(0u, 0xC0010293u)] = 0x11223344ULL;
+        const RunOutcome msrRd = invoke(mock, {"r9-rw-debug", "msr-read", "--cpu", "0", "--reg", "0xC0010293"});
+        assert(msrRd.code == 0);
+
+        mock.ioPorts[0x80u] = 0x5Au;
+        const RunOutcome ioRd = invoke(mock, {"r9-rw-debug", "io-read", "--port", "0x80", "--width", "1"});
+        assert(ioRd.code == 0);
+
+        mock.pciDwords[MockHardwareBackend::pciKey(0u, 0u, 0u, 0u)] = 0x14d81022u;
+        const RunOutcome pciRd = invoke(mock, {
+            "r9-rw-debug", "pci-read", "--bus", "0", "--device", "0", "--function", "0", "--offset", "0x0"
+        });
+        assert(pciRd.code == 0);
+
+        mock.memWords[0xFED80000ULL] = 0xDEADBEEFu;
+        const RunOutcome memRd = invoke(mock, {"r9-rw-debug", "mem-read", "--addr", "0xFED80000"});
+        assert(memRd.code == 0);
+
+        mock.ecRam[MockHardwareBackend::ecKey(2u, 0x0Bu)] = 0x77u;
+        const RunOutcome ecRd = invoke(mock, {"r9-rw-debug", "ecram-read", "--bank", "2", "--offset", "0x0B"});
+        assert(ecRd.code == 0);
+    }
+
+    // 2. GenuineIntel host succeeds normally on OCMB & BIOSMB
+    {
+        MockHardwareBackend mock;
+        mock.mockIntelCpu = true;
+        const RunOutcome oRd = invoke(mock, {"r9-rw-debug", "ocmb-read", "--cmd", "0x10"});
+        assert(oRd.code == 0);
+        const RunOutcome oWr = invoke(mock, {
+            "r9-rw-debug", "ocmb-write", "--cmd", "0x11", "--data", "0x0000CAFE", "--apply"
+        });
+        assert(oWr.code == 0);
+        const RunOutcome bRd = invoke(mock, {"r9-rw-debug", "biosmb-read", "--cmd", "0x37"});
+        assert(bRd.code == 0);
+        const RunOutcome bWr = invoke(mock, {
+            "r9-rw-debug", "biosmb-write", "--cmd", "0x37", "--data", "0x0000BEEF", "--apply"
+        });
+        assert(bWr.code == 0);
+    }
+
+    ++gTestsPassed;
+}
+
 } // namespace
 
 int main() {
@@ -866,6 +982,7 @@ int main() {
     testOcmbLive();
     testBiosMbLive();
     testOfflineCaptureReplay();
+    testIntelOnlyAmdGuards();
     std::cout << "r9_d03_cli_test: " << gTestsPassed
               << " test groups passed (all 14 r9-rw-debug subcommands, --apply gate, error propagation, offline capture)\n";
     return 0;

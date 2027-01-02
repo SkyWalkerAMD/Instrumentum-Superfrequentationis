@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "r9_d11_ui_util_widget.h"
 
+#include "platform/linux_r9_devices.h"
+
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QCheckBox>
@@ -49,6 +51,42 @@ namespace octool { namespace gui {
 namespace {
 
 const int kMaxMonitorRows = 200;
+
+struct VClampHostDetectResult {
+    bool detected;
+    bool isAmd;
+
+    VClampHostDetectResult() : detected(false), isAmd(false) {}
+};
+
+VClampHostDetectResult detectVClampHostFromBus(core::R8LowLevelBus *lowLevel) {
+    VClampHostDetectResult res;
+    if (!lowLevel) return res;
+    std::uint32_t idReg = 0u;
+    if (lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) == 0 &&
+        idReg != 0u && idReg != 0xFFFFFFFFu) {
+        const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+        if (vendor == 0x1022u || vendor == 0x1002u) {
+            res.detected = true;
+            res.isAmd = true;
+            return res;
+        }
+        if (vendor == 0x8086u) {
+            res.detected = true;
+            res.isAmd = false;
+            return res;
+        }
+    }
+    const core::CpuIdReply r0 = lowLevel->cpuid(0u, 0x00000000u, 0u);
+    if (r0.error == 0 && (r0.words[1] != 0u || r0.words[2] != 0u || r0.words[3] != 0u)) {
+        res.detected = true;
+        res.isAmd = (r0.words[1] == 0x68747541u &&  // "Auth"
+                     r0.words[3] == 0x69746e65u &&  // "enti"
+                     r0.words[2] == 0x444d4163u);   // "cAMD"
+        return res;
+    }
+    return res;
+}
 
 QColor seriesColorAt(int idx) {
     static const QRgb kPalette[8] = {
@@ -232,6 +270,10 @@ R9D11UiUtilPanel::R9D11UiUtilPanel(const R9PanelLiveContext &ctx, QWidget *paren
       lastOcResult_(),
       pfModel_(core::R84MainWindow2Model::createMode1(1, 5u, core::R84S07Mode::SafeHardwareMode)),
       lastPfVrmCode_(5u),
+      lastPfTelemetryResult_(),
+      dmiSysRoot_("/sys"),
+      vclampAmdUserSet_(false),
+      vclampBoardUserSet_(false),
       vclampModel_(),
       lastVClampCurves_(),
       lastVClampSample_(),
@@ -326,6 +368,7 @@ R9D11UiUtilPanel::R9D11UiUtilPanel(const R9PanelLiveContext &ctx, QWidget *paren
       vclampSampleTempSpin_(nullptr),
       vclampSioVcoreMvSpin_(nullptr),
       vclampEcByteSpins_{{nullptr, nullptr, nullptr, nullptr, nullptr, nullptr}},
+      vclampDetectHostBtn_(nullptr),
       vclampReadLiveBtn_(nullptr),
       vclampEvalOfflineBtn_(nullptr),
       vclampToggleTimerBtn_(nullptr),
@@ -896,7 +939,7 @@ QWidget *R9D11UiUtilPanel::buildPfMonitorTab() {
     pfSioFlag23cCheck_->setObjectName(QStringLiteral("d11PfSioFlag23cCheck"));
     cfgGrid->addWidget(pfSioFlag23cCheck_, 1, 4, 1, 2);
 
-    pfUseLiveMsrCheck_ = new QCheckBox(QStringLiteral("Read Live Intel MSRs"), page);
+    pfUseLiveMsrCheck_ = new QCheckBox(QStringLiteral("Read Live CPU MSR/Telemetry"), page);
     pfUseLiveMsrCheck_->setObjectName(QStringLiteral("d11PfUseLiveMsrCheck"));
     pfUseLiveMsrCheck_->setChecked(ctx_.transports.hasLowLevel());
     cfgGrid->addWidget(pfUseLiveMsrCheck_, 1, 6, 1, 2);
@@ -1065,6 +1108,8 @@ QWidget *R9D11UiUtilPanel::buildVClampTab() {
     layout->addLayout(ecRow);
 
     auto *actRow = new QHBoxLayout();
+    vclampDetectHostBtn_ = new QPushButton(QStringLiteral("Detect Host"), page);
+    vclampDetectHostBtn_->setObjectName(QStringLiteral("d11VClampDetectHostBtn"));
     vclampReadLiveBtn_ = new QPushButton(QStringLiteral("Read EC Bank 3 (Live)"), page);
     vclampReadLiveBtn_->setObjectName(QStringLiteral("d11VClampReadLiveBtn"));
     vclampEvalOfflineBtn_ = new QPushButton(QStringLiteral("Evaluate EC Bytes (Offline)"), page);
@@ -1083,6 +1128,7 @@ QWidget *R9D11UiUtilPanel::buildVClampTab() {
     vclampSendToExportBtn_ = new QPushButton(QStringLiteral("Send to Plot Export"), page);
     vclampSendToExportBtn_->setObjectName(QStringLiteral("d11VClampSendToExportBtn"));
 
+    actRow->addWidget(vclampDetectHostBtn_);
     actRow->addWidget(vclampReadLiveBtn_);
     actRow->addWidget(vclampEvalOfflineBtn_);
     actRow->addWidget(vclampToggleTimerBtn_);
@@ -1113,6 +1159,14 @@ QWidget *R9D11UiUtilPanel::buildVClampTab() {
     vclampTable_->setMaximumHeight(150);
     layout->addWidget(vclampTable_, 1);
 
+    connect(vclampIsAmdCheck_, &QCheckBox::toggled, this, [this](bool) {
+        vclampAmdUserSet_ = true;
+    });
+    connect(vclampBoardProductEdit_, &QLineEdit::textChanged, this, [this](const QString &) {
+        vclampBoardUserSet_ = true;
+    });
+    connect(vclampDetectHostBtn_, &QPushButton::clicked,
+            this, &R9D11UiUtilPanel::onVClampDetectHostClicked);
     connect(vclampReadLiveBtn_, &QPushButton::clicked,
             this, &R9D11UiUtilPanel::onVClampLiveClicked);
     connect(vclampEvalOfflineBtn_, &QPushButton::clicked,
@@ -1952,6 +2006,21 @@ core::R84OcProfileResult R9D11UiUtilPanel::applyOcProfileFromUi() {
     } else {
         hwCtx.platform = core::R84AffinityPlatform::IntelAdlRpl;
     }
+    if (hwCtx.platform == core::R84AffinityPlatform::IntelAdlRpl ||
+        hwCtx.platform == core::R84AffinityPlatform::IntelSpr) {
+        std::string cpuVendor;
+        const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+        if (intelRc != 0) {
+            lastOcResult_.error = intelRc;
+            lastOcResult_.detail =
+                "Intel-only Affinity OC refused on non-Intel host" +
+                (cpuVendor.empty() ? std::string() : (" (" + cpuVendor + ")"));
+            const QString msg = QString::fromStdString(lastOcResult_.detail);
+            ocResultLabel_->setText(msg);
+            setStatus(msg, true);
+            return lastOcResult_;
+        }
+    }
     hwCtx.isTr5Es = ocTr5EsCheck_->isChecked();
     hwCtx.eclkMode = ocEclkModeSpin_->value();
     hwCtx.currentRatio = ocCurrentRatioSpin_->value();
@@ -2077,6 +2146,8 @@ int R9D11UiUtilPanel::samplePfMonitorOnce() {
     double maxFreq = 5100.0;
     double avgTemp = 58.0;
     double maxTemp = 64.0;
+    bool usedLiveTelemetry = false;
+    lastPfTelemetryResult_ = core::R84PfLiveCpuTelemetryResult();
 
     if (pfUseLiveMsrCheck_->isChecked() && ctx_.transports.lowLevel) {
         std::vector<unsigned> cpus;
@@ -2086,25 +2157,34 @@ int R9D11UiUtilPanel::samplePfMonitorOnce() {
             setStatus(QStringLiteral("PF Monitor invalid core list: %1").arg(parseErr), true);
             return -EINVAL;
         }
-        const core::R84IntelTjTempResult tRes = core::readIntelTjTemp(
-            *ctx_.transports.lowLevel, cpus, pfTjMaxSpin_->value(), core::R84S07Mode::SafeHardwareMode);
-        if (tRes.error != 0) {
+        const std::string sysRoot = dmiSysRoot_;
+        core::R84OsTempFallbackFn k10Fallback = [sysRoot](double &avgCOut, double &maxCOut) -> int {
+            return platform::readLinuxK10TempC(avgCOut, maxCOut, sysRoot);
+        };
+        lastPfTelemetryResult_ = core::readPfLiveCpuTelemetry(
+            *ctx_.transports.lowLevel,
+            cpus,
+            pfTjMaxSpin_->value(),
+            pfBclkSpin_->value(),
+            core::R84S07Mode::SafeHardwareMode,
+            k10Fallback);
+        if (lastPfTelemetryResult_.error != 0) {
             stopPfPolling();
-            setStatus(QStringLiteral("PF Monitor MSR 0x19C read failed (err=%1)").arg(tRes.error), true);
-            return tRes.error;
+            const QString errMsg =
+                QStringLiteral("PF Monitor live telemetry failed (vendor=%1, err=%2): %3")
+                    .arg(QString::fromLatin1(core::pfCpuVendorName(lastPfTelemetryResult_.vendor)))
+                    .arg(lastPfTelemetryResult_.error)
+                    .arg(QString::fromStdString(lastPfTelemetryResult_.detail));
+            pfTooltipLabel_->setText(errMsg);
+            setStatus(errMsg, true);
+            return lastPfTelemetryResult_.error;
         }
-        const core::R84IntelAvgMinMaxFreqResult fRes = core::readIntelAvgMinMaxFreq(
-            *ctx_.transports.lowLevel, cpus, pfBclkSpin_->value(), core::R84S07Mode::SafeHardwareMode);
-        if (fRes.error != 0) {
-            stopPfPolling();
-            setStatus(QStringLiteral("PF Monitor MSR 0x198 read failed (err=%1)").arg(fRes.error), true);
-            return fRes.error;
-        }
-        avgFreq = fRes.avgMhz;
-        minFreq = fRes.minMhz;
-        maxFreq = fRes.maxMhz;
-        avgTemp = static_cast<double>(tRes.avgTempC);
-        maxTemp = static_cast<double>(tRes.maxTempC);
+        avgFreq = lastPfTelemetryResult_.avgFreqMhz;
+        minFreq = lastPfTelemetryResult_.slowestFreqMhz;
+        maxFreq = lastPfTelemetryResult_.fastestFreqMhz;
+        avgTemp = lastPfTelemetryResult_.avgTempC;
+        maxTemp = lastPfTelemetryResult_.hottestTempC;
+        usedLiveTelemetry = true;
     }
 
     const core::R84PfVrmReading vrmReading =
@@ -2144,10 +2224,20 @@ int R9D11UiUtilPanel::samplePfMonitorOnce() {
                  QString::fromStdString(tipT)));
 
     rebuildPfPlot();
-    setStatus(QStringLiteral("PF Monitor sample #%1 captured (%2).")
-                  .arg(QString::number(sampleX, 'f', 0),
-                       QString::fromStdString(vrmReading.driverTag)),
-              false);
+    if (usedLiveTelemetry) {
+        setStatus(QStringLiteral("PF Monitor sample #%1 captured (%2 | cpu=%3 | freq=%4 | temp=%5).")
+                      .arg(QString::number(sampleX, 'f', 0),
+                           QString::fromStdString(vrmReading.driverTag),
+                           QString::fromLatin1(core::pfCpuVendorName(lastPfTelemetryResult_.vendor)),
+                           QString::fromStdString(lastPfTelemetryResult_.freqSource),
+                           QString::fromStdString(lastPfTelemetryResult_.tempSource)),
+                  false);
+    } else {
+        setStatus(QStringLiteral("PF Monitor sample #%1 captured (%2).")
+                      .arg(QString::number(sampleX, 'f', 0),
+                           QString::fromStdString(vrmReading.driverTag)),
+                  false);
+    }
     return 0;
 }
 
@@ -2238,12 +2328,61 @@ void R9D11UiUtilPanel::onPfTimerTick() {
 // 7. vclamp-monitor Implementation
 // ============================================================================
 
+void R9D11UiUtilPanel::autoDetectVClampHostIfUnset() {
+    if (!vclampAmdUserSet_ && ctx_.transports.lowLevel) {
+        const VClampHostDetectResult det = detectVClampHostFromBus(ctx_.transports.lowLevel.get());
+        if (det.detected && vclampIsAmdCheck_) {
+            QSignalBlocker sb(vclampIsAmdCheck_);
+            vclampIsAmdCheck_->setChecked(det.isAmd);
+        }
+    }
+    if (!vclampBoardUserSet_ && vclampBoardProductEdit_) {
+        const std::string dmiBoard = platform::readLinuxDmiBoardName(dmiSysRoot_);
+        if (!dmiBoard.empty()) {
+            QSignalBlocker sb(vclampBoardProductEdit_);
+            vclampBoardProductEdit_->setText(QString::fromStdString(dmiBoard));
+        }
+    }
+}
+
+bool R9D11UiUtilPanel::detectVClampHost() {
+    const VClampHostDetectResult det = detectVClampHostFromBus(ctx_.transports.lowLevel.get());
+    const std::string dmiBoard = platform::readLinuxDmiBoardName(dmiSysRoot_);
+    bool anyDetected = false;
+    if (det.detected && vclampIsAmdCheck_) {
+        QSignalBlocker sb(vclampIsAmdCheck_);
+        vclampIsAmdCheck_->setChecked(det.isAmd);
+        vclampAmdUserSet_ = false;
+        anyDetected = true;
+    }
+    if (!dmiBoard.empty() && vclampBoardProductEdit_) {
+        QSignalBlocker sb(vclampBoardProductEdit_);
+        vclampBoardProductEdit_->setText(QString::fromStdString(dmiBoard));
+        vclampBoardUserSet_ = false;
+        anyDetected = true;
+    }
+    const QString cpuStr = det.detected
+        ? (det.isAmd ? QStringLiteral("AMD") : QStringLiteral("Intel"))
+        : QStringLiteral("unknown");
+    const QString boardStr = dmiBoard.empty()
+        ? QStringLiteral("(unavailable)")
+        : QString::fromStdString(dmiBoard);
+    const QString msg = QStringLiteral("VClamp host detect: platform=%1 | DMI board=%2")
+                            .arg(cpuStr, boardStr);
+    if (vclampSummaryLabel_) {
+        vclampSummaryLabel_->setText(msg);
+    }
+    setStatus(msg, !anyDetected);
+    return anyDetected;
+}
+
 int R9D11UiUtilPanel::evaluateVClampLive() {
     if (!ctx_.transports.ec) {
         stopVClampPolling();
         setStatus(QStringLiteral("Dynamic VClamp live EC read unavailable (err=%1)").arg(-ENODEV), true);
         return -ENODEV;
     }
+    autoDetectVClampHostIfUnset();
     return evaluateVClampWithEc(*ctx_.transports.ec, true);
 }
 
@@ -2329,9 +2468,13 @@ int R9D11UiUtilPanel::evaluateVClampWithEc(core::R8EcTransport &ec, bool isLive)
         << zoneStr;
     appendBoundedRow(vclampTable_, row);
 
+    const QString platTag = isAmd ? QStringLiteral("AMD") : QStringLiteral("Intel");
+    const QString boardTag = product.empty() ? QStringLiteral("(no board)") : QString::fromStdString(product);
     const QString summary = QStringLiteral(
-                                "[%1] VMax=%2 mV | VMin=%3 mV | Sample=%4 mV @ %5 C | 1.11x=%6 | Zone=%7")
+                                "[%1 | %2 | %3] VMax=%4 mV | VMin=%5 mV | Sample=%6 mV @ %7 C | 1.11x=%8 | Zone=%9")
                                 .arg(isLive ? QStringLiteral("Live EC") : QStringLiteral("Offline EC"),
+                                     platTag,
+                                     boardTag,
                                      QString::number(lastVClampCurves_.vMaxBaselineMv, 'f', 2),
                                      QString::number(lastVClampCurves_.vMinBaselineMv, 'f', 2),
                                      QString::number(lastVClampSample_.voltageMv, 'f', 2),
@@ -2374,6 +2517,10 @@ void R9D11UiUtilPanel::clearVClampMonitor() {
     vclampTable_->setRowCount(0);
     vclampCurveWidget_->clearSeries();
     vclampSummaryLabel_->setText(QStringLiteral("VClamp summary: (cleared)"));
+}
+
+void R9D11UiUtilPanel::onVClampDetectHostClicked() {
+    (void)detectVClampHost();
 }
 
 void R9D11UiUtilPanel::onVClampLiveClicked() {
@@ -2437,6 +2584,22 @@ int R9D11UiUtilPanel::sampleIntelTempFreqOnce() {
         stopIntelPolling();
         setStatus(QStringLiteral("Intel Temp/Freq requires live lowLevel MSR bus (err=%1)").arg(-ENODEV), true);
         return -ENODEV;
+    }
+
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+    if (intelRc != 0) {
+        stopIntelPolling();
+        lastIntelTempResult_ = core::R84IntelTjTempResult();
+        lastIntelTempResult_.error = intelRc;
+        const QString msg =
+            QStringLiteral("Intel Temp/Freq refused on non-Intel host (%1, err=%2)")
+                .arg(cpuVendor.empty() ? QStringLiteral("unknown")
+                                       : QString::fromStdString(cpuVendor))
+                .arg(intelRc);
+        intelSummaryLabel_->setText(msg);
+        setStatus(msg, true);
+        return intelRc;
     }
 
     const int tjMax = intelTjMaxSpin_->value();

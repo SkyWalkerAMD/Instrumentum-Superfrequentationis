@@ -466,6 +466,11 @@ OcmbResult R8OcmbMailbox::transact(unsigned cpu,
                                    bool trailingRead,
                                    unsigned maxPollsOverride) {
     OcmbResult res;
+    const int cpuRc = r8RequireIntelCpu(bus_);
+    if (cpuRc != 0) {
+        res.error = cpuRc;
+        return res;
+    }
     const std::uint64_t packed = (static_cast<std::uint64_t>(cmdEdx) << 32) |
                                  static_cast<std::uint64_t>(dataEax);
     int rc = bus_.msrWrite(cpu, 0x150u, packed);
@@ -741,6 +746,11 @@ NovaLakeCpu::NovaLakeCpu(std::uint64_t mchbarBase, std::uint64_t regbar, std::ui
 
 NovaLakeInitResult NovaLakeCpu::init(R8LowLevelBus &bus, R84S04aMode mode, unsigned maxOcmbPolls) {
     NovaLakeInitResult res;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        res.error = cpuRc;
+        return res;
+    }
     std::uint32_t reg48 = 0u;
     std::uint32_t reg4c = 0u;
     int rc = bus.pciRead(0u, 0u, 0u, 0x48u, 4, reg48);
@@ -786,6 +796,11 @@ NovaLakeInitResult NovaLakeCpu::init(R8LowLevelBus &bus, R84S04aMode mode, unsig
 }
 
 int NovaLakeCpu::getSaPerfStatus(R8LowLevelBus &bus, std::uint64_t &out) const {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        out = 0u;
+        return cpuRc;
+    }
     return r8MmioRead(bus, mchbarBase_, kSaPerfStatusOffset, 8, out);
 }
 
@@ -815,11 +830,18 @@ int NovaLakeCpu::getSavVid(R8LowLevelBus &bus, std::uint32_t &outMv) const {
 }
 
 int NovaLakeCpu::getSaPllStatus(R8LowLevelBus &bus, std::uint64_t &out) const {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        out = 0u;
+        return cpuRc;
+    }
     return r8MmioRead(bus, mchbarBase_, kSaPllStatusOffset, 8, out);
 }
 
 int NovaLakeCpu::bandgapBypass(R8LowLevelBus &bus, std::uint32_t &outBit) {
     outBit = 0u;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     const std::uint64_t savedBase = mchbarBase_;
     mchbarBase_ = regbar_;
     std::uint64_t raw = 0u;
@@ -833,6 +855,8 @@ int NovaLakeCpu::bandgapBypass(R8LowLevelBus &bus, std::uint32_t &outBit) {
 
 int NovaLakeCpu::getMemssQclkRatio(R8LowLevelBus &bus, std::uint32_t &outRatio) const {
     outRatio = 0u;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     std::uint64_t raw = 0u;
     const int rc = r8MmioRead(bus, mchbarBase_, kMemssQclkOffset, 4, raw);
     if (rc != 0) return rc;
@@ -842,6 +866,8 @@ int NovaLakeCpu::getMemssQclkRatio(R8LowLevelBus &bus, std::uint32_t &outRatio) 
 
 int NovaLakeCpu::getGeardown(R8LowLevelBus &bus, std::uint32_t &outBit) const {
     outBit = 0u;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     std::uint64_t raw = 0u;
     const int rc = r8MmioRead(bus, mchbarBase_, kGeardownOffset, 4, raw);
     if (rc != 0) return rc;
@@ -851,6 +877,8 @@ int NovaLakeCpu::getGeardown(R8LowLevelBus &bus, std::uint32_t &outBit) const {
 
 int NovaLakeCpu::getDllBwCb(R8LowLevelBus &bus, NovaLakeDllBwCb &out) const {
     out = NovaLakeDllBwCb{};
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     std::uint64_t raw = 0u;
     const int rc = r8MmioRead(bus, mchbarBase_, kDllBwCbOffset, 4, raw);
     if (rc != 0) return rc;
@@ -900,6 +928,8 @@ int NovaLakeCpu::getLvrRails(R8LowLevelBus &bus,
         0x4930u, 0x4100u, 0x492cu, 0x4928u, 0x4890u
     }};
     outRails.clear();
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     outRails.reserve(kOffsets.size());
     for (unsigned i = 0u; i < kOffsets.size(); ++i) {
         std::uint64_t raw64 = 0u;
@@ -927,6 +957,8 @@ int NovaLakeCpu::getLvrRails(R8LowLevelBus &bus,
 int rdCorePllRatioVoltageNew(R8LowLevelBus &bus, unsigned cpu, double &freqMhzOut, int &vidMvOut) {
     freqMhzOut = 0.0;
     vidMvOut = 0;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     std::uint64_t raw = 0u;
     const int rc = bus.msrRead(cpu, 0x196u, raw);
     if (rc != 0) return rc;
@@ -960,6 +992,11 @@ GranularMinusResult setGranularFrequencyMinus(R8LowLevelBus &bus,
     GranularMinusResult res;
     if (!std::isfinite(deltaMhz) || (mode == R84S04aMode::SafeHardwareWrite && deltaMhz < 0.0)) {
         res.error = -EINVAL;
+        return res;
+    }
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        res.error = cpuRc;
         return res;
     }
 
@@ -1085,6 +1122,8 @@ int wrRatio(R8LowLevelBus &bus,
             std::uint8_t ratio,
             bool isNvl,
             unsigned maxOcmbPolls) {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     // Exact ELF wrratio (0x386060 / 0x38613d): OCMB 0x8000001c (GET) / 0x8000001d (SET).
     // On NVL: ELF 0x38613d writes static_cast<uint32_t>(ratio) ([31:8] = 0) via physId << 13 on CPU 0.
     // On ARL/non-NVL: RMW preserves [31:8] via per-core WrmsrTx/RdmsrTx on coreIdx.
@@ -1112,6 +1151,8 @@ int rdFusedPcRatio(R8LowLevelBus &bus,
     // Exact ELF rd_fused_pcratio (0x3858f0): OCMB 0x8000001c (GET) returning byte 1 (data >> 8) & 0xff.
     // On NVL: route via physId << 13 on CPU 0; on ARL/non-NVL: per-core WrmsrTx/RdmsrTx on coreIdx.
     outRatio = 0u;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     R8OcmbMailbox mb(bus, maxOcmbPolls);
     const std::uint32_t physId = physIdForCore(topo, coreIdx);
     const OcmbResult rd = isNvl
@@ -1167,6 +1208,11 @@ SetNguResult setNguRatio(R8LowLevelBus &bus,
         }
     }
     res.effectiveRatio = eff;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        res.error = cpuRc;
+        return res;
+    }
 
     R8OcmbMailbox mb(bus, maxOcmbPolls);
     const OcmbResult rd = mb.transact(0u, 0x80000710u, 0u, true, true);
@@ -1246,6 +1292,8 @@ int OctvbNvl::getPercore(R8LowLevelBus &bus,
                          const R8CoreTopology &topo,
                          OctvbNvlData &data,
                          unsigned maxOcmbPolls) const {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     R8OcmbMailbox mb(bus, maxOcmbPolls);
     const unsigned n = topo.physicalCores;
     data.perCore.assign(n, OctvbPointPair{});
@@ -1268,6 +1316,8 @@ int OctvbNvl::setPercore(R8LowLevelBus &bus,
                          const R8CoreTopology &topo,
                          OctvbNvlData &data,
                          unsigned maxOcmbPolls) const {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     R8OcmbMailbox mb(bus, maxOcmbPolls);
     for (std::size_t i = 0u; i < data.perCore.size(); ++i) {
         auto &pt = data.perCore[i];
@@ -1295,6 +1345,8 @@ int OctvbNvl::getTrl(R8LowLevelBus &bus,
                      unsigned eTrlCount,
                      OctvbNvlData &data,
                      unsigned maxOcmbPolls) const {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     R8OcmbMailbox mb(bus, maxOcmbPolls);
     data.pCoreTrl.assign(pTrlCount, OctvbPointPair{});
     for (unsigned idx = 0u; idx < pTrlCount; ++idx) {
@@ -1329,6 +1381,8 @@ int OctvbNvl::getTrl(R8LowLevelBus &bus,
 int OctvbNvl::setTrl(R8LowLevelBus &bus,
                      OctvbNvlData &data,
                      unsigned maxOcmbPolls) const {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     R8OcmbMailbox mb(bus, maxOcmbPolls);
     for (std::size_t idx = 0u; idx < data.pCoreTrl.size(); ++idx) {
         auto &pt = data.pCoreTrl[idx];
@@ -1374,6 +1428,8 @@ int OctvbArl::getPercore2(R8LowLevelBus &bus,
                           unsigned coreCount,
                           OctvbNvlData &data,
                           unsigned maxOcmbPolls) const {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     // Raw ELF OCTVB_ARL::get_percore2 (0x393680):
     // Core ID shifted << 16; Pt0 GET = 0x80000024, Pt1 GET = 0x80001024 (bit 12).
     R8OcmbMailbox mb(bus, maxOcmbPolls);
@@ -1396,6 +1452,8 @@ int OctvbArl::getPercore2(R8LowLevelBus &bus,
 int OctvbArl::setPercore2(R8LowLevelBus &bus,
                           OctvbNvlData &data,
                           unsigned maxOcmbPolls) const {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     // Raw ELF OCTVB_ARL::set_percore2 (0x393870):
     // Core ID shifted << 16; Pt0 SET = 0x80000025, Pt1 SET = 0x80001025 (bit 12).
     R8OcmbMailbox mb(bus, maxOcmbPolls);
@@ -1425,6 +1483,8 @@ int OctvbArl::getTrl2(R8LowLevelBus &bus,
                       unsigned eTrlCount,
                       OctvbNvlData &data,
                       unsigned maxOcmbPolls) const {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     // Raw ELF OCTVB_ARL::get_trl2 (0x393a50):
     // Index shifted << 16; Pt0 GET = 0x80000124, Pt1 GET = 0x80001124 (bit 12).
     R8OcmbMailbox mb(bus, maxOcmbPolls);
@@ -1461,6 +1521,8 @@ int OctvbArl::getTrl2(R8LowLevelBus &bus,
 int OctvbArl::setTrl2(R8LowLevelBus &bus,
                       OctvbNvlData &data,
                       unsigned maxOcmbPolls) const {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     // Raw ELF OCTVB_ARL::set_trl2 (0x393bc0):
     // Index shifted << 16; Pt0 SET = 0x80000125, Pt1 SET = 0x80001125 (bit 12).
     R8OcmbMailbox mb(bus, maxOcmbPolls);
@@ -1870,6 +1932,11 @@ S04aStatus IntelCtl6Controller::init(const IntelCtl6Deps &deps, R84S04aMode mode
         st.error = -EINVAL;
         return st;
     }
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) {
+        st.error = cpuRc;
+        return st;
+    }
 
     hasExtClkgen_ = false;
     usedMbSmbFallback_ = false;
@@ -1921,6 +1988,11 @@ S04aStatus IntelCtl6Controller::onDynamicClicked(const IntelCtl6Deps &deps, R84S
         st.error = -EINVAL;
         return st;
     }
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) {
+        st.error = cpuRc;
+        return st;
+    }
 
     const bool enabling = !dynamicMemOn_;
     const int dynArg = enabling ? 1 : 2;
@@ -1967,6 +2039,11 @@ S04aStatus IntelCtl6Controller::refresh(const IntelCtl6Deps &deps, R84S04aMode m
     S04aStatus st;
     if (!deps.bus) {
         st.error = -EINVAL;
+        return st;
+    }
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) {
+        st.error = cpuRc;
         return st;
     }
 
@@ -2021,6 +2098,11 @@ S04aStatus IntelCtl6Controller::onApplySpecificCores(const IntelCtl6Deps &deps,
     S04aStatus st;
     if (!deps.bus) {
         st.error = -EINVAL;
+        return st;
+    }
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) {
+        st.error = cpuRc;
         return st;
     }
 
@@ -2222,6 +2304,9 @@ S04aStatus IntelCtl6Controller::onSynchAllP(const IntelCtl6Deps &deps,
     const double deltaMhz = isFrac ? (static_cast<double>(targetInt) - val) * 100.0 : 0.0;
     const std::uint8_t ratioByte = static_cast<std::uint8_t>(targetInt < 0 ? 0 : (targetInt > 255 ? 255 : targetInt));
 
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
+
     for (unsigned i = 0u; i < topo_.physicalCores; ++i) {
         const bool isP = (i >= topo_.coreTypes.size()) || (topo_.coreTypes[i] == 1u);
         if (!isP) continue;
@@ -2275,6 +2360,9 @@ S04aStatus IntelCtl6Controller::onSynchAllE(const IntelCtl6Deps &deps,
     const int targetInt = isFrac ? static_cast<int>(floored) + 1 : static_cast<int>(floored);
     const double deltaMhz = isFrac ? (static_cast<double>(targetInt) - val) * 100.0 : 0.0;
     const std::uint8_t ratioByte = static_cast<std::uint8_t>(targetInt < 0 ? 0 : (targetInt > 255 ? 255 : targetInt));
+
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     for (unsigned i = 0u; i < topo_.physicalCores; ++i) {
         const bool isE = (i < topo_.coreTypes.size()) && (topo_.coreTypes[i] == 0u);
@@ -2340,6 +2428,9 @@ S04aStatus IntelCtl6Controller::onApplyVoltage(const IntelCtl6Deps &deps,
         const double rawMv = boardQtToDouble(voltageMvText);
         mv = std::isfinite(rawMv) ? rawMv : 0.0;
     }
+
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     int rc = perCoreOverrideEnable(*deps.bus, maxOcmbPolls_);
     if (rc != 0) { st.error = rc; return st; }
@@ -2492,6 +2583,8 @@ S04aStatus IntelCtl6Controller::onApplyFabric(const IntelCtl6Deps &deps,
         st.error = -EINVAL;
         return st;
     }
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     // Exact ELF intel_ctl6::apply_fabric_clicked (0x61e4a0):
     // Per-CCD tile-routed OCMB 0x80000210/0x80000211 (CCD0 and CCD1 when ccdCount > 1),
@@ -2588,6 +2681,9 @@ S04aStatus IntelCtl6Controller::onApplyNpu(const IntelCtl6Deps &deps,
     } else {
         ratio = static_cast<int>(boardQtEditNumber(ratioText, false));
     }
+
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     // Step 1: disable PCI 0x8086:0xd71d
     if (deps.pciSysfs) {
@@ -2707,6 +2803,9 @@ S04aStatus IntelCtl6Controller::onLoadProfile(const IntelCtl6Deps &deps,
         }
         return st; // ZERO hardware writes on invalid/oversized profile!
     }
+
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     rc = perCoreOverrideEnable(*deps.bus, maxOcmbPolls_);
     if (rc != 0) { st.error = rc; return st; }
@@ -2927,6 +3026,9 @@ S04aStatus IntelCtl6Controller::onApplyBclk(const IntelCtl6Deps &deps,
         }
     }
 
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
+
     if (hasExtClkgen_ && deps.clkgen != nullptr) {
         if (cpuMhz > 0.0) {
             int rc = deps.clkgen->applyCpuMhz(cpuMhz);
@@ -3002,6 +3104,9 @@ S04aStatus IntelCtl6Controller::onApplyRing(const IntelCtl6Deps &deps,
         ratio = static_cast<int>(boardQtEditNumber(ringRatioText, false));
     }
 
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
+
     // Exact ELF intel_ctl6::on_pushButton_6_clicked (0x6251c0):
     // Per-CCD tile-routed OCMB 0x80000210/11 RMW pairs (with 0x28a00 VID fallback when bits[19:8]==0)
     // interleaved with NVL_MEM_CFG::set_ufs_min_max_ratio (MSR 0x620 on representative CCD CPU).
@@ -3066,6 +3171,12 @@ IntelCtl6WaterPresetResult IntelCtl6Controller::onWaterPreset(const IntelCtl6Dep
     if (!deps.bus || !deps.env) {
         res.error = -EINVAL;
         res.status.error = -EINVAL;
+        return res;
+    }
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) {
+        res.error = cpuRc;
+        res.status.error = cpuRc;
         return res;
     }
 
@@ -3144,6 +3255,8 @@ S04aStatus IntelCtl6Controller::onApplyRatioLimits(const IntelCtl6Deps &deps,
                                                    const std::array<std::uint8_t, 8> &ccd1ERatios) {
     S04aStatus st;
     if (!deps.bus) { st.error = -EINVAL; return st; }
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     // Raw ELF intel_ctl6::on_pushButton_2_clicked (0x6205d0):
     // Programs CCD0/CCD1 P & E TRLs via NVL_MEM_CFG::Set_OcTurboRatioLimits (OCMB 0x8000002b)
@@ -3188,6 +3301,8 @@ S04aStatus IntelCtl6Controller::onAddBinModules(const IntelCtl6Deps &deps,
                                                 R84S04aMode mode) {
     S04aStatus st;
     if (!deps.bus || topModulesPerCu == 0u) { st.error = -EINVAL; return st; }
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     unsigned updated = 0u;
     for (unsigned ccd = 0u; ccd < topo_.ccdCount; ++ccd) {
@@ -3233,6 +3348,8 @@ S04aStatus IntelCtl6Controller::onLoopBoostCurve(const IntelCtl6Deps &deps,
                                                  R84S04aMode mode) {
     S04aStatus st;
     if (!deps.bus || !deps.primer) { st.error = -EINVAL; return st; }
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     const bool stressRunning = deps.env ? deps.env->isProcessRunning("Stress_by_Group.exe") : false;
     st.opsLog.push_back(stressRunning ? "stress_by_group=running" : "stress_by_group=absent");
@@ -3262,6 +3379,8 @@ S04aStatus IntelCtl6Controller::onLoopBoostCurve(const IntelCtl6Deps &deps,
 S04aStatus IntelCtl6Controller::onMaxoutAllLimits(const IntelCtl6Deps &deps) {
     S04aStatus st;
     if (!deps.bus) { st.error = -EINVAL; return st; }
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
     // Wr_150maxratio(0x78) & Wr_150max_ring_ratio(0x53)
@@ -3308,6 +3427,9 @@ S04aStatus IntelCtl6Controller::onWriteSetting(const IntelCtl6Deps &deps,
         st.error = -EINVAL;
         return st;
     }
+
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     const auto &entry = catalog[settingIndex];
     if (entry.msr != 0u) {
@@ -3389,6 +3511,9 @@ S04aStatus IntelCtl6Controller::onApplyNgu(const IntelCtl6Deps &deps,
         ratio = static_cast<int>(static_cast<std::uint32_t>(boardQtEditNumber(ratioText, false)));
     }
 
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
+
     const SetNguResult r = setNguRatio(*deps.bus, true, nvlCpu_.mchbarBase(), ratio, mode, maxOcmbPolls_);
     if (r.q10NegativeWrapWitnessed || r.q10BaseOmissionWitnessed) st.addQuirk("Q10");
     if (r.error != 0) {
@@ -3424,6 +3549,9 @@ S04aStatus IntelCtl6Controller::onApplyGt(const IntelCtl6Deps &deps,
     } else {
         ratio = static_cast<int>(boardQtEditNumber(ratioText, false));
     }
+
+    const int cpuRc = r8RequireIntelCpu(*deps.bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     R8OcmbMailbox mb(*deps.bus, maxOcmbPolls_);
     const OcmbResult rd = mb.transact(0u, 0x80000110u, 0u, true, false);
@@ -3607,6 +3735,9 @@ S04aStatus IntelCtl2Controller::onApplyVoltage(R8LowLevelBus &bus,
         return st;
     }
 
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
+
     int rc = perCoreOverrideDisable(bus, maxOcmbPolls_);
     if (rc != 0) { st.error = rc; return st; }
 
@@ -3657,6 +3788,9 @@ S04aStatus IntelCtl2Controller::onApplyRing(R8LowLevelBus &bus,
         st.error = -EINVAL;
         return st;
     }
+
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     bool bumped = false;
     if (isMaximus_ && isRkl_ && manualVcoreMode && vrm != nullptr) {
@@ -3713,6 +3847,9 @@ S04aStatus IntelCtl2Controller::onLoadProfile(R8LowLevelBus &bus,
     const std::string csv(bytes.begin(), bytes.end());
     rc = parseIntelCtl2CsvProfile(csv, loadedOut);
     if (rc != 0) { st.error = rc; return st; }
+
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     // Apply TRLs 0x1ad/0x1ae/0x650/0x651 and MSR 0x620 + OCMB 0x80000211 / 0x80000019
     std::array<std::uint8_t, 8> pRat{}, pCnt{}, eRat{}, eCnt{};
@@ -3989,6 +4126,9 @@ S04aStatus IntelCtl3Controller::onApplyVoltage(R8LowLevelBus &bus,
         mv = std::isfinite(rawMv) ? rawMv : 0.0;
     }
 
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
+
     R8OcmbMailbox mb(bus, maxOcmbPolls_);
     const auto patchAndWrite = [&](unsigned cpu, std::uint32_t getCmd, std::uint32_t setCmd) -> int {
         const OcmbResult rd = mb.transact(cpu, getCmd, 0u, true, false);
@@ -4058,6 +4198,8 @@ S04aStatus IntelCtl3Controller::onXocClicked() const {
 S04aStatus IntelCtl3Controller::onApplyVLimits(R8LowLevelBus &bus,
                                                const std::array<std::uint32_t, 7> &vLimitsMv) {
     S04aStatus st;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
     R8OcmbMailbox mb(bus, maxOcmbPolls_);
     // Exact ELF intel_ctl3::on_pushButton_15_clicked (0x5e60d0) & Load (0x5ec449):
     // ARL hardware VLimit domains are {0 (per-core), 1 (GT), 2 (Ring), 4 (SA), 6 (MemSS), 7 (NGU)} —
@@ -4123,6 +4265,9 @@ S04aStatus IntelCtl3Controller::onApplyMemss(R8LowLevelBus &bus,
     }
 
     // Q05 CRITICAL FIX: original ELF emits 0x610 / 0x611 WITHOUT bit 31 (0x80000000 RUN_BUSY)!
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
+
     const std::uint32_t runBusyMask = (mode == R84S04aMode::SafeHardwareWrite) ? 0x80000000u : 0u;
     if (runBusyMask == 0u) st.addQuirk("Q05");
 
@@ -4159,6 +4304,9 @@ S04aStatus IntelCtl3Controller::onApplyNgu(R8LowLevelBus &bus,
     } else {
         ratio = static_cast<int>(static_cast<std::uint32_t>(boardQtEditNumber(ratioText, false)));
     }
+
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     const SetNguResult r = setNguRatio(bus, false, mchbarBase_, ratio, mode, maxOcmbPolls_);
     if (r.q10NegativeWrapWitnessed || r.q10BaseOmissionWitnessed) st.addQuirk("Q10");
@@ -4202,6 +4350,9 @@ S04aStatus IntelCtl3Controller::onLoadProfile(R8LowLevelBus &bus,
     const std::string csv(bytes.begin(), bytes.end());
     rc = parseIntelCtl3CsvProfile(csv, loadedOut);
     if (rc != 0) { st.error = rc; return st; }
+
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     // Apply per-core granular minus
     for (std::size_t i = 0u; i < loadedOut.perCoreGranularMinusMhz.size(); ++i) {
@@ -4683,6 +4834,9 @@ S04aStatus IntelCtl5Controller::onApplyVoltage(R8LowLevelBus &bus,
         mv = std::isfinite(rawMv) ? rawMv : 0.0;
     }
 
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
+
     int rc = perCoreOverrideEnable(bus, maxOcmbPolls_);
     if (rc != 0) { st.error = rc; return st; }
 
@@ -4759,6 +4913,8 @@ GnrRefreshSnapshot IntelCtl5Controller::refresh(R8LowLevelBus &bus) {
     // Exact ELF intel_ctl5::refresh (0x5f19a0):
     // Reads MSR 0x1AD/0x1AE TRLs + up to 3 compute dies and 2 IO dies UFS min/max ratios.
     GnrRefreshSnapshot snap;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { snap.error = cpuRc; return snap; }
     std::uint64_t msr1ad = 0u, msr1ae = 0u;
     int rc = bus.msrRead(0u, 0x1adu, msr1ad);
     if (rc != 0) { snap.error = rc; return snap; }
@@ -4812,6 +4968,8 @@ S04aStatus IntelCtl5Controller::onApplyFabric(R8LowLevelBus &bus,
     // TPMI UFS min/max MMIO64 writes across all 3 compute dies + 2 IO dies.
     (void)mode;
     S04aStatus st;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
     R8OcmbMailbox mb(bus, maxOcmbPolls_);
     const unsigned cuCount = (tpmiLayout_.computeDieCount > 3u) ? 3u : tpmiLayout_.computeDieCount;
     const unsigned ioCount = (tpmiLayout_.ioDieCount > 2u) ? 2u : tpmiLayout_.ioDieCount;
@@ -4905,6 +5063,9 @@ S04aStatus IntelCtl5Controller::onWriteSetting(R8LowLevelBus &bus,
         st.error = -EINVAL;
         return st;
     }
+
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     const auto &entry = catalog[settingIndex];
     const auto rmwMmio64 = [&](std::uint64_t regOff) -> int {
@@ -5022,6 +5183,12 @@ S04aStatus IntelCtl5Controller::onWriteSetting(R8LowLevelBus &bus,
 IntelCtl6WaterPresetResult IntelCtl5Controller::onWaterPreset(R8LowLevelBus &bus,
                                                               const R8PlatformEnv &env) {
     IntelCtl6WaterPresetResult res;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        res.error = cpuRc;
+        res.status.error = cpuRc;
+        return res;
+    }
     const std::string brand = env.cpuBrandString();
     int baseSp = 0;
     // intel_ctl5::water_preset_clicked checks ONLY "698" (128) and "696" (116)
@@ -5096,6 +5263,9 @@ S04aStatus IntelCtl5Controller::onLoadProfile(R8LowLevelBus &bus,
         if (dec.oversizedRejected || dec.wouldOverflowStack) st.addQuirk("Q18");
         return st; // ZERO hardware writes on invalid/oversized .pro!
     }
+
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) { st.error = cpuRc; return st; }
 
     rc = perCoreOverrideEnable(bus, maxOcmbPolls_);
     if (rc != 0) { st.error = rc; return st; }

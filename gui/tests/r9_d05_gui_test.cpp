@@ -109,6 +109,7 @@ public:
     std::map<std::uint16_t, std::uint8_t> ram;
     std::map<std::uint32_t, std::uint8_t> fivrDomRam;
     std::array<std::uint8_t, 8> adlClkBytes{{100u, 0u, 0u, 0u, 0u, 0u, 0u, 0u}};
+    unsigned readCount = 0u;
     unsigned writeCount = 0u;
     unsigned i2cWriteCount = 0u;
     std::vector<std::pair<std::uint16_t, std::uint8_t>> writeLog;
@@ -122,6 +123,7 @@ public:
     }
 
     int readEcRamByte(std::uint8_t bank, std::uint8_t off, std::uint8_t &out) override {
+        ++readCount;
         if (bank == 1u && (off == 0x28u || off == 0x29u || off == 0x2Cu || off == 0x2Du)) {
             const std::uint8_t dom = ram[key(1u, 0x37u)];
             const std::uint32_t dk = (static_cast<std::uint32_t>(dom) << 16u) | key(bank, off);
@@ -1595,8 +1597,10 @@ private slots:
         };
 
         auto bus = std::make_shared<Am5BoardEngLowLevelBus>();
+        auto ec = std::make_shared<MockEc>();
         R9PanelLiveContext ctx;
         ctx.transports = makeR9LiveTransportBundleFromBus(bus);
+        ctx.transports.ec = ec;
         ctx.suppressDialogs = true;
 
         R9D05BoardEngPanel panel(ctx);
@@ -1620,22 +1624,113 @@ private slots:
         QCOMPARE(bus->intelPchOps.load(), 0u);
         QVERIFY(panel.exportResultsJson().contains(QStringLiteral("0x12")));
 
-        // 2. nct-sio Auto enables AMD quirk (1022:14D8) lazily on first live read!
+        // 2. nct-sio Auto enables AMD quirk (1022:14D8) lazily on first live read & emits amd_quirk row!
+        auto *quirkCombo = panel.findChild<QComboBox *>(QStringLiteral("r9D05NctSioAmdQuirkCombo"));
+        QVERIFY(quirkCombo != nullptr);
+        QCOMPARE(quirkCombo->itemText(0), QStringLiteral("AMD Quirk: Auto (1022:14B5/14D8/14E8)"));
+
         QCOMPARE(bus->sioPort022dWrites, 0u);
-        QCOMPARE(panel.onNctSioReadHwm(), 0);
+        QCOMPARE(panel.onNctSioInitAndPoll(), 0);
         QVERIFY(bus->sawSioLdn0bCr30Write);
         QCOMPARE(bus->sioPort022dWrites, 1u);
         QCOMPARE(bus->sioPort022dVal, static_cast<std::uint8_t>(0x03u));
+        const QString pollJsonAuto = panel.exportResultsJson();
+        QVERIFY(pollJsonAuto.contains(QStringLiteral("amd_quirk")));
+        QVERIFY(pollJsonAuto.contains(QStringLiteral("mode=auto auto_detected=true")));
 
-        // Switching AMD Quirk combo to Force Off suppresses quirk on next init!
-        auto *quirkCombo = panel.findChild<QComboBox *>(QStringLiteral("r9D05NctSioAmdQuirkCombo"));
-        QVERIFY(quirkCombo != nullptr);
+        // Switching AMD Quirk combo to Force Off suppresses quirk on next init & updates amd_quirk row!
         bus->sawSioLdn0bCr30Write = false;
         bus->sioPort022dWrites = 0u;
         quirkCombo->setCurrentIndex(2); // Force Off
-        QCOMPARE(panel.onNctSioReadHwm(), 0);
+        QCOMPARE(panel.onNctSioInitAndPoll(), 0);
         QVERIFY(!bus->sawSioLdn0bCr30Write);
         QCOMPARE(bus->sioPort022dWrites, 0u);
+        const QString pollJsonOff = panel.exportResultsJson();
+        QVERIFY(pollJsonOff.contains(QStringLiteral("amd_quirk")));
+        QVERIFY(pollJsonOff.contains(QStringLiteral("mode=force_off auto_detected=true")));
+    }
+
+    void testAmdHostRefusesIntelOnlyPeciAndFivr() {
+        class AmdGuardBus final : public R8LowLevelBus {
+        public:
+            TestVirtualClock clk;
+            std::atomic<unsigned> hwOps{0u};
+            std::atomic<unsigned> cpuidOps{0u};
+
+            int checkpoint() const override { return 0; }
+            int ioRead(std::uint16_t, int, std::uint32_t &out) override { hwOps.fetch_add(1u); out = 0u; return 0; }
+            int ioWrite(std::uint16_t, int, std::uint32_t) override { hwOps.fetch_add(1u); return 0; }
+            int ecRead(std::uint8_t, std::uint8_t &out) override { hwOps.fetch_add(1u); out = 0u; return 0; }
+            int ecWrite(std::uint8_t, std::uint8_t) override { hwOps.fetch_add(1u); return 0; }
+            int memRead(std::uint64_t, int, std::uint64_t &out) override { hwOps.fetch_add(1u); out = 0u; return 0; }
+            int memWrite(std::uint64_t, int, std::uint64_t) override { hwOps.fetch_add(1u); return 0; }
+            int pciRead(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t &out) override { hwOps.fetch_add(1u); out = 0u; return 0; }
+            int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override { hwOps.fetch_add(1u); return 0; }
+            int msrRead(unsigned, std::uint32_t, std::uint64_t &out) override { hwOps.fetch_add(1u); out = 0u; return 0; }
+            int msrWrite(unsigned, std::uint32_t, std::uint64_t) override { hwOps.fetch_add(1u); return 0; }
+            CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+                cpuidOps.fetch_add(1u);
+                CpuIdReply r;
+                if (leaf == 0u) {
+                    r.words[0] = 0x10u;
+                    r.words[1] = 0x68747541u; // "Auth"
+                    r.words[2] = 0x444D4163u; // "cAMD"
+                    r.words[3] = 0x69746E65u; // "enti"
+                }
+                return r;
+            }
+            R8Clock &clock() override { return clk; }
+        };
+
+        auto bus = std::make_shared<AmdGuardBus>();
+        auto ec = std::make_shared<MockEc>();
+        R9PanelLiveContext ctx;
+        ctx.transports = makeR9LiveTransportBundleFromBus(bus);
+        ctx.transports.ec = ec;
+        ctx.suppressDialogs = true;
+
+        R9D05BoardEngPanel panel(ctx);
+        // STRICT INVARIANT: ZERO ctor I/O (including ZERO cpuid calls)!
+        QCOMPARE(bus->hwOps.load(), 0u);
+        QCOMPARE(bus->cpuidOps.load(), 0u);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+
+        // Cancelled write dialogs remain 0-I/O (even 0 cpuid calls)!
+        panel.setConfirmHook([](const QString &, const QString &) -> bool { return false; });
+        QCOMPARE(panel.onPeciInit(), -ECANCELED);
+        QCOMPARE(panel.onPeciCustomWrite(), -ECANCELED);
+        QCOMPARE(panel.onFivrApplyTarget(), -ECANCELED);
+        QCOMPARE(bus->hwOps.load(), 0u);
+        QCOMPARE(bus->cpuidOps.load(), 0u);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+
+        // Confirmed / live PECI & FIVR actions on AuthenticAMD -> -ENODEV, 0 PECI/SIO/EC ops!
+        panel.setConfirmHook([](const QString &, const QString &) -> bool { return true; });
+        QCOMPARE(panel.onPeciInit(), -ENODEV);
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY(panel.statusText().contains(QStringLiteral("AuthenticAMD")));
+        QCOMPARE(panel.onPeciGetDib(), -ENODEV);
+        QCOMPARE(panel.onPeciGetTemp(), -ENODEV);
+        QCOMPARE(panel.onPeciCustomRead(), -ENODEV);
+        QCOMPARE(panel.onPeciCustomWrite(), -ENODEV);
+        QCOMPARE(panel.onPeciScanMsrs(), -ENODEV);
+
+        panel.subTabs()->setCurrentIndex(6); // FIVR tab
+        panel.startTelemetryPoll(500);
+        QVERIFY(panel.isPollingActive());
+        QCOMPARE(panel.onFivrRefresh(), -ENODEV);
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY(!panel.isPollingActive()); // Live poll timer stopped cleanly on -ENODEV!
+        QVERIFY(panel.statusText().contains(QStringLiteral("AuthenticAMD")));
+        QCOMPARE(panel.onFivrApplyTarget(), -ENODEV);
+        QCOMPARE(panel.lastError(), -ENODEV);
+
+        QCOMPARE(bus->hwOps.load(), 0u);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+        QVERIFY(bus->cpuidOps.load() >= 8u);
     }
 };
 

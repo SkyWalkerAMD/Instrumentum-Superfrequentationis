@@ -1591,6 +1591,19 @@ core::R84IntelVfPlotResult R9D12DbQueryPanel::runIntelVf(bool avxOverride, bool 
             setStatus(QString::fromStdString(cancelled.status.detail), false);
             return cancelled;
         }
+        std::string cpuVendor;
+        const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+        if (intelRc != 0) {
+            core::R84IntelVfPlotResult err;
+            err.avx = avx;
+            err.status.error = intelRc;
+            err.status.detail = "Intel-only live Intel VF refused on non-Intel host (" +
+                                (cpuVendor.empty() ? std::string("unknown") : cpuVendor) + ")";
+            const QString msg = QString::fromStdString(err.status.detail);
+            logView_->setPlainText(msg);
+            setStatus(msg, true);
+            return err;
+        }
     }
 
     D12OfflineMockBus offlineBus;
@@ -1692,6 +1705,15 @@ int R9D12DbQueryPanel::runIntelVfCompare() {
         if (!confirmLiveHardwareAction(QStringLiteral("Confirm Live Intel VF Compare"), details)) {
             setStatus(QStringLiteral("Live Intel VF compare cancelled by user"), false);
             return -ECANCELED;
+        }
+        std::string cpuVendor;
+        const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+        if (intelRc != 0) {
+            const QString msg = QStringLiteral("Intel-only live Intel VF compare refused on non-Intel host (%1)")
+                                    .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+            logView_->setPlainText(msg);
+            setStatus(msg, true);
+            return intelRc;
         }
     }
 
@@ -1865,6 +1887,19 @@ core::R84HedtX2999Result R9D12DbQueryPanel::runHedtX2999(core::R84HedtX2999Mode 
             logView_->setPlainText(QString::fromStdString(err.status.detail));
             return err;
         }
+        std::string cpuVendor;
+        const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+        if (intelRc != 0) {
+            core::R84HedtX2999Result err;
+            err.mode = mode;
+            err.status.error = intelRc;
+            err.status.detail = "Intel-only live HEDT BIOS check refused on non-Intel host (" +
+                                (cpuVendor.empty() ? std::string("unknown") : cpuVendor) + ")";
+            const QString msg = QString::fromStdString(err.status.detail);
+            setStatus(msg, true);
+            logView_->setPlainText(msg);
+            return err;
+        }
         std::uint8_t liveEc45 = 0u;
         // Real ELF _Z11get_ecram45v reads EC Bank 1, offset 0x45.
         const int ecRc = ctx_.transports.ec->readEcRamByte(1u, 0x45u, liveEc45);
@@ -1918,6 +1953,21 @@ core::R84HedtX2999Result R9D12DbQueryPanel::runHedtX2999(core::R84HedtX2999Mode 
             cancelled.status.detail = "HEDT X2999 Mode 1 write cancelled by user";
             setStatus(QString::fromStdString(cancelled.status.detail), false);
             return cancelled;
+        }
+        if (live) {
+            std::string cpuVendor;
+            const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+            if (intelRc != 0) {
+                core::R84HedtX2999Result err;
+                err.mode = mode;
+                err.status.error = intelRc;
+                err.status.detail = "Intel-only live HEDT X2999 apply refused on non-Intel host (" +
+                                    (cpuVendor.empty() ? std::string("unknown") : cpuVendor) + ")";
+                const QString msg = QString::fromStdString(err.status.detail);
+                setStatus(msg, true);
+                logView_->setPlainText(msg);
+                return err;
+            }
         }
         armed = true;
         busPtr = live ? ctx_.transports.lowLevel.get() : static_cast<core::R8LowLevelBus *>(&offlineBus);
@@ -2019,6 +2069,23 @@ core::R84IntelClientGetResult R9D12DbQueryPanel::runIntelClientGet() {
             cancelled.status.detail = "Live Intel Client sampling cancelled by user";
             setStatus(QString::fromStdString(cancelled.status.detail), false);
             return cancelled;
+        }
+        std::string cpuVendor;
+        const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+        if (intelRc != 0) {
+            core::R84IntelClientGetResult err;
+            err.amdRejected = true;
+            err.status.error = intelRc;
+            err.status.showsDialog = true;
+            err.status.dialogTitle = "Error";
+            err.status.dialogText = "Not Supported!";
+            err.status.detail = "Intel-only live Intel Client refused on non-Intel host (" +
+                                (cpuVendor.empty() ? std::string("unknown") : cpuVendor) + ")";
+            recordDialogNotice(err.status);
+            const QString msg = QString::fromStdString(err.status.detail);
+            logView_->setPlainText(msg);
+            setStatus(msg, true);
+            return err;
         }
     }
 

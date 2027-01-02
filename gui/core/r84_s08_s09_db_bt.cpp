@@ -1132,6 +1132,11 @@ R84IntelVfSampleTrace R84IntelVfController::sampleAdl() {
         trace.error = -ERANGE;
         return trace;
     }
+    const int intelRc = r8RequireIntelCpu(bus_);
+    if (intelRc != 0) {
+        trace.error = intelRc;
+        return trace;
+    }
 
     // Confirm get_scaler_390 is NEVER called recursively on ADL (S08-B1).
     const R84CpuScalerInfo guardCheck = r84GetScaler390(
@@ -1389,6 +1394,11 @@ R84IntelVfSampleTrace R84IntelVfController::samplePreAdl() {
         trace.error = -ERANGE;
         return trace;
     }
+    const int intelRc = r8RequireIntelCpu(bus_);
+    if (intelRc != 0) {
+        trace.error = intelRc;
+        return trace;
+    }
 
     // Pre-ADL remaps vrmType 1 -> 2 (checkvrm remap) and uses get_scaler_390 safely.
     const int effectiveVrmType = (config_.vrmType == 1) ? 2 : config_.vrmType;
@@ -1603,6 +1613,16 @@ R84IntelVfPlotResult R84IntelVfController::plotCurve(bool avx) {
         res.status.error = -ERANGE;
         res.status.detail = "AC/DC loadline configuration out of physical range";
         return res;
+    }
+    {
+        std::string vendor;
+        const int intelRc = r8RequireIntelCpu(bus_, &vendor);
+        if (intelRc != 0) {
+            res.status.error = intelRc;
+            res.status.detail = "Intel VF refused on non-Intel CPU (" +
+                                (vendor.empty() ? std::string("unknown") : vendor) + ")";
+            return res;
+        }
     }
 
     // ELF runs sampling TWICE separated by usleep(8000) when not yet sampled.
@@ -2174,6 +2194,16 @@ R84HedtX2999Result R84HedtQueryController::runX2999(
             res.status.detail = "HEDT X2999 mode 1 requires R8LowLevelBus";
             return res;
         }
+        {
+            std::string vendor;
+            const int intelRc = r8RequireIntelCpu(*bus_, &vendor);
+            if (intelRc != 0) {
+                res.status.error = intelRc;
+                res.status.detail = "HEDT X2999 mode 1 refused on non-Intel CPU (" +
+                                    (vendor.empty() ? std::string("unknown") : vendor) + ")";
+                return res;
+            }
+        }
 
         // Optional per-core setup sequence (0x836040:1334-1907):
         // throttledown, percoreoverride_en, powerlimit, iccmax, sorted tiered 2+2+4+rem writes.
@@ -2370,6 +2400,20 @@ R84IntelClientGetResult R84IntelClientController::runGet() {
         res.status.error = -ERANGE;
         res.status.detail = "intel_client coolerScore/loadline out of physical range";
         return res;
+    }
+    {
+        std::string vendor;
+        const int intelRc = r8RequireIntelCpu(bus_, &vendor);
+        if (intelRc != 0) {
+            res.amdRejected = true;
+            res.status.error = intelRc;
+            res.status.showsDialog = true;
+            res.status.dialogTitle = "Error";
+            res.status.dialogText = "Not Supported!";
+            res.status.detail = "Intel Client refused on non-Intel CPU (" +
+                                (vendor.empty() ? std::string("unknown") : vendor) + ")";
+            return res;
+        }
     }
 
     vidSamples_.clear();

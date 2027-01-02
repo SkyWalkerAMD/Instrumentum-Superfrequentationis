@@ -3,6 +3,7 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDir>
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QGuiApplication>
@@ -68,6 +69,23 @@ public:
     int msrWriteOps = 0;
     int pciWriteOps = 0;
     int memWriteOps = 0;
+    std::uint64_t mperfStep = 0;
+    std::uint64_t aperfStep = 0;
+    int fchSmbWrites = 0;
+    int intelSmbIoOps = 0;
+    std::map<std::uint16_t, std::uint16_t> fchSmbWords;
+    std::uint8_t fchSmbSts = 0;
+    std::uint8_t fchSmbCmd = 0;
+    std::uint8_t fchSmbAddr = 0;
+    std::uint8_t fchSmbDat0 = 0;
+    std::uint8_t fchSmbDat1 = 0;
+    std::uint8_t intelSmbSts = 0;
+    std::uint8_t ecBank = 0;
+    std::uint8_t ecPendingAddr = 0;
+    std::uint8_t ecPendingRead = 0;
+    bool ecObfReady = false;
+    int ecState = 0; // 0=Idle, 1=ReadAddr, 2=WriteAddr, 3=WriteData
+    std::map<std::uint16_t, std::uint8_t> ecPortRam;
 
     static std::uint64_t msrKey(unsigned cpu, std::uint32_t reg) {
         return (static_cast<std::uint64_t>(cpu) << 32) | reg;
@@ -77,8 +95,100 @@ public:
     }
 
     int checkpoint() const override { return 0; }
-    int ioRead(std::uint16_t, int, std::uint32_t &out) override { ++readOps; out = 0; return 0; }
-    int ioWrite(std::uint16_t, int, std::uint32_t) override { ++writeOps; return 0; }
+    int ioRead(std::uint16_t port, int, std::uint32_t &out) override {
+        ++readOps;
+        if (port == 0x66u) {
+            out = ecObfReady ? 0x01u : 0x00u;
+            return 0;
+        }
+        if (port == 0x62u) {
+            out = ecPendingRead;
+            ecObfReady = false;
+            return 0;
+        }
+        if (port >= 0x0b00u && port <= 0x0b0fu) {
+            const std::uint8_t off = static_cast<std::uint8_t>(port - 0x0b00u);
+            if (off == 0x00u) out = fchSmbSts;
+            else if (off == 0x05u) out = fchSmbDat0;
+            else if (off == 0x06u) out = fchSmbDat1;
+            else out = 0u;
+            return 0;
+        }
+        if (port >= 0xefa0u && port <= 0xefafu) {
+            ++intelSmbIoOps;
+            out = (port == 0xefa0u) ? intelSmbSts : 0u;
+            return 0;
+        }
+        out = 0;
+        return 0;
+    }
+    int ioWrite(std::uint16_t port, int, std::uint32_t val) override {
+        ++writeOps;
+        const std::uint8_t v = static_cast<std::uint8_t>(val & 0xffu);
+        if (port == 0x66u) {
+            if (v == 0x80u) ecState = 1;
+            else if (v == 0x81u) ecState = 2;
+            return 0;
+        }
+        if (port == 0x62u) {
+            if (ecState == 1) {
+                const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(ecBank) << 8) | v);
+                const std::map<std::uint16_t, std::uint8_t>::const_iterator it = ecPortRam.find(k);
+                ecPendingRead = (it != ecPortRam.end()) ? it->second : ((ecBank == 0u && v == 0x01u) ? 0x80u : 0u);
+                ecObfReady = true;
+                ecState = 0;
+            } else if (ecState == 2) {
+                ecPendingAddr = v;
+                ecState = 3;
+            } else if (ecState == 3) {
+                if (ecPendingAddr == 0xffu) {
+                    ecBank = v;
+                } else {
+                    const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(ecBank) << 8) | ecPendingAddr);
+                    ecPortRam[k] = v;
+                    if (ecBank == 0u && ecPendingAddr == 0x00u && v != 0u) {
+                        ecPortRam[0x0001u] = 0x80u;
+                    }
+                }
+                ecState = 0;
+            }
+            return 0;
+        }
+        if (port >= 0x0b00u && port <= 0x0b0fu) {
+            const std::uint8_t off = static_cast<std::uint8_t>(port - 0x0b00u);
+            if (off == 0x00u) {
+                fchSmbSts = static_cast<std::uint8_t>(fchSmbSts & ~v);
+            } else if (off == 0x02u) {
+                if ((v & 0x40u) != 0u) {
+                    const std::uint8_t addr = static_cast<std::uint8_t>(fchSmbAddr & 0xfeu);
+                    const bool isRead = (fchSmbAddr & 0x01u) != 0u;
+                    if (!isRead) {
+                        const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(addr) << 8) | fchSmbCmd);
+                        fchSmbWords[k] = static_cast<std::uint16_t>(fchSmbDat0) |
+                                         static_cast<std::uint16_t>(static_cast<unsigned>(fchSmbDat1) << 8);
+                        ++fchSmbWrites;
+                    }
+                    fchSmbSts = 0x02u;
+                }
+            } else if (off == 0x03u) {
+                fchSmbCmd = v;
+            } else if (off == 0x04u) {
+                fchSmbAddr = v;
+            } else if (off == 0x05u) {
+                fchSmbDat0 = v;
+            } else if (off == 0x06u) {
+                fchSmbDat1 = v;
+            }
+            return 0;
+        }
+        if (port >= 0xefa0u && port <= 0xefafu) {
+            ++intelSmbIoOps;
+            if (port == 0xefa0u) intelSmbSts = static_cast<std::uint8_t>(intelSmbSts & ~v);
+            else if (port == 0xefa2u && (v & 0x40u) != 0u) intelSmbSts = 0x02u;
+            return 0;
+        }
+        return 0;
+    }
     int ecRead(std::uint8_t, std::uint8_t &out) override { ++readOps; out = 0; return 0; }
     int ecWrite(std::uint8_t, std::uint8_t) override { ++writeOps; return 0; }
     int memRead(std::uint64_t phys, int, std::uint64_t &out) override {
@@ -128,8 +238,14 @@ public:
     }
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
         ++readOps;
-        const std::map<std::uint64_t, std::uint64_t>::const_iterator it = msrs.find(msrKey(cpu, reg));
+        const std::uint64_t k = msrKey(cpu, reg);
+        const std::map<std::uint64_t, std::uint64_t>::const_iterator it = msrs.find(k);
         out = (it != msrs.end()) ? it->second : 0u;
+        if (reg == 0x000000e7u && mperfStep != 0u) {
+            msrs[k] = out + mperfStep;
+        } else if (reg == 0x000000e8u && aperfStep != 0u) {
+            msrs[k] = out + aperfStep;
+        }
         return 0;
     }
     int msrWrite(unsigned cpu, std::uint32_t reg, std::uint64_t value) override {
@@ -406,7 +522,13 @@ private slots:
         QVERIFY(panel.platformContext().isGpt);
         auto *table = panel.findChild<QTableWidget *>(QStringLiteral("r9D06DetectTable"));
         QVERIFY(table != nullptr);
-        QCOMPARE(table->rowCount(), 9);
+        QCOMPARE(table->rowCount(), 14);
+        QCOMPARE(table->item(8, 0)->text(), QStringLiteral("raphael_sku_match"));
+        QCOMPARE(table->item(9, 0)->text(), QStringLiteral("granite_sku_match"));
+        QCOMPARE(table->item(10, 0)->text(), QStringLiteral("L3 per CCD"));
+        QCOMPARE(table->item(11, 0)->text(), QStringLiteral("Total L3 (MiB)"));
+        QCOMPARE(table->item(12, 0)->text(), QStringLiteral("is_x3d"));
+        QCOMPARE(table->item(13, 0)->text(), QStringLiteral("is_dual_x3d"));
     }
 
     void strixHaloPmLiveAndExport() {
@@ -1022,6 +1144,306 @@ private slots:
         panel.findChild<QLineEdit *>(QStringLiteral("r9D06AmdVfRawMsrEdit"))->setText(QStringLiteral("0x000000400032844c"));
         QVERIFY(panel.decodeAndPlotAmdVfMsrOffline());
         QVERIFY(panel.statusText().contains(QStringLiteral("5500 MHz @ 1255 mV")));
+
+        // 5. G6 persistent detectTable_ rows for 9950X3D2 dual-X3D & Granite SKU + Flush X3D default
+        auto *detTbl = panel.findChild<QTableWidget *>(QStringLiteral("r9D06DetectTable"));
+        QVERIFY(detTbl != nullptr);
+        QCOMPARE(detTbl->rowCount(), 14);
+        QCOMPARE(detTbl->item(9, 0)->text(), QStringLiteral("granite_sku_match"));
+        QCOMPARE(detTbl->item(9, 3)->text(), QStringLiteral("true"));
+        QCOMPARE(detTbl->item(10, 0)->text(), QStringLiteral("L3 per CCD"));
+        QCOMPARE(detTbl->item(10, 1)->text(), QStringLiteral("96 MiB"));
+        QCOMPARE(detTbl->item(11, 0)->text(), QStringLiteral("Total L3 (MiB)"));
+        QCOMPARE(detTbl->item(11, 1)->text(), QStringLiteral("192 MiB"));
+        QCOMPARE(detTbl->item(12, 0)->text(), QStringLiteral("is_x3d"));
+        QCOMPARE(detTbl->item(12, 3)->text(), QStringLiteral("true"));
+        QCOMPARE(detTbl->item(13, 0)->text(), QStringLiteral("is_dual_x3d"));
+        QCOMPARE(detTbl->item(13, 3)->text(), QStringLiteral("true"));
+        auto *flushSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfFlushX3dWordsSpin"));
+        QVERIFY(flushSpin != nullptr);
+        QCOMPARE(flushSpin->value(), static_cast<int>(kAmdX3dFlushDualX3dWords));
+    }
+
+    void r15G3G4G5G6ParityAndBugfixes() {
+        // --- G3: writePercoreCppcLive selective has* checkboxes & no silent MaxPerf clobber ---
+        {
+            TestHarness h;
+            h.bus->cpuidFn = [](unsigned, std::uint32_t leaf, std::uint32_t) -> CpuIdReply {
+                CpuIdReply r;
+                if (leaf == 0x00000001u) r.words[0] = 0x00b40f40u; // Zen 5 Family 0x1A
+                return r;
+            };
+            const std::uint64_t hiBits = UINT64_C(0x1234567800000000);
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(15u, 0xc0010064u)] = UINT64_C(0x800000004ab3444c); // 5500 MHz
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(15u, 0xc00102b3u)] = hiBits | UINT64_C(0x0000abab); // max=171 nom=171 des=0 epp=0
+
+            R9D06AmdOcPanel panel(h.ctx);
+            panel.setConfirmHook([](const QString &, const QString &) { return true; });
+            auto *cpuSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcCpuSpin"));
+            auto *updMax = panel.findChild<QCheckBox *>(QStringLiteral("r9D06CppcUpdateMaxPerfCheck"));
+            auto *useMhz = panel.findChild<QCheckBox *>(QStringLiteral("r9D06CppcUseTargetMhzCheck"));
+            auto *updNom = panel.findChild<QCheckBox *>(QStringLiteral("r9D06CppcUpdateNomPerfCheck"));
+            auto *updDes = panel.findChild<QCheckBox *>(QStringLiteral("r9D06CppcUpdateDesPerfCheck"));
+            auto *updEpp = panel.findChild<QCheckBox *>(QStringLiteral("r9D06CppcUpdateEppCheck"));
+            auto *mhzSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcTargetMhzSpin"));
+            auto *maxSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcMaxPerfSpin"));
+            auto *nomSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcNomPerfSpin"));
+            auto *desSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcDesPerfSpin"));
+            auto *eppSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcEppSpin"));
+            auto *writeBtn = panel.findChild<QPushButton *>(QStringLiteral("r9D06CppcWriteBtn"));
+            QVERIFY(cpuSpin && updMax && useMhz && updNom && updDes && updEpp &&
+                    mhzSpin && maxSpin && nomSpin && desSpin && eppSpin && writeBtn);
+            QVERIFY(!useMhz->isChecked()); // unchecked by default so raw MaxPerf is never clobbered!
+
+            cpuSpin->setValue(15);
+            panel.findChild<QPushButton *>(QStringLiteral("r9D06CppcReadBtn"))->click();
+            QCOMPARE(panel.lastError(), 0);
+            QCOMPARE(mhzSpin->value(), 5475);
+            QCOMPARE(maxSpin->value(), 171);
+
+            // (a) Edit raw MaxPerf -> 180 while Target MHz stays 5475: MUST write 180 (0xb4), NOT 171!
+            maxSpin->setValue(180);
+            writeBtn->click();
+            QCOMPARE(panel.lastError(), 0);
+            QCOMPARE(h.bus->msrs[MockGuiLowLevelBus::msrKey(15u, 0xc00102b3u)], hiBits | UINT64_C(0x0000abb4));
+
+            // (b) Selective EPP-only write: uncheck Max/Nom/Des, leave only Update EPP checked.
+            //     Even with stale spinbox values & Use Target MHz checked, maxPerf/nomPerf/desPerf MUST stay intact!
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(15u, 0xc00102b3u)] = hiBits | UINT64_C(0x0000abab);
+            updMax->setChecked(false);
+            useMhz->setChecked(true);
+            updNom->setChecked(false);
+            updDes->setChecked(false);
+            updEpp->setChecked(true);
+            mhzSpin->setValue(3000);
+            maxSpin->setValue(10);
+            nomSpin->setValue(10);
+            desSpin->setValue(10);
+            eppSpin->setValue(1);
+            writeBtn->click();
+            QCOMPARE(panel.lastError(), 0);
+            QCOMPARE(h.bus->msrs[MockGuiLowLevelBus::msrKey(15u, 0xc00102b3u)], hiBits | UINT64_C(0x0100abab));
+
+            eppSpin->setValue(0);
+            writeBtn->click();
+            QCOMPARE(panel.lastError(), 0);
+            QCOMPARE(h.bus->msrs[MockGuiLowLevelBus::msrKey(15u, 0xc00102b3u)], hiBits | UINT64_C(0x0000abab));
+
+            // (c) Explicit Use Target MHz -> MaxPerf computes & writes quantized maxPerf
+            updMax->setChecked(true);
+            useMhz->setChecked(true);
+            updEpp->setChecked(false);
+            mhzSpin->setValue(4500); // (171 * 4500 * 10) / (5500 - 25) = 1405 -> 141 = 0x8d
+            writeBtn->click();
+            QCOMPARE(panel.lastError(), 0);
+            QCOMPARE(h.bus->msrs[MockGuiLowLevelBus::msrKey(15u, 0xc00102b3u)], hiBits | UINT64_C(0x0000ab8d));
+
+            // (d) Validation guards: zero checkboxes checked OR Use Target MHz with 0 MHz -> -EINVAL, 0 MSR writes!
+            const int writesBeforeGuard = h.bus->msrWriteOps;
+            updMax->setChecked(false);
+            updNom->setChecked(false);
+            updDes->setChecked(false);
+            updEpp->setChecked(false);
+            writeBtn->click();
+            QCOMPARE(panel.lastError(), -EINVAL);
+            QCOMPARE(h.bus->msrWriteOps, writesBeforeGuard);
+
+            updMax->setChecked(true);
+            useMhz->setChecked(true);
+            mhzSpin->setValue(0);
+            writeBtn->click();
+            QCOMPARE(panel.lastError(), -EINVAL);
+            QCOMPARE(h.bus->msrWriteOps, writesBeforeGuard);
+        }
+
+        // --- G4: clkstretch live multi-window delta APERF/MPERF sampling ---
+        {
+            TestHarness h;
+            h.bus->cpuidFn = [](unsigned, std::uint32_t leaf, std::uint32_t) -> CpuIdReply {
+                CpuIdReply r;
+                if (leaf == 0x00000001u) r.words[0] = 0x00b40f40u; // Zen 5
+                return r;
+            };
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc0010064u)] = UINT64_C(0x800000004ab3444c); // 5500 MHz
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc0010293u)] = UINT64_C(0x000000400032844c); // 5500 MHz
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0x000000e7u)] = ~UINT64_C(0) - UINT64_C(5000);
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0x000000e8u)] = ~UINT64_C(0) - UINT64_C(5000);
+            h.bus->mperfStep = 100000u;
+            h.bus->aperfStep = 95000u; // 5% stretch = 275 MHz
+
+            R9D06AmdOcPanel panel(h.ctx);
+            auto *samplesSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06StretchLiveSamplesSpin"));
+            auto *intervalSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06StretchLiveIntervalSpin"));
+            auto *sampleBtn = panel.findChild<QPushButton *>(QStringLiteral("r9D06StretchSampleLiveBtn"));
+            QVERIFY(samplesSpin && intervalSpin && sampleBtn);
+            QCOMPARE(samplesSpin->value(), 20);
+            QCOMPARE(intervalSpin->value(), 15);
+            QCOMPARE(h.bus->readOps, 0); // ZERO ctor I/O!
+
+            intervalSpin->setValue(0);
+            sampleBtn->click();
+            QCOMPARE(panel.lastError(), 0);
+            QCOMPARE(panel.clkStretchDetector().sampleCount(), static_cast<std::size_t>(20u));
+            QVERIFY(panel.clkStretchDetector().stretchDetected());
+            QVERIFY(std::fabs(panel.clkStretchDetector().averageStretchMhz() - 275.0) < 0.5);
+
+            // Custom 5 windows @ 10 ms -> clock advances 50,000 us, not yet complete
+            const std::uint64_t tBefore = h.bus->clk.now;
+            samplesSpin->setValue(5);
+            intervalSpin->setValue(10);
+            sampleBtn->click();
+            QCOMPARE(panel.lastError(), 0);
+            QCOMPARE(h.bus->clk.now - tBefore, UINT64_C(50000));
+            QCOMPARE(panel.clkStretchDetector().sampleCount(), static_cast<std::size_t>(5u));
+            QVERIFY(!panel.clkStretchDetector().stretchDetected());
+
+            // Static counters (dMperf == 0) MUST NOT fabricate stretch!
+            h.bus->mperfStep = 0u;
+            h.bus->aperfStep = 0u;
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0x000000e7u)] = 100000u;
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0x000000e8u)] = 80000u;
+            intervalSpin->setValue(0);
+            sampleBtn->click();
+            QCOMPARE(panel.lastError(), 0);
+            QCOMPARE(panel.clkStretchDetector().sampleCount(), static_cast<std::size_t>(0u));
+            QVERIFY(!panel.clkStretchDetector().stretchDetected());
+        }
+
+        // --- G5: tr5-fallback routes fchSmb to AMD FCH SMBus (0x0b00), 0 hits to Intel 0xefa0 ---
+        {
+            std::shared_ptr<MockGuiLowLevelBus> bus(new MockGuiLowLevelBus());
+            bus->pci[MockGuiLowLevelBus::pciKey(0u, 0u, 0u, 0x00u)] = 0x14a41022u;    // TR5
+            bus->pci[MockGuiLowLevelBus::pciKey(0u, 0x14u, 0u, 0x00u)] = 0x790b1022u; // AMD FCH SMBus
+            bus->mem[UINT64_C(0xfed80300)] = UINT64_C(0x00000b00);
+
+            R9PanelLiveContext liveCtx;
+            liveCtx.transports = makeR9LiveTransportBundleFromBus(bus);
+            liveCtx.suppressDialogs = true;
+            QVERIFY(liveCtx.transports.mbSmbConcrete != nullptr);
+
+            R9D06AmdOcPanel panel(liveCtx);
+            QCOMPARE(bus->readOps, 0);
+            QCOMPARE(bus->writeOps, 0);
+            QCOMPARE(bus->intelSmbIoOps, 0);
+
+            panel.setConfirmHook([](const QString &, const QString &) { return true; });
+            // First Apply MC Volt (lineEdit_7) -> writes vrm1928(0x40)[p1,0x21] over AMD FCH SMBus!
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06Tr5_lineEdit_7"))->setText(QStringLiteral("1200"));
+            panel.findChild<QPushButton *>(QStringLiteral("r9D06Tr5ApplyFirstBtn"))->click();
+            QCOMPARE(panel.lastError(), 0);
+            QVERIFY(bus->fchSmbWrites >= 2);
+            QCOMPARE(bus->intelSmbIoOps, 0);
+
+            // Second Apply VSOC LL with probe6c -> writes vrm1928(0x40)[p1,0x28] over AMD FCH SMBus!
+            const int fchBefore = bus->fchSmbWrites;
+            panel.findChild<QCheckBox *>(QStringLiteral("r9D06Tr5Probe6cCheck"))->setChecked(true);
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06Tr5_lineEdit_9"))->setText(QStringLiteral("4"));
+            panel.findChild<QPushButton *>(QStringLiteral("r9D06Tr5ApplySecondBtn"))->click();
+            QCOMPARE(panel.lastError(), 0);
+            QVERIFY(bus->fchSmbWrites > fchBefore);
+            QCOMPARE(bus->intelSmbIoOps, 0);
+
+            // BCLK Apply on live AMD host -> 0 Intel 0xefa0 hits
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06Tr5BclkClk1Edit"))->setText(QStringLiteral("102.5"));
+            panel.findChild<QPushButton *>(QStringLiteral("r9D06Tr5ApplyBclkBtn"))->click();
+            QCOMPARE(panel.lastError(), 0);
+            QCOMPARE(bus->intelSmbIoOps, 0);
+
+            // Negative guard: live AMD host with FCH SMBus absent MUST fail -ENODEV with 0 Intel 0xefa0 hits!
+            std::shared_ptr<MockGuiLowLevelBus> busNoFch(new MockGuiLowLevelBus());
+            busNoFch->pci[MockGuiLowLevelBus::pciKey(0u, 0u, 0u, 0x00u)] = 0x14d81022u;
+            busNoFch->pci[MockGuiLowLevelBus::pciKey(0u, 0x14u, 0u, 0x00u)] = 0xffffffffu;
+            R9PanelLiveContext noFchCtx;
+            noFchCtx.transports = makeR9LiveTransportBundleFromBus(busNoFch);
+            noFchCtx.suppressDialogs = true;
+            R9D06AmdOcPanel noFchPanel(noFchCtx);
+            noFchPanel.setConfirmHook([](const QString &, const QString &) { return true; });
+            noFchPanel.findChild<QLineEdit *>(QStringLiteral("r9D06Tr5_lineEdit_7"))->setText(QStringLiteral("1200"));
+            QVERIFY(!noFchPanel.applyTr5FirstLive());
+            QCOMPARE(noFchPanel.lastError(), -ENODEV);
+            QCOMPARE(busNoFch->intelSmbIoOps, 0);
+            QVERIFY(!noFchPanel.applyTr5SecondLive());
+            QCOMPARE(noFchPanel.lastError(), -ENODEV);
+            QCOMPARE(busNoFch->intelSmbIoOps, 0);
+            QVERIFY(!noFchPanel.applyTr5BclkLive());
+            QCOMPARE(noFchPanel.lastError(), -ENODEV);
+            QCOMPARE(busNoFch->intelSmbIoOps, 0);
+        }
+
+        // --- G6: readLinuxCpuTopology, explicit offline --zen5 toggles & standalone Flush X3D Cache ---
+        {
+            TestHarness h;
+            h.bus->pci[MockGuiLowLevelBus::pciKey(0u, 0u, 0u, 0x00u)] = 0x14d81022u; // AM5
+            h.bus->cpuidFn = [](unsigned, std::uint32_t leaf, std::uint32_t) -> CpuIdReply {
+                CpuIdReply r;
+                if (leaf == 0x00000001u) r.words[0] = 0x00b40f40u; // Zen 5 Granite
+                return r;
+            };
+
+            // (a) Linux sysfs topology wiring via setLinuxSysCpuRoot (32 logical / 16 physical / 2 CCX)
+            QTemporaryDir sysCpuDir;
+            QVERIFY(sysCpuDir.isValid());
+            {
+                QFile fOnline(sysCpuDir.filePath(QStringLiteral("online")));
+                QVERIFY(fOnline.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                fOnline.write("0-31\n");
+                fOnline.close();
+                for (int cpu = 0; cpu < 32; ++cpu) {
+                    const QString topoDir = sysCpuDir.filePath(QStringLiteral("cpu%1/topology").arg(cpu));
+                    QVERIFY(QDir().mkpath(topoDir));
+                    QFile fPkg(topoDir + QStringLiteral("/physical_package_id"));
+                    QVERIFY(fPkg.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                    fPkg.write("0\n");
+                    QFile fCore(topoDir + QStringLiteral("/core_id"));
+                    QVERIFY(fCore.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                    fCore.write(QByteArray::number(cpu % 16) + "\n");
+                }
+            }
+
+            R9D06AmdOcPanel panel(h.ctx);
+            // Default standalone Flush X3D words = recommendedFlushCacheX3dWords (26000000)
+            auto *flushSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfFlushX3dWordsSpin"));
+            auto *flushBtn = panel.findChild<QPushButton *>(QStringLiteral("r9D06CfFlushX3dBtn"));
+            auto *flushLbl = panel.findChild<QLabel *>(QStringLiteral("r9D06CfFlushX3dLbl"));
+            QVERIFY(flushSpin && flushBtn && flushLbl);
+            QCOMPARE(flushSpin->value(), static_cast<int>(kAmdX3dFlushElfDefaultWords));
+
+            // Execute standalone Flush X3D Cache with bounded test size (2048 words)
+            flushSpin->setValue(2048);
+            flushBtn->click();
+            QCOMPARE(panel.lastError(), 0);
+            QVERIFY(flushLbl->text().contains(QStringLiteral("2048 words")));
+            QVERIFY(flushLbl->text().contains(QStringLiteral("checksum=0x")));
+
+            // Explicit offline --zen5 toggles work independently of Tab 0 checkboxes!
+            auto *cppcZen5 = panel.findChild<QCheckBox *>(QStringLiteral("r9D06CppcOfflineZen5Check"));
+            auto *vfZen5 = panel.findChild<QCheckBox *>(QStringLiteral("r9D06AmdVfOfflineZen5Check"));
+            QVERIFY(cppcZen5 && vfZen5);
+            QVERIFY(!cppcZen5->isChecked());
+            QVERIFY(!vfZen5->isChecked());
+
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06CppcP0MsrEdit"))->setText(QStringLiteral("0x800000004ab44438"));
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06CppcReqMsrEdit"))->setText(QStringLiteral("0x8000a6a6"));
+            QVERIFY(panel.decodePercoreCppcOffline());
+            QCOMPARE(panel.lastCppcState().p0FreqMhz, static_cast<std::uint32_t>(2800u));
+            cppcZen5->setChecked(true);
+            QVERIFY(panel.decodePercoreCppcOffline());
+            QCOMPARE(panel.lastCppcState().p0FreqMhz, static_cast<std::uint32_t>(5400u));
+
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06AmdVfRawMsrEdit"))->setText(QStringLiteral("0x00000040002e8438"));
+            QVERIFY(panel.decodeAndPlotAmdVfMsrOffline());
+            QVERIFY(panel.statusText().contains(QStringLiteral("2800 MHz @ 1175 mV")));
+            vfZen5->setChecked(true);
+            QVERIFY(panel.decodeAndPlotAmdVfMsrOffline());
+            QVERIFY(panel.statusText().contains(QStringLiteral("5400 MHz @ 1175 mV")));
+
+            // Probe with Linux sysfs CPU root override
+            panel.setLinuxSysCpuRoot(sysCpuDir.path());
+            QVERIFY(panel.probePlatformLive());
+            QCOMPARE(panel.platformContext().logicalCpus, 32u);
+            QCOMPARE(panel.platformContext().physicalCores, 16u);
+            QCOMPARE(panel.platformContext().ccxCount, 2u);
+        }
     }
 };
 

@@ -602,13 +602,48 @@ std::string serializeSpdSnapshot(const core::SpdSnapshot &snap) {
 
     std::vector<std::string> expoProfiles;
     expoProfiles.reserve(snap.expo.profiles.size());
+    bool expoEnhancedDecoded = false;
     for (std::size_t i = 0; i < snap.expo.profiles.size(); ++i) {
         const core::SpdExpoProfile &p = snap.expo.profiles[i];
+        std::vector<std::string> vals;
+        vals.reserve(p.values.size());
+        for (std::size_t vi = 0; vi < p.values.size(); ++vi) {
+            vals.push_back(object({
+                {"name", quote(p.values[vi].name)},
+                {"value", number(static_cast<double>(p.values[vi].value))},
+                {"unit", quote(p.values[vi].unit)}
+            }));
+        }
+        std::vector<std::string> enhanced;
+        enhanced.reserve(p.storedEnhancedTimings.size());
+        for (std::size_t ei = 0; ei < p.storedEnhancedTimings.size(); ++ei) {
+            enhanced.push_back(object({
+                {"name", quote(p.storedEnhancedTimings[ei].name)},
+                {"value", number(static_cast<double>(p.storedEnhancedTimings[ei].value))},
+                {"unit", quote(p.storedEnhancedTimings[ei].unit)}
+            }));
+        }
+        expoEnhancedDecoded = expoEnhancedDecoded || !enhanced.empty();
         expoProfiles.push_back(object({
             {"index", number(static_cast<double>(p.index))},
+            {"offset", number(static_cast<double>(p.offset))},
             {"enabled", boolean(p.enabled)},
-            {"error", number(static_cast<double>(p.error))}
+            {"error", number(static_cast<double>(p.error))},
+            {"values", array(vals)},
+            {"enhanced_timings_enabled", "null"},
+            {"stored_enhanced_timings", array(enhanced)}
         }));
+    }
+
+    std::string expoRevisionLabel;
+    if (snap.expo.present && snap.expo.crc.checked) {
+        if (snap.expo.revision == 0x10u) {
+            expoRevisionLabel = "Rev 0x10 (1.0)";
+        } else if (snap.expo.revision == 0x11u) {
+            expoRevisionLabel = "Rev 0x11 (1.1)";
+        } else {
+            expoRevisionLabel = "Rev " + r9HexString(snap.expo.revision, 1u);
+        }
     }
 
     return object({
@@ -634,6 +669,11 @@ std::string serializeSpdSnapshot(const core::SpdSnapshot &snap) {
             {"inspected", boolean(snap.expo.inspected)},
             {"present", boolean(snap.expo.present)},
             {"revision", number(static_cast<double>(snap.expo.revision))},
+            {"revision_label", quote(expoRevisionLabel)},
+            {"error", number(static_cast<double>(snap.expo.error))},
+            {"configuration_raw", number(static_cast<double>(snap.expo.configurationRaw))},
+            {"features_raw", number(static_cast<double>(snap.expo.featuresRaw))},
+            {"enhanced_timings_decoded", boolean(expoEnhancedDecoded)},
             {"crc", serializeSpdCrc(snap.expo.crc)},
             {"profiles", array(expoProfiles)}
         })}
@@ -2812,6 +2852,17 @@ int handleDimmFlex(const std::vector<std::string> &args,
         return emitSubError(out, sub, 3, acqRc, err.empty() ? r9ErrnoMessage(acqRc) : err);
     }
 
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+    if (intelRc != 0) {
+        const std::string detail = cpuVendor.empty()
+            ? std::string("Intel-only command refused on non-Intel host")
+            : ("Intel-only command refused on non-Intel host (" + cpuVendor + ")");
+        return emitSubError(out, sub, 3, intelRc, detail, {
+            {"hardware_accessed", boolean(false)}
+        });
+    }
+
     if (isWrite) {
         core::DimmFlexStatus cur;
         if (opts.hasValue("--l1") != opts.hasValue("--l2")) {
@@ -3375,6 +3426,16 @@ int handleDramTuners(const std::vector<std::string> &args,
             if (acqRc != 0) {
                 return emitSubError(out, sub, 3, acqRc, err.empty() ? r9ErrnoMessage(acqRc) : err);
             }
+            std::string cpuVendor;
+            const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+            if (intelRc != 0) {
+                const std::string detail = cpuVendor.empty()
+                    ? std::string("Intel-only command refused on non-Intel host")
+                    : ("Intel-only command refused on non-Intel host (" + cpuVendor + ")");
+                return emitSubError(out, sub, 3, intelRc, detail, {
+                    {"hardware_accessed", boolean(false)}
+                });
+            }
             if (isWrite) {
                 const int rc = bundle.lowLevel->msrWrite(
                     static_cast<unsigned>(cpuIdx), static_cast<std::uint32_t>(msrReg), writeVal);
@@ -3426,6 +3487,16 @@ int handleDramTuners(const std::vector<std::string> &args,
         const int acqRc = hw.acquire(bundle, &err);
         if (acqRc != 0) {
             return emitSubError(out, sub, 3, acqRc, err.empty() ? r9ErrnoMessage(acqRc) : err);
+        }
+        std::string cpuVendor;
+        const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+        if (intelRc != 0) {
+            const std::string detail = cpuVendor.empty()
+                ? std::string("Intel-only command refused on non-Intel host")
+                : ("Intel-only command refused on non-Intel host (" + cpuVendor + ")");
+            return emitSubError(out, sub, 3, intelRc, detail, {
+                {"hardware_accessed", boolean(false)}
+            });
         }
         if (mchbar == 0u) {
             const int mRc = core::resolveIntelMchbar(*bundle.lowLevel, platform == "nvl", mchbar);

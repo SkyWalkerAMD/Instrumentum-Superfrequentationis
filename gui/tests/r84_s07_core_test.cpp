@@ -75,6 +75,41 @@ public:
             static_cast<std::uint64_t>(off);
         pcis_[key] = val;
     }
+    void setSmn(std::uint32_t addr, std::uint32_t val, bool altApertureOnly = false) {
+        if (altApertureOnly) {
+            smnAlt_[addr] = val;
+        } else {
+            smn_[addr] = val;
+        }
+    }
+    void setCpuId(unsigned cpu, std::uint32_t leaf,
+                  std::uint32_t eax, std::uint32_t ebx, std::uint32_t ecx, std::uint32_t edx) {
+        CpuIdReply r;
+        r.error = 0;
+        r.words[0] = eax;
+        r.words[1] = ebx;
+        r.words[2] = ecx;
+        r.words[3] = edx;
+        cpuids_[std::make_pair(cpu, leaf)] = r;
+    }
+    void setVendorString(const char vendor12[12], unsigned cpu = 0u) {
+        const std::uint32_t ebx =
+            static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[0])) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[1])) << 8u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[2])) << 16u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[3])) << 24u);
+        const std::uint32_t edx =
+            static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[4])) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[5])) << 8u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[6])) << 16u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[7])) << 24u);
+        const std::uint32_t ecx =
+            static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[8])) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[9])) << 8u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[10])) << 16u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[11])) << 24u);
+        setCpuId(cpu, 0u, 0x10u, ebx, ecx, edx);
+    }
 
     int checkpoint() const override { return 0; }
     int ioRead(std::uint16_t, int, std::uint32_t &out) override { out = 0; return -ENOTSUP; }
@@ -85,6 +120,20 @@ public:
     int memWrite(std::uint64_t, int, std::uint64_t) override { return -ENOTSUP; }
     int pciRead(unsigned bus, unsigned dev, unsigned fn,
                 std::uint16_t off, int, std::uint32_t &out) override {
+        if (bus == 0u && dev == 0u && fn == 0u && off == 0xE4u && hasLastSmnE0_) {
+            const auto it = smn_.find(lastSmnE0_);
+            if (it != smn_.end()) {
+                out = it->second;
+                return 0;
+            }
+        }
+        if (bus == 0u && dev == 0u && fn == 0u && off == 0xBCu && hasLastSmnB8_) {
+            const auto it = smnAlt_.find(lastSmnB8_);
+            if (it != smnAlt_.end()) {
+                out = it->second;
+                return 0;
+            }
+        }
         const std::uint64_t key =
             (static_cast<std::uint64_t>(bus) << 32u) |
             (static_cast<std::uint64_t>(dev) << 24u) |
@@ -101,9 +150,17 @@ public:
     int pciWrite(unsigned bus, unsigned dev, unsigned fn,
                  std::uint16_t off, int width, std::uint32_t value) override {
         pciWrites_.push_back(PciWriteRec{bus, dev, fn, off, width, value});
+        if (bus == 0u && dev == 0u && fn == 0u && off == 0xE0u) {
+            lastSmnE0_ = value;
+            hasLastSmnE0_ = true;
+        } else if (bus == 0u && dev == 0u && fn == 0u && off == 0xB8u) {
+            lastSmnB8_ = value;
+            hasLastSmnB8_ = true;
+        }
         return 0;
     }
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
+        msrReads_.push_back(std::make_pair(cpu, reg));
         if (reg == 0x150u && sprBusyPollsRemaining_ > 0u) {
             if (!sprAlwaysBusy_) --sprBusyPollsRemaining_;
             out = (UINT64_C(1) << 63u) | UINT64_C(0x55A00032);
@@ -125,7 +182,12 @@ public:
         }
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t) override {
+        auto it = cpuids_.find(std::make_pair(cpu, leaf));
+        if (it == cpuids_.end() && cpu != 0u) {
+            it = cpuids_.find(std::make_pair(0u, leaf));
+        }
+        if (it != cpuids_.end()) return it->second;
         CpuIdReply r;
         r.error = -ENOTSUP;
         return r;
@@ -136,8 +198,16 @@ public:
     std::uint64_t sprMailboxReadback_ = UINT64_C(0x0000000055A00032);
     unsigned sprBusyPollsRemaining_ = 0u;
     bool sprAlwaysBusy_ = false;
+    bool hasLastSmnE0_ = false;
+    bool hasLastSmnB8_ = false;
+    std::uint32_t lastSmnE0_ = 0u;
+    std::uint32_t lastSmnB8_ = 0u;
     std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs_;
     std::map<std::uint64_t, std::uint32_t> pcis_;
+    std::map<std::uint32_t, std::uint32_t> smn_;
+    std::map<std::uint32_t, std::uint32_t> smnAlt_;
+    std::map<std::pair<unsigned, std::uint32_t>, CpuIdReply> cpuids_;
+    std::vector<std::pair<unsigned, std::uint32_t>> msrReads_;
     std::vector<MsrWriteRec> msrWrites_;
     std::vector<PciWriteRec> pciWrites_;
 };
@@ -1433,6 +1503,246 @@ void testCaptureDecoders() {
     ++gGroupsPassed;
 }
 
+// ============================================================================
+// Test Group 9: Cross-Vendor pf-monitor Live Telemetry (AMD Zen 1-5 & Intel)
+// ============================================================================
+void testCrossVendorPfLiveTelemetry() {
+    auto hasIntelMsrRead = [](const std::vector<std::pair<unsigned, std::uint32_t>> &reads) {
+        for (std::size_t i = 0; i < reads.size(); ++i) {
+            if (reads[i].second == 0x19Cu || reads[i].second == 0x1B1u || reads[i].second == 0x198u) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    // 1. AMD Zen 5 (Family 0x1A, MSR 0xC0010293 12-bit FID*5, SMN 0x59800 standard & extended bit 19)
+    {
+        MockLowLevelBus bus;
+        bus.setVendorString("AuthenticAMD");
+        // Family 0x1A: baseFam=0xF (bits 11:8), extFam=0x0B (bits 27:20) -> 0x00B40F40
+        bus.setCpuId(0u, 1u, 0x00B40F40u, 0u, 0u, 0u);
+        bus.setPci(0u, 0u, 0u, 0x00u, 0x14d81022u);
+        // CPU 0: 0x00000040002f844c -> fid12=0x44c (1100) -> 5500 MHz
+        // CPU 8: 0x00000040002f8410 -> fid12=0x410 (1040) -> 5200 MHz
+        bus.setMsr(0u, 0xC0010293u, UINT64_C(0x00000040002f844c));
+        bus.setMsr(8u, 0xC0010293u, UINT64_C(0x00000040002f8410));
+        // SMN 0x00059800 standard range (bit 19=0): 64.0 C = 512 * 0.125
+        bus.setSmn(0x00059800u, 512u << 21u);
+
+        std::string vstr;
+        checkTrue(detectPfCpuVendor(bus, 0u, &vstr) == R84PfCpuVendor::Amd);
+        checkTrue(vstr == "AuthenticAMD");
+
+        const R84PfLiveCpuTelemetryResult res =
+            readPfLiveCpuTelemetry(bus, {0u, 8u}, 100, 100.0);
+        checkTrue(res.error == 0);
+        checkTrue(res.vendor == R84PfCpuVendor::Amd);
+        checkTrue(res.isZen5);
+        checkTrue(nearEqual(res.avgFreqMhz, 5350.0));
+        checkTrue(nearEqual(res.slowestFreqMhz, 5200.0));
+        checkTrue(nearEqual(res.fastestFreqMhz, 5500.0));
+        checkTrue(res.tempAvailable);
+        checkTrue(nearEqual(res.avgTempC, 64.0));
+        checkTrue(nearEqual(res.hottestTempC, 64.0));
+        checkTrue(res.freqSource == "amd_msr_c0010293_zen5");
+        checkTrue(res.tempSource == "amd_smn_tctl");
+        checkTrue(!hasIntelMsrRead(bus.msrReads_));
+
+        // Extended range bit 19 (-49 C offset): (904 * 0.125) - 49.0 = 64.0 C
+        bus.msrReads_.clear();
+        bus.setSmn(0x00059800u, (904u << 21u) | (1u << 19u));
+        const R84PfLiveCpuTelemetryResult resExt =
+            readPfLiveCpuTelemetry(bus, {0u, 8u}, 100, 100.0);
+        checkTrue(resExt.error == 0 && resExt.tempAvailable);
+        checkTrue(nearEqual(resExt.avgTempC, 64.0));
+        checkTrue(resExt.tempSource == "amd_smn_tctl");
+        checkTrue(!hasIntelMsrRead(bus.msrReads_));
+
+        // Extended range sub-zero LN2: (232 * 0.125) - 49.0 = -20.0 C
+        bus.setSmn(0x00059800u, (232u << 21u) | (1u << 19u));
+        R84AmdPfLiveResult subZero;
+        checkTrue(readAmdPfLiveTelemetry(bus, {0u}, subZero) == 0);
+        checkTrue(subZero.tempAvailable && nearEqual(subZero.avgTempC, -20.0));
+
+        // Primary SMN 0xE0/0xE4 sentinel 0xFFFFFFFF -> falls back to 0xB8/0xBC once
+        bus.setSmn(0x00059800u, 0xFFFFFFFFu);
+        bus.setSmn(0x00059800u, 480u << 21u, true); // 60.0 C on 0xB8/0xBC
+        R84AmdPfLiveResult altSmn;
+        checkTrue(readAmdPfLiveTelemetry(bus, {0u}, altSmn) == 0);
+        checkTrue(altSmn.tempAvailable && nearEqual(altSmn.avgTempC, 60.0));
+        checkTrue(altSmn.tempSource == "amd_smn_tctl");
+
+        // Zen 5 fid12 == 0 rejected with -EINVAL
+        bus.setMsr(0u, 0xC0010293u, UINT64_C(0x00000040002f8000));
+        R84AmdPfLiveResult zeroFid;
+        checkTrue(readAmdPfLiveTelemetry(bus, {0u}, zeroFid) == -EINVAL);
+    }
+
+    // 2. AMD Zen 1-4 (Family 0x19, FID*200/DID decode) + did==0 guard
+    {
+        MockLowLevelBus bus;
+        bus.setVendorString("AuthenticAMD");
+        // Family 0x19: baseFam=0xF, extFam=0x0A -> 0x00A20F10
+        bus.setCpuId(0u, 1u, 0x00A20F10u, 0u, 0u, 0u);
+        bus.setPci(0u, 0u, 0u, 0x00u, 0x14801022u);
+        // CPU 0: fid=200 (0xC8), did=8 (0x08) -> 5000 MHz
+        // CPU 1: fid=180 (0xB4), did=8 (0x08) -> 4500 MHz
+        bus.setMsr(0u, 0xC0010293u, (UINT64_C(8) << 8u) | UINT64_C(200));
+        bus.setMsr(1u, 0xC0010293u, (UINT64_C(8) << 8u) | UINT64_C(180));
+        bus.setSmn(0x00059800u, 560u << 21u); // 70.0 C
+
+        const R84PfLiveCpuTelemetryResult res =
+            readPfLiveCpuTelemetry(bus, {0u, 1u}, 100, 100.0);
+        checkTrue(res.error == 0 && !res.isZen5);
+        checkTrue(nearEqual(res.avgFreqMhz, 4750.0));
+        checkTrue(nearEqual(res.slowestFreqMhz, 4500.0));
+        checkTrue(nearEqual(res.fastestFreqMhz, 5000.0));
+        checkTrue(res.tempAvailable && nearEqual(res.avgTempC, 70.0));
+        checkTrue(res.freqSource == "amd_msr_c0010293");
+        checkTrue(!hasIntelMsrRead(bus.msrReads_));
+
+        // did == 0 -> -EINVAL (no SIGFPE!)
+        bus.setMsr(0u, 0xC0010293u, UINT64_C(200));
+        R84AmdPfLiveResult badDid;
+        checkTrue(readAmdPfLiveTelemetry(bus, {0u}, badDid) == -EINVAL);
+    }
+
+    // 3. SMN unavailable -> Tier 2 osTempFallback (linux_k10temp) & Tier 3 graceful unavailable
+    {
+        MockLowLevelBus bus;
+        bus.setVendorString("AuthenticAMD");
+        bus.setCpuId(0u, 1u, 0x00B40F40u, 0u, 0u, 0u);
+        bus.setPci(0u, 0u, 0u, 0x00u, 0x14d81022u);
+        bus.setMsr(0u, 0xC0010293u, UINT64_C(0x00000040002f844c)); // 5500 MHz
+        // No SMN seeded -> 0xE4 returns -ENOENT
+
+        R84OsTempFallbackFn okFb = [](double &avgC, double &maxC) -> int {
+            avgC = 58.5;
+            maxC = 63.0;
+            return 0;
+        };
+        const R84PfLiveCpuTelemetryResult resFb =
+            readPfLiveCpuTelemetry(bus, {0u}, 100, 100.0, R84S07Mode::SafeHardwareMode, okFb);
+        checkTrue(resFb.error == 0);
+        checkTrue(nearEqual(resFb.avgFreqMhz, 5500.0));
+        checkTrue(resFb.tempAvailable);
+        checkTrue(nearEqual(resFb.avgTempC, 58.5) && nearEqual(resFb.hottestTempC, 63.0));
+        checkTrue(resFb.tempSource == "linux_k10temp");
+
+        R84OsTempFallbackFn failFb = [](double &, double &) -> int { return -ENOENT; };
+        const R84PfLiveCpuTelemetryResult resUnavail =
+            readPfLiveCpuTelemetry(bus, {0u}, 100, 100.0, R84S07Mode::SafeHardwareMode, failFb);
+        checkTrue(resUnavail.error == 0);
+        checkTrue(nearEqual(resUnavail.avgFreqMhz, 5500.0));
+        checkTrue(!resUnavail.tempAvailable);
+        checkTrue(nearEqual(resUnavail.avgTempC, 0.0) && nearEqual(resUnavail.hottestTempC, 0.0));
+        checkTrue(resUnavail.tempSource == "unavailable");
+        checkTrue(resUnavail.tempError != 0);
+    }
+
+    // 4. Unsupported vendor ("HygonGenuine") -> -ENODEV with 0 MSR reads
+    {
+        MockLowLevelBus bus;
+        bus.setVendorString("HygonGenuine");
+        std::string vstr;
+        checkTrue(detectPfCpuVendor(bus, 0u, &vstr) == R84PfCpuVendor::Unsupported);
+        checkTrue(vstr == "HygonGenuine");
+        const R84PfLiveCpuTelemetryResult res =
+            readPfLiveCpuTelemetry(bus, {0u, 2u}, 100, 100.0);
+        checkTrue(res.error == -ENODEV);
+        checkTrue(res.vendor == R84PfCpuVendor::Unsupported);
+        checkTrue(bus.msrReads_.empty());
+    }
+
+    // 5. Legacy mock (cpuid=-ENOTSUP, pci=-ENOENT) -> Intel path untouched
+    {
+        MockLowLevelBus bus;
+        bus.setMsr(0u, 0x19Cu, UINT64_C(25) << 16u);
+        bus.setMsr(0u, 0x198u, UINT64_C(50) << 8u);
+        checkTrue(detectPfCpuVendor(bus, 0u) == R84PfCpuVendor::Intel);
+        const R84PfLiveCpuTelemetryResult res =
+            readPfLiveCpuTelemetry(bus, {0u}, 100, 100.0);
+        checkTrue(res.error == 0 && res.vendor == R84PfCpuVendor::Intel);
+        checkTrue(nearEqual(res.avgFreqMhz, 5000.0) && nearEqual(res.avgTempC, 75.0));
+        checkTrue(res.freqSource == "intel_msr_198" && res.tempSource == "intel_msr_19c");
+    }
+
+    ++gGroupsPassed;
+}
+
+// ============================================================================
+// Test Group 10: D11 Intel-Only Live -ENODEV Guards (#585)
+// ============================================================================
+void testIntelOnlyLiveGuards() {
+    MockLowLevelBus amdBus;
+    amdBus.setVendorString("AuthenticAMD");
+    amdBus.setPci(0u, 0u, 0u, 0x00u, 0x14d81022u);
+    amdBus.setPci(0x1eu, 3u, 0u, 0x80u, 0x42432710u);
+    amdBus.setMsr(0u, 0x19Cu, UINT64_C(20) << 16u);
+    amdBus.setMsr(0u, 0x198u, UINT64_C(50) << 8u);
+
+    // 1. readIntelTjTemp / readIntelAvgMinMaxFreq / readIntelAvgFreq refuse AMD with -ENODEV & 0 MSR reads
+    const R84IntelTjTempResult tj = readIntelTjTemp(amdBus, {0u, 2u}, 100);
+    checkTrue(tj.error == -ENODEV && tj.cpusQueried.empty());
+    const R84IntelAvgMinMaxFreqResult mm = readIntelAvgMinMaxFreq(amdBus, {0u, 2u}, 100.0);
+    checkTrue(mm.error == -ENODEV && mm.cpusQueried.empty());
+    const R84IntelAvgFreqResult avg = readIntelAvgFreq(amdBus, {0u, 2u}, 100.0);
+    checkTrue(avg.error == -ENODEV && avg.cpusQueried.empty());
+    checkTrue(amdBus.msrReads_.empty());
+
+    // 2. Affinity_Thread2 IntelAdlRpl & IntelSpr refuse AMD with -ENODEV & 0 HW/VRM/sink writes
+    MockVrm vrm;
+    MockOcSink sink;
+    R84OcProfileRequest req;
+    req.wparam = 7;
+    req.hasRatio = true;
+    req.ratio = 52.0;
+    req.hasVcore = true;
+    req.vcoreMv = 1300;
+    req.hasBclk = true;
+    req.bclkMhz = 102.0;
+
+    R84AffinityThread2Model::HardwareContext ctx;
+    ctx.platform = R84AffinityPlatform::IntelAdlRpl;
+    ctx.bus = &amdBus;
+    ctx.vrm = &vrm;
+    ctx.sink = &sink;
+    const R84OcProfileResult adlRes = R84AffinityThread2Model::executeSync(req, ctx);
+    checkTrue(adlRes.error == -ENODEV);
+    checkTrue(amdBus.msrWrites_.empty() && amdBus.pciWrites_.empty() &&
+              vrm.writes_.empty() && sink.events_.empty());
+
+    ctx.platform = R84AffinityPlatform::IntelSpr;
+    ctx.hasSprPciBdf = true;
+    ctx.sprPciBus = 0x1eu;
+    ctx.sprPciDevice = 3u;
+    ctx.sprPciFunction = 0u;
+    const R84OcProfileResult sprRes = R84AffinityThread2Model::executeSync(req, ctx);
+    checkTrue(sprRes.error == -ENODEV);
+    checkTrue(amdBus.msrWrites_.empty() && amdBus.pciWrites_.empty() &&
+              vrm.writes_.empty() && sink.events_.empty());
+
+    // 3. AMD platform on AMD host is NOT refused!
+    MockAmdMmioClock amdMmio;
+    ctx.platform = R84AffinityPlatform::AmdRaphaelTr5;
+    ctx.eclkMode = 0;
+    ctx.amdMmio = &amdMmio;
+    const R84OcProfileResult amdOk = R84AffinityThread2Model::executeSync(req, ctx);
+    checkTrue(amdOk.error == 0 && amdMmio.setCalls_ == 1u);
+
+    // 4. GenuineIntel host succeeds cleanly on Intel telemetry
+    MockLowLevelBus intelBus;
+    intelBus.setVendorString("GenuineIntel");
+    intelBus.setMsr(0u, 0x19Cu, UINT64_C(25) << 16u);
+    intelBus.setMsr(0u, 0x198u, UINT64_C(50) << 8u);
+    checkTrue(readIntelTjTemp(intelBus, {0u}, 100).error == 0);
+    checkTrue(readIntelAvgMinMaxFreq(intelBus, {0u}, 100.0).error == 0);
+    checkTrue(readIntelAvgFreq(intelBus, {0u}, 100.0).error == 0);
+
+    ++gGroupsPassed;
+}
+
 } // anonymous namespace
 
 int main() {
@@ -1444,6 +1754,8 @@ int main() {
     testAffinityAndThreads();
     testMainWindow2All6Modes();
     testCaptureDecoders();
+    testCrossVendorPfLiveTelemetry();
+    testIntelOnlyLiveGuards();
 
     std::cout << "r84_s07_core_test: PASSED (" << gGroupsPassed
               << " test groups, " << gAssertions << " assertions)" << std::endl;

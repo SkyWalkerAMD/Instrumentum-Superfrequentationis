@@ -1810,6 +1810,86 @@ void testR13CliRegressions() {
     assert(calls == 0u);
 }
 
+void testR15Tr5FchSmbCliRegressions() {
+    MockAmdHardware hw;
+    unsigned calls = 0;
+
+    // 1. G5: Live AM5/TR5 tr5-fallback routes fchSmb through AMD FCH SMBus (0x0b00),
+    //    NEVER touching Intel PCH SMBus 0xefa0!
+    hw.hostPciId = 0x14a41022u; // TR5 Shimada / Storm Peak
+    hw.enableAmdFchSmb = true;
+    hw.fchSmbWrites = 0u;
+    hw.intelSmbIoOps = 0u;
+
+    // lineEdit_7 (MC Volt) writes vrm1928(0x40)[p1,0x21] over fchSmb!
+    const std::string jFirstFch = invokeD06(
+        hw, {"r9-amd-oc", "tr5-fallback", "--op", "first",
+             "--edits", "lineEdit_7=1200", "--apply"}, 0, &calls);
+    assert(calls == 1u);
+    assert(jFirstFch.find("\"resolved_fch_bus\":\"amd-fch-smb\"") != std::string::npos);
+    assert(hw.fchSmbWrites >= 2u);
+    assert(hw.intelSmbIoOps == 0u);
+
+    // lineEdit_9 (VSOC LL with --probe-6c) writes vrm1928(0x40)[p1,0x28] over fchSmb!
+    const unsigned fchWritesBeforeSecond = hw.fchSmbWrites;
+    const std::string jSecondFch = invokeD06(
+        hw, {"r9-amd-oc", "tr5-fallback", "--op", "second", "--probe-6c",
+             "--edits", "lineEdit_9=4", "--apply"}, 0, &calls);
+    assert(calls == 1u);
+    assert(jSecondFch.find("\"resolved_fch_bus\":\"amd-fch-smb\"") != std::string::npos);
+    assert(hw.fchSmbWrites > fchWritesBeforeSecond);
+    assert(hw.intelSmbIoOps == 0u);
+
+    hw.mmio[UINT64_C(0xfed80e08)] = 0x1u;
+    hw.mmio[UINT64_C(0xfed80e10)] = 0x0u;
+    hw.mmio[UINT64_C(0xfed80e40)] = 0x0u;
+    const std::string jBclkFch = invokeD06(
+        hw, {"r9-amd-oc", "tr5-fallback", "--op", "bclk", "--d1-5", "102.5", "--apply"}, 0, &calls);
+    assert(calls == 1u);
+    assert(jBclkFch.find("\"resolved_fch_bus\":\"amd-fch-smb\"") != std::string::npos);
+    assert(hw.intelSmbIoOps == 0u);
+
+    // 2. G5 negative guard: AMD host with FCH SMBus absent MUST fail cleanly (-ENODEV)
+    //    with ZERO accesses to Intel 0xefa0!
+    hw.hostPciId = 0x14d81022u; // AM5 Granite / Raphael
+    hw.enableAmdFchSmb = false;
+    hw.intelSmbIoOps = 0u;
+    invokeD06(hw, {"r9-amd-oc", "tr5-fallback", "--op", "first",
+                   "--edits", "lineEdit_7=1200", "--apply"}, 3, &calls);
+    assert(calls == 1u);
+    assert(hw.intelSmbIoOps == 0u);
+
+    invokeD06(hw, {"r9-amd-oc", "tr5-fallback", "--op", "second", "--probe-6c",
+                   "--edits", "lineEdit_9=4", "--apply"}, 3, &calls);
+    assert(calls == 1u);
+    assert(hw.intelSmbIoOps == 0u);
+
+    invokeD06(hw, {"r9-amd-oc", "tr5-fallback", "--op", "bclk",
+                   "--d1-5", "102.5", "--apply"}, 3, &calls);
+    assert(calls == 1u);
+    assert(hw.intelSmbIoOps == 0u);
+
+    // EC-only tr5-fallback ops (probe-ecsmb, rw-ecram) still succeed without FCH SMBus!
+    invokeD06(hw, {"r9-amd-oc", "tr5-fallback", "--op", "probe-ecsmb", "--addr", "0x88"}, 0, &calls);
+    assert(hw.intelSmbIoOps == 0u);
+    invokeD06(hw, {"r9-amd-oc", "tr5-fallback", "--op", "rw-ecram",
+                   "--offset", "0x21", "--value", "0x3c", "--bank", "0x02", "--apply"}, 0, &calls);
+    assert(hw.intelSmbIoOps == 0u);
+
+    // 3. Non-AMD host fallback to mb-smb remains functional
+    hw.hostPciId = 0xa7008086u;
+    hw.enableAmdFchSmb = false;
+    hw.smbWrites = 0u;
+    hw.intelSmbIoOps = 0u;
+    const std::string jNonAmd = invokeD06(
+        hw, {"r9-amd-oc", "tr5-fallback", "--op", "first",
+             "--edits", "lineEdit_7=1200", "--apply"}, 0, &calls);
+    assert(calls == 1u);
+    assert(jNonAmd.find("\"resolved_fch_bus\":\"mb-smb\"") != std::string::npos);
+    assert(hw.smbWrites >= 2u);
+    assert(hw.intelSmbIoOps > 0u);
+}
+
 } // namespace
 
 int main() {
@@ -1828,6 +1908,7 @@ int main() {
     testR10Wave2CliRegressions();
     testR11Zen5CliRegressions();
     testR13CliRegressions();
-    std::cout << "r9_d06_cli_test: ALL 11 SUBCOMMANDS + APPLY GATES + HONESTY INVARIANTS + R10/R11/R13 REGRESSIONS PASSED\n";
+    testR15Tr5FchSmbCliRegressions();
+    std::cout << "r9_d06_cli_test: ALL 11 SUBCOMMANDS + APPLY GATES + HONESTY INVARIANTS + R10/R11/R13/R15 REGRESSIONS PASSED\n";
     return 0;
 }

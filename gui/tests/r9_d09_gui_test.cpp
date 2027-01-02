@@ -56,6 +56,9 @@ class GuiMockS05Bus final : public R8LowLevelBus {
 public:
     VirtualS05Clock clk;
     std::atomic<unsigned> totalOps{0u};
+    std::atomic<unsigned> hwBusOps{0u};
+    std::atomic<unsigned> cpuidOps{0u};
+    bool simulateAuthenticAmd = false;
     bool octvbSupported = true;
     std::uint32_t ocmbMisc18 = 0u;
     std::uint32_t ocmbPerCore14 = 0u;
@@ -88,49 +91,66 @@ public:
 
     int ioRead(std::uint16_t, int, std::uint32_t &out) override {
         totalOps.fetch_add(1u);
+        hwBusOps.fetch_add(1u);
         out = 0u;
         return 0;
     }
     int ioWrite(std::uint16_t, int, std::uint32_t) override {
         totalOps.fetch_add(1u);
+        hwBusOps.fetch_add(1u);
         return 0;
     }
     int ecRead(std::uint8_t, std::uint8_t &out) override {
         totalOps.fetch_add(1u);
+        hwBusOps.fetch_add(1u);
         out = 0u;
         return 0;
     }
     int ecWrite(std::uint8_t, std::uint8_t) override {
         totalOps.fetch_add(1u);
+        hwBusOps.fetch_add(1u);
         return 0;
     }
     int memRead(std::uint64_t, int, std::uint64_t &out) override {
         totalOps.fetch_add(1u);
+        hwBusOps.fetch_add(1u);
         out = 0u;
         return 0;
     }
     int memWrite(std::uint64_t, int, std::uint64_t) override {
         totalOps.fetch_add(1u);
+        hwBusOps.fetch_add(1u);
         return 0;
     }
     int pciRead(unsigned, unsigned, unsigned, std::uint16_t off, int, std::uint32_t &out) override {
         totalOps.fetch_add(1u);
+        hwBusOps.fetch_add(1u);
         const auto it = pciHost.find(off);
         out = (it == pciHost.end()) ? 0u : it->second;
         return 0;
     }
     int pciWrite(unsigned, unsigned, unsigned, std::uint16_t off, int, std::uint32_t value) override {
         totalOps.fetch_add(1u);
+        hwBusOps.fetch_add(1u);
         pciHost[off] = value;
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
         totalOps.fetch_add(1u);
-        return CpuIdReply();
+        cpuidOps.fetch_add(1u);
+        CpuIdReply r;
+        if (simulateAuthenticAmd && leaf == 0u) {
+            r.words[0] = 0x00000010u;
+            r.words[1] = 0x68747541u; // "Auth"
+            r.words[2] = 0x444d4163u; // "cAMD"
+            r.words[3] = 0x69746e65u; // "enti"
+        }
+        return r;
     }
 
     int msrWrite(unsigned cpu, std::uint32_t reg, std::uint64_t value) override {
         totalOps.fetch_add(1u);
+        hwBusOps.fetch_add(1u);
         if (reg == 0x150u) {
             handleOcmbWrite(cpu,
                             static_cast<std::uint32_t>((value >> 32) & 0xffffffffu),
@@ -153,6 +173,7 @@ public:
 
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
         totalOps.fetch_add(1u);
+        hwBusOps.fetch_add(1u);
         if (reg == 0x150u) {
             out = (static_cast<std::uint64_t>(lastOcmbStatus) << 32) | lastOcmbDataLo;
             return 0;
@@ -773,6 +794,107 @@ private slots:
         } else {
             qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
         }
+    }
+
+    void authenticAmdHostEnodevGuards() {
+        auto amdBus = std::make_shared<GuiMockS05Bus>();
+        amdBus->simulateAuthenticAmd = true;
+        amdBus->pciHost[0xe8u] = 0u;
+
+        // 1. ZERO ops in constructor (not even CPUID!)
+        R9D09OctvbVfPanel panel(makeMockContext(amdBus));
+        QCOMPARE(amdBus->totalOps.load(), 0u);
+        QCOMPARE(amdBus->hwBusOps.load(), 0u);
+        QCOMPARE(amdBus->cpuidOps.load(), 0u);
+        QVERIFY(!panel.isLiveTraceActive());
+
+        // 2. Cancelled write dialogs issue ZERO ops (including zero CPUID)
+        panel.setConfirmHook([](const QString &, const QString &) { return false; });
+        panel.findChild<QPushButton *>(QStringLiteral("r9D09OctvbAddRowBtn"))->click();
+        QVERIFY(!panel.writeOctvb());
+        QVERIFY(!panel.applyOctvbBoost());
+        QVERIFY(!panel.writeVfPoint());
+        QVERIFY(!panel.runVfCurveSweep());
+        QCOMPARE(amdBus->totalOps.load(), 0u);
+        QCOMPARE(amdBus->hwBusOps.load(), 0u);
+
+        auto verifyEnodevStatus = [&]() {
+            QVERIFY(panel.hasError());
+            QCOMPARE(panel.lastErrorCode(), -ENODEV);
+            QVERIFY(panel.statusText().contains(QStringLiteral("ENODEV")));
+            QVERIFY(panel.statusText().contains(QStringLiteral("AuthenticAMD")));
+            QCOMPARE(amdBus->hwBusOps.load(), 0u);
+            QVERIFY(amdBus->ocmbWrites.empty());
+        };
+
+        // 3. oc-gate on NVL (default bug target) and ARL refuses cleanly with -ENODEV + 0 PCI/MSR ops
+        selectComboData(panel.findChild<QComboBox *>(QStringLiteral("r9D09GenCombo")),
+                        static_cast<int>(S05IntelGen::NovaLake));
+        QVERIFY(!panel.readOcGate());
+        QVERIFY(!panel.lastOcGate().ok);
+        verifyEnodevStatus();
+
+        selectComboData(panel.findChild<QComboBox *>(QStringLiteral("r9D09GenCombo")),
+                        static_cast<int>(S05IntelGen::ArrowLake));
+        QVERIFY(!panel.readOcGate());
+        verifyEnodevStatus();
+
+        // 4. All remaining live read & confirmed write slots refuse with -ENODEV + 0 HW ops
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+
+        QVERIFY(!panel.readOctvb());
+        verifyEnodevStatus();
+
+        QVERIFY(!panel.writeOctvb());
+        verifyEnodevStatus();
+
+        QVERIFY(!panel.readBclkFromOcmb());
+        verifyEnodevStatus();
+
+        QVERIFY(!panel.applyOctvbBoost());
+        verifyEnodevStatus();
+
+        QVERIFY(!panel.readVfPoints());
+        verifyEnodevStatus();
+
+        QVERIFY(!panel.writeVfPoint());
+        verifyEnodevStatus();
+
+        QVERIFY(!panel.readVfTelemetry());
+        verifyEnodevStatus();
+
+        QVERIFY(!panel.readAcDcLoadline());
+        verifyEnodevStatus();
+
+        // 5. computeDieSenseProposal() (12th live slot) refuses on AMD live bus BOTH before & after offline VF load
+        QVERIFY(!panel.computeDieSenseProposal());
+        verifyEnodevStatus();
+
+        const QString dsCap = QStringLiteral(
+            "{\"schema\":1,\"board\":\"z790\",\"action\":\"s05-target-diesense-propose\",\"pci_vendor\":32902,"
+            "\"inputs\":{\"vf_points\":[{\"point_index\":1,\"ratio\":45,\"offset_mv\":0},"
+            "{\"point_index\":2,\"ratio\":55,\"offset_mv\":0}],"
+            "\"llc_level\":4,\"ac_ll_mohm\":0.5,\"dc_ll_mohm\":0.98,"
+            "\"selected_row\":1,\"target_diesense_mv\":1280}}");
+        QVERIFY(panel.loadCaptureJson(dsCap));
+        QVERIFY(!panel.computeDieSenseProposal());
+        verifyEnodevStatus();
+
+        // 6. vf-curve & vf-trace (incl. startLiveTrace timer stop!) refuse with -ENODEV + 0 HW ops
+        QVERIFY(!panel.runVfCurveSweep());
+        QCOMPARE(panel.lastSweepResult().error, -ENODEV);
+        verifyEnodevStatus();
+
+        QVERIFY(!panel.pollVfTraceOnce());
+        QVERIFY(!panel.isLiveTraceActive());
+        verifyEnodevStatus();
+
+        panel.startLiveTrace();
+        QVERIFY(!panel.isLiveTraceActive());
+        verifyEnodevStatus();
+
+        QVERIFY(amdBus->cpuidOps.load() > 0u);
+        QCOMPARE(amdBus->hwBusOps.load(), 0u);
     }
 };
 

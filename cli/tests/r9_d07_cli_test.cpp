@@ -87,10 +87,38 @@ struct MockState {
 
     std::uint32_t lastOcmbCmd = 0u;
     std::uint32_t lastOcmbData = 0u;
+    unsigned msrReadCount = 0u;
+    unsigned msrWriteCount = 0u;
+    unsigned memReadCount = 0u;
+    unsigned memWriteCount = 0u;
+    unsigned pciReadCount = 0u;
+    unsigned pciWriteCount = 0u;
+    unsigned pci0400ReadCount = 0u;
+    unsigned ioEcOpCount = 0u;
     std::vector<OcmbWriteRecord> ocmbWrites;
     std::vector<MemWriteRecord> memWrites;
     std::vector<std::pair<unsigned, std::uint32_t>> msrWriteLog;
     std::vector<std::pair<std::uint32_t, std::uint64_t>> msr607Writes;
+
+    unsigned totalNonCpuidOps() const {
+        return msrReadCount + msrWriteCount + memReadCount + memWriteCount +
+               pciReadCount + pciWriteCount + ioEcOpCount;
+    }
+
+    void resetOpCounters() {
+        msrReadCount = 0u;
+        msrWriteCount = 0u;
+        memReadCount = 0u;
+        memWriteCount = 0u;
+        pciReadCount = 0u;
+        pciWriteCount = 0u;
+        pci0400ReadCount = 0u;
+        ioEcOpCount = 0u;
+        ocmbWrites.clear();
+        memWrites.clear();
+        msrWriteLog.clear();
+        msr607Writes.clear();
+    }
 
     MockState() {
         // Default Nova Lake MMIO telemetry
@@ -141,6 +169,7 @@ public:
         if (req.space == Space::Msr) {
             const std::uint32_t reg = static_cast<std::uint32_t>(req.address);
             if (req.write) {
+                ++state_.msrWriteCount;
                 state_.msrWriteLog.push_back(std::make_pair(req.cpu, reg));
                 if (reg == 0x150u) {
                     const std::uint32_t edx = static_cast<std::uint32_t>((req.value >> 32) & 0xffffffffu);
@@ -156,6 +185,7 @@ public:
                 }
                 return rep;
             }
+            ++state_.msrReadCount;
 
             if (reg == 0x150u) {
                 // Return completion with bit 31 clear (status byte 0x00)
@@ -196,6 +226,7 @@ public:
 
         if (req.space == Space::Memory) {
             if (req.write) {
+                ++state_.memWriteCount;
                 state_.memWrites.push_back(MemWriteRecord{req.address, req.width, req.value});
                 if (req.address == state_.mchbarBase + 0x5da4ULL) {
                     // BIOS mailbox write immediately clears bit 31 busy
@@ -205,6 +236,7 @@ public:
                 }
                 return rep;
             }
+            ++state_.memReadCount;
             const auto it = state_.mem.find(req.address);
             rep.value = (it != state_.mem.end()) ? it->second : 0u;
             return rep;
@@ -215,9 +247,11 @@ public:
                 ((req.bus & 0xffu) << 24) | ((req.device & 0x1fu) << 19) |
                 ((req.function & 0x7u) << 16) | static_cast<std::uint32_t>(req.address & 0xfffu);
             if (req.write) {
+                ++state_.pciWriteCount;
                 state_.pci[key] = static_cast<std::uint32_t>(req.value);
                 return rep;
             }
+            ++state_.pciReadCount;
             if (req.bus == 0u && req.device == 0u && req.function == 0u) {
                 if (req.address == 0x00u) {
                     rep.value = state_.pci0000VidDid;
@@ -233,6 +267,7 @@ public:
                 }
             }
             if (req.bus == 0u && req.device == 4u && req.function == 0u && req.address == 0x00u) {
+                ++state_.pci0400ReadCount;
                 rep.value = state_.pci0400VidDid;
                 return rep;
             }
@@ -242,6 +277,7 @@ public:
         }
 
         if (req.space == Space::Io || req.space == Space::Ec) {
+            ++state_.ioEcOpCount;
             rep.value = 0u;
             return rep;
         }
@@ -863,6 +899,93 @@ void testW790W890Z790() {
     std::remove(capPath.c_str());
 }
 
+void testAmdHostRefusalAndLaunchAuditExempt() {
+    MockState st;
+    st.cpuidVendor = "AuthenticAMD";
+    st.cpuidBrand = "AMD Ryzen Threadripper PRO 9995WX";
+    st.pci0000VidDid = 0x14d81022u; // AMD root complex
+
+    // 1. Offline paths and missing --apply gates still work with 0 factoryCalls on AMD!
+    std::string out = runCmd(st, {"r9-intel-ctl", "gnr-vidtable", "--core-vids", "1100,1150",
+                                  "--core-ratios", "50,52"}, 0);
+    TEST_CHECK(out.find("\"offline\":true") != std::string::npos);
+    out = runCmd(st, {"r9-intel-ctl", "nvl-status", "--lvr-only", "--lvr-raw", "512", "--lvr-idx", "1"}, 0);
+    TEST_CHECK(out.find("\"offline\":true") != std::string::npos);
+    out = runCmd(st, {"r9-intel-ctl", "w790-w890-z790", "--op", "catalog"}, 0);
+    TEST_CHECK(out.find("\"total_partials\":117") != std::string::npos);
+    (void)runCmd(st, {"r9-intel-ctl", "apply-voltage", "--domain", "0", "--mv", "1200"}, 2);
+    TEST_CHECK(st.factoryCalls == 0u);
+    TEST_CHECK(st.totalNonCpuidOps() == 0u);
+
+    // Prepare a valid ctl6 profile offline (must succeed on AMD with 0 HW ops)
+    const std::string validPro = joinTempPath("r9_d07_amd_valid_ctl6.pro");
+    out = runCmd(st, {"r9-intel-ctl", "profile-save", "--file", validPro, "--format", "ctl6",
+                      "--cpu-bclk", "100.0"}, 0);
+    TEST_CHECK(out.find("\"bytes_written\":6386") != std::string::npos);
+    TEST_CHECK(st.factoryCalls == 0u);
+
+    // 2. profile-save --live on AMD MUST refuse with -ENODEV and NOT write fake zeros to disk!
+    const std::string refusedPro = joinTempPath("r9_d07_amd_refused_live.pro");
+    std::remove(refusedPro.c_str());
+    out = runCmd(st, {"r9-intel-ctl", "profile-save", "--file", refusedPro, "--format", "ctl6", "--live"}, 3);
+    TEST_CHECK(out.find("\"ok\":false") != std::string::npos);
+    TEST_CHECK(out.find("\"error\":-19") != std::string::npos);
+    TEST_CHECK(out.find("Intel-only command refused on non-Intel host (AuthenticAMD)") != std::string::npos);
+    TEST_CHECK(out.find("\"hardware_accessed\":false") != std::string::npos);
+    TEST_CHECK(st.totalNonCpuidOps() == 0u);
+    {
+        std::ifstream chk(refusedPro.c_str(), std::ios::binary);
+        TEST_CHECK(!chk.good()); // File MUST NOT be created!
+    }
+
+    // 3. ALL other Intel-only live subcommands (and all 9 live w790-w890-z790 ops) refuse with -ENODEV & 0 HW ops!
+    const std::vector<std::vector<std::string>> liveCmds = {
+        {"r9-intel-ctl", "nvl-status"},
+        {"r9-intel-ctl", "nvl-status", "--init-probe"},
+        {"r9-intel-ctl", "gnr-vidtable", "--live", "--cores", "4"},
+        {"r9-intel-ctl", "apply-voltage", "--domain", "0", "--mv", "1200", "--apply"},
+        {"r9-intel-ctl", "apply-ratios", "--p-ratios", "55,54", "--apply"},
+        {"r9-intel-ctl", "apply-fabric", "--ccd0-min", "24", "--ccd0-max", "40", "--freq-mhz", "2400", "--apply"},
+        {"r9-intel-ctl", "apply-npu", "--ratio", "28", "--pci-toggle", "skip", "--apply"},
+        {"r9-intel-ctl", "apply-ngu", "--ratio", "26", "--apply"},
+        {"r9-intel-ctl", "apply-gt", "--ratio", "40", "--apply"},
+        {"r9-intel-ctl", "water-preset", "--cores", "8", "--sp", "130", "--apply"},
+        {"r9-intel-ctl", "profile-load", "--file", validPro, "--format", "ctl6", "--cores", "4", "--apply"},
+        {"r9-intel-ctl", "w790-w890-z790", "--op", "w790-refresh"},
+        {"r9-intel-ctl", "w790-w890-z790", "--op", "w790-first-apply", "--pch-v082", "850", "--apply"},
+        {"r9-intel-ctl", "w790-w890-z790", "--op", "w890-refresh"},
+        {"r9-intel-ctl", "w790-w890-z790", "--op", "w890-primary-apply", "--pch-v082", "850", "--apply"},
+        {"r9-intel-ctl", "w790-w890-z790", "--op", "w890-dis-ocp", "--apply"},
+        {"r9-intel-ctl", "w790-w890-z790", "--op", "z790-timings-adl"},
+        {"r9-intel-ctl", "w790-w890-z790", "--op", "z790-adl-report"},
+        {"r9-intel-ctl", "w790-w890-z790", "--op", "z790-domain2", "--setting-index", "2", "--value", "42", "--apply"},
+        {"r9-intel-ctl", "w790-w890-z790", "--op", "z790-adl-edit", "--ordinal", "4", "--value", "2", "--apply"}
+    };
+    for (std::size_t i = 0u; i < liveCmds.size(); ++i) {
+        st.resetOpCounters();
+        out = runCmd(st, liveCmds[i], 3);
+        TEST_CHECK(out.find("\"ok\":false") != std::string::npos);
+        TEST_CHECK(out.find("\"error\":-19") != std::string::npos);
+        TEST_CHECK(out.find("Intel-only command refused on non-Intel host (AuthenticAMD)") != std::string::npos);
+        TEST_CHECK(out.find("\"hardware_accessed\":false") != std::string::npos);
+        TEST_CHECK(st.totalNonCpuidOps() == 0u);
+    }
+
+    // 4. EXEMPT: launch-audit --live on AMD reports ok:true, is_amd:true, launched:false, launch_error:-ENOTSUP,
+    //    and skips the Intel-only PCI 0:4:0 DPTF probe!
+    st.resetOpCounters();
+    out = runCmd(st, {"r9-intel-ctl", "launch-audit", "--live"}, 0);
+    TEST_CHECK(out.find("\"ok\":true") != std::string::npos);
+    TEST_CHECK(out.find("\"is_amd\":true") != std::string::npos);
+    TEST_CHECK(out.find("\"launched\":false") != std::string::npos);
+    TEST_CHECK(out.find("\"launch_error\":" + std::to_string(-ENOTSUP)) != std::string::npos);
+    TEST_CHECK(out.find("\"pci_461d_found\":false") != std::string::npos);
+    TEST_CHECK(st.pci0400ReadCount == 0u);
+
+    std::remove(validPro.c_str());
+    std::remove(refusedPro.c_str());
+}
+
 } // namespace
 
 int main() {
@@ -878,6 +1001,7 @@ int main() {
     testWaterPreset();
     testProfileSaveAndLoad();
     testW790W890Z790();
+    testAmdHostRefusalAndLaunchAuditExempt();
     std::cout << "r9_d07_cli_test: ALL 13 SUBCOMMANDS & GATES PASSED" << std::endl;
     return 0;
 }

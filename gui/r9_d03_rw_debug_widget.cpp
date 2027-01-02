@@ -2096,6 +2096,20 @@ int R9D03RwDebugPanel::executeOcmbRead(bool fromPoll) {
         return -ENODEV;
     }
 
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-Intel")
+            : QString::fromStdString(cpuVendor);
+        const QString msg = QStringLiteral("ocmb-read refused (-19 / -ENODEV): Intel-only OC Mailbox on non-Intel host (%1)")
+            .arg(vendorText);
+        if (ocmbCompletionLabel_) ocmbCompletionLabel_->setText(msg);
+        if (ocmbOutput_) ocmbOutput_->setPlainText(msg);
+        setStatus(msg, -ENODEV);
+        appendHistory(QStringLiteral("ocmb-read"), QStringLiteral("OCMB"), QStringLiteral("read"), msg, -ENODEV);
+        return -ENODEV;
+    }
+
     std::vector<unsigned> cores;
     QString coreErr;
     if (!parseCoreCpuList(cores, coreErr)) {
@@ -2220,6 +2234,20 @@ int R9D03RwDebugPanel::executeOcmbWrite() {
         return -ECANCELED;
     }
 
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-Intel")
+            : QString::fromStdString(cpuVendor);
+        const QString msg = QStringLiteral("ocmb-write refused (-19 / -ENODEV): Intel-only OC Mailbox on non-Intel host (%1)")
+            .arg(vendorText);
+        if (ocmbCompletionLabel_) ocmbCompletionLabel_->setText(msg);
+        if (ocmbOutput_) ocmbOutput_->setPlainText(msg);
+        setStatus(msg, -ENODEV);
+        appendHistory(QStringLiteral("ocmb-write"), target, reqText, msg, -ENODEV);
+        return -ENODEV;
+    }
+
     core::R84RwOcmbConfig cfg;
     cfg.variant = variant;
     cfg.mode = core::R84S01Mode::SafeHardwareWrite;
@@ -2265,6 +2293,20 @@ int R9D03RwDebugPanel::executeBiosMbRead(bool fromPoll) {
         const QString msg = QStringLiteral("biosmb-read failed: no live low-level hardware transport bound");
         setStatus(msg, -ENODEV);
         appendHistory(QStringLiteral("biosmb-read"), QStringLiteral("BIOSMB"), QString(), msg, -ENODEV);
+        return -ENODEV;
+    }
+
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-Intel")
+            : QString::fromStdString(cpuVendor);
+        const QString msg = QStringLiteral("biosmb-read refused (-19 / -ENODEV): Intel-only BIOS Mailbox on non-Intel host (%1)")
+            .arg(vendorText);
+        if (biosMbCompletionLabel_) biosMbCompletionLabel_->setText(msg);
+        if (biosMbOutput_) biosMbOutput_->setPlainText(msg);
+        setStatus(msg, -ENODEV);
+        appendHistory(QStringLiteral("biosmb-read"), QStringLiteral("BIOSMB"), QStringLiteral("read"), msg, -ENODEV);
         return -ENODEV;
     }
 
@@ -2410,6 +2452,20 @@ int R9D03RwDebugPanel::executeBiosMbWrite() {
         setStatus(msg, -ECANCELED);
         appendHistory(QStringLiteral("biosmb-write"), target, reqText, msg, -ECANCELED);
         return -ECANCELED;
+    }
+
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-Intel")
+            : QString::fromStdString(cpuVendor);
+        const QString msg = QStringLiteral("biosmb-write refused (-19 / -ENODEV): Intel-only BIOS Mailbox on non-Intel host (%1)")
+            .arg(vendorText);
+        if (biosMbCompletionLabel_) biosMbCompletionLabel_->setText(msg);
+        if (biosMbOutput_) biosMbOutput_->setPlainText(msg);
+        setStatus(msg, -ENODEV);
+        appendHistory(QStringLiteral("biosmb-write"), target, reqText, msg, -ENODEV);
+        return -ENODEV;
     }
 
     core::R84RwBiosMbController ctl(*ctx_.transports.lowLevel, cfg);

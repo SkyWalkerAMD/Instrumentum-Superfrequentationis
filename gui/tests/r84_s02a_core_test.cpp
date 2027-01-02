@@ -850,6 +850,86 @@ void testCluster1RawVrm() {
                near(railOut[1].poutW, 8.0) && near(railOut[1].tempC, 30.0) && !railOut[1].hasInputMetrics);
         assert(railOut[2].name == "Rail2" && near(railOut[2].voutMv, 1250.0) && near(railOut[2].ioutA, 60.0) &&
                near(railOut[2].poutW, 75.0) && near(railOut[2].tempC, 45.0) && !railOut[2].hasInputMetrics);
+
+        // R15: ASUS ProArt X870E ASP2206 2-stage EC firmware Bank 4 pout_w modular unwrap:
+        //   SafeHardwareWrite + asp2206PoutQuirk=true recovers exact +-0.00 W on all live tuples;
+        //   FaithfulElfReplay + asp2206PoutQuirk=true preserves raw BE16 verbatim & records quirk;
+        //   asp2206PoutQuirk=false and future-fixed-BIOS (1 W/LSB) preserve raw BE16 untouched.
+        auto seedBank4Tuple = [&](std::uint8_t rail, std::uint16_t tempC,
+                                  std::uint16_t ioutA, std::uint16_t voutMv, std::uint16_t rawPout) {
+            railEc.railRegs[rail] = {{
+                static_cast<std::uint8_t>((tempC >> 8) & 0xffu), static_cast<std::uint8_t>(tempC & 0xffu),
+                static_cast<std::uint8_t>((ioutA >> 8) & 0xffu), static_cast<std::uint8_t>(ioutA & 0xffu),
+                static_cast<std::uint8_t>((voutMv >> 8) & 0xffu), static_cast<std::uint8_t>(voutMv & 0xffu),
+                static_cast<std::uint8_t>((rawPout >> 8) & 0xffu), static_cast<std::uint8_t>(rawPout & 0xffu)
+            }};
+        };
+        VrmTelemetrySample sWrap;
+        // Live Rail 0 tuples: 52.0 W (raw 208), 210.0 W (raw 72), 212.0 W (raw 80)
+        seedBank4Tuple(0u, 30u, 41u, 1257u, 208u);
+        S02aStatus stW = pollVrmEcramRail(railEc, 0u, "VCore", sWrap, S02aExecMode::SafeHardwareWrite, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 52.0) && hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+        stW = pollVrmEcramRail(railEc, 0u, "VCore", sWrap, S02aExecMode::SafeHardwareWrite, false);
+        assert(stW.error == 0 && near(sWrap.poutW, 208.0) && !hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+
+        seedBank4Tuple(0u, 62u, 176u, 1195u, 72u);
+        stW = pollVrmEcramRail(railEc, 0u, "VCore", sWrap, S02aExecMode::SafeHardwareWrite, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 210.0) && hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+        stW = pollVrmEcramRail(railEc, 0u, "VCore", sWrap, S02aExecMode::FaithfulElfReplay, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 72.0) && hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+        stW = pollVrmEcramRail(railEc, 0u, "VCore", sWrap, S02aExecMode::SafeHardwareWrite, false);
+        assert(stW.error == 0 && near(sWrap.poutW, 72.0) && !hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+
+        seedBank4Tuple(0u, 64u, 176u, 1199u, 80u);
+        stW = pollVrmEcramRail(railEc, 0u, "VCore", sWrap, S02aExecMode::SafeHardwareWrite, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 212.0) && hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+
+        // Live Rail 1 tuples: 16.5 W (raw 8), 15.5 W (raw 248), 16.0 W (raw 0!)
+        seedBank4Tuple(1u, 30u, 13u, 1257u, 8u);
+        stW = pollVrmEcramRail(railEc, 1u, "VSOC", sWrap, S02aExecMode::SafeHardwareWrite, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 16.5) && hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+        stW = pollVrmEcramRail(railEc, 1u, "VSOC", sWrap, S02aExecMode::FaithfulElfReplay, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 8.0) && hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+
+        seedBank4Tuple(1u, 34u, 12u, 1253u, 248u);
+        stW = pollVrmEcramRail(railEc, 1u, "VSOC", sWrap, S02aExecMode::SafeHardwareWrite, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 15.5) && hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+        stW = pollVrmEcramRail(railEc, 1u, "VSOC", sWrap, S02aExecMode::FaithfulElfReplay, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 248.0) && hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+        stW = pollVrmEcramRail(railEc, 1u, "VSOC", sWrap, S02aExecMode::SafeHardwareWrite, false);
+        assert(stW.error == 0 && near(sWrap.poutW, 248.0) && !hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+
+        seedBank4Tuple(1u, 35u, 12u, 1253u, 0u);
+        stW = pollVrmEcramRail(railEc, 1u, "VSOC", sWrap, S02aExecMode::SafeHardwareWrite, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 16.0) && hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+        stW = pollVrmEcramRail(railEc, 1u, "VSOC", sWrap, S02aExecMode::FaithfulElfReplay, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 0.0) && hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+
+        // VrmReadFreeEcramView::poll propagates mode, asp2206PoutQuirk, and quirksTriggered.
+        VrmReadFreeEcramView viewWrap({0u, 1u}, {"VCore", "VSOC"});
+        std::vector<VrmTelemetrySample> wrapSamples;
+        S02aStatus viewSt = viewWrap.poll(railEc, wrapSamples, S02aExecMode::SafeHardwareWrite, true);
+        assert(viewSt.error == 0 && wrapSamples.size() == 2u &&
+               near(wrapSamples[0].poutW, 212.0) && near(wrapSamples[1].poutW, 16.0) &&
+               hasQuirk(viewSt, "ASP2206-ECRAM-POUT-WRAP"));
+        S02aStatus viewRep = viewWrap.poll(railEc, wrapSamples, S02aExecMode::FaithfulElfReplay, true);
+        assert(viewRep.error == 0 && wrapSamples.size() == 2u &&
+               near(wrapSamples[0].poutW, 80.0) && near(wrapSamples[1].poutW, 0.0) &&
+               hasQuirk(viewRep, "ASP2206-ECRAM-POUT-WRAP"));
+
+        // Future-fixed-BIOS guard: true 1 W/LSB values (even multiples of 8) MUST preserve raw BE16!
+        seedBank4Tuple(0u, 55u, 200u, 1040u, 208u); // V*I = 208 W, raw = 208 (mult of 8, <= 255)
+        stW = pollVrmEcramRail(railEc, 0u, "VCore", sWrap, S02aExecMode::SafeHardwareWrite, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 208.0) && !hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+        seedBank4Tuple(0u, 64u, 176u, 1199u, 212u); // Not a multiple of 8
+        stW = pollVrmEcramRail(railEc, 0u, "VCore", sWrap, S02aExecMode::SafeHardwareWrite, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 212.0) && !hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+        seedBank4Tuple(0u, 70u, 250u, 1200u, 300u); // > 255 (high byte non-zero)
+        stW = pollVrmEcramRail(railEc, 0u, "VCore", sWrap, S02aExecMode::SafeHardwareWrite, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 300.0) && !hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+        seedBank4Tuple(2u, 35u, 41u, 1257u, 208u);  // Rail 2 (not Rail 0/1)
+        stW = pollVrmEcramRail(railEc, 2u, "VDDIO", sWrap, S02aExecMode::SafeHardwareWrite, true);
+        assert(stW.error == 0 && near(sWrap.poutW, 208.0) && !hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
     }
     std::atomic<bool> stuck(false);
     MockClock clk2;

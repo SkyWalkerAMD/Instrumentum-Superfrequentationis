@@ -71,6 +71,8 @@ struct OcmbMockReply {
 
 struct MockDeviceState {
     unsigned openCount = 0u;
+    unsigned hwOpCount = 0u;
+    CpuIdReply cpuidLeaf0;
 
     // MSR state + trace
     std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs;
@@ -99,6 +101,24 @@ struct MockDeviceState {
     MockDeviceState() {
         std::memset(ecRam, 0, sizeof(ecRam));
         ecRam[0][0x01] = 0x80u; // mailbox done
+    }
+
+    void setAmdCpuid() {
+        cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf0.error = 0;
+        cpuidLeaf0.words[0] = 0x10u;
+        cpuidLeaf0.words[1] = 0x68747541u; // "Auth"
+        cpuidLeaf0.words[3] = 0x69746e65u; // "enti"
+        cpuidLeaf0.words[2] = 0x444d4163u; // "cAMD"
+    }
+
+    void setIntelCpuid() {
+        cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf0.error = 0;
+        cpuidLeaf0.words[0] = 0x20u;
+        cpuidLeaf0.words[1] = 0x756e6547u; // "Genu"
+        cpuidLeaf0.words[3] = 0x49656e69u; // "ineI"
+        cpuidLeaf0.words[2] = 0x6c65746eu; // "ntel"
     }
 
     void setMsr(unsigned cpu, std::uint32_t reg, std::uint64_t val) {
@@ -148,6 +168,7 @@ public:
     explicit MockD08HardwareBackend(MockDeviceState &state) : state_(state) {}
 
     Reply execute(const Request &req) override {
+        ++state_.hwOpCount;
         Reply r;
         if (req.space == Space::Msr) {
             const std::uint32_t reg = static_cast<std::uint32_t>(req.address);
@@ -253,7 +274,8 @@ public:
         return r;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        if (leaf == 0u) return state_.cpuidLeaf0;
         return CpuIdReply();
     }
 
@@ -1146,6 +1168,125 @@ void testR10Wave2CliRegressions() {
     assert(st.getMsr(0u, kMsrPerfCtl) != 0ULL && st.getMsr(0u, kMsrPerfCtl) == st.getMsr(1u, kMsrPerfCtl));
 }
 
+void testAmdHostIntelOnlyGuardsAndArcExempt() {
+    MockDeviceState st;
+    st.setAmdCpuid();
+    st.setMsr(0u, kMsrSpecCtrl, 0x55ULL); // Canary: AMD IA32_SPEC_CTRL MUST NEVER be touched!
+    st.setMsr(1u, kMsrSpecCtrl, 0x55ULL);
+
+    // 1. Offline capture & --apply gates STILL run BEFORE hw.acquire() on AMD!
+    TempFileGuard capHgs("amd_hgs.json",
+                         "{\"schema\":1,\"board\":\"global\",\"action\":\"intel_hgs\","
+                         "\"pci_vendor\":32902,\"inputs\":{\"row\":2,\"class\":1}}");
+    std::string out = runCmd(st, {"r9-intel-xoc-pm", "hgs", "--capture", capHgs.path()}, 0);
+    assert(st.openCount == 0u && st.hwOpCount == 0u);
+    assertHas(out, "\"offline\":true");
+
+    out = runCmd(st, {"r9-intel-xoc-pm", "perfbias", "--family", "intel", "--op", "apply"}, 2);
+    assertHas(out, "--apply");
+    assert(st.openCount == 0u && st.hwOpCount == 0u);
+
+    out = runCmd(st, {"r9-intel-xoc-pm", "hedt-tools", "--op", "report"}, 0);
+    assert(st.openCount == 0u && st.hwOpCount == 0u);
+
+    // 2. ALL 11 Intel-only live subcommands refuse cleanly with -ENODEV (-19) and ZERO HW ops!
+    const std::vector<std::vector<std::string> > amdRefusedCmds = {
+        // P0 perfbias (MSR 0x48 IA32_SPEC_CTRL cross-vendor hazard!)
+        {"r9-intel-xoc-pm", "perfbias", "--family", "intel", "--op", "read"},
+        {"r9-intel-xoc-pm", "perfbias", "--family", "intel", "--op", "apply", "--enable", "true", "--cpus", "0,1", "--apply"},
+        {"r9-intel-xoc-pm", "perfbias", "--family", "arl", "--op", "read"},
+        {"r9-intel-xoc-pm", "perfbias", "--family", "arl", "--op", "apply", "--preset", "gb", "--apply"},
+        {"r9-intel-xoc-pm", "perfbias", "--family", "gnr-sp", "--op", "read"},
+        {"r9-intel-xoc-pm", "perfbias", "--family", "gnr-sp", "--op", "apply", "--preset", "gb", "--apply"},
+        // hgs (host-210 -EIO -> clean -ENODEV)
+        {"r9-intel-xoc-pm", "hgs", "--op", "probe"},
+        {"r9-intel-xoc-pm", "hgs", "--op", "read", "--row", "0", "--class", "0"},
+        {"r9-intel-xoc-pm", "hgs", "--op", "write", "--row", "0", "--class", "0", "--perf", "10", "--apply"},
+        // perf-metrics
+        {"r9-intel-xoc-pm", "perf-metrics", "--op", "status"},
+        {"r9-intel-xoc-pm", "perf-metrics", "--op", "sample", "--cpus", "0,1"},
+        {"r9-intel-xoc-pm", "perf-metrics", "--op", "enable", "--cpus", "0,1", "--apply"},
+        {"r9-intel-xoc-pm", "perf-metrics", "--op", "disable", "--cpus", "0,1", "--apply"},
+        // adl-xoc / arl-xoc / gnr-xoc / nvl-xoc
+        {"r9-intel-xoc-pm", "adl-xoc", "--op", "read"},
+        {"r9-intel-xoc-pm", "adl-xoc", "--op", "apply-voltages", "--vcore-mv", "1350", "--apply"},
+        {"r9-intel-xoc-pm", "adl-xoc", "--op", "step-p", "--delta", "1", "--apply"},
+        {"r9-intel-xoc-pm", "arl-xoc", "--op", "read"},
+        {"r9-intel-xoc-pm", "arl-xoc", "--op", "init", "--apply"},
+        {"r9-intel-xoc-pm", "arl-xoc", "--op", "apply-voltages", "--ecore-mv", "1150", "--apply"},
+        {"r9-intel-xoc-pm", "gnr-xoc", "--op", "read"},
+        {"r9-intel-xoc-pm", "gnr-xoc", "--op", "apply-voltages", "--vcore-mv", "1300", "--apply"},
+        {"r9-intel-xoc-pm", "gnr-xoc", "--op", "apply-r23", "--cpus", "0,1", "--apply"},
+        {"r9-intel-xoc-pm", "nvl-xoc", "--op", "read"},
+        {"r9-intel-xoc-pm", "nvl-xoc", "--op", "init", "--apply"},
+        {"r9-intel-xoc-pm", "nvl-xoc", "--op", "apply-voltages", "--vcore-mv", "1350", "--apply"},
+        // pm0 / pm2 / pm3
+        {"r9-intel-xoc-pm", "pm0", "--cpus", "0,1"},
+        {"r9-intel-xoc-pm", "pm2", "--cpus", "0,1"},
+        {"r9-intel-xoc-pm", "pm3", "--cpus", "0,1"},
+        // hedt-tools live ops
+        {"r9-intel-xoc-pm", "hedt-tools", "--op", "voltage-skew", "--target-mv", "1200", "--apply"},
+        {"r9-intel-xoc-pm", "hedt-tools", "--op", "ratio-skew", "--base-ratio", "50", "--apply"},
+        {"r9-intel-xoc-pm", "hedt-tools", "--op", "freq-valid", "--apply"}
+    };
+
+    for (std::size_t i = 0; i < amdRefusedCmds.size(); ++i) {
+        out = runCmd(st, amdRefusedCmds[i], 3);
+        assertHas(out, "\"ok\":false");
+        assertHas(out, "\"error\":-19");
+        assertHas(out, "AuthenticAMD");
+        assertHas(out, "\"hardware_accessed\":false");
+    }
+
+    // 3. hedt-tools launch-audit auto-detects AMD from CPUID when --is-amd is omitted!
+    out = runCmd(st, {"r9-intel-xoc-pm", "hedt-tools", "--op", "launch-audit", "--action", "HGS"}, 3);
+    assertHas(out, "\"error\":-19");
+    assertHas(out, "\"allowed\":false");
+    assertHas(out, "\"non_intel_auto_detected\":true");
+    assertHas(out, "AuthenticAMD");
+
+    out = runCmd(st, {"r9-intel-xoc-pm", "hedt-tools", "--op", "launch-audit", "--action", "Perf_Metrics"}, 3);
+    assertHas(out, "\"error\":-19");
+    assertHas(out, "\"allowed\":false");
+    assertHas(out, "\"non_intel_auto_detected\":true");
+
+    // ZERO MSR/MMIO/PCI/EC/SMBus/VRM operations executed across ALL AMD refusals!
+    assert(st.hwOpCount == 0u);
+    assert(st.msrWrites.empty());
+    assert(st.ocmbWrites.empty());
+    assert(st.ocmbReadCount == 0u);
+    assert(st.ecStopCount == 0u && st.ecStartCount == 0u);
+    assert(st.smbusByteWrites.empty() && st.smbusWordWrites.empty());
+    assert(st.getMsr(0u, kMsrSpecCtrl) == 0x55ULL);
+    assert(st.getMsr(1u, kMsrSpecCtrl) == 0x55ULL);
+
+    // 4. arc-oc MUST stay 100% EXEMPT on AMD hosts (discrete Intel Arc GPUs run on AMD hosts!)
+    {
+        const unsigned opensBefore = st.openCount;
+        std::ostringstream oss;
+        const int rc = runR9D08Command({"r9-intel-xoc-pm", "arc-oc", "--op", "status"}, oss, makeFactory(st));
+        assert(rc == 0 || rc == 3);
+        const std::string arcOut = oss.str();
+        assert(arcOut.find("Intel-only command refused") == std::string::npos);
+        assertHas(arcOut, "\"fatal_exit_requested\":false");
+        assert(st.openCount == opensBefore);
+        assert(st.hwOpCount == 0u);
+    }
+
+    // 5. Positive GenuineIntel CPUID check confirms Intel hosts proceed normally
+    {
+        MockDeviceState intelSt;
+        intelSt.setIntelCpuid();
+        intelSt.setMsr(0u, kMsrSpecCtrl, 0x02ULL);
+        intelSt.ocmbByCmd[0x80000026u] = OcmbMockReply(0u, 0u, 0u, false);
+        out = runCmd(intelSt, {"r9-intel-xoc-pm", "hgs", "--op", "probe"}, 0);
+        assertHas(out, "\"supported\":true");
+        out = runCmd(intelSt, {"r9-intel-xoc-pm", "perfbias", "--family", "intel", "--op", "read"}, 0);
+        assertHas(out, "\"enabled\":true");
+        assert(intelSt.hwOpCount > 0u);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1160,6 +1301,7 @@ int main() {
     testHgsAndPerfMetrics();
     testHedtTools();
     testR10Wave2CliRegressions();
-    std::cout << "r9_d08_cli_test: ALL PASS (12/12 subcommands, live + offline captures + --apply gates + R10-Wave2 verified)\n";
+    testAmdHostIntelOnlyGuardsAndArcExempt();
+    std::cout << "r9_d08_cli_test: ALL PASS (12/12 subcommands, live + offline captures + --apply gates + R10-Wave2 + R15 AMD guards verified)\n";
     return 0;
 }

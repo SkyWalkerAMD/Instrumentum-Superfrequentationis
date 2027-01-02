@@ -9,6 +9,9 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#ifndef __linux__
+#include <fstream>
+#endif
 #include <memory>
 #include <string>
 #include <utility>
@@ -212,6 +215,136 @@ struct LinuxAffinityOps {
     static int setProcessAffinity(std::uint32_t pid, const std::vector<unsigned> &cpus);
     static int queryOnlineTopology(std::vector<LinuxCpuTopologyEntry> &out);
 };
+
+#ifdef __linux__
+// Reads Linux DMI baseboard product name from <sysRoot>/class/dmi/id/board_name,
+// falling back to <sysRoot>/devices/virtual/dmi/id/board_name (max 256 bytes,
+// ASCII whitespace trimmed). Returns "" on error.
+std::string readLinuxDmiBoardName(const std::string &sysRoot = "/sys");
+
+// Reads AMD k10temp CPU temperature from <sysRoot>/class/hwmon/hwmon*/{name,temp*_input,temp*_label}.
+// Prefers Tccd* sensors when present (average and max), falling back to temp1_input (Tctl).
+// Returns 0 on success or negative errno on failure.
+int readLinuxK10TempC(double &avgCOut,
+                      double &maxCOut,
+                      const std::string &sysRoot = "/sys");
+#else
+// Returns "" on non-Linux for the default "/sys" root; supports bounded reads
+// from a caller-provided temporary sysRoot for portable cross-platform unit tests.
+inline std::string readLinuxDmiBoardName(const std::string &sysRoot = "/sys") {
+    if (sysRoot.empty() || sysRoot == "/sys" || sysRoot.find('\0') != std::string::npos) {
+        return std::string();
+    }
+    std::string root = sysRoot;
+    while (root.size() > 1u && (root.back() == '/' || root.back() == '\\')) {
+        root.pop_back();
+    }
+    const std::string candidates[2] = {
+        root + "/class/dmi/id/board_name",
+        root + "/devices/virtual/dmi/id/board_name"
+    };
+    for (int i = 0; i < 2; ++i) {
+        std::ifstream ifs(candidates[i].c_str(), std::ios::binary);
+        if (!ifs) continue;
+        char buf[257];
+        ifs.read(buf, static_cast<std::streamsize>(sizeof(buf)));
+        const std::streamsize got = ifs.gcount();
+        if (got <= 0 || got > 256) continue;
+        std::string raw(buf, static_cast<std::size_t>(got));
+        const std::size_t nulPos = raw.find('\0');
+        if (nulPos != std::string::npos) raw.resize(nulPos);
+        const std::size_t b = raw.find_first_not_of(" \t\r\n");
+        if (b == std::string::npos) continue;
+        const std::size_t e = raw.find_last_not_of(" \t\r\n");
+        return raw.substr(b, e - b + 1u);
+    }
+    return std::string();
+}
+
+inline int readLinuxK10TempC(double &avgCOut,
+                             double &maxCOut,
+                             const std::string &sysRoot = "/sys") {
+    avgCOut = 0.0;
+    maxCOut = 0.0;
+    if (sysRoot.empty() || sysRoot == "/sys" || sysRoot.find('\0') != std::string::npos) {
+        return -ENOENT;
+    }
+    std::string root = sysRoot;
+    while (root.size() > 1u && (root.back() == '/' || root.back() == '\\')) {
+        root.pop_back();
+    }
+    auto readTrimmed = [](const std::string &path, std::string &out) -> bool {
+        out.clear();
+        std::ifstream ifs(path.c_str(), std::ios::binary);
+        if (!ifs) return false;
+        char buf[129];
+        ifs.read(buf, static_cast<std::streamsize>(sizeof(buf)));
+        const std::streamsize got = ifs.gcount();
+        if (got <= 0 || got > 128) return false;
+        std::string raw(buf, static_cast<std::size_t>(got));
+        const std::size_t nulPos = raw.find('\0');
+        if (nulPos != std::string::npos) raw.resize(nulPos);
+        const std::size_t b = raw.find_first_not_of(" \t\r\n");
+        if (b == std::string::npos) return false;
+        const std::size_t e = raw.find_last_not_of(" \t\r\n");
+        out = raw.substr(b, e - b + 1u);
+        return true;
+    };
+    auto parseTempC = [](const std::string &s, double &tempOut) -> bool {
+        char *end = nullptr;
+        errno = 0;
+        const long long milli = std::strtoll(s.c_str(), &end, 10);
+        if (errno != 0 || end == s.c_str() || *end != '\0') return false;
+        const double c = static_cast<double>(milli) / 1000.0;
+        if (c < -49.0 || c > 150.0) return false;
+        tempOut = c;
+        return true;
+    };
+    for (int idx = 0; idx < 16; ++idx) {
+        const std::string dir = root + "/class/hwmon/hwmon" + std::to_string(idx);
+        std::string name;
+        if (!readTrimmed(dir + "/name", name) || name != "k10temp") continue;
+        std::vector<double> tccdVals;
+        bool hasTctl = false;
+        double tctlVal = 0.0;
+        for (int t = 1; t <= 16; ++t) {
+            std::string valStr;
+            double tempC = 0.0;
+            if (!readTrimmed(dir + "/temp" + std::to_string(t) + "_input", valStr) ||
+                !parseTempC(valStr, tempC)) {
+                continue;
+            }
+            if (t == 1) {
+                hasTctl = true;
+                tctlVal = tempC;
+            }
+            std::string label;
+            if (readTrimmed(dir + "/temp" + std::to_string(t) + "_label", label)) {
+                if (detail::toLowerAscii(label).compare(0u, 4u, "tccd") == 0) {
+                    tccdVals.push_back(tempC);
+                }
+            }
+        }
+        if (!tccdVals.empty()) {
+            double sum = 0.0;
+            double hi = tccdVals[0];
+            for (std::size_t i = 0; i < tccdVals.size(); ++i) {
+                sum += tccdVals[i];
+                if (tccdVals[i] > hi) hi = tccdVals[i];
+            }
+            avgCOut = sum / static_cast<double>(tccdVals.size());
+            maxCOut = hi;
+            return 0;
+        }
+        if (hasTctl) {
+            avgCOut = tctlVal;
+            maxCOut = tctlVal;
+            return 0;
+        }
+    }
+    return -ENOENT;
+}
+#endif
 
 // Populates all lazy Linux OS adapters on `bundle`.
 // - When defaultI2cBus >= 0, binds a lazy /dev/i2c-<defaultI2cBus> adapter.

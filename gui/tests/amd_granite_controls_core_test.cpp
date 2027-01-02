@@ -303,10 +303,16 @@ void closedTransportsAndOldApis() {
     })==0 && !old.fake->calls);
 }
 void granite9887ReadOnlyAndWriteReject() {
+    assert(amdGraniteWriteSmuVersion == 0x00625400u);
+    assert((amdGraniteReadSmuVersions() == std::vector<std::uint32_t>{0x00625400u, 0x00625700u}));
+    assert(isSupportedGraniteWriteSmuVersion(0x00625400u));
+    assert(!isSupportedGraniteWriteSmuVersion(0x00625700u));
     assert(isSupportedGraniteReadSmuVersion(0x00625400u));
     assert(isSupportedGraniteReadSmuVersion(0x00625700u));
-    for(unsigned bad:{0u,0x00625300u,0x00625401u,0x00625500u,0x00625600u,0x00625701u,0x00625800u,0x00732e00u,UINT32_MAX})
+    for(unsigned bad:{0u,0x00625300u,0x00625401u,0x00625500u,0x00625600u,0x00625701u,0x00625800u,0x00732e00u,UINT32_MAX}) {
         assert(!isSupportedGraniteReadSmuVersion(bad));
+        assert(!isSupportedGraniteWriteSmuVersion(bad));
+    }
     for(unsigned raw:{0u,3u,0x10001u,0x80000003u,UINT32_MAX}) {
         Test t;t.fake->firmwareVersion=0x00625700u;t.fake->capsRaw=raw;
         const auto out=t.read();

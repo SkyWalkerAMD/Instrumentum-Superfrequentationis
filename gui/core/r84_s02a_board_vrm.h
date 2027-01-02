@@ -178,8 +178,13 @@ std::vector<std::string> formatVrmTelemetryDisplay(
 S02aStatus pollAdlVrmEcram(R8EcTransport &ec, VrmTelemetrySample &out);
 
 // Companion helper VRM_ECRAM (EC[4,2]=railIndex, 4 BE u16 channels incl. 16-bit Temp 0x17..0x18).
+// When asp2206PoutQuirk is true in SafeHardwareWrite, unwraps the 2-stage ASUS AM5 ASP2206 EC
+// firmware bug on Bank 4 0x1d..0x1e ((m << 3) & 0xFF truncation) using V*I disambiguation;
+// FaithfulElfReplay always preserves raw BE16 verbatim and records quirk "ASP2206-ECRAM-POUT-WRAP".
 S02aStatus pollVrmEcramRail(R8EcTransport &ec, std::uint8_t railIndex,
-                            const std::string &name, VrmTelemetrySample &out);
+                            const std::string &name, VrmTelemetrySample &out,
+                            S02aExecMode mode = S02aExecMode::SafeHardwareWrite,
+                            bool asp2206PoutQuirk = false);
 
 // Multi-channel VRM_PARENT telemetry poll (supports 2-loop and 4-loop 0..3 + per-channel 7-metric ratios).
 S02aStatus pollVrmFreeChannels(R8VrmController *const *controllers,
@@ -294,7 +299,9 @@ public:
     VrmReadFreeEcramView(const std::vector<std::uint8_t> &rails,
                          const std::vector<std::string> &names);
 
-    S02aStatus poll(R8EcTransport &ec, std::vector<VrmTelemetrySample> &out) const;
+    S02aStatus poll(R8EcTransport &ec, std::vector<VrmTelemetrySample> &out,
+                    S02aExecMode mode = S02aExecMode::SafeHardwareWrite,
+                    bool asp2206PoutQuirk = false) const;
     S02aStatus closeBounded(const std::atomic<bool> &workerFinished, R8Clock &clock,
                             std::uint32_t maxWaitUs = 50000u,
                             std::uint32_t pollStepUs = 1000u) const;

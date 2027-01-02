@@ -138,6 +138,8 @@ int ocmbTransact(R8LowLevelBus &bus, unsigned cpu, std::uint32_t inEax, std::uin
                  std::uint32_t &outEax, std::uint32_t &outEdx) {
     outEax = 0;
     outEdx = 0;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     const std::uint64_t packed = (static_cast<std::uint64_t>(inEdx) << 32) |
                                  static_cast<std::uint64_t>(inEax);
     int rc = bus.msrWrite(cpu, 0x150u, packed);
@@ -156,6 +158,8 @@ int ocmbTransact(R8LowLevelBus &bus, unsigned cpu, std::uint32_t inEax, std::uin
 }
 
 int ocmbWriteNoRead(R8LowLevelBus &bus, unsigned cpu, std::uint32_t inEax, std::uint32_t inEdx) {
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     const std::uint64_t packed = (static_cast<std::uint64_t>(inEdx) << 32) |
                                  static_cast<std::uint64_t>(inEax);
     return bus.msrWrite(cpu, 0x150u, packed);
@@ -179,6 +183,8 @@ int ocmbRmwBit(R8LowLevelBus &bus, unsigned cpu, std::uint32_t readCmd, std::uin
 int resolveHostBridgeMchbar(R8LowLevelBus &bus, bool includeNvlHighDword,
                             R8IntelExecutionMode mode, std::uint64_t &mchbarOut) {
     mchbarOut = 0xfed10000ULL;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
     std::uint32_t reg48 = 0;
     int rc = bus.pciRead(0, 0, 0, 0x48u, 4, reg48);
     if (rc != 0) return rc;
@@ -1778,6 +1784,12 @@ Z790TimingsAdlResult executeZ790TimingsAdl(R8LowLevelBus &bus,
     res.savedScrollV = config.initialScrollV;
     res.savedScrollH = config.initialScrollH;
 
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        res.error = cpuRc;
+        return res;
+    }
+
     // Step 1: MCHBAR PCI probe (0x4660 -> 0x4668 -> 0x4648 -> 00:00.0).
     if (config.isAdl || config.isArl) {
         std::uint32_t vidDid = 0;
@@ -2139,6 +2151,11 @@ Z790AdlTimingsEditResult executeZ790AdlTimingsEdit(R8LowLevelBus &bus,
     }
 
     const auto &desc = descs[ordinal];
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        res.error = cpuRc;
+        return res;
+    }
     const std::uint8_t target = req.channelTargets[req.channelSlot];
     res.writtenFieldValue = val;
     const int rc = adlSetValToMem2(bus, desc.ocmbIndex, target, desc.bitLo, desc.bitHi, val,
@@ -2161,6 +2178,11 @@ std::string formatZ790AdlTimingsReport(R8LowLevelBus &bus,
                                        unsigned maxOcmbPolls,
                                        int *errorOut) {
     if (errorOut) *errorOut = 0;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        if (errorOut) *errorOut = cpuRc;
+        return {};
+    }
     const auto &descs = z790AdlTimingsDescriptors();
     std::ostringstream ss;
     ss.imbue(std::locale::classic());
@@ -2187,6 +2209,11 @@ std::string saveZ790AdlMemProfileCsv(R8LowLevelBus &bus,
                                      unsigned maxOcmbPolls,
                                      int *errorOut) {
     if (errorOut) *errorOut = 0;
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        if (errorOut) *errorOut = cpuRc;
+        return {};
+    }
     static const std::uint8_t kTargets[4] = {1u, 3u, 2u, 4u};
     const auto &descs = z790AdlTimingsDescriptors();
     std::ostringstream ss;
@@ -2229,6 +2256,9 @@ int loadZ790AdlMemProfileCsv(R8LowLevelBus &bus,
         if (rows[0][i] != 0.0) activeTargets.push_back(kTargets[i]);
     }
     if (rows.size() < 1u + activeTargets.size()) return -EINVAL;
+
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) return cpuRc;
 
     const auto &descs = z790AdlTimingsDescriptors();
     std::size_t totalWrites = 0;
@@ -2583,6 +2613,12 @@ Z790IntelCtlDomain2Result executeZ790IntelCtlDomain2(R8LowLevelBus &bus,
         val = static_cast<std::uint32_t>(boardQtEditNumber(req.valueText, false));
     }
 
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        res.error = cpuRc;
+        return res;
+    }
+
     int rc = 0;
     switch (req.domain2Index) {
     case 0u: { // PL1 -> MSR 0x610 eax[14:0]
@@ -2926,6 +2962,12 @@ Z790IntelCtlProfileLoadResult executeZ790IntelCtlLoadProfile(R8LowLevelBus &bus,
         }
     }
 
+    const int cpuRc = r8RequireIntelCpu(bus);
+    if (cpuRc != 0) {
+        res.error = cpuRc;
+        return res;
+    }
+
     // Safety pre-drop of ratios to 35 (0x23) before applying profile rows.
     const std::array<std::uint8_t, 8> drop35{{35u, 35u, 35u, 35u, 35u, 35u, 35u, 35u}};
     int rc = pack8BytesMsrWrite(bus, 0x1adu, drop35);
@@ -3188,6 +3230,9 @@ Z790IntelCtlButtonResult executeZ790IntelCtlButton(R8LowLevelBus &bus,
             val = boardQtToDouble(in.voltageText);
         }
 
+        const int cpuRc = r8RequireIntelCpu(bus);
+        if (cpuRc != 0) { res.error = cpuRc; return res; }
+
         int rc = ocmbRmwBit(bus, 0u, 0x14u, 0x15u, 0x08u, false, false, plat.maxOcmbPolls);
         if (rc != 0) { res.error = rc; return res; }
 
@@ -3246,6 +3291,8 @@ Z790IntelCtlButtonResult executeZ790IntelCtlButton(R8LowLevelBus &bus,
             return out;
         };
         const auto a = parseArr8(in.pRatios);
+        const int cpuRc = r8RequireIntelCpu(bus);
+        if (cpuRc != 0) { res.error = cpuRc; return res; }
         int rc = pack8BytesMsrWrite(bus, 0x1adu, a);
         if (rc != 0) { res.error = rc; return res; }
         std::uint32_t curMaxEax = 0, curMaxEdx = 0;
@@ -3282,6 +3329,8 @@ Z790IntelCtlButtonResult executeZ790IntelCtlButton(R8LowLevelBus &bus,
     }
 
     case Z790IntelCtlButton::PushButton3: { // Maxout All Limits (exact 13-step sequence)
+        const int cpuRc = r8RequireIntelCpu(bus);
+        if (cpuRc != 0) { res.error = cpuRc; return res; }
         // Step 1
         int rc = plat.hwpEn ? wrHwpMinOrMax(bus, plat.logicalCores, 0x78u, true)
                             : wr199AllCpus(bus, plat.logicalCores, 0x78u);
@@ -3396,6 +3445,8 @@ Z790IntelCtlButtonResult executeZ790IntelCtlButton(R8LowLevelBus &bus,
                 return res;
             }
         }
+        const int cpuRc = r8RequireIntelCpu(bus);
+        if (cpuRc != 0) { res.error = cpuRc; return res; }
         int rc = 0;
         if (!in.pCoreTargetText.empty()) {
             const auto v = static_cast<std::uint32_t>(boardQtEditNumber(in.pCoreTargetText, false));
@@ -3459,6 +3510,9 @@ Z790IntelCtlButtonResult executeZ790IntelCtlButton(R8LowLevelBus &bus,
         } else {
             v = static_cast<std::uint32_t>(boardQtEditNumber(in.ringTargetText, false));
         }
+
+        const int cpuRc = r8RequireIntelCpu(bus);
+        if (cpuRc != 0) { res.error = cpuRc; return res; }
 
         // MAXIMUS + RKL temporary VCore safety bump when EC::Rd_ECRAM(0, 0xe7) indicates manual mode.
         bool manualMode = false;
@@ -3530,6 +3584,8 @@ Z790IntelCtlButtonResult executeZ790IntelCtlButton(R8LowLevelBus &bus,
             targetBclk = boardQtToDouble(in.bclkText);
             targetPcie = boardQtToDouble(in.pcieText);
         }
+        const int cpuRc = r8RequireIntelCpu(bus);
+        if (cpuRc != 0) { res.error = cpuRc; return res; }
         res.error = applyBclkTarget(bus, ec, smbus, plat, targetBclk, targetPcie, pcieParseOk, mode,
                                     res.bclkUsedInternalOcmb, res.bclkUsedExternalCg0xd2,
                                     res.bclkFd0RampSteps, res.bclkFd1RampSteps, res.opsLog);
@@ -3561,6 +3617,8 @@ Z790IntelCtlButtonResult executeZ790IntelCtlButton(R8LowLevelBus &bus,
                 }
             }
         }
+        const int cpuRc = r8RequireIntelCpu(bus);
+        if (cpuRc != 0) { res.error = cpuRc; return res; }
         int rc = ocmbRmwBit(bus, 0u, 0x14u, 0x15u, 0x08u, true, false, plat.maxOcmbPolls);
         if (rc != 0) { res.error = rc; return res; }
 
@@ -3637,6 +3695,8 @@ Z790IntelCtlButtonResult executeZ790IntelCtlButton(R8LowLevelBus &bus,
     }
 
     case Z790IntelCtlButton::PushButton10: { // Toggle Dynamic Mem
+        const int cpuRc = r8RequireIntelCpu(bus);
+        if (cpuRc != 0) { res.error = cpuRc; return res; }
         const std::uint32_t nextVal = plat.dynMemToggle ? 4u : 1u;
         std::uint64_t mchbar = 0;
         int rc = resolveHostBridgeMchbar(bus, plat.isArlOrNvl, mode, mchbar);
@@ -3689,6 +3749,8 @@ Z790IntelCtlButtonResult executeZ790IntelCtlButton(R8LowLevelBus &bus,
     }
 
     case Z790IntelCtlButton::PushButton14: { // Loop Boost Curve
+        const int cpuRc = r8RequireIntelCpu(bus);
+        if (cpuRc != 0) { res.error = cpuRc; return res; }
         for (unsigned n = 1u; n <= plat.logicalCores && plat.boostLoopRunning; ++n) {
             const std::uint64_t loops = UINT64_C(50000000000) / static_cast<std::uint64_t>(n);
             const unsigned ticks = (4500u / n) + (n * 70u);

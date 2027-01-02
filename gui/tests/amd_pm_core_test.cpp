@@ -481,6 +481,8 @@ int main() {
     for (unsigned off=0x634; off<11636; off+=4) pm_fixture::put(largest,off,0xff7fffff);
     const auto largeText=amdPmJson(decodeAmdPm(largest,0x731004));
     assert(largeText.size()<amdPmCaptureMaximumBytes && !parseAmdPmCapture(largeText).error);
+    assert(decodeAmdPm(largest,0x731004).graniteLiveCalibrated.empty());
+    assert(largeText.find("granite_live_calibrated") == std::string::npos);
     assert(decodeAmdPm(largest,0x731005).firmwareCores.empty());
     largest.pop_back(); assert(decodeAmdPm(largest,0x731004).firmwareCcds.empty());
     ++groups;

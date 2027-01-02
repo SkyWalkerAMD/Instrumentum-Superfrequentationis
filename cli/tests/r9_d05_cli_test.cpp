@@ -147,6 +147,8 @@ struct D05MockState {
     unsigned pchIntelIoOps = 0u;
 
     // Optional PCI host + AMD FCH SMBus mock (disabled by default for legacy Intel test preservation)
+    bool amdCpu = false;
+    unsigned totalIoOps = 0u;
     std::uint32_t pciHostId = 0x00000000u;     // PCI 0:0.0
     std::uint32_t pciFchSmbId = 0x00000000u;   // PCI 0:20.0 (0:0x14.0)
     bool enableAmdFchSmb = false;
@@ -464,6 +466,7 @@ public:
             return r;
         }
         const std::uint16_t port = static_cast<std::uint16_t>(req.address);
+        ++s_.totalIoOps;
         if (!req.write) {
             r.value = handleIoRead(port);
         } else {
@@ -474,6 +477,14 @@ public:
 
     CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
         CpuIdReply r;
+        if (s_.amdCpu) {
+            // AuthenticAMD
+            r.words[0] = 0x10u;
+            r.words[1] = 0x68747541u;
+            r.words[2] = 0x444D4163u;
+            r.words[3] = 0x69746E65u;
+            return r;
+        }
         // GenuineIntel
         r.words[0] = 1u;
         r.words[1] = 0x756E6547u;
@@ -1665,6 +1676,78 @@ void testFlashEcHardBlockAndOfflinePatch() {
     }
 }
 
+void testAmdHostRefusesIntelOnlyPeciAndFivr() {
+    D05MockState st;
+    st.amdCpu = true;
+    st.pciHostId = 0x14D81022u;
+    st.pciFchSmbId = 0x790B1022u;
+    st.enableAmdFchSmb = true;
+    st.amdFchIoBase = 0x0B00u;
+    st.fchPresentAddrs = {0xA2u};
+    unsigned opens = 0u;
+
+    // 1. Offline peci & fivr ops still succeed with ZERO factory calls on AMD
+    std::string out = invoke(st, opens, {"r9-board-eng", "peci", "--op", "decode", "--cc", "0x40", "--fcs", "0x80"}, 0);
+    assert(hasSubstr(out, "\"offline\":true") && opens == 0u && st.totalIoOps == 0u);
+    out = invoke(st, opens, {"r9-board-eng", "peci", "--op", "preset", "--group", "pkg-config"}, 0);
+    assert(hasSubstr(out, "\"offline\":true") && opens == 0u && st.totalIoOps == 0u);
+    out = invoke(st, opens, {"r9-board-eng", "fivr", "--op", "spec"}, 0);
+    assert(hasSubstr(out, "\"offline\":true") && opens == 0u && st.totalIoOps == 0u);
+    out = invoke(st, opens, {"r9-board-eng", "fivr", "--op", "encode", "--mv", "1000"}, 0);
+    assert(hasSubstr(out, "\"0x5000\"") && opens == 0u && st.totalIoOps == 0u);
+
+    // 2. Missing --apply still rejected at CLI parse stage with ZERO factory calls
+    (void)invoke(st, opens, {"r9-board-eng", "peci", "--op", "init"}, 2);
+    (void)invoke(st, opens, {"r9-board-eng", "fivr", "--op", "apply", "--domain", "core", "--mv", "1100"}, 2);
+    assert(opens == 0u && st.totalIoOps == 0u);
+
+    // 3. ALL live PECI ops refused on AuthenticAMD with -ENODEV and ZERO IO/SIO/EC/PECI ops!
+    const std::vector<std::vector<std::string>> peciLiveCmds = {
+        {"r9-board-eng", "peci", "--op", "get-dib"},
+        {"r9-board-eng", "peci", "--op", "get-temp", "--addr", "0x30"},
+        {"r9-board-eng", "peci", "--op", "fcs"},
+        {"r9-board-eng", "peci", "--op", "read", "--cmd", "0xA1", "--wr-data", "0x00,0x01"},
+        {"r9-board-eng", "peci", "--op", "scan-msrs", "--start-msr", "0x0000", "--end-msr", "0x0002"},
+        {"r9-board-eng", "peci", "--op", "init", "--apply"},
+        {"r9-board-eng", "peci", "--op", "write", "--cmd", "0xA5", "--wr-data", "0x00,0x01", "--apply"}
+    };
+    for (std::size_t i = 0; i < peciLiveCmds.size(); ++i) {
+        out = invoke(st, opens, peciLiveCmds[i], 3);
+        assert(hasSubstr(out, errnoJsonField(-ENODEV)));
+        assert(hasSubstr(out, "\"hardware_accessed\":false"));
+        assert(hasSubstr(out, "\"cpu_vendor\":\"AuthenticAMD\""));
+        assert(st.totalIoOps == 0u);
+        assert(st.peciTriggerCount == 0u);
+        assert(st.ecRam[(1u << 8u) | 0x38u] == 0x01u); // EC Bank 1 PECI enable untouched
+    }
+
+    // 4. ALL live FIVR ops refused on AuthenticAMD with -ENODEV and ZERO IO/EC ops!
+    const std::vector<std::vector<std::string>> fivrLiveCmds = {
+        {"r9-board-eng", "fivr", "--op", "refresh"},
+        {"r9-board-eng", "fivr", "--op", "apply", "--domain", "core", "--mv", "1250", "--apply"}
+    };
+    for (std::size_t i = 0; i < fivrLiveCmds.size(); ++i) {
+        out = invoke(st, opens, fivrLiveCmds[i], 3);
+        assert(hasSubstr(out, errnoJsonField(-ENODEV)));
+        assert(hasSubstr(out, "\"hardware_accessed\":false"));
+        assert(hasSubstr(out, "\"cpu_vendor\":\"AuthenticAMD\""));
+        assert(st.totalIoOps == 0u);
+        assert(st.fivrDomain[(4u << 16u) | (1u << 8u) | 0x28u] == 0x50u); // FIVR Core target untouched
+    }
+
+    // 5. Vendor-agnostic / AMD D05 commands stay 100% functional on AuthenticAMD!
+    out = invoke(st, opens, {"r9-board-eng", "ecsmb", "--op", "scan"}, 0);
+    assert(hasSubstr(out, "\"0x40\""));
+    out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan"}, 0);
+    assert(hasSubstr(out, "\"bus\":\"amd-fch-smb\"") && hasSubstr(out, "\"0xa2\""));
+    out = invoke(st, opens, {"r9-board-eng", "nct-sio", "--op", "poll"}, 0);
+    assert(hasSubstr(out, "\"amd_quirk\":true") && hasSubstr(out, "\"VCORE\""));
+    out = invoke(st, opens, {"r9-board-eng", "get-ac-ll", "--op", "lookup", "--checkvrm", "4", "--live"}, 0);
+    assert(hasSubstr(out, "\"hardware_accessed\":true"));
+    out = invoke(st, opens, {"r9-flashec", "status"}, 0);
+    assert(hasSubstr(out, "\"hard_blocked\":true"));
+}
+
 } // namespace
 
 int main() {
@@ -1681,6 +1764,7 @@ int main() {
     testLegacyVrmAndMps2971Subcommands();
     testUsbOscOscClampGetAcLlSlipstream();
     testFlashEcHardBlockAndOfflinePatch();
+    testAmdHostRefusesIntelOnlyPeciAndFivr();
 
     std::cout << "r9_d05_cli_test: PASS (" << gChecksPassed << " CLI invocations verified)\n";
     return 0;

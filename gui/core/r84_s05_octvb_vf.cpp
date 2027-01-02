@@ -996,6 +996,11 @@ OcmbReply s05OcmbTransfer(R8LowLevelBus &bus, unsigned cpu,
                           std::uint32_t cmdHi, std::uint32_t dataLo,
                           bool pollCompletion, const OcmbLimits &limits) {
     OcmbReply reply;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) {
+        reply.error = intelRc;
+        return reply;
+    }
     const int cp0 = bus.checkpoint();
     if (cp0 != 0) {
         reply.error = cp0;
@@ -1050,6 +1055,8 @@ OcmbReply s05OcmbTransfer(R8LowLevelBus &bus, unsigned cpu,
 int s05PcodeMailboxRead(R8LowLevelBus &bus, std::uint32_t cmd,
                         std::uint32_t &dataOut, std::uint32_t delayUs) {
     dataOut = 0u;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
     const int cp0 = bus.checkpoint();
     if (cp0 != 0) return cp0;
 
@@ -1139,6 +1146,8 @@ int s05ReadIntelBclkOcmb(R8LowLevelBus &bus, double &bclkMhzOut,
 
 int s05ReadIntelSocBclk(R8LowLevelBus &bus, std::uint64_t mmioBase, double &bclkMhzOut) {
     bclkMhzOut = 100.0;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
     std::uint64_t raw = 0;
     const int rc = r8MmioRead(bus, mmioBase, kMmioSocBclkOffset, 4, raw);
     if (rc != 0) return rc;
@@ -1168,6 +1177,8 @@ int s05ReadCorePllRatioVoltage(R8LowLevelBus &bus, unsigned cpu,
                                double &freqMhzOut, int &voltMvOut) {
     freqMhzOut = 0.0;
     voltMvOut = 0;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
     std::uint64_t raw = 0;
     const int rc = bus.msrRead(cpu, kMsrCorePllVolt, raw);
     if (rc != 0) return rc;
@@ -1182,6 +1193,8 @@ int s05GetNvlOcTurboRatioLimits(R8LowLevelBus &bus, bool isEcore, int cu,
     ratiosOut.clear();
     coreCountsOut.clear();
     if (cu < 0 || cu > 1) return -EINVAL;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
 
     ratiosOut.reserve(8u);
     coreCountsOut.reserve(8u);
@@ -1204,6 +1217,8 @@ int s05SetNvlOcTurboRatioLimits(R8LowLevelBus &bus, bool isEcore, int cu,
                                 const std::vector<int> &coreCounts,
                                 const OcmbLimits &limits) {
     if (cu < 0 || cu > 1 || ratios.size() < 8u || coreCounts.size() < 8u) return -EINVAL;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
 
     const std::uint32_t ecoreBit = isEcore ? (1u << 26) : 0u;
     // Raw ELF (0x2c54a3 + 0x24d868..0x24d883): [r15+0xe18] = 8 -> ((cu << 8) << 13) & 0xffe000 == (cu << 21)
@@ -1223,6 +1238,8 @@ int s05SetNvlOcTurboRatioLimits(R8LowLevelBus &bus, bool isEcore, int cu,
 int s05SetNvlUfsMinMaxRatio(R8LowLevelBus &bus, unsigned cpu,
                             int minRatio, int maxRatio) {
     if (minRatio < 0 || minRatio > 255 || maxRatio < 0 || maxRatio > 255) return -EINVAL;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
     std::uint64_t cur = 0u;
     const int rrc = bus.msrRead(cpu, kMsrUncoreRatioLimit, cur);
     if (rrc != 0) return rrc;
@@ -1242,6 +1259,8 @@ int s05WritePerCoreRatioLimits(R8LowLevelBus &bus, S05IntelGen gen, int computeU
     for (std::size_t i = 0; i < ratios.size(); ++i) {
         if (ratios[i] < 0 || ratios[i] > 255) return -EINVAL;
     }
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
 
     for (std::size_t i = 0; i < ratios.size(); ++i) {
         if (ratios[i] <= 0) continue;
@@ -1882,6 +1901,8 @@ int s05ReadOctvb(R8LowLevelBus &bus, S05IntelGen gen, int selectorIdx, int compu
                  std::vector<OctvbEntry> &out, const OcmbLimits &limits) {
     out.clear();
     if (selectorIdx < 0) return -EINVAL;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
 
     std::vector<int> trlRatios(8u, 0);
     std::uint64_t raw1ad = 0;
@@ -2038,6 +2059,8 @@ int s05WriteOctvb(R8LowLevelBus &bus, S05IntelGen gen, int selectorIdx, int comp
             }
         }
     }
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
 
     // -----------------------------------------------------------------------
     // LegacyCml (Wr_octvb_vec @ 0x397d90)
@@ -2243,6 +2266,8 @@ int s05WriteOctvbArlGlobal2(R8LowLevelBus &bus, bool isTrl,
                             S05ExecutionMode mode, const OcmbLimits &limits) {
     if (ids.empty() || binsA.size() < ids.size() || binsB.size() < ids.size()) return -EINVAL;
     if (mode == S05ExecutionMode::SafeHardwareWrite && (globalTempA < 0 || globalTempB < 0)) return -EINVAL;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
 
     // Hazard #10: set_percore2/set_trl2 clamp scalar tempB to 100 in ELF vs 105 in Safe.
     const int tempA = clampInt(globalTempA, 0, 100);
@@ -2277,6 +2302,18 @@ int s05WriteOctvbArlGlobal2(R8LowLevelBus &bus, bool isTrl,
 
 OcGateStatus s05ReadOcGate(R8LowLevelBus &bus, std::uint32_t capid0B, S05ExecutionMode mode) {
     OcGateStatus st;
+    std::string vendor;
+    const int intelRc = r8RequireIntelCpu(bus, &vendor);
+    if (intelRc != 0) {
+        st.ocLock = true;
+        st.ocEnable = false;
+        st.ocOptIn = false;
+        st.ok = false;
+        st.warningText = vendor.empty()
+                             ? "Non-Intel host (-ENODEV) "
+                             : ("Non-Intel host (" + vendor + ") (-ENODEV) ");
+        return st;
+    }
     std::uint64_t raw194 = 0;
     const int rc194 = bus.msrRead(0u, kMsrFlexRatio, raw194);
     if (rc194 != 0) {
@@ -2318,6 +2355,8 @@ int s05ReadVfPoints(R8LowLevelBus &bus, S05IntelGen gen, int domain, int coreOrT
                     S05ExecutionMode mode, const OcmbLimits &limits) {
     out.clear();
     if (domain < 0 || domain > 31) return -EINVAL;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
 
     const VfCodecVariant codec = (mode == S05ExecutionMode::SafeHardwareWrite)
                                      ? VfCodecVariant::SafeExact
@@ -2394,6 +2433,8 @@ int s05WriteVfPointOffset(R8LowLevelBus &bus, S05IntelGen gen, int domain, int c
                           const std::vector<std::uint32_t> &nvlCoreIds,
                           S05ExecutionMode mode, const OcmbLimits &limits) {
     if (domain < 0 || domain > 31 || uiRowIndex < 0) return -EINVAL;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
 
     if (gen == S05IntelGen::NovaLake) {
         if (uiRowIndex > 15) return -EINVAL;
@@ -2498,6 +2539,8 @@ int s05WriteVfPointOffsetRingLegacy(R8LowLevelBus &bus, S05IntelGen gen,
                                     std::uint32_t nvlCid0,
                                     S05ExecutionMode mode, const OcmbLimits &limits) {
     if (uiRowIndex < 0) return -EINVAL;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
     if (gen == S05IntelGen::NovaLake) {
         if (uiRowIndex > 15) return -EINVAL;
         const int pt = (mode == S05ExecutionMode::SafeHardwareWrite) ? uiRowIndex : ((uiRowIndex + 1) & 0xf);
@@ -2534,6 +2577,8 @@ int s05ReadVfUpdateTelemetry(R8LowLevelBus &bus, S05IntelGen gen, unsigned cpu,
     freqMhzOut = 0.0;
     voltMvOut = 0;
     usedMsr196Out = false;
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
 
     if (gen == S05IntelGen::ArrowLake || gen == S05IntelGen::NovaLake) {
         const int rc = s05ReadCorePllRatioVoltage(bus, cpu, freqMhzOut, voltMvOut);
@@ -3014,6 +3059,11 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
     }
     if (isCancelled(cancelled)) {
         res.error = -ECANCELED;
+        return res;
+    }
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) {
+        res.error = intelRc;
         return res;
     }
 
@@ -3640,6 +3690,8 @@ VfCurveSweepResult s05RunVfCurveSweep(R8LowLevelBus &bus,
 int s05PollVfTraceSample(R8LowLevelBus &bus, S05IntelGen gen, unsigned cpu,
                          double bclkMhz, VfCurveSample &out) {
     out = VfCurveSample{};
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
     const int cp = bus.checkpoint();
     if (cp != 0) return cp;
 
@@ -3697,6 +3749,11 @@ int S05VfTraceSession::step(R8LowLevelBus &bus, VfCurveSample &out) {
     if (!running_ || stopRequested_.load()) {
         running_ = false;
         return -ECANCELED;
+    }
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) {
+        running_ = false;
+        return intelRc;
     }
     if (!canStart_.load()) {
         // Hazard #22 (vf_trace_ui_thread_usleep_1s):

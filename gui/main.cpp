@@ -87,9 +87,11 @@ int main(int argc, char **argv)
     row("OCTool", app.applicationVersion());
     layout->addLayout(form);
     layout->addWidget(new AuthorizationPanel(access, overview));
-    auto *scope = new QLabel("Raw MSR / MMIO / PCI, AMD P-state definitions, Intel power / HWP and client voltage offset controls, "
-        "AMD BIOS mailbox commands, and memory / motherboard inventory. "
-        "Each page states the recovered scope; board-specific tuning and full original feature parity remain in progress.", overview);
+    auto *scope = new QLabel("Full 13-domain GUI and CLI suite (27 recovered panels across Tab 0-8 core platform controls, "
+        "R8 Live Panels D01-D02, and R9 Full Suite D03-D13): raw MSR / MMIO / PCI / EC / mailbox debug, "
+        "AMD PStates / SMU / PBO / UMC / AM5 & TR5 tuning, Intel power / OC / XOC / PM / OCTVB / V-F controls, "
+        "DDR5 SPD / PMIC / timing / RGB tools, VRM / fan / bus engineering, and OS-device monitors. "
+        "All panels open with zero startup hardware I/O, require explicit write confirmation, and keep live SPI EC flashing hard-blocked.", overview);
     scope->setWordWrap(true); layout->addWidget(scope);
     layout->addStretch();
     tabs->addTab(overview, "Information");

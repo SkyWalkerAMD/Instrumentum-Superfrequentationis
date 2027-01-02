@@ -105,7 +105,9 @@ private:
 
 // Shared observable state for mock live HardwareBackend instances.
 struct MockHwState {
+    int cpuVendorMode = 0; // 0: -ENOTSUP, 1: AuthenticAMD, 2: GenuineIntel
     unsigned factoryCalls = 0u;
+    unsigned cpuidCalls = 0u;
     unsigned msrReads = 0u;
     unsigned msrWrites = 0u;
     unsigned ioOps = 0u;
@@ -231,8 +233,25 @@ public:
         return r;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        ++state_->cpuidCalls;
         CpuIdReply rep;
+        if (state_->cpuVendorMode == 1 && leaf == 0u) {
+            rep.error = 0;
+            rep.words[0] = 0x10u;
+            rep.words[1] = 0x68747541u; // "Auth"
+            rep.words[2] = 0x444d4163u; // "cAMD"
+            rep.words[3] = 0x69746e65u; // "enti"
+            return rep;
+        }
+        if (state_->cpuVendorMode == 2 && leaf == 0u) {
+            rep.error = 0;
+            rep.words[0] = 0x10u;
+            rep.words[1] = 0x756e6547u; // "Genu"
+            rep.words[2] = 0x6c65746eu; // "ntel"
+            rep.words[3] = 0x49656e69u; // "ineI"
+            return rep;
+        }
         rep.error = -ENOTSUP;
         return rep;
     }
@@ -929,6 +948,91 @@ void testBtSessionLifecycle() {
     CHECK(state->factoryCalls == 0u);
 }
 
+// ---------------------------------------------------------------------------
+// Scenario 9: R15 Intel-Only Live Guards on AuthenticAMD (-ENODEV, 0 MSR/EC ops)
+// ---------------------------------------------------------------------------
+void testAmdHostRefusesIntelOnlyLivePaths() {
+    ++gScenarios;
+    auto amdState = std::make_shared<MockHwState>();
+    amdState->cpuVendorMode = 1; // AuthenticAMD
+    const BackendFactory amdFactory = makeMockFactory(amdState);
+    Json env;
+
+    // 1. intelvf --apply (ADL & pre-ADL) refused on AuthenticAMD with 0 MSR/IO ops
+    CHECK(runCmd({"r9-db-query", "intelvf", "--apply", "--virtual-clock", "--is-adl"},
+                 amdFactory, env) == 3);
+    CHECK(!jsonBool(env.at("ok")));
+    CHECK(jsonInt(env.at("error")) == -ENODEV);
+    CHECK(!jsonBool(env.at("data").at("hardware_accessed")));
+    CHECK(jsonStr(env.at("data").at("cpu_vendor")) == "AuthenticAMD");
+    CHECK(amdState->msrReads == 0u && amdState->msrWrites == 0u && amdState->ioOps == 0u);
+
+    CHECK(runCmd({"r9-db-query", "intelvf", "--apply", "--single-pass", "--pre-adl", "--virtual-clock"},
+                 amdFactory, env) == 3);
+    CHECK(jsonInt(env.at("error")) == -ENODEV);
+    CHECK(amdState->msrReads == 0u && amdState->msrWrites == 0u && amdState->ioOps == 0u);
+
+    // 2. hedt-query --mode read-and-set --apply refused on AuthenticAMD with 0 MSR/IO ops
+    CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "read-and-set", "--apply",
+                  "--target-freq-mhz", "4600", "--cores", "18"},
+                 amdFactory, env) == 3);
+    CHECK(jsonInt(env.at("error")) == -ENODEV);
+    CHECK(!jsonBool(env.at("data").at("hardware_accessed")));
+    CHECK(jsonStr(env.at("data").at("cpu_vendor")) == "AuthenticAMD");
+    CHECK(amdState->msrReads == 0u && amdState->msrWrites == 0u && amdState->ioOps == 0u);
+
+    // 3. hedt-query --mode check-bios --live-ec refused on AuthenticAMD with 0 EC/IO ops
+    CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "check-bios", "--live-ec",
+                  "--mobo", "ROG RAMPAGE VI EXTREME ENCORE",
+                  "--cpu-brand", "Intel Core i9-10980XE"},
+                 amdFactory, env) == 3);
+    CHECK(jsonInt(env.at("error")) == -ENODEV);
+    CHECK(!jsonBool(env.at("data").at("hardware_accessed")));
+    CHECK(jsonStr(env.at("data").at("cpu_vendor")) == "AuthenticAMD");
+    CHECK(amdState->msrReads == 0u && amdState->msrWrites == 0u && amdState->ioOps == 0u);
+
+    // 4. intel-client --apply (without --is-amd) refused on AuthenticAMD with 0 MSR/IO ops
+    CHECK(runCmd({"r9-db-query", "intel-client", "--apply", "--virtual-clock", "--sample-count", "10"},
+                 amdFactory, env) == 3);
+    CHECK(jsonInt(env.at("error")) == -ENODEV);
+    CHECK(jsonBool(env.at("data").at("amd_rejected")));
+    CHECK(!jsonBool(env.at("data").at("hardware_accessed")));
+    CHECK(jsonStr(env.at("data").at("cpu_vendor")) == "AuthenticAMD");
+    CHECK(amdState->msrReads == 0u && amdState->msrWrites == 0u && amdState->ioOps == 0u);
+
+    // 5. Offline DB/BT/CSV paths remain 100% untouched on AMD (zero extra factory calls!)
+    const unsigned callsAfterLive = amdState->factoryCalls;
+    CHECK(runCmd({"r9-db-query", "intelvf", "--offline", "--single-pass"}, amdFactory, env) == 0);
+    CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "outputs", "--target-freq-mhz", "4600"},
+                 amdFactory, env) == 0);
+    CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "predict", "--core-vids", "1120,1130"},
+                 amdFactory, env) == 0);
+    CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "check-bios",
+                  "--cpu-brand", "Intel Core i9-10980XE", "--ecram45", "0x10"},
+                 amdFactory, env) == 0);
+    CHECK(runCmd({"r9-db-query", "intel-client", "--offline", "--sample-count", "5"},
+                 amdFactory, env) == 0);
+    CHECK(runCmd({"r9-bt-remote", "status"}, amdFactory, env) == 0);
+    CHECK(amdState->factoryCalls == callsAfterLive);
+    CHECK(amdState->msrReads == 0u && amdState->msrWrites == 0u && amdState->ioOps == 0u);
+
+    // 6. Positive check: GenuineIntel still succeeds on all 4 live D12 paths!
+    auto intelState = std::make_shared<MockHwState>();
+    intelState->cpuVendorMode = 2; // GenuineIntel
+    const BackendFactory intelFactory = makeMockFactory(intelState);
+    CHECK(runCmd({"r9-db-query", "intelvf", "--apply", "--virtual-clock", "--is-adl"},
+                 intelFactory, env) == 0);
+    CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "read-and-set", "--apply",
+                  "--target-freq-mhz", "4600", "--cores", "18"},
+                 intelFactory, env) == 0);
+    CHECK(runCmd({"r9-db-query", "hedt-query", "--mode", "check-bios", "--live-ec",
+                  "--mobo", "ROG RAMPAGE VI EXTREME ENCORE",
+                  "--cpu-brand", "Intel Core i9-10980XE"},
+                 intelFactory, env) == 0);
+    CHECK(runCmd({"r9-db-query", "intel-client", "--apply", "--virtual-clock", "--sample-count", "10"},
+                 intelFactory, env) == 0);
+}
+
 } // namespace
 
 int main() {
@@ -940,6 +1044,7 @@ int main() {
     testDbIntelClient();
     testBtStatusAndCodecRoundTrip();
     testBtSessionLifecycle();
+    testAmdHostRefusesIntelOnlyLivePaths();
 
     std::cout << "r9_d12_cli_test: PASS (" << gScenarios
               << " scenarios, " << gAssertions << " assertions)" << std::endl;

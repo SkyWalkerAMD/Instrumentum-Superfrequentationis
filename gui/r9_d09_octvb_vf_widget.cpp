@@ -67,6 +67,7 @@ QString errnoSummary(int err) {
     case EINVAL: return QStringLiteral("EINVAL (invalid parameter)");
     case EACCES: return QStringLiteral("EACCES (permission or OC gate blocked)");
     case EPERM: return QStringLiteral("EPERM (operation not permitted)");
+    case ENODEV: return QStringLiteral("ENODEV (Intel-only operation unsupported on non-Intel host)");
     case ENOTSUP: return QStringLiteral("ENOTSUP (unsupported on generation)");
     case ETIMEDOUT: return QStringLiteral("ETIMEDOUT (mailbox timeout)");
     case ECANCELED: return QStringLiteral("ECANCELED (cancelled)");
@@ -201,6 +202,7 @@ R9D09OctvbVfPanel::R9D09OctvbVfPanel(const R9PanelLiveContext &ctx, QWidget *par
       suppressDialogs_(ctx.suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")),
       defaultConfirmWhenSuppressed_(true),
       lastError_(false),
+      lastErrorCode_(0),
       octvbEntries_(),
       lastBoostPlan_(),
       vfPoints_(),
@@ -964,17 +966,36 @@ QWidget *R9D09OctvbVfPanel::buildOcGateTab() {
 // Validation & Parsing Helpers
 // ============================================================================
 
-void R9D09OctvbVfPanel::setStatus(const QString &text, bool isError) {
+void R9D09OctvbVfPanel::setStatus(const QString &text, bool isError, int errorCode) {
     lastError_ = isError;
+    lastErrorCode_ = isError ? errorCode : 0;
     r9SetStatusBanner(statusBanner_, text, isError);
 }
 
-bool R9D09OctvbVfPanel::requireLiveBus(const QString &operationName) {
-    if (ctx_.transports.hasLowLevel()) return true;
-    setStatus(QStringLiteral("%1 requires a live low-level bus (currently detached/offline).")
-                  .arg(operationName),
-              true);
-    return false;
+bool R9D09OctvbVfPanel::requireLiveBus(const QString &operationName, bool checkIntelHost) {
+    if (!ctx_.transports.hasLowLevel()) {
+        setStatus(QStringLiteral("%1 requires a live low-level bus (currently detached/offline).")
+                      .arg(operationName),
+                  true,
+                  -ENODEV);
+        return false;
+    }
+    if (checkIntelHost) {
+        std::string vendor;
+        const int cpuRc = core::r9RequireIntelLiveHost(ctx_.transports, &vendor);
+        if (cpuRc != 0) {
+            stopLiveTrace();
+            const QString hostTag = vendor.empty()
+                                        ? QStringLiteral("non-Intel")
+                                        : QString::fromStdString(vendor);
+            setStatus(QStringLiteral("%1 refused: Intel-only operation unsupported on %2 host (-ENODEV).")
+                          .arg(operationName, hostTag),
+                      true,
+                      cpuRc);
+            return false;
+        }
+    }
+    return true;
 }
 
 bool R9D09OctvbVfPanel::parseCoreIds(std::vector<std::uint32_t> &out, QString &errorOut) const {
@@ -1177,7 +1198,7 @@ bool R9D09OctvbVfPanel::writeOctvb() {
         setStatus(QStringLiteral("octvb-write validation error: %1").arg(err), true);
         return false;
     }
-    if (!requireLiveBus(QStringLiteral("octvb-write"))) return false;
+    if (!requireLiveBus(QStringLiteral("octvb-write"), false)) return false;
 
     const core::S05IntelGen gen = currentGen();
     const core::S05ExecutionMode mode = currentMode();
@@ -1201,10 +1222,11 @@ bool R9D09OctvbVfPanel::writeOctvb() {
         setStatus(QStringLiteral("octvb-write cancelled by user (0 hardware writes issued)."), false);
         return false;
     }
+    if (!requireLiveBus(QStringLiteral("octvb-write"))) return false;
 
     const int rc = core::s05WriteOctvb(*ctx_.transports.lowLevel, gen, selectorIdx, cu, coreIds, rows, mode);
     if (rc != 0) {
-        setStatus(QStringLiteral("octvb-write failed: %1").arg(errnoSummary(rc)), true);
+        setStatus(QStringLiteral("octvb-write failed: %1").arg(errnoSummary(rc)), true, rc);
         return false;
     }
 
@@ -1305,7 +1327,7 @@ bool R9D09OctvbVfPanel::applyOctvbBoost() {
         setStatus(QStringLiteral("octvb-boost validation error: %1").arg(err), true);
         return false;
     }
-    if (!requireLiveBus(QStringLiteral("octvb-boost"))) return false;
+    if (!requireLiveBus(QStringLiteral("octvb-boost"), false)) return false;
 
     const core::S05IntelGen gen = currentGen();
     const core::S05ExecutionMode mode = currentMode();
@@ -1330,6 +1352,7 @@ bool R9D09OctvbVfPanel::applyOctvbBoost() {
         setStatus(QStringLiteral("octvb-boost cancelled by user (0 hardware writes issued)."), false);
         return false;
     }
+    if (!requireLiveBus(QStringLiteral("octvb-boost"))) return false;
 
     // Apply boosted turbo ratio limits to hardware (matching cli/r9_d09_cmd.cpp).
     core::R8LowLevelBus &bus = *ctx_.transports.lowLevel;
@@ -1466,7 +1489,7 @@ bool R9D09OctvbVfPanel::writeVfPoint() {
         return false;
     }
 
-    if (!requireLiveBus(QStringLiteral("vf-write"))) return false;
+    if (!requireLiveBus(QStringLiteral("vf-write"), false)) return false;
 
     const int targetPt = (gen == core::S05IntelGen::NovaLake) ? uiRowIndex : (uiRowIndex + 1);
     const QString details = QStringLiteral(
@@ -1492,11 +1515,12 @@ bool R9D09OctvbVfPanel::writeVfPoint() {
         setStatus(QStringLiteral("vf-write cancelled by user (0 hardware writes issued)."), false);
         return false;
     }
+    if (!requireLiveBus(QStringLiteral("vf-write"))) return false;
 
     const int rc = core::s05WriteVfPointOffset(*ctx_.transports.lowLevel, gen, domain, coreOrTile,
                                                perCore, uiRowIndex, offsetMv, coreIds, mode);
     if (rc != 0) {
-        setStatus(QStringLiteral("vf-write failed: %1").arg(errnoSummary(rc)), true);
+        setStatus(QStringLiteral("vf-write failed: %1").arg(errnoSummary(rc)), true, rc);
         return false;
     }
 
@@ -1563,6 +1587,9 @@ bool R9D09OctvbVfPanel::readAcDcLoadline() {
 }
 
 bool R9D09OctvbVfPanel::computeDieSenseProposal() {
+    if (ctx_.transports.hasLowLevel() && !requireLiveBus(QStringLiteral("diesense-propose"))) {
+        return false;
+    }
     if (vfPoints_.empty()) {
         setStatus(QStringLiteral("diesense-propose requires V/F points (run Read V/F Points or Load Capture JSON first)."),
                   true);
@@ -1643,7 +1670,7 @@ bool R9D09OctvbVfPanel::runVfCurveSweep() {
         }
     }
 
-    if (!requireLiveBus(QStringLiteral("vf-curve"))) return false;
+    if (!requireLiveBus(QStringLiteral("vf-curve"), false)) return false;
 
     const core::S05IntelGen gen = currentGen();
     const core::S05ExecutionMode mode = currentMode();
@@ -1661,6 +1688,11 @@ bool R9D09OctvbVfPanel::runVfCurveSweep() {
                                 defaultConfirmWhenSuppressed_,
                                 confirmHook_)) {
         setStatus(QStringLiteral("vf-curve sweep cancelled by user (0 hardware writes issued)."), false);
+        return false;
+    }
+    if (!requireLiveBus(QStringLiteral("vf-curve"))) {
+        lastSweepResult_ = core::VfCurveSweepResult();
+        lastSweepResult_.error = lastErrorCode_;
         return false;
     }
 
@@ -1682,7 +1714,8 @@ bool R9D09OctvbVfPanel::runVfCurveSweep() {
         setStatus(QStringLiteral("vf-curve sweep ended with %1 (turboRestored=%2).")
                       .arg(errnoSummary(lastSweepResult_.error))
                       .arg(lastSweepResult_.turboLimitsRestored ? QStringLiteral("true") : QStringLiteral("false")),
-                  true);
+                  true,
+                  lastSweepResult_.error);
         return false;
     }
 
@@ -1732,7 +1765,10 @@ bool R9D09OctvbVfPanel::pollVfTraceOnce() {
     core::VfCurveSample sample;
     const int rc = traceSession_->step(*ctx_.transports.lowLevel, sample);
     if (rc != 0) {
-        setStatus(QStringLiteral("vf-trace poll failed: %1").arg(errnoSummary(rc)), true);
+        if (rc == -ENODEV) {
+            stopLiveTrace();
+        }
+        setStatus(QStringLiteral("vf-trace poll failed: %1").arg(errnoSummary(rc)), true, rc);
         return false;
     }
 
@@ -1798,7 +1834,12 @@ void R9D09OctvbVfPanel::clearTrace() {
 // ============================================================================
 
 bool R9D09OctvbVfPanel::readOcGate() {
-    if (!requireLiveBus(QStringLiteral("oc-gate"))) return false;
+    if (!requireLiveBus(QStringLiteral("oc-gate"))) {
+        if (lastErrorCode_ == -ENODEV) {
+            lastOcGate_ = core::OcGateStatus();
+        }
+        return false;
+    }
 
     core::R8LowLevelBus &bus = *ctx_.transports.lowLevel;
     std::uint32_t capid0B = 0u;

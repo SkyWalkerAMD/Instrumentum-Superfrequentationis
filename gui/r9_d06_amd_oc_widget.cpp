@@ -30,9 +30,13 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <cctype>
 #include <cerrno>
 #include <cmath>
+#include <cstdlib>
+#include <fstream>
 #include <limits>
+#include <set>
 #include <utility>
 
 namespace octool { namespace gui {
@@ -259,16 +263,26 @@ class GuiLiveBusAmdSmuAdapter final : public core::R8AmdSmuTransport {
 public:
     GuiLiveBusAmdSmuAdapter(std::shared_ptr<core::R8LowLevelBus> bus,
                             const core::R8AmdPlatformContext *ctx,
-                            core::R84S03Mode mode)
-        : bus_(std::move(bus)), ctx_(ctx), mode_(mode) {
+                            core::R84S03Mode mode,
+                            std::size_t flushWords = 4096u)
+        : bus_(std::move(bus)), ctx_(ctx), mode_(mode), flushWords_(flushWords) {
         if (bus_) {
             inner_.reset(new core::R8LiveAmdSmuTransport(
-                *bus_, ctx_ ? *ctx_ : core::R8AmdPlatformContext(), mode_));
+                *bus_, ctx_ ? *ctx_ : core::R8AmdPlatformContext(), mode_, flushWords_));
         }
     }
 
-    void syncContext(const core::R8AmdPlatformContext &ctx, core::R84S03Mode mode) {
+    void syncContext(const core::R8AmdPlatformContext &ctx,
+                     core::R84S03Mode mode,
+                     std::size_t flushWords) {
         mode_ = mode;
+        if (flushWords > 0u && flushWords != flushWords_) {
+            flushWords_ = flushWords;
+            if (bus_) {
+                inner_.reset(new core::R8LiveAmdSmuTransport(*bus_, ctx, mode_, flushWords_));
+                return;
+            }
+        }
         if (inner_) {
             inner_->setPlatformContext(ctx);
             inner_->setMode(mode);
@@ -364,8 +378,169 @@ private:
     std::shared_ptr<core::R8LowLevelBus> bus_;
     const core::R8AmdPlatformContext *ctx_;
     core::R84S03Mode mode_;
+    std::size_t flushWords_;
     std::unique_ptr<core::R8LiveAmdSmuTransport> inner_;
 };
+
+std::string trimStdAscii(const std::string &s) {
+    std::size_t b = 0;
+    while (b < s.size() && std::isspace(static_cast<unsigned char>(s[b])) != 0) ++b;
+    std::size_t e = s.size();
+    while (e > b && std::isspace(static_cast<unsigned char>(s[e - 1u])) != 0) --e;
+    return s.substr(b, e - b);
+}
+
+bool parseUInt64Decimal(const std::string &text, std::uint64_t &out, std::uint64_t maxVal) {
+    out = 0;
+    const std::string t = trimStdAscii(text);
+    if (t.empty() || t[0] == '-' || t[0] == '+') return false;
+    for (std::size_t i = 0; i < t.size(); ++i) {
+        if (std::isdigit(static_cast<unsigned char>(t[i])) == 0) return false;
+    }
+    errno = 0;
+    char *endPtr = nullptr;
+    const unsigned long long v = std::strtoull(t.c_str(), &endPtr, 10);
+    if (errno == ERANGE || !endPtr || *endPtr != '\0' ||
+        static_cast<std::uint64_t>(v) > maxVal) {
+        return false;
+    }
+    out = static_cast<std::uint64_t>(v);
+    return true;
+}
+
+bool parseIntDecimal(const std::string &text, int &out) {
+    out = 0;
+    const std::string t = trimStdAscii(text);
+    if (t.empty()) return false;
+    std::size_t start = (t[0] == '-' || t[0] == '+') ? 1u : 0u;
+    if (start >= t.size()) return false;
+    for (std::size_t i = start; i < t.size(); ++i) {
+        if (std::isdigit(static_cast<unsigned char>(t[i])) == 0) return false;
+    }
+    errno = 0;
+    char *endPtr = nullptr;
+    const long long v = std::strtoll(t.c_str(), &endPtr, 10);
+    if (errno == ERANGE || !endPtr || *endPtr != '\0' ||
+        v < -1000000LL || v > 1000000LL) {
+        return false;
+    }
+    out = static_cast<int>(v);
+    return true;
+}
+
+bool parseLinuxCpuList(const std::string &text, std::set<unsigned> &cpusOut) {
+    cpusOut.clear();
+    const std::string t = trimStdAscii(text);
+    if (t.empty()) return false;
+    std::size_t pos = 0;
+    while (pos <= t.size()) {
+        const std::size_t comma = t.find(',', pos);
+        const std::string tok = trimStdAscii(
+            (comma == std::string::npos) ? t.substr(pos) : t.substr(pos, comma - pos));
+        if (tok.empty()) return false;
+        const std::size_t dash = tok.find('-');
+        if (dash == std::string::npos) {
+            std::uint64_t id = 0;
+            if (!parseUInt64Decimal(tok, id, 4095u)) return false;
+            cpusOut.insert(static_cast<unsigned>(id));
+        } else {
+            std::uint64_t lo = 0, hi = 0;
+            if (!parseUInt64Decimal(tok.substr(0u, dash), lo, 4095u) ||
+                !parseUInt64Decimal(tok.substr(dash + 1u), hi, 4095u) ||
+                lo > hi) {
+                return false;
+            }
+            for (std::uint64_t id = lo; id <= hi; ++id) {
+                cpusOut.insert(static_cast<unsigned>(id));
+            }
+        }
+        if (comma == std::string::npos) break;
+        pos = comma + 1u;
+    }
+    return !cpusOut.empty();
+}
+
+bool readLinuxIntFile(const std::string &path, int &valOut) {
+    valOut = 0;
+    std::ifstream ifs(path.c_str());
+    if (!ifs) return false;
+    std::string line;
+    if (!std::getline(ifs, line)) return false;
+    return parseIntDecimal(line, valOut);
+}
+
+bool readLinuxCpuTopology(const std::string &sysCpuRoot,
+                          unsigned &logicalCpusOut,
+                          unsigned &physicalCoresOut) {
+    logicalCpusOut = 0u;
+    physicalCoresOut = 0u;
+    std::ifstream onlineIfs((sysCpuRoot + "/online").c_str());
+    if (!onlineIfs) return false;
+    std::string onlineLine;
+    if (!std::getline(onlineIfs, onlineLine)) return false;
+
+    std::set<unsigned> onlineCpus;
+    if (!parseLinuxCpuList(onlineLine, onlineCpus)) return false;
+    logicalCpusOut = static_cast<unsigned>(onlineCpus.size());
+
+    std::set<std::pair<int, std::pair<int, int> > > uniqueCores;
+    for (std::set<unsigned>::const_iterator it = onlineCpus.begin();
+         it != onlineCpus.end(); ++it) {
+        const std::string topoBase =
+            sysCpuRoot + "/cpu" + std::to_string(*it) + "/topology/";
+        int pkgId = 0;
+        int coreId = 0;
+        if (readLinuxIntFile(topoBase + "physical_package_id", pkgId) &&
+            readLinuxIntFile(topoBase + "core_id", coreId)) {
+            int dieId = 0;
+            (void)readLinuxIntFile(topoBase + "die_id", dieId);
+            uniqueCores.insert(std::make_pair(pkgId, std::make_pair(dieId, coreId)));
+        }
+    }
+    physicalCoresOut = uniqueCores.empty()
+        ? logicalCpusOut
+        : static_cast<unsigned>(uniqueCores.size());
+    return true;
+}
+
+// Resolves FCH SMBus transport for TR5 fallback (tr5_mb):
+// - Prefers existing `bundle.amdFchSmb`, then lazily discovers AMD FCH SMBus via
+//   `core::ensureAmdFchSmb(bundle)`.
+// - NEVER falls back to live Intel PCH SMBus (`0xefa0`, `bundle.mbSmbConcrete != nullptr`)
+//   on an AMD host!
+// - Falls back to `bundle.mbSmb` / `bundle.ecSmbus` ONLY on mock or non-AMD hosts.
+core::R8SmbusI2cTransport *resolveTr5FchSmb(core::R9LiveTransportBundle &bundle,
+                                           bool isAmdCtx,
+                                           int *errOut = nullptr) {
+    if (errOut) *errOut = 0;
+    if (bundle.amdFchSmb) {
+        return bundle.amdFchSmb.get();
+    }
+    int fchErr = 0;
+    if (core::ensureAmdFchSmb(bundle, &fchErr) && bundle.amdFchSmb) {
+        return bundle.amdFchSmb.get();
+    }
+    bool isAmdPciHost = false;
+    if (bundle.lowLevel) {
+        std::uint32_t hostPciId = 0u;
+        if (bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, hostPciId) == 0 &&
+            (hostPciId & 0xffffu) == 0x1022u) {
+            isAmdPciHost = true;
+        }
+    }
+    if ((isAmdPciHost || isAmdCtx) && bundle.mbSmbConcrete) {
+        if (errOut) *errOut = (fchErr != 0) ? fchErr : -ENODEV;
+        return nullptr;
+    }
+    if (bundle.mbSmb) {
+        return bundle.mbSmb.get();
+    }
+    if (bundle.ecSmbus) {
+        return bundle.ecSmbus.get();
+    }
+    if (errOut) *errOut = (fchErr != 0) ? fchErr : -ENODEV;
+    return nullptr;
+}
 
 const char *graniteClassLabel(core::GranitePmWordClass cls) {
     switch (cls) {
@@ -522,6 +697,11 @@ void R9D06AmdOcPanel::setExecutionMode(core::R84S03Mode mode) {
     }
 }
 
+void R9D06AmdOcPanel::setLinuxSysCpuRoot(const QString &path) {
+    hasLinuxSysCpuRootOverride_ = true;
+    linuxSysCpuRootOverride_ = path.toStdString();
+}
+
 core::R84S03Mode R9D06AmdOcPanel::executionMode() const {
     if (modeCombo_ && modeCombo_->currentIndex() == 1) {
         return core::R84S03Mode::FaithfulElfReplay;
@@ -541,10 +721,15 @@ QString R9D06AmdOcPanel::statusText() const {
 
 core::R8AmdSmuTransport &R9D06AmdOcPanel::activeSmu() {
     if (injectedSmu_) return *injectedSmu_;
+    const std::size_t flushWords = cfFlushX3dWordsSpin_
+        ? static_cast<std::size_t>(cfFlushX3dWordsSpin_->value())
+        : 4096u;
     if (!busSmu_) {
-        busSmu_.reset(new GuiLiveBusAmdSmuAdapter(ctx_.transports.lowLevel, &platformCtx_, executionMode()));
+        busSmu_.reset(new GuiLiveBusAmdSmuAdapter(
+            ctx_.transports.lowLevel, &platformCtx_, executionMode(), flushWords));
     } else {
-        static_cast<GuiLiveBusAmdSmuAdapter *>(busSmu_.get())->syncContext(platformCtx_, executionMode());
+        static_cast<GuiLiveBusAmdSmuAdapter *>(busSmu_.get())->syncContext(
+            platformCtx_, executionMode(), flushWords);
     }
     return *busSmu_;
 }
@@ -567,7 +752,8 @@ void R9D06AmdOcPanel::updateTransportBadge() {
     if (!transportBadge_) return;
     const QString busStr = ctx_.transports.hasLowLevel() ? QStringLiteral("Bus:Live") : QStringLiteral("Bus:Offline");
     const QString ecStr = ctx_.hasEc() ? QStringLiteral("EC:OK") : QStringLiteral("EC:--");
-    const QString smbStr = (ctx_.hasMbSmb() || ctx_.hasEcSmbus()) ? QStringLiteral("SMB:OK") : QStringLiteral("SMB:--");
+    const QString smbStr = (ctx_.hasMbSmb() || ctx_.hasEcSmbus() || static_cast<bool>(ctx_.transports.amdFchSmb))
+                               ? QStringLiteral("SMB:OK") : QStringLiteral("SMB:--");
     const QString smuStr = injectedSmu_ ? QStringLiteral("SMU:Injected")
                          : (ctx_.transports.hasLowLevel() ? QStringLiteral("SMU:SMN") : QStringLiteral("SMU:--"));
     transportBadge_->setText(QStringLiteral("%1 | %2 | %3 | %4").arg(busStr, ecStr, smbStr, smuStr));
@@ -706,6 +892,21 @@ void R9D06AmdOcPanel::syncPlatformContextToUi() {
     detectPhysicalCoresSpin_->setValue(static_cast<int>(platformCtx_.physicalCores));
     detectCcxCountSpin_->setValue(static_cast<int>(platformCtx_.ccxCount));
     detectBrandEdit_->setText(QString::fromStdString(platformCtx_.cpuBrand));
+    const bool isZen5 = isZen5PlatformContext(platformCtx_);
+    if (cppcOfflineZen5Check_) cppcOfflineZen5Check_->setChecked(isZen5);
+    if (amdVfOfflineZen5Check_) amdVfOfflineZen5Check_->setChecked(isZen5);
+    if (cfFlushX3dWordsSpin_) {
+        const std::size_t recWords = core::recommendedFlushCacheX3dWords(platformCtx_);
+        cfFlushX3dWordsSpin_->setValue(static_cast<int>(recWords));
+        if (cfFlushX3dLbl_) {
+            const double mib = (static_cast<double>(recWords) * 8.0) / (1024.0 * 1024.0);
+            cfFlushX3dLbl_->setText(
+                QStringLiteral("X3D Flush: recommended %1 words (%2 MiB, dualX3d=%3)")
+                    .arg(static_cast<qulonglong>(recWords))
+                    .arg(mib, 0, 'f', 1)
+                    .arg(platformCtx_.isDualX3d ? QStringLiteral("true") : QStringLiteral("false")));
+        }
+    }
 }
 
 bool R9D06AmdOcPanel::probePlatformLive() {
@@ -718,6 +919,32 @@ bool R9D06AmdOcPanel::probePlatformLive() {
     if (rc != 0) {
         setStatus(QStringLiteral("PCI 00:00.0 platform probe failed (errno=%1).").arg(rc), rc);
         return false;
+    }
+    // Wire Linux /sys/devices/system/cpu topology (1:1 with cli/r9_d06_cmd.cpp detect)
+    // when running on live Linux hardware or an explicit test sysfs root override.
+    std::string sysCpuRoot;
+    if (hasLinuxSysCpuRootOverride_) {
+        sysCpuRoot = linuxSysCpuRootOverride_;
+    } else {
+#ifdef __linux__
+        if (ctx_.hasLiveHardware()) {
+            sysCpuRoot = "/sys/devices/system/cpu";
+        }
+#endif
+    }
+    if (!sysCpuRoot.empty()) {
+        unsigned osLogical = 0u;
+        unsigned osPhysical = 0u;
+        if (readLinuxCpuTopology(sysCpuRoot, osLogical, osPhysical) && osLogical > 0u) {
+            detected.logicalCpus = osLogical;
+            detected.physicalCores = (osPhysical > 0u) ? osPhysical : osLogical;
+            const bool eightCoreCcx = detected.isGranite || detected.isRaphael || detected.isShimada ||
+                                      detected.isStrixHalo || detected.isGpt || detected.isPhoenix ||
+                                      detected.familyType >= 0x19u;
+            detected.ccxCount = eightCoreCcx
+                ? std::max(1u, (detected.physicalCores + 7u) / 8u)
+                : std::max(1u, (detected.physicalCores + 3u) / 4u);
+        }
     }
     // Preserve CPUID-detected logicalCpus/physicalCores/ccxCount/cpuBrand/isGranite/isShimada/isDualX3d;
     // only retain user-entered brand text when CPUID brand leaves were unavailable.
@@ -796,8 +1023,60 @@ void R9D06AmdOcPanel::auditLaunchSlots() {
            << QStringLiteral("false")
            << QStringLiteral("isKnownRaphaelBrandSku");
     setTableRow(detectTable_, 8, skuRow);
+
+    const bool granSku = core::isKnownGraniteBrandSku(platformCtx_.cpuBrand);
+    QStringList granRow;
+    granRow << QStringLiteral("granite_sku_match")
+            << QString::fromStdString(platformCtx_.cpuBrand)
+            << QStringLiteral("-")
+            << (granSku ? QStringLiteral("true") : QStringLiteral("false"))
+            << QStringLiteral("false")
+            << QStringLiteral("isKnownGraniteBrandSku");
+    setTableRow(detectTable_, 9, granRow);
+
+    const qulonglong l3PerCcdMib =
+        static_cast<qulonglong>(platformCtx_.l3PerCcdBytes / (UINT64_C(1024) * UINT64_C(1024)));
+    const qulonglong l3TotalMib =
+        static_cast<qulonglong>(platformCtx_.l3TotalBytes / (UINT64_C(1024) * UINT64_C(1024)));
+
+    QStringList l3CcdRow;
+    l3CcdRow << QStringLiteral("L3 per CCD")
+             << QStringLiteral("%1 MiB").arg(l3PerCcdMib)
+             << QStringLiteral("-")
+             << QString::number(static_cast<qulonglong>(platformCtx_.l3PerCcdBytes))
+             << QStringLiteral("false")
+             << QStringLiteral("CPUID 0x8000001D per-CCD L3 cache (bytes)");
+    setTableRow(detectTable_, 10, l3CcdRow);
+
+    QStringList l3TotRow;
+    l3TotRow << QStringLiteral("Total L3 (MiB)")
+             << QStringLiteral("%1 MiB").arg(l3TotalMib)
+             << QStringLiteral("-")
+             << QString::number(static_cast<qulonglong>(platformCtx_.l3TotalBytes))
+             << QStringLiteral("false")
+             << QStringLiteral("Aggregate L3 across detected CCDs (bytes)");
+    setTableRow(detectTable_, 11, l3TotRow);
+
+    QStringList x3dRow;
+    x3dRow << QStringLiteral("is_x3d")
+           << QStringLiteral("3D V-Cache (>=96 MiB/CCD)")
+           << QStringLiteral("-")
+           << (platformCtx_.isX3d ? QStringLiteral("true") : QStringLiteral("false"))
+           << QStringLiteral("false")
+           << QStringLiteral("l3_per_ccd_bytes >= 96 MiB");
+    setTableRow(detectTable_, 12, x3dRow);
+
+    QStringList dualX3dRow;
+    dualX3dRow << QStringLiteral("is_dual_x3d")
+               << QStringLiteral("Dual 3D V-Cache (>=2 CCDs x 96 MiB)")
+               << QStringLiteral("-")
+               << (platformCtx_.isDualX3d ? QStringLiteral("true") : QStringLiteral("false"))
+               << QStringLiteral("false")
+               << QStringLiteral("ccx_count >= 2 && l3_per_ccd_bytes >= 96 MiB");
+    setTableRow(detectTable_, 13, dualX3dRow);
+
     updateAmdVfDispatchInfo();
-    setStatus(QStringLiteral("Audited all 8 MainWindow S03 launch slots."), 0);
+    setStatus(QStringLiteral("Audited all 8 MainWindow S03 launch slots + SKU/L3/X3D traits."), 0);
 }
 
 // ============================================================================
@@ -1201,6 +1480,23 @@ QWidget *R9D06AmdOcPanel::buildCpuFunctionsTab() {
         headers << QStringLiteral("MSR") << QStringLiteral("Value (64-bit Hex)") << QStringLiteral("Notes");
         cfPerfBiasTable_ = makeReadOnlyTable(headers, QStringLiteral("r9D06CfPerfBiasTable"), w);
         v->addWidget(cfPerfBiasTable_, 1);
+
+        auto *flushBox = new QGroupBox(QStringLiteral("Standalone X3D L3 Cache Flush (flush_cache_x3d / --flush-words)"), w);
+        auto *fh = new QHBoxLayout(flushBox);
+        cfFlushX3dWordsSpin_ = new QSpinBox(flushBox);
+        cfFlushX3dWordsSpin_->setObjectName(QStringLiteral("r9D06CfFlushX3dWordsSpin"));
+        cfFlushX3dWordsSpin_->setRange(1, static_cast<int>(core::kAmdX3dFlushSafeMaxWords));
+        cfFlushX3dWordsSpin_->setValue(static_cast<int>(core::recommendedFlushCacheX3dWords(platformCtx_)));
+        cfFlushX3dBtn_ = new QPushButton(QStringLiteral("Flush X3D Cache"), flushBox);
+        cfFlushX3dBtn_->setObjectName(QStringLiteral("r9D06CfFlushX3dBtn"));
+        cfFlushX3dLbl_ = new QLabel(QStringLiteral("X3D Flush: ready"), flushBox);
+        cfFlushX3dLbl_->setObjectName(QStringLiteral("r9D06CfFlushX3dLbl"));
+        fh->addWidget(new QLabel(QStringLiteral("Flush Words (uint64):"), flushBox));
+        fh->addWidget(cfFlushX3dWordsSpin_);
+        fh->addWidget(cfFlushX3dBtn_);
+        fh->addWidget(cfFlushX3dLbl_, 1);
+        v->addWidget(flushBox);
+
         cpuFuncSubTabs_->addTab(w, QStringLiteral("Perf Bias (16)"));
     }
 
@@ -1345,6 +1641,7 @@ QWidget *R9D06AmdOcPanel::buildCpuFunctionsTab() {
     connect(cfHotkeyBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::triggerCpuFuncHotkey);
     connect(cfPerfBiasPreviewBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::previewCpuFuncPerfBias);
     connect(cfPerfBiasApplyBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncPerfBias);
+    connect(cfFlushX3dBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::flushCpuFuncX3dCache);
     connect(cfApplySkewBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncSkewRatios);
     connect(cfApplyCcxProfileBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::applyCpuFuncCcxProfile);
     connect(cfBclkReadBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::readCpuFuncFchBclk);
@@ -1693,6 +1990,37 @@ bool R9D06AmdOcPanel::applyCpuFuncPerfBias() {
     return true;
 }
 
+bool R9D06AmdOcPanel::flushCpuFuncX3dCache() {
+    if (!cfFlushX3dWordsSpin_) {
+        setStatus(QStringLiteral("X3D cache flush control unavailable."), -EINVAL);
+        return false;
+    }
+    const std::size_t words = static_cast<std::size_t>(cfFlushX3dWordsSpin_->value());
+    std::int32_t checksum = 0;
+    const int rc = core::flushCacheX3dBounded(words, executionMode(), checksum);
+    if (rc != 0) {
+        setStatus(QStringLiteral("X3D cache flush failed (words=%1, errno=%2).")
+                      .arg(static_cast<qulonglong>(words)).arg(rc),
+                  rc);
+        return false;
+    }
+    const double mib = (static_cast<double>(words) * 8.0) / (1024.0 * 1024.0);
+    const QString chkHex = formatHex(static_cast<std::uint32_t>(checksum), 8);
+    if (cfFlushX3dLbl_) {
+        cfFlushX3dLbl_->setText(
+            QStringLiteral("Flushed %1 words (%2 MiB) | checksum=%3")
+                .arg(static_cast<qulonglong>(words))
+                .arg(mib, 0, 'f', 2)
+                .arg(chkHex));
+    }
+    setStatus(QStringLiteral("Flushed X3D cache: %1 words (%2 MiB), checksum=%3.")
+                  .arg(static_cast<qulonglong>(words))
+                  .arg(mib, 0, 'f', 2)
+                  .arg(chkHex),
+              0);
+    return true;
+}
+
 bool R9D06AmdOcPanel::applyCpuFuncSkewRatios() {
     syncPlatformContextFromUi();
     std::array<int, 4> quads{{0, 0, 0, 0}};
@@ -1990,27 +2318,47 @@ QWidget *R9D06AmdOcPanel::buildPercoreCppcTab() {
     cppcP0MsrEdit_->setObjectName(QStringLiteral("r9D06CppcP0MsrEdit"));
     cppcReqMsrEdit_ = new QLineEdit(QStringLiteral("0x00a6a6c8"), offBox);
     cppcReqMsrEdit_->setObjectName(QStringLiteral("r9D06CppcReqMsrEdit"));
+    cppcOfflineZen5Check_ = new QCheckBox(QStringLiteral("Zen 5 / Granite (--zen5)"), offBox);
+    cppcOfflineZen5Check_->setObjectName(QStringLiteral("r9D06CppcOfflineZen5Check"));
+    cppcOfflineZen5Check_->setChecked(false);
     cppcDecodeOfflineBtn_ = new QPushButton(QStringLiteral("Decode Offline MSRs"), offBox);
     cppcDecodeOfflineBtn_->setObjectName(QStringLiteral("r9D06CppcDecodeOfflineBtn"));
     oh->addWidget(new QLabel(QStringLiteral("0xC0010064:"), offBox)); oh->addWidget(cppcP0MsrEdit_);
     oh->addWidget(new QLabel(QStringLiteral("0xC00102B3:"), offBox)); oh->addWidget(cppcReqMsrEdit_);
+    oh->addWidget(cppcOfflineZen5Check_);
     oh->addWidget(cppcDecodeOfflineBtn_);
     layout->addWidget(offBox);
 
     auto *wrBox = new QGroupBox(QStringLiteral("Write Per-Core CPPC Request (MSR 0xC00102B3)"), page);
     auto *wg = new QGridLayout(wrBox);
+    cppcUpdateMaxPerfCheck_ = new QCheckBox(QStringLiteral("Update MaxPerf"), wrBox);
+    cppcUpdateMaxPerfCheck_->setObjectName(QStringLiteral("r9D06CppcUpdateMaxPerfCheck"));
+    cppcUpdateMaxPerfCheck_->setChecked(true);
+    cppcUseTargetMhzCheck_ = new QCheckBox(QStringLiteral("Use Target MHz -> MaxPerf"), wrBox);
+    cppcUseTargetMhzCheck_->setObjectName(QStringLiteral("r9D06CppcUseTargetMhzCheck"));
+    cppcUseTargetMhzCheck_->setChecked(false);
+    cppcUpdateNomPerfCheck_ = new QCheckBox(QStringLiteral("Update NomPerf"), wrBox);
+    cppcUpdateNomPerfCheck_->setObjectName(QStringLiteral("r9D06CppcUpdateNomPerfCheck"));
+    cppcUpdateNomPerfCheck_->setChecked(true);
+    cppcUpdateDesPerfCheck_ = new QCheckBox(QStringLiteral("Update DesPerf"), wrBox);
+    cppcUpdateDesPerfCheck_->setObjectName(QStringLiteral("r9D06CppcUpdateDesPerfCheck"));
+    cppcUpdateDesPerfCheck_->setChecked(true);
+    cppcUpdateEppCheck_ = new QCheckBox(QStringLiteral("Update EPP"), wrBox);
+    cppcUpdateEppCheck_->setObjectName(QStringLiteral("r9D06CppcUpdateEppCheck"));
+    cppcUpdateEppCheck_->setChecked(true);
+
     cppcTargetMhzSpin_ = new QSpinBox(wrBox); cppcTargetMhzSpin_->setObjectName(QStringLiteral("r9D06CppcTargetMhzSpin")); cppcTargetMhzSpin_->setRange(0, 10000); cppcTargetMhzSpin_->setValue(4500);
     cppcMaxPerfSpin_ = new QSpinBox(wrBox); cppcMaxPerfSpin_->setObjectName(QStringLiteral("r9D06CppcMaxPerfSpin")); cppcMaxPerfSpin_->setRange(0, 255); cppcMaxPerfSpin_->setValue(200);
     cppcNomPerfSpin_ = new QSpinBox(wrBox); cppcNomPerfSpin_->setObjectName(QStringLiteral("r9D06CppcNomPerfSpin")); cppcNomPerfSpin_->setRange(0, 255); cppcNomPerfSpin_->setValue(166);
     cppcDesPerfSpin_ = new QSpinBox(wrBox); cppcDesPerfSpin_->setObjectName(QStringLiteral("r9D06CppcDesPerfSpin")); cppcDesPerfSpin_->setRange(0, 255); cppcDesPerfSpin_->setValue(166);
     cppcEppSpin_ = new QSpinBox(wrBox); cppcEppSpin_->setObjectName(QStringLiteral("r9D06CppcEppSpin")); cppcEppSpin_->setRange(0, 255); cppcEppSpin_->setValue(0);
     cppcWriteBtn_ = new QPushButton(QStringLiteral("Write CPPC MSR 0xC00102B3"), wrBox); cppcWriteBtn_->setObjectName(QStringLiteral("r9D06CppcWriteBtn"));
-    wg->addWidget(new QLabel(QStringLiteral("Target MHz (0=raw maxPerf):"), wrBox), 0, 0); wg->addWidget(cppcTargetMhzSpin_, 0, 1);
-    wg->addWidget(new QLabel(QStringLiteral("MaxPerf:"), wrBox), 0, 2); wg->addWidget(cppcMaxPerfSpin_, 0, 3);
-    wg->addWidget(new QLabel(QStringLiteral("NomPerf:"), wrBox), 1, 0); wg->addWidget(cppcNomPerfSpin_, 1, 1);
-    wg->addWidget(new QLabel(QStringLiteral("DesPerf:"), wrBox), 1, 2); wg->addWidget(cppcDesPerfSpin_, 1, 3);
-    wg->addWidget(new QLabel(QStringLiteral("EPP:"), wrBox), 1, 4); wg->addWidget(cppcEppSpin_, 1, 5);
+    wg->addWidget(cppcUseTargetMhzCheck_, 0, 0); wg->addWidget(cppcTargetMhzSpin_, 0, 1);
+    wg->addWidget(cppcUpdateMaxPerfCheck_, 0, 2); wg->addWidget(cppcMaxPerfSpin_, 0, 3);
     wg->addWidget(cppcWriteBtn_, 0, 4, 1, 2);
+    wg->addWidget(cppcUpdateNomPerfCheck_, 1, 0); wg->addWidget(cppcNomPerfSpin_, 1, 1);
+    wg->addWidget(cppcUpdateDesPerfCheck_, 1, 2); wg->addWidget(cppcDesPerfSpin_, 1, 3);
+    wg->addWidget(cppcUpdateEppCheck_, 1, 4); wg->addWidget(cppcEppSpin_, 1, 5);
     layout->addWidget(wrBox);
 
     cppcReadoutLbl_ = new QLabel(QStringLiteral("CPPC State: not read yet."), page);
@@ -2024,7 +2372,24 @@ QWidget *R9D06AmdOcPanel::buildPercoreCppcTab() {
     connect(cppcReadBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::readPercoreCppcLive);
     connect(cppcDecodeOfflineBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::decodePercoreCppcOffline);
     connect(cppcWriteBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::writePercoreCppcLive);
+    connect(cppcUpdateMaxPerfCheck_, &QCheckBox::toggled, this, &R9D06AmdOcPanel::updateCppcWriteFieldStates);
+    connect(cppcUseTargetMhzCheck_, &QCheckBox::toggled, this, &R9D06AmdOcPanel::updateCppcWriteFieldStates);
+    connect(cppcUpdateNomPerfCheck_, &QCheckBox::toggled, this, &R9D06AmdOcPanel::updateCppcWriteFieldStates);
+    connect(cppcUpdateDesPerfCheck_, &QCheckBox::toggled, this, &R9D06AmdOcPanel::updateCppcWriteFieldStates);
+    connect(cppcUpdateEppCheck_, &QCheckBox::toggled, this, &R9D06AmdOcPanel::updateCppcWriteFieldStates);
+    updateCppcWriteFieldStates();
     return page;
+}
+
+void R9D06AmdOcPanel::updateCppcWriteFieldStates() {
+    const bool updMax = cppcUpdateMaxPerfCheck_ && cppcUpdateMaxPerfCheck_->isChecked();
+    const bool useMhz = updMax && cppcUseTargetMhzCheck_ && cppcUseTargetMhzCheck_->isChecked();
+    if (cppcUseTargetMhzCheck_) cppcUseTargetMhzCheck_->setEnabled(updMax);
+    if (cppcTargetMhzSpin_) cppcTargetMhzSpin_->setEnabled(useMhz);
+    if (cppcMaxPerfSpin_) cppcMaxPerfSpin_->setEnabled(updMax && !useMhz);
+    if (cppcNomPerfSpin_) cppcNomPerfSpin_->setEnabled(cppcUpdateNomPerfCheck_ && cppcUpdateNomPerfCheck_->isChecked());
+    if (cppcDesPerfSpin_) cppcDesPerfSpin_->setEnabled(cppcUpdateDesPerfCheck_ && cppcUpdateDesPerfCheck_->isChecked());
+    if (cppcEppSpin_) cppcEppSpin_->setEnabled(cppcUpdateEppCheck_ && cppcUpdateEppCheck_->isChecked());
 }
 
 bool R9D06AmdOcPanel::readPercoreCppcLive() {
@@ -2063,7 +2428,9 @@ bool R9D06AmdOcPanel::decodePercoreCppcOffline() {
         setStatus(QStringLiteral("Invalid offline hex MSR value."), -EINVAL);
         return false;
     }
-    const bool isZen5 = isZen5PlatformContext(platformCtx_);
+    const bool isZen5 = cppcOfflineZen5Check_
+        ? cppcOfflineZen5Check_->isChecked()
+        : isZen5PlatformContext(platformCtx_);
     core::PercoreCppcState st;
     const int rc = core::decodePState0FreqMhz(p0Raw, executionMode(), st.p0FreqMhz,
                                               &st.dfsEq9BugWitnessed, isZen5);
@@ -2089,11 +2456,15 @@ bool R9D06AmdOcPanel::decodePercoreCppcOffline() {
     st.freqMhz = static_cast<std::uint32_t>((scaled / 25u) * 25u);
     lastCppc_ = st;
     cppcReadoutLbl_->setText(
-        QStringLiteral("Offline Decode | P0=%1 MHz | CPPC Max=%2 MHz | max=%3 nom=%4 des=%5 epp=%6 | dfs9Bug=%7")
+        QStringLiteral("Offline Decode (%1) | P0=%2 MHz | CPPC Max=%3 MHz | max=%4 nom=%5 des=%6 epp=%7 | dfs9Bug=%8")
+            .arg(isZen5 ? QStringLiteral("Zen5") : QStringLiteral("pre-Zen5"))
             .arg(st.p0FreqMhz).arg(st.freqMhz)
             .arg(st.maxPerf).arg(st.nomPerf).arg(st.desPerf).arg(st.epp)
             .arg(st.dfsEq9BugWitnessed ? QStringLiteral("true") : QStringLiteral("false")));
-    setStatus(QStringLiteral("Decoded offline CPPC MSRs: P0=%1 MHz, CPPC=%2 MHz.").arg(st.p0FreqMhz).arg(st.freqMhz), 0);
+    setStatus(QStringLiteral("Decoded offline CPPC MSRs (%1): P0=%2 MHz, CPPC=%3 MHz.")
+                  .arg(isZen5 ? QStringLiteral("Zen5") : QStringLiteral("pre-Zen5"))
+                  .arg(st.p0FreqMhz).arg(st.freqMhz),
+              0);
     return true;
 }
 
@@ -2104,18 +2475,43 @@ bool R9D06AmdOcPanel::writePercoreCppcLive() {
     }
     const unsigned cpu = static_cast<unsigned>(cppcCpuSpin_->value());
     core::PercoreCppcState req;
-    req.freqMhz = static_cast<std::uint32_t>(cppcTargetMhzSpin_->value());
+    req.hasMaxPerf = cppcUpdateMaxPerfCheck_ ? cppcUpdateMaxPerfCheck_->isChecked() : true;
+    req.hasNomPerf = cppcUpdateNomPerfCheck_ ? cppcUpdateNomPerfCheck_->isChecked() : true;
+    req.hasDesPerf = cppcUpdateDesPerfCheck_ ? cppcUpdateDesPerfCheck_->isChecked() : true;
+    req.hasEpp = cppcUpdateEppCheck_ ? cppcUpdateEppCheck_->isChecked() : true;
+    if (!req.hasMaxPerf && !req.hasNomPerf && !req.hasDesPerf && !req.hasEpp) {
+        setStatus(QStringLiteral("Select at least one CPPC field to update (MaxPerf, NomPerf, DesPerf, or EPP)."), -EINVAL);
+        return false;
+    }
+    const bool useTargetMhz = req.hasMaxPerf && cppcUseTargetMhzCheck_ && cppcUseTargetMhzCheck_->isChecked();
+    if (useTargetMhz) {
+        const std::uint32_t targetMhz = static_cast<std::uint32_t>(cppcTargetMhzSpin_->value());
+        if (targetMhz == 0u) {
+            setStatus(QStringLiteral("Target MHz must be > 0 when 'Use Target MHz -> MaxPerf' is checked."), -EINVAL);
+            return false;
+        }
+        req.freqMhz = targetMhz;
+    } else {
+        req.freqMhz = 0u;
+    }
     req.maxPerf = static_cast<std::uint8_t>(cppcMaxPerfSpin_->value());
     req.nomPerf = static_cast<std::uint8_t>(cppcNomPerfSpin_->value());
     req.desPerf = static_cast<std::uint8_t>(cppcDesPerfSpin_->value());
     req.epp = static_cast<std::uint8_t>(cppcEppSpin_->value());
-    req.hasMaxPerf = true;
-    req.hasNomPerf = true;
-    req.hasDesPerf = true;
-    req.hasEpp = true;
+
+    QStringList selectedFields;
+    if (req.hasMaxPerf) {
+        selectedFields << (useTargetMhz
+                               ? QStringLiteral("target=%1 MHz->maxPerf").arg(req.freqMhz)
+                               : QStringLiteral("max=%1").arg(req.maxPerf));
+    }
+    if (req.hasNomPerf) selectedFields << QStringLiteral("nom=%1").arg(req.nomPerf);
+    if (req.hasDesPerf) selectedFields << QStringLiteral("des=%1").arg(req.desPerf);
+    if (req.hasEpp) selectedFields << QStringLiteral("epp=%1").arg(req.epp);
+
     if (!confirmWrite(QStringLiteral("Write Per-Core CPPC MSR"),
-                      QStringLiteral("Write MSR 0xC00102B3 on CPU %1 (target=%2 MHz, max=%3, nom=%4, des=%5, epp=%6)?")
-                          .arg(cpu).arg(req.freqMhz).arg(req.maxPerf).arg(req.nomPerf).arg(req.desPerf).arg(req.epp))) {
+                      QStringLiteral("Write MSR 0xC00102B3 on CPU %1 (%2)?")
+                          .arg(cpu).arg(selectedFields.join(QStringLiteral(", "))))) {
         return false;
     }
     const int rc = core::writePercoreCppc(cpu, req, *ctx_.transports.lowLevel, executionMode());
@@ -2123,7 +2519,9 @@ bool R9D06AmdOcPanel::writePercoreCppcLive() {
         setStatus(QStringLiteral("CPPC MSR write failed on CPU %1 (errno=%2).").arg(cpu).arg(rc), rc);
         return false;
     }
-    setStatus(QStringLiteral("Wrote CPPC MSR 0xC00102B3 on CPU %1.").arg(cpu), 0);
+    setStatus(QStringLiteral("Wrote CPPC MSR 0xC00102B3 on CPU %1 (%2).")
+                  .arg(cpu).arg(selectedFields.join(QStringLiteral(", "))),
+              0);
     return true;
 }
 
@@ -2135,6 +2533,30 @@ QWidget *R9D06AmdOcPanel::buildClkStretchTab() {
     auto *page = new QWidget(this);
     page->setObjectName(QStringLiteral("r9D06TabClkStretch"));
     auto *layout = new QVBoxLayout(page);
+
+    auto *liveBox = new QGroupBox(
+        QStringLiteral("Live Multi-Window Delta APERF/MPERF Sampling (MSR 0xC0010293 + P0 + 0xE7/0xE8)"), page);
+    auto *liveRow = new QHBoxLayout(liveBox);
+    stretchCpuSpin_ = new QSpinBox(liveBox);
+    stretchCpuSpin_->setObjectName(QStringLiteral("r9D06StretchCpuSpin"));
+    stretchCpuSpin_->setRange(0, 511);
+    stretchCpuSpin_->setValue(static_cast<int>(ctx_.initialCpu));
+    stretchLiveSamplesSpin_ = new QSpinBox(liveBox);
+    stretchLiveSamplesSpin_->setObjectName(QStringLiteral("r9D06StretchLiveSamplesSpin"));
+    stretchLiveSamplesSpin_->setRange(1, 100);
+    stretchLiveSamplesSpin_->setValue(20);
+    stretchLiveIntervalSpin_ = new QSpinBox(liveBox);
+    stretchLiveIntervalSpin_->setObjectName(QStringLiteral("r9D06StretchLiveIntervalSpin"));
+    stretchLiveIntervalSpin_->setRange(0, 500);
+    stretchLiveIntervalSpin_->setValue(15);
+    stretchSampleLiveBtn_ = new QPushButton(QStringLiteral("Sample Live"), liveBox);
+    stretchSampleLiveBtn_->setObjectName(QStringLiteral("r9D06StretchSampleLiveBtn"));
+    liveRow->addWidget(new QLabel(QStringLiteral("CPU:"), liveBox)); liveRow->addWidget(stretchCpuSpin_);
+    liveRow->addWidget(new QLabel(QStringLiteral("Samples (1..100):"), liveBox)); liveRow->addWidget(stretchLiveSamplesSpin_);
+    liveRow->addWidget(new QLabel(QStringLiteral("Interval ms (0..500):"), liveBox)); liveRow->addWidget(stretchLiveIntervalSpin_);
+    liveRow->addWidget(stretchSampleLiveBtn_);
+    liveRow->addStretch(1);
+    layout->addWidget(liveBox);
 
     auto *ctrl = new QHBoxLayout();
     stretchStartBtn_ = new QPushButton(QStringLiteral("Start"), page); stretchStartBtn_->setObjectName(QStringLiteral("r9D06StretchStartBtn"));
@@ -2180,6 +2602,7 @@ QWidget *R9D06AmdOcPanel::buildClkStretchTab() {
     stretchTable_ = makeReadOnlyTable(headers, QStringLiteral("r9D06StretchTable"), page);
     layout->addWidget(stretchTable_, 1);
 
+    connect(stretchSampleLiveBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::sampleClkStretchLive);
     connect(stretchStartBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::startClkStretch);
     connect(stretchStopBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::stopClkStretch);
     connect(stretchResetBtn_, &QPushButton::clicked, this, &R9D06AmdOcPanel::resetClkStretch);
@@ -2224,6 +2647,149 @@ void R9D06AmdOcPanel::resetClkStretch() {
     if (stretchTable_) stretchTable_->setRowCount(0);
     updateClkStretchUi();
     setStatus(QStringLiteral("Clock Stretch Detector reset."), 0);
+}
+
+bool R9D06AmdOcPanel::sampleClkStretchLive() {
+    if (!ctx_.transports.hasLowLevel()) {
+        setStatus(QStringLiteral("Live clock stretch sampling unavailable: no low-level MSR bus attached."), -ENODEV);
+        return false;
+    }
+    syncPlatformContextFromUi();
+    const unsigned cpu = stretchCpuSpin_ ? static_cast<unsigned>(stretchCpuSpin_->value()) : 0u;
+    const unsigned sampleCount = stretchLiveSamplesSpin_
+        ? static_cast<unsigned>(stretchLiveSamplesSpin_->value()) : 20u;
+    const unsigned intervalMs = stretchLiveIntervalSpin_
+        ? static_cast<unsigned>(stretchLiveIntervalSpin_->value()) : 15u;
+    if (sampleCount == 0u || sampleCount > 100u || intervalMs > 500u) {
+        setStatus(QStringLiteral("Invalid live clkstretch parameters (samples 1..100, interval_ms 0..500)."), -EINVAL);
+        return false;
+    }
+
+    const core::R84S03Mode mode = executionMode();
+    const bool isZen5 = isZen5PlatformContext(platformCtx_) ||
+                        core::isAmdZen5Bus(*ctx_.transports.lowLevel, cpu);
+
+    // Optional P0 reference frequency (MPERF increments at P0 nominal clock on AMD).
+    bool hasP0 = false;
+    std::uint32_t p0Mhz = 0u;
+    std::uint64_t msrP0 = 0u;
+    if (ctx_.transports.lowLevel->msrRead(cpu, 0xc0010064u, msrP0) == 0 &&
+        core::decodePState0FreqMhz(msrP0, mode, p0Mhz, nullptr, isZen5) == 0 &&
+        p0Mhz > 0u) {
+        hasP0 = true;
+    }
+
+    // Initial baseline read (validates MSR 0xC0010293 before delaying).
+    std::uint64_t msr293 = 0u;
+    const int rc293Init = ctx_.transports.lowLevel->msrRead(cpu, 0xc0010293u, msr293);
+    if (rc293Init != 0) {
+        setStatus(QStringLiteral("MSR 0xC0010293 read failed on CPU %1 (errno=%2).").arg(cpu).arg(rc293Init), rc293Init);
+        return false;
+    }
+    core::AmdVfCoreSample vfInit;
+    const int drcInit = core::decodeAmdMsrC0010293(msr293, vfInit, isZen5);
+    if (drcInit != 0) {
+        setStatus(isZen5
+                      ? QStringLiteral("Invalid MSR 0xC0010293 (fid12==0, errno=%1).").arg(drcInit)
+                      : QStringLiteral("Invalid MSR 0xC0010293 (did==0, errno=%1).").arg(drcInit),
+                  drcInit);
+        return false;
+    }
+
+    std::uint64_t prevMperf = 0u, prevAperf = 0u;
+    int prevRcm = ctx_.transports.lowLevel->msrRead(cpu, 0x000000e7u, prevMperf);
+    int prevRca = ctx_.transports.lowLevel->msrRead(cpu, 0x000000e8u, prevAperf);
+
+    core::R8Clock &clk = ctx_.transports.clock
+        ? *ctx_.transports.clock
+        : ctx_.transports.lowLevel->clock();
+
+    std::vector<core::ClkStretchSample> samples;
+    samples.reserve(sampleCount);
+    for (unsigned s = 0u; s < sampleCount; ++s) {
+        if (intervalMs > 0u) {
+            const int dlyRc = clk.delayUs(static_cast<std::uint32_t>(intervalMs * 1000u));
+            if (dlyRc != 0) {
+                setStatus(QStringLiteral("Live clkstretch delay failed (errno=%1).").arg(dlyRc), dlyRc);
+                return false;
+            }
+        }
+        const int rc293 = ctx_.transports.lowLevel->msrRead(cpu, 0xc0010293u, msr293);
+        if (rc293 != 0) {
+            setStatus(QStringLiteral("MSR 0xC0010293 read failed on CPU %1 (errno=%2).").arg(cpu).arg(rc293), rc293);
+            return false;
+        }
+        core::AmdVfCoreSample vf;
+        const int drc = core::decodeAmdMsrC0010293(msr293, vf, isZen5);
+        if (drc != 0) {
+            setStatus(isZen5
+                          ? QStringLiteral("Invalid MSR 0xC0010293 (fid12==0, errno=%1).").arg(drc)
+                          : QStringLiteral("Invalid MSR 0xC0010293 (did==0, errno=%1).").arg(drc),
+                      drc);
+            return false;
+        }
+        std::uint64_t curMperf = 0u, curAperf = 0u;
+        const int rcm = ctx_.transports.lowLevel->msrRead(cpu, 0x000000e7u, curMperf);
+        const int rca = ctx_.transports.lowLevel->msrRead(cpu, 0x000000e8u, curAperf);
+
+        const float setGhz = static_cast<float>(vf.freqMhz) / 1000.0f;
+        float effGhz = setGhz;
+        float c0Pct = 0.0f;
+        if (prevRcm == 0 && prevRca == 0 && rcm == 0 && rca == 0) {
+            const std::uint64_t dMperf = curMperf - prevMperf;
+            const std::uint64_t dAperf = curAperf - prevAperf;
+            if (dMperf > 0u) {
+                c0Pct = 100.0f;
+                const double refGhz = hasP0
+                    ? (static_cast<double>(p0Mhz) / 1000.0)
+                    : static_cast<double>(setGhz);
+                const double ratio = static_cast<double>(dAperf) / static_cast<double>(dMperf);
+                if (std::isfinite(ratio) && ratio > 0.0 && ratio <= 3.0) {
+                    effGhz = static_cast<float>(refGhz * ratio);
+                }
+            }
+        }
+        prevMperf = curMperf;
+        prevAperf = curAperf;
+        prevRcm = rcm;
+        prevRca = rca;
+        samples.push_back(core::ClkStretchSample(c0Pct, setGhz, effGhz));
+    }
+
+    stretchDetector_.start();
+    if (stretchTable_) stretchTable_->setRowCount(0);
+    for (std::size_t i = 0; i < samples.size(); ++i) {
+        const std::size_t before = stretchDetector_.sampleCount();
+        (void)stretchDetector_.ingest(samples[i]);
+        if (stretchTable_) {
+            if (stretchDetector_.sampleCount() == 0u) {
+                stretchTable_->setRowCount(0);
+            } else if (stretchDetector_.sampleCount() > before) {
+                const double deltaMhz =
+                    (static_cast<double>(samples[i].setGhz) - static_cast<double>(samples[i].effGhz)) * 1000.0;
+                QStringList cells;
+                cells << QString::number(stretchDetector_.sampleCount())
+                      << QString::number(static_cast<double>(samples[i].c0Pct), 'f', 1)
+                      << QString::number(static_cast<double>(samples[i].setGhz), 'f', 3)
+                      << QString::number(static_cast<double>(samples[i].effGhz), 'f', 3)
+                      << QString::number(deltaMhz, 'f', 2);
+                setTableRow(stretchTable_, stretchTable_->rowCount(), cells);
+            }
+        }
+    }
+    updateClkStretchUi();
+    const double lastSetMhz = samples.empty() ? 0.0 : static_cast<double>(samples.back().setGhz) * 1000.0;
+    const double lastEffMhz = samples.empty() ? 0.0 : static_cast<double>(samples.back().effGhz) * 1000.0;
+    setStatus(QStringLiteral("Live clkstretch CPU %1 (%2 windows @ %3 ms): %4/20 stretch samples, "
+                             "avg=%5 MHz, last set=%6 MHz eff=%7 MHz, detected=%8.")
+                  .arg(cpu).arg(samples.size()).arg(intervalMs)
+                  .arg(stretchDetector_.sampleCount())
+                  .arg(stretchDetector_.averageStretchMhz(), 0, 'f', 2)
+                  .arg(lastSetMhz, 0, 'f', 1)
+                  .arg(lastEffMhz, 0, 'f', 1)
+                  .arg(stretchDetector_.stretchDetected() ? QStringLiteral("true") : QStringLiteral("false")),
+              0);
+    return true;
 }
 
 bool R9D06AmdOcPanel::ingestClkStretchSample() {
@@ -2727,6 +3293,9 @@ QWidget *R9D06AmdOcPanel::buildAmdVfTab() {
     amdVfReadMsrBtn_->setObjectName(QStringLiteral("r9D06AmdVfReadMsrBtn"));
     amdVfRawMsrEdit_ = new QLineEdit(QStringLiteral("0x001908b0"), page);
     amdVfRawMsrEdit_->setObjectName(QStringLiteral("r9D06AmdVfRawMsrEdit"));
+    amdVfOfflineZen5Check_ = new QCheckBox(QStringLiteral("Zen 5 / Granite (--zen5)"), page);
+    amdVfOfflineZen5Check_->setObjectName(QStringLiteral("r9D06AmdVfOfflineZen5Check"));
+    amdVfOfflineZen5Check_->setChecked(false);
     amdVfDecodeMsrBtn_ = new QPushButton(QStringLiteral("Decode & Plot Point"), page);
     amdVfDecodeMsrBtn_->setObjectName(QStringLiteral("r9D06AmdVfDecodeMsrBtn"));
     amdVfClearPlotBtn_ = new QPushButton(QStringLiteral("Clear Curve"), page);
@@ -2736,6 +3305,7 @@ QWidget *R9D06AmdOcPanel::buildAmdVfTab() {
     msrRow->addWidget(amdVfReadMsrBtn_);
     msrRow->addWidget(new QLabel(QStringLiteral("Raw MSR (hex):"), page));
     msrRow->addWidget(amdVfRawMsrEdit_);
+    msrRow->addWidget(amdVfOfflineZen5Check_);
     msrRow->addWidget(amdVfDecodeMsrBtn_);
     msrRow->addWidget(amdVfClearPlotBtn_);
     msrRow->addWidget(amdVfExportCsvBtn_);
@@ -2845,7 +3415,8 @@ bool R9D06AmdOcPanel::sampleAmdVfMsrLive() {
         setStatus(QStringLiteral("MSR 0xC0010293 read failed on CPU %1 (errno=%2).").arg(cpu).arg(rc), rc);
         return false;
     }
-    const bool isZen5 = isZen5PlatformContext(platformCtx_) ||
+    const bool isZen5 = (amdVfOfflineZen5Check_ && amdVfOfflineZen5Check_->isChecked()) ||
+                        isZen5PlatformContext(platformCtx_) ||
                         core::isAmdZen5Bus(*ctx_.transports.lowLevel, cpu);
     core::AmdVfCoreSample sample;
     const int drc = core::decodeAmdMsrC0010293(raw, sample, isZen5);
@@ -2880,7 +3451,9 @@ bool R9D06AmdOcPanel::decodeAndPlotAmdVfMsrOffline() {
         setStatus(QStringLiteral("Invalid hex MSR 0xC0010293 value."), -EINVAL);
         return false;
     }
-    const bool isZen5 = isZen5PlatformContext(platformCtx_);
+    const bool isZen5 = amdVfOfflineZen5Check_
+        ? amdVfOfflineZen5Check_->isChecked()
+        : isZen5PlatformContext(platformCtx_);
     core::AmdVfCoreSample sample;
     const int rc = core::decodeAmdMsrC0010293(raw, sample, isZen5);
     if (rc != 0) {
@@ -3422,9 +3995,12 @@ bool R9D06AmdOcPanel::applyTr5FirstLive() {
         return true;
     }
 
-    core::R8SmbusI2cTransport *fchSmb = ctx_.transports.mbSmb ? ctx_.transports.mbSmb.get() : ctx_.transports.ecSmbus.get();
+    syncPlatformContextFromUi();
+    int fchErr = 0;
+    core::R8SmbusI2cTransport *fchSmb = resolveTr5FchSmb(ctx_.transports, platformCtx_.isAmd, &fchErr);
     if (!fchSmb || !ctx_.transports.hasLowLevel()) {
-        setStatus(QStringLiteral("tr5_mb fallback unavailable: requires EC, FCH SMBus, and LowLevelBus."), -ENODEV);
+        const int err = (fchErr != 0) ? fchErr : -ENODEV;
+        setStatus(QStringLiteral("tr5_mb fallback unavailable: requires EC, AMD FCH SMBus (never Intel 0xefa0 on AMD), and LowLevelBus."), err);
         return false;
     }
     core::R8Tr5MbFallbackConfig cfg;
@@ -3494,9 +4070,12 @@ bool R9D06AmdOcPanel::applyTr5SecondLive() {
         return true;
     }
 
-    core::R8SmbusI2cTransport *fchSmb = ctx_.transports.mbSmb ? ctx_.transports.mbSmb.get() : ctx_.transports.ecSmbus.get();
+    syncPlatformContextFromUi();
+    int fchErr = 0;
+    core::R8SmbusI2cTransport *fchSmb = resolveTr5FchSmb(ctx_.transports, platformCtx_.isAmd, &fchErr);
     if (!fchSmb || !ctx_.transports.hasLowLevel()) {
-        setStatus(QStringLiteral("tr5_mb Second Apply unavailable: requires EC, FCH SMBus, and LowLevelBus."), -ENODEV);
+        const int err = (fchErr != 0) ? fchErr : -ENODEV;
+        setStatus(QStringLiteral("tr5_mb Second Apply unavailable: requires EC, AMD FCH SMBus (never Intel 0xefa0 on AMD), and LowLevelBus."), err);
         return false;
     }
     core::R8Tr5MbFallbackConfig cfg;
@@ -3526,9 +4105,8 @@ bool R9D06AmdOcPanel::applyTr5SecondLive() {
 }
 
 bool R9D06AmdOcPanel::applyTr5BclkLive() {
-    core::R8SmbusI2cTransport *fchSmb = ctx_.transports.mbSmb ? ctx_.transports.mbSmb.get() : ctx_.transports.ecSmbus.get();
-    if (!ctx_.hasEc() || !fchSmb || !ctx_.transports.hasLowLevel()) {
-        setStatus(QStringLiteral("TR5 BCLK unavailable: requires EC, FCH SMBus, and LowLevelBus."), -ENODEV);
+    if (!ctx_.hasEc() || !ctx_.transports.hasLowLevel()) {
+        setStatus(QStringLiteral("TR5 BCLK unavailable: requires EC, AMD FCH SMBus, and LowLevelBus."), -ENODEV);
         return false;
     }
     const QString clk1 = tr5BclkClk1Edit_->text().trimmed();
@@ -3539,6 +4117,13 @@ bool R9D06AmdOcPanel::applyTr5BclkLive() {
         return false;
     }
     syncPlatformContextFromUi();
+    int fchErr = 0;
+    core::R8SmbusI2cTransport *fchSmb = resolveTr5FchSmb(ctx_.transports, platformCtx_.isAmd, &fchErr);
+    if (!fchSmb) {
+        const int err = (fchErr != 0) ? fchErr : -ENODEV;
+        setStatus(QStringLiteral("TR5 BCLK unavailable: AMD FCH SMBus discovery failed (refusing Intel 0xefa0 fallback on AMD)."), err);
+        return false;
+    }
     // D06-R10-11: lock_tsc() (MSR 0xC0010015 bit 21) before TR5 BCLK writes
     const int lrc = core::lockAmdTscAllThreads(*ctx_.transports.lowLevel, platformCtx_.logicalCpus);
     if (lrc != 0) {

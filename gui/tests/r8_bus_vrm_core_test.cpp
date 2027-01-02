@@ -341,6 +341,7 @@ public:
     std::map<std::uint32_t, std::uint8_t> regs8;      // (addr<<16)|(page<<8)|reg
     std::map<std::uint32_t, std::uint16_t> regs16;
     std::map<std::uint32_t, std::uint32_t> regs32;
+    std::map<std::uint8_t, int> failReadWordByCmd;
     std::map<std::uint16_t, std::uint8_t> ecRam;      // (bank<<8)|offset
     std::vector<SmbTraceEntry> trace;
     std::vector<bool> ecStoppedAtOp; // records whether EC was stopped during each bus op
@@ -476,6 +477,8 @@ public:
         out = 0;
         const int rc = nextOpCheck();
         if (rc != 0) return rc;
+        const auto fit = failReadWordByCmd.find(command);
+        if (fit != failReadWordByCmd.end() && fit->second != 0) return fit->second;
         const std::uint8_t pg = currentPage[address];
         out = getReg16(address, pg, command);
         trace.push_back(SmbTraceEntry{"rd16", address, command, pg, out, {}});
@@ -1909,6 +1912,10 @@ void testVrm2206() {
         assert(vrm.address() == 0x86u);
         assert(vrm.voutExponent() == -9 && !vrm.isVoutModeCalibrated());
         assert(vrm.selectLoop(2u) == -EINVAL);
+        const std::size_t traceBeforeBadPage = env.trace.size();
+        assert(vrm.setLoopOrPage(2u) == -EINVAL);
+        assert(vrm.setLoopOrPage(3u) == -EINVAL);
+        assert(env.trace.size() == traceBeforeBadPage);
         assert(vrm.selectLoop(1u) == 0 && vrm.currentLoop() == 1u && env.currentPage[0x86u] == 1u);
         assert(env.stopDepth == 0u);
 
@@ -1977,13 +1984,13 @@ void testVrm2206() {
         env.setReg16(0x86u, 1u, 0x8du, static_cast<std::uint16_t>((31u << 11) | 115u)); // Linear11: 115 * 2^-1 = 57.5 C
 
         // Shared page-0 input telemetry:
-        //   VIN (0x88), standard PMBus IIN (0x89) & PIN (0x97) Linear11,
-        //   and ELF/vendor 0x8e (READ_TEMPERATURE_2 = 35 C) & 0x93 (raw = 7) which SafeHardwareWrite MUST ignore.
+        //   VIN (0x88), MP2857 MFR_READ_IIN_EST (0x8e) & MFR_READ_PIN_EST (0x93) Linear11,
+        //   plus unpopulated/noise-floor standard PMBus 0x89 (0.125 A) & 0x97 (2.0 W).
         env.setReg16(0x86u, 0u, 0x88u, static_cast<std::uint16_t>((28u << 11) | 192u)); // 192 * 2^-4 * 1000 = 12000.0 mV
-        env.setReg16(0x86u, 0u, 0x89u, static_cast<std::uint16_t>((29u << 11) | 40u));  // Linear11: 40 * 2^-3 = 5.0 A
-        env.setReg16(0x86u, 0u, 0x97u, static_cast<std::uint16_t>((31u << 11) | 135u)); // Linear11: 135 * 2^-1 = 67.5 W
-        env.setReg16(0x86u, 0u, 0x8eu, 35u); // READ_TEMPERATURE_2 = 35 C
-        env.setReg16(0x86u, 0u, 0x93u, 7u);  // vendor 0x93 = 7
+        env.setReg16(0x86u, 0u, 0x8eu, 0xe8a3u); // MP2857 live load: exp=-3, mant=163 -> 20.375 A
+        env.setReg16(0x86u, 0u, 0x93u, 0x181fu); // MP2857 live load: exp=+3, mant=31  -> 248.0 W
+        env.setReg16(0x86u, 0u, 0x89u, 0xe801u); // Unpopulated IINSEN noise floor: 0.125 A
+        env.setReg16(0x86u, 0u, 0x97u, 0x0002u); // Unpopulated IINSEN noise floor: 2.0 W
 
         R8Vrm2206 vrm(&env, &env, R8Vrm2206::DefaultAddress, R8ExecutionMode::SafeHardwareWrite);
         assert(vrm.executionMode() == R8ExecutionMode::SafeHardwareWrite);
@@ -2033,32 +2040,74 @@ void testVrm2206() {
         env.setReg16(0x86u, 1u, 0x96u, static_cast<std::uint16_t>((30u << 11) | 100u)); // Linear11: 100 * 2^-2 = 25.0 W
         assert(approxEqual(vrm.readWord(0x96u).scaledValue, 25.0));
 
-        // Even while loop 1 is selected, VIN / IIN / PIN read from page 0.
-        // SafeHardwareWrite reads standard PMBus 0x89/0x97 Linear11 and NEVER reads 0x8e/0x93!
+        // Even while loop 1 is selected, VIN / IIN / PIN switch PAGE=0.
+        // SafeHardwareWrite reads MP2857 MFR_READ_IIN_EST (0x8e) & MFR_READ_PIN_EST (0x93)
+        // via standard PMBus Linear11 first, ignoring noise-floor 0x89 (0.125 A) / 0x97 (2 W).
         assert(approxEqual(vrm.readWord(0x88u).scaledValue, 12000.0));
         assert(approxEqual(vrm.getVin(2u).scaledValue, 12000.0));
 
-        env.trace.clear();
+        const auto iinLoad = vrm.readWord(0x89u);
+        assert(iinLoad.error == 0 && iinLoad.rawValue == 0xe8a3u && approxEqual(iinLoad.scaledValue, 20.375));
+        assert(approxEqual(vrm.getIin(1u).scaledValue, 20.375));
+        assert(approxEqual(vrm.getIin(2u).scaledValue, 20.375));
+        assert(approxEqual(vrm.readWord(0x8eu).scaledValue, 20.375));
+
+        const auto pinLoad = vrm.readWord(0x97u);
+        assert(pinLoad.error == 0 && pinLoad.rawValue == 0x181fu && approxEqual(pinLoad.scaledValue, 248.0));
+        assert(approxEqual(vrm.getPin(1u).scaledValue, 248.0));
+        assert(approxEqual(vrm.getPin(2u).scaledValue, 248.0));
+        assert(approxEqual(vrm.readWord(0x93u).scaledValue, 248.0));
+
+        // Live MP2857 idle values: 0xe823 -> 35 * 2^-3 = 4.375 A; 0x1807 -> 7 * 2^+3 = 56.0 W.
+        env.setReg16(0x86u, 0u, 0x8eu, 0xe823u);
+        env.setReg16(0x86u, 0u, 0x93u, 0x1807u);
+        assert(approxEqual(vrm.getIin(1u).scaledValue, 4.375));
+        assert(approxEqual(vrm.readWord(0x8eu).scaledValue, 4.375));
+        assert(approxEqual(vrm.getPin(1u).scaledValue, 56.0));
+        assert(approxEqual(vrm.readWord(0x93u).scaledValue, 56.0));
+
+        // Fallback to standard PMBus 0x89 / 0x97 ONLY when 0x8e / 0x93 return 0x0000, 0xffff, or -ENOTSUP.
+        env.setReg16(0x86u, 0u, 0x89u, static_cast<std::uint16_t>((29u << 11) | 40u));  // 5.0 A
+        env.setReg16(0x86u, 0u, 0x97u, static_cast<std::uint16_t>((31u << 11) | 135u)); // 67.5 W
+        env.setReg16(0x86u, 0u, 0x8eu, 0x0000u);
+        env.setReg16(0x86u, 0u, 0x93u, 0x0000u);
         assert(approxEqual(vrm.readWord(0x89u).scaledValue, 5.0));
         assert(approxEqual(vrm.getIin(1u).scaledValue, 5.0));
-        assert(approxEqual(vrm.getIin(2u).scaledValue, 5.0));
         assert(approxEqual(vrm.readWord(0x97u).scaledValue, 67.5));
         assert(approxEqual(vrm.getPin(1u).scaledValue, 67.5));
-        assert(approxEqual(vrm.getPin(2u).scaledValue, 67.5));
-        for (const auto &t : env.trace) {
-            assert(t.cmd != 0x8eu && t.cmd != 0x93u);
-        }
 
-        // Zero in 0x89/0x97 MUST NOT fall back to 0x8e (35) or 0x93 (7).
-        env.setReg16(0x86u, 0u, 0x89u, 0u);
-        env.setReg16(0x86u, 0u, 0x97u, 0u);
-        assert(approxEqual(vrm.readWord(0x89u).scaledValue, 0.0));
+        env.setReg16(0x86u, 0u, 0x8eu, 0xffffu);
+        env.setReg16(0x86u, 0u, 0x93u, 0xffffu);
+        assert(approxEqual(vrm.readWord(0x8eu).scaledValue, 0.0));
+        assert(approxEqual(vrm.readWord(0x93u).scaledValue, 0.0));
+        assert(approxEqual(vrm.readWord(0x89u).scaledValue, 5.0));
+        assert(approxEqual(vrm.getIin(1u).scaledValue, 5.0));
+        assert(approxEqual(vrm.readWord(0x97u).scaledValue, 67.5));
+        assert(approxEqual(vrm.getPin(1u).scaledValue, 67.5));
+
+        env.failReadWordByCmd[0x8eu] = -ENOTSUP;
+        env.failReadWordByCmd[0x93u] = -ENOTSUP;
+        assert(approxEqual(vrm.getIin(1u).scaledValue, 5.0));
+        assert(approxEqual(vrm.getPin(1u).scaledValue, 67.5));
+
+        // Real bus errors (-EIO) on 0x8e / 0x93 MUST NOT be swallowed!
+        env.failReadWordByCmd[0x8eu] = -EIO;
+        env.failReadWordByCmd[0x93u] = -EIO;
+        assert(vrm.readWord(0x89u).error == -EIO);
+        assert(vrm.readWord(0x97u).error == -EIO);
+        env.failReadWordByCmd.clear();
+
+        // Both 0x8e/0x89 (and 0x93/0x97) zero or 0xFFFF -> 0.0 without error.
+        env.setReg16(0x86u, 0u, 0x8eu, 0x0000u);
+        env.setReg16(0x86u, 0u, 0x89u, 0x0000u);
+        env.setReg16(0x86u, 0u, 0x93u, 0x0000u);
+        env.setReg16(0x86u, 0u, 0x97u, 0x0000u);
         assert(approxEqual(vrm.getIin(1u).scaledValue, 0.0));
-        assert(approxEqual(vrm.readWord(0x97u).scaledValue, 0.0));
         assert(approxEqual(vrm.getPin(1u).scaledValue, 0.0));
 
-        // 0xFFFF sentinel in 0x89/0x97 -> treated as unsupported / 0.0 (not -0.5 Linear11, never falls back).
+        env.setReg16(0x86u, 0u, 0x8eu, 0xffffu);
         env.setReg16(0x86u, 0u, 0x89u, 0xffffu);
+        env.setReg16(0x86u, 0u, 0x93u, 0xffffu);
         env.setReg16(0x86u, 0u, 0x97u, 0xffffu);
         const auto iinUnsp = vrm.getIin(1u);
         const auto pinUnsp = vrm.getPin(1u);
@@ -2066,14 +2115,6 @@ void testVrm2206() {
         assert(pinUnsp.error == 0 && pinUnsp.rawValue == 0xffffu && approxEqual(pinUnsp.scaledValue, 0.0));
         assert(approxEqual(vrm.readWord(0x89u).scaledValue, 0.0));
         assert(approxEqual(vrm.readWord(0x97u).scaledValue, 0.0));
-
-        // Direct readWord(0x8e) and readWord(0x93) still read 0x8e / 0x93 when explicitly requested.
-        assert(approxEqual(vrm.readWord(0x8eu).scaledValue, 35.0));
-        assert(approxEqual(vrm.readWord(0x93u).scaledValue, 7.0));
-        env.setReg16(0x86u, 0u, 0x8eu, static_cast<std::uint16_t>(0x8000u | 22u));
-        env.setReg16(0x86u, 0u, 0x93u, static_cast<std::uint16_t>(0x8000u | 260u));
-        assert(approxEqual(vrm.readWord(0x8eu).scaledValue, 22.0));
-        assert(approxEqual(vrm.readWord(0x93u).scaledValue, 260.0));
 
         // writeByte/writeWord passthrough, readVcore, readOcp, and disableOcp(1).
         assert(vrm.writeByte(0x00u, 0x00u).error == 0 && vrm.currentLoop() == 0u);
@@ -2140,7 +2181,17 @@ void testVrm2206() {
         assert(approxEqual(vrmRep.readWord(0x97u).scaledValue, 7.0));
         assert(approxEqual(vrmRep.readWord(0x93u).scaledValue, 7.0));
 
-        // High bits masked (& 0x7ff) and fallback to 0x89/0x97 when ELF 0x8e/0x93 are zero.
+        // High bits masked (& 0x7ff) — including live MP2857 0xe8a3 -> 163.0 and 0x181f -> 31.0 —
+        // and fallback to 0x89/0x97 when ELF 0x8e/0x93 are zero.
+        env.setReg16(0x86u, 0u, 0x8eu, 0xe8a3u);
+        env.setReg16(0x86u, 0u, 0x93u, 0x181fu);
+        assert(approxEqual(vrmRep.getIin(1u).scaledValue, 163.0));
+        assert(approxEqual(vrmRep.readWord(0x89u).scaledValue, 163.0));
+        assert(approxEqual(vrmRep.readWord(0x8eu).scaledValue, 163.0));
+        assert(approxEqual(vrmRep.getPin(1u).scaledValue, 31.0));
+        assert(approxEqual(vrmRep.readWord(0x97u).scaledValue, 31.0));
+        assert(approxEqual(vrmRep.readWord(0x93u).scaledValue, 31.0));
+
         env.setReg16(0x86u, 0u, 0x8eu, static_cast<std::uint16_t>(0x8000u | 22u));
         env.setReg16(0x86u, 0u, 0x93u, static_cast<std::uint16_t>(0x8000u | 260u));
         assert(approxEqual(vrmRep.getIin(1u).scaledValue, 22.0));

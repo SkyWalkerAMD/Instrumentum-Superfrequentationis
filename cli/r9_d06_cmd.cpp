@@ -3597,7 +3597,7 @@ int runTr5Fallback(const std::vector<std::string> &args,
     core::R9LiveTransportBundle bundle;
     std::string hwErr;
     const int hrc = hw.acquire(bundle, &hwErr);
-    if (hrc != 0 || !bundle.hasLowLevel() || !bundle.ec || !bundle.mbSmb) {
+    if (hrc != 0 || !bundle.hasLowLevel() || !bundle.ec) {
         const int err = (hrc != 0) ? hrc : -ENODEV;
         return r9EmitEnvelope(out, kCmdName, 3, err,
                               hwErr.empty() ? r9ErrnoMessage(err) : hwErr, {
@@ -3715,7 +3715,39 @@ int runTr5Fallback(const std::vector<std::string> &args,
     cfg.fchMiscBase = fchBase;
     cfg.mode = mode;
 
-    core::R8Tr5MbFallbackController ctrl(*bundle.ec, *bundle.mbSmb, *bundle.lowLevel, cfg);
+    // Resolve FCH SMBus via core::ensureAmdFchSmb(bundle); NEVER touch Intel 0xefa0
+    // (bundle.mbSmb) on live AMD hosts! Fall back to bundle.mbSmb only on non-AMD hosts.
+    core::R8SmbusI2cTransport *fchSmb = nullptr;
+    std::string resolvedFchBus;
+    int fchErr = 0;
+    if (bundle.amdFchSmb) {
+        fchSmb = bundle.amdFchSmb.get();
+        resolvedFchBus = "amd-fch-smb";
+    } else if (core::ensureAmdFchSmb(bundle, &fchErr) && bundle.amdFchSmb) {
+        fchSmb = bundle.amdFchSmb.get();
+        resolvedFchBus = "amd-fch-smb";
+    } else {
+        std::uint32_t hostPciId = 0u;
+        const bool isAmdHost =
+            (bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, hostPciId) == 0 &&
+             (hostPciId & 0xffffu) == 0x1022u);
+        if (!isAmdHost && bundle.mbSmb) {
+            fchSmb = bundle.mbSmb.get();
+            resolvedFchBus = "mb-smb";
+        }
+    }
+    if (!fchSmb) {
+        const int err = (fchErr != 0) ? fchErr : -ENODEV;
+        return r9EmitEnvelope(out, kCmdName, 3, err,
+                              "AMD FCH SMBus unavailable (refusing Intel 0xefa0 fallback on AMD host)", {
+                                  {"subcommand", quote("tr5-fallback")},
+                                  {"op", quote(op)},
+                                  {"offline", boolean(false)},
+                                  {"hardware_accessed", boolean(true)}
+                              });
+    }
+
+    core::R8Tr5MbFallbackController ctrl(*bundle.ec, *fchSmb, *bundle.lowLevel, cfg);
 
     if (op == "first") {
         core::R8Tr5MbFirstRequest req;
@@ -3729,6 +3761,7 @@ int runTr5Fallback(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(true)},
             {"mode", quote(amdExecModeName(mode))},
+            {"resolved_fch_bus", quote(resolvedFchBus)},
             {"primary_addr", quote(r9HexString(res.primaryAddr, 1u))},
             {"secondary_addr", quote(r9HexString(res.secondaryAddr, 1u))},
             {"applied_modal_shown", boolean(res.appliedModalShown)},
@@ -3755,6 +3788,7 @@ int runTr5Fallback(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(true)},
             {"mode", quote(amdExecModeName(mode))},
+            {"resolved_fch_bus", quote(resolvedFchBus)},
             {"v0_addr_used", quote(r9HexString(res.v0AddrUsed, 1u))},
             {"v1_addr_used", quote(r9HexString(res.v1AddrUsed, 1u))},
             {"applied_modal_shown", boolean(res.appliedModalShown)},
@@ -3788,6 +3822,7 @@ int runTr5Fallback(const std::vector<std::string> &args,
         {"offline", boolean(false)},
         {"hardware_accessed", boolean(true)},
         {"mode", quote(amdExecModeName(mode))},
+        {"resolved_fch_bus", quote(resolvedFchBus)},
         {"used_external_clockgen", boolean(res.usedExternalClockGen)},
         {"applied_modal_shown", boolean(res.appliedModalShown)},
         {"refresh_called", boolean(res.refreshCalled)},

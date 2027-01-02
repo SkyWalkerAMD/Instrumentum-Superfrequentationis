@@ -2256,6 +2256,77 @@ private slots:
             QVERIFY(panel.findChild<QCheckBox *>("pmMapCcds")->isEnabled());
         }
     }
+    void pmGraniteLiveCalibratedViewAndCoreRow1Warning() {
+        using namespace octool::core;
+        auto *device = new granite_pm_fixture::Device;
+        device->smuVersion = 0x00625700u;
+        const unsigned liveIdx[11] = {20u,21u,22u,23u,24u,25u,26u,277u,113u,114u,115u};
+        const std::uint32_t liveBits[11] = {
+            0x42c80000u, 0x41800000u, 0x40e00000u, 0x40800000u, 0x3fc00000u, 0x3f000000u,
+            0x42fc0000u, 0x42fa0000u, 0x45034000u, 0x44c80000u, 0x45480000u
+        }; // 100, 16, 7, 4, 1.5, 0.5, 126, 125 W; 2100, 1600, 3200 MHz
+        for (unsigned i = 0; i < 11u; ++i) pm_fixture::put(device->bytes, 4u * liveIdx[i], liveBits[i]);
+        pm_fixture::put(device->bytes, 0x4b4u + 4u * 16u, 0x3fe00000u); // Core Row 1 slot 0: 1.75 V model
+        auto access = std::make_shared<HardwareAccess>(std::unique_ptr<HardwareBackend>(device));
+        AmdPmPanel panel(nullptr, {}, access, 130);
+        panel.resize(1500, 1050); panel.show();
+        auto *nativePlatform = panel.findChild<QComboBox *>("pmNativePlatform");
+        QVERIFY(nativePlatform->itemText(1).contains("98.87.0"));
+        nativePlatform->setCurrentIndex(1);
+        auto *read = panel.findChild<QPushButton *>("pmNativeRead");
+        auto *view = panel.findChild<QComboBox *>("pmView");
+        auto *table = panel.findChild<QTableWidget *>("pmTable");
+        auto *status = panel.findChild<QLabel *>("pmStatus");
+        QCOMPARE(view->count(), 18);
+        QCOMPARE(view->itemText(17), QString("Granite Ridge live-calibrated telemetry"));
+        read->click(); QTRY_VERIFY(read->isEnabled());
+        QVERIFY(status->text().contains("Granite Ridge SMU 98.87.0 (0x00625700)"));
+        QCOMPARE(table->rowCount(), 56);
+        view->setCurrentIndex(17);
+        QCOMPARE(table->rowCount(), 11);
+        const char *expectedVals[11] = {"100","16","7","4","1.5","0.5","126","125","2100","1600","3200"};
+        for (int i = 0; i < 11; ++i) {
+            QCOMPARE(table->item(i, 1)->text(), QString::fromLatin1(expectedVals[i]));
+            QCOMPARE(table->item(i, 2)->text(), QString(i < 8 ? "W" : "MHz"));
+            QCOMPARE(table->item(i, 5)->text(), QString("0x%1").arg(4u * liveIdx[i], 8, 16, QChar('0')));
+            QVERIFY(table->item(i, 6)->text().contains("Live-calibrated"));
+            QVERIFY(table->item(i, 6)->text().contains("unverified"));
+            QVERIFY(!table->item(i, 0)->toolTip().isEmpty());
+        }
+        view->setCurrentIndex(12);
+        QCOMPARE(table->rowCount(), 288);
+        QCOMPARE(table->item(16, 1)->text(), QString("1.75"));
+        QCOMPARE(table->item(16, 2)->text(), QString("V"));
+        QVERIFY(table->item(16, 0)->text().contains("voltage model"));
+        QCOMPARE(table->item(16, 6)->text(), QString("Voltage model; not measured VCore (98.84.0 static axis; live 98.87.0 may read >1.6)"));
+        QVERIFY(table->item(16, 0)->toolTip().contains("1.60..2.33"));
+        panel.findChild<QPushButton *>("pmCopy")->click();
+        const auto pmObj = QJsonDocument::fromJson(QApplication::clipboard()->text().toUtf8()).object()["data"].toObject()["pm"].toObject();
+        const auto liveArr = pmObj["granite_live_calibrated"].toArray();
+        QCOMPARE(liveArr.size(), 11);
+        for (int i = 0; i < 11; ++i) {
+            const auto obj = liveArr[i].toObject();
+            QVERIFY(!obj["same_boot_verified"].toBool());
+            QVERIFY(!obj["mp5_commit_verified"].toBool());
+            QVERIFY(!obj["physical_unit_verified"].toBool());
+            QVERIFY(!obj["physical_rail_verified"].toBool());
+            QVERIFY(!obj["capture_firmware_verified"].toBool());
+            QVERIFY(!obj["freshness_verified"].toBool());
+            QVERIFY(!obj["setting_readback_verified"].toBool());
+            QVERIFY(!obj["runtime_write_enabled"].toBool());
+        }
+        const auto row1Obj = pmObj["firmware_core_arrays"].toArray()[16].toObject();
+        QVERIFY(row1Obj["voltage_model"].toBool());
+        QVERIFY(!row1Obj["measured_voltage"].toBool());
+        QVERIFY(!row1Obj.contains("producer_kind") && !row1Obj.contains("producer_note"));
+        // 0x00620105 (1-slot) and Shimada must show 0 rows in pmView index 17.
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        const auto oneSlotPath = dir.filePath("one-slot.json");
+        QVERIFY(savePmJson(oneSlotPath, amdPmJson(decodeAmdPm(granite_pm_fixture::bytes(1828u), 0x620105u))));
+        QVERIFY(panel.loadSnapshotFile(oneSlotPath));
+        view->setCurrentIndex(17);
+        QCOMPARE(table->rowCount(), 0);
+    }
     void pmGraniteTwoSlotMappingAndAmbiguousSingleSlot() {
         using namespace octool::core;
         for(unsigned mode=0;mode<3;++mode) {
@@ -6184,8 +6255,10 @@ private slots:
         apply->click();QCOMPARE(d->calls,0u);
         for(unsigned mode=0;mode<3;++mode) {
             if(mode==2) { d->clampScalar=true;value->setText("6"); }
-            read->click();QTRY_VERIFY(panel.isEnabled());QCOMPARE(table->rowCount(),5);
+            read->click();QTRY_VERIFY(panel.isEnabled());QCOMPARE(table->rowCount(),6);
             QCOMPARE(table->item(3,1)->text(),QString("0x00625400"));
+            QCOMPARE(table->item(5,0)->text(),QString("Write available"));
+            QCOMPARE(table->item(5,1)->text(),QString("Yes"));
             bool described=false;
             QTimer::singleShot(0,[&] { auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget());if(box) {
                 described=box->text().contains("Granite Ridge SMU 98.84.0") && box->text().contains("CPU 130");
@@ -6349,14 +6422,187 @@ private slots:
         auto *profile=panel.findChild<QComboBox *>("smuProfile");
         profile->setCurrentIndex(profile->findData(int(octool::core::SmuProfile::GraniteRidge)));
         QVERIFY(!panel.findChild<QPushButton *>("smuSend")->isEnabled());
-        QVERIFY(!panel.findChild<QPushButton *>("smuProbe")->isEnabled());
-        QCOMPARE(panel.findChild<QComboBox *>("smuCommand")->count(),0);
+        QVERIFY(panel.findChild<QPushButton *>("smuProbe")->isEnabled());
+        QVERIFY(panel.findChild<QPushButton *>("smuRead")->isEnabled());
+        auto *cmd=panel.findChild<QComboBox *>("smuCommand");
+        QCOMPARE(cmd->count(),3);
+        QVERIFY(cmd->findData(1)>=0 && cmd->findData(2)>=0 && cmd->findData(5)>=0);
         panel.findChild<QPushButton *>("pboFmaxRead")->click(); QTRY_VERIFY(panel.isEnabled());
         const auto calls=d->calls;
         for(const auto name:{"allCurveApply","pboLimitApply","pboScalarApply"}) {
             auto *button=panel.findChild<QPushButton *>(name); QVERIFY(button); button->click();
             QCOMPARE(d->calls,calls); QCOMPARE(d->settings,0u);
         }
+    }
+    void graniteSmuProbeAndReadOnlyOpcodes() {
+        using namespace octool::core;
+        struct GraniteSmuReadBackend final : HardwareBackend {
+            std::uint32_t index = 0, response = 1;
+            std::array<std::uint32_t, 6> args{{0, 0, 0, 0, 0, 0}};
+            std::vector<std::uint32_t> messages;
+            unsigned nonZeroInputArgs = 0;
+            Backend backend(Space) const override { return Backend::Module; }
+            CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) override {
+                CpuIdReply out;
+                if (cpu != 130u || subleaf != 0u) { out.error = -EINVAL; return out; }
+                if (leaf == 0u) {
+                    out.words[0] = 1u; out.words[1] = 0x68747541u;
+                    out.words[2] = 0x444d4163u; out.words[3] = 0x69746e65u;
+                } else if (leaf == 1u) {
+                    out.words[0] = 0x00b40f40u;
+                } else out.error = -EINVAL;
+                return out;
+            }
+            Reply execute(const Request &r) override {
+                Reply out;
+                if (r.space != Space::Pci || r.width != 4 || r.bus || r.device || r.function) {
+                    out.error = -EINVAL; return out;
+                }
+                if (!r.write && r.address == 0) { out.value = 0x14d81022u; return out; }
+                if (r.write && r.address == 0xb8) {
+                    if (r.value != 0x3b10524u && r.value != 0x3b10570u &&
+                        (r.value < 0x3b10a40u || r.value > 0x3b10a54u || (r.value & 3u))) {
+                        out.error = -EINVAL; return out;
+                    }
+                    index = std::uint32_t(r.value);
+                    return out;
+                }
+                if (r.address != 0xbc) { out.error = -EINVAL; return out; }
+                if (r.write) {
+                    if (index == 0x3b10570u && !r.value) response = 0;
+                    else if (index >= 0x3b10a40u && index <= 0x3b10a54u) args[(index - 0x3b10a40u) / 4u] = std::uint32_t(r.value);
+                    else if (index == 0x3b10524u && (r.value == 1u || r.value == 2u || r.value == 5u)) {
+                        for (auto v : args) if (v != 0u) ++nonZeroInputArgs;
+                        messages.push_back(std::uint32_t(r.value));
+                        response = 1;
+                        args.fill(0);
+                        if (r.value == 1u) args[0] = 0x00000001u;
+                        else if (r.value == 2u) args[0] = 0x00625700u;
+                        else if (r.value == 5u) { args[0] = 0x00620205u; args[1] = 2452u; }
+                    } else out.error = -EINVAL;
+                } else {
+                    if (index == 0x3b10570u) out.value = response;
+                    else if (index >= 0x3b10a40u && index <= 0x3b10a54u) out.value = args[(index - 0x3b10a40u) / 4u];
+                    else out.error = -EINVAL;
+                }
+                return out;
+            }
+        };
+        auto *dev = new GraniteSmuReadBackend;
+        AmdTuningPanel panel(std::make_shared<HardwareAccess>(std::unique_ptr<HardwareBackend>(dev)), nullptr, 130);
+        auto *profile = panel.findChild<QComboBox *>("smuProfile");
+        profile->setCurrentIndex(profile->findData(int(SmuProfile::GraniteRidge)));
+        auto *probe = panel.findChild<QPushButton *>("smuProbe");
+        auto *readBtn = panel.findChild<QPushButton *>("smuRead");
+        auto *send = panel.findChild<QPushButton *>("smuSend");
+        auto *cmd = panel.findChild<QComboBox *>("smuCommand");
+        auto *table = panel.findChild<QTableWidget *>("smuTable");
+        auto *status = panel.findChild<QLabel *>("smuStatus");
+        QVERIFY(probe->isEnabled() && readBtn->isEnabled() && !send->isEnabled());
+        QCOMPARE(cmd->count(), 3);
+        probe->click(); QTRY_VERIFY(panel.isEnabled());
+        QCOMPARE(dev->messages.size(), std::size_t(0));
+        QVERIFY(table->item(0, 1)->text().contains("1ah") && table->item(0, 1)->text().contains("44h"));
+        QCOMPARE(table->item(1, 1)->text(), hexValue(0x14d81022u, 4));
+        const struct { int opcode; std::uint32_t arg0; std::uint32_t arg1; } cases[] = {
+            {1, 0x00000001u, 0u}, {2, 0x00625700u, 0u}, {5, 0x00620205u, 2452u}
+        };
+        for (const auto &c : cases) {
+            cmd->setCurrentIndex(cmd->findData(c.opcode));
+            QVERIFY(readBtn->isEnabled());
+            readBtn->click(); QTRY_VERIFY(panel.isEnabled());
+            QCOMPARE(table->item(2, 1)->text(), hexValue(std::uint32_t(c.opcode), 4));
+            QCOMPARE(table->item(3, 1)->text(), hexValue(1u, 4));
+            QCOMPARE(table->item(4, 1)->text(), hexValue(c.arg0, 4));
+            QCOMPARE(table->item(5, 1)->text(), hexValue(c.arg1, 4));
+            QVERIFY(status->text().contains("Read-only SMU query accepted"));
+        }
+        QCOMPARE(dev->nonZeroInputArgs, 0u);
+        QVERIFY((dev->messages == std::vector<std::uint32_t>{1u, 2u, 5u}));
+    }
+    void granite9887ReadOnlyGatingAcrossAmdTuningPanel() {
+        auto *d = new AmdPboFixture;
+        d->useGraniteFmax(); d->useGraniteScalar(); d->useGraniteLimits();
+        d->useGraniteMode(); d->useGraniteCurve(); d->useGraniteShaperWrite();
+        d->firmwareVersion = 0x00625700u; d->fmaxMHz = 5650; d->capsRaw = 7;
+        d->shaperWords = {{0, 1, 2, 3, 4}};
+        AmdTuningPanel panel(std::make_shared<HardwareAccess>(std::unique_ptr<octool::core::HardwareBackend>(d)), nullptr, 130);
+        auto *profile = panel.findChild<QComboBox *>("smuProfile");
+        profile->setCurrentIndex(profile->findData(int(octool::core::SmuProfile::GraniteRidge)));
+        auto *table = panel.findChild<QTableWidget *>("smuTable");
+        auto *status = panel.findChild<QLabel *>("smuStatus");
+        auto *limitApply = panel.findChild<QPushButton *>("pboLimitApply");
+        auto *allCurveApply = panel.findChild<QPushButton *>("allCurveApply");
+        auto *ocModeApply = panel.findChild<QPushButton *>("ocModeApply");
+        auto *fmaxApply = panel.findChild<QPushButton *>("pboFmaxApply");
+        auto *scalarApply = panel.findChild<QPushButton *>("pboScalarApply");
+        auto *shaperApply = panel.findChild<QPushButton *>("pboShaperApply");
+
+        // 1. Capabilities read on 0x00625700 disables limit/curve/OC apply buttons and rejects pre-dialog.
+        panel.findChild<QLineEdit *>("pboLimitValue")->setText("200");
+        panel.findChild<QLineEdit *>("allCurveMargin")->setText("-10");
+        panel.findChild<QComboBox *>("ocMode")->setCurrentIndex(1);
+        panel.findChild<QPushButton *>("pboCapsRead")->click(); QTRY_VERIFY(panel.isEnabled());
+        QCOMPARE(table->rowCount(), 10);
+        QCOMPARE(table->item(9, 1)->text(), QString("0x00625700"));
+        QVERIFY(table->item(6, 1)->text().contains("Read-only"));
+        QVERIFY(table->item(8, 1)->text().contains("Read-only"));
+        QVERIFY(status->text().contains("Granite Ridge SMU 98.87.0 (read-only)"));
+        QVERIFY(!limitApply->isEnabled() && !allCurveApply->isEnabled() && !ocModeApply->isEnabled());
+        const auto callsAfterCaps = d->calls;
+        for (auto *btn : {limitApply, allCurveApply, ocModeApply}) {
+            btn->setEnabled(true); btn->click();
+            QCOMPARE(d->calls, callsAfterCaps);
+            QVERIFY(status->text().contains("Granite Ridge SMU 98.87.0 (read-only)"));
+        }
+
+        // 2. Fmax read on 0x00625700 shows read-only, disables pboFmaxApply, rejects pre-dialog.
+        panel.findChild<QLineEdit *>("pboFmax")->setText("5500");
+        panel.findChild<QPushButton *>("pboFmaxRead")->click(); QTRY_VERIFY(panel.isEnabled());
+        QCOMPARE(table->item(0, 1)->text(), QString("0x00625700"));
+        QCOMPARE(table->item(1, 1)->text(), QString("5650"));
+        QVERIFY(table->item(4, 1)->text().contains("read-only"));
+        QVERIFY(status->text().contains("Granite Ridge SMU 98.87.0 (read-only)"));
+        QVERIFY(!fmaxApply->isEnabled());
+        const auto callsAfterFmax = d->calls;
+        fmaxApply->setEnabled(true); fmaxApply->click();
+        QCOMPARE(d->calls, callsAfterFmax);
+        QVERIFY(status->text().contains("Granite Ridge SMU 98.87.0 (read-only)"));
+
+        // 3. Scalar read on 0x00625700 shows read-only, disables pboScalarApply, rejects pre-dialog.
+        panel.findChild<QLineEdit *>("pboScalar")->setText("5");
+        panel.findChild<QPushButton *>("pboScalarRead")->click(); QTRY_VERIFY(panel.isEnabled());
+        QCOMPARE(table->rowCount(), 6);
+        QCOMPARE(table->item(3, 1)->text(), QString("0x00625700"));
+        QVERIFY(table->item(5, 1)->text().contains("read-only"));
+        QVERIFY(status->text().contains("Granite Ridge SMU 98.87.0 (read-only)"));
+        QVERIFY(!scalarApply->isEnabled());
+        const auto callsAfterScalar = d->calls;
+        scalarApply->setEnabled(true); scalarApply->click();
+        QCOMPARE(d->calls, callsAfterScalar);
+        QVERIFY(status->text().contains("Granite Ridge SMU 98.87.0 (read-only)"));
+
+        // 4. Curve Shaper read on 0x00625700 shows read-only, disables pboShaperApply, rejects pre-dialog.
+        auto *tier = panel.findChild<QComboBox *>("pboShaperTier"); tier->setCurrentIndex(tier->findData(2));
+        panel.findChild<QLineEdit *>("pboShaperCount0")->setText("-5");
+        panel.findChild<QLineEdit *>("pboShaperCount1")->setText("0");
+        panel.findChild<QLineEdit *>("pboShaperCount2")->setText("10");
+        panel.findChild<QPushButton *>("pboShaperRead")->click(); QTRY_VERIFY(panel.isEnabled());
+        QCOMPARE(table->rowCount(), 5);
+        QVERIFY(status->text().contains("Granite Ridge SMU 98.87.0 (read-only)"));
+        QVERIFY(status->text().contains("No write prepared"));
+        QVERIFY(!shaperApply->isEnabled());
+        const auto callsAfterShaper = d->calls;
+        shaperApply->setEnabled(true); shaperApply->click();
+        QCOMPARE(d->calls, callsAfterShaper);
+        QVERIFY(status->text().contains("Granite Ridge SMU 98.87.0 (read-only)"));
+
+        // Switching CPU re-enables buttons via invalidateCurve() and zero writes occurred.
+        panel.findChild<QLineEdit *>("smuCpu")->setText("131");
+        QVERIFY(limitApply->isEnabled() && allCurveApply->isEnabled() && ocModeApply->isEnabled() &&
+                fmaxApply->isEnabled() && scalarApply->isEnabled() && shaperApply->isEnabled());
+        QCOMPARE(d->settings, 0u);
+        QCOMPARE(d->shaperWrites, 0u);
     }
     void firmwareLn2Readback() {
         auto *d=new AmdPboFixture; d->allowStatusQueries=true;
@@ -7991,6 +8237,63 @@ private slots:
             if (!shot.isEmpty()) QVERIFY(panel.grab().save(shot));
             QCOMPARE(reference.writes.load(),0); QCOMPARE(reference.wrongCpu.load(),0);
         }
+    }
+    void pstateGraniteRidgeZen5Svi3Descriptors() {
+        PstateReference reference;
+        reference.signature = 0x00b40f40u; // Zen 5 Granite Ridge 1Ah/44h stepping 0
+        reference.limit = 0x70;
+        // Row 0: FID=0x44c (5500 MHz), SVI3 9-bit VID=205 (245 + 5*205 = 1270 mV), Idd=42, Div=1 (/10 -> 4.2 A)
+        reference.definitions[0] = UINT64_C(0x800000004ab3444c);
+        // Row 1: bit 32 set -> VID = 256 + 50 = 306 (245 + 5*306 = 1775 mV), Idd=100, Div=2 (/100 -> 1 A)
+        reference.definitions[1] = (UINT64_C(1) << 63) | (UINT64_C(1) << 32) | (UINT64_C(2) << 30) |
+            (UINT64_C(100) << 22) | (UINT64_C(50) << 14) | 0x03e8u;
+        // Row 2: VID = 0 -> voltage off
+        reference.definitions[2] = (UINT64_C(1) << 63) | (UINT64_C(1) << 30) | (UINT64_C(10) << 22) | 0x0258u;
+        // Row 3: disabled
+        reference.definitions[3] = 0x000000004ab3444cULL;
+        // Row 4: reserved bit 33 set
+        reference.definitions[4] = UINT64_C(0x800000024ab3444c);
+        PstatesPanel panel(reference.access(), nullptr, 3);
+        panel.resize(1550, 650); panel.show();
+        auto *view = panel.findChild<QComboBox *>("pstateView");
+        auto *read = panel.findChild<QPushButton *>("pstateRead");
+        auto *table = panel.findChild<QTableWidget *>("pstateTable");
+        auto *status = panel.findChild<QLabel *>("pstateStatus");
+        view->setCurrentIndex(1);
+        read->click(); QTRY_VERIFY(panel.isEnabled());
+        QVERIFY(status->text().contains("family 1ah, model 44h"));
+        QVERIFY(status->text().contains("SVI3"));
+        QCOMPARE(table->columnCount(), 8);
+        QCOMPARE(table->item(0, 1)->text(), QString("205"));
+        QCOMPARE(table->item(0, 2)->text(), QString("1270"));
+        QCOMPARE(table->item(0, 3)->text(), QString("valid"));
+        QCOMPARE(table->item(0, 4)->text(), QString("4.2"));
+        QCOMPARE(table->item(0, 5)->text(), QString("valid"));
+        QCOMPARE(table->item(1, 1)->text(), QString("306"));
+        QCOMPARE(table->item(1, 2)->text(), QString("1775"));
+        QCOMPARE(table->item(1, 3)->text(), QString("valid"));
+        QCOMPARE(table->item(1, 4)->text(), QString("1"));
+        QCOMPARE(table->item(2, 1)->text(), QString("0"));
+        QCOMPARE(table->item(2, 2)->text(), QString("0"));
+        QCOMPARE(table->item(2, 3)->text(), QString("voltage off"));
+        QCOMPARE(table->item(3, 3)->text(), QString("disabled"));
+        QCOMPARE(table->item(4, 3)->text(), QString("reserved bits"));
+        view->setCurrentIndex(0);
+        QCOMPARE(table->columnCount(), 12);
+        QCOMPARE(table->horizontalHeaderItem(6)->text(), QString("VID bits 32,21:14"));
+        QCOMPARE(table->item(0, 4)->text(), QString("5500"));
+        QCOMPARE(table->item(0, 6)->text(), QString("205"));
+        QCOMPARE(table->item(0, 11)->text(), QString("0"));
+        QCOMPARE(table->item(1, 6)->text(), QString("306"));
+        QCOMPARE(table->item(1, 11)->text(), QString("1"));
+        // Virtualized 1Ah/44h must withhold SVI3 electrical values.
+        reference.hypervisor = true;
+        view->setCurrentIndex(1);
+        read->click(); QTRY_VERIFY(panel.isEnabled());
+        QCOMPARE(table->item(0, 2)->text(), QString("—"));
+        QCOMPARE(table->item(0, 3)->text(), QString("virtualized"));
+        QCOMPARE(reference.writes.load(), 0);
+        QCOMPARE(reference.wrongCpu.load(), 0);
     }
     void pstateElectricalFailuresDoNotReuseValues() {
         PstateReference reference; reference.signature=0x00a50f01; reference.limit=0x70;

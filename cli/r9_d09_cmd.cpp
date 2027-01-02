@@ -612,6 +612,32 @@ bool parseJsonU64(const core::capture_json::Json &v, std::uint64_t &out) {
     return false;
 }
 
+bool requireIntelLiveHostOrEmit(std::ostream &out,
+                                const std::string &cmd,
+                                const std::string &sub,
+                                const R9LiveTransportBundle &bundle,
+                                int &emitRcOut) {
+    emitRcOut = 0;
+    std::string vendor;
+    const int cpuRc = core::r9RequireIntelLiveHost(bundle, &vendor);
+    if (cpuRc != 0) {
+        const std::string detail = vendor.empty()
+                                       ? std::string("Intel-only command refused on non-Intel host")
+                                       : ("Intel-only command refused on non-Intel host (" + vendor + ")");
+        Fields data = {
+            {"subcommand", quote(sub)},
+            {"offline", boolean(false)},
+            {"hardware_accessed", boolean(false)}
+        };
+        if (!vendor.empty()) {
+            data.push_back(std::make_pair(std::string("cpu_vendor"), quote(vendor)));
+        }
+        emitRcOut = r9EmitEnvelope(out, cmd, 3, cpuRc, detail, data);
+        return false;
+    }
+    return true;
+}
+
 // ---------------------------------------------------------------------------
 // Subcommand 1: octvb-read
 // ---------------------------------------------------------------------------
@@ -682,6 +708,10 @@ int handleOctvbRead(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(false)}
         });
+    }
+    int intelGuardRc = 0;
+    if (!requireIntelLiveHostOrEmit(out, cmd, sub, bundle, intelGuardRc)) {
+        return intelGuardRc;
     }
 
     R8LowLevelBus &bus = *bundle.lowLevel;
@@ -919,6 +949,10 @@ int handleOctvbWrite(const std::vector<std::string> &args,
             {"hardware_accessed", boolean(false)}
         });
     }
+    int intelGuardRc = 0;
+    if (!requireIntelLiveHostOrEmit(out, cmd, sub, bundle, intelGuardRc)) {
+        return intelGuardRc;
+    }
 
     R8LowLevelBus &bus = *bundle.lowLevel;
     std::size_t writtenRows = 0u;
@@ -1114,6 +1148,10 @@ int handleOctvbBoost(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(false)}
         });
+    }
+    int intelGuardRc = 0;
+    if (!requireIntelLiveHostOrEmit(out, cmd, sub, bundle, intelGuardRc)) {
+        return intelGuardRc;
     }
 
     R8LowLevelBus &bus = *bundle.lowLevel;
@@ -1395,6 +1433,10 @@ int handleVfRead(const std::vector<std::string> &args,
             {"hardware_accessed", boolean(false)}
         });
     }
+    int intelGuardRc = 0;
+    if (!requireIntelLiveHostOrEmit(out, cmd, sub, bundle, intelGuardRc)) {
+        return intelGuardRc;
+    }
 
     R8LowLevelBus &bus = *bundle.lowLevel;
     std::vector<VfPointEntry> points;
@@ -1621,6 +1663,10 @@ int handleVfWrite(const std::vector<std::string> &args,
             {"hardware_accessed", boolean(false)}
         });
     }
+    int intelGuardRc = 0;
+    if (!requireIntelLiveHostOrEmit(out, cmd, sub, bundle, intelGuardRc)) {
+        return intelGuardRc;
+    }
 
     R8LowLevelBus &bus = *bundle.lowLevel;
     const int wrc = legacyRingWriter
@@ -1779,6 +1825,10 @@ int handleDieSensePropose(const std::vector<std::string> &args,
                 {"offline", boolean(false)},
                 {"hardware_accessed", boolean(false)}
             });
+        }
+        int intelGuardRc = 0;
+        if (!requireIntelLiveHostOrEmit(out, cmd, sub, bundle, intelGuardRc)) {
+            return intelGuardRc;
         }
         hwAccessed = true;
         R8LowLevelBus &bus = *bundle.lowLevel;
@@ -1953,6 +2003,10 @@ int handleVfCurve(const std::vector<std::string> &args,
                     {"hardware_accessed", boolean(false)}
                 });
             }
+            int intelGuardRc = 0;
+            if (!requireIntelLiveHostOrEmit(out, cmd, sub, bundle, intelGuardRc)) {
+                return intelGuardRc;
+            }
             hwAccessed = true;
             std::uint32_t capid0B = static_cast<std::uint32_t>(capid0BOpt);
             if (!opts.hasValue("--capid0b")) {
@@ -2004,6 +2058,10 @@ int handleVfCurve(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(false)}
         });
+    }
+    int intelGuardRc = 0;
+    if (!requireIntelLiveHostOrEmit(out, cmd, sub, bundle, intelGuardRc)) {
+        return intelGuardRc;
     }
 
     VfCurveSweepConfig cfg;
@@ -2101,6 +2159,10 @@ int handleVfTrace(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(false)}
         });
+    }
+    int intelGuardRc = 0;
+    if (!requireIntelLiveHostOrEmit(out, cmd, sub, bundle, intelGuardRc)) {
+        return intelGuardRc;
     }
 
     S05VfTraceSession session(gen, static_cast<unsigned>(cpu), bclkMhz, mode);
@@ -2312,6 +2374,10 @@ int handleOcGate(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(false)}
         });
+    }
+    int intelGuardRc = 0;
+    if (!requireIntelLiveHostOrEmit(out, cmd, sub, bundle, intelGuardRc)) {
+        return intelGuardRc;
     }
 
     R8LowLevelBus &bus = *bundle.lowLevel;

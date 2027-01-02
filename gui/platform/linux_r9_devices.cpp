@@ -2046,6 +2046,145 @@ int LinuxAffinityOps::queryOnlineTopology(std::vector<LinuxCpuTopologyEntry> &ou
     return 0;
 }
 
+std::string readLinuxDmiBoardName(const std::string &sysRoot) {
+    if (sysRoot.empty() || sysRoot.find('\0') != std::string::npos) {
+        return std::string();
+    }
+    std::string root = sysRoot;
+    while (root.size() > 1u && (root.back() == '/' || root.back() == '\\')) {
+        root.pop_back();
+    }
+    const std::string candidates[2] = {
+        root + "/class/dmi/id/board_name",
+        root + "/devices/virtual/dmi/id/board_name"
+    };
+    for (int i = 0; i < 2; ++i) {
+        std::string raw;
+        if (readSmallFile(candidates[i], raw, 256u) == 0) {
+            const std::size_t nulPos = raw.find('\0');
+            if (nulPos != std::string::npos) raw.resize(nulPos);
+            const std::string trimmed = trimAscii(raw);
+            if (!trimmed.empty()) return trimmed;
+        }
+    }
+    return std::string();
+}
+
+int readLinuxK10TempC(double &avgCOut, double &maxCOut, const std::string &sysRoot) {
+    avgCOut = 0.0;
+    maxCOut = 0.0;
+    if (sysRoot.empty() || sysRoot.find('\0') != std::string::npos) {
+        return -EINVAL;
+    }
+    std::string root = sysRoot;
+    while (root.size() > 1u && (root.back() == '/' || root.back() == '\\')) {
+        root.pop_back();
+    }
+    const std::string hwmonRoot = root + "/class/hwmon";
+    DIR *dir = ::opendir(hwmonRoot.c_str());
+    if (!dir) return -errno;
+
+    std::vector<std::string> hwmonNames;
+    struct dirent *ent = nullptr;
+    while ((ent = ::readdir(dir)) != nullptr) {
+        const std::string name(ent->d_name);
+        if (startsWith(name, "hwmon") && name.size() > 5u) {
+            hwmonNames.push_back(name);
+        }
+    }
+    ::closedir(dir);
+
+    std::sort(hwmonNames.begin(), hwmonNames.end(),
+              [](const std::string &a, const std::string &b) {
+                  return comparePrefixedNumericEntryNames(a, b, "hwmon");
+              });
+
+    for (std::size_t i = 0; i < hwmonNames.size(); ++i) {
+        const std::string base = hwmonRoot + "/" + hwmonNames[i];
+        std::string drvName;
+        if (readSmallFile(base + "/name", drvName, 128u) != 0) continue;
+        if (trimAscii(drvName) != "k10temp") continue;
+
+        DIR *hdir = ::opendir(base.c_str());
+        if (!hdir) continue;
+        std::vector<int> tempIndices;
+        while ((ent = ::readdir(hdir)) != nullptr) {
+            const std::string fn(ent->d_name);
+            if (!startsWith(fn, "temp")) continue;
+            const std::string suffix = "_input";
+            if (fn.size() <= 4u + suffix.size()) continue;
+            if (fn.compare(fn.size() - suffix.size(), suffix.size(), suffix) != 0) continue;
+            const std::string numStr = fn.substr(4u, fn.size() - 4u - suffix.size());
+            int idx = -1;
+            if (parseIntDecimal(numStr, idx) && idx > 0 && idx <= 64) {
+                tempIndices.push_back(idx);
+            }
+        }
+        ::closedir(hdir);
+        std::sort(tempIndices.begin(), tempIndices.end());
+
+        std::vector<double> tccdVals;
+        std::vector<double> allVals;
+        bool hasTctl = false;
+        double tctlVal = 0.0;
+
+        for (std::size_t k = 0; k < tempIndices.size(); ++k) {
+            const int idx = tempIndices[k];
+            const std::string prefix = base + "/temp" + std::to_string(idx);
+            std::string rawVal;
+            long long milli = 0;
+            if (readSmallFile(prefix + "_input", rawVal, 64u) != 0 ||
+                !parseLongLongDecimal(rawVal, milli)) {
+                continue;
+            }
+            const double tempC = static_cast<double>(milli) / 1000.0;
+            if (!std::isfinite(tempC) || tempC < -49.0 || tempC > 150.0) continue;
+
+            allVals.push_back(tempC);
+            if (idx == 1) {
+                hasTctl = true;
+                tctlVal = tempC;
+            }
+            std::string label;
+            if (readSmallFile(prefix + "_label", label, 128u) == 0) {
+                const std::string lowerLbl = detail::toLowerAscii(trimAscii(label));
+                if (lowerLbl.compare(0u, 4u, "tccd") == 0) {
+                    tccdVals.push_back(tempC);
+                }
+            }
+        }
+
+        if (!tccdVals.empty()) {
+            double sum = 0.0;
+            double hi = tccdVals[0];
+            for (std::size_t t = 0; t < tccdVals.size(); ++t) {
+                sum += tccdVals[t];
+                if (tccdVals[t] > hi) hi = tccdVals[t];
+            }
+            avgCOut = sum / static_cast<double>(tccdVals.size());
+            maxCOut = hi;
+            return 0;
+        }
+        if (hasTctl) {
+            avgCOut = tctlVal;
+            maxCOut = tctlVal;
+            return 0;
+        }
+        if (!allVals.empty()) {
+            double sum = 0.0;
+            double hi = allVals[0];
+            for (std::size_t t = 0; t < allVals.size(); ++t) {
+                sum += allVals[t];
+                if (allVals[t] > hi) hi = allVals[t];
+            }
+            avgCOut = sum / static_cast<double>(allVals.size());
+            maxCOut = hi;
+            return 0;
+        }
+    }
+    return -ENOENT;
+}
+
 void attachLinuxR9Devices(core::R9LiveTransportBundle &bundle, int defaultI2cBus) {
     bundle.serial = makeLinuxPosixSerialTransport();
     bundle.cryo = makeLinuxPosixCryoTransport();

@@ -57,6 +57,18 @@ int main() {
         assert(s.firmwareCcdSlots == n+1 && s.firmwareCores.size() == 144*(n+1) && s.firmwareCcds.size() == 12*(n+1));
         assert(s.graniteRaw.size() == sizes[n]/4 && s.graniteRaw.back().value == 100);
         assert(s.originalLimits.empty() && s.originalArrays.empty() && s.originalPackage.empty() && s.originalFabric.empty());
+        assert(s.graniteLiveCalibrated.size() == (versions[n] == 0x620205u ? 11u : 0u));
+        if (versions[n] == 0x620205u) {
+            const unsigned liveIdx[11] = {20u,21u,22u,23u,24u,25u,26u,277u,113u,114u,115u};
+            for (unsigned li = 0; li < 11u; ++li) {
+                const auto &lf = s.graniteLiveCalibrated[li];
+                const unsigned wi = liveIdx[li];
+                assert(lf.offset == 4u * wi && lf.raw == s.graniteRaw[wi].raw && lf.value == s.graniteRaw[wi].value);
+                assert(lf.unit == (li < 8u ? "W" : "MHz") && lf.group == (li < 8u ? "granite_live_power" : "granite_live_clock"));
+                assert(lf.unitEvidence == "live-9950x3d2-0x00620205-smu-0x00625700" && lf.producerEvidence.empty());
+                assert(!lf.producerNote.empty() && !lf.clock && !lf.scaled && !lf.error);
+            }
+        }
         std::set<unsigned> offsets;
         for (const auto &f : s.firmwareCores) {
             const bool known=(f.row>=1 && f.row<=3) || (f.row>=5 && f.row<=11) || f.row>=13;
@@ -154,6 +166,41 @@ int main() {
         assert(amdPmJson(parseAmdPmCapture(forged))==json);
         assert(json.find("\"freshness_verified\":false")!=std::string::npos);
         assert(json.find("\"setting_readback_verified\":false")!=std::string::npos);
+        assert(json.find("\"voltage_model\":true,\"measured_voltage\":false,\"freshness_verified\":false,\"setting_readback_verified\":false")!=std::string::npos);
+        assert(json.find("\"granite_live_calibrated_reference\":\"live-9950x3d2-0x00620205-smu-0x00625700\",\"granite_live_calibrated\":[")!=std::string::npos);
+        if (versions[n] == 0x620205u) {
+            for (const auto &entry : std::vector<std::pair<std::string, std::string>>{
+                {"\"voltage_model\":true", "\"voltage_model\":false"},
+                {"\"measured_voltage\":false", "\"measured_voltage\":true"},
+                {"\"calibration_table_version\":\"0x00620205\"", "\"calibration_table_version\":\"0x00620105\""},
+                {"\"granite_live_power\"", "\"physical_rail_power\""},
+                {"\"granite_live_clock\"", "\"measured_clock\""}}) {
+                auto f2 = json;
+                const auto p2 = f2.find(entry.first);
+                assert(p2 != std::string::npos);
+                f2.replace(p2, entry.first.size(), entry.second);
+                assert(amdPmJson(parseAmdPmCapture(f2)) == json);
+            }
+            // Verify NaN in a live-calibrated word propagates error cleanly without mutating fields[0..55].
+            for (unsigned wi : {20u, 26u, 277u, 113u, 115u}) {
+                auto nb = b;
+                pm_fixture::put(nb, 4u * wi, 0x7fc01234u);
+                const auto ns = decodeAmdPm(nb, 0x620205u);
+                assert(ns.error == -EDOM && ns.fields.size() == 56 && ns.graniteLiveCalibrated.size() == 11);
+                bool found = false;
+                for (const auto &lf : ns.graniteLiveCalibrated) {
+                    if (lf.offset == 4u * wi) {
+                        found = true;
+                        assert(lf.error == -EDOM && lf.raw == 0x7fc01234u);
+                    } else {
+                        assert(!lf.error);
+                    }
+                }
+                assert(found && amdPmJson(parseAmdPmCapture(amdPmJson(ns))) == amdPmJson(ns));
+            }
+        } else {
+            assert(json.find("\"granite_live_calibrated\":[]") != std::string::npos);
+        }
     } ++groups;
     // Two fixed firmware-target positions exist even in a one-slot PM table.
     // They must not inherit compact slot IDs or claim a measured voltage.

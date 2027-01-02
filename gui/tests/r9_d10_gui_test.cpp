@@ -73,7 +73,8 @@ public:
     unsigned pci48ReadCount = 0u;
     unsigned msrWriteCount = 0u;
 
-    // AMD UMC SMN (0xe0/0xe4) simulator
+    // AMD UMC SMN (0xe0/0xe4) simulator & CPUID vendor control
+    bool amdCpuid = false;
     std::uint32_t smnIndex = 0u;
     std::map<std::uint32_t, std::uint32_t> smnRegs;
     unsigned smnE4Writes = 0u;
@@ -243,9 +244,16 @@ public:
         return 0;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
         ++totalOps;
-        return CpuIdReply();
+        CpuIdReply r;
+        if (amdCpuid && leaf == 0x00000000u) {
+            r.words[0] = 0x00000010u;
+            r.words[1] = 0x68747541u; // "Auth"
+            r.words[3] = 0x69746e65u; // "enti"
+            r.words[2] = 0x444d4163u; // "cAMD"
+        }
+        return r;
     }
 
     R8Clock &clock() override { return clk; }
@@ -558,6 +566,46 @@ Ddr5SpdImage makeSyntheticDdr5Spd() {
     e[0x2C0u] = 0x30u;
     e[0x2C5u] = 0x4Bu; e[0x2C6u] = 0x01u; // tCK = 331 ps
 
+    updateDdr5SpdCrcs(img, S06ExecutionPolicy::SafeHardwareWrite, false);
+    return img;
+}
+
+Ddr5SpdImage makeSyntheticDdr5ExpoSpd(std::uint8_t expoRev, std::uint8_t configMask = 0x11u) {
+    Ddr5SpdImage img = makeSyntheticDdr5Spd();
+    auto &e = img.eeprom;
+    e[832] = 'E';
+    e[833] = 'X';
+    e[834] = 'P';
+    e[835] = 'O';
+    e[836] = expoRev;
+    e[837] = configMask;
+    e[838] = 0x03u;
+    auto writeWord = [&](std::size_t off, std::uint16_t v) {
+        e[off] = static_cast<std::uint8_t>(v & 0xFFu);
+        e[off + 1u] = static_cast<std::uint8_t>((v >> 8u) & 0xFFu);
+    };
+    for (unsigned p = 0u; p < 2u; ++p) {
+        const std::size_t base = 842u + 40u * p;
+        e[base + 0u] = static_cast<std::uint8_t>(0x28u - p); // VDD: 1400 / 1350 mV
+        e[base + 1u] = 0x27u;                                 // VDDQ: 1350 mV
+        e[base + 2u] = 0x30u;                                 // VPP: 1800 mV
+        const std::uint16_t prim[10] = {
+            static_cast<std::uint16_t>(333u + 20u * p),
+            static_cast<std::uint16_t>(10000u + 500u * p),
+            12000u, 12000u, 28000u, 40000u, 30000u,
+            295u, 160u, 130u
+        };
+        for (unsigned t = 0u; t < 10u; ++t) {
+            writeWord(base + 4u + 2u * t, prim[t]);
+        }
+        const std::uint16_t enh[8] = {
+            static_cast<std::uint16_t>(5000u + 100u * p),
+            5000u, 20000u, 10000u, 13333u, 10000u, 2500u, 7500u
+        };
+        for (unsigned t = 0u; t < 8u; ++t) {
+            writeWord(base + 24u + 2u * t, enh[t]);
+        }
+    }
     updateDdr5SpdCrcs(img, S06ExecutionPolicy::SafeHardwareWrite, false);
     return img;
 }
@@ -1354,6 +1402,249 @@ private slots:
         QCOMPARE(panel.lastError(), -ENXIO);
         panel.findChild<QPushButton *>(QStringLiteral("d10PmicRawReadBtn"))->click();
         QCOMPARE(panel.lastError(), -ENXIO);
+    }
+
+    void expo11PerProfileBreakdown() {
+        auto findRowVal = [](QTableWidget *tbl, const QString &field, QString *detailsOut = nullptr) -> QString {
+            for (int r = 0; r < tbl->rowCount(); ++r) {
+                if (tbl->item(r, 0) && tbl->item(r, 0)->text() == field) {
+                    if (detailsOut && tbl->item(r, 2)) *detailsOut = tbl->item(r, 2)->text();
+                    return tbl->item(r, 1) ? tbl->item(r, 1)->text() : QString();
+                }
+            }
+            return QString();
+        };
+
+        // 1. Offline EXPO 1.1 (0x11) with both profiles enabled
+        R9D10Ddr5MemPanel panel;
+        const Ddr5SpdImage img11 = makeSyntheticDdr5ExpoSpd(0x11u, 0x11u);
+        std::vector<std::uint8_t> raw11;
+        QCOMPARE(encodeDdr5SpdBin(img11, raw11), 0);
+        QVERIFY(panel.loadSpdBinBytes(raw11));
+        QCOMPARE(panel.lastError(), 0);
+
+        auto *spdTable = panel.findChild<QTableWidget *>(QStringLiteral("d10SpdTable"));
+        QVERIFY(spdTable != nullptr);
+        QString details;
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("AMD EXPO"), &details),
+                 QStringLiteral("Rev 0x11 (1.1) (2 profiles)"));
+        QCOMPARE(details, QStringLiteral("Bundle CRC VALID"));
+        QVERIFY(!findRowVal(spdTable, QStringLiteral("EXPO CRC stored / computed")).isEmpty());
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO Configuration / feature bytes")),
+                 QStringLiteral("11 / 03"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 1 Stored profile")), QStringLiteral("Enabled"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 1 VDD")), QStringLiteral("1400 mV"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 1 VDDQ")), QStringLiteral("1350 mV"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 1 VPP")), QStringLiteral("1800 mV"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 1 tCK minimum")), QStringLiteral("333 ps"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 1 tRFC1 minimum")), QStringLiteral("295 ns"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 1 Stored enhanced tRRD_L minimum"), &details),
+                 QStringLiteral("5000 ps"));
+        QCOMPARE(details, QStringLiteral("CRC OK; enable unknown"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 2 Stored profile")), QStringLiteral("Enabled"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 2 VDD")), QStringLiteral("1350 mV"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 2 tCK minimum")), QStringLiteral("353 ps"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 2 Stored enhanced tRRD_L minimum")),
+                 QStringLiteral("5100 ps"));
+
+        // 2. Offline EXPO 1.0 (0x10) with Profile 1 enabled, Profile 2 disabled
+        const Ddr5SpdImage img10 = makeSyntheticDdr5ExpoSpd(0x10u, 0x01u);
+        std::vector<std::uint8_t> raw10;
+        QCOMPARE(encodeDdr5SpdBin(img10, raw10), 0);
+        QVERIFY(panel.loadSpdBinBytes(raw10));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("AMD EXPO")),
+                 QStringLiteral("Rev 0x10 (1.0) (2 profiles)"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 1 Stored profile")), QStringLiteral("Enabled"));
+        QCOMPARE(findRowVal(spdTable, QStringLiteral("EXPO 2 Stored profile")), QStringLiteral("Disabled"));
+        QVERIFY(findRowVal(spdTable, QStringLiteral("EXPO 2 VDD")).isEmpty());
+    }
+
+    void pmicAutoMultiDimmRead() {
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+
+        // Populate 2 DIMMs ONLY at 0x92 (Richtek, 1100 mV, <85C) & 0x96 (Renesas, 1150 mV, 85C)
+        smb->presentAddrs.insert(0x92u);
+        smb->presentAddrs.insert(0x96u);
+
+        smb->setReg(0x92u, 0x3Cu, 0x8Au); // Richtek
+        smb->setReg(0x92u, 0x3Du, 0x8Cu);
+        smb->setReg(0x92u, 0x2Fu, 0x04u);
+        smb->setReg(0x92u, 0x2Bu, 0x42u);
+        smb->setReg(0x92u, 0x21u, 0x78u); // 1100 mV
+        smb->setReg(0x92u, 0x25u, 0x78u); // 1100 mV
+        smb->setReg(0x92u, 0x27u, 0x78u); // 1800 mV
+        smb->setReg(0x92u, 0x33u, 0x00u); // <85C
+
+        smb->setReg(0x96u, 0x3Cu, 0x80u); // Renesas
+        smb->setReg(0x96u, 0x3Du, 0xB3u);
+        smb->setReg(0x96u, 0x2Fu, 0x04u);
+        smb->setReg(0x96u, 0x2Bu, 0x42u);
+        smb->setReg(0x96u, 0x21u, 0x8Cu); // 1150 mV
+        smb->setReg(0x96u, 0x25u, 0xA0u); // 1200 mV
+        smb->setReg(0x96u, 0x27u, 0x78u); // 1800 mV
+        smb->setReg(0x96u, 0x33u, 0x20u); // 85C
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, smb));
+        auto *pmicCombo = panel.findChild<QComboBox *>(QStringLiteral("d10PmicAddrCombo"));
+        pmicCombo->setCurrentIndex(pmicCombo->count() - 1); // Auto (0x90..0x9E)
+
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(static_cast<int>(panel.lastPmicReadings().size()), 2);
+        QCOMPARE(panel.lastPmicReadings()[0].addr, static_cast<std::uint8_t>(0x92u));
+        QCOMPARE(panel.lastPmicReadings()[0].settings.vendor, PmicVendor::Richtek);
+        QCOMPARE(panel.lastPmicReadings()[0].settings.swaMv, 1100u);
+        QCOMPARE(panel.lastPmicReadings()[1].addr, static_cast<std::uint8_t>(0x96u));
+        QCOMPARE(panel.lastPmicReadings()[1].settings.vendor, PmicVendor::Renesas);
+        QCOMPARE(panel.lastPmicReadings()[1].settings.swaMv, 1150u);
+        QCOMPARE(panel.lastPmicReadings()[1].settings.swbMv, 1200u);
+        QCOMPARE(QString::fromStdString(panel.lastPmicReadings()[1].telemetry.tempLabel),
+                 QStringLiteral("85C"));
+
+        auto *pmicTable = panel.findChild<QTableWidget *>(QStringLiteral("d10PmicTable"));
+        QVERIFY(pmicTable->rowCount() >= 19); // 1 summary + 2 * 9 per-DIMM rows
+        auto findCell = [&](const QString &k) -> QString {
+            for (int r = 0; r < pmicTable->rowCount(); ++r) {
+                if (pmicTable->item(r, 0) && pmicTable->item(r, 0)->text() == k) {
+                    return pmicTable->item(r, 1) ? pmicTable->item(r, 1)->text() : QString();
+                }
+            }
+            return QString();
+        };
+        QCOMPARE(findCell(QStringLiteral("Detected PMIC Addrs")), QStringLiteral("0x92, 0x96"));
+        QCOMPARE(findCell(QStringLiteral("[0x92] Vendor")), QStringLiteral("Richtek"));
+        QVERIFY(findCell(QStringLiteral("[0x92] SWA Setpoint / ADC")).startsWith(QStringLiteral("1100 mV")));
+        QCOMPARE(findCell(QStringLiteral("[0x96] Vendor")), QStringLiteral("Renesas"));
+        QVERIFY(findCell(QStringLiteral("[0x96] SWA Setpoint / ADC")).startsWith(QStringLiteral("1150 mV")));
+        QVERIFY(findCell(QStringLiteral("[0x96] SWB Setpoint / ADC")).startsWith(QStringLiteral("1200 mV")));
+        QCOMPARE(findCell(QStringLiteral("[0x96] PMIC Temperature")), QStringLiteral("85C"));
+        QVERIFY(panel.statusText().contains(QStringLiteral("0x92")));
+        QVERIFY(panel.statusText().contains(QStringLiteral("0x96")));
+    }
+
+    void memtimeUmcBankAndRefreshSlotSelectors() {
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+
+        ll->pci[0x00u] = 0x14D81022u; // AMD AM5 root complex
+        // Bank 0: tCL=32, refresh slot 2 -> tRFC=944
+        {
+            const std::uint32_t b0 = 0x50000u;
+            ll->smnRegs[b0 + 0x200u] = 0x00050c80u;
+            ll->smnRegs[b0 + 0x204u] = 0x26263a20u; // tCL=32
+            ll->smnRegs[b0 + 0x208u] = 0x0026009cu;
+            ll->smnRegs[b0 + 0x20Cu] = 0x18001008u;
+            ll->smnRegs[b0 + 0x210u] = 0x00000020u;
+            ll->smnRegs[b0 + 0x214u] = 0x0020081eu;
+            ll->smnRegs[b0 + 0x218u] = 0x00000060u;
+            ll->smnRegs[b0 + 0x230u] = 0x00c0ffffu;
+            ll->smnRegs[b0 + 0x260u] = 0x00c00138u;
+            ll->smnRegs[b0 + 0x264u] = 0x00c00138u;
+            ll->smnRegs[b0 + 0x268u] = 0x020003b0u; // slot 2: tRFC=944
+            ll->smnRegs[b0 + 0x2C8u] = 0x000001a0u;
+        }
+        // Bank 1: tCL=34, refresh slot 3 -> tRFC=880 (0x370), tRFC2=480 (0x1e0), tRFCsb=384 (0x180)
+        {
+            const std::uint32_t b1 = 0x150000u;
+            ll->smnRegs[b1 + 0x200u] = 0x00050c80u;
+            ll->smnRegs[b1 + 0x204u] = 0x26263a22u; // tCL=34
+            ll->smnRegs[b1 + 0x208u] = 0x0026009cu;
+            ll->smnRegs[b1 + 0x20Cu] = 0x18001008u;
+            ll->smnRegs[b1 + 0x210u] = 0x00000020u;
+            ll->smnRegs[b1 + 0x214u] = 0x0020081eu;
+            ll->smnRegs[b1 + 0x218u] = 0x00000060u;
+            ll->smnRegs[b1 + 0x230u] = 0x00c0ffffu;
+            ll->smnRegs[b1 + 0x260u] = 0x00c00138u;
+            ll->smnRegs[b1 + 0x264u] = 0x00c00138u;
+            ll->smnRegs[b1 + 0x268u] = 0x00c00138u; // slot 2 unpopulated
+            ll->smnRegs[b1 + 0x26Cu] = 0x01e00370u; // slot 3: tRFC=880, tRFC2=480
+            ll->smnRegs[b1 + 0x2CCu] = 0x00000180u; // slot 3: tRFCsb=384
+        }
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, smb));
+        auto *bankCombo = panel.findChild<QComboBox *>(QStringLiteral("d10UmcBankCombo"));
+        auto *slotCombo = panel.findChild<QComboBox *>(QStringLiteral("d10UmcRefreshSlotCombo"));
+        QVERIFY(bankCombo != nullptr && bankCombo->count() == 24); // Auto + 0..22
+        QVERIFY(slotCombo != nullptr && slotCombo->count() == 17); // Auto + 0..15
+        QCOMPARE(bankCombo->currentData().toInt(), -1);
+        QCOMPARE(slotCombo->currentData().toInt(), -1);
+
+        // Select explicit Bank 1 + Refresh Slot 3 -> reads ONLY Bank 1 (tCL=34, tRFC=880)
+        bankCombo->setCurrentIndex(2); // Bank 1
+        slotCombo->setCurrentIndex(4); // Slot 3
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadAmdUmcBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(panel.statusText().contains(QStringLiteral("bank 1, slot 3")));
+        QVERIFY(panel.statusText().contains(QStringLiteral("CL34-38-38-58")));
+
+        auto *mtTable = panel.findChild<QTableWidget *>(QStringLiteral("d10MemtimeTable"));
+        auto findVal = [&](const QString &k) -> QString {
+            for (int r = 0; r < mtTable->rowCount(); ++r) {
+                if (mtTable->item(r, 0) && mtTable->item(r, 0)->text() == k) {
+                    return mtTable->item(r, 1) ? mtTable->item(r, 1)->text() : QString();
+                }
+            }
+            return QString();
+        };
+        QCOMPARE(findVal(QStringLiteral("Active UMC Banks")), QStringLiteral("1"));
+        QCOMPARE(findVal(QStringLiteral("tRFC / tRFC2 / tRFCsb")), QStringLiteral("880 / 480 / 384"));
+
+        // Read Timings / Freq & ODT (Auto platform on AMD) also honors explicit Bank 1 / Slot 3
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadFreqBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(findVal(QStringLiteral("Active UMC Banks")), QStringLiteral("1"));
+        QCOMPARE(findVal(QStringLiteral("tRFC / tRFC2 / tRFCsb")), QStringLiteral("880 / 480 / 384"));
+
+        // Explicit unpopulated Bank 5 -> -ENODATA
+        bankCombo->setCurrentIndex(6); // Bank 5
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadAmdUmcBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODATA);
+    }
+
+    void dimmFlexIntelOnlyGuardOnAmd() {
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+        ll->amdCpuid = true; // AuthenticAMD
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, smb));
+        // STRICT INVARIANT: ZERO ctor I/O even on AMD!
+        QCOMPARE(ll->totalOps, 0u);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+
+        // 1. Live DIMM Flex read refused with -ENODEV and ZERO EC reads/writes
+        panel.findChild<QPushButton *>(QStringLiteral("d10FlexReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY(panel.statusText().contains(QStringLiteral("AuthenticAMD")));
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+
+        // 2. Live DIMM Flex write cancelled dialog -> -ECANCELED before CPUID/EC check (0 extra ops)
+        const unsigned opsBeforeCancel = ll->totalOps;
+        panel.setConfirmHook([](const QString &, const QString &) { return false; });
+        panel.findChild<QPushButton *>(QStringLiteral("d10FlexApplyBtn"))->click();
+        QCOMPARE(panel.lastError(), -ECANCELED);
+        QCOMPARE(ll->totalOps, opsBeforeCancel);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+
+        // 3. Live DIMM Flex write approved dialog -> -ENODEV and ZERO EC reads/writes
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+        panel.findChild<QPushButton *>(QStringLiteral("d10FlexApplyBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY(panel.statusText().contains(QStringLiteral("AuthenticAMD")));
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+
+        // 4. Offline CSV codec remains usable on AMD with 0 EC ops
+        QVERIFY(panel.decodeDimmFlexCsvText(QStringLiteral("30,36,36,76")));
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
     }
 };
 

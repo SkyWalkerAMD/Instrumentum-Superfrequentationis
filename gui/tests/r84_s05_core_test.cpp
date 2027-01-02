@@ -141,6 +141,27 @@ public:
     std::map<std::uint64_t, std::uint64_t> mmio;
     std::map<std::uint16_t, std::uint32_t> pciHost;
 
+    // Optional CPUID leaf 0 override (all-zero = unpopulated offline mock)
+    CpuIdReply cpuidLeaf0;
+    std::size_t cpuidCalls = 0u;
+    std::size_t nonCpuidHwOps = 0u;
+
+    void setCpuidVendor(std::uint32_t ebx, std::uint32_t edx, std::uint32_t ecx) {
+        cpuidLeaf0 = CpuIdReply{};
+        cpuidLeaf0.words[0] = 0x00000010u;
+        cpuidLeaf0.words[1] = ebx;
+        cpuidLeaf0.words[2] = ecx;
+        cpuidLeaf0.words[3] = edx;
+    }
+
+    void setAuthenticAmd() {
+        setCpuidVendor(0x68747541u, 0x69746e65u, 0x444d4163u); // "AuthenticAMD"
+    }
+
+    void setGenuineIntel() {
+        setCpuidVendor(0x756e6547u, 0x49656e69u, 0x6c65746eu); // "GenuineIntel"
+    }
+
     // Optional scripted MSR 0x198 / 0x196 / 0x621 sequence indexed by write of 0x199 / 0x620
     std::map<int, std::uint64_t> perfStatusByRatio;
     std::map<int, std::uint64_t> pll196ByRatio;
@@ -151,34 +172,41 @@ public:
     int checkpoint() const override { return forceCheckpointError; }
     R8Clock &clock() override { return clk; }
 
-    int ioRead(std::uint16_t, int, std::uint32_t &out) override { out = 0; return 0; }
-    int ioWrite(std::uint16_t, int, std::uint32_t) override { return 0; }
-    int ecRead(std::uint8_t, std::uint8_t &out) override { out = 0; return 0; }
-    int ecWrite(std::uint8_t, std::uint8_t) override { return 0; }
+    int ioRead(std::uint16_t, int, std::uint32_t &out) override { ++nonCpuidHwOps; out = 0; return 0; }
+    int ioWrite(std::uint16_t, int, std::uint32_t) override { ++nonCpuidHwOps; return 0; }
+    int ecRead(std::uint8_t, std::uint8_t &out) override { ++nonCpuidHwOps; out = 0; return 0; }
+    int ecWrite(std::uint8_t, std::uint8_t) override { ++nonCpuidHwOps; return 0; }
 
     int memRead(std::uint64_t phys, int, std::uint64_t &out) override {
+        ++nonCpuidHwOps;
         const auto it = mmio.find(phys);
         out = (it == mmio.end()) ? 0u : it->second;
         return 0;
     }
     int memWrite(std::uint64_t phys, int, std::uint64_t value) override {
+        ++nonCpuidHwOps;
         mmio[phys] = value;
         return 0;
     }
     int pciRead(unsigned, unsigned, unsigned, std::uint16_t off, int, std::uint32_t &out) override {
+        ++nonCpuidHwOps;
         const auto it = pciHost.find(off);
         out = (it == pciHost.end()) ? 0u : it->second;
         return 0;
     }
     int pciWrite(unsigned, unsigned, unsigned, std::uint16_t off, int, std::uint32_t value) override {
+        ++nonCpuidHwOps;
         pciHost[off] = value;
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        ++cpuidCalls;
+        if (leaf == 0u) return cpuidLeaf0;
         return CpuIdReply{};
     }
 
     int msrWrite(unsigned cpu, std::uint32_t reg, std::uint64_t value) override {
+        ++nonCpuidHwOps;
         if (reg == 0x150u) {
             handleOcmbWrite(cpu,
                             static_cast<std::uint32_t>((value >> 32) & 0xffffffffu),
@@ -201,6 +229,7 @@ public:
     }
 
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
+        ++nonCpuidHwOps;
         if (reg == 0x150u) {
             ++msr150ReadCount;
             if (pendingBusyPolls > 0u) {
@@ -1853,6 +1882,122 @@ void testAll11PanelActions() {
     }
 }
 
+void testNonIntelHostEnodevGuards() {
+    MockS05Bus amd;
+    amd.setAuthenticAmd();
+    amd.pciHost[0xe8u] = (1u << 29);
+    amd.msrs[{0u, 0x194u}] = 0u;
+    amd.msrs[{0u, 0x195u}] = 0x18u;
+    amd.msrs[{0u, 0x1ADu}] = 0x3535353535353535ULL;
+    amd.msrs[{0u, 0x196u}] = (480ULL << 16) | 300ULL;
+    amd.msrs[{0u, 0x198u}] = (static_cast<std::uint64_t>(9830u) << 32) | (50u << 8);
+    amd.mmio[0xfed15f60ULL] = 100000u;
+
+    // 1. Direct OCMB / PCode / BCLK / PLL / NVL TRL / UFS / Per-Core entry points
+    assert(s05OcmbTransfer(amd, 0u, 0x80000124u, 0u, true).error == -ENODEV);
+    std::uint32_t pcodeVal = 0xdeadbeefu;
+    assert(s05PcodeMailboxRead(amd, 0x80000118u, pcodeVal) == -ENODEV);
+    bool octvbSup = true;
+    assert(s05ReadOctvbSupport(amd, octvbSup) == -ENODEV);
+    assert(s05SetTvbClip(amd, true) == -ENODEV);
+    assert(s05SetRingDownbinDisable(amd, true) == -ENODEV);
+    assert(s05SetVoltOptDisable(amd, true) == -ENODEV);
+    assert(s05SetPerCoreOverride(amd, true) == -ENODEV);
+
+    double bclk = 0.0;
+    assert(s05ReadIntelBclkOcmb(amd, bclk, S05ExecutionMode::SafeHardwareWrite) == -ENODEV);
+    assert(s05ReadIntelBclkOcmb(amd, bclk, S05ExecutionMode::FaithfulElfReplay) == -ENODEV);
+    assert(s05ReadIntelSocBclk(amd, 0xfed10000ULL, bclk) == -ENODEV);
+
+    double acLl = 0.0;
+    double dcLl = 0.0;
+    assert(s05ReadAcDcLoadlineMohm(amd, acLl, dcLl) == -ENODEV);
+
+    double fMhz = 0.0;
+    int vMv = 0;
+    assert(s05ReadCorePllRatioVoltage(amd, 0u, fMhz, vMv) == -ENODEV);
+
+    std::vector<int> nvlR;
+    std::vector<int> nvlC;
+    assert(s05GetNvlOcTurboRatioLimits(amd, false, 0, nvlR, nvlC) == -ENODEV);
+    assert(s05SetNvlOcTurboRatioLimits(amd, false, 0, std::vector<int>(8u, 55), std::vector<int>(8u, 1)) == -ENODEV);
+    assert(s05SetNvlUfsMinMaxRatio(amd, 0u, 30, 45) == -ENODEV);
+    assert(s05WritePerCoreRatioLimits(amd, S05IntelGen::AdlRplRkl, 0, {0u}, {55}) == -ENODEV);
+    assert(s05WritePerCoreRatioLimits(amd, S05IntelGen::NovaLake, 0, {0x10u}, {55}) == -ENODEV);
+
+    // 2. OCTVB read/write across all 4 Intel generations (must NOT touch MSR 0x1AD!)
+    std::vector<OctvbEntry> octOut;
+    assert(s05ReadOctvb(amd, S05IntelGen::LegacyCml, 0, 0, {}, octOut) == -ENODEV);
+    assert(s05ReadOctvb(amd, S05IntelGen::AdlRplRkl, 0, 0, {}, octOut) == -ENODEV);
+    assert(s05ReadOctvb(amd, S05IntelGen::ArrowLake, 0, 0, {}, octOut) == -ENODEV);
+    assert(s05ReadOctvb(amd, S05IntelGen::NovaLake, 0, 0, {0x10u}, octOut) == -ENODEV);
+
+    OctvbEntry sampleRow;
+    sampleRow.index = 1;
+    sampleRow.tempA = 70;
+    sampleRow.binsA = 1;
+    sampleRow.tempB = 90;
+    sampleRow.binsB = 1;
+    assert(s05WriteOctvb(amd, S05IntelGen::AdlRplRkl, 0, 0, {}, {sampleRow}) == -ENODEV);
+    assert(s05WriteOctvb(amd, S05IntelGen::NovaLake, 0, 0, {0x10u}, {sampleRow}) == -ENODEV);
+    assert(s05WriteOctvbArlGlobal2(amd, true, {0u}, 70, 90, {1}, {1}) == -ENODEV);
+
+    // 3. OC Gate (both Safe & Faithful must refuse with ok=false, -ENODEV text, and 0 MSR reads!)
+    const OcGateStatus gSafe = s05ReadOcGate(amd, (1u << 29), S05ExecutionMode::SafeHardwareWrite);
+    assert(!gSafe.ok && gSafe.ocLock && !gSafe.ocEnable && !gSafe.ocOptIn);
+    assert(gSafe.warningText.find("-ENODEV") != std::string::npos);
+    assert(gSafe.warningText.find("AuthenticAMD") != std::string::npos);
+    const OcGateStatus gFaith = s05ReadOcGate(amd, (1u << 29), S05ExecutionMode::FaithfulElfReplay);
+    assert(!gFaith.ok && gFaith.warningText.find("-ENODEV") != std::string::npos);
+
+    // 4. VF Points read/write & telemetry
+    std::vector<VfPointEntry> vfOut;
+    assert(s05ReadVfPoints(amd, S05IntelGen::AdlRplRkl, 0, 0, false, {}, vfOut) == -ENODEV);
+    assert(s05ReadVfPoints(amd, S05IntelGen::NovaLake, 2, 0, false, {0x10u}, vfOut) == -ENODEV);
+    assert(s05WriteVfPointOffset(amd, S05IntelGen::AdlRplRkl, 0, 0, false, 0, -25, {}) == -ENODEV);
+    assert(s05WriteVfPointOffset(amd, S05IntelGen::NovaLake, 2, 0, false, 0, -25, {0x10u}) == -ENODEV);
+    assert(s05WriteVfPointOffsetRingLegacy(amd, S05IntelGen::NovaLake, 0, -25, 0x10u) == -ENODEV);
+    bool used196 = false;
+    assert(s05ReadVfUpdateTelemetry(amd, S05IntelGen::AdlRplRkl, 0u, false, 0, fMhz, vMv, used196) == -ENODEV);
+    assert(s05ReadVfUpdateTelemetry(amd, S05IntelGen::NovaLake, 0u, false, 0, fMhz, vMv, used196) == -ENODEV);
+
+    // 5. VF Curve sweep (ADL & NVL) and VF Trace (poll & session, incl. Faithful !canStart 0-delay)
+    VfCurveSweepConfig adlCfg;
+    adlCfg.gen = S05IntelGen::AdlRplRkl;
+    adlCfg.sweepRatios = {48, 50};
+    const VfCurveSweepResult adlSweep = s05RunVfCurveSweep(amd, adlCfg);
+    assert(adlSweep.error == -ENODEV && !adlSweep.turboLimitsRestored);
+
+    VfCurveSweepConfig nvlCfg;
+    nvlCfg.gen = S05IntelGen::NovaLake;
+    nvlCfg.sweepRatios = {48, 50};
+    const VfCurveSweepResult nvlSweep = s05RunVfCurveSweep(amd, nvlCfg);
+    assert(nvlSweep.error == -ENODEV && !nvlSweep.turboLimitsRestored);
+
+    VfCurveSample trSample;
+    assert(s05PollVfTraceSample(amd, S05IntelGen::AdlRplRkl, 0u, 100.0, trSample) == -ENODEV);
+    assert(s05PollVfTraceSample(amd, S05IntelGen::NovaLake, 0u, 100.0, trSample) == -ENODEV);
+
+    S05VfTraceSession trSess(S05IntelGen::NovaLake, 0u, 100.0, S05ExecutionMode::FaithfulElfReplay);
+    assert(trSess.step(amd, trSample) == -ENODEV);
+    assert(!trSess.isRunning() && amd.clk.totalDelayUs == 0u);
+
+    // CRITICAL INVARIANT: ZERO MSR/MMIO/PCI/IO/EC ops on AuthenticAMD!
+    assert(amd.nonCpuidHwOps == 0u);
+    assert(amd.ocmbWrites.empty());
+    assert(amd.cpuidCalls > 0u);
+
+    // Positive control: GenuineIntel CPUID continues to pass cleanly
+    MockS05Bus intel;
+    intel.setGenuineIntel();
+    intel.msrs[{0u, 0x194u}] = 0u;
+    intel.msrs[{0u, 0x195u}] = 0x18u;
+    intel.msrs[{0u, 0x196u}] = (480ULL << 16) | 300ULL;
+    assert(s05ReadOcGate(intel, (1u << 29)).ok);
+    assert(s05PollVfTraceSample(intel, S05IntelGen::NovaLake, 0u, 100.0, trSample) == 0);
+    assert(trSample.voltMv == 1200 && intel.nonCpuidHwOps > 0u);
+}
+
 } // namespace
 
 int main() {
@@ -1863,6 +2008,7 @@ int main() {
     testVfPointsAndDieSense();
     testVfCurveSweepAndTrace();
     testAll11PanelActions();
-    std::cout << "r84_s05_core_test: 7 scenario groups passed (35 VF codec vectors, 3 R8 deltas, 22 hazards, 11 panel actions)\n";
+    testNonIntelHostEnodevGuards();
+    std::cout << "r84_s05_core_test: 8 scenario groups passed (35 VF codec vectors, 3 R8 deltas, 22 hazards, 11 panel actions, AMD -ENODEV guards)\n";
     return 0;
 }

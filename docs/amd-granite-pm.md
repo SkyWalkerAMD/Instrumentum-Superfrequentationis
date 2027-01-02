@@ -260,3 +260,100 @@ These observations apply to the tested `9950X3D2` + BIOS `2604` (`98.87.0` /
 (`same_boot_verified=false`, `mp5_commit_verified=false`,
 `runtime_write_enabled=false`) remain unchanged until verified by firmware proof
 and live write acceptance.
+
+## R15 16-core 242 W confirmation, live-calibrated sibling view & Core Row 1 disambiguation (2027-01-02 JST)
+
+Follow-up strictly read-only verification on the same physical AMD Ryzen 9
+9950X3D2 + ASUS ProArt X870E-CREATOR WIFI platform (BIOS `2604`, SMU
+`0x00625700` / `98.87.0`, Rocky Linux 8.10 `4.18.0-553.el8_10`, `dmesg` delta =
+`0`) under active 16-core `stress` load (~`99.5%` CPU, manual OC `5500 MHz`,
+SMT off, ~`242 W` PPT) confirmed the high-power correlations and established
+strict boundaries for what R15 promotes into structured output (see
+[R15 live 9950X3D2 verification, VRM fixes, Intel guards & parity](r15-live-9950x3d2-vrm-guards-parity.md)).
+
+### 16-core 242 W steady-state cross-check (`0.01 W` agreement)
+
+- **Power block `W20..W26` (`0x0050..0x0068`) & `W277` (`0x0454`)**: During the
+  steady-state second PM transfer under 16-core load, `W20..W25` read
+  `[212.21, 15.71, 7.83, 4.25, 1.0, 1.0] W` -> sum **`242.00 W`**, matching
+  **`W26` Socket PPT = `241.99 W`** and mapped **`W3` (`0x000c`) PPT sample
+  mean = `241.98 W`** to **`0.01 W`**. `W20..W22` remain bit-for-bit (`u32`)
+  identical to mapped `W51`/`W56`/`W61` (`SVI ch0/1/2 power`), and `W277`
+  tracks filtered Socket PPT. Simultaneous telemetry also confirmed `W9` TDC =
+  `177.56 A` (`= SVI0 177.56 A`), `W11` Tctl = `63.99 °C` (matching Core Row 2
+  max `63.63 °C` and `nct-sio` `TSI0_TEMP` `64 °C`), `CCD Row 8 = [12423,
+  12474]`, and `ASP2206` `vrmread-am5` (`VCore 1199.2 mV / 174.5 A / 210 W /
+  39 °C`, `VSOC 1253.9 mV / 12.5 A / 15.5 W / 42 °C`).
+- **Averaged clocks `W113..W115` (`0x01c4..0x01cc`)**: Read `2100.0 / 1600.0 /
+  3200.0 MHz` at Idle/1C/4C and tracked transient 16-core load dips at
+  `2057.7 / 1549.6 / 3099.2 MHz` (preserving exact `MCLK == 2 × UCLK`),
+  distinguishing them from fixed DPM policy words `W71`/`W75`/`W79` (`2100 /
+  1600 / 3200 MHz`).
+
+### `granite_live_calibrated` 11-word sibling schema & GUI `pmView` index 17
+
+To expose these 11 empirically confirmed words without breaking any pinned R7/R8
+layout invariants (`AmdPmSnapshot::fields` remains exactly `56` items with
+`fields[41..55]` unchanged, `original*` remains empty on Granite, and
+`r8_amd_gaps` preserves its `41/19/241` raw audit partition), R15 adds a
+Granite-only sibling vector `AmdPmSnapshot::graniteLiveCalibrated` in
+[gui/core/amd_pm.h](../gui/core/amd_pm.h) and
+[gui/core/amd_pm.cpp](../gui/core/amd_pm.cpp), populated strictly by copying
+already-decoded entries from `out.graniteRaw` when `version == 0x00620205` (empty
+on `0x00620105`, omitted on Shimada):
+
+| Word | Byte offset | Group | Unit | Label |
+| --- | --- | --- | --- | --- |
+| `W20` | `0x0050` | `granite_live_power` | `W` | `CPU Power (live-calibrated)` |
+| `W21` | `0x0054` | `granite_live_power` | `W` | `SoC Power (live-calibrated)` |
+| `W22` | `0x0058` | `granite_live_power` | `W` | `Misc Power (live-calibrated)` |
+| `W23` | `0x005c` | `granite_live_power` | `W` | `Mem (VDDIO) Power (live-calibrated)` |
+| `W24` | `0x0060` | `granite_live_power` | `W` | `1.8V Power (live-calibrated)` |
+| `W25` | `0x0064` | `granite_live_power` | `W` | `ROC Power (live-calibrated)` |
+| `W26` | `0x0068` | `granite_live_power` | `W` | `Socket Power (PPT) (live-calibrated)` |
+| `W277` | `0x0454` | `granite_live_power` | `W` | `Socket Power (PPT, filtered) (live-calibrated)` |
+| `W113` | `0x01c4` | `granite_live_clock` | `MHz` | `FCLK (averaged, live-calibrated)` |
+| `W114` | `0x01c8` | `granite_live_clock` | `MHz` | `UCLK (averaged, live-calibrated)` |
+| `W115` | `0x01cc` | `granite_live_clock` | `MHz` | `MCLK (averaged, live-calibrated)` |
+
+- **JSON & provenance honesty**: Serialized as top-level
+  `granite_live_calibrated` alongside
+  `granite_live_calibrated_reference: "live-9950x3d2-0x00620205-smu-0x00625700"`,
+  recomputed strictly from `raw_hex` in `parseAmdPmCapture()`. All provenance
+  and verification flags (`same_boot_verified`, `mp5_commit_verified`,
+  `capture_firmware_verified`, `physical_rail_verified`, `freshness_verified`,
+  `setting_readback_verified`, `runtime_write_enabled`) remain `false`.
+- **GUI `AmdPmPanel` ([gui/amdpmpanel.cpp](../gui/amdpmpanel.cpp))**: Appends
+  **"Granite Ridge live-calibrated telemetry"** at **`pmView` index `17`**
+  (leaving existing indices `0..16` untouched) and removes hardcoded `"98.84.0"`
+  labels so live `0x00625700` renders dynamically as
+  `Granite Ridge SMU 98.87.0 (0x00625700)`.
+
+### Core Row 1 (`0x04f4`) `voltage_model` / `measured_voltage` warning
+
+Under 16-core load, Core Row 1 read **`1.85..2.33`** (versus `1.60..2.04` at
+Idle/1C/4C, while physical VCore measured `~1.20–1.25 V`). While retaining the
+static contract (`name: "Core voltage model (averaged)"`, `unit: "V"`,
+`unit_evidence: "granite-mp5-98.84.0-static"`, and no `producer_*` keys), R15
+adds explicit disambiguation flags mirroring Core Row 3's `frequency_model`
+pattern:
+
+- JSON (`core_storage`, `row == 1`): emits **`"voltage_model": true`**,
+  **`"measured_voltage": false`**, `"freshness_verified": false`,
+  `"setting_readback_verified": false`.
+- GUI (`AmdPmPanel`): displays status
+  `"Voltage model; not measured VCore (98.84.0 static axis; live 98.87.0 may read >1.6)"`
+  with an explanatory tooltip warning that live 9950X3D2 readings (`1.60..2.33`)
+  are not physical VCore.
+
+### Why `W27..W38` (`0x006c..0x0098`) and `W265` (`0x0424`) remain intentionally unmapped
+
+Although the earlier Idle/1C/4C captures showed `W27..W38 = 5.650` and `W265 =
+5.500` (coinciding numerically with `5650 MHz` Fmax and `5500 MHz` manual OC),
+the live 16-core stress sweep observed **`W27..W38 = [5.807, ..., 5.481, ...,
+5.004, ...]`** and **`W265 = 5.7582`** — exceeding both the `5.650 GHz` Fmax
+ceiling and the `5.500 GHz` manual OC clock. This refutes the tentative static
+Fmax / manual-OC target interpretation and shows that `W27..W38` and `W265` act
+as dynamic model/limit scalars under load. Both ranges are therefore
+**intentionally excluded** from `graniteLiveCalibrated` and remain unmapped
+until confirmed by firmware-level proof.

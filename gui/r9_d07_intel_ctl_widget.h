@@ -173,6 +173,7 @@ private:
     void populateVidTableUi(const core::r84_s04a::GnrVidTableModel &model);
     void setBanner(const QString &text, bool isError, int errCode = 0);
     bool confirmWrite(const QString &title, const QString &details);
+    bool requireIntelLiveBus(const QString &actionLabel, bool requireLowLevel = true);
     bool parseMchbarFromEdit(std::uint64_t &out) const;
     core::R8IntelExecutionMode intelGapsMode() const;
     core::R8SmbusI2cTransport *activeBoardSmbus() const;

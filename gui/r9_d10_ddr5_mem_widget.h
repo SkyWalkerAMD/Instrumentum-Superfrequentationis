@@ -60,9 +60,17 @@ public:
     int lastError() const { return lastError_; }
     QTabWidget *subTabs() const { return subTabs_; }
 
+    struct PmicDimmReading {
+        std::uint8_t addr;
+        core::PmicSettings settings;
+        core::PmicTelemetry telemetry;
+        PmicDimmReading() : addr(0u), settings(), telemetry() {}
+    };
+
     const core::Ddr5SpdSession &spdSession() const { return spdSession_; }
     const core::PmicSettings &lastPmicSettings() const { return lastPmicSettings_; }
     const core::PmicTelemetry &lastPmicTelemetry() const { return lastPmicTelemetry_; }
+    const std::vector<PmicDimmReading> &lastPmicReadings() const { return lastPmicReadings_; }
     const core::PmicRawController &pmicRawController() const { return pmicRawCtrl_; }
     const std::array<std::uint8_t, 25> &lastCkdRegs() const { return lastCkdRegs_; }
     const core::Ddr5RcdSnapshot &lastRcdSnapshot() const { return lastRcdSnap_; }
@@ -115,6 +123,7 @@ public:
 
     // Memory Timings (`memtime`)
     bool resolveMchbarLive();
+    bool readAmdUmcLive();
     bool readMemFreqAndOdtLive();
     bool readSagvPointLive();
     bool writeSagvPointLive();
@@ -219,7 +228,11 @@ private:
 
     void populateSpdTableFromImage(const core::Ddr5SpdImage &img, const core::SpdSnapshot &snap);
     void populateSpdHexPreview(const core::Ddr5SpdImage &img);
+    void appendPmicTableRows(std::uint8_t addr, const core::PmicSettings &set,
+                             const core::PmicTelemetry &tel, bool prefixAddr);
     void populatePmicTable(const core::PmicSettings &set, const core::PmicTelemetry &tel);
+    void populatePmicTableMulti(const std::vector<PmicDimmReading> &readings,
+                                const std::vector<std::uint8_t> &detectedAddrs);
     void populatePmicRawTable(const std::vector<std::uint8_t> &regs);
     void populateCkdTable(const std::array<std::uint8_t, 25> &regs);
     void populateRcdErrorsTable(const std::array<std::uint16_t, 8> &chA,
@@ -240,6 +253,7 @@ private:
     core::Ddr5SpdSession spdSession_;
     core::PmicSettings lastPmicSettings_;
     core::PmicTelemetry lastPmicTelemetry_;
+    std::vector<PmicDimmReading> lastPmicReadings_;
     core::PmicRawController pmicRawCtrl_;
     std::array<std::uint8_t, 25> lastCkdRegs_;
     core::Ddr5RcdSnapshot lastRcdSnap_;
@@ -364,6 +378,8 @@ private:
 
     // Tab 7: Memory Timings
     QComboBox *memtimeGenCombo_;
+    QComboBox *umcBankCombo_;
+    QComboBox *umcRefreshSlotCombo_;
     QLineEdit *memtimeBarEdit_;
     QPushButton *memtimeResolveBarBtn_;
     QPushButton *memtimeReadFreqBtn_;

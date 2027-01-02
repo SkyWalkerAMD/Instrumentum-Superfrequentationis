@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdint>
+#include <cstring>
 #include <map>
 #include <memory>
 #include <string>
@@ -64,7 +65,9 @@ class MockD07Bus final : public R8LowLevelBus {
 public:
     MockD07Clock clk;
     unsigned readCount = 0u;
+    unsigned nonCpuidReadCount = 0u;
     unsigned writeCount = 0u;
+    std::string cpuidVendor;
     std::map<std::uint32_t, std::uint64_t> msrMap;
     std::map<std::uint64_t, std::uint64_t> memMap;
     std::map<std::uint64_t, std::uint32_t> pciMap;
@@ -83,6 +86,7 @@ public:
     int checkpoint() const override { return 0; }
     int ioRead(std::uint16_t, int, std::uint32_t &out) override {
         ++readCount;
+        ++nonCpuidReadCount;
         out = 0u;
         return 0;
     }
@@ -92,6 +96,7 @@ public:
     }
     int ecRead(std::uint8_t, std::uint8_t &out) override {
         ++readCount;
+        ++nonCpuidReadCount;
         out = 0u;
         return 0;
     }
@@ -101,6 +106,7 @@ public:
     }
     int memRead(std::uint64_t phys, int, std::uint64_t &out) override {
         ++readCount;
+        ++nonCpuidReadCount;
         const auto it = memMap.find(phys);
         out = (it != memMap.end()) ? it->second : 0u;
         return 0;
@@ -114,6 +120,7 @@ public:
     int pciRead(unsigned bus, unsigned dev, unsigned fn,
                 std::uint16_t off, int, std::uint32_t &out) override {
         ++readCount;
+        ++nonCpuidReadCount;
         const auto it = pciMap.find(pciKey(bus, dev, fn, off));
         out = (it != pciMap.end()) ? it->second : 0u;
         return 0;
@@ -126,6 +133,7 @@ public:
     }
     int msrRead(unsigned, std::uint32_t reg, std::uint64_t &out) override {
         ++readCount;
+        ++nonCpuidReadCount;
         if (reg == 0x150u) {
             out = lastOcmbReadback;
             return 0;
@@ -157,9 +165,19 @@ public:
         msrMap[reg] = value;
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
         ++readCount;
-        return CpuIdReply();
+        CpuIdReply r;
+        if (!cpuidVendor.empty() && leaf == 0u) {
+            r.words[0] = 0x16u;
+            std::uint32_t v[3] = {0u, 0u, 0u};
+            const std::size_t n = cpuidVendor.size() < 12u ? cpuidVendor.size() : 12u;
+            std::memcpy(v, cpuidVendor.data(), n);
+            r.words[1] = v[0]; // EBX
+            r.words[3] = v[1]; // EDX
+            r.words[2] = v[2]; // ECX
+        }
+        return r;
     }
     R8Clock &clock() override { return clk; }
 
@@ -380,6 +398,7 @@ private slots:
     void arrowLakeVoltageRoutingAndEnvDialogSuppression();
     void profileSaveLoadFormatsAndQ18Guard();
     void w790W890Z790GapsOfflineCaptureAndExport();
+    void amdHostRefusalGuardsAllLiveActions();
 };
 
 void R9D07GuiTest::constructorZeroIoAndCatalogParity() {
@@ -936,6 +955,100 @@ void R9D07GuiTest::w790W890Z790GapsOfflineCaptureAndExport() {
     QVERIFY(snapDoc.isObject());
     QCOMPARE(snapDoc.object().value(QStringLiteral("cli_command")).toString(), QStringLiteral("r9-intel-ctl"));
     QCOMPARE(snapDoc.object().value(QStringLiteral("gui_object_name")).toString(), QStringLiteral("r9D07IntelCtlPanel"));
+}
+
+void R9D07GuiTest::amdHostRefusalGuardsAllLiveActions() {
+    auto bus = std::make_shared<MockD07Bus>();
+    bus->cpuidVendor = "AuthenticAMD";
+    auto ec = std::make_shared<MockD07Ec>();
+    auto smbus = std::make_shared<MockD07Smbus>();
+    auto sysfs = std::make_shared<MockD07Sysfs>();
+
+    // 1. Constructor performs ZERO hardware / CPUID I/O on AuthenticAMD!
+    R9D07IntelCtlPanel panel(makeMockContext(bus, ec, smbus, sysfs));
+    QCOMPARE(bus->readCount, 0u);
+    QCOMPARE(bus->nonCpuidReadCount, 0u);
+    QCOMPARE(bus->writeCount, 0u);
+    QCOMPARE(ec->readCount, 0u);
+    QCOMPARE(ec->writeCount, 0u);
+    QCOMPARE(ec->stopCount, 0u);
+    QCOMPARE(smbus->readCount, 0u);
+    QCOMPARE(smbus->writeCount, 0u);
+    QCOMPARE(sysfs->listCount, 0u);
+    QCOMPARE(sysfs->writeCount, 0u);
+
+    // 2. Cancelled confirmation dialog returns -ECANCELED with ZERO CPUID and ZERO HW I/O!
+    panel.setConfirmHook([](const QString &, const QString &) { return false; });
+    QVERIFY(!panel.applyVoltage());
+    QCOMPARE(panel.lastError(), -ECANCELED);
+    QCOMPARE(bus->readCount, 0u);
+    QCOMPARE(bus->nonCpuidReadCount, 0u);
+    QCOMPARE(bus->writeCount, 0u);
+
+    // 3. Offline operations STILL succeed on AuthenticAMD with ZERO hardware ops!
+    QTemporaryDir tmpDir;
+    QVERIFY(tmpDir.isValid());
+    const QString nvlProPath = tmpDir.filePath(QStringLiteral("amd_offline_nvl.pro"));
+    QVERIFY(panel.runLaunchAudit());
+    QVERIFY(panel.computeNvlLvrTarget());
+    QVERIFY(panel.rebuildGnrVidTable());
+    QVERIFY(panel.encodeW790Rail());
+    QVERIFY(panel.auditW890HiddenClocks());
+    QVERIFY(panel.showIntelPartialCatalog());
+    QVERIFY(panel.saveProfileToPath(nvlProPath));
+    QVERIFY(panel.loadProfileFromPath(nvlProPath, false));
+    QCOMPARE(bus->readCount, 0u);
+    QCOMPARE(bus->nonCpuidReadCount, 0u);
+    QCOMPARE(bus->writeCount, 0u);
+
+    // 4. All 23 live actions refuse with -ENODEV, AuthenticAMD banner, and ZERO MSR/MMIO/PCI/EC/SMBus/Sysfs ops!
+    panel.setConfirmHook([](const QString &, const QString &) { return true; });
+    panel.setPlatformInfo(QStringLiteral("Generic Board"), QStringLiteral("Intel Xeon 6980P"));
+
+    const auto verifyRefused = [&](bool ok, const char *label) {
+        QVERIFY2(!ok, label);
+        QVERIFY2(panel.lastStatusWasError(), label);
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY2(panel.statusText().contains(QStringLiteral("AuthenticAMD")), label);
+        QVERIFY2(panel.statusText().contains(QStringLiteral("Intel-only")), label);
+    };
+
+    verifyRefused(panel.refreshNvlStatus(), "refreshNvlStatus");
+    verifyRefused(panel.applyVoltage(), "applyVoltage");
+    verifyRefused(panel.applyRatios(), "applyRatios");
+    verifyRefused(panel.applySynchAllP(), "applySynchAllP");
+    verifyRefused(panel.applySynchAllE(), "applySynchAllE");
+    verifyRefused(panel.applyRingRatio(), "applyRingRatio");
+    verifyRefused(panel.applySpecificCores(), "applySpecificCores");
+    verifyRefused(panel.applyFabric(), "applyFabric");
+    verifyRefused(panel.applyNpu(), "applyNpu");
+    verifyRefused(panel.applyNgu(), "applyNgu");
+    verifyRefused(panel.applyGt(), "applyGt");
+    verifyRefused(panel.applyMemss(), "applyMemss");
+    verifyRefused(panel.applyBclk(), "applyBclk");
+    verifyRefused(panel.applyDomain2Setting(), "applyDomain2Setting");
+    verifyRefused(panel.applyWaterPreset(), "applyWaterPreset");
+    verifyRefused(panel.loadProfileFromPath(nvlProPath, true), "loadProfileFromPath(live)");
+    verifyRefused(panel.refreshW790Live(), "refreshW790Live");
+    verifyRefused(panel.applyW790FirstLive(), "applyW790FirstLive");
+    verifyRefused(panel.refreshW890Live(), "refreshW890Live");
+    verifyRefused(panel.applyW890PrimaryLive(), "applyW890PrimaryLive");
+    verifyRefused(panel.applyW890DisOcpLive(), "applyW890DisOcpLive");
+    verifyRefused(panel.readZ790TimingsLive(), "readZ790TimingsLive");
+    verifyRefused(panel.applyZ790Domain2Live(), "applyZ790Domain2Live");
+
+    // Only CPUID probes occurred; ZERO MSR/MMIO/PCI/IO/EC/SMBus/Sysfs ops!
+    QVERIFY(bus->readCount >= 23u);
+    QCOMPARE(bus->nonCpuidReadCount, 0u);
+    QCOMPARE(bus->writeCount, 0u);
+    QCOMPARE(ec->readCount, 0u);
+    QCOMPARE(ec->writeCount, 0u);
+    QCOMPARE(ec->stopCount, 0u);
+    QCOMPARE(ec->startCount, 0u);
+    QCOMPARE(smbus->readCount, 0u);
+    QCOMPARE(smbus->writeCount, 0u);
+    QCOMPARE(sysfs->listCount, 0u);
+    QCOMPARE(sysfs->writeCount, 0u);
 }
 
 QTEST_MAIN(R9D07GuiTest)

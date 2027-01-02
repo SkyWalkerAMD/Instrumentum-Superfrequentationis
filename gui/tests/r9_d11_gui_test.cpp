@@ -4,6 +4,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDir>
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QFont>
@@ -68,6 +69,37 @@ public:
     void setPci(unsigned bus, unsigned dev, unsigned fn, std::uint16_t off, std::uint32_t val) {
         pcis_[pciKey(bus, dev, fn, off)] = val;
     }
+    void setSmn(std::uint32_t addr, std::uint32_t val) {
+        smn_[addr] = val;
+    }
+    void setCpuId(unsigned cpu, std::uint32_t leaf,
+                  std::uint32_t eax, std::uint32_t ebx, std::uint32_t ecx, std::uint32_t edx) {
+        CpuIdReply r;
+        r.error = 0;
+        r.words[0] = eax;
+        r.words[1] = ebx;
+        r.words[2] = ecx;
+        r.words[3] = edx;
+        cpuids_[std::make_pair(cpu, leaf)] = r;
+    }
+    void setVendorString(const char vendor12[12], unsigned cpu = 0u) {
+        const std::uint32_t ebx =
+            static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[0])) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[1])) << 8u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[2])) << 16u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[3])) << 24u);
+        const std::uint32_t edx =
+            static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[4])) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[5])) << 8u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[6])) << 16u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[7])) << 24u);
+        const std::uint32_t ecx =
+            static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[8])) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[9])) << 8u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[10])) << 16u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[11])) << 24u);
+        setCpuId(cpu, 0u, 0x10u, ebx, ecx, edx);
+    }
 
     int checkpoint() const override { return 0; }
     int ioRead(std::uint16_t, int, std::uint32_t &out) override {
@@ -100,6 +132,13 @@ public:
     int pciRead(unsigned bus, unsigned dev, unsigned fn,
                 std::uint16_t off, int, std::uint32_t &out) override {
         ++ioCount;
+        if (bus == 0u && dev == 0u && fn == 0u && off == 0xE4u && hasLastSmnE0_) {
+            const std::map<std::uint32_t, std::uint32_t>::const_iterator sit = smn_.find(lastSmnE0_);
+            if (sit != smn_.end()) {
+                out = sit->second;
+                return 0;
+            }
+        }
         const std::map<std::uint64_t, std::uint32_t>::const_iterator it =
             pcis_.find(pciKey(bus, dev, fn, off));
         if (it == pcis_.end()) {
@@ -121,11 +160,16 @@ public:
         rec.value = value;
         pciWrites.push_back(rec);
         pcis_[pciKey(bus, dev, fn, off)] = value;
+        if (bus == 0u && dev == 0u && fn == 0u && off == 0xE0u) {
+            lastSmnE0_ = value;
+            hasLastSmnE0_ = true;
+        }
         return 0;
     }
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
         ++ioCount;
         ++msrReadCount;
+        msrReads.push_back(std::make_pair(cpu, reg));
         const std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t>::const_iterator it =
             msrs_.find(std::make_pair(cpu, reg));
         if (it == msrs_.end()) {
@@ -147,8 +191,14 @@ public:
         }
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t) override {
         ++ioCount;
+        std::map<std::pair<unsigned, std::uint32_t>, CpuIdReply>::const_iterator it =
+            cpuids_.find(std::make_pair(cpu, leaf));
+        if (it == cpuids_.end() && cpu != 0u) {
+            it = cpuids_.find(std::make_pair(0u, leaf));
+        }
+        if (it != cpuids_.end()) return it->second;
         CpuIdReply r;
         r.error = -ENOTSUP;
         return r;
@@ -159,6 +209,7 @@ public:
     std::atomic<int> ioCount{0};
     std::atomic<int> msrReadCount{0};
     std::uint64_t sprMailboxReadback = UINT64_C(0x0000000055A00032);
+    std::vector<std::pair<unsigned, std::uint32_t>> msrReads;
     std::vector<MsrWriteRec> msrWrites;
     std::vector<PciWriteRec> pciWrites;
 
@@ -170,8 +221,12 @@ private:
                static_cast<std::uint64_t>(off);
     }
 
+    bool hasLastSmnE0_ = false;
+    std::uint32_t lastSmnE0_ = 0u;
     std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs_;
     std::map<std::uint64_t, std::uint32_t> pcis_;
+    std::map<std::uint32_t, std::uint32_t> smn_;
+    std::map<std::pair<unsigned, std::uint32_t>, CpuIdReply> cpuids_;
 };
 
 class TestEcTransport final : public R8EcTransport {
@@ -816,6 +871,181 @@ private slots:
 
         QVERIFY(!panel.loadOfflineCaptureJson(QStringLiteral("{bad json")));
         QVERIFY(panel.lastCaptureResult().error != 0);
+    }
+
+    void vclampHostAutoDetectAndDmiBoard() {
+        QTemporaryDir sysTmp;
+        QVERIFY(sysTmp.isValid());
+        const QString dmiDir = sysTmp.path() + QStringLiteral("/class/dmi/id");
+        QVERIFY(QDir().mkpath(dmiDir));
+        {
+            QFile f(dmiDir + QStringLiteral("/board_name"));
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write("ProArt X870E-CREATOR WIFI\n");
+        }
+
+        auto bus = std::make_shared<TestLowLevelBus>();
+        bus->setPci(0u, 0u, 0u, 0x00u, 0x14d81022u);
+        auto ec = std::make_shared<TestEcTransport>();
+        ec->setByte(3u, 0x36u, 0x01u);
+        ec->setByte(3u, 0x37u, 0xE0u); // 3000 mV (AMD VMax)
+        ec->setByte(3u, 0x38u, 0x00u);
+        ec->setByte(3u, 0x39u, 0xC8u); // 1250 mV (AMD VMin / Intel VMax)
+        ec->setByte(3u, 0x3au, 0x00u);
+        ec->setByte(3u, 0x3bu, 0x90u); // 900 mV (Intel VMin)
+        auto aff = std::make_shared<TestAffinityBackend>();
+
+        // ZERO hardware I/O in constructor
+        R9D11UiUtilPanel panel(makeTestContext(bus, ec, aff));
+        QCOMPARE(bus->ioCount.load(), 0);
+        QCOMPARE(ec->readCount.load(), 0);
+        panel.setDmiSysRootForTest(sysTmp.path().toStdString());
+
+        auto *isAmd = panel.findChild<QCheckBox *>(QStringLiteral("d11VClampIsAmdCheck"));
+        auto *boardEdit = panel.findChild<QLineEdit *>(QStringLiteral("d11VClampBoardProductEdit"));
+        auto *sioSpin = panel.findChild<QDoubleSpinBox *>(QStringLiteral("d11VClampSioVcoreMvSpin"));
+        auto *detectBtn = panel.findChild<QPushButton *>(QStringLiteral("d11VClampDetectHostBtn"));
+        QVERIFY(isAmd && boardEdit && sioSpin && detectBtn);
+
+        // Live evaluate auto-detects AMD + DMI board name under QSignalBlocker
+        sioSpin->setValue(1300.0);
+        QCOMPARE(panel.evaluateVClampLive(), 0);
+        QVERIFY(isAmd->isChecked());
+        QCOMPARE(boardEdit->text(), QStringLiteral("ProArt X870E-CREATOR WIFI"));
+        QVERIFY(std::fabs(panel.lastVClampCurves().vMaxBaselineMv - 3000.0) < 1e-6);
+        QVERIFY(!panel.lastVClampSample().applied111Multiplier);
+        QVERIFY(std::fabs(panel.lastVClampSample().voltageMv - 1300.0) < 1e-6);
+
+        // Explicit user overrides must NOT be clobbered by subsequent evaluateVClampLive()
+        isAmd->setChecked(false);
+        boardEdit->setText(QStringLiteral("ManualZ790"));
+        QCOMPARE(panel.evaluateVClampLive(), 0);
+        QVERIFY(!isAmd->isChecked());
+        QCOMPARE(boardEdit->text(), QStringLiteral("ManualZ790"));
+        QVERIFY(std::fabs(panel.lastVClampCurves().vMaxBaselineMv - 1250.0) < 1e-6);
+
+        // Clicking "Detect Host" explicitly restores auto-detected AMD + DMI board name
+        detectBtn->click();
+        QVERIFY(isAmd->isChecked());
+        QCOMPARE(boardEdit->text(), QStringLiteral("ProArt X870E-CREATOR WIFI"));
+    }
+
+    void pfMonitorCrossVendorAmdAndUnsupported() {
+        auto bus = std::make_shared<TestLowLevelBus>();
+        bus->setVendorString("AuthenticAMD");
+        bus->setCpuId(0u, 1u, 0x00B40F40u, 0u, 0u, 0u); // Zen 5 Family 0x1A
+        bus->setPci(0u, 0u, 0u, 0x00u, 0x14d81022u);
+        bus->setMsr(0u, 0xC0010293u, UINT64_C(0x00000040002f844c)); // 5500 MHz
+        bus->setMsr(8u, 0xC0010293u, UINT64_C(0x00000040002f8410)); // 5200 MHz
+        bus->setSmn(0x00059800u, 512u << 21u); // 64.0 C
+
+        auto ec = std::make_shared<TestEcTransport>();
+        auto aff = std::make_shared<TestAffinityBackend>();
+
+        R9D11UiUtilPanel panel(makeTestContext(bus, ec, aff));
+        QCOMPARE(bus->ioCount.load(), 0);
+
+        auto *liveChk = panel.findChild<QCheckBox *>(QStringLiteral("d11PfUseLiveMsrCheck"));
+        auto *coresEdit = panel.findChild<QLineEdit *>(QStringLiteral("d11PfCoresEdit"));
+        auto *pfTable = panel.findChild<QTableWidget *>(QStringLiteral("d11PfTable"));
+        QVERIFY(liveChk && coresEdit && pfTable);
+        QCOMPARE(liveChk->text(), QStringLiteral("Read Live CPU MSR/Telemetry"));
+
+        coresEdit->setText(QStringLiteral("0 8"));
+        QCOMPARE(panel.samplePfMonitorOnce(), 0);
+        QCOMPARE(pfTable->rowCount(), 1);
+        QCOMPARE(panel.pfCurveWidget()->seriesCount(), 8);
+        QVERIFY(panel.lastPfTelemetryResult().vendor == R84PfCpuVendor::Amd);
+        QVERIFY(panel.lastPfTelemetryResult().isZen5);
+        QVERIFY(panel.lastPfTelemetryResult().tempAvailable);
+        QCOMPARE(QString::fromStdString(panel.lastPfTelemetryResult().tempSource),
+                 QStringLiteral("amd_smn_tctl"));
+        QVERIFY(std::fabs(panel.lastPfTelemetryResult().avgFreqMhz - 5350.0) < 1e-6);
+        QVERIFY(std::fabs(panel.lastPfTelemetryResult().avgTempC - 64.0) < 1e-6);
+        for (std::size_t i = 0; i < bus->msrReads.size(); ++i) {
+            QVERIFY(bus->msrReads[i].second != 0x19Cu);
+            QVERIFY(bus->msrReads[i].second != 0x1B1u);
+            QVERIFY(bus->msrReads[i].second != 0x198u);
+        }
+
+        // Unsupported vendor -> -ENODEV, timer stopped, 0 MSR reads
+        auto unsupBus = std::make_shared<TestLowLevelBus>();
+        unsupBus->setVendorString("HygonGenuine");
+        R9D11UiUtilPanel unsupPanel(makeTestContext(unsupBus, ec, aff));
+        QCOMPARE(unsupPanel.samplePfMonitorOnce(), -ENODEV);
+        QVERIFY(!unsupPanel.pfTimer()->isActive());
+        QCOMPARE(unsupBus->msrReadCount.load(), 0);
+    }
+
+    void intelOnlyLiveGuardsRefuseAmdHost() {
+        auto amdBus = std::make_shared<TestLowLevelBus>();
+        amdBus->setVendorString("AuthenticAMD");
+        amdBus->setPci(0u, 0u, 0u, 0x00u, 0x14d81022u);
+        amdBus->setPci(0u, 10u, 0u, 0x80u, 0x42432710u);
+        amdBus->setMsr(0u, 0x19Cu, UINT64_C(20) << 16u);
+        amdBus->setMsr(0u, 0x198u, UINT64_C(50) << 8u);
+
+        auto ec = std::make_shared<TestEcTransport>();
+        auto aff = std::make_shared<TestAffinityBackend>();
+        TestOcSink sink;
+        TestVrmController vrm;
+        auto mmio = std::make_shared<TestAmdMmioClock>();
+
+        R9D11UiUtilPanel panel(makeTestContext(amdBus, ec, aff));
+        QCOMPARE(amdBus->ioCount.load(), 0); // ZERO ctor I/O!
+        panel.setAffinityOcSink(&sink);
+        panel.setVrmController(&vrm);
+        panel.setAmdMmioClock(mmio);
+
+        // 1. Intel Temp/Freq refused on AMD with -ENODEV and 0 MSR reads
+        QCOMPARE(panel.sampleIntelTempFreqOnce(), -ENODEV);
+        QCOMPARE(panel.lastIntelTempResult().error, -ENODEV);
+        QCOMPARE(amdBus->msrReadCount.load(), 0);
+        QVERIFY(!panel.intelTimer()->isActive());
+
+        // 2. Affinity OC cancel on Intel platform performs ZERO bus I/O (including 0 CPUID!)
+        auto *platCombo = panel.findChild<QComboBox *>(QStringLiteral("d11OcPlatformCombo"));
+        auto *enRatio = panel.findChild<QCheckBox *>(QStringLiteral("d11OcEnableRatioCheck"));
+        auto *tgtRatio = panel.findChild<QDoubleSpinBox *>(QStringLiteral("d11OcTargetRatioSpin"));
+        auto *enVcore = panel.findChild<QCheckBox *>(QStringLiteral("d11OcEnableVcoreCheck"));
+        auto *enBclk = panel.findChild<QCheckBox *>(QStringLiteral("d11OcEnableBclkCheck"));
+        auto *hasSprBdf = panel.findChild<QCheckBox *>(QStringLiteral("d11OcHasSprBdfCheck"));
+        auto *sprDev = panel.findChild<QSpinBox *>(QStringLiteral("d11OcSprDevSpin"));
+        auto *ocApplyBtn = panel.findChild<QPushButton *>(QStringLiteral("d11OcApplyBtn"));
+        QVERIFY(platCombo && enRatio && tgtRatio && enVcore && enBclk && hasSprBdf && sprDev && ocApplyBtn);
+
+        const int ioBeforeCancel = amdBus->ioCount.load();
+        panel.setConfirmHook([](const QString &, const QString &) { return false; });
+        platCombo->setCurrentIndex(0); // Intel ADL/RPL
+        ocApplyBtn->click();
+        QCOMPARE(panel.lastOcResult().error, -ECANCELED);
+        QCOMPARE(amdBus->ioCount.load(), ioBeforeCancel);
+
+        // 3. Confirmed Intel ADL/RPL & Intel SPR refused on AMD with -ENODEV & 0 HW/VRM/sink writes
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+        ocApplyBtn->click();
+        QCOMPARE(panel.lastOcResult().error, -ENODEV);
+        QVERIFY(vrm.writes.empty() && sink.events.empty() &&
+                amdBus->msrWrites.empty() && amdBus->pciWrites.empty());
+
+        platCombo->setCurrentIndex(1); // Intel SPR
+        hasSprBdf->setChecked(true);
+        sprDev->setValue(10);
+        enBclk->setChecked(true);
+        ocApplyBtn->click();
+        QCOMPARE(panel.lastOcResult().error, -ENODEV);
+        QVERIFY(vrm.writes.empty() && sink.events.empty() &&
+                amdBus->msrWrites.empty() && amdBus->pciWrites.empty());
+
+        // 4. AMD Raphael/TR5 platform on AMD host succeeds cleanly
+        platCombo->setCurrentIndex(2); // AMD Raphael/TR5
+        enBclk->setChecked(false);
+        enVcore->setChecked(false);
+        enRatio->setChecked(true);
+        tgtRatio->setValue(54.25);
+        ocApplyBtn->click();
+        QCOMPARE(panel.lastOcResult().error, 0);
+        QCOMPARE(panel.lastOcResult().appliedFreqMhz, 5425);
     }
 };
 

@@ -96,6 +96,46 @@ Ddr5SpdImage makeValidDdr5SpdImage() {
     return img;
 }
 
+Ddr5SpdImage makeValidDdr5ExpoSpdImage(std::uint8_t expoRev, std::uint8_t configMask = 0x11u) {
+    Ddr5SpdImage img = makeValidDdr5SpdImage();
+    auto &e = img.eeprom;
+    e[832] = 'E';
+    e[833] = 'X';
+    e[834] = 'P';
+    e[835] = 'O';
+    e[836] = expoRev;
+    e[837] = configMask;
+    e[838] = 0x03u;
+    auto writeWord = [&](std::size_t off, std::uint16_t v) {
+        e[off] = static_cast<std::uint8_t>(v & 0xFFu);
+        e[off + 1u] = static_cast<std::uint8_t>((v >> 8u) & 0xFFu);
+    };
+    for (unsigned p = 0u; p < 2u; ++p) {
+        const std::size_t base = 842u + 40u * p;
+        e[base + 0u] = static_cast<std::uint8_t>(0x28u - p); // VDD: 1400 mV (P1), 1350 mV (P2)
+        e[base + 1u] = 0x27u;                                 // VDDQ: 1350 mV
+        e[base + 2u] = 0x30u;                                 // VPP: 1800 mV
+        const std::uint16_t prim[10] = {
+            static_cast<std::uint16_t>(333u + 20u * p), // tCK minimum (ps)
+            static_cast<std::uint16_t>(10000u + 500u * p), // tAA minimum (ps)
+            12000u, 12000u, 28000u, 40000u, 30000u,
+            295u, 160u, 130u // tRFC1/2/sb minimum (ns)
+        };
+        for (unsigned t = 0u; t < 10u; ++t) {
+            writeWord(base + 4u + 2u * t, prim[t]);
+        }
+        const std::uint16_t enh[8] = {
+            static_cast<std::uint16_t>(5000u + 100u * p), // tRRD_L
+            5000u, 20000u, 10000u, 13333u, 10000u, 2500u, 7500u
+        };
+        for (unsigned t = 0u; t < 8u; ++t) {
+            writeWord(base + 24u + 2u * t, enh[t]);
+        }
+    }
+    updateDdr5SpdCrcs(img, S06ExecutionPolicy::SafeHardwareWrite, false);
+    return img;
+}
+
 // ============================================================================
 // Comprehensive Mock HardwareBackend for All D10 Live Hardware Paths
 // ============================================================================
@@ -118,13 +158,14 @@ public:
         std::uint8_t d1 = 0x00u;
     };
     bool amdAm5Mode = false;
+    bool amdCpuid = false;
     std::uint32_t pci000Id = 0xA7008086u; // Intel host bridge default; enableAmdAm5Host() switches to 0x14d81022
     std::uint32_t pci020Id = 0xFFFFFFFFu;
     std::map<std::uint16_t, FchSmbState> fchState;
     std::map<std::uint16_t, unsigned> fchSmbOps;
     unsigned intelEfa0Touches = 0u;
 
-    // AMD UMC SMN (0xe0/0xe4) simulation + Intel MCHBAR/MMIO audit counters
+    // AMD UMC SMN (0xe0/0xe4) simulation + Intel MCHBAR/MMIO/EC/MSR audit counters
     std::uint32_t smnIndex = 0u;
     std::map<std::uint32_t, std::uint32_t> smnRegs;
     unsigned smnE0Writes = 0u;
@@ -132,9 +173,14 @@ public:
     unsigned pci48Reads = 0u;
     unsigned mmioReadCount = 0u;
     unsigned mmioWriteCount = 0u;
+    unsigned ecReadCount = 0u;
+    unsigned ecWriteCount = 0u;
+    unsigned msrReadCount = 0u;
+    unsigned msrWriteCount = 0u;
 
     void enableAmdAm5Host(std::uint16_t discoveredBase = 0x0B00u) {
         amdAm5Mode = true;
+        amdCpuid = true;
         pci000Id = 0x14d81022u; // AMD AM5 root complex (vendor 0x1022)
         pci020Id = 0x790b1022u; // AMD FCH SMBus controller (PCI 0:20.0)
         // Live 9950X3D2 PCI 0x48/0x4C values that previously produced invalid MCHBAR 0x0080000000013000
@@ -148,6 +194,10 @@ public:
         pci48Reads = 0u;
         mmioReadCount = 0u;
         mmioWriteCount = 0u;
+        ecReadCount = 0u;
+        ecWriteCount = 0u;
+        msrReadCount = 0u;
+        msrWriteCount = 0u;
     }
 
     void seedLiveGraniteUmcBanks() {
@@ -308,8 +358,14 @@ public:
 
     Backend backend(Space) const override { return Backend::Module; }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
         CpuIdReply r;
+        if (amdCpuid && leaf == 0x00000000u) {
+            r.words[0] = 0x00000010u;
+            r.words[1] = 0x68747541u; // "Auth"
+            r.words[3] = 0x69746e65u; // "enti"
+            r.words[2] = 0x444d4163u; // "cAMD"
+        }
         return r;
     }
 
@@ -490,8 +546,10 @@ private:
         // Banked EC 0x66 / 0x62
         if (port == 0x66u) {
             if (!req.write) {
+                ++ecReadCount;
                 r.value = ecObf ? 0x01u : 0x00u; // IBF always clear
             } else {
+                ++ecWriteCount;
                 const std::uint8_t cmd = static_cast<std::uint8_t>(req.value & 0xFFu);
                 if (cmd == 0x80u || cmd == 0x81u) {
                     ecPendingCmd = cmd;
@@ -502,9 +560,11 @@ private:
         }
         if (port == 0x62u) {
             if (!req.write) {
+                ++ecReadCount;
                 r.value = ecOutByte;
                 ecObf = false;
             } else {
+                ++ecWriteCount;
                 const std::uint8_t v = static_cast<std::uint8_t>(req.value & 0xFFu);
                 if (ecArgState == 1) {
                     ecReg = v;
@@ -721,10 +781,12 @@ private:
     void handleMsr(const Request &req, Reply &r) {
         const std::uint32_t reg = static_cast<std::uint32_t>(req.address);
         if (!req.write) {
+            ++msrReadCount;
             const auto it = msr.find(reg);
             r.value = (it != msr.end()) ? it->second : 0u;
             return;
         }
+        ++msrWriteCount;
         if (reg == 0x150u) {
             const std::uint32_t hi = static_cast<std::uint32_t>(req.value >> 32u);
             const std::uint32_t lo = static_cast<std::uint32_t>(req.value & 0xFFFFFFFFULL);
@@ -1894,6 +1956,179 @@ void testMemtimeAmdUmcAndMchbarRefusal() {
     }
 }
 
+void testExpo11PerProfileParity() {
+    // G7 [P1]: EXPO 1.0 (0x10) and EXPO 1.1 (0x11) revision labels and per-profile
+    // values + stored_enhanced_timings in both offline spd-decode and live spd-read.
+    const std::string bin11 = makeTempPath("expo11.bin");
+    const std::string bin10 = makeTempPath("expo10.bin");
+    TempFileGuard g11(bin11);
+    TempFileGuard g10(bin10);
+
+    const Ddr5SpdImage img11 = makeValidDdr5ExpoSpdImage(0x11u, 0x11u);
+    std::vector<std::uint8_t> raw11;
+    CHECK(encodeDdr5SpdBin(img11, raw11) == 0);
+    writeFileBytes(bin11, raw11);
+
+    const Ddr5SpdImage img10 = makeValidDdr5ExpoSpdImage(0x10u, 0x01u);
+    std::vector<std::uint8_t> raw10;
+    CHECK(encodeDdr5SpdBin(img10, raw10) == 0);
+    writeFileBytes(bin10, raw10);
+
+    MockDdr5Backend dev;
+    RunResult r = runCmd(dev, {"r9-ddr5-mem", "spd-decode", "--file", bin11, "--json"});
+    CHECK(r.code == 0 && r.opened == 0u);
+    {
+        const capture_json::Json root = capture_json::Parser(r.json, 262144u, 32768u).parse();
+        const capture_json::Json &expo = root.at("data").at("spd_decode").at("expo");
+        CHECK(expo.at("present").text == "true");
+        CHECK(capture_json::uint(expo.at("revision"), 0xFFu) == 0x11u);
+        CHECK(expo.at("revision_label").text == "Rev 0x11 (1.1)");
+        CHECK(expo.at("enhanced_timings_decoded").text == "true");
+        const capture_json::Json &profs = expo.at("profiles");
+        CHECK(profs.kind == capture_json::Json::Array && profs.items.size() == 2u);
+        // Profile 1: 13 values (VDD/VDDQ/VPP + 10 primary) + 8 stored_enhanced_timings
+        const capture_json::Json &p1 = profs.items[0];
+        CHECK(p1.at("enabled").text == "true");
+        CHECK(p1.at("enhanced_timings_enabled").kind == capture_json::Json::Null);
+        CHECK(p1.at("values").items.size() == 13u);
+        CHECK(p1.at("values").items[0].at("name").text == "VDD");
+        CHECK(capture_json::uint(p1.at("values").items[0].at("value"), 5000u) == 1400u);
+        CHECK(p1.at("values").items[0].at("unit").text == "mV");
+        CHECK(p1.at("values").items[3].at("name").text == "tCK minimum");
+        CHECK(capture_json::uint(p1.at("values").items[3].at("value"), 5000u) == 333u);
+        CHECK(p1.at("values").items[3].at("unit").text == "ps");
+        CHECK(p1.at("values").items[10].at("name").text == "tRFC1 minimum");
+        CHECK(capture_json::uint(p1.at("values").items[10].at("value"), 5000u) == 295u);
+        CHECK(p1.at("values").items[10].at("unit").text == "ns");
+        CHECK(p1.at("stored_enhanced_timings").items.size() == 8u);
+        CHECK(p1.at("stored_enhanced_timings").items[0].at("name").text == "tRRD_L minimum");
+        CHECK(capture_json::uint(p1.at("stored_enhanced_timings").items[0].at("value"), 50000u) == 5000u);
+        CHECK(p1.at("stored_enhanced_timings").items[0].at("unit").text == "ps");
+        // Profile 2: distinct VDD=1350 mV, tCK=353 ps, tRRD_L=5100 ps
+        const capture_json::Json &p2 = profs.items[1];
+        CHECK(p2.at("enabled").text == "true");
+        CHECK(p2.at("values").items.size() == 13u);
+        CHECK(capture_json::uint(p2.at("values").items[0].at("value"), 5000u) == 1350u);
+        CHECK(capture_json::uint(p2.at("values").items[3].at("value"), 5000u) == 353u);
+        CHECK(p2.at("stored_enhanced_timings").items.size() == 8u);
+        CHECK(capture_json::uint(p2.at("stored_enhanced_timings").items[0].at("value"), 50000u) == 5100u);
+    }
+
+    // Offline EXPO 1.0 (0x10) with Profile 1 enabled, Profile 2 disabled
+    r = runCmd(dev, {"r9-ddr5-mem", "spd-decode", "--file", bin10, "--json"});
+    CHECK(r.code == 0 && r.opened == 0u);
+    CHECK(r.json.find("\"revision_label\":\"Rev 0x10 (1.0)\"") != std::string::npos);
+    {
+        const capture_json::Json root = capture_json::Parser(r.json, 262144u, 32768u).parse();
+        const capture_json::Json &profs = root.at("data").at("spd_decode").at("expo").at("profiles");
+        CHECK(profs.items.size() == 2u);
+        CHECK(profs.items[0].at("values").items.size() == 13u);
+        CHECK(profs.items[0].at("stored_enhanced_timings").items.size() == 8u);
+        CHECK(profs.items[1].at("enabled").text == "false");
+        CHECK(profs.items[1].at("values").items.empty());
+        CHECK(profs.items[1].at("stored_enhanced_timings").items.empty());
+    }
+
+    // Live spd-read on AMD AM5 host with EXPO 1.1 image
+    MockDdr5Backend amdDev;
+    amdDev.enableAmdAm5Host(0x0B00u);
+    amdDev.spdMr = img11.mrRegs;
+    amdDev.spdNvm = img11.eeprom;
+    r = runCmd(amdDev, {"r9-ddr5-mem", "spd-read", "--addr", "0xA0", "--json"});
+    CHECK(r.code == 0 && r.opened == 1u);
+    CHECK(r.json.find("\"revision_label\":\"Rev 0x11 (1.1)\"") != std::string::npos);
+    CHECK(r.json.find("\"stored_enhanced_timings\":[") != std::string::npos);
+    CHECK(r.json.find("\"tRRD_L minimum\"") != std::string::npos);
+}
+
+void testIntelOnlyLiveGuardsOnAmd() {
+    // Tier 2 D10 (#585): dimm-flex live & dram-tuners live (--msr / --mchbar / --resolve-mchbar)
+    // MUST refuse on AuthenticAMD with -ENODEV and ZERO EC/MSR/MMIO/PCI-0x48 ops!
+    const std::string enodevErr = "\"error\":" + std::to_string(-ENODEV);
+    MockDdr5Backend amdDev;
+    amdDev.enableAmdAm5Host(0x0B00u);
+
+    // 1. dimm-flex live read (default nvl & explicit arl) -> -ENODEV, 0 EC ops
+    amdDev.ecReadCount = 0u;
+    amdDev.ecWriteCount = 0u;
+    RunResult r = runCmd(amdDev, {"r9-ddr5-mem", "dimm-flex", "--gen", "nvl", "--json"});
+    CHECK(r.code == 3 && r.opened == 1u);
+    CHECK(r.json.find("\"ok\":false") != std::string::npos);
+    CHECK(r.json.find(enodevErr) != std::string::npos);
+    CHECK(r.json.find("AuthenticAMD") != std::string::npos);
+    CHECK(amdDev.ecReadCount == 0u && amdDev.ecWriteCount == 0u);
+
+    r = runCmd(amdDev, {"r9-ddr5-mem", "dimm-flex", "--gen", "arl", "--board-product", "ROG STRIX Z890", "--json"});
+    CHECK(r.code == 3 && r.opened == 1u);
+    CHECK(r.json.find(enodevErr) != std::string::npos);
+    CHECK(amdDev.ecReadCount == 0u && amdDev.ecWriteCount == 0u);
+
+    // 2. dimm-flex live write without --apply still rejected before hardware open (exit 2, opened == 0)
+    r = runCmd(amdDev, {"r9-ddr5-mem", "dimm-flex", "--gen", "nvl", "--enable", "true"});
+    CHECK(r.code == 2 && r.opened == 0u);
+
+    // 3. dimm-flex live write WITH --apply -> -ENODEV, 0 EC ops
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "dimm-flex", "--gen", "nvl",
+        "--enable", "true", "--l1", "45", "--l2", "55", "--apply", "--json"
+    });
+    CHECK(r.code == 3 && r.opened == 1u);
+    CHECK(r.json.find(enodevErr) != std::string::npos);
+    CHECK(r.json.find("AuthenticAMD") != std::string::npos);
+    CHECK(amdDev.ecReadCount == 0u && amdDev.ecWriteCount == 0u);
+
+    // 4. dimm-flex offline CSV remains fully available on AMD (0 HW opened)
+    r = runCmd(amdDev, {"r9-ddr5-mem", "dimm-flex", "--csv", "30,36,36,76", "--json"});
+    CHECK(r.code == 0 && r.opened == 0u);
+    CHECK(r.json.find("\"canonical_csv\":\"30,36,36,76\"") != std::string::npos);
+
+    // 5. dram-tuners live --msr read & write -> -ENODEV, 0 MSR ops
+    amdDev.msrReadCount = 0u;
+    amdDev.msrWriteCount = 0u;
+    r = runCmd(amdDev, {"r9-ddr5-mem", "dram-tuners", "--msr", "0x150", "--json"});
+    CHECK(r.code == 3 && r.opened == 1u);
+    CHECK(r.json.find(enodevErr) != std::string::npos);
+    CHECK(r.json.find("AuthenticAMD") != std::string::npos);
+    CHECK(amdDev.msrReadCount == 0u && amdDev.msrWriteCount == 0u);
+
+    r = runCmd(amdDev, {"r9-ddr5-mem", "dram-tuners", "--msr", "0x150", "--value", "0x1234", "--apply", "--json"});
+    CHECK(r.code == 3 && r.opened == 1u);
+    CHECK(r.json.find(enodevErr) != std::string::npos);
+    CHECK(amdDev.msrReadCount == 0u && amdDev.msrWriteCount == 0u);
+
+    // 6. dram-tuners live explicit --mchbar & --resolve-mchbar MMIO read/write -> -ENODEV, 0 MMIO/PCI-0x48 ops
+    amdDev.mmioReadCount = 0u;
+    amdDev.mmioWriteCount = 0u;
+    amdDev.pci48Reads = 0u;
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "dram-tuners", "--mchbar", "0xFED10000", "--offset", "0x100", "--width", "4", "--json"
+    });
+    CHECK(r.code == 3 && r.opened == 1u);
+    CHECK(r.json.find(enodevErr) != std::string::npos);
+    CHECK(r.json.find("AuthenticAMD") != std::string::npos);
+    CHECK(amdDev.mmioReadCount == 0u && amdDev.mmioWriteCount == 0u && amdDev.pci48Reads == 0u);
+
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "dram-tuners", "--mchbar", "0xFED10000",
+        "--offset", "0x100", "--value", "0x12345678", "--apply", "--json"
+    });
+    CHECK(r.code == 3 && r.opened == 1u);
+    CHECK(r.json.find(enodevErr) != std::string::npos);
+    CHECK(amdDev.mmioReadCount == 0u && amdDev.mmioWriteCount == 0u && amdDev.pci48Reads == 0u);
+
+    r = runCmd(amdDev, {
+        "r9-ddr5-mem", "dram-tuners", "--resolve-mchbar", "--offset", "0x100", "--json"
+    });
+    CHECK(r.code == 3 && r.opened == 1u);
+    CHECK(r.json.find(enodevErr) != std::string::npos);
+    CHECK(amdDev.mmioReadCount == 0u && amdDev.mmioWriteCount == 0u && amdDev.pci48Reads == 0u);
+
+    // 7. dram-tuners offline meta/path remains fully available on AMD (0 HW opened)
+    r = runCmd(amdDev, {"r9-ddr5-mem", "dram-tuners", "--meta", "--path", "mrcreg\\adl\\reg1.txt", "--json"});
+    CHECK(r.code == 0 && r.opened == 0u);
+    CHECK(r.json.find("\"normalized_path\":\"mrcreg/adl/reg1.txt\"") != std::string::npos);
+}
+
 } // namespace
 
 int main() {
@@ -1905,6 +2140,8 @@ int main() {
     testAmdAm5FchSmbAutoAndExplicit();
     testAutoAddrDiscovery();
     testMemtimeAmdUmcAndMchbarRefusal();
+    testExpo11PerProfileParity();
+    testIntelOnlyLiveGuardsOnAmd();
     std::cout << "r9_d10_cli_test: ALL PASS (" << gChecks << " checks)\n";
     return 0;
 }

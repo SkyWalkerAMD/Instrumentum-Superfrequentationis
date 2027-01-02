@@ -51,6 +51,7 @@ public:
     void setConfirmHook(R9ConfirmHook hook);
     void setSmuTransport(std::shared_ptr<core::R8AmdSmuTransport> smu);
     void setExecutionMode(core::R84S03Mode mode);
+    void setLinuxSysCpuRoot(const QString &path);
 
     core::R84S03Mode executionMode() const;
     core::R8AmdExecMode gapsExecMode() const;
@@ -116,6 +117,7 @@ public slots:
     bool triggerCpuFuncHotkey();
     void previewCpuFuncPerfBias();
     bool applyCpuFuncPerfBias();
+    bool flushCpuFuncX3dCache();
     bool applyCpuFuncSkewRatios();
     bool applyCpuFuncCcxProfile();
     bool readCpuFuncFchBclk();
@@ -134,6 +136,7 @@ public slots:
     void startClkStretch();
     void stopClkStretch();
     void resetClkStretch();
+    bool sampleClkStretchLive();
     bool ingestClkStretchSample();
     bool ingestClkStretchBatch();
 
@@ -203,6 +206,7 @@ private:
     void syncPlatformContextFromUi();
     void syncPlatformContextToUi();
     void populateStrixPmTable();
+    void updateCppcWriteFieldStates();
     void updateClkStretchUi();
     void updatePStatePreview();
     void rebuildAmdVfCurvePlot();
@@ -216,6 +220,8 @@ private:
     R9ConfirmHook confirmHook_;
     std::shared_ptr<core::R8AmdSmuTransport> injectedSmu_;
     std::shared_ptr<core::R8AmdSmuTransport> busSmu_;
+    bool hasLinuxSysCpuRootOverride_ = false;
+    std::string linuxSysCpuRootOverride_;
     int lastError_ = 0;
 
     // Domain runtime states
@@ -330,11 +336,14 @@ private:
     QComboBox *cfHotkeyCombo_ = nullptr;
     QSpinBox *cfHotkeyMhzSpin_ = nullptr;
     QPushButton *cfHotkeyBtn_ = nullptr;
-    // 3c. Perf Bias (16 presets)
+    // 3c. Perf Bias (16 presets) & standalone X3D Cache Flush
     QComboBox *cfPerfBiasCombo_ = nullptr;
     QPushButton *cfPerfBiasPreviewBtn_ = nullptr;
     QPushButton *cfPerfBiasApplyBtn_ = nullptr;
     QTableWidget *cfPerfBiasTable_ = nullptr;
+    QSpinBox *cfFlushX3dWordsSpin_ = nullptr;
+    QPushButton *cfFlushX3dBtn_ = nullptr;
+    QLabel *cfFlushX3dLbl_ = nullptr;
     // 3d. Skew Ratios & CCX Profiles
     std::array<QSpinBox *, 4> cfSkewSpins_{{nullptr, nullptr, nullptr, nullptr}};
     QPushButton *cfApplySkewBtn_ = nullptr;
@@ -380,7 +389,13 @@ private:
     QPushButton *cppcReadBtn_ = nullptr;
     QLineEdit *cppcP0MsrEdit_ = nullptr;
     QLineEdit *cppcReqMsrEdit_ = nullptr;
+    QCheckBox *cppcOfflineZen5Check_ = nullptr;
     QPushButton *cppcDecodeOfflineBtn_ = nullptr;
+    QCheckBox *cppcUpdateMaxPerfCheck_ = nullptr;
+    QCheckBox *cppcUseTargetMhzCheck_ = nullptr;
+    QCheckBox *cppcUpdateNomPerfCheck_ = nullptr;
+    QCheckBox *cppcUpdateDesPerfCheck_ = nullptr;
+    QCheckBox *cppcUpdateEppCheck_ = nullptr;
     QSpinBox *cppcTargetMhzSpin_ = nullptr;
     QSpinBox *cppcMaxPerfSpin_ = nullptr;
     QSpinBox *cppcNomPerfSpin_ = nullptr;
@@ -390,6 +405,10 @@ private:
     QLabel *cppcReadoutLbl_ = nullptr;
 
     // 5. clkstretch tab widgets
+    QSpinBox *stretchCpuSpin_ = nullptr;
+    QSpinBox *stretchLiveSamplesSpin_ = nullptr;
+    QSpinBox *stretchLiveIntervalSpin_ = nullptr;
+    QPushButton *stretchSampleLiveBtn_ = nullptr;
     QPushButton *stretchStartBtn_ = nullptr;
     QPushButton *stretchStopBtn_ = nullptr;
     QPushButton *stretchResetBtn_ = nullptr;
@@ -442,6 +461,7 @@ private:
     QLabel *amdVfDispatchLbl_ = nullptr;
     QPushButton *amdVfReadMsrBtn_ = nullptr;
     QLineEdit *amdVfRawMsrEdit_ = nullptr;
+    QCheckBox *amdVfOfflineZen5Check_ = nullptr;
     QPushButton *amdVfDecodeMsrBtn_ = nullptr;
     QPushButton *amdVfClearPlotBtn_ = nullptr;
     QDoubleSpinBox *amdVfElapsedSpin_ = nullptr;

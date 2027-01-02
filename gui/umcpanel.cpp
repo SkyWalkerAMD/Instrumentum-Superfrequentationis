@@ -133,9 +133,13 @@ void UmcPanel::present(const UmcDecode &d) {
     for(unsigned group=0;group<12;++group) for(const auto &v:d.values) {
         const auto &f=amdUmcFields().at(v.id); if(f.group!=group) continue;
         const int row=table_->rowCount(); table_->insertRow(row);
+        const QString regText = v.unmapped ? QStringLiteral("0xffffffff")
+            : (v.error ? QString::fromUtf8("\xe2\x80\x94") : hexValue(v.raw,4));
+        const QString encText = v.error ? QString::fromUtf8("\xe2\x80\x94") : QString::number(v.encoded);
+        const QString stateText = v.unmapped ? QStringLiteral("Unmapped (0xffffffff)")
+            : (v.error ? QStringLiteral("Missing register") : QStringLiteral("Original encoding"));
         const QStringList values={QString::fromLatin1(amdUmcGroupName(group)),QString::fromLatin1(f.name),QString::number(f.id),
-            hexValue(v.offset,4),QString("%1:%2").arg(f.high).arg(f.low),v.error ? "—" : hexValue(v.raw,4),
-            v.error ? "—" : QString::number(v.encoded),v.error ? "Missing register" : "Original encoding"};
+            hexValue(v.offset,4),QString("%1:%2").arg(f.high).arg(f.low),regText,encText,stateText};
         for(int col=0;col<values.size();++col) table_->setItem(row,col,new QTableWidgetItem(values[col]));
     }
 }
@@ -156,7 +160,7 @@ bool UmcPanel::compareCapture(const QByteArray &bytes) {
     if(comparison_.error) { status_->setText("Cannot compare different banks or refresh slots. Current snapshot retained."); return false; }
     for(int row=0;row<table_->rowCount();++row) {
         const auto &v=comparison_.fields.at(table_->item(row,2)->text().toUInt());
-        table_->setItem(row,8,new QTableWidgetItem(v.after.error ? "—" : hexValue(v.after.raw,4)));
+        table_->setItem(row,8,new QTableWidgetItem(v.after.unmapped ? QStringLiteral("0xffffffff") : (v.after.error ? QString::fromUtf8("\xe2\x80\x94") : hexValue(v.after.raw,4))));
         table_->setItem(row,9,new QTableWidgetItem(v.after.error ? "—" : QString::number(v.after.encoded)));
         const QString state=v.state==UmcChange::Changed ? "Value changed" : v.state==UmcChange::RawOnly ? "Register only" :
             v.state==UmcChange::MissingBefore ? "Missing current" : v.state==UmcChange::MissingAfter ? "Missing compared" :

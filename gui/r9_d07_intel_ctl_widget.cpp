@@ -1517,6 +1517,28 @@ bool R9D07IntelCtlPanel::confirmWrite(const QString &title, const QString &detai
     return ok;
 }
 
+bool R9D07IntelCtlPanel::requireIntelLiveBus(const QString &actionLabel, bool requireLowLevel) {
+    if (requireLowLevel && !ctx_.transports.lowLevel) {
+        setBanner(QStringLiteral("%1 unavailable: no live low-level bus bound.").arg(actionLabel),
+                  true, -ENODEV);
+        return false;
+    }
+    std::string vendor;
+    const int rc = core::r9RequireIntelLiveHost(ctx_.transports, &vendor);
+    if (rc != 0) {
+        const QString vendorStr = vendor.empty()
+                                      ? QStringLiteral("unknown")
+                                      : QString::fromUtf8(vendor.c_str());
+        setBanner(QStringLiteral("%1 refused: Intel-only live operation on non-Intel host (%2) [%3].")
+                      .arg(actionLabel)
+                      .arg(vendorStr)
+                      .arg(formatErrno(rc)),
+                  true, -ENODEV);
+        return false;
+    }
+    return true;
+}
+
 bool R9D07IntelCtlPanel::parseMchbarFromEdit(std::uint64_t &out) const {
     if (!mchbarEdit_) {
         out = mchbarBase_;
@@ -1705,8 +1727,7 @@ bool R9D07IntelCtlPanel::runGnrSpDetectAudit() {
 // ============================================================================
 
 bool R9D07IntelCtlPanel::refreshNvlStatus() {
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("NVL status read unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("NVL status read"))) {
         return false;
     }
     std::uint64_t cfgMchbar = mchbarBase_;
@@ -1938,8 +1959,7 @@ bool R9D07IntelCtlPanel::applyVoltage() {
                           .arg(domainLabel))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("Voltage write unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("Voltage write"))) {
         return false;
     }
 
@@ -2051,8 +2071,7 @@ bool R9D07IntelCtlPanel::applyRatios() {
                       QStringLiteral("Program Turbo Ratio Limits (MSR 0x1AD/0x1AE/0x650/0x651 + OCMB TRL)?"))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("Ratio limits write unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("Ratio limits write"))) {
         return false;
     }
 
@@ -2118,8 +2137,7 @@ bool R9D07IntelCtlPanel::applySynchAllP() {
                       QStringLiteral("Program all P-cores to ratio %1 (with fractional granular support)?").arg(txt))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("Synch All P unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("Synch All P"))) {
         return false;
     }
     IntelCtl6Controller ctl6(topo_, mchbarBase_);
@@ -2140,8 +2158,7 @@ bool R9D07IntelCtlPanel::applySynchAllE() {
                       QStringLiteral("Program all E-cores to ratio %1 (with fractional granular support)?").arg(txt))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("Synch All E unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("Synch All E"))) {
         return false;
     }
     IntelCtl6Controller ctl6(topo_, mchbarBase_);
@@ -2162,8 +2179,7 @@ bool R9D07IntelCtlPanel::applyRingRatio() {
                       QStringLiteral("Program Ring ratio %1 (OCMB 0x80000210/11 + MSR 0x620)?").arg(txt))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("Ring write unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("Ring write"))) {
         return false;
     }
     if (generation_ == Generation::HedtCtl2) {
@@ -2196,8 +2212,7 @@ bool R9D07IntelCtlPanel::applySpecificCores() {
                           .arg(static_cast<int>(coreModel_.rowCount())))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("Specific cores write unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("Specific cores write"))) {
         return false;
     }
 
@@ -2254,8 +2269,7 @@ bool R9D07IntelCtlPanel::applyFabric() {
                           .arg(c0Min).arg(c0Max).arg(c1Min).arg(c1Max).arg(freqTxt))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("apply-fabric unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("apply-fabric"))) {
         return false;
     }
     bool ok = false;
@@ -2287,8 +2301,7 @@ bool R9D07IntelCtlPanel::applyNpu() {
                                         : QString()))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("apply-npu unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("apply-npu"))) {
         return false;
     }
 
@@ -2335,8 +2348,7 @@ bool R9D07IntelCtlPanel::applyNgu() {
                           .arg(ratioTxt))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("apply-ngu unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("apply-ngu"))) {
         return false;
     }
     std::uint64_t cfgMchbar = mchbarBase_;
@@ -2370,8 +2382,7 @@ bool R9D07IntelCtlPanel::applyGt() {
                       QStringLiteral("Apply GT Ratio=%1 via OCMB 0x80000110/0x80000111?").arg(ratioTxt))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("apply-gt unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("apply-gt"))) {
         return false;
     }
     IntelCtl6Controller ctl6(topo_, mchbarBase_);
@@ -2392,8 +2403,7 @@ bool R9D07IntelCtlPanel::applyMemss() {
                       QStringLiteral("Apply ARL MemSS Ratio=%1 (Q05 RUN_BUSY 0x80000610/0x80000611)?").arg(ratioTxt))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("apply-memss unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("apply-memss"))) {
         return false;
     }
     IntelCtl3Controller ctl3(topo_, mchbarBase_);
@@ -2415,8 +2425,7 @@ bool R9D07IntelCtlPanel::applyBclk() {
                           .arg(pcieTxt))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("BCLK write unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("BCLK write"))) {
         return false;
     }
     IntelCtl6Controller ctl6(topo_, mchbarBase_);
@@ -2445,8 +2454,7 @@ bool R9D07IntelCtlPanel::applyDomain2Setting() {
                       QStringLiteral("Write value '%1' to setting '%2'?").arg(valTxt).arg(label))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("Setting write unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("Setting write"))) {
         return false;
     }
     if (generation_ == Generation::GraniteRapidsCtl5) {
@@ -2501,8 +2509,7 @@ bool R9D07IntelCtlPanel::applyWaterPreset() {
                           .arg(sp))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("water-preset unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("water-preset"))) {
         return false;
     }
 
@@ -2836,8 +2843,7 @@ bool R9D07IntelCtlPanel::loadProfileFromPath(const QString &directPath, bool for
                               .arg(path))) {
             return false;
         }
-        if (!ctx_.transports.lowLevel) {
-            setBanner(QStringLiteral("Live profile load unavailable: no live low-level bus bound."), true, -ENODEV);
+        if (!requireIntelLiveBus(QStringLiteral("Live profile load"))) {
             return false;
         }
     }
@@ -3106,6 +3112,9 @@ bool R9D07IntelCtlPanel::encodeW790Rail() {
 }
 
 bool R9D07IntelCtlPanel::refreshW790Live() {
+    if (!requireIntelLiveBus(QStringLiteral("W790 refresh"), false)) {
+        return false;
+    }
     core::R8SmbusI2cTransport *smbus = activeBoardSmbus();
     if (!ctx_.transports.ec || !smbus) {
         setBanner(QStringLiteral("W790 refresh unavailable: requires live EC + SMBus transport."), true, -ENODEV);
@@ -3139,6 +3148,9 @@ bool R9D07IntelCtlPanel::applyW790FirstLive() {
     const QString mvTxt = w790MvEdit_ ? w790MvEdit_->text().trimmed() : QString();
     if (!confirmWrite(QStringLiteral("Confirm W790 EC/VRM Apply"),
                       QStringLiteral("Apply W790 rail %1 = %2 mV via live EC/SMBus?").arg(railIdx).arg(mvTxt))) {
+        return false;
+    }
+    if (!requireIntelLiveBus(QStringLiteral("W790 apply"), false)) {
         return false;
     }
     core::R8SmbusI2cTransport *smbus = activeBoardSmbus();
@@ -3234,6 +3246,9 @@ bool R9D07IntelCtlPanel::auditW890HiddenClocks() {
 }
 
 bool R9D07IntelCtlPanel::refreshW890Live() {
+    if (!requireIntelLiveBus(QStringLiteral("W890 refresh"), false)) {
+        return false;
+    }
     core::R8SmbusI2cTransport *smbus = activeBoardSmbus();
     if (!ctx_.transports.ec || !smbus) {
         setBanner(QStringLiteral("W890 refresh unavailable: requires live EC + SMBus transport."), true, -ENODEV);
@@ -3270,6 +3285,9 @@ bool R9D07IntelCtlPanel::applyW890PrimaryLive() {
     const QString mvTxt = w890MvEdit_ ? w890MvEdit_->text().trimmed() : QString();
     if (!confirmWrite(QStringLiteral("Confirm W890 Primary Apply"),
                       QStringLiteral("Apply W890 EC rail %1 = %2 mV via live EC/SMBus?").arg(railIdx).arg(mvTxt))) {
+        return false;
+    }
+    if (!requireIntelLiveBus(QStringLiteral("W890 apply"), false)) {
         return false;
     }
     core::R8SmbusI2cTransport *smbus = activeBoardSmbus();
@@ -3313,6 +3331,9 @@ bool R9D07IntelCtlPanel::applyW890DisOcpLive() {
                       QStringLiteral("Execute W890 VCore controller (0xA0) DisOCP sequence?"))) {
         return false;
     }
+    if (!requireIntelLiveBus(QStringLiteral("W890 DisOCP"), false)) {
+        return false;
+    }
     core::R8SmbusI2cTransport *smbus = activeBoardSmbus();
     if (!ctx_.transports.ec || !smbus) {
         setBanner(QStringLiteral("W890 DisOCP unavailable: requires live EC + SMBus transport."), true, -ENODEV);
@@ -3348,8 +3369,7 @@ bool R9D07IntelCtlPanel::applyW890DisOcpLive() {
 }
 
 bool R9D07IntelCtlPanel::readZ790TimingsLive() {
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("Z790 timings read unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("Z790 timings read"))) {
         return false;
     }
     core::Z790TimingsAdlConfig cfg;
@@ -3425,8 +3445,7 @@ bool R9D07IntelCtlPanel::applyZ790Domain2Live() {
                       QStringLiteral("Write Z790 intel_ctl domain_2 '%1' = '%2'?").arg(label).arg(valTxt))) {
         return false;
     }
-    if (!ctx_.transports.lowLevel) {
-        setBanner(QStringLiteral("Z790 domain_2 write unavailable: no live low-level bus bound."), true, -ENODEV);
+    if (!requireIntelLiveBus(QStringLiteral("Z790 domain_2 write"))) {
         return false;
     }
     core::Z790IntelCtlPlatformState plat;

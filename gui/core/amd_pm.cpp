@@ -280,6 +280,53 @@ AmdPmSnapshot decodeAmdPm(const std::vector<std::uint8_t> &bytes, std::uint32_t 
             field(out, out.graniteRaw, ("Word " + std::to_string(index)).c_str(), count ? "count" : "unverified",
                   offset, false, "granite_storage", count);
         }
+        if (version == 0x620205u) {
+            // Live-calibrated sibling view for exact 0x00620205 captures (9950X3D2 / SMU 98.87.0).
+            // Copies already-decoded words from out.graniteRaw so out.fields[0..55] and out.error
+            // remain untouched; W27..W38 and W265 are dynamic limit/model scalars and intentionally excluded.
+            struct LiveCalibratedWord {
+                unsigned index;
+                const char *name;
+                const char *unit;
+                const char *group;
+                const char *note;
+            };
+            static const LiveCalibratedWord liveCalibrated[] = {
+                {20u,  "CPU Power (live-calibrated)", "W", "granite_live_power",
+                 "Bit-for-bit identical to SVI channel 0 power (word 51) across live 9950X3D2 0x00620205 / SMU 98.87.0 sweeps. Physical rail identity and freshness remain unverified."},
+                {21u,  "SoC Power (live-calibrated)", "W", "granite_live_power",
+                 "Bit-for-bit identical to SVI channel 1 power (word 56) across live 9950X3D2 0x00620205 / SMU 98.87.0 sweeps. Physical rail identity and freshness remain unverified."},
+                {22u,  "Misc Power (live-calibrated)", "W", "granite_live_power",
+                 "Bit-for-bit identical to SVI channel 2 power (word 61) across live 9950X3D2 0x00620205 / SMU 98.87.0 sweeps. Physical rail identity and freshness remain unverified."},
+                {23u,  "Mem (VDDIO) Power (live-calibrated)", "W", "granite_live_power",
+                 "Component of Socket Power (PPT) sum(W20..W25) == W26 across live 9950X3D2 0x00620205 / SMU 98.87.0 sweeps. Physical rail identity and freshness remain unverified."},
+                {24u,  "1.8V Power (live-calibrated)", "W", "granite_live_power",
+                 "Component of Socket Power (PPT) sum(W20..W25) == W26 across live 9950X3D2 0x00620205 / SMU 98.87.0 sweeps. Physical rail identity and freshness remain unverified."},
+                {25u,  "ROC Power (live-calibrated)", "W", "granite_live_power",
+                 "Component of Socket Power (PPT) sum(W20..W25) == W26 across live 9950X3D2 0x00620205 / SMU 98.87.0 sweeps. Physical rail identity and freshness remain unverified."},
+                {26u,  "Socket Power (PPT) (live-calibrated)", "W", "granite_live_power",
+                 "Matches sum(W20..W25) and word 3 (PPT sample mean) to 0.01 W at steady state across live 9950X3D2 0x00620205 / SMU 98.87.0 sweeps. Freshness and capture firmware remain unverified."},
+                {277u, "Socket Power (PPT, filtered) (live-calibrated)", "W", "granite_live_power",
+                 "Filtered socket power (PPT) tracking word 26 across live 9950X3D2 0x00620205 / SMU 98.87.0 sweeps. Freshness and capture firmware remain unverified."},
+                {113u, "FCLK (averaged, live-calibrated)", "MHz", "granite_live_clock",
+                 "Tracks averaged FCLK across live 9950X3D2 0x00620205 / SMU 98.87.0 sweeps (distinct from fixed DPM policy word 71). Not a direct hardware frequency counter; freshness and capture firmware remain unverified."},
+                {114u, "UCLK (averaged, live-calibrated)", "MHz", "granite_live_clock",
+                 "Tracks averaged UCLK across live 9950X3D2 0x00620205 / SMU 98.87.0 sweeps (distinct from fixed DPM policy word 75). Not a direct hardware frequency counter; freshness and capture firmware remain unverified."},
+                {115u, "MCLK (averaged, live-calibrated)", "MHz", "granite_live_clock",
+                 "Tracks averaged MCLK (2x UCLK under load) across live 9950X3D2 0x00620205 / SMU 98.87.0 sweeps (distinct from fixed DPM policy word 79). Not a direct hardware frequency counter; freshness and capture firmware remain unverified."}
+            };
+            for (const auto &entry : liveCalibrated) {
+                if (entry.index < out.graniteRaw.size()) {
+                    AmdPmField v = out.graniteRaw[entry.index];
+                    v.name = entry.name;
+                    v.unit = entry.unit;
+                    v.group = entry.group;
+                    v.unitEvidence = "live-9950x3d2-0x00620205-smu-0x00625700";
+                    v.producerNote = entry.note;
+                    out.graniteLiveCalibrated.push_back(v);
+                }
+            }
+        }
         appendGranitePmPolicyPublications(out);
         out.detail = out.error ? "Some Granite Ridge stored words are non-finite; raw bits and other values are retained" :
             "Granite Ridge storage decoded using the 98.84.0 reference. DPM states contain software clock/voltage policies and sampling shares, not measured frequency/voltage or elapsed-time residency. Clock policies use nominal 100 MHz reference arithmetic; physical clock identities remain candidates. Command mirrors are averaged software values, not voltage measurements or setting readback. SVI telemetry can retain old values after failed reads; current scale mode 0 produces zero and validity flags are absent here. Channel numbers do not identify physical rails. Core model voltage is not measured rail voltage. GHz fields describe frequency models or policies, not measured clocks or setting readback. Disabled core models can retain old values. Request policy A/B use the GHz Fmax scale; both-zero requests retain old values, and B can exceed A. Conditional sensors and counters may retain old values; CCD counter percentage retains its old value on a zero denominator and can exceed 100. Code and counter meanings and freshness are unverified; averaged codes may be fractional. Stored values are not rescaled or clamped. CCD/core slots describe storage only. The checked core-command path uses a separate sparse remap based on active-target/core ranks; command indexes cannot be inferred from PM slots or OS CPU IDs. Other units, physical CCD/OS CPU mapping and capture provenance remain unverified.";
@@ -472,7 +519,15 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
             ",\"firmware_consumer_channel\":0,\"reference_address_space\":\"smu_local\",\"producer_source_address\":\"0x00008c34\""
             ",\"producer_note\":" + quote(v.producerNote) + ",\"physical_rail_verified\":false,\"freshness_verified\":false"
             ",\"setting_readback_verified\":false,\"independent_rail_addressing\":false,\"runtime_write_enabled\":false";
+        if (v.group == "granite_live_power" || v.group == "granite_live_clock") out +=
+            ",\"calibration_table_version\":\"0x00620205\""
+            ",\"same_boot_verified\":false,\"mp5_commit_verified\":false"
+            ",\"physical_unit_verified\":false,\"physical_rail_verified\":false"
+            ",\"freshness_verified\":false,\"setting_readback_verified\":false"
+            ",\"runtime_write_enabled\":false,\"producer_note\":" + quote(v.producerNote);
         if (s.graniteRidge && v.unit=="code") out += ",\"code_meaning_verified\":false,\"freshness_verified\":false";
+        if (s.graniteRidge && v.group=="core_storage" && v.row==1) out +=
+            ",\"voltage_model\":true,\"measured_voltage\":false,\"freshness_verified\":false,\"setting_readback_verified\":false";
         if (s.graniteRidge && v.group=="core_storage" && (v.row==9 || v.row==10)) out +=
             ",\"request_policy_value\":true,\"measured_frequency\":false,\"freshness_verified\":false,\"setting_readback_verified\":false";
         if (s.graniteRidge && ((v.group=="core_storage" && v.row==3) || (v.group=="ccd_storage" && v.row==5))) out +=
@@ -531,10 +586,15 @@ std::string amdPmJson(const AmdPmSnapshot &s) {
             out += ",\"granite_context_model_input\":" + s.contextModelComparison.inputJson +
                 ",\"granite_context_model\":" + s.contextModelComparison.resultJson;
     }
-    if(s.graniteRidge) out += ",\"core_command_mapping\":{\"evidence\":\"granite-smu-98.84.0-static\","
-        "\"smt_target_stride\":32,\"non_smt_target_stride\":16,\"enabled_core_ranks_compacted\":true,"
-        "\"runtime_masks_required\":true,\"command_indexes_are_pm_slots\":false,\"command_indexes_are_os_cpu_ids\":false,"
-        "\"runtime_mapping_verified\":false,\"runtime_write_enabled\":false}";
+    if(s.graniteRidge) {
+        out += ",\"core_command_mapping\":{\"evidence\":\"granite-smu-98.84.0-static\","
+            "\"smt_target_stride\":32,\"non_smt_target_stride\":16,\"enabled_core_ranks_compacted\":true,"
+            "\"runtime_masks_required\":true,\"command_indexes_are_pm_slots\":false,\"command_indexes_are_os_cpu_ids\":false,"
+            "\"runtime_mapping_verified\":false,\"runtime_write_enabled\":false}";
+        out += ",\"granite_live_calibrated_reference\":\"live-9950x3d2-0x00620205-smu-0x00625700\",\"granite_live_calibrated\":[";
+        appendFields(s.graniteLiveCalibrated);
+        out += "]";
+    }
     out += ",\"granite_stored_words\":[";
     appendFields(s.graniteRaw);
     return out + "]}";

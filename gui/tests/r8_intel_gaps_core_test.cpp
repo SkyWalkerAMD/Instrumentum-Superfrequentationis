@@ -272,6 +272,12 @@ public:
     std::size_t ocmb150Reads = 0;
     std::size_t ocmb150Writes = 0;
     std::size_t totalMsrWrites = 0;
+    std::size_t memReadCount = 0;
+    std::size_t pciReadCount = 0;
+    std::size_t pciWriteCount = 0;
+    std::size_t msrReadCount = 0;
+    std::size_t ioEcCount = 0;
+    std::string cpuidVendor;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> ocmbWriteHistory; // (eax, edx)
     std::vector<std::pair<std::uint32_t, std::uint64_t>> msrWriteHistory;  // (reg, val)
     std::vector<std::pair<std::uint64_t, std::uint64_t>> memWriteHistory;
@@ -284,11 +290,12 @@ public:
         return msr.count({cpu, reg}) != 0u;
     }
     int checkpoint() const override { return 0; }
-    int ioRead(std::uint16_t, int, std::uint32_t &out) override { out = 0; return 0; }
-    int ioWrite(std::uint16_t, int, std::uint32_t) override { return 0; }
-    int ecRead(std::uint8_t, std::uint8_t &out) override { out = 0; return 0; }
-    int ecWrite(std::uint8_t, std::uint8_t) override { return 0; }
+    int ioRead(std::uint16_t, int, std::uint32_t &out) override { ++ioEcCount; out = 0; return 0; }
+    int ioWrite(std::uint16_t, int, std::uint32_t) override { ++ioEcCount; return 0; }
+    int ecRead(std::uint8_t, std::uint8_t &out) override { ++ioEcCount; out = 0; return 0; }
+    int ecWrite(std::uint8_t, std::uint8_t) override { ++ioEcCount; return 0; }
     int memRead(std::uint64_t phys, int, std::uint64_t &out) override {
+        ++memReadCount;
         const auto it = mem.find(phys);
         out = (it != mem.end()) ? it->second : 0u;
         return 0;
@@ -299,15 +306,18 @@ public:
         return 0;
     }
     int pciRead(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t &out) override {
+        ++pciReadCount;
         const auto it = pci.find(std::make_tuple(b, d, f, off));
         out = (it != pci.end()) ? it->second : 0u;
         return 0;
     }
     int pciWrite(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t value) override {
+        ++pciWriteCount;
         pci[std::make_tuple(b, d, f, off)] = value;
         return 0;
     }
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
+        ++msrReadCount;
         if (reg == 0x150u) {
             ++ocmb150Reads;
             const std::uint32_t hi = ocmbStuckBusy ? (lastOcmbReplyHi | 0x80000000u) : lastOcmbReplyHi;
@@ -358,7 +368,19 @@ public:
         msr[{cpu, reg}] = value;
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply{}; }
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        CpuIdReply r{};
+        if (!cpuidVendor.empty() && leaf == 0u) {
+            r.words[0] = 0x16u;
+            std::uint32_t v[3] = {0u, 0u, 0u};
+            const std::size_t n = cpuidVendor.size() < 12u ? cpuidVendor.size() : 12u;
+            std::memcpy(v, cpuidVendor.data(), n);
+            r.words[1] = v[0]; // EBX
+            r.words[3] = v[1]; // EDX
+            r.words[2] = v[2]; // ECX
+        }
+        return r;
+    }
     R8Clock &clock() override { return clk; }
 };
 
@@ -1423,6 +1445,124 @@ void testR10Wave2GapsFixes() {
                                "1e12,100\n55,54\n1200,1200\n0,0\n0,0\n0\n42,24\n100,0\n0,0\n0\n0\n0,0,50,0,0\n";
         assert(executeZ790IntelCtlLoadProfile(bus, &ec, &smb, plat, hugeBclk, R8IntelExecutionMode::FaithfulElfReplay).error == -EINVAL);
         assert(ec.i2cWriteCount == 0u);
+    }
+
+    // 4. R15 D07 Intel-Only Live -ENODEV Defense-in-Depth Guards on AuthenticAMD (0 HW ops!)
+    {
+        MockLowLevelBus bus;
+        bus.cpuidVendor = "AuthenticAMD";
+        bus.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x00u))] = 0x46608086u;
+        bus.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x48u))] = 0xfed10001u;
+        MockEc ec;
+        MockSmbus smb;
+
+        Z790TimingsAdlConfig cfg;
+        assert(executeZ790TimingsAdl(bus, cfg, R8IntelExecutionMode::SafeHardwareWrite).error == -ENODEV);
+
+        Z790AdlTimingsEditRequest editReq;
+        editReq.ordinalText = "4";
+        editReq.valueText = "2";
+        assert(executeZ790AdlTimingsEdit(bus, editReq, R8IntelExecutionMode::SafeHardwareWrite).error == -ENODEV);
+
+        int err = 0;
+        (void)formatZ790AdlTimingsReport(bus, 1u, 100u, &err);
+        assert(err == -ENODEV);
+
+        const std::array<bool, 4> present{{true, false, false, false}};
+        err = 0;
+        (void)saveZ790AdlMemProfileCsv(bus, present, 100u, &err);
+        assert(err == -ENODEV);
+
+        std::string memCsv = "1,0,0,0\n32";
+        for (std::size_t i = 1u; i < z790AdlTimingsDescriptors().size(); ++i) memCsv += ",10";
+        memCsv += "\n";
+        std::size_t loadedWrites = 99u;
+        assert(loadZ790AdlMemProfileCsv(bus, memCsv, 1u, R8IntelExecutionMode::SafeHardwareWrite, 100u, &loadedWrites) == -ENODEV);
+        assert(loadedWrites == 0u);
+
+        Z790IntelCtlPlatformState plat;
+        plat.physCores = 4;
+        plat.pCores = 4;
+        plat.eCores = 0;
+        plat.logicalCores = 8;
+        plat.isMaximus = true;
+        plat.isRkl = true;
+        plat.currentVcoreMv = 1350u;
+        plat.boostLoopRunning = true;
+
+        Z790IntelCtlDomain2Request dom2Req;
+        dom2Req.domain2Index = 2u;
+        dom2Req.valueText = "42";
+        assert(executeZ790IntelCtlDomain2(bus, plat, dom2Req, R8IntelExecutionMode::SafeHardwareWrite).error == -ENODEV);
+
+        const std::string validCsv =
+            "55,55,54,54,53,53,52,52\n1,2,3,4,5,6,7,8\n40,40,40,40,40,40,40,40\n1,2,3,4,5,6,7,8\n"
+            "100,100\n55,55,54,54\n1300,1300,1300,1300\n1,1,0,0\n0,0,0,0\n1\n50,45\n50,1\n6,5\n10,-20\n15\n0,1,90,2,3\n";
+        assert(executeZ790IntelCtlLoadProfile(bus, &ec, &smb, plat, validCsv, R8IntelExecutionMode::SafeHardwareWrite).error == -ENODEV);
+
+        Z790IntelCtlButtonInputs btnIn;
+        btnIn.voltageDomainIndex = 0u;
+        btnIn.voltageMode = Z790VoltageMode::Manual;
+        btnIn.voltageText = "1250";
+        btnIn.pRatios = {{"56", "56", "55", "55", "54", "54", "53", "53"}};
+        btnIn.pCounts = {{"1", "2", "3", "4", "5", "6", "7", "8"}};
+        btnIn.eRatios = {{"42", "42", "41", "41", "40", "40", "39", "39"}};
+        btnIn.eCounts = {{"1", "2", "3", "4", "5", "6", "7", "8"}};
+        btnIn.domain2Req = dom2Req;
+        btnIn.pCoreTargetText = "56";
+        btnIn.eCoreTargetText = "42";
+        btnIn.ringTargetText = "48";
+        btnIn.bclkText = "101.0";
+        btnIn.pcieText = "100.0";
+        for (unsigned i = 0u; i < 4u; ++i) {
+            Z790PerCoreRowInput row;
+            row.ratioText = "55";
+            row.voltageMvText = "1250";
+            row.offsetMvText = "0";
+            btnIn.perCoreRows.push_back(row);
+        }
+        btnIn.profileCsvToLoad = validCsv;
+        btnIn.stopLoopAfterThreads = 2u;
+
+        static const Z790IntelCtlButton kLiveButtons[] = {
+            Z790IntelCtlButton::PushButton1,
+            Z790IntelCtlButton::PushButton2,
+            Z790IntelCtlButton::PushButton3,
+            Z790IntelCtlButton::PushButton4,
+            Z790IntelCtlButton::PushButton5,
+            Z790IntelCtlButton::PushButton6,
+            Z790IntelCtlButton::PushButton7,
+            Z790IntelCtlButton::PushButton8,
+            Z790IntelCtlButton::PushButton10,
+            Z790IntelCtlButton::PushButton12,
+            Z790IntelCtlButton::PushButton14
+        };
+        for (std::size_t i = 0u; i < sizeof(kLiveButtons) / sizeof(kLiveButtons[0]); ++i) {
+            plat.boostLoopRunning = true;
+            assert(executeZ790IntelCtlButton(bus, &ec, &smb, plat, kLiveButtons[i], btnIn,
+                                             R8IntelExecutionMode::SafeHardwareWrite).error == -ENODEV);
+        }
+
+        // ZERO MSR/MMIO/PCI/IO/EC/SMBus ops allowed on AuthenticAMD!
+        assert(bus.memReadCount == 0u);
+        assert(bus.memWriteHistory.empty());
+        assert(bus.pciReadCount == 0u);
+        assert(bus.pciWriteCount == 0u);
+        assert(bus.msrReadCount == 0u);
+        assert(bus.totalMsrWrites == 0u);
+        assert(bus.ocmb150Reads == 0u);
+        assert(bus.ocmb150Writes == 0u);
+        assert(bus.ioEcCount == 0u);
+        assert(ec.stopCount == 0u && ec.startCount == 0u && ec.i2cWriteCount == 0u);
+        assert(smb.txLog.empty() && smb.writeCallCount == 0 && smb.readBlockCount == 0);
+
+        // Positive sanity check: GenuineIntel still executes normally
+        MockLowLevelBus intelBus;
+        intelBus.cpuidVendor = "GenuineIntel";
+        intelBus.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x00u))] = 0x46608086u;
+        intelBus.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x48u))] = 0xfed10001u;
+        const auto okRes = executeZ790TimingsAdl(intelBus, cfg, R8IntelExecutionMode::SafeHardwareWrite);
+        assert(okRes.error == 0 && intelBus.pciReadCount > 0u);
     }
 }
 

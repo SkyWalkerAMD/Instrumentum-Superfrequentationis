@@ -115,13 +115,13 @@ AmdPmPanel::AmdPmPanel(QWidget *parent, AmdPmReader reader, std::shared_ptr<Hard
     controls->addLayout(buttons);
     auto *native = new QHBoxLayout;
     nativePlatform_ = new QComboBox(controls_); nativePlatform_->setObjectName("pmNativePlatform");
-    nativePlatform_->addItems({"Shimada", "Granite Ridge 98.84.0"}); native->addWidget(nativePlatform_);
+    nativePlatform_->addItems({"Shimada", "Granite Ridge (SMU 98.84.0 / 98.87.0)"}); native->addWidget(nativePlatform_);
     native->addWidget(new QLabel("Logical CPU", controls_));
     cpu_ = new QLineEdit(QString::number(cpu), controls_); cpu_->setObjectName("pmCpu"); cpu_->setMaximumWidth(100); native->addWidget(cpu_);
     auto *readNativeButton = new QPushButton("Read native PM table", controls_); readNativeButton->setObjectName("pmNativeRead");
     readNativeButton->setEnabled(bool(access_)); native->addWidget(readNativeButton);
     mapCcds_ = new QCheckBox("Map firmware CCD slots", controls_); mapCcds_->setObjectName("pmMapCcds");
-    mapCcds_->setToolTip("Shimada 115.46.0 queries CCD presence. Granite 98.84.0 maps only the exact two-slot table to firmware IDs 0/1; one-slot tables are ambiguous. Firmware IDs are not OS CPU/APIC IDs. The checked Granite core-command path uses a separate sparse remap requiring runtime core masks.");
+    mapCcds_->setToolTip("Shimada 115.46.0 queries CCD presence. Granite Ridge (SMU 98.84.0 / 98.87.0) maps only the exact two-slot table to firmware IDs 0/1; one-slot tables are ambiguous. Firmware IDs are not OS CPU/APIC IDs. The checked Granite core-command path uses a separate sparse remap requiring runtime core masks.");
     native->addWidget(mapCcds_);
     auto *nativeScope = new QLabel("Firmware transfer; no tuning change requested", controls_);
     nativeScope->setWordWrap(true); native->addWidget(nativeScope); controls->addLayout(native);
@@ -155,7 +155,8 @@ AmdPmPanel::AmdPmPanel(QWidget *parent, AmdPmReader reader, std::shared_ptr<Hard
         "Link bandwidth (original mapping)", "Internal clocks (original mapping)",
         "GMI stored arrays", "DIMM stored arrays", "PCIe stored arrays",
         "Core stored arrays (18 rows)", "CCD stored arrays", "Granite Ridge complete stored table",
-        "Granite Ridge DPM policies", "Granite Ridge configuration mirrors"});
+        "Granite Ridge DPM policies", "Granite Ridge configuration mirrors",
+        "Granite Ridge live-calibrated telemetry"});
     viewRow->addWidget(view_); viewRow->addStretch();
     layout->addLayout(viewRow);
     metadata_ = new QLabel(this); metadata_->setObjectName("pmMetadata"); metadata_->setTextFormat(Qt::PlainText); layout->addWidget(metadata_);
@@ -212,7 +213,13 @@ void AmdPmPanel::readNative() {
         QString source = QString("Native PM: phase %1, %2 bytes read, transfer %3, metadata rechecked %4. Freshness and atomicity are unverified.")
             .arg(amdPmNativePhaseName(r.phase)).arg(qulonglong(r.bytesRead)).arg(r.transferAccepted ? "accepted" : "not confirmed")
             .arg(r.metadataRechecked ? "yes" : "no");
-        if (r.graniteRidge) source.prepend("Granite Ridge 98.84.0. ");
+        if (r.graniteRidge) {
+            const QString fw = r.smuVersion
+                ? QString("SMU %1.%2.%3 (%4)").arg((r.smuVersion >> 16) & 0xffu)
+                      .arg((r.smuVersion >> 8) & 0xffu).arg(r.smuVersion & 0xffu).arg(hex(r.smuVersion))
+                : QString("SMU unavailable");
+            source.prepend("Granite Ridge " + fw + ". ");
+        }
         if (r.mappingRequested) source += r.mappingValid ? "\nCCD slots mapped to firmware targets; active cores and OS CPU/APIC mapping remain unverified." :
             "\nCCD mapping failed; no mapping or PM buffer published.";
         if (r.graniteRidge && r.mappingValid) source += "\nIDs 0/1 follow the two-slot firmware initializer; no presence query or CPUID association was used.";
@@ -326,7 +333,9 @@ void AmdPmPanel::showFields() {
     const bool original = index != 0 || s.graniteRidge;
     const char *groups[] = {"power", "workload", "power_model", "voltage_policy", "limit_contributors",
         "link_bandwidth", "internal_clocks", "gmi_storage", "dimm_storage", "pcie_storage", "core_storage", "ccd_storage"};
-    const auto &fields = index == 0 || index >= 15 ? s.fields : index == 1 ? s.originalLimits :
+    const auto &fields = (index == 0 || index == 15 || index == 16) ? s.fields :
+        index == 17 ? s.graniteLiveCalibrated :
+        index == 1 ? s.originalLimits :
         index < 7 ? s.originalPackage : index < 9 ? s.originalFabric : index < 12 ? s.originalArrays :
         index == 12 ? s.firmwareCores : index == 13 ? s.firmwareCcds : s.graniteRaw;
     table_->setRowCount(0);
@@ -337,6 +346,8 @@ void AmdPmPanel::showFields() {
         const int row = table_->rowCount(); table_->insertRow(row);
         QString state = f.error ? "Non-finite stored value" : f.scaleError ? "Clock scaling out of range" :
             f.group == GranitePmPolicyPublicationGroup ? granitePmPolicyPublicationStatus(f) :
+            f.group == "granite_live_power" ? "Live-calibrated (0x00620205 / 98.87.0); rail and freshness unverified" :
+            f.group == "granite_live_clock" ? "Live-calibrated (0x00620205 / 98.87.0); averaged clock, freshness unverified" :
             f.producerKind=="model" ? "Model output; unit unverified" :
             f.alternativeConfigurationInputs ? "Configuration mirror; may retain old value" :
             f.producerKind=="configuration" ? "Configuration mirror; unit unverified" :
@@ -347,6 +358,7 @@ void AmdPmPanel::showFields() {
             f.group == "granite_dpm_voltage" ? "Voltage policy; not device readback" :
             f.group == "granite_dpm_share" ? "Sample share; not time residency" :
             f.group == "granite_svi" ? "98.84.0 unit; freshness and rail unverified" :
+            s.graniteRidge && f.group=="core_storage" && f.row==1 ? "Voltage model; not measured VCore (98.84.0 static axis; live 98.87.0 may read >1.6)" :
             s.graniteRidge && f.group=="core_storage" && (f.row==9 || f.row==10) ? "Request policy; not measured clock" :
             s.graniteRidge && ((f.group=="core_storage" && f.row==3) || (f.group=="ccd_storage" && f.row==5)) ? "Frequency model; not measured clock" :
             s.graniteRidge && f.group=="ccd_storage" && f.row==10 ? "Fused frequency policy; not readback" :
@@ -375,6 +387,11 @@ void AmdPmPanel::showFields() {
         const QStringList values{label, f.error ? "Unavailable" : number(f.value), original && f.unitEvidence.empty() ? QString("Unverified") : QString::fromStdString(f.unit),
             f.scaled ? number(f.scaledValue) : QString("—"), hex(f.raw), hex(f.offset), state};
         for (int col = 0; col < values.size(); ++col) table_->setItem(row, col, new QTableWidgetItem(values[col]));
+        if (s.graniteRidge && f.group == "core_storage" && f.row == 1) {
+            const QString warning = "Firmware core voltage model (98.84.0 static axis), not measured physical VCore. "
+                "Live 9950X3D2 / SMU 98.87.0 captures can read 1.60..2.33 on this row while measured VCore is ~1.20-1.25 V.";
+            for (int col : {0, 1, 2, 6}) table_->item(row, col)->setToolTip(warning);
+        }
         if (!f.producerNote.empty()) {
             QString note=QString::fromStdString(f.producerNote);
             if(f.producerSourceAddress) {

@@ -11,6 +11,7 @@
 #include <cerrno>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <iostream>
 #include <map>
 #include <set>
@@ -76,6 +77,8 @@ public:
     bool mmioMailboxForeverBusy = false;
     int forceMmioReadError = 0;
     std::uint64_t forceMmioReadErrorAddr = 0u;
+    std::string cpuidVendor;
+    unsigned ioEcCalls = 0u;
 
     static std::uint32_t pciKey(unsigned bus, unsigned dev, unsigned fn, std::uint16_t off) {
         return ((bus & 0xffu) << 24) | ((dev & 0x1fu) << 19) | ((fn & 0x7u) << 16) | off;
@@ -88,16 +91,16 @@ public:
     int checkpoint() const override { return 0; }
 
     int ioRead(std::uint16_t port, int width, std::uint32_t &out) override {
-        (void)port; (void)width; out = 0u; return 0;
+        (void)port; (void)width; ++ioEcCalls; out = 0u; return 0;
     }
     int ioWrite(std::uint16_t port, int width, std::uint32_t value) override {
-        (void)port; (void)width; (void)value; return 0;
+        (void)port; (void)width; (void)value; ++ioEcCalls; return 0;
     }
     int ecRead(std::uint8_t index, std::uint8_t &out) override {
-        (void)index; out = 0u; return 0;
+        (void)index; ++ioEcCalls; out = 0u; return 0;
     }
     int ecWrite(std::uint8_t index, std::uint8_t value) override {
-        (void)index; (void)value; return 0;
+        (void)index; (void)value; ++ioEcCalls; return 0;
     }
 
     int memRead(std::uint64_t phys, int width, std::uint64_t &out) override {
@@ -177,8 +180,18 @@ public:
     }
 
     CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) override {
-        (void)cpu; (void)leaf; (void)subleaf;
-        return CpuIdReply{};
+        (void)cpu; (void)subleaf;
+        CpuIdReply r{};
+        if (!cpuidVendor.empty() && leaf == 0u) {
+            r.words[0] = 0x16u;
+            std::uint32_t v[3] = {0u, 0u, 0u};
+            const std::size_t n = cpuidVendor.size() < 12u ? cpuidVendor.size() : 12u;
+            std::memcpy(v, cpuidVendor.data(), n);
+            r.words[1] = v[0]; // EBX
+            r.words[3] = v[1]; // EDX
+            r.words[2] = v[2]; // ECX
+        }
+        return r;
     }
 
     R8Clock &clock() override { return clk; }
@@ -1846,6 +1859,177 @@ void testR10Wave2D0708Fixes() {
         bus.mmio[0xfed10000ULL + 0xa030u] = 0x00001100u;
         assert(ctl.cpu().getLvrRails(bus, rails) == 0);
         assert(!rails[4].enabled);
+    }
+
+    // 7. R15 D07 Intel-Only Live -ENODEV Defense-in-Depth Guards on non-Intel CPUs (0 HW ops!)
+    {
+        const std::array<std::string, 2> nonIntelVendors{{"AuthenticAMD", "HygonGenuine"}};
+        for (std::size_t vi = 0u; vi < nonIntelVendors.size(); ++vi) {
+            MockLowLevelBus bus;
+            bus.cpuidVendor = nonIntelVendors[vi];
+            MockEc ec;
+            MockSmbus mbSmb;
+            MockClkgen clkgen;
+            MockDynFreq dynFreq;
+            MockPciSysfs pciSysfs;
+            MockProfileStore store;
+            MockPlatformEnv env;
+            MockPrimer primer;
+            MockVrm vrm;
+
+            // Seed valid serialized profiles in store so onLoadProfile reaches live HW guard
+            IntelCtl6BinaryProfile p6;
+            p6.cpuBclkMhz = 100.5f;
+            store.files["amd_ctl6.pro"] = serializeIntelCtl6Profile(p6);
+            IntelCtl5BinaryProfile p5;
+            p5.cpuBclkMhz = 100.5f;
+            store.files["amd_ctl5.pro"] = serializeIntelCtl5Profile(p5);
+            IntelCtl3CsvProfile p3;
+            p3.base.pCoreRatios = {{55, 55, 54, 54, 53, 53, 52, 52}};
+            p3.base.pCoreCounts = {{1, 2, 3, 4, 5, 6, 7, 8}};
+            p3.base.eCoreRatios = {{44, 44, 43, 43, 42, 42, 41, 41}};
+            p3.base.eCoreCounts = {{1, 2, 3, 4, 5, 6, 7, 8}};
+            const std::string csv3 = serializeIntelCtl3CsvProfile(p3);
+            store.files["amd_ctl3.pro"] = std::vector<std::uint8_t>(csv3.begin(), csv3.end());
+            const std::string csv2 = serializeIntelCtl2CsvProfile(p3.base);
+            store.files["amd_ctl2.pro"] = std::vector<std::uint8_t>(csv2.begin(), csv2.end());
+
+            // Low-level OCMB + NovaLakeCpu + free helpers + OCTVB
+            R8OcmbMailbox mb(bus, 8u);
+            assert(mb.transact(0u, 0x80000010u, 0u).error == -ENODEV);
+
+            NovaLakeCpu nvl(0xfed10000ULL);
+            assert(nvl.init(bus).error == -ENODEV);
+            std::uint64_t u64Out = 0u;
+            std::uint32_t u32Out = 0u;
+            NovaLakeDllBwCb dllOut;
+            std::vector<NovaLakeLvrRail> lvrOut;
+            assert(nvl.getSaPerfStatus(bus, u64Out) == -ENODEV);
+            assert(nvl.getIpuRatio(bus, u32Out) == -ENODEV);
+            assert(nvl.getSavVid(bus, u32Out) == -ENODEV);
+            assert(nvl.getSaPllStatus(bus, u64Out) == -ENODEV);
+            assert(nvl.bandgapBypass(bus, u32Out) == -ENODEV);
+            assert(nvl.getMemssQclkRatio(bus, u32Out) == -ENODEV);
+            assert(nvl.getGeardown(bus, u32Out) == -ENODEV);
+            assert(nvl.getDllBwCb(bus, dllOut) == -ENODEV);
+            assert(nvl.getLvrRails(bus, lvrOut) == -ENODEV);
+
+            double freqOut = 0.0;
+            int vidOut = 0;
+            std::uint8_t ratioOut = 0u;
+            assert(rdCorePllRatioVoltageNew(bus, 0u, freqOut, vidOut) == -ENODEV);
+            assert(setGranularFrequencyMinus(bus, topo, 0u, 33.33, true).error == -ENODEV);
+            assert(wrRatio(bus, topo, 0u, 54u, true) == -ENODEV);
+            assert(rdFusedPcRatio(bus, topo, 0u, true, ratioOut) == -ENODEV);
+            assert(setPercoreNvlGlobalOffset(bus, topo, 0u, -20) == -ENODEV);
+            assert(setPercoreNvlGlobalOffsetDomain(bus, topo, -20, 2u, 0u) == -ENODEV);
+            assert(setNguRatio(bus, true, 0xfed10000ULL, 26).error == -ENODEV);
+            assert(setNguRatio(bus, false, 0xfed10000ULL, 26).error == -ENODEV);
+
+            OctvbNvl octvbNvl;
+            OctvbNvlData octData;
+            octData.perCore.push_back(OctvbPointPair(80, 1, 90, 2));
+            octData.pCoreTrl.push_back(OctvbPointPair(80, 1, 90, 2));
+            octData.eCoreTrl.push_back(OctvbPointPair(80, 1, 90, 2));
+            assert(octvbNvl.getPercore(bus, topo, octData) == -ENODEV);
+            assert(octvbNvl.setPercore(bus, topo, octData) == -ENODEV);
+            assert(octvbNvl.getTrl(bus, 1u, 1u, octData) == -ENODEV);
+            assert(octvbNvl.setTrl(bus, octData) == -ENODEV);
+
+            OctvbArl octvbArl;
+            assert(octvbArl.getPercore2(bus, 2u, octData) == -ENODEV);
+            assert(octvbArl.setPercore2(bus, octData) == -ENODEV);
+            assert(octvbArl.getTrl2(bus, 1u, 1u, octData) == -ENODEV);
+            assert(octvbArl.setTrl2(bus, octData) == -ENODEV);
+
+            // IntelCtl6Controller (all live entry points)
+            IntelCtl6Deps deps;
+            deps.bus = &bus;
+            deps.ec = &ec;
+            deps.mbSmb = &mbSmb;
+            deps.clkgen = &clkgen;
+            deps.dynFreq = &dynFreq;
+            deps.pciSysfs = &pciSysfs;
+            deps.profileStore = &store;
+            deps.env = &env;
+            deps.primer = &primer;
+
+            IntelCtl6Controller ctl6(topo, 0xfed10000ULL);
+            assert(ctl6.init(deps).error == -ENODEV);
+            assert(ctl6.onDynamicClicked(deps).error == -ENODEV);
+            assert(ctl6.refresh(deps).error == -ENODEV);
+            assert(ctl6.onApplySpecificCores(deps, true, false).error == -ENODEV);
+            assert(ctl6.onSynchAllP(deps, "54.5").error == -ENODEV);
+            assert(ctl6.onSynchAllE(deps, "42.5").error == -ENODEV);
+            assert(ctl6.onApplyVoltage(deps, 0u, IntelVoltageMode::Manual, "1200").error == -ENODEV);
+            assert(ctl6.onApplyFabric(deps, 24u, 36u, 22u, 34u, 3200.0).error == -ENODEV);
+            assert(ctl6.onApplyNpu(deps, "28").error == -ENODEV);
+            IntelCtl6BinaryProfile dec6;
+            assert(ctl6.onLoadProfile(deps, "amd_ctl6.pro", dec6).error == -ENODEV);
+            assert(ctl6.onApplyBclk(deps, "101.0", "100.0").error == -ENODEV);
+            assert(ctl6.onApplyRing(deps, "44").error == -ENODEV);
+            assert(ctl6.onWaterPreset(deps).error == -ENODEV);
+            const std::array<std::uint8_t, 8> r8{{55u, 55u, 54u, 54u, 53u, 53u, 52u, 52u}};
+            const std::array<std::uint8_t, 8> c8{{1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u}};
+            assert(ctl6.onApplyRatioLimits(deps, r8, c8, r8, c8, r8, r8).error == -ENODEV);
+            assert(ctl6.onAddBinModules(deps, false, 1u).error == -ENODEV);
+            assert(ctl6.onLoopBoostCurve(deps, 2u).error == -ENODEV);
+            assert(ctl6.onMaxoutAllLimits(deps).error == -ENODEV);
+            assert(ctl6.onWriteSetting(deps, 14u, "1").error == -ENODEV);
+            assert(ctl6.onApplyNgu(deps, "26").error == -ENODEV);
+            assert(ctl6.onApplyGt(deps, "40").error == -ENODEV);
+
+            // IntelCtl2Controller
+            IntelCtl2Controller ctl2(topo, false, true, true);
+            assert(ctl2.onApplyVoltage(bus, 0u, IntelVoltageMode::Manual, "1200").error == -ENODEV);
+            assert(ctl2.onApplyRing(bus, &vrm, true, 1300u, "48").error == -ENODEV);
+            IntelCtl2CsvProfile dec2;
+            assert(ctl2.onLoadProfile(bus, store, "amd_ctl2.pro", dec2).error == -ENODEV);
+
+            // IntelCtl3Controller
+            IntelCtl3Controller ctl3(topo, 0xfed10000ULL);
+            assert(ctl3.onApplyVoltage(bus, 0u, IntelVoltageMode::Manual, "1200").error == -ENODEV);
+            const std::array<std::uint32_t, 7> vlims{{1500u, 1200u, 1250u, 1150u, 1100u, 1050u, 1350u}};
+            assert(ctl3.onApplyVLimits(bus, vlims).error == -ENODEV);
+            assert(ctl3.onApplyMemss(bus, "36").error == -ENODEV);
+            assert(ctl3.onApplyNgu(bus, "26").error == -ENODEV);
+            IntelCtl3CsvProfile dec3;
+            assert(ctl3.onLoadProfile(bus, store, "amd_ctl3.pro", dec3).error == -ENODEV);
+
+            // IntelCtl5Controller
+            IntelCtl5Controller ctl5(topo, 0xfed10000ULL);
+            assert(ctl5.onApplyVoltage(bus, 1u, IntelVoltageMode::Manual, "1150").error == -ENODEV);
+            assert(ctl5.refresh(bus).error == -ENODEV);
+            GnrFabricApplyRequest gnrFab;
+            gnrFab.cuApplyMax = {{true, false, false}};
+            gnrFab.cuMax = {{30u, 28u, 26u}};
+            assert(ctl5.onApplyFabric(bus, gnrFab).error == -ENODEV);
+            assert(ctl5.onWriteSetting(bus, 35u, "1").error == -ENODEV);
+            assert(ctl5.onWaterPreset(bus, env).error == -ENODEV);
+            IntelCtl5BinaryProfile dec5;
+            assert(ctl5.onLoadProfile(bus, store, "amd_ctl5.pro", dec5).error == -ENODEV);
+
+            // ZERO MSR/MMIO/PCI/IO/EC/SMBus/Sysfs/VRM/Clkgen/Primer operations allowed!
+            assert(bus.trace.empty());
+            assert(bus.ioEcCalls == 0u);
+            assert(bus.ocmbWrites.empty());
+            assert(ec.i2cReadCalls == 0u);
+            assert(mbSmb.reads.empty());
+            assert(clkgen.appliedCpu.empty() && clkgen.appliedPcie.empty());
+            assert(dynFreq.calls.empty());
+            assert(pciSysfs.calls.empty());
+            assert(vrm.wordWrites.empty());
+            assert(primer.stopCalls == 0u);
+        }
+
+        // Positive sanity check: GenuineIntel proceeds normally and performs HW ops
+        MockLowLevelBus intelBus;
+        intelBus.cpuidVendor = "GenuineIntel";
+        intelBus.mmio[0xfed10000ULL + 0x12908u] = 0x2au;
+        NovaLakeCpu intelNvl(0xfed10000ULL);
+        std::uint32_t qclk = 0u;
+        assert(intelNvl.getMemssQclkRatio(intelBus, qclk) == 0 && qclk == 0x2au);
+        assert(!intelBus.trace.empty());
     }
 }
 

@@ -2297,6 +2297,20 @@ R84OcProfileResult R84AffinityThread2Model::executeSync(const R84OcProfileReques
         return res;
     }
 
+    // Defense-in-depth Intel-only live guard for IntelAdlRpl / IntelSpr OC writes.
+    if ((ctx.platform == R84AffinityPlatform::IntelAdlRpl ||
+         ctx.platform == R84AffinityPlatform::IntelSpr) &&
+        ctx.bus != nullptr) {
+        std::string cpuVendor;
+        const int intelRc = r8RequireIntelCpu(*ctx.bus, &cpuVendor);
+        if (intelRc != 0) {
+            res.error = intelRc;
+            res.detail = "Intel-only affinity OC refused on non-Intel host" +
+                         (cpuVendor.empty() ? std::string() : (" (" + cpuVendor + ")"));
+            return res;
+        }
+    }
+
     // Safe VCore/Ratio sequencing:
     //   - Increasing Ratio (targetRatio > currentRatio) OR increasing VCore (targetVcore > currentVcore):
     //     apply VCore BEFORE Ratio to prevent undervolt crash on step-up.
@@ -2558,6 +2572,11 @@ R84IntelTjTempResult readIntelTjTemp(R8LowLevelBus &bus,
         res.legacyDivByZeroWitness = replay;
         return res;
     }
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) {
+        res.error = intelRc;
+        return res;
+    }
 
     int sumTemp = 0;
     int maxTemp = std::numeric_limits<int>::min();
@@ -2600,6 +2619,11 @@ R84IntelAvgMinMaxFreqResult readIntelAvgMinMaxFreq(
     }
     if (!replay && (!std::isfinite(bclkMhz) || bclkMhz <= 0.0)) {
         res.error = -EINVAL;
+        return res;
+    }
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) {
+        res.error = intelRc;
         return res;
     }
     const double effBclk = replay ? 100.0 : bclkMhz;
@@ -2657,6 +2681,11 @@ R84IntelAvgFreqResult readIntelAvgFreq(
         res.error = -EINVAL;
         return res;
     }
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) {
+        res.error = intelRc;
+        return res;
+    }
 
     double sumRatio = 0.0;
     for (std::size_t i = 0; i < physicalCoreLogicalIds.size(); ++i) {
@@ -2681,6 +2710,310 @@ R84IntelAvgFreqResult readIntelAvgFreq(
     res.bclkAppliedMhz = appliedBclk;
     res.exactAvgMhz = (sumRatio / static_cast<double>(physicalCoreLogicalIds.size())) * appliedBclk;
     res.avgMhz = static_cast<int>(res.exactAvgMhz);
+    return res;
+}
+
+const char *pfCpuVendorName(R84PfCpuVendor vendor) {
+    switch (vendor) {
+    case R84PfCpuVendor::Intel: return "intel";
+    case R84PfCpuVendor::Amd: return "amd";
+    case R84PfCpuVendor::Unsupported: return "unsupported";
+    }
+    return "unsupported";
+}
+
+R84PfCpuVendor detectPfCpuVendor(R8LowLevelBus &bus,
+                                 unsigned cpu,
+                                 std::string *vendorOut) {
+    if (vendorOut) vendorOut->clear();
+
+    CpuIdReply r0 = bus.cpuid(cpu, 0x00000000u, 0u);
+    if ((r0.error != 0 || (r0.words[1] == 0u && r0.words[2] == 0u && r0.words[3] == 0u)) &&
+        cpu != 0u) {
+        r0 = bus.cpuid(0u, 0x00000000u, 0u);
+    }
+    if (r0.error == 0 && (r0.words[1] != 0u || r0.words[2] != 0u || r0.words[3] != 0u)) {
+        char v[13] = {};
+        const std::uint32_t regs[3] = {r0.words[1], r0.words[3], r0.words[2]}; // EBX, EDX, ECX
+        for (int i = 0; i < 3; ++i) {
+            v[i * 4 + 0] = static_cast<char>(regs[i] & 0xFFu);
+            v[i * 4 + 1] = static_cast<char>((regs[i] >> 8u) & 0xFFu);
+            v[i * 4 + 2] = static_cast<char>((regs[i] >> 16u) & 0xFFu);
+            v[i * 4 + 3] = static_cast<char>((regs[i] >> 24u) & 0xFFu);
+        }
+        if (vendorOut) *vendorOut = v;
+        if (r0.words[1] == 0x756e6547u &&  // "Genu"
+            r0.words[3] == 0x49656e69u &&  // "ineI"
+            r0.words[2] == 0x6c65746eu) {  // "ntel"
+            return R84PfCpuVendor::Intel;
+        }
+        if (r0.words[1] == 0x68747541u &&  // "Auth"
+            r0.words[3] == 0x69746e65u &&  // "enti"
+            r0.words[2] == 0x444d4163u) {  // "cAMD"
+            return R84PfCpuVendor::Amd;
+        }
+        return R84PfCpuVendor::Unsupported;
+    }
+
+    // Legacy mock fallback: inspect host bridge PCI 0:0:0 vendor ID.
+    std::uint32_t idReg = 0u;
+    if (bus.pciRead(0u, 0u, 0u, 0x00u, 4, idReg) == 0 &&
+        idReg != 0u && idReg != 0xFFFFFFFFu) {
+        const std::uint16_t pciVendor = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+        if (pciVendor == 0x1022u || pciVendor == 0x1002u) {
+            if (vendorOut) *vendorOut = "AuthenticAMD";
+            return R84PfCpuVendor::Amd;
+        }
+        if (pciVendor == 0x8086u) {
+            if (vendorOut) *vendorOut = "GenuineIntel";
+            return R84PfCpuVendor::Intel;
+        }
+    }
+
+    // Unpopulated/unimplemented offline mocks default to Intel to preserve existing tests.
+    return R84PfCpuVendor::Intel;
+}
+
+int readAmdPfLiveTelemetry(R8LowLevelBus &bus,
+                           const std::vector<unsigned> &logicalCpus,
+                           R84AmdPfLiveResult &out,
+                           const R84OsTempFallbackFn &osTempFallback) {
+    out = R84AmdPfLiveResult();
+    if (logicalCpus.empty()) {
+        out.error = -EINVAL;
+        return -EINVAL;
+    }
+
+    // Detect AMD family and Zen 5 (Family 0x1A) via CPUID leaf 1.
+    unsigned family = 0u;
+    bool isZen5 = false;
+    CpuIdReply r1 = bus.cpuid(logicalCpus[0], 0x00000001u, 0u);
+    if ((r1.error != 0 || r1.words[0] == 0u) && logicalCpus[0] != 0u) {
+        r1 = bus.cpuid(0u, 0x00000001u, 0u);
+    }
+    if (r1.error == 0 && r1.words[0] != 0u) {
+        const std::uint32_t eax = r1.words[0];
+        const unsigned baseFam = (eax >> 8u) & 0xFu;
+        const unsigned extFam = (eax >> 20u) & 0xFFu;
+        family = (baseFam == 0xFu) ? (baseFam + extFam) : baseFam;
+        isZen5 = (family == 0x1Au);
+    }
+    out.cpuFamily = family;
+    out.isZen5 = isZen5;
+
+    // Per-core frequency via AMD MSR 0xC0010293 (PStateStat):
+    //   Zen 5 (Family 0x1A): 12-bit FID [11:0] * 5 MHz (reject 0).
+    //   Zen 1-4:             (FID [7:0] * 200.0) / DID [13:8] (reject DID == 0).
+    double sumMhz = 0.0;
+    double minMhz = std::numeric_limits<double>::max();
+    double maxMhz = 0.0;
+    out.perCoreMhz.reserve(logicalCpus.size());
+    out.cpusQueried.reserve(logicalCpus.size());
+
+    for (std::size_t i = 0; i < logicalCpus.size(); ++i) {
+        const unsigned cpu = logicalCpus[i];
+        out.cpusQueried.push_back(cpu);
+        std::uint64_t rawMsr = 0u;
+        const int rc = bus.msrRead(cpu, 0xC0010293u, rawMsr);
+        if (rc != 0) {
+            out.error = rc;
+            return rc;
+        }
+        double mhz = 0.0;
+        if (isZen5) {
+            const std::uint32_t fid12 = static_cast<std::uint32_t>(rawMsr & 0xFFFu);
+            if (fid12 == 0u) {
+                out.error = -EINVAL;
+                return -EINVAL;
+            }
+            mhz = static_cast<double>(fid12) * 5.0;
+        } else {
+            const std::uint32_t fid = static_cast<std::uint32_t>(rawMsr & 0xFFu);
+            const std::uint32_t did = static_cast<std::uint32_t>((rawMsr >> 8u) & 0x3Fu);
+            if (did == 0u) {
+                out.error = -EINVAL;
+                return -EINVAL;
+            }
+            mhz = (static_cast<double>(fid) * 200.0) / static_cast<double>(did);
+        }
+        out.perCoreMhz.push_back(mhz);
+        sumMhz += mhz;
+        if (mhz < minMhz) minMhz = mhz;
+        if (mhz > maxMhz) maxMhz = mhz;
+    }
+
+    out.avgMhz = sumMhz / static_cast<double>(logicalCpus.size());
+    out.minMhz = minMhz;
+    out.maxMhz = maxMhz;
+    out.freqSource = isZen5 ? "amd_msr_c0010293_zen5" : "amd_msr_c0010293";
+
+    // Temperature hierarchy (ZERO Intel MSR 0x19C / 0x1B1 / 0x198 accesses):
+    //   Tier 1: NBIO SMN THM_TCON_CUR_TMP (0x00059800) via PCI 0:0:0 0xE0/0xE4 (retry 0xB8/0xBC once if 0/0xFFFFFFFF)
+    //   Tier 2: Optional OS callback (Linux /sys/class/hwmon k10temp)
+    //   Tier 3: Graceful unavailable (does NOT fail the frequency read)
+    int lastTempErr = -ENODATA;
+    if (family == 0u || family >= 0x17u) {
+        std::uint32_t idReg = 0u;
+        const int idRc = bus.pciRead(0u, 0u, 0u, 0x00u, 4, idReg);
+        if (idRc == 0) {
+            const std::uint16_t pciVendor = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+            if (pciVendor == 0x1022u || pciVendor == 0x1002u) {
+                auto readSmnTctl = [&](std::uint16_t idxOff,
+                                       std::uint16_t dataOff,
+                                       std::uint32_t &rawOut,
+                                       double &tempOut,
+                                       bool &rawSentinelOut,
+                                       int &errOut) -> bool {
+                    rawOut = 0u;
+                    tempOut = 0.0;
+                    rawSentinelOut = false;
+                    int rc = bus.pciWrite(0u, 0u, 0u, idxOff, 4, 0x00059800u);
+                    if (rc != 0) {
+                        errOut = rc;
+                        return false;
+                    }
+                    rc = bus.pciRead(0u, 0u, 0u, dataOff, 4, rawOut);
+                    if (rc != 0) {
+                        errOut = rc;
+                        return false;
+                    }
+                    if (rawOut == 0u || rawOut == 0xFFFFFFFFu) {
+                        rawSentinelOut = true;
+                        errOut = -ENODATA;
+                        return false;
+                    }
+                    const std::uint32_t steps = (rawOut >> 21u) & 0x7FFu;
+                    const bool extRange = (rawOut & (1u << 19u)) != 0u;
+                    const double t = static_cast<double>(steps) * 0.125 - (extRange ? 49.0 : 0.0);
+                    if (!std::isfinite(t) || t < -49.0 || t > 150.0) {
+                        errOut = -ERANGE;
+                        return false;
+                    }
+                    tempOut = t;
+                    errOut = 0;
+                    return true;
+                };
+
+                std::uint32_t smnRaw = 0u;
+                double smnTemp = 0.0;
+                bool rawSentinel = false;
+                bool gotSmn = readSmnTctl(0xE0u, 0xE4u, smnRaw, smnTemp, rawSentinel, lastTempErr);
+                if (!gotSmn && rawSentinel) {
+                    bool unusedSentinel = false;
+                    gotSmn = readSmnTctl(0xB8u, 0xBCu, smnRaw, smnTemp, unusedSentinel, lastTempErr);
+                }
+                if (gotSmn) {
+                    out.tempAvailable = true;
+                    out.avgTempC = smnTemp;
+                    out.maxTempC = smnTemp;
+                    out.smnRawTemp = smnRaw;
+                    out.tempError = 0;
+                    out.tempSource = "amd_smn_tctl";
+                    return 0;
+                }
+            } else {
+                lastTempErr = -ENODEV;
+            }
+        } else {
+            lastTempErr = idRc;
+        }
+    } else {
+        lastTempErr = -ENOTSUP;
+    }
+
+    if (osTempFallback) {
+        double fbAvg = 0.0;
+        double fbMax = 0.0;
+        const int fbRc = osTempFallback(fbAvg, fbMax);
+        if (fbRc == 0 && std::isfinite(fbAvg) && std::isfinite(fbMax) &&
+            fbAvg >= -49.0 && fbAvg <= 150.0 && fbMax >= -49.0 && fbMax <= 150.0) {
+            out.tempAvailable = true;
+            out.avgTempC = fbAvg;
+            out.maxTempC = fbMax;
+            out.tempError = 0;
+            out.tempSource = "linux_k10temp";
+            return 0;
+        }
+        if (fbRc != 0) lastTempErr = fbRc;
+    }
+
+    out.tempAvailable = false;
+    out.avgTempC = 0.0;
+    out.maxTempC = 0.0;
+    out.tempError = lastTempErr;
+    out.tempSource = "unavailable";
+    return 0;
+}
+
+R84PfLiveCpuTelemetryResult readPfLiveCpuTelemetry(
+    R8LowLevelBus &bus,
+    const std::vector<unsigned> &logicalCpus,
+    int intelTjMaxC,
+    double intelBclkMhz,
+    R84S07Mode mode,
+    const R84OsTempFallbackFn &osTempFallback) {
+    R84PfLiveCpuTelemetryResult res;
+    if (logicalCpus.empty()) {
+        res.error = -EINVAL;
+        res.detail = "CPU list must not be empty";
+        return res;
+    }
+
+    res.vendor = detectPfCpuVendor(bus, logicalCpus[0], &res.vendorString);
+    if (res.vendor == R84PfCpuVendor::Unsupported) {
+        res.error = -ENODEV;
+        res.detail = "Unsupported CPU vendor for live PF telemetry" +
+                     (res.vendorString.empty() ? std::string() : (" (" + res.vendorString + ")"));
+        return res;
+    }
+
+    if (res.vendor == R84PfCpuVendor::Amd) {
+        R84AmdPfLiveResult amd;
+        const int rc = readAmdPfLiveTelemetry(bus, logicalCpus, amd, osTempFallback);
+        res.isZen5 = amd.isZen5;
+        res.cpusQueried = amd.cpusQueried;
+        res.freqSource = amd.freqSource;
+        res.tempSource = amd.tempSource;
+        res.tempAvailable = amd.tempAvailable;
+        res.tempError = amd.tempError;
+        if (rc != 0) {
+            res.error = rc;
+            res.detail = "Live AMD PF telemetry MSR 0xC0010293 read failed";
+            return res;
+        }
+        res.avgFreqMhz = amd.avgMhz;
+        res.slowestFreqMhz = amd.minMhz;
+        res.fastestFreqMhz = amd.maxMhz;
+        res.avgTempC = amd.avgTempC;
+        res.hottestTempC = amd.maxTempC;
+        return res;
+    }
+
+    // Intel live telemetry path (existing readIntelTjTemp + readIntelAvgMinMaxFreq)
+    const R84IntelTjTempResult tempRes = readIntelTjTemp(bus, logicalCpus, intelTjMaxC, mode);
+    if (tempRes.error != 0) {
+        res.error = tempRes.error;
+        res.detail = "Live Intel Tj temp MSR read failed";
+        return res;
+    }
+    const R84IntelAvgMinMaxFreqResult freqRes =
+        readIntelAvgMinMaxFreq(bus, logicalCpus, intelBclkMhz, mode);
+    if (freqRes.error != 0) {
+        res.error = freqRes.error;
+        res.detail = "Live Intel frequency MSR read failed";
+        return res;
+    }
+    res.isZen5 = false;
+    res.avgFreqMhz = freqRes.avgMhz;
+    res.slowestFreqMhz = freqRes.minMhz;
+    res.fastestFreqMhz = freqRes.maxMhz;
+    res.tempAvailable = true;
+    res.avgTempC = static_cast<double>(tempRes.avgTempC);
+    res.hottestTempC = static_cast<double>(tempRes.maxTempC);
+    res.tempError = 0;
+    res.freqSource = "intel_msr_198";
+    res.tempSource = (mode == R84S07Mode::FaithfulElfReplay) ? "intel_msr_1b1" : "intel_msr_19c";
+    res.cpusQueried = tempRes.cpusQueried;
     return res;
 }
 

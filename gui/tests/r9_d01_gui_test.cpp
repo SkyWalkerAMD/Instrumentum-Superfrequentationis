@@ -417,6 +417,7 @@ private slots:
     void testDramRgbHostProbeApplyDarkConfirmAndOffline();
     void testAm5TunersHostRefreshMetaApplyAndOffline();
     void testTr5Vrm0AndVrm1HostsInitRefreshApplyAndOffline();
+    void testIntelOnlyAmdGuards();
 };
 
 void R9D01GuiTest::testCatalogParityAndZeroIoInCtors() {
@@ -1093,6 +1094,221 @@ void R9D01GuiTest::testTr5Vrm0AndVrm1HostsInitRefreshApplyAndOffline() {
     QCOMPARE(ec->totalIoCount(), ecIoBefore);
     QCOMPARE(vrm1.innerPanel()->vcoreFreqEdit()->text(), QStringLiteral("700"));
     QVERIFY(vrm1.exportJson().contains(QStringLiteral("r9.d01.tr5_vrm1")));
+}
+
+void R9D01GuiTest::testIntelOnlyAmdGuards() {
+    class AmdGuardBus final : public R8LowLevelBus {
+    public:
+        explicit AmdGuardBus(std::shared_ptr<R8Clock> c) : clock_(std::move(c)) {}
+        std::atomic<unsigned> hwOpCount{0};
+        std::atomic<unsigned> cpuidCount{0};
+        std::atomic<unsigned> intelMbSmbOps{0};
+        std::atomic<unsigned> amdFchOps{0};
+        std::uint8_t sts = 0;
+        std::uint8_t cmd = 0;
+        std::uint8_t slva = 0;
+        std::uint8_t d0 = 0;
+
+        int checkpoint() const override { return 0; }
+        int ioRead(std::uint16_t port, int, std::uint32_t &out) override {
+            ++hwOpCount;
+            out = 0;
+            if (port >= 0xefa0u && port <= 0xefafu) ++intelMbSmbOps;
+            if (port >= 0x0b00u && port <= 0x0b0fu) {
+                ++amdFchOps;
+                const std::uint8_t reg = static_cast<std::uint8_t>(port - 0x0b00u);
+                if (reg == 0x00u) out = sts;
+                else if (reg == 0x05u) out = d0;
+            }
+            return 0;
+        }
+        int ioWrite(std::uint16_t port, int, std::uint32_t val) override {
+            ++hwOpCount;
+            if (port >= 0xefa0u && port <= 0xefafu) ++intelMbSmbOps;
+            if (port >= 0x0b00u && port <= 0x0b0fu) {
+                ++amdFchOps;
+                const std::uint8_t reg = static_cast<std::uint8_t>(port - 0x0b00u);
+                const std::uint8_t b = static_cast<std::uint8_t>(val & 0xffu);
+                if (reg == 0x00u) sts = static_cast<std::uint8_t>(sts & ~b);
+                else if (reg == 0x03u) cmd = b;
+                else if (reg == 0x04u) slva = b;
+                else if (reg == 0x05u) d0 = b;
+                else if (reg == 0x02u && (b & 0x40u) != 0u) {
+                    const std::uint8_t a = static_cast<std::uint8_t>(slva & 0xfeu);
+                    if (a == 0xa2u || a == 0xe2u) {
+                        d0 = 0x5au;
+                        sts = 0x02u;
+                    } else {
+                        sts = 0x04u;
+                    }
+                }
+            }
+            return 0;
+        }
+        int ecRead(std::uint8_t, std::uint8_t &out) override { ++hwOpCount; out = 0; return 0; }
+        int ecWrite(std::uint8_t, std::uint8_t) override { ++hwOpCount; return 0; }
+        int memRead(std::uint64_t phys, int, std::uint64_t &out) override {
+            ++hwOpCount;
+            out = (phys == R8AmdFchSmbConfig::DefaultPmioBase) ? 0x0b00u : 0u;
+            return 0;
+        }
+        int memWrite(std::uint64_t, int, std::uint64_t) override { ++hwOpCount; return 0; }
+        int pciRead(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t &out) override {
+            ++hwOpCount;
+            if (b == 0u && d == 0u && f == 0u && off == 0x00u) out = 0x14d81022u;
+            else if (b == 0u && d == 0x14u && f == 0u && off == 0x00u) out = 0x790b1022u;
+            else out = 0xffffffffu;
+            return 0;
+        }
+        int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override {
+            ++hwOpCount;
+            return 0;
+        }
+        int msrRead(unsigned, std::uint32_t, std::uint64_t &out) override { ++hwOpCount; out = 0; return 0; }
+        int msrWrite(unsigned, std::uint32_t, std::uint64_t) override { ++hwOpCount; return 0; }
+        CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+            ++cpuidCount;
+            CpuIdReply r;
+            r.error = 0;
+            if (leaf == 0u) {
+                r.words[0] = 0x10u;
+                r.words[1] = 0x68747541u; // "Auth"
+                r.words[3] = 0x69746e65u; // "enti"
+                r.words[2] = 0x444d4163u; // "cAMD"
+            }
+            return r;
+        }
+        R8Clock &clock() override { return *clock_; }
+    private:
+        std::shared_ptr<R8Clock> clock_;
+    };
+
+    auto clk = std::make_shared<VirtualTestClock>();
+    auto amdBus = std::make_shared<AmdGuardBus>(clk);
+    auto ec = std::make_shared<D01MockEc>();
+    auto nvlI2c = std::make_shared<D01MockSmbus>();
+    auto mbSmb = std::make_shared<D01MockSmbus>();
+    auto ecSmb = std::make_shared<D01MockSmbus>();
+    seedNvlBus(*nvlI2c, *mbSmb);
+    seedNvlBus(*ecSmb, *ecSmb);
+    seedGptBus(*ecSmb);
+    for (std::uint8_t off = 0x0bu; off <= 0x12u; ++off) ec->setByte(2u, off, 35u);
+    ec->setByte(3u, 0x00u, 0x03u);
+    ec->setByte(3u, 0x01u, 0x20u);
+
+    R9PanelLiveContext ctx;
+    ctx.suppressDialogs = true;
+    ctx.transports.clock = clk;
+    ctx.transports.lowLevel = amdBus;
+    ctx.transports.ec = ec;
+    ctx.transports.nvlI2c = nvlI2c;
+    ctx.transports.mbSmb = mbSmb;
+    ctx.transports.ecSmbus = ecSmb;
+
+    R9D01NvlMb3I2cHost host3(ctx);
+    R9D01NvlMb3EcSmbHost host0(ctx);
+    R9D01GptMbHost gptHost(ctx);
+    R9D01MountCompassHost mcHost(ctx);
+    R9D01ForceSensorHost fsHost(ctx);
+
+    // STRICT: ZERO ctor I/O (not even cpuid!) across all hosts
+    QCOMPARE(amdBus->hwOpCount.load(), 0u);
+    QCOMPARE(amdBus->cpuidCount.load(), 0u);
+    QCOMPARE(ec->totalIoCount(), 0u);
+    QCOMPARE(nvlI2c->totalIoCount(), 0u);
+    QCOMPARE(mbSmb->totalIoCount(), 0u);
+    QCOMPARE(ecSmb->totalIoCount(), 0u);
+
+    QTemporaryDir tmpDir;
+    QVERIFY(tmpDir.isValid());
+    const QString vroFile = tmpDir.filePath(QStringLiteral("amd_blocked.vro"));
+    {
+        QFile f(vroFile);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write("1200,\n1100,\n770,\n770,\n3,\n1250,\n1800,\n1800,\n1800,\n1800,\n1100,\n1800,\n850,\n1250,\n");
+    }
+
+    // 1. R9D01NvlMb3I2cHost: all live ops cleanly refused with -ENODEV and 0 HW/I2C/SMBus/EC ops
+    QVERIFY(!host3.refresh());
+    QVERIFY(!host3.isVrmInitialized());
+    QVERIFY(host3.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+    QVERIFY(host3.statusBanner()->text().contains(QStringLiteral("AuthenticAMD")));
+    QVERIFY(!host3.saveVroToFile(tmpDir.filePath(QStringLiteral("out3.vro"))));
+    QVERIFY(!host3.loadVroFromFile(vroFile));
+
+    // Write cancel stays 0-I/O (even 0 extra cpuid!); write accept refuses with -ENODEV and 0 writes
+    const unsigned cpuidBeforeCancel3 = amdBus->cpuidCount.load();
+    host3.setConfirmHook([](const QString &, const QString &) { return false; });
+    host3.innerPanel()->findChild<QLineEdit *>(QStringLiteral("lineEdit"))->setText(QStringLiteral("1250"));
+    host3.innerPanel()->findChild<QPushButton *>(QStringLiteral("pushButton"))->click();
+    QCOMPARE(amdBus->cpuidCount.load(), cpuidBeforeCancel3);
+
+    host3.setConfirmHook([](const QString &, const QString &) { return true; });
+    host3.innerPanel()->findChild<QPushButton *>(QStringLiteral("pushButton"))->click();
+    QVERIFY(host3.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+
+    // 2. R9D01NvlMb3EcSmbHost: all live ops cleanly refused with -ENODEV and 0 HW/EC-SMBus ops
+    QVERIFY(!host0.refresh());
+    QVERIFY(!host0.isVrmInitialized());
+    QVERIFY(host0.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+    QVERIFY(host0.statusBanner()->text().contains(QStringLiteral("AuthenticAMD")));
+    QVERIFY(!host0.saveVroToFile(tmpDir.filePath(QStringLiteral("out0.vro"))));
+    QVERIFY(!host0.loadVroFromFile(vroFile));
+
+    host0.setConfirmHook([](const QString &, const QString &) { return true; });
+    host0.innerPanel()->findChild<QLineEdit *>(QStringLiteral("lineEdit"))->setText(QStringLiteral("1250"));
+    host0.innerPanel()->findChild<QPushButton *>(QStringLiteral("pushButton"))->click();
+    QVERIFY(host0.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+
+    QCOMPARE(amdBus->hwOpCount.load(), 0u);
+    QCOMPARE(ec->totalIoCount(), 0u);
+    QCOMPARE(nvlI2c->totalIoCount(), 0u);
+    QCOMPARE(mbSmb->totalIoCount(), 0u);
+    QCOMPARE(ecSmb->totalIoCount(), 0u);
+
+    // 3. R9D01DramRgbHost: explicit nvl-i2c refused (-ENODEV, 0 HW ops), while auto & amd-fch-smb work 100%!
+    R9PanelLiveContext dramCtx;
+    dramCtx.suppressDialogs = true;
+    dramCtx.transports = makeR9LiveTransportBundleFromBus(amdBus, R9LiveTransportConfig(), clk);
+    R9D01DramRgbHost dramHost(dramCtx);
+    QCOMPARE(amdBus->hwOpCount.load(), 0u);
+
+    QVERIFY(dramHost.selectBus(QStringLiteral("nvl-i2c")));
+    QCOMPARE(amdBus->hwOpCount.load(), 0u);
+    const auto nvlPr = dramHost.probe();
+    QCOMPARE(nvlPr.error, -ENODEV);
+    QCOMPARE(nvlPr.boundary, std::string("intel_only"));
+    QVERIFY(dramHost.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+    QVERIFY(dramHost.statusBanner()->text().contains(QStringLiteral("AuthenticAMD")));
+    QCOMPARE(amdBus->hwOpCount.load(), 0u);
+
+    // Auto and explicit amd-fch-smb STILL succeed on the exact same AuthenticAMD host!
+    QVERIFY(dramHost.selectBus(QStringLiteral("auto")));
+    const auto amdPr = dramHost.probe();
+    QCOMPARE(amdPr.error, 0);
+    QCOMPARE(amdPr.dimmSlots.size(), static_cast<std::size_t>(1u));
+    QCOMPARE(amdBus->intelMbSmbOps.load(), 0u);
+    QVERIFY(amdBus->amdFchOps.load() > 0u);
+
+    // Switching back to nvl-i2c after probing slots: apply & dark refuse cleanly with -ENODEV and 0 new HW ops!
+    QVERIFY(dramHost.selectBus(QStringLiteral("nvl-i2c")));
+    const unsigned hwBeforeNvlApply = amdBus->hwOpCount.load();
+    dramHost.setConfirmHook([](const QString &, const QString &) { return false; });
+    QVERIFY(!dramHost.applyCurrentSelection());
+    QCOMPARE(dramHost.lastApplyError(), -ECANCELED);
+    QCOMPARE(amdBus->hwOpCount.load(), hwBeforeNvlApply);
+
+    dramHost.setConfirmHook([](const QString &, const QString &) { return true; });
+    QVERIFY(!dramHost.applyCurrentSelection());
+    QCOMPARE(dramHost.lastApplyError(), -ENODEV);
+    QVERIFY(!dramHost.applyDarkAll());
+    QCOMPARE(dramHost.lastApplyError(), -ENODEV);
+    QCOMPARE(amdBus->hwOpCount.load(), hwBeforeNvlApply);
+
+    // 4. AMD-valid D01 panels (Mount Compass, Force Sensor, GPT MB) still succeed on AuthenticAMD!
+    QCOMPARE(mcHost.pollOnce(), 0);
+    QCOMPARE(fsHost.pollOnce().error, 0);
+    QVERIFY(gptHost.refresh());
 }
 
 QTEST_MAIN(R9D01GuiTest)

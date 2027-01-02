@@ -1213,16 +1213,18 @@ core::IR84SioTransport *R9D05BoardEngPanel::activeSio(int *initErrOut) {
     if (!liveSioInitialized_) {
         QComboBox *quirkCombo = findChild<QComboBox *>(QStringLiteral("r9D05NctSioAmdQuirkCombo"));
         const int quirkMode = quirkCombo ? quirkCombo->currentData().toInt() : 0;
+        const bool autoDetected = detectAmdSioQuirkD05(*ctx_.transports.lowLevel);
         const bool amdQuirk = (quirkMode == 1)
                                   ? true
-                                  : ((quirkMode == 2)
-                                         ? false
-                                         : detectAmdSioQuirkD05(*ctx_.transports.lowLevel));
+                                  : ((quirkMode == 2) ? false : autoDetected);
         const int rc = liveSioTransport_->initialize(amdQuirk);
         if (rc != 0) {
             if (initErrOut) *initErrOut = rc;
             return nullptr;
         }
+        setProperty("r9D05ResolvedAmdQuirk", amdQuirk);
+        setProperty("r9D05AutoDetectedAmdQuirk", autoDetected);
+        setProperty("r9D05ResolvedAmdQuirkMode", quirkMode);
         liveSioInitialized_ = true;
     }
     return liveSioTransport_.get();
@@ -1936,7 +1938,7 @@ QWidget *R9D05BoardEngPanel::buildNctSioTab() {
     sioItAsusCheck_->setChecked(true);
     auto *amdQuirkCombo = new QComboBox(w);
     amdQuirkCombo->setObjectName(QStringLiteral("r9D05NctSioAmdQuirkCombo"));
-    amdQuirkCombo->addItem(QStringLiteral("AMD Quirk: Auto (1022:14B5/14D8)"), 0);
+    amdQuirkCombo->addItem(QStringLiteral("AMD Quirk: Auto (1022:14B5/14D8/14E8)"), 0);
     amdQuirkCombo->addItem(QStringLiteral("AMD Quirk: Force On"), 1);
     amdQuirkCombo->addItem(QStringLiteral("AMD Quirk: Force Off"), 2);
     connect(amdQuirkCombo, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
@@ -2058,6 +2060,22 @@ int R9D05BoardEngPanel::onNctSioInitAndPoll() {
         sioKoopCheck_->isChecked(), sioItAsusCheck_->isChecked());
     lastError_ = snap.error;
     clearResults();
+    QComboBox *quirkCombo = findChild<QComboBox *>(QStringLiteral("r9D05NctSioAmdQuirkCombo"));
+    const int quirkMode = quirkCombo ? quirkCombo->currentData().toInt() : 0;
+    bool resolvedAmdQuirk = (quirkMode == 1);
+    bool autoDetectedAmdQuirk = false;
+    if (!sioOverride_ && liveSioInitialized_) {
+        resolvedAmdQuirk = property("r9D05ResolvedAmdQuirk").toBool();
+        autoDetectedAmdQuirk = property("r9D05AutoDetectedAmdQuirk").toBool();
+    }
+    const QString quirkModeLabel =
+        (quirkMode == 1) ? QStringLiteral("force_on")
+                         : ((quirkMode == 2) ? QStringLiteral("force_off") : QStringLiteral("auto"));
+    appendResultRow(QStringLiteral("nct-sio"), QStringLiteral("amd_quirk"),
+                    resolvedAmdQuirk ? QStringLiteral("true") : QStringLiteral("false"),
+                    QStringLiteral("mode=%1 auto_detected=%2")
+                        .arg(quirkModeLabel,
+                             autoDetectedAmdQuirk ? QStringLiteral("true") : QStringLiteral("false")));
     appendResultRow(QStringLiteral("nct-sio"), QStringLiteral("smb_base"),
                     QString::fromStdString(snap.smbBaseHex), QStringLiteral("vendor_id_hi=0xA3"));
     for (std::size_t i = 0; i < snap.voltages.size(); ++i) {
@@ -2456,6 +2474,16 @@ int R9D05BoardEngPanel::onPeciInit() {
                       QStringLiteral("Stop EC PECI polling (EC[1,0x38]=0) and enable SIO virtual temp (Bank 7 Reg 0x04)?"))) {
         return -ECANCELED;
     }
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+    if (intelRc != 0) {
+        lastError_ = intelRc;
+        const QString msg = QStringLiteral("PECI is Intel-only; refused on non-Intel host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (peciReplyLabel_) peciReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return intelRc;
+    }
     int initRc = 0;
     core::IR84PeciTransport *peci = activePeci(&initRc);
     if (!peci) {
@@ -2471,6 +2499,16 @@ int R9D05BoardEngPanel::onPeciInit() {
 }
 
 int R9D05BoardEngPanel::onPeciGetDib() {
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+    if (intelRc != 0) {
+        lastError_ = intelRc;
+        const QString msg = QStringLiteral("PECI is Intel-only; refused on non-Intel host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (peciReplyLabel_) peciReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return intelRc;
+    }
     int initRc = 0;
     core::IR84PeciTransport *peci = activePeci(&initRc);
     if (!peci) {
@@ -2496,6 +2534,16 @@ int R9D05BoardEngPanel::onPeciGetDib() {
 }
 
 int R9D05BoardEngPanel::onPeciGetTemp() {
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+    if (intelRc != 0) {
+        lastError_ = intelRc;
+        const QString msg = QStringLiteral("PECI is Intel-only; refused on non-Intel host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (peciReplyLabel_) peciReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return intelRc;
+    }
     int initRc = 0;
     core::IR84PeciTransport *peci = activePeci(&initRc);
     if (!peci) {
@@ -2519,6 +2567,16 @@ int R9D05BoardEngPanel::onPeciGetTemp() {
 }
 
 int R9D05BoardEngPanel::onPeciCustomRead() {
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+    if (intelRc != 0) {
+        lastError_ = intelRc;
+        const QString msg = QStringLiteral("PECI is Intel-only; refused on non-Intel host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (peciReplyLabel_) peciReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return intelRc;
+    }
     int initRc = 0;
     core::IR84PeciTransport *peci = activePeci(&initRc);
     if (!peci) {
@@ -2574,6 +2632,16 @@ int R9D05BoardEngPanel::onPeciCustomWrite() {
                                formatByteVectorHex(wrData)))) {
         return -ECANCELED;
     }
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+    if (intelRc != 0) {
+        lastError_ = intelRc;
+        const QString msg = QStringLiteral("PECI is Intel-only; refused on non-Intel host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (peciReplyLabel_) peciReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return intelRc;
+    }
     int initRc = 0;
     core::IR84PeciTransport *peci = activePeci(&initRc);
     if (!peci) {
@@ -2600,6 +2668,16 @@ int R9D05BoardEngPanel::onPeciCustomWrite() {
 }
 
 int R9D05BoardEngPanel::onPeciScanMsrs() {
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+    if (intelRc != 0) {
+        lastError_ = intelRc;
+        const QString msg = QStringLiteral("PECI is Intel-only; refused on non-Intel host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (peciReplyLabel_) peciReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return intelRc;
+    }
     int initRc = 0;
     core::IR84PeciTransport *peci = activePeci(&initRc);
     if (!peci) {
@@ -3122,6 +3200,17 @@ QWidget *R9D05BoardEngPanel::buildFivrTab() {
 
 int R9D05BoardEngPanel::onFivrRefresh() {
     if (!ctx_.transports.ec) { lastError_ = -ENODEV; setStatus(QStringLiteral("EC transport unavailable for FIVR."), true); return lastError_; }
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+    if (intelRc != 0) {
+        stopTelemetryPoll();
+        lastError_ = intelRc;
+        const QString msg = QStringLiteral("FIVR is Intel-only; refused on non-Intel host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (fivrSummaryLabel_) fivrSummaryLabel_->setText(msg);
+        setStatus(msg, true);
+        return intelRc;
+    }
     core::R84FivrVTargetsController ctrl(*ctx_.transports.ec);
     const core::R84FivrSnapshot snap = ctrl.refresh();
     lastError_ = snap.error;
@@ -3160,6 +3249,16 @@ int R9D05BoardEngPanel::onFivrApplyTarget() {
                           .arg(mv, 0, 'f', 3)
                           .arg(hexWordQ(word)))) {
         return -ECANCELED;
+    }
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
+    if (intelRc != 0) {
+        lastError_ = intelRc;
+        const QString msg = QStringLiteral("FIVR is Intel-only; refused on non-Intel host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (fivrSummaryLabel_) fivrSummaryLabel_->setText(msg);
+        setStatus(msg, true);
+        return intelRc;
     }
     core::R84FivrVTargetsController ctrl(*ctx_.transports.ec);
     const int rc = ctrl.applyDomainTarget(dom, mv, isReset);

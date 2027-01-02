@@ -1828,6 +1828,7 @@ R9D01NvlMb3I2cHost::~R9D01NvlMb3I2cHost() {
 }
 
 int R9D01NvlMb3I2cHost::ensureVrmInitialized() {
+    if (core::r9RequireIntelLiveHost(ctx_.transports) != 0) return -ENODEV;
     if (vrmInitialized_) return 0;
     core::R8NvlMb3Controller ctrl(3, ecProxy_.get(), nvlI2cProxy_.get(),
                                   mbSmbProxy_.get(), ecSmbusProxy_.get(),
@@ -1848,6 +1849,18 @@ void R9D01NvlMb3I2cHost::syncInnerConfirmPolicy() {
     inner_->setShowInfoDialogs(!r9DialogsSuppressed(suppressDialogs_));
     inner_->setConfirmCallback([this](const QString &title, const QString &message) -> bool {
         if (!r9ConfirmHardwareWrite(this, title, message, suppressDialogs_, true, confirmHook_)) {
+            return false;
+        }
+        std::string cpuVendor;
+        if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+            const QString vendorText = cpuVendor.empty()
+                ? QStringLiteral("non-Intel")
+                : QString::fromStdString(cpuVendor);
+            r9SetStatusBanner(
+                statusBanner_,
+                QStringLiteral("NVL MB3 (mode 3 I2C) refused (-19 / -ENODEV): Intel-only live feature on non-Intel host (%1)")
+                    .arg(vendorText),
+                true);
             return false;
         }
         const int initRc = ensureVrmInitialized();
@@ -1921,6 +1934,18 @@ bool R9D01NvlMb3I2cHost::refresh() {
         r9SetStatusBanner(statusBanner_, QStringLiteral("Mode 3 transport not bound"), true);
         return false;
     }
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-Intel")
+            : QString::fromStdString(cpuVendor);
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("NVL MB3 (mode 3 I2C) refresh refused (-19 / -ENODEV): Intel-only live feature on non-Intel host (%1)")
+                .arg(vendorText),
+            true);
+        return false;
+    }
     const int initRc = ensureVrmInitialized();
     if (initRc != 0) {
         r9SetStatusBanner(statusBanner_,
@@ -1955,6 +1980,18 @@ bool R9D01NvlMb3I2cHost::saveVroToFile(const QString &directPath) {
         r9SetStatusBanner(statusBanner_, err, true);
         return false;
     }
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-Intel")
+            : QString::fromStdString(cpuVendor);
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("NVL MB3 (mode 3 I2C) save .vro refused (-19 / -ENODEV): Intel-only live feature on non-Intel host (%1)")
+                .arg(vendorText),
+            true);
+        return false;
+    }
     const int initRc = ensureVrmInitialized();
     if (initRc != 0) {
         r9SetStatusBanner(statusBanner_,
@@ -1977,6 +2014,18 @@ bool R9D01NvlMb3I2cHost::loadVroFromFile(const QString &directPath) {
                          QStringLiteral("Profiles (*.vro);;All Files (*)"),
                          directPath, suppressDialogs_, path, err)) {
         r9SetStatusBanner(statusBanner_, err, true);
+        return false;
+    }
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-Intel")
+            : QString::fromStdString(cpuVendor);
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("NVL MB3 (mode 3 I2C) load .vro refused (-19 / -ENODEV): Intel-only live feature on non-Intel host (%1)")
+                .arg(vendorText),
+            true);
         return false;
     }
     const bool ok = inner_->loadProfileFromFile(path);
@@ -2127,6 +2176,7 @@ R9D01NvlMb3EcSmbHost::~R9D01NvlMb3EcSmbHost() {
 }
 
 int R9D01NvlMb3EcSmbHost::ensureVrmInitialized() {
+    if (core::r9RequireIntelLiveHost(ctx_.transports) != 0) return -ENODEV;
     if (vrmInitialized_) return 0;
     core::R8NvlMb3Controller ctrl(0, ecProxy_.get(), nvlI2cProxy_.get(),
                                   mbSmbProxy_.get(), ecSmbusProxy_.get(),
@@ -2147,6 +2197,18 @@ void R9D01NvlMb3EcSmbHost::syncInnerConfirmPolicy() {
     inner_->setShowInfoDialogs(!r9DialogsSuppressed(suppressDialogs_));
     inner_->setConfirmCallback([this](const QString &title, const QString &message) -> bool {
         if (!r9ConfirmHardwareWrite(this, title, message, suppressDialogs_, true, confirmHook_)) {
+            return false;
+        }
+        std::string cpuVendor;
+        if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+            const QString vendorText = cpuVendor.empty()
+                ? QStringLiteral("non-Intel")
+                : QString::fromStdString(cpuVendor);
+            r9SetStatusBanner(
+                statusBanner_,
+                QStringLiteral("NVL MB3 (mode 0 EC-SMB) refused (-19 / -ENODEV): Intel-only live feature on non-Intel host (%1)")
+                    .arg(vendorText),
+                true);
             return false;
         }
         const int initRc = ensureVrmInitialized();
@@ -2173,6 +2235,18 @@ void R9D01NvlMb3EcSmbHost::setConfirmHook(R9ConfirmHook hook) {
 bool R9D01NvlMb3EcSmbHost::refresh() {
     if (!inner_ || !inner_->isValidMode()) {
         r9SetStatusBanner(statusBanner_, QStringLiteral("Mode 0 EC-SMBus transport not bound"), true);
+        return false;
+    }
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-Intel")
+            : QString::fromStdString(cpuVendor);
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("NVL MB3 (mode 0 EC-SMB) refresh refused (-19 / -ENODEV): Intel-only live feature on non-Intel host (%1)")
+                .arg(vendorText),
+            true);
         return false;
     }
     const int initRc = ensureVrmInitialized();
@@ -2209,6 +2283,18 @@ bool R9D01NvlMb3EcSmbHost::saveVroToFile(const QString &directPath) {
         r9SetStatusBanner(statusBanner_, err, true);
         return false;
     }
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-Intel")
+            : QString::fromStdString(cpuVendor);
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("NVL MB3 (mode 0 EC-SMB) save .vro refused (-19 / -ENODEV): Intel-only live feature on non-Intel host (%1)")
+                .arg(vendorText),
+            true);
+        return false;
+    }
     const int initRc = ensureVrmInitialized();
     if (initRc != 0) {
         r9SetStatusBanner(statusBanner_,
@@ -2231,6 +2317,18 @@ bool R9D01NvlMb3EcSmbHost::loadVroFromFile(const QString &directPath) {
                          QStringLiteral("Profiles (*.vro);;All Files (*)"),
                          directPath, suppressDialogs_, path, err)) {
         r9SetStatusBanner(statusBanner_, err, true);
+        return false;
+    }
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-Intel")
+            : QString::fromStdString(cpuVendor);
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("NVL MB3 (mode 0 EC-SMB) load .vro refused (-19 / -ENODEV): Intel-only live feature on non-Intel host (%1)")
+                .arg(vendorText),
+            true);
         return false;
     }
     const bool ok = inner_->loadProfileFromFile(path);
@@ -3314,6 +3412,25 @@ core::R8DramRgbProbeResult R9D01DramRgbHost::probe() {
         return res;
     }
     const int idx = busCombo_ ? busCombo_->currentIndex() : 0;
+    if (idx == 4) { // explicit nvl-i2c (Intel-only)
+        std::string cpuVendor;
+        if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+            res.error = -ENODEV;
+            res.boundary = "intel_only";
+            res.dialogMessage = "Intel-only DRAM RGB bus 'nvl-i2c' refused on non-Intel host" +
+                                (cpuVendor.empty() ? std::string() : (" (" + cpuVendor + ")"));
+            lastProbe_ = res;
+            const QString vendorText = cpuVendor.empty()
+                ? QStringLiteral("non-Intel")
+                : QString::fromStdString(cpuVendor);
+            r9SetStatusBanner(
+                statusBanner_,
+                QStringLiteral("DRAM RGB probe refused (-19 / -ENODEV): Intel-only bus 'nvl-i2c' on non-Intel host (%1)")
+                    .arg(vendorText),
+                true);
+            return res;
+        }
+    }
     QString activeBusName = selectedBusName();
     if (busAdapter_) {
         busAdapter_->setTarget(resolveDramRgbTransportLive(ctx_.transports, idx, activeBusName));
@@ -3354,6 +3471,21 @@ bool R9D01DramRgbHost::runGatedInnerApply(const QString &actionDesc) {
         return false;
     }
     const int idx = busCombo_ ? busCombo_->currentIndex() : 0;
+    if (idx == 4) { // explicit nvl-i2c (Intel-only)
+        std::string cpuVendor;
+        if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
+            lastApplyError_ = -ENODEV;
+            const QString vendorText = cpuVendor.empty()
+                ? QStringLiteral("non-Intel")
+                : QString::fromStdString(cpuVendor);
+            r9SetStatusBanner(
+                statusBanner_,
+                QStringLiteral("DRAM RGB %1 refused (-19 / -ENODEV): Intel-only bus 'nvl-i2c' on non-Intel host (%2)")
+                    .arg(actionDesc, vendorText),
+                true);
+            return false;
+        }
+    }
     QString activeBusName = selectedBusName();
     if (idx == 0 || idx == 1) {
         busAdapter_->setTarget(resolveDramRgbTransportLive(ctx_.transports, idx, activeBusName));

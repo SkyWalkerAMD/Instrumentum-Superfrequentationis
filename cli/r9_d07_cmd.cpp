@@ -375,6 +375,26 @@ int runOfflineCaptureDecode(const std::string &subcommand,
     return r9EmitEnvelope(out, kCmdName, 0, 0, "", data);
 }
 
+int guardIntelLiveHost(const R9LiveTransportBundle &bundle,
+                       std::ostream &out,
+                       const std::string &subcommand,
+                       const Fields &extraFields = Fields()) {
+    std::string vendor;
+    const int intelRc = r9RequireIntelLiveHost(bundle, &vendor);
+    if (intelRc == 0) return 0;
+    Fields data = {
+        {"subcommand", quote(subcommand)},
+        {"offline", boolean(false)},
+        {"hardware_accessed", boolean(false)},
+        {"cpu_vendor", quote(vendor)}
+    };
+    for (std::size_t i = 0; i < extraFields.size(); ++i) {
+        data.push_back(extraFields[i]);
+    }
+    const std::string msg = "Intel-only command refused on non-Intel host (" + vendor + ")";
+    return r9EmitEnvelope(out, kCmdName, 3, -ENODEV, msg, data);
+}
+
 // ---------------------------------------------------------------------------
 // 1. launch-audit
 // ---------------------------------------------------------------------------
@@ -468,16 +488,18 @@ int handleLaunchAudit(const std::vector<std::string> &args,
         pciDevs.push_back(PciIdEntry(static_cast<std::uint16_t>(hostVendor),
                                      static_cast<std::uint16_t>(hostDevice)));
 
-        std::uint32_t dev4 = 0u;
-        if (bundle.lowLevel->pciRead(0u, 4u, 0u, 0x00u, 4, dev4) == 0) {
-            const std::uint16_t v4 = static_cast<std::uint16_t>(dev4 & 0xffffu);
-            const std::uint16_t d4 = static_cast<std::uint16_t>((dev4 >> 16) & 0xffffu);
-            pci461dFound = (v4 == 0x8086u && d4 == 0x461du);
-            pciDevs.push_back(PciIdEntry(v4, d4));
-        }
         if (!opts.hasFlag("--is-amd") &&
             (hostVendor == 0x1022u || cpuidVendor == "AuthenticAMD")) {
             ctx.isAmd = true;
+        }
+        if (!ctx.isAmd) {
+            std::uint32_t dev4 = 0u;
+            if (bundle.lowLevel->pciRead(0u, 4u, 0u, 0x00u, 4, dev4) == 0) {
+                const std::uint16_t v4 = static_cast<std::uint16_t>(dev4 & 0xffffu);
+                const std::uint16_t d4 = static_cast<std::uint16_t>((dev4 >> 16) & 0xffffu);
+                pci461dFound = (v4 == 0x8086u && d4 == 0x461du);
+                pciDevs.push_back(PciIdEntry(v4, d4));
+            }
         }
         if (!opts.hasFlag("--is-gnr-sp") && !ctx.isAmd && !ctx.isNvl) {
             if (detectGnrSpR8(static_cast<std::uint16_t>(hostVendor),
@@ -624,6 +646,9 @@ int handleNvlStatus(const std::vector<std::string> &args,
                                {"offline", boolean(false)},
                                {"hardware_accessed", boolean(false)}});
     }
+
+    const int hostRc = guardIntelLiveHost(bundle, out, "nvl-status");
+    if (hostRc != 0) return hostRc;
 
     NovaLakeInitResult initRes;
     bool didInitProbe = false;
@@ -805,6 +830,8 @@ int handleGnrVidTable(const std::vector<std::string> &args,
                                    {"offline", boolean(false)},
                                    {"hardware_accessed", boolean(false)}});
         }
+        const int hostRc = guardIntelLiveHost(bundle, out, "gnr-vidtable");
+        if (hostRc != 0) return hostRc;
         hardwareAccessed = true;
         R8CoreTopology topo;
         topo.physicalCores = static_cast<unsigned>(coreCount);
@@ -1021,6 +1048,11 @@ int handleApplyVoltage(const std::vector<std::string> &args,
                                {"hardware_accessed", boolean(false)},
                                {"applied", boolean(false)}});
     }
+
+    const int hostRc = guardIntelLiveHost(bundle, out, "apply-voltage", {
+        {"applied", boolean(false)}
+    });
+    if (hostRc != 0) return hostRc;
 
     S04aStatus st;
     if (family == "ctl6") {
@@ -1263,6 +1295,12 @@ int handleApplyRatios(const std::vector<std::string> &args,
                                {"applied", boolean(false)}});
     }
 
+    const int hostRc = guardIntelLiveHost(bundle, out, "apply-ratios", {
+        {"action", quote(action)},
+        {"applied", boolean(false)}
+    });
+    if (hostRc != 0) return hostRc;
+
     IntelCtl6Controller ctl6(topo, mchbar, false, static_cast<unsigned>(maxPolls));
     IntelCtl6Deps deps;
     deps.bus = bundle.lowLevel.get();
@@ -1399,6 +1437,11 @@ int handleApplyFabric(const std::vector<std::string> &args,
                                {"applied", boolean(false)}});
     }
 
+    const int hostRc = guardIntelLiveHost(bundle, out, "apply-fabric", {
+        {"applied", boolean(false)}
+    });
+    if (hostRc != 0) return hostRc;
+
     IntelCtl6Controller ctl(topo, 0xfed10000ULL, false, static_cast<unsigned>(maxPolls));
     IntelCtl6Deps deps;
     deps.bus = bundle.lowLevel.get();
@@ -1515,6 +1558,11 @@ int handleApplyNpu(const std::vector<std::string> &args,
                                {"hardware_accessed", boolean(false)},
                                {"applied", boolean(false)}});
     }
+
+    const int hostRc = guardIntelLiveHost(bundle, out, "apply-npu", {
+        {"applied", boolean(false)}
+    });
+    if (hostRc != 0) return hostRc;
 
     bool useRouteSysfs = false;
     bool pciDeviceFound = false;
@@ -1695,6 +1743,11 @@ int handleApplyNgu(const std::vector<std::string> &args,
                                {"applied", boolean(false)}});
     }
 
+    const int hostRc = guardIntelLiveHost(bundle, out, "apply-ngu", {
+        {"applied", boolean(false)}
+    });
+    if (hostRc != 0) return hostRc;
+
     const SetNguResult r = setNguRatio(*bundle.lowLevel, family == "nvl", mchbar,
                                        static_cast<int>(ratioVal), mode,
                                        static_cast<unsigned>(maxPolls));
@@ -1793,6 +1846,11 @@ int handleApplyGt(const std::vector<std::string> &args,
                                {"applied", boolean(false)}});
     }
 
+    const int hostRc = guardIntelLiveHost(bundle, out, "apply-gt", {
+        {"applied", boolean(false)}
+    });
+    if (hostRc != 0) return hostRc;
+
     R8CoreTopology topo;
     IntelCtl6Controller ctl(topo, 0xfed10000ULL, false, static_cast<unsigned>(maxPolls));
     IntelCtl6Deps deps;
@@ -1882,6 +1940,11 @@ int handleWaterPreset(const std::vector<std::string> &args,
                                {"hardware_accessed", boolean(false)},
                                {"applied", boolean(false)}});
     }
+
+    const int hostRc = guardIntelLiveHost(bundle, out, "water-preset", {
+        {"applied", boolean(false)}
+    });
+    if (hostRc != 0) return hostRc;
 
     std::string brand = opts.getString("--cpu-brand", "");
     if (brand.empty()) {
@@ -2015,6 +2078,11 @@ int handleProfileSave(const std::vector<std::string> &args,
                                    {"offline", boolean(false)},
                                    {"hardware_accessed", boolean(false)}});
         }
+        const int hostRc = guardIntelLiveHost(bundle, out, "profile-save", {
+            {"file", quote(filePath)},
+            {"format", quote(fmt)}
+        });
+        if (hostRc != 0) return hostRc;
         hardwareAccessed = true;
         std::uint64_t msr1ad = 0u, msr650 = 0u, msr620 = 0u;
         if (!opts.hasValue("--p-ratios") && bundle.lowLevel->msrRead(0u, 0x1adu, msr1ad) == 0) {
@@ -2352,6 +2420,13 @@ int handleProfileLoad(const std::vector<std::string> &args,
                                {"applied", boolean(false)}});
     }
 
+    const int hostRc = guardIntelLiveHost(bundle, out, "profile-load", {
+        {"file", quote(filePath)},
+        {"format", quote(fmt)},
+        {"applied", boolean(false)}
+    });
+    if (hostRc != 0) return hostRc;
+
     FileProfileStore store;
     S04aStatus st;
     if (fmt == "ctl6") {
@@ -2652,6 +2727,13 @@ int handleW790W890Z790(const std::vector<std::string> &args,
                                {"op", quote(op)},
                                {"hardware_accessed", boolean(false)}});
     }
+
+    Fields guardExtra = {{"op", quote(op)}};
+    if (isWriteOp) {
+        guardExtra.push_back(std::make_pair(std::string("applied"), boolean(false)));
+    }
+    const int hostRc = guardIntelLiveHost(bundle, out, "w790-w890-z790", guardExtra);
+    if (hostRc != 0) return hostRc;
 
     if (op == "w790-refresh") {
         const W790RefreshResult r = executeW790Refresh(*bundle.ec, *bundle.ecSmbus, intelMode);

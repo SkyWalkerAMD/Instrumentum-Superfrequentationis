@@ -96,6 +96,10 @@ struct AmdPmSnapshot {
     // Complete Granite Ridge table inspector. Words are storage positions;
     // labels, units, live core identities and physical rail identities are not certified.
     std::vector<AmdPmField> graniteRaw;
+    // Granite Ridge 0x00620205 live-calibrated sibling view (W20..W26, W277, W113..W115)
+    // copied from graniteRaw without altering fields[0..55] or adding -EDOM paths.
+    // All provenance/verification flags remain false; W27..W38 and W265 are excluded.
+    std::vector<AmdPmField> graniteLiveCalibrated;
     GranitePmPowerTag commonPowerTag;
     GranitePmCommonWords commonServiceWords;
     GranitePmProducerComparison row8Comparison, powerTagComparison, commonServiceComparison, contextModelComparison;

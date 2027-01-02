@@ -1180,6 +1180,17 @@ int handleOcmb(const std::vector<std::string> &args,
         return failOp(out, kCmdName, subcmd, acqRc != 0 ? acqRc : -ENODEV, acqErr);
     }
 
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(bundle, &cpuVendor) != 0) {
+        return failOp(out, kCmdName, subcmd, -ENODEV,
+                      "Intel-only command refused on non-Intel host (" + cpuVendor + ")", {
+            {"offline", boolean(false)},
+            {"hardware_accessed", boolean(false)},
+            {"controller", quote(gnrLayout ? "rw_ocmb_gnr" : "rw_ocmb")},
+            {"variant", quote(ocmbVariantName(variant))}
+        });
+    }
+
     core::R84RwOcmbConfig cfg;
     cfg.variant = variant;
     cfg.mode = core::R84S01Mode::SafeHardwareWrite;
@@ -1329,6 +1340,18 @@ int handleBiosMb(const std::vector<std::string> &args,
     const int acqRc = hw.acquire(bundle, &acqErr);
     if (acqRc != 0 || !bundle.lowLevel) {
         return failOp(out, kCmdName, subcmd, acqRc != 0 ? acqRc : -ENODEV, acqErr);
+    }
+
+    const char *reqTransportName = isGnr ? "gnr_sp_punit_pcie" : "msr_607_608";
+    std::string cpuVendor;
+    if (core::r9RequireIntelLiveHost(bundle, &cpuVendor) != 0) {
+        return failOp(out, kCmdName, subcmd, -ENODEV,
+                      "Intel-only command refused on non-Intel host (" + cpuVendor + ")", {
+            {"offline", boolean(false)},
+            {"hardware_accessed", boolean(false)},
+            {"controller", quote("rw_biosmb")},
+            {"transport", quote(reqTransportName)}
+        });
     }
 
     core::R84RwBiosMbConfig cfg;

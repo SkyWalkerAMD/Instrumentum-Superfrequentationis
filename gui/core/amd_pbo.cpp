@@ -41,10 +41,10 @@ detail::AmdRsmuReply fmaxExchange(HardwareSession &s, const SmuTarget &t,
         detail::exchangeShimadaRsmu(s,command,argument,command != 0x70,true);
 }
 std::uint32_t fmaxVersion(const SmuTarget &t) {
-    return t.profile == SmuProfile::GraniteRidge ? 0x00625400u : 0x00732e00u;
+    return t.profile == SmuProfile::GraniteRidge ? amdGraniteWriteSmuVersion : 0x00732e00u;
 }
 bool graniteVersionAllowed(std::uint32_t v, bool allowReadOnlyVersions) {
-    return allowReadOnlyVersions ? isSupportedGraniteReadSmuVersion(v) : v == 0x00625400u;
+    return allowReadOnlyVersions ? isSupportedGraniteReadSmuVersion(v) : isSupportedGraniteWriteSmuVersion(v);
 }
 AmdPboCapabilities fmaxCapabilities(HardwareSession &s, const SmuTarget &t) {
     AmdPboCapabilities out;
@@ -59,9 +59,18 @@ std::uint32_t floatBits(unsigned multiplier) {
     std::memcpy(&raw, &value, sizeof(raw)); return raw;
 }
 }
+const std::vector<std::uint32_t> &amdGraniteReadSmuVersions() {
+    static const std::vector<std::uint32_t> versions = {0x00625400u, 0x00625700u};
+    return versions;
+}
 bool isSupportedGraniteReadSmuVersion(std::uint32_t v) {
     // 98.84.0 (offline capsule baseline) and 98.87.0 (ProArt X870E BIOS 2604 live read-only).
-    return v == 0x00625400u || v == 0x00625700u;
+    for (std::uint32_t supported : amdGraniteReadSmuVersions())
+        if (v == supported) return true;
+    return false;
+}
+bool isSupportedGraniteWriteSmuVersion(std::uint32_t v) {
+    return v == amdGraniteWriteSmuVersion;
 }
 bool decodeAmdPboScalar(std::uint32_t raw, double &multiplier) {
     static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559, "Requires binary32");

@@ -1887,9 +1887,19 @@ R84RwOcmbResult R84RwOcmbController::read(const std::string &cmdHex,
         if (cmd > 0xFFu) res.legacyCmdUnmaskedBleedWitnessed = true;
     }
 
+    const std::size_t targetCore = (coreComboIndex == 0) ? 0u : static_cast<std::size_t>(coreComboIndex - 1);
+    std::string cpuVendor;
+    const int intelRc = r8RequireIntelCpu(bus_, &cpuVendor);
+    if (intelRc != 0) {
+        res.status.error = intelRc;
+        setDialog(res.status, "Error", "Intel-only OC Mailbox refused on non-Intel CPU");
+        res.status.detail = "Intel-only OC Mailbox (MSR 0x150) refused on non-Intel host" +
+                            (cpuVendor.empty() ? std::string() : (" (" + cpuVendor + ")"));
+        return res;
+    }
+
     res.encodedEdx = r84EncodeOcmbEdx(config_.variant, cmd, p1, p2, config_.mode);
     res.requestEax = 0u;
-    const std::size_t targetCore = (coreComboIndex == 0) ? 0u : static_cast<std::size_t>(coreComboIndex - 1);
     const int rc = transactCore(coreLogicalIds_[targetCore],
                                 0u,
                                 res.encodedEdx,
@@ -1981,6 +1991,16 @@ R84RwOcmbResult R84RwOcmbController::write(const std::string &cmdHex,
         p2 = static_cast<std::uint32_t>(r84ParseHexLegacyQt(param2Hex, false, ok) & 0xFFFFFFFFu);
         data = static_cast<std::uint32_t>(r84ParseHexLegacyQt(dataHex, false, ok) & 0xFFFFFFFFu);
         if (cmd > 0xFFu) res.legacyCmdUnmaskedBleedWitnessed = true;
+    }
+
+    std::string cpuVendor;
+    const int intelRc = r8RequireIntelCpu(bus_, &cpuVendor);
+    if (intelRc != 0) {
+        res.status.error = intelRc;
+        setDialog(res.status, "Error", "Intel-only OC Mailbox refused on non-Intel CPU");
+        res.status.detail = "Intel-only OC Mailbox (MSR 0x150) refused on non-Intel host" +
+                            (cpuVendor.empty() ? std::string() : (" (" + cpuVendor + ")"));
+        return res;
     }
 
     res.encodedEdx = r84EncodeOcmbEdx(config_.variant, cmd, p1, p2, config_.mode);
@@ -2464,6 +2484,16 @@ R84RwBiosMbResult R84RwBiosMbController::read(const std::string &cmdHex,
         p2 = static_cast<std::uint8_t>(r84ParseHexLegacyQt(param2Hex, false, ok) & 0xFFu);
     }
 
+    std::string cpuVendor;
+    const int intelRc = r8RequireIntelCpu(bus_, &cpuVendor);
+    if (intelRc != 0) {
+        res.status.error = intelRc;
+        setDialog(res.status, "Error", "Intel-only BIOS Mailbox refused on non-Intel CPU");
+        res.status.detail = "Intel-only BIOS/PCODE Mailbox refused on non-Intel host" +
+                            (cpuVendor.empty() ? std::string() : (" (" + cpuVendor + ")"));
+        return res;
+    }
+
     const std::uint32_t iface = r84EncodeBiosMbInterface(cmd, p1, p2);
     return (config_.transport == R84BiosMbTransport::GnrSpPunitPcie)
         ? transactGnrSp(false, iface, 0u)
@@ -2508,6 +2538,16 @@ R84RwBiosMbResult R84RwBiosMbController::write(const std::string &cmdHex,
         p1 = static_cast<std::uint8_t>(r84ParseHexLegacyQt(param1Hex, false, ok) & 0xFFu);
         p2 = static_cast<std::uint8_t>(r84ParseHexLegacyQt(param2Hex, false, ok) & 0xFFu);
         data = static_cast<std::uint32_t>(r84ParseHexLegacyQt(dataHex, false, ok) & 0xFFFFFFFFu);
+    }
+
+    std::string cpuVendor;
+    const int intelRc = r8RequireIntelCpu(bus_, &cpuVendor);
+    if (intelRc != 0) {
+        res.status.error = intelRc;
+        setDialog(res.status, "Error", "Intel-only BIOS Mailbox refused on non-Intel CPU");
+        res.status.detail = "Intel-only BIOS/PCODE Mailbox refused on non-Intel host" +
+                            (cpuVendor.empty() ? std::string() : (" (" + cpuVendor + ")"));
+        return res;
     }
 
     const std::uint32_t iface = r84EncodeBiosMbInterface(cmd, p1, p2);

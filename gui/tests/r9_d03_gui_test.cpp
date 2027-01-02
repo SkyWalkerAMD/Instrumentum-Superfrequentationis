@@ -67,6 +67,10 @@ public:
     unsigned totalCalls = 0u;
     unsigned ioReadCalls = 0u;
     unsigned msrReadCalls = 0u;
+    unsigned cpuidCalls = 0u;
+    unsigned hwCalls = 0u;
+    bool mockAmdCpu = false;
+    bool mockIntelCpu = false;
     std::vector<WriteRecord> writes;
 
     MockLowLevelBus() : clk(new VirtualClock()) {}
@@ -86,6 +90,7 @@ public:
 
     int ioRead(std::uint16_t port, int width, std::uint32_t &out) override {
         ++totalCalls;
+        ++hwCalls;
         ++ioReadCalls;
         const auto it = ioRegs.find(port);
         out = (it != ioRegs.end()) ? it->second : 0u;
@@ -96,6 +101,7 @@ public:
 
     int ioWrite(std::uint16_t port, int width, std::uint32_t value) override {
         ++totalCalls;
+        ++hwCalls;
         if (width == 1) value &= 0xFFu;
         else if (width == 2) value &= 0xFFFFu;
         ioRegs[port] = value;
@@ -110,17 +116,20 @@ public:
 
     int ecRead(std::uint8_t, std::uint8_t &out) override {
         ++totalCalls;
+        ++hwCalls;
         out = 0u;
         return 0;
     }
 
     int ecWrite(std::uint8_t, std::uint8_t) override {
         ++totalCalls;
+        ++hwCalls;
         return 0;
     }
 
     int memRead(std::uint64_t phys, int width, std::uint64_t &out) override {
         ++totalCalls;
+        ++hwCalls;
         const auto it = memRegs.find(phys);
         out = (it != memRegs.end()) ? it->second : 0u;
         if (width == 1) out &= 0xFFu;
@@ -131,6 +140,7 @@ public:
 
     int memWrite(std::uint64_t phys, int width, std::uint64_t value) override {
         ++totalCalls;
+        ++hwCalls;
         if (width == 1) value &= 0xFFu;
         else if (width == 2) value &= 0xFFFFu;
         else if (width == 4) value &= 0xFFFFFFFFu;
@@ -147,6 +157,7 @@ public:
     int pciRead(unsigned bus, unsigned dev, unsigned fn,
                 std::uint16_t off, int width, std::uint32_t &out) override {
         ++totalCalls;
+        ++hwCalls;
         const auto it = pciRegs.find(pciKey(bus, dev, fn, off));
         out = (it != pciRegs.end()) ? it->second : 0u;
         if (width == 1) out &= 0xFFu;
@@ -157,6 +168,7 @@ public:
     int pciWrite(unsigned bus, unsigned dev, unsigned fn,
                  std::uint16_t off, int width, std::uint32_t value) override {
         ++totalCalls;
+        ++hwCalls;
         if (width == 1) value &= 0xFFu;
         else if (width == 2) value &= 0xFFFFu;
         pciRegs[pciKey(bus, dev, fn, off)] = value;
@@ -180,6 +192,7 @@ public:
 
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
         ++totalCalls;
+        ++hwCalls;
         ++msrReadCalls;
         const auto it = msrRegs.find(msrKey(cpu, reg));
         out = (it != msrRegs.end()) ? it->second : 0u;
@@ -188,6 +201,7 @@ public:
 
     int msrWrite(unsigned cpu, std::uint32_t reg, std::uint64_t value) override {
         ++totalCalls;
+        ++hwCalls;
         msrRegs[msrKey(cpu, reg)] = value;
         WriteRecord rec;
         rec.space = "msr";
@@ -212,9 +226,25 @@ public:
         return 0;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
         ++totalCalls;
-        return CpuIdReply();
+        ++cpuidCalls;
+        CpuIdReply r;
+        r.error = 0;
+        if (leaf == 0u) {
+            if (mockAmdCpu) {
+                r.words[0] = 0x10u;
+                r.words[1] = 0x68747541u; // "Auth"
+                r.words[3] = 0x69746e65u; // "enti"
+                r.words[2] = 0x444d4163u; // "cAMD"
+            } else if (mockIntelCpu) {
+                r.words[0] = 0x20u;
+                r.words[1] = 0x756e6547u; // "Genu"
+                r.words[3] = 0x49656e69u; // "ineI"
+                r.words[2] = 0x6c65746eu; // "ntel"
+            }
+        }
+        return r;
     }
 
     R8Clock &clock() override { return *clk; }
@@ -807,6 +837,129 @@ private slots:
         const unsigned readsAfterDestroy = bus->msrReadCalls;
         QTest::qWait(150);
         QCOMPARE(bus->msrReadCalls, readsAfterDestroy);
+    }
+
+    void intelOnlyAmdGuardsAndVendorAgnosticPrimitives() {
+        // 1. AuthenticAMD host: OCMB & BIOSMB refuse with -ENODEV and ZERO MSR/PCI/IO/MMIO ops
+        auto bus = std::make_shared<MockLowLevelBus>();
+        bus->mockAmdCpu = true;
+        auto ec = std::make_shared<MockEcTransport>();
+        R9D03RwDebugPanel panel(makeMockContext(bus, ec));
+
+        // ZERO ctor I/O (not even cpuid!)
+        QCOMPARE(bus->totalCalls, 0u);
+        QCOMPARE(bus->hwCalls, 0u);
+        QCOMPARE(bus->cpuidCalls, 0u);
+
+        // OCMB read (Client & GNR-SP) -> -ENODEV, 0 HW ops
+        auto *ocmbCmdEdit = panel.findChild<QLineEdit *>("r9D03OcmbCmdEdit");
+        auto *ocmbP1Edit = panel.findChild<QLineEdit *>("r9D03OcmbParam1Edit");
+        auto *ocmbP2Edit = panel.findChild<QLineEdit *>("r9D03OcmbParam2Edit");
+        auto *ocmbDataEdit = panel.findChild<QLineEdit *>("r9D03OcmbDataEdit");
+        auto *ocmbCompLabel = panel.findChild<QLabel *>("r9D03OcmbCompletionLabel");
+        ocmbCmdEdit->setText("10");
+        ocmbP1Edit->setText("00");
+        ocmbP2Edit->setText("00");
+        ocmbDataEdit->setText("12345678");
+        QCOMPARE(panel.executeOcmbRead(false), -ENODEV);
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY(ocmbCompLabel->text().contains("ENODEV"));
+        QVERIFY(ocmbCompLabel->text().contains("AuthenticAMD"));
+
+        // OCMB write confirm cancel -> -ECANCELED with 0 cpuid & 0 HW ops
+        const unsigned cpuidBeforeOcmbCancel = bus->cpuidCalls;
+        panel.setConfirmHook([](const QString &, const QString &) { return false; });
+        QCOMPARE(panel.executeOcmbWrite(), -ECANCELED);
+        QCOMPARE(bus->cpuidCalls, cpuidBeforeOcmbCancel);
+
+        // OCMB write confirm accept -> -ENODEV with 0 HW ops
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+        QCOMPARE(panel.executeOcmbWrite(), -ENODEV);
+        QCOMPARE(panel.lastError(), -ENODEV);
+
+        // BIOSMB read & write (MSR 0x607/608 & GNR-SP PCIe) -> -ENODEV, 0 HW ops
+        auto *trCombo = panel.findChild<QComboBox *>("r9D03BiosMbTransportCombo");
+        auto *biosCmdEdit = panel.findChild<QLineEdit *>("r9D03BiosMbCmdEdit");
+        auto *biosP1Edit = panel.findChild<QLineEdit *>("r9D03BiosMbParam1Edit");
+        auto *biosP2Edit = panel.findChild<QLineEdit *>("r9D03BiosMbParam2Edit");
+        auto *biosDataEdit = panel.findChild<QLineEdit *>("r9D03BiosMbDataEdit");
+        auto *biosCompLabel = panel.findChild<QLabel *>("r9D03BiosMbCompletionLabel");
+        biosCmdEdit->setText("37");
+        biosP1Edit->setText("00");
+        biosP2Edit->setText("00");
+        biosDataEdit->setText("CAFEBABE");
+
+        for (int tr = 0; tr < 2; ++tr) {
+            const R84BiosMbTransport mode = (tr == 0)
+                ? R84BiosMbTransport::Msr607_608
+                : R84BiosMbTransport::GnrSpPunitPcie;
+            trCombo->setCurrentIndex(trCombo->findData(static_cast<int>(mode)));
+            QCOMPARE(panel.executeBiosMbRead(false), -ENODEV);
+            QVERIFY(biosCompLabel->text().contains("ENODEV"));
+            QVERIFY(biosCompLabel->text().contains("AuthenticAMD"));
+
+            const unsigned cpuidBeforeBiosCancel = bus->cpuidCalls;
+            panel.setConfirmHook([](const QString &, const QString &) { return false; });
+            QCOMPARE(panel.executeBiosMbWrite(), -ECANCELED);
+            QCOMPARE(bus->cpuidCalls, cpuidBeforeBiosCancel);
+
+            panel.setConfirmHook([](const QString &, const QString &) { return true; });
+            QCOMPARE(panel.executeBiosMbWrite(), -ENODEV);
+        }
+
+        // Auto-poll on TabOcmb stops automatically on -ENODEV with 0 HW ops!
+        panel.tabWidget()->setCurrentIndex(R9D03RwDebugPanel::TabOcmb);
+        panel.setPollIntervalMs(25);
+        panel.setPollingEnabled(true);
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.isPollingEnabled(), 1000);
+        QCOMPARE(panel.lastError(), -ENODEV);
+
+        QCOMPARE(bus->hwCalls, 0u);
+        QVERIFY(bus->writes.empty());
+
+        // 2. Raw debug primitives remain 100% vendor-agnostic on AuthenticAMD!
+        bus->msrRegs[MockLowLevelBus::msrKey(0u, 0xC0010293u)] = 0x11223344ULL;
+        panel.findChild<QLineEdit *>("r9D03MsrAddrEdit")->setText("C0010293");
+        QCOMPARE(panel.executeMsrRead(false), 0);
+
+        bus->ioRegs[0x80u] = 0x5Au;
+        panel.findChild<QLineEdit *>("r9D03IoPortEdit")->setText("80");
+        QCOMPARE(panel.executeIoRead(false), 0);
+
+        bus->pciRegs[MockLowLevelBus::pciKey(0u, 0u, 0u, 0u)] = 0x14d81022u;
+        panel.findChild<QLineEdit *>("r9D03PciBusEdit")->setText("00");
+        panel.findChild<QLineEdit *>("r9D03PciDevEdit")->setText("00");
+        panel.findChild<QLineEdit *>("r9D03PciFnEdit")->setText("0");
+        panel.findChild<QLineEdit *>("r9D03PciOffsetEdit")->setText("00");
+        QCOMPARE(panel.executePciRead(false), 0);
+
+        bus->memRegs[0xFED80000ULL] = 0xDEADBEEFu;
+        panel.findChild<QLineEdit *>("r9D03MemAddrEdit")->setText("FED80000");
+        QCOMPARE(panel.executeMemRead(false), 0);
+
+        ec->ram[MockEcTransport::key(2u, 0x0Bu)] = 0x33u;
+        panel.findChild<QLineEdit *>("r9D03EcBankEdit")->setText("02");
+        panel.findChild<QLineEdit *>("r9D03EcOffsetEdit")->setText("0B");
+        QCOMPARE(panel.executeEcRamRead(false), 0);
+
+        // 3. GenuineIntel host succeeds normally on OCMB & BIOSMB!
+        auto intelBus = std::make_shared<MockLowLevelBus>();
+        intelBus->mockIntelCpu = true;
+        R9D03RwDebugPanel intelPanel(makeMockContext(intelBus, ec));
+        intelPanel.setConfirmHook([](const QString &, const QString &) { return true; });
+        intelPanel.findChild<QLineEdit *>("r9D03OcmbCmdEdit")->setText("10");
+        intelPanel.findChild<QLineEdit *>("r9D03OcmbParam1Edit")->setText("00");
+        intelPanel.findChild<QLineEdit *>("r9D03OcmbParam2Edit")->setText("00");
+        intelPanel.findChild<QLineEdit *>("r9D03OcmbDataEdit")->setText("0000CAFE");
+        QCOMPARE(intelPanel.executeOcmbRead(false), 0);
+        QCOMPARE(intelPanel.executeOcmbWrite(), 0);
+
+        intelPanel.findChild<QLineEdit *>("r9D03BiosMbCmdEdit")->setText("37");
+        intelPanel.findChild<QLineEdit *>("r9D03BiosMbParam1Edit")->setText("00");
+        intelPanel.findChild<QLineEdit *>("r9D03BiosMbParam2Edit")->setText("00");
+        intelPanel.findChild<QLineEdit *>("r9D03BiosMbDataEdit")->setText("0000BEEF");
+        QCOMPARE(intelPanel.executeBiosMbRead(false), 0);
+        QCOMPARE(intelPanel.executeBiosMbWrite(), 0);
     }
 };
 

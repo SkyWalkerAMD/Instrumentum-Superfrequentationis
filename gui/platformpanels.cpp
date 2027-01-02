@@ -52,6 +52,10 @@ namespace {
 QString failure(int error) {
     return QString("Failed (%1): %2").arg(error).arg(QString::fromLocal8Bit(std::strerror(-error)));
 }
+QString formatSmuVersion(std::uint32_t version) {
+    return QString("%1.%2.%3").arg((version >> 16) & 0xffu)
+        .arg((version >> 8) & 0xffu).arg(version & 0xffu);
+}
 QString hobLookupDetails(const std::vector<std::uint8_t> &bytes) {
     const auto lookups = octool::core::inspectGraniteHobLookups(bytes);
     return lookups.error ? QString() : "\n" + QString::fromStdString(octool::core::graniteHobLookupsSummary(lookups));
@@ -200,12 +204,17 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     profile_->addItem("Shimada · AMD 1022:153a", int(octool::core::SmuProfile::Shimada));
     profile_->addItem("Phoenix · AMD 1022:14e8 · query only", int(octool::core::SmuProfile::Phoenix));
     profile_->addItem("GPT · AMD 1022:1122 · query only", int(octool::core::SmuProfile::Gpt));
-    profile_->addItem("Granite Ridge · PBO · SMU 98.84.0", int(octool::core::SmuProfile::GraniteRidge));
+    profile_->addItem("Granite Ridge · PBO · SMU 98.84.0 (read-only 98.87.0)", int(octool::core::SmuProfile::GraniteRidge));
     form->addRow("Platform", profile_);
     command_ = new QComboBox(this); command_->setObjectName("smuCommand");
     auto commands = [this] {
         command_->clear();
-        if (profile_->currentData().toInt() == int(octool::core::SmuProfile::GraniteRidge)) return;
+        if (profile_->currentData().toInt() == int(octool::core::SmuProfile::GraniteRidge)) {
+            command_->addItem("Get SMU version (02 · read-only)", 2);
+            command_->addItem("Test message (01 · read-only)", 1);
+            command_->addItem("Get PM table version (05 · read-only)", 5);
+            return;
+        }
         command_->addItem("Get SMU version (02)", 2); command_->addItem("Test message (01)", 1);
         if (profile_->currentData().toInt() != int(octool::core::SmuProfile::Shimada)) return;
         const std::pair<const char *, int> list[] = {{"Enable OC",0x24},{"Disable OC",0x25},{"All-core frequency",0x26},
@@ -249,10 +258,10 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     });
     allCurve->addWidget(allCurveMargin_);
     auto *readAllCurveCaps = new QPushButton("Read capability", this); readAllCurveCaps->setObjectName("allCurveCapsRead"); allCurve->addWidget(readAllCurveCaps);
-    auto *applyAllCurve = new QPushButton("Apply curve to all cores…", this); applyAllCurve->setObjectName("allCurveApply"); allCurve->addWidget(applyAllCurve);
+    allCurveApply_ = new QPushButton("Apply curve to all cores…", this); allCurveApply_->setObjectName("allCurveApply"); allCurve->addWidget(allCurveApply_);
     form->addRow("All-core curve · Shimada / Granite · acknowledgement only", allCurve);
     connect(readAllCurveCaps, &QPushButton::clicked, this, [this] { readPboCapabilities(); });
-    connect(applyAllCurve, &QPushButton::clicked, this, [this] { applyAllCoreCurve(); });
+    connect(allCurveApply_, &QPushButton::clicked, this, [this] { applyAllCoreCurve(); });
     auto *query = new QHBoxLayout;
     pboQuery_ = new QComboBox(this); pboQuery_->setObjectName("pboQuery");
     pboQuery_->addItem("LN2 mode",int(octool::core::AmdPboQuery::Ln2Mode));
@@ -278,13 +287,13 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     pboScalar_ = edit("pboScalar", "", this); pboScalar_->setPlaceholderText("Integer multiplier 1..10");
     scalar->addWidget(pboScalar_);
     auto *readScalar = new QPushButton("Read scalar", this); readScalar->setObjectName("pboScalarRead"); scalar->addWidget(readScalar);
-    auto *applyScalar = new QPushButton("Apply scalar…", this); applyScalar->setObjectName("pboScalarApply"); scalar->addWidget(applyScalar);
-    form->addRow("PBO scalar · Shimada / Granite 98.84.0", scalar);
+    pboScalarApply_ = new QPushButton("Apply scalar…", this); pboScalarApply_->setObjectName("pboScalarApply"); scalar->addWidget(pboScalarApply_);
+    form->addRow("PBO scalar · Shimada / Granite 98.84.0 (98.87.0 read-only)", scalar);
     connect(readScalar, &QPushButton::clicked, this, [this] { readPboScalar(); });
-    connect(applyScalar, &QPushButton::clicked, this, [this] { applyPboScalar(); });
+    connect(pboScalarApply_, &QPushButton::clicked, this, [this] { applyPboScalar(); });
     auto *readShaper = new QPushButton("Read saved Curve Shaper offsets", this); readShaper->setObjectName("pboShaperRead");
     readShaper->setToolTip("Read 15 signed count offsets. Frequency and temperature anchors and combined applied counts remain unverified.");
-    form->addRow("Curve Shaper · Granite 98.84.0 · saved offsets", readShaper);
+    form->addRow("Curve Shaper · Granite 98.84.0 (98.87.0 read-only) · saved offsets", readShaper);
     connect(readShaper, &QPushButton::clicked, this, [this] { readCurveShaper(); });
     auto *shaperEdit=new QHBoxLayout;
     shaperTier_=new QComboBox(this);shaperTier_->setObjectName("pboShaperTier");shaperTier_->addItem("Select frequency tier",-1);
@@ -294,7 +303,7 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
         shaperCounts_[point]=edit(qPrintable(QString("pboShaperCount%1").arg(point)),"",this);
         shaperCounts_[point]->setPlaceholderText(QString("Point %1: -50..30 counts").arg(point));shaperEdit->addWidget(shaperCounts_[point]);
     }
-    auto *applyShaper=new QPushButton("Apply saved offsets…",this);applyShaper->setObjectName("pboShaperApply");shaperEdit->addWidget(applyShaper);
+    shaperApply_=new QPushButton("Apply saved offsets…",this);shaperApply_->setObjectName("pboShaperApply");shaperEdit->addWidget(shaperApply_);
     form->addRow("Read full Shaper table first · one tier",shaperEdit);
     auto *offlineShaper = new QHBoxLayout;
     shaperFormat_ = new QComboBox(this);
@@ -341,14 +350,14 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
             QString(), "Shaper files (*.bin);;All files (*)");
         if (!hostPath.isEmpty()) loadShaperConfiguration(smuPath, QString(), hostPath);
     });
-    connect(applyShaper,&QPushButton::clicked,this,[this]{applyCurveShaper();});
+    connect(shaperApply_,&QPushButton::clicked,this,[this]{applyCurveShaper();});
     auto *fmax = new QHBoxLayout;
     pboFmax_ = edit("pboFmax", "", this); pboFmax_->setPlaceholderText("Requested ceiling in MHz"); fmax->addWidget(pboFmax_);
     auto *readFmax = new QPushButton("Read Fmax", this); readFmax->setObjectName("pboFmaxRead"); fmax->addWidget(readFmax);
-    auto *applyFmax = new QPushButton("Apply Fmax…", this); applyFmax->setObjectName("pboFmaxApply"); fmax->addWidget(applyFmax);
+    pboFmaxApply_ = new QPushButton("Apply Fmax…", this); pboFmaxApply_->setObjectName("pboFmaxApply"); fmax->addWidget(pboFmaxApply_);
     form->addRow("Fmax · Shimada / Granite Ridge", fmax);
     connect(readFmax, &QPushButton::clicked, this, [this] { readPboFmax(); });
-    connect(applyFmax, &QPushButton::clicked, this, [this] { applyPboFmax(); });
+    connect(pboFmaxApply_, &QPushButton::clicked, this, [this] { applyPboFmax(); });
     auto *limits = new QHBoxLayout;
     pboLimit_ = new QComboBox(this); pboLimit_->setObjectName("pboLimit");
     pboLimit_->addItem("PPT (W)", int(octool::core::AmdPboLimit::Ppt));
@@ -359,22 +368,22 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     pboLimitValue_ = edit("pboLimitValue", "", this); pboLimitValue_->setPlaceholderText("Integer 1..2000 W"); limits->addWidget(pboLimitValue_);
     auto *caps = new QPushButton("Read PBO capability", this); caps->setObjectName("pboCapsRead"); limits->addWidget(caps);
     connect(caps, &QPushButton::clicked, this, [this] { readPboCapabilities(); });
-    auto *applyLimit = new QPushButton("Apply limit…", this); applyLimit->setObjectName("pboLimitApply"); limits->addWidget(applyLimit);
-    form->addRow("PBO limits · Shimada / Granite 98.84.0", limits);
+    pboLimitApply_ = new QPushButton("Apply limit…", this); pboLimitApply_->setObjectName("pboLimitApply"); limits->addWidget(pboLimitApply_);
+    form->addRow("PBO limits · Shimada / Granite 98.84.0 (98.87.0 read-only)", limits);
     connect(pboLimit_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] {
         const auto kind = octool::core::AmdPboLimit(pboLimit_->currentData().toInt());
         pboLimitValue_->clear();
         pboLimitValue_->setPlaceholderText(QString("Integer 1..%1 %2").arg(octool::core::amdPboLimitMaximum(kind)).arg(octool::core::amdPboLimitUnit(kind)));
     });
-    connect(applyLimit, &QPushButton::clicked, this, [this] { applyPboLimit(); });
+    connect(pboLimitApply_, &QPushButton::clicked, this, [this] { applyPboLimit(); });
     auto *ocMode = new QHBoxLayout;
     ocMode_ = new QComboBox(this); ocMode_->setObjectName("ocMode");
     ocMode_->addItem("Disabled",0); ocMode_->addItem("Enabled",1); ocMode->addWidget(ocMode_);
     auto *ocRead = new QPushButton("Read OC capability",this); ocRead->setObjectName("ocCapsRead"); ocMode->addWidget(ocRead);
-    auto *ocApply = new QPushButton("Apply mode…",this); ocApply->setObjectName("ocModeApply"); ocMode->addWidget(ocApply);
+    ocModeApply_ = new QPushButton("Apply mode…",this); ocModeApply_->setObjectName("ocModeApply"); ocMode->addWidget(ocModeApply_);
     form->addRow("Requested manual OC mode · read first",ocMode);
     connect(ocRead,&QPushButton::clicked,this,[this]{readPboCapabilities();});
-    connect(ocApply,&QPushButton::clicked,this,[this]{applyOcMode();});
+    connect(ocModeApply_,&QPushButton::clicked,this,[this]{applyOcMode();});
     auto *ocFrequency = new QHBoxLayout;
     ocFrequencyScope_ = new QComboBox(this); ocFrequencyScope_->setObjectName("ocFrequencyScope");
     ocFrequencyScope_->addItem("One firmware core",int(octool::core::AmdOcFrequencyScope::Core));
@@ -414,12 +423,22 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
     auto *args = new QHBoxLayout;
     for (unsigned i = 0; i < 6; ++i) { args_[i] = edit(qPrintable(QString("smuArg%1").arg(i)), "0", this); args_[i]->setPlaceholderText(QString("Arg%1").arg(i)); args->addWidget(args_[i]); }
     form->addRow("Arg0 … Arg5 (32-bit hex)", args); layout->addLayout(form);
-    auto *buttons = new QHBoxLayout; auto *probe = new QPushButton("Probe", this); probe->setObjectName("smuProbe"); buttons->addWidget(probe);
-    auto *send = new QPushButton("Send command…", this); send->setObjectName("smuSend"); buttons->addWidget(send); layout->addLayout(buttons);
-    connect(profile_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this,probe,send] {
-        const bool bios = profile_->currentData().toInt() != int(octool::core::SmuProfile::GraniteRidge);
-        probe->setEnabled(bios); send->setEnabled(bios);
-    });
+    auto *buttons = new QHBoxLayout;
+    auto *probe = new QPushButton("Probe", this); probe->setObjectName("smuProbe"); buttons->addWidget(probe);
+    auto *readOnly = new QPushButton("Read (read-only)", this); readOnly->setObjectName("smuRead"); buttons->addWidget(readOnly);
+    auto *send = new QPushButton("Send command…", this); send->setObjectName("smuSend"); buttons->addWidget(send);
+    layout->addLayout(buttons);
+    auto updateSmuButtons = [this, probe, readOnly, send] {
+        const auto profile = octool::core::SmuProfile(profile_->currentData().toInt());
+        const bool bios = profile != octool::core::SmuProfile::GraniteRidge;
+        probe->setEnabled(true);
+        send->setEnabled(bios);
+        const bool hasCmd = command_->currentIndex() >= 0;
+        readOnly->setEnabled(hasCmd && octool::core::allowedSmuReadMessage(profile, command_->currentData().toUInt()));
+    };
+    updateSmuButtons();
+    connect(profile_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, updateSmuButtons);
+    connect(command_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, updateSmuButtons);
     auto *topology = new QPushButton("Read CPU topology",this); topology->setObjectName("smuTopology"); buttons->addWidget(topology);
     connect(topology,&QPushButton::clicked,this,[this] { readTopology(); });
     auto *topologyL3 = new QCheckBox("Include L3 cache",this); topologyL3->setObjectName("smuTopologyL3");
@@ -564,7 +583,9 @@ AmdTuningPanel::AmdTuningPanel(std::shared_ptr<HardwareAccess> access, QWidget *
         table_->setRowCount(0);
         status_->setText("Frequency command prepared. CCD/core are firmware indices, not Linux CPU numbers; their presence is not verified. Review before sending.");
     });
-    connect(probe, &QPushButton::clicked, this, [this] { submit(true); }); connect(send, &QPushButton::clicked, this, [this] { submit(false); });
+    connect(probe, &QPushButton::clicked, this, [this] { submit(SmuAction::Probe); });
+    connect(readOnly, &QPushButton::clicked, this, [this] { submit(SmuAction::Read); });
+    connect(send, &QPushButton::clicked, this, [this] { submit(SmuAction::Send); });
     auto clear = [this] { invalidateCurve(); status_->setText("Inputs changed. Previous results cleared."); };
     for (auto *e : {cpu_, bus_, device_, function_, curveCcd_, curveCore_, pboQueryIndex_}) connect(e, &QLineEdit::textChanged, this, clear);
     connect(profile_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, clear);
@@ -578,6 +599,12 @@ void AmdTuningPanel::invalidateCurve() {
     coreStatusRecord_ = {};
     coreStatusRecordOffset_ = -1;
     shaperSummary_.clear();
+    if (shaperApply_) shaperApply_->setEnabled(true);
+    if (allCurveApply_) allCurveApply_->setEnabled(true);
+    if (pboFmaxApply_) pboFmaxApply_->setEnabled(true);
+    if (pboLimitApply_) pboLimitApply_->setEnabled(true);
+    if (ocModeApply_) ocModeApply_->setEnabled(true);
+    if (pboScalarApply_) pboScalarApply_->setEnabled(true);
     table_->setRowCount(0); table_->setColumnCount(2); table_->setHorizontalHeaderLabels({"Item", "Result"});
 }
 bool AmdTuningPanel::loadShaperConfiguration(const QString &path, const QString &mp5Path, const QString &hostPath) {
@@ -727,7 +754,7 @@ void AmdTuningPanel::readCurveShaper() {
             status_->setText("Inputs changed while reading Curve Shaper. Result discarded; read again.");
         } else if (r.error || !r.valid || !r.rawValid || r.wordsRead!=5) {
             status_->setText(failure(r.error?r.error:-EIO)+QString(
-                " Curve Shaper unavailable. Requires SMU 98.84.0 and a complete, consistent five-word snapshot. "
+                " Curve Shaper unavailable. Read requires SMU 98.84.0 / 98.87.0 (writes strictly SMU 98.84.0) and a complete, consistent five-word snapshot. "
                 "SMU version %1; received %2 / 5 words; response %3. Saved offsets cleared.")
                 .arg(r.firmwareValid?hexValue(r.firmwareVersion,4):"unavailable").arg(r.wordsRead).arg(hexValue(r.response,4)));
         } else {
@@ -743,15 +770,20 @@ void AmdTuningPanel::readCurveShaper() {
             shaperSnapshot_=r;shaperTarget_=target;
             bool bounded=true;
             for(const auto &row:r.counts)for(int count:row)if(count < -50 || count > 30)bounded=false;
-            const bool editable=bounded && amdAllCoreCurveAvailable(r.capabilities.raw);
+            const bool writeSupported = r.firmwareValid && isSupportedGraniteWriteSmuVersion(r.firmwareVersion);
+            const bool editable = writeSupported && bounded && amdAllCoreCurveAvailable(r.capabilities.raw);
+            if (shaperApply_) shaperApply_->setEnabled(writeSupported);
+            const QString fwLabel = r.firmwareValid ? formatSmuVersion(r.firmwareVersion) : QString("unknown");
             // Only the dedicated Shaper editor receives this read snapshot.
-            status_->setText(QString("CPU %1 · Granite Ridge SMU 98.84.0 (%2) · 15 saved signed count offsets · 5 / 5 words. "
-                "Capability before %3 / after %4; identity checks matched.\n"
+            status_->setText(QString("CPU %1 · Granite Ridge SMU %2%3 (%4) · 15 saved signed count offsets · 5 / 5 words. "
+                "Capability before %5 / after %6; identity checks matched.\n"
                 "Frequency and temperature anchors, baseline + offset combined counts, and applied CO / voltage remain unverified. ")
-                .arg(target.cpu).arg(hexValue(r.firmwareVersion,4)).arg(hexValue(r.capabilities.raw,4)).arg(hexValue(r.capabilitiesAfter.raw,4))+
-                (editable?"Only Curve Shaper editing is prepared; other controls require their own read.":
-                    bounded?"Read only. No write prepared: PBO must be available and manual OC disabled.":
-                    "Read only. No write prepared: an existing saved count is outside -50..30; a write could normalize other tiers."));
+                .arg(target.cpu).arg(fwLabel).arg(writeSupported ? "" : " (read-only)")
+                .arg(hexValue(r.firmwareVersion,4)).arg(hexValue(r.capabilities.raw,4)).arg(hexValue(r.capabilitiesAfter.raw,4))+
+                (!writeSupported ? "Read only. No write prepared: writes strictly require SMU 98.84.0 (0x00625400)." :
+                 editable ? "Only Curve Shaper editing is prepared; other controls require their own read." :
+                 bounded ? "Read only. No write prepared: PBO must be available and manual OC disabled." :
+                 "Read only. No write prepared: an existing saved count is outside -50..30; a write could normalize other tiers."));
         }
         setEnabled(true); watcher->deleteLater();
     });
@@ -767,6 +799,11 @@ void AmdTuningPanel::applyCurveShaper() {
     using namespace octool::core;
     if(!shaperSnapshot_.valid || shaperSnapshot_.error || !shaperSnapshot_.rawValid) {
         status_->setText("Read the complete Curve Shaper table before editing its saved offsets.");return;
+    }
+    if (!shaperSnapshot_.firmwareValid || !isSupportedGraniteWriteSmuVersion(shaperSnapshot_.firmwareVersion)) {
+        status_->setText(QString("Granite Ridge SMU %1 (read-only): Curve Shaper writes strictly require SMU 98.84.0 (0x00625400). No setting sent.")
+            .arg(shaperSnapshot_.firmwareValid ? formatSmuVersion(shaperSnapshot_.firmwareVersion) : QString("unknown")));
+        return;
     }
     if(!amdAllCoreCurveAvailable(shaperSnapshot_.capabilities.raw)) {
         status_->setText("Curve Shaper edits require PBO available and manual OC disabled. No setting sent.");return;
@@ -857,18 +894,29 @@ void AmdTuningPanel::readPboFmax() {
         const auto r=watcher->result();
         if (revision!=curveRevision_) status_->setText("Inputs changed. Read Fmax again.");
         else {
+            const bool granite = target.profile == SmuProfile::GraniteRidge;
+            const bool graniteWrite = !granite || (r.firmwareValid && isSupportedGraniteWriteSmuVersion(r.firmwareVersion));
             append(table_,{"SMU version",r.firmwareValid?hexValue(r.firmwareVersion,4):"Unavailable"});
             append(table_,{"Stored Fmax ceiling (MHz)",r.valid?QString::number(r.raw):"Unavailable"});
             append(table_,{"Capability raw",r.capabilities.valid?hexValue(r.capabilities.raw,4):"Unavailable"});
             append(table_,{"Operating frequency","Not measured"});
+            append(table_,{"Write available",
+                (r.valid && !r.error && graniteWrite && amdPboFmaxAvailable(r.capabilities.raw)) ? "Yes" :
+                (r.valid && !r.error && !graniteWrite) ? "No (read-only; writes require SMU 98.84.0)" : "No"});
             if (r.error || !r.valid) status_->setText(failure(r.error?r.error:-EIO) +
-                (target.profile == SmuProfile::GraniteRidge ? " Granite Ridge Fmax requires SMU 98.84.0." : " Shimada Fmax requires SMU 115.46.0."));
+                (granite ? " Granite Ridge Fmax requires SMU 98.84.0 (or 98.87.0 read-only)." : " Shimada Fmax requires SMU 115.46.0."));
             else {
                 fmaxSnapshot_=r; pboTarget_=target;
                 // A Granite Fmax query stays dedicated to Fmax. Other editors
                 // require their own explicit capability or policy read.
                 if (target.profile == SmuProfile::Shimada) pboCaps_=r.capabilities;
-                status_->setText("Stored shared ceiling read. Firmware can clamp requests; operating frequency is not measured.");
+                if (granite && !graniteWrite) {
+                    if (pboFmaxApply_) pboFmaxApply_->setEnabled(false);
+                    status_->setText(QString("Granite Ridge SMU %1 (read-only). Stored shared Fmax ceiling read; writes are disabled and strictly require SMU 98.84.0 (0x00625400). Operating frequency is not measured.")
+                        .arg(formatSmuVersion(r.firmwareVersion)));
+                } else {
+                    status_->setText("Stored shared ceiling read. Firmware can clamp requests; operating frequency is not measured.");
+                }
             }
         }
         setEnabled(true); watcher->deleteLater();
@@ -1019,24 +1067,41 @@ void AmdTuningPanel::readPboCapabilities() {
         else if (r.error || !r.valid) status_->setText(failure(r.error ? r.error : -EIO));
         else {
             pboCaps_ = r; pboTarget_ = target;
+            const bool granite = target.profile == SmuProfile::GraniteRidge;
+            const bool graniteWrite = !granite || (r.firmwareValid && isSupportedGraniteWriteSmuVersion(r.firmwareVersion));
+            if (granite && !graniteWrite) {
+                if (pboLimitApply_) pboLimitApply_->setEnabled(false);
+                if (allCurveApply_) allCurveApply_->setEnabled(false);
+                if (ocModeApply_) ocModeApply_->setEnabled(false);
+            }
+            const QString graniteFw = r.firmwareValid ? formatSmuVersion(r.firmwareVersion) : QString("unknown");
             append(table_, {"PBO capability raw", hexValue(r.raw, 4)});
             append(table_, {"PBO available", r.raw & 4u ? "Yes" : "No"});
             append(table_, {"Manual OC available", amdManualOcAvailable(r.raw) ? "Yes" : "No"});
             append(table_, {"Manual OC enabled", amdManualOcEnabled(r.raw) ? "Yes" : "No"});
-            const bool granite=target.profile==SmuProfile::GraniteRidge;
-            append(table_, {"Current Fmax",granite?"Use Read Fmax (SMU 98.84.0)":"Use Read Fmax (SMU 115.46.0)"});
+            append(table_, {"Current Fmax", granite ? (graniteWrite ? "Use Read Fmax (SMU 98.84.0)" : "Use Read Fmax (read-only on SMU " + graniteFw + ")") : "Use Read Fmax (SMU 115.46.0)"});
             append(table_, {"Power limits available", r.raw & 2u ? "Yes" : "No"});
-            append(table_, {"PPT / TDC / EDC / temperature commands", amdPboLimitsAvailable(r.raw) ? "Available; effective limits unverified" : "Unavailable"});
+            append(table_, {"PPT / TDC / EDC / temperature commands",
+                (graniteWrite && amdPboLimitsAvailable(r.raw)) ? "Available; effective limits unverified" :
+                (!graniteWrite && amdPboLimitsAvailable(r.raw)) ? "Read-only (writes require SMU 98.84.0)" : "Unavailable"});
             append(table_, {"Manual OC frequency commands",granite?"Not enabled for Granite":amdManualOcEnabled(r.raw) ? "Mode enabled; frequency readback unavailable" : "Mode disabled; explicit mode change required"});
-            append(table_, {"All-core curve command",amdAllCoreCurveAvailable(r.raw) ?
-                (granite ? "Available: -50..30 counts; per-core readback unverified" : "Available: -50..50 counts; per-core readback unverified") : "Unavailable"});
+            append(table_, {"All-core curve command",
+                (graniteWrite && amdAllCoreCurveAvailable(r.raw)) ?
+                    (granite ? "Available: -50..30 counts; per-core readback unverified" : "Available: -50..50 counts; per-core readback unverified") :
+                (!graniteWrite && amdAllCoreCurveAvailable(r.raw)) ? "Read-only (writes require SMU 98.84.0)" : "Unavailable"});
             if(granite) append(table_,{"Capability firmware version",hexValue(r.firmwareVersion,4)});
-            status_->setText((amdPboFmaxAvailable(r.raw) ?
-                (granite?"Granite 98.84.0 capabilities read. Use Read Fmax or Read scalar before editing those policies; neither measures physical clocks or voltage.":
-                "Fmax requires Read Fmax before applying. Stored ceiling readback supports SMU 115.46.0; operating frequency is not measured.") :
-                "Fmax unavailable: PBO must be available and manual OC disabled. No mode change was requested.") +
-                QString(amdPboLimitsAvailable(r.raw) ? " PBO limit commands available; select one limit to change." : " PBO limit commands unavailable.") +
-                QString(amdManualOcEnabled(r.raw) ? " Manual OC is enabled." : " Manual OC is disabled."));
+            if (granite && !graniteWrite) {
+                status_->setText(QString("Granite Ridge SMU %1 (read-only). Capabilities read; writes are disabled and strictly require SMU 98.84.0 (0x00625400).")
+                    .arg(graniteFw) +
+                    QString(amdManualOcEnabled(r.raw) ? " Manual OC is enabled." : " Manual OC is disabled."));
+            } else {
+                status_->setText((amdPboFmaxAvailable(r.raw) ?
+                    (granite?"Granite 98.84.0 capabilities read. Use Read Fmax or Read scalar before editing those policies; neither measures physical clocks or voltage.":
+                    "Fmax requires Read Fmax before applying. Stored ceiling readback supports SMU 115.46.0; operating frequency is not measured.") :
+                    "Fmax unavailable: PBO must be available and manual OC disabled. No mode change was requested.") +
+                    QString(amdPboLimitsAvailable(r.raw) ? " PBO limit commands available; select one limit to change." : " PBO limit commands unavailable.") +
+                    QString(amdManualOcEnabled(r.raw) ? " Manual OC is enabled." : " Manual OC is disabled."));
+            }
         }
         setEnabled(true); watcher->deleteLater();
     });
@@ -1049,10 +1114,18 @@ void AmdTuningPanel::readPboCapabilities() {
 }
 void AmdTuningPanel::applyAllCoreCurve() {
     using namespace octool::core;
-    if (!pboCaps_.valid || pboCaps_.error || !amdAllCoreCurveAvailable(pboCaps_.raw)) {
+    if (!pboCaps_.valid || pboCaps_.error) {
         status_->setText("Read capability first. All-core curve requires PBO available and manual OC disabled."); return;
     }
     const bool granite = pboTarget_.profile == SmuProfile::GraniteRidge;
+    if (granite && (!pboCaps_.firmwareValid || !isSupportedGraniteWriteSmuVersion(pboCaps_.firmwareVersion))) {
+        status_->setText(QString("Granite Ridge SMU %1 (read-only): all-core curve writes strictly require SMU 98.84.0 (0x00625400). No setting sent.")
+            .arg(pboCaps_.firmwareValid ? formatSmuVersion(pboCaps_.firmwareVersion) : QString("unknown")));
+        return;
+    }
+    if (!amdAllCoreCurveAvailable(pboCaps_.raw)) {
+        status_->setText("Read capability first. All-core curve requires PBO available and manual OC disabled."); return;
+    }
     const auto input = allCurveMargin_->text(); bool ok = false;
     const int margin = input.toInt(&ok, 10); std::uint32_t argument = 0;
     if (!ok || (granite ? encodeGraniteAllCoreCurve(margin, argument) : encodeShimadaAllCoreCurve(margin, argument))) {
@@ -1097,7 +1170,16 @@ void AmdTuningPanel::applyAllCoreCurve() {
 }
 void AmdTuningPanel::applyPboFmax() {
     using namespace octool::core;
-    if (!fmaxSnapshot_.valid || fmaxSnapshot_.error || !amdPboFmaxAvailable(fmaxSnapshot_.capabilities.raw)) {
+    if (!fmaxSnapshot_.valid || fmaxSnapshot_.error) {
+        status_->setText("Read Fmax first for the selected platform. The supported SMU version, PBO available and manual OC disabled are required."); return;
+    }
+    if (pboTarget_.profile == SmuProfile::GraniteRidge &&
+        (!fmaxSnapshot_.firmwareValid || !isSupportedGraniteWriteSmuVersion(fmaxSnapshot_.firmwareVersion))) {
+        status_->setText(QString("Granite Ridge SMU %1 (read-only): Fmax writes strictly require SMU 98.84.0 (0x00625400). No setting sent.")
+            .arg(fmaxSnapshot_.firmwareValid ? formatSmuVersion(fmaxSnapshot_.firmwareVersion) : QString("unknown")));
+        return;
+    }
+    if (!amdPboFmaxAvailable(fmaxSnapshot_.capabilities.raw)) {
         status_->setText("Read Fmax first for the selected platform. The supported SMU version, PBO available and manual OC disabled are required."); return;
     }
     quint64 mhz = 0;
@@ -1141,7 +1223,16 @@ void AmdTuningPanel::applyPboFmax() {
 }
 void AmdTuningPanel::applyPboLimit() {
     using namespace octool::core;
-    if (!pboCaps_.valid || pboCaps_.error || !amdPboLimitsAvailable(pboCaps_.raw)) {
+    if (!pboCaps_.valid || pboCaps_.error) {
+        status_->setText("Read PBO capability first. Limits require power limits available and manual OC disabled."); return;
+    }
+    if (pboTarget_.profile == SmuProfile::GraniteRidge &&
+        (!pboCaps_.firmwareValid || !isSupportedGraniteWriteSmuVersion(pboCaps_.firmwareVersion))) {
+        status_->setText(QString("Granite Ridge SMU %1 (read-only): PBO limit writes strictly require SMU 98.84.0 (0x00625400). No setting sent.")
+            .arg(pboCaps_.firmwareValid ? formatSmuVersion(pboCaps_.firmwareVersion) : QString("unknown")));
+        return;
+    }
+    if (!amdPboLimitsAvailable(pboCaps_.raw)) {
         status_->setText("Read PBO capability first. Limits require power limits available and manual OC disabled."); return;
     }
     const auto kind = AmdPboLimit(pboLimit_->currentData().toInt());
@@ -1190,6 +1281,12 @@ void AmdTuningPanel::applyOcMode() {
     using namespace octool::core;
     if(!pboCaps_.valid || pboCaps_.error || ocMode_->currentIndex()<0) {
         status_->setText("Read OC capability before changing manual OC mode."); return;
+    }
+    if (pboTarget_.profile == SmuProfile::GraniteRidge &&
+        (!pboCaps_.firmwareValid || !isSupportedGraniteWriteSmuVersion(pboCaps_.firmwareVersion))) {
+        status_->setText(QString("Granite Ridge SMU %1 (read-only): manual OC mode writes strictly require SMU 98.84.0 (0x00625400). No setting sent.")
+            .arg(pboCaps_.firmwareValid ? formatSmuVersion(pboCaps_.firmwareVersion) : QString("unknown")));
+        return;
     }
     const bool enabled=ocMode_->currentData().toInt()!=0;
     const auto target=pboTarget_;const auto before=pboCaps_;const auto prepared=curveRevision_;
@@ -1328,19 +1425,30 @@ void AmdTuningPanel::readPboScalar() {
         const auto r = watcher->result();
         if (revision != curveRevision_) status_->setText("Inputs changed while reading. Read PBO scalar again.");
         else {
+            const bool granite = target.profile == SmuProfile::GraniteRidge;
+            const bool graniteWrite = !granite || (r.firmwareValid && isSupportedGraniteWriteSmuVersion(r.firmwareVersion));
             append(table_, {"PBO scalar raw", r.rawValid ? hexValue(r.raw, 4) : "—"});
             append(table_, {"PBO scalar multiplier", r.valid ? QString::number(r.multiplier, 'g', 9) : "Unavailable"});
             append(table_, {"Firmware response", hexValue(r.response, 4)});
-            if (target.profile == SmuProfile::GraniteRidge) {
+            if (granite) {
                 append(table_, {"Scalar firmware version",r.firmwareValid?hexValue(r.firmwareVersion,4):"Unavailable"});
                 append(table_, {"Scalar capability word",r.capabilities.valid?hexValue(r.capabilities.raw,4):"Unavailable"});
+                append(table_, {"Write available",
+                    (r.valid && !r.error && graniteWrite && amdPboFmaxAvailable(r.capabilities.raw)) ? "Yes" :
+                    (r.valid && !r.error && !graniteWrite) ? "No (read-only; writes require SMU 98.84.0)" : "No"});
             }
             if (r.error || !r.valid) status_->setText(failure(r.error ? r.error : -EIO) + " PBO scalar unavailable. Read again before editing.");
             else {
                 pboSnapshot_ = r; pboTarget_ = target;
-                status_->setText(target.profile == SmuProfile::GraniteRidge?
-                    "Granite scalar read. This is a stored policy; manual OC returns zero. Writes require PBO available and OC off. Firmware may clamp an accepted request; readback must match. Voltage and power are not measured.":
-                    "PBO scalar read. This shared firmware setting is not a measured voltage or power value. Writes support integer multipliers 1..10; zero's policy meaning is unknown.");
+                if (granite && !graniteWrite) {
+                    if (pboScalarApply_) pboScalarApply_->setEnabled(false);
+                    status_->setText(QString("Granite Ridge SMU %1 (read-only). Stored PBO scalar read; writes are disabled and strictly require SMU 98.84.0 (0x00625400). Voltage and power are not measured.")
+                        .arg(formatSmuVersion(r.firmwareVersion)));
+                } else {
+                    status_->setText(granite ?
+                        "Granite scalar read. This is a stored policy; manual OC returns zero. Writes require PBO available and OC off. Firmware may clamp an accepted request; readback must match. Voltage and power are not measured." :
+                        "PBO scalar read. This shared firmware setting is not a measured voltage or power value. Writes support integer multipliers 1..10; zero's policy meaning is unknown.");
+                }
             }
         }
         setEnabled(true); watcher->deleteLater();
@@ -1356,11 +1464,17 @@ void AmdTuningPanel::readPboScalar() {
 void AmdTuningPanel::applyPboScalar() {
     using namespace octool::core;
     if (!pboSnapshot_.valid || pboSnapshot_.error) { status_->setText("Read PBO scalar before applying a change."); return; }
+    const auto target = pboTarget_; const auto before = pboSnapshot_; const auto prepared = curveRevision_;
+    if (target.profile == SmuProfile::GraniteRidge &&
+        (!before.firmwareValid || !isSupportedGraniteWriteSmuVersion(before.firmwareVersion))) {
+        status_->setText(QString("Granite Ridge SMU %1 (read-only): PBO scalar writes strictly require SMU 98.84.0 (0x00625400). No setting sent.")
+            .arg(before.firmwareValid ? formatSmuVersion(before.firmwareVersion) : QString("unknown")));
+        return;
+    }
     quint64 multiplier = 0;
     if (!parseNumber(pboScalar_->text(), 10, 10, multiplier) || !multiplier) {
         status_->setText("PBO scalar requires an integer multiplier 1..10."); return;
     }
-    const auto target = pboTarget_; const auto before = pboSnapshot_; const auto prepared = curveRevision_;
     if (target.profile == SmuProfile::GraniteRidge &&
         (!before.capabilities.valid || !amdPboFmaxAvailable(before.capabilities.raw))) {
         status_->setText("Granite scalar changes require PBO available and manual OC disabled. No setting sent."); return;
@@ -1826,7 +1940,7 @@ void AmdTuningPanel::compareTopologyRecord() {
         return out;
     }));
 }
-void AmdTuningPanel::submit(bool probeOnly) {
+void AmdTuningPanel::submit(SmuAction action) {
     using namespace octool::core;
     SmuTarget target; target.profile = SmuProfile(profile_->currentData().toInt());
     quint64 cpu, bus, device, function;
@@ -1834,35 +1948,55 @@ void AmdTuningPanel::submit(bool probeOnly) {
         !parseNumber(device_->text(),16,31,device) || !parseNumber(function_->text(),16,7,function)) { status_->setText("Invalid CPU or PCI target."); return; }
     target.cpu = unsigned(cpu); target.bus = unsigned(bus); target.device = unsigned(device); target.function = unsigned(function);
     SmuCommand command; command.message = std::uint32_t(command_->currentData().toUInt());
-    QString arguments;
-    for (unsigned i = 0; i < 6; ++i) { quint64 value;
-        if (!parseNumber(args_[i]->text(),16,UINT32_MAX,value)) { status_->setText("Invalid 32-bit hexadecimal argument."); return; }
-        command.args[i] = std::uint32_t(value); arguments += hexValue(value,4)+" ";
+    if (action == SmuAction::Read) {
+        if (command_->currentIndex() < 0 || !allowedSmuReadMessage(target.profile, command.message)) {
+            status_->setText("Selected command is not a read-only SMU query. No command sent."); return;
+        }
+    } else if (action == SmuAction::Send && target.profile == SmuProfile::GraniteRidge) {
+        status_->setText("Generic SMU send is disabled for Granite Ridge. Use Read (read-only) or dedicated PBO controls."); return;
     }
-    if (!probeOnly && QMessageBox::question(this,"Send AMD firmware command",QString("%1\nTarget 0000:%2:%3.%4\n%5\nArguments: %6\nThis sends a firmware command; no automatic retry or rollback.")
+    QString arguments;
+    if (action != SmuAction::Read) {
+        for (unsigned i = 0; i < 6; ++i) { quint64 value;
+            if (!parseNumber(args_[i]->text(),16,UINT32_MAX,value)) { status_->setText("Invalid 32-bit hexadecimal argument."); return; }
+            command.args[i] = std::uint32_t(value); arguments += hexValue(value,4)+" ";
+        }
+    }
+    if (action == SmuAction::Send && QMessageBox::question(this,"Send AMD firmware command",QString("%1\nTarget 0000:%2:%3.%4\n%5\nArguments: %6\nThis sends a firmware command; no automatic retry or rollback.")
         .arg(profile_->currentText()).arg(bus,2,16,QChar('0')).arg(device,2,16,QChar('0')).arg(function,0,16)
         .arg(command_->currentText()).arg(arguments),QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel) != QMessageBox::Yes) return;
     invalidateCurve();
     struct Result { SmuProbe probe; SmuReply reply; int error = 0; };
-    table_->setRowCount(0); setEnabled(false); status_->setText(probeOnly ? "Checking identity…" : "Waiting for firmware…");
+    table_->setRowCount(0); setEnabled(false);
+    status_->setText(action == SmuAction::Probe ? "Checking identity…" :
+        action == SmuAction::Read ? "Reading read-only SMU status…" : "Waiting for firmware…");
     auto *watcher = new QFutureWatcher<Result>(this);
-    connect(watcher,&QFutureWatcher<Result>::finished,this,[this,watcher,probeOnly] {
+    connect(watcher,&QFutureWatcher<Result>::finished,this,[this,watcher,action,command] {
         const auto r=watcher->result(); const auto &id=r.probe.identity;
         append(table_,{"CPU",QString("Family %1h / model %2h / stepping %3").arg(id.family,0,16).arg(id.model,0,16).arg(id.stepping)});
         append(table_,{"PCI identity",hexValue(r.probe.pciIdentity,4)});
-        if (!probeOnly) {
+        if (action == SmuAction::Read) {
+            append(table_,{"Command",hexValue(command.message,4)});
+            append(table_,{"Firmware response",hexValue(r.reply.response,4)});
+            if (!r.error) for (unsigned i=0;i<6;++i) append(table_,{QString("Arg%1").arg(i),hexValue(r.reply.args[i],4)});
+        } else if (action == SmuAction::Send) {
             append(table_,{"Firmware response",hexValue(r.reply.response,4)});
             if (!r.error) for (unsigned i=0;i<6;++i) append(table_,{QString("Arg%1").arg(i),hexValue(r.reply.args[i],4)});
         }
-        status_->setText((r.error ? failure(r.error) : probeOnly ? "CPU family and PCI ID match the selected original profile. No command sent." : "Firmware accepted the command (response 1). Hardware effect is not measured.")+
+        status_->setText((r.error ? failure(r.error) :
+            action == SmuAction::Probe ? QString("CPU family and PCI ID match the selected original profile. No command sent.") :
+            action == SmuAction::Read ? QString("Read-only SMU query accepted (response 1). No tuning change requested.") :
+            QString("Firmware accepted the command (response 1). Hardware effect is not measured."))+
             QString(r.error && r.reply.messageAttempted ? " Command completion may be unknown; no retry performed." : ""));
         setEnabled(true); watcher->deleteLater();
     });
     auto access=access_; auto cancelled=cancelled_;
-    watcher->setFuture(QtConcurrent::run([access,cancelled,target,command,probeOnly] {
+    watcher->setFuture(QtConcurrent::run([access,cancelled,target,command,action] {
         Result out; out.error=access->transaction([&](HardwareSession &s) {
             out.probe=probeSmu(s,target); if (out.probe.error) return out.probe.error;
-            if (!probeOnly) { out.reply=sendSmu(s,target,command); return out.reply.error; } return 0;
+            if (action == SmuAction::Read) { out.reply=readSmu(s,target,command.message); return out.reply.error; }
+            if (action == SmuAction::Send) { out.reply=sendSmu(s,target,command); return out.reply.error; }
+            return 0;
         },10000,cancelled.get()); return out;
     }));
 }

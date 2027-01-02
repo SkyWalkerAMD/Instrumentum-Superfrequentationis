@@ -287,7 +287,29 @@ public:
         return 0;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply(); }
+    bool mockAmdCpu = false;
+    bool mockIntelCpu = false;
+    unsigned cpuidCalls = 0u;
+
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        ++cpuidCalls;
+        CpuIdReply r;
+        r.error = 0;
+        if (leaf == 0u) {
+            if (mockAmdCpu) {
+                r.words[0] = 0x10u;
+                r.words[1] = 0x68747541u; // "Auth"
+                r.words[3] = 0x69746e65u; // "enti"
+                r.words[2] = 0x444d4163u; // "cAMD"
+            } else if (mockIntelCpu) {
+                r.words[0] = 0x20u;
+                r.words[1] = 0x756e6547u; // "Genu"
+                r.words[3] = 0x49656e69u; // "ineI"
+                r.words[2] = 0x6c65746eu; // "ntel"
+            }
+        }
+        return r;
+    }
     R8Clock &clock() override { return clk; }
 };
 
@@ -1246,6 +1268,129 @@ void testRegistryActions() {
     ++gTestsPassed;
 }
 
+void testIntelOnlyAmdGuards() {
+    // 1. AuthenticAMD CPU MUST refuse OCMB (all 4 variants, read & write, Safe & Replay)
+    //    and BIOSMB (MSR 0x607/608 & GNR-SP PCIe, read & write) with -ENODEV and ZERO MSR/PCI/IO/MMIO ops!
+    {
+        MockLowLevelBus bus;
+        bus.mockAmdCpu = true;
+        const std::vector<unsigned> cpus = {0u, 2u};
+
+        const R84OcmbVariant variants[4] = {
+            R84OcmbVariant::Client,
+            R84OcmbVariant::Spr,
+            R84OcmbVariant::GnrSp,
+            R84OcmbVariant::Nvl
+        };
+        for (std::size_t i = 0; i < 4u; ++i) {
+            R84RwOcmbConfig cfg;
+            cfg.variant = variants[i];
+            cfg.mode = R84S01Mode::SafeHardwareWrite;
+            R84RwOcmbController ctl(bus, cpus, cfg);
+            assert(bus.cpuidCalls == 0u || i > 0u); // ZERO ctor I/O on first construction
+
+            const R84RwOcmbResult rd = ctl.read("10", "0", "0", 1);
+            assert(rd.status.error == -ENODEV);
+            assert(!rd.status.writeAttempted);
+            assert(rd.coresTransacted == 0u);
+            assert(rd.busyPolls == 0u);
+            assert(rd.status.detail.find("AuthenticAMD") != std::string::npos);
+
+            const R84RwOcmbResult wr = ctl.write("11", "0", "0", "12345678", 0);
+            assert(wr.status.error == -ENODEV);
+            assert(!wr.status.writeAttempted);
+            assert(wr.coresTransacted == 0u);
+            assert(wr.busyPolls == 0u);
+            assert(wr.status.detail.find("AuthenticAMD") != std::string::npos);
+        }
+
+        // Also guard FaithfulElfReplay mode on real AuthenticAMD CPU
+        {
+            R84RwOcmbConfig replayCfg;
+            replayCfg.variant = R84OcmbVariant::Client;
+            replayCfg.mode = R84S01Mode::FaithfulElfReplay;
+            R84RwOcmbController replayCtl(bus, cpus, replayCfg);
+            const R84RwOcmbResult rd = replayCtl.read("10", "0", "0", 1);
+            assert(rd.status.error == -ENODEV);
+            const R84RwOcmbResult wr = replayCtl.write("11", "0", "0", "1234", 1);
+            assert(wr.status.error == -ENODEV);
+        }
+
+        // BIOSMB MSR 0x607/0x608 + GNR-SP Punit PCIe (read & write)
+        const R84BiosMbTransport transports[2] = {
+            R84BiosMbTransport::Msr607_608,
+            R84BiosMbTransport::GnrSpPunitPcie
+        };
+        for (std::size_t i = 0; i < 2u; ++i) {
+            R84RwBiosMbConfig bcfg;
+            bcfg.transport = transports[i];
+            bcfg.mode = R84S01Mode::SafeHardwareWrite;
+            R84RwBiosMbController bctl(bus, bcfg);
+
+            const R84RwBiosMbResult brd = bctl.read("37", "0", "0");
+            assert(brd.status.error == -ENODEV);
+            assert(!brd.status.writeAttempted);
+            assert(brd.busyPolls == 0u);
+            assert(brd.status.detail.find("AuthenticAMD") != std::string::npos);
+
+            const R84RwBiosMbResult bwr = bctl.write("37", "1", "0", "CAFEBABE");
+            assert(bwr.status.error == -ENODEV);
+            assert(!bwr.status.writeAttempted);
+            assert(bwr.busyPolls == 0u);
+            assert(bwr.status.detail.find("AuthenticAMD") != std::string::npos);
+        }
+
+        assert(bus.msrLog.empty());
+        assert(bus.pciLog.empty());
+        assert(bus.ioLog.empty());
+        assert(bus.memLog.empty());
+        assert(bus.cpuidCalls > 0u);
+
+        // 2. Raw debug primitives MUST stay 100% vendor-agnostic on AuthenticAMD!
+        bus.msrRegs[MockLowLevelBus::msrKey(0u, 0xC0010293u)] = 0x0000000011223344ULL;
+        R84RwMsrController msrCtl(bus, cpus, R84S01Mode::SafeHardwareWrite);
+        assert(msrCtl.startRead("C0010293", 1).error == 0);
+        const R84RwMsrRefreshResult mref = msrCtl.refresh(1);
+        assert(mref.status.error == 0 && mref.autoFillEaxHex == "11223344");
+
+        bus.ioRegs[0x80u] = 0x5Au;
+        R84RwIoPortController ioCtl(bus);
+        assert(ioCtl.startRead("80", R84IoWidth::Byte).error == 0);
+        assert(ioCtl.refresh(R84IoWidth::Byte).status.error == 0);
+
+        R84PciDeviceEntry amdRoot;
+        amdRoot.bus = 0u; amdRoot.device = 0u; amdRoot.function = 0u;
+        amdRoot.vendorId = 0x1022u; amdRoot.deviceId = 0x14d8u;
+        bus.pciRegs[MockLowLevelBus::pciKey(0u, 0u, 0u, 0u)] = 0x14d81022u;
+        R84RwPciController pciCtl(bus, std::vector<R84PciDeviceEntry>(1u, amdRoot));
+        assert(pciCtl.refresh(0).status.error == 0);
+
+        bus.memRegs[0xFED80000ULL] = 0xDEADBEEFu;
+        R84RwMemoryController memCtl(bus);
+        assert(memCtl.startRead("FED80000").error == 0);
+        assert(memCtl.refresh().status.error == 0);
+    }
+
+    // 3. GenuineIntel CPU succeeds cleanly on both OCMB and BIOSMB!
+    {
+        MockLowLevelBus bus;
+        bus.mockIntelCpu = true;
+        bus.msrReadSeq[MockLowLevelBus::msrKey(0u, 0x150u)] = {0x0000000011223344ULL};
+        bus.msrReadSeq[MockLowLevelBus::msrKey(0u, 0x607u)] = {0x00000000ULL};
+        bus.msrRegs[MockLowLevelBus::msrKey(0u, 0x608u)] = 0xABCD0001ULL;
+
+        R84RwOcmbController ocmb(bus, std::vector<unsigned>(1u, 0u));
+        const R84RwOcmbResult ord = ocmb.read("10", "0", "0", 1);
+        assert(ord.status.error == 0 && ord.dataHex == "11223344");
+
+        R84RwBiosMbController bios(bus);
+        const R84RwBiosMbResult brd = bios.read("37", "0", "0");
+        assert(brd.status.error == 0 && brd.dataHex == "ABCD0001");
+    }
+
+    ++gTestsPassed;
+}
+
 } // namespace
 
 int main() {
@@ -1258,6 +1403,7 @@ int main() {
     testRwOcmbAndGnr();
     testRwBiosMb();
     testRegistryActions();
+    testIntelOnlyAmdGuards();
     std::cout << "r84_s01_core_test: " << gTestsPassed << " test groups passed (all 8 S01 tools + registry verified)\n";
     return 0;
 }

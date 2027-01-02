@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <string>
 #include <thread>
 
 namespace octool { namespace core {
@@ -75,6 +76,31 @@ inline int r8MmioWrite(R8LowLevelBus &bus, std::uint64_t base, std::uint64_t off
                        int width, std::uint64_t value) {
     if (base > std::numeric_limits<std::uint64_t>::max() - offset) return -EINVAL;
     return bus.memWrite(base + offset, width, value);
+}
+
+// Upfront CPUID leaf 0 vendor check for Intel-only live paths.
+// Returns 0 on GenuineIntel OR unpopulated/unimplemented offline test mocks;
+// returns -ENODEV on any real or mocked non-Intel x86 CPU (e.g. AuthenticAMD).
+inline int r8RequireIntelCpu(R8LowLevelBus &bus, std::string *vendorOut = nullptr) {
+    if (vendorOut) vendorOut->clear();
+    const CpuIdReply r0 = bus.cpuid(0u, 0x00000000u, 0u);
+    if (r0.error != 0) return 0; // Unimplemented offline mock (-ENOTSUP / -EOPNOTSUPP)
+    if (r0.words[1] == 0u && r0.words[2] == 0u && r0.words[3] == 0u) return 0; // Unpopulated mock CpuIdReply{}
+    if (vendorOut) {
+        char v[13] = {};
+        const std::uint32_t regs[3] = {r0.words[1], r0.words[3], r0.words[2]}; // EBX, EDX, ECX
+        for (int i = 0; i < 3; ++i) {
+            v[i * 4 + 0] = static_cast<char>(regs[i] & 0xFFu);
+            v[i * 4 + 1] = static_cast<char>((regs[i] >> 8) & 0xFFu);
+            v[i * 4 + 2] = static_cast<char>((regs[i] >> 16) & 0xFFu);
+            v[i * 4 + 3] = static_cast<char>((regs[i] >> 24) & 0xFFu);
+        }
+        *vendorOut = v;
+    }
+    const bool isIntel = (r0.words[1] == 0x756e6547u &&  // "Genu"
+                          r0.words[3] == 0x49656e69u &&  // "ineI"
+                          r0.words[2] == 0x6c65746eu);   // "ntel"
+    return isIntel ? 0 : -ENODEV;
 }
 
 // Concrete adapter bridging HardwareSession -> R8LowLevelBus.

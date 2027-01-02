@@ -259,6 +259,8 @@ private:
     bool confirmWrite(const QString &title, const QString &details);
 
     core::R8LowLevelBus *liveLowLevelBus() const;
+    bool requireIntelLiveHost(const QString &opLabel);
+    core::R8LowLevelBus *requireIntelLiveBus(const QString &opLabel);
     std::shared_ptr<core::R8VrmController> resolvePrimaryVrm(std::uint16_t preferredTypeId) const;
     std::shared_ptr<core::R8VrmController> resolveAuxVrm() const;
     std::shared_ptr<core::R8SmbusI2cTransport> resolveEcSmbus() const;

@@ -1622,6 +1622,22 @@ int handlePeci(const std::vector<std::string> &args,
     const int acqRc = hw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, cmd, acqRc, err);
 
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+    if (intelRc != 0) {
+        return emitOpError(
+            out, cmd, intelRc,
+            "Intel-only command refused on non-Intel host (" +
+                (cpuVendor.empty() ? std::string("unknown") : cpuVendor) + ")",
+            {
+                {"subcommand", quote("peci")},
+                {"op", quote(op)},
+                {"cpu_vendor", quote(cpuVendor)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            });
+    }
+
     core::R84SioLowLevelTransport sio(*bundle.lowLevel);
     const int sioRc = sio.initialize();
     if (sioRc != 0) return emitOpError(out, cmd, sioRc, "SIO initialization failed");
@@ -2094,6 +2110,22 @@ int handleFivr(const std::vector<std::string> &args,
     core::R9LiveTransportBundle bundle;
     const int acqRc = hw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, cmd, acqRc, err);
+
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+    if (intelRc != 0) {
+        return emitOpError(
+            out, cmd, intelRc,
+            "Intel-only command refused on non-Intel host (" +
+                (cpuVendor.empty() ? std::string("unknown") : cpuVendor) + ")",
+            {
+                {"subcommand", quote("fivr")},
+                {"op", quote(op)},
+                {"cpu_vendor", quote(cpuVendor)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            });
+    }
 
     core::R84FivrVTargetsController ctrl(*bundle.ec);
     if (op == "apply") {

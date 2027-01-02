@@ -12,6 +12,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <vector>
 
 class QCheckBox;
@@ -74,6 +75,7 @@ public:
     void setAffinityOcSink(core::R84AffinityOcSink *sink) { ocSink_ = sink; }
     void setVrmController(core::R8VrmController *vrm) { vrmController_ = vrm; }
     void setAmdMmioClock(std::shared_ptr<core::R84AmdMmioClock> amdMmio);
+    void setDmiSysRootForTest(const std::string &sysRoot) { dmiSysRoot_ = sysRoot; }
 
     // Direct widget & model accessors
     QTabWidget *tabs() const { return tabs_; }
@@ -94,6 +96,9 @@ public:
     const core::R84AffinityApplyResult &lastAffinityResult() const { return lastAffinityResult_; }
     const core::R84OcProfileResult &lastOcResult() const { return lastOcResult_; }
     const core::R84MainWindow2Model &pfModel() const { return pfModel_; }
+    const core::R84PfLiveCpuTelemetryResult &lastPfTelemetryResult() const {
+        return lastPfTelemetryResult_;
+    }
     const core::R84DynamicVClampCurves &lastVClampCurves() const { return lastVClampCurves_; }
     const core::R84DynamicVClampSample &lastVClampSample() const { return lastVClampSample_; }
     const core::R84IntelTjTempResult &lastIntelTempResult() const { return lastIntelTempResult_; }
@@ -140,6 +145,7 @@ public:
     void clearPfMonitor();
 
     // 7. vclamp-monitor
+    bool detectVClampHost();
     int evaluateVClampLive();
     int evaluateVClampOffline();
     void startVClampPolling();
@@ -187,6 +193,7 @@ private slots:
     void onPfChannelToggled();
     void onPfTimerTick();
 
+    void onVClampDetectHostClicked();
     void onVClampLiveClicked();
     void onVClampOfflineClicked();
     void onVClampToggleTimerToggled(bool checked);
@@ -216,6 +223,7 @@ private:
     void updateAffinityMaskPreview();
     void ensureAffinitySession(unsigned logicalCpus, bool isTr5Es);
     void rebuildPfPlot();
+    void autoDetectVClampHostIfUnset();
     int evaluateVClampWithEc(core::R8EcTransport &ec, bool isLive);
     void rebuildIntelPlot();
 
@@ -233,6 +241,10 @@ private:
     core::R84OcProfileResult lastOcResult_;
     core::R84MainWindow2Model pfModel_;
     std::uint32_t lastPfVrmCode_;
+    core::R84PfLiveCpuTelemetryResult lastPfTelemetryResult_;
+    std::string dmiSysRoot_;
+    bool vclampAmdUserSet_;
+    bool vclampBoardUserSet_;
     std::unique_ptr<core::R84MainWindow2Model> vclampModel_;
     core::R84DynamicVClampCurves lastVClampCurves_;
     core::R84DynamicVClampSample lastVClampSample_;
@@ -341,6 +353,7 @@ private:
     QDoubleSpinBox *vclampSampleTempSpin_;
     QDoubleSpinBox *vclampSioVcoreMvSpin_;
     std::array<QSpinBox *, 6> vclampEcByteSpins_;
+    QPushButton *vclampDetectHostBtn_;
     QPushButton *vclampReadLiveBtn_;
     QPushButton *vclampEvalOfflineBtn_;
     QPushButton *vclampToggleTimerBtn_;

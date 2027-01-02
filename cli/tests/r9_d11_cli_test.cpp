@@ -5,6 +5,14 @@
 #include "core/hardware.h"
 #include "core/r84_s07_ui_util.h"
 #include "core/r9_parity_catalog.h"
+#include "platform/linux_r9_devices.h"
+
+#ifdef _WIN32
+#include <direct.h>
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #include <atomic>
 #ifdef NDEBUG
@@ -110,7 +118,9 @@ public:
           ecBank_(0u),
           ecAddr_(0u),
           ecObfReady_(false),
-          ecObfVal_(0u) {}
+          ecObfVal_(0u),
+          hasLastSmnE0_(false),
+          lastSmnE0_(0u) {}
 
     void setEcByte(std::uint8_t bank, std::uint8_t offset, std::uint8_t val) {
         ecRam_[std::make_pair(bank, offset)] = val;
@@ -122,6 +132,40 @@ public:
 
     void setPci(unsigned bus, unsigned dev, unsigned fn, std::uint16_t off, std::uint32_t val) {
         pcis_[pciKey(bus, dev, fn, off)] = val;
+    }
+
+    void setSmn(std::uint32_t addr, std::uint32_t val) {
+        smn_[addr] = val;
+    }
+
+    void setCpuId(unsigned cpu, std::uint32_t leaf,
+                  std::uint32_t eax, std::uint32_t ebx, std::uint32_t ecx, std::uint32_t edx) {
+        CpuIdReply r;
+        r.error = 0;
+        r.words[0] = eax;
+        r.words[1] = ebx;
+        r.words[2] = ecx;
+        r.words[3] = edx;
+        cpuids_[std::make_pair(cpu, leaf)] = r;
+    }
+
+    void setVendorString(const char vendor12[12], unsigned cpu = 0u) {
+        const std::uint32_t ebx =
+            static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[0])) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[1])) << 8u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[2])) << 16u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[3])) << 24u);
+        const std::uint32_t edx =
+            static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[4])) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[5])) << 8u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[6])) << 16u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[7])) << 24u);
+        const std::uint32_t ecx =
+            static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[8])) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[9])) << 8u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[10])) << 16u) |
+            (static_cast<std::uint32_t>(static_cast<std::uint8_t>(vendor12[11])) << 24u);
+        setCpuId(cpu, 0u, 0x10u, ebx, ecx, edx);
     }
 
     Reply execute(const Request &req) override {
@@ -139,7 +183,12 @@ public:
         return r;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t) override {
+        auto it = cpuids_.find(std::make_pair(cpu, leaf));
+        if (it == cpuids_.end() && cpu != 0u) {
+            it = cpuids_.find(std::make_pair(0u, leaf));
+        }
+        if (it != cpuids_.end()) return it->second;
         CpuIdReply r;
         r.error = -EOPNOTSUPP;
         return r;
@@ -255,7 +304,18 @@ private:
             rec.value = static_cast<std::uint32_t>(req.value);
             pciWrites_.push_back(rec);
             pcis_[k] = rec.value;
+            if (req.bus == 0u && req.device == 0u && req.function == 0u && off == 0xE0u) {
+                lastSmnE0_ = rec.value;
+                hasLastSmnE0_ = true;
+            }
             return r;
+        }
+        if (req.bus == 0u && req.device == 0u && req.function == 0u && off == 0xE4u && hasLastSmnE0_) {
+            const auto smnIt = smn_.find(lastSmnE0_);
+            if (smnIt != smn_.end()) {
+                r.value = smnIt->second;
+                return r;
+            }
         }
         const auto it = pcis_.find(k);
         if (it == pcis_.end()) {
@@ -271,9 +331,13 @@ private:
     std::uint8_t ecAddr_;
     bool ecObfReady_;
     std::uint8_t ecObfVal_;
+    bool hasLastSmnE0_;
+    std::uint32_t lastSmnE0_;
     std::map<std::pair<std::uint8_t, std::uint8_t>, std::uint8_t> ecRam_;
     std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs_;
     std::map<std::uint64_t, std::uint32_t> pcis_;
+    std::map<std::uint32_t, std::uint32_t> smn_;
+    std::map<std::pair<unsigned, std::uint32_t>, CpuIdReply> cpuids_;
 };
 
 class BorrowedBackend final : public HardwareBackend {
@@ -1118,6 +1182,267 @@ void testIntelTempFreq() {
     ++gTestsPassed;
 }
 
+// ---------------------------------------------------------------------------
+// 10. R15: DMI board reader, vclamp AMD auto-detect, AMD pf-monitor & Intel guards
+// ---------------------------------------------------------------------------
+void makeDirOne(const std::string &path) {
+#ifdef _WIN32
+    (void)_mkdir(path.c_str());
+#else
+    (void)::mkdir(path.c_str(), 0755);
+#endif
+}
+
+void removeDirOne(const std::string &path) {
+#ifdef _WIN32
+    (void)_rmdir(path.c_str());
+#else
+    (void)::rmdir(path.c_str());
+#endif
+}
+
+void testR15DmiAutoDetectPfAmdAndIntelGuards() {
+    unsigned calls = 0u;
+
+    // 1. Bounded Linux DMI board_name reader (primary, fallback, whitespace trim, >256B reject)
+    {
+        const char *baseDir = std::getenv("TMPDIR");
+        if (!baseDir || !*baseDir) baseDir = std::getenv("TEMP");
+        if (!baseDir || !*baseDir) baseDir = std::getenv("TMP");
+#ifdef __linux__
+        if (!baseDir || !*baseDir) baseDir = "/tmp";
+#else
+        if (!baseDir || !*baseDir) baseDir = ".";
+#endif
+        const std::string root = std::string(baseDir) + "/octool_r15_dmi_" +
+                                 std::to_string(++gTempCounter);
+        makeDirOne(root);
+        makeDirOne(root + "/class");
+        makeDirOne(root + "/class/dmi");
+        makeDirOne(root + "/class/dmi/id");
+        makeDirOne(root + "/devices");
+        makeDirOne(root + "/devices/virtual");
+        makeDirOne(root + "/devices/virtual/dmi");
+        makeDirOne(root + "/devices/virtual/dmi/id");
+        makeDirOne(root + "/class/hwmon");
+        makeDirOne(root + "/class/hwmon/hwmon0");
+
+        const std::string primary = root + "/class/dmi/id/board_name";
+        const std::string fallback = root + "/devices/virtual/dmi/id/board_name";
+
+        // Primary path with trailing newline
+        {
+            std::ofstream ofs(primary.c_str(), std::ios::binary | std::ios::trunc);
+            ofs << "ProArt X870E-CREATOR WIFI\n";
+        }
+        assert(octool::platform::readLinuxDmiBoardName(root) == "ProArt X870E-CREATOR WIFI");
+
+        // Primary missing -> fallback path with CR/LF and spaces (triggers 1.11x on X670E)
+        std::remove(primary.c_str());
+        {
+            std::ofstream ofs(fallback.c_str(), std::ios::binary | std::ios::trunc);
+            ofs << "  ROG CROSSHAIR X670E  \r\n";
+        }
+        const std::string fbBoard = octool::platform::readLinuxDmiBoardName(root);
+        assert(fbBoard == "ROG CROSSHAIR X670E");
+        R84DynamicVClampCurves dummyCurves;
+        const R84DynamicVClampSample x670Sample =
+            evaluateDynamicVClampSample(true, fbBoard, 55.0, 55.0, 1000.0, dummyCurves);
+        assert(x670Sample.applied111Multiplier);
+        assert(nearEq(x670Sample.voltageMv, 1110.0));
+
+        // Oversized (>256 bytes) primary is rejected and falls back cleanly
+        {
+            std::ofstream ofs(primary.c_str(), std::ios::binary | std::ios::trunc);
+            ofs << std::string(300u, 'X');
+        }
+        assert(octool::platform::readLinuxDmiBoardName(root) == "ROG CROSSHAIR X670E");
+
+        // Missing both -> empty string
+        std::remove(primary.c_str());
+        std::remove(fallback.c_str());
+        assert(octool::platform::readLinuxDmiBoardName(root).empty());
+
+        // k10temp hwmon fallback helper (Tccd1/Tccd2 preferred, temp1_input fallback)
+        const std::string hName = root + "/class/hwmon/hwmon0/name";
+        const std::string hT1 = root + "/class/hwmon/hwmon0/temp1_input";
+        const std::string hT3 = root + "/class/hwmon/hwmon0/temp3_input";
+        const std::string hT3L = root + "/class/hwmon/hwmon0/temp3_label";
+        const std::string hT4 = root + "/class/hwmon/hwmon0/temp4_input";
+        const std::string hT4L = root + "/class/hwmon/hwmon0/temp4_label";
+        {
+            std::ofstream(hName.c_str()) << "k10temp\n";
+            std::ofstream(hT1.c_str()) << "68500\n";
+        }
+        double kAvg = 0.0, kMax = 0.0;
+        assert(octool::platform::readLinuxK10TempC(kAvg, kMax, root) == 0);
+        assert(nearEq(kAvg, 68.5) && nearEq(kMax, 68.5));
+        {
+            std::ofstream(hT3.c_str()) << "61000\n";
+            std::ofstream(hT3L.c_str()) << "Tccd1\n";
+            std::ofstream(hT4.c_str()) << "65000\n";
+            std::ofstream(hT4L.c_str()) << "Tccd2\n";
+        }
+        assert(octool::platform::readLinuxK10TempC(kAvg, kMax, root) == 0);
+        assert(nearEq(kAvg, 63.0) && nearEq(kMax, 65.0));
+
+        // Cleanup temporary directory tree
+        std::remove(hName.c_str());
+        std::remove(hT1.c_str());
+        std::remove(hT3.c_str());
+        std::remove(hT3L.c_str());
+        std::remove(hT4.c_str());
+        std::remove(hT4L.c_str());
+        removeDirOne(root + "/class/hwmon/hwmon0");
+        removeDirOne(root + "/class/hwmon");
+        removeDirOne(root + "/class/dmi/id");
+        removeDirOne(root + "/class/dmi");
+        removeDirOne(root + "/class");
+        removeDirOne(root + "/devices/virtual/dmi/id");
+        removeDirOne(root + "/devices/virtual/dmi");
+        removeDirOne(root + "/devices/virtual");
+        removeDirOne(root + "/devices");
+        removeDirOne(root);
+    }
+
+    // 2. vclamp-monitor live AMD auto-detect (PCI 0:0:0 = 0x14d81022) + --intel override + --capture hermeticity
+    {
+        MockD11Backend hw;
+        hw.setPci(0u, 0u, 0u, 0x00u, 0x14d81022u);
+        // AMD VMax=pair36_37=0x01E0 (3000 mV), AMD VMin=pair38_39=0x0000 (0 mV), Intel VMin=pair3a_3b=0x0080 (800 mV)
+        hw.setEcByte(3u, 0x36u, 0x01u);
+        hw.setEcByte(3u, 0x37u, 0xe0u);
+        hw.setEcByte(3u, 0x38u, 0x00u);
+        hw.setEcByte(3u, 0x39u, 0x00u);
+        hw.setEcByte(3u, 0x3au, 0x00u);
+        hw.setEcByte(3u, 0x3bu, 0x80u);
+
+        // Without --amd: auto-detects AMD!
+        const Json eAuto = runCmd({
+            "r9-ui-util", "vclamp-monitor", "--board", "ProArt X870E-CREATOR WIFI",
+            "--temp-c", "50", "--sio-vcore-mv", "1200"
+        }, 0, &hw, calls);
+        assert(calls == 1u);
+        const Json &d = eAuto.at("data");
+        assert(d.at("is_amd").text == "true");
+        assert(d.at("is_amd_auto_detected").text == "true");
+        assert(d.at("board_product").text == "ProArt X870E-CREATOR WIFI");
+        assert(d.at("board_product_source").text == "cli");
+        assert(nearEq(jsonDoubleVal(d.at("vmax_baseline_mv")), 3000.0));
+        assert(d.at("applied_111_multiplier").text == "false");
+        assert(nearEq(jsonDoubleVal(d.at("sample_voltage_mv")), 1200.0));
+        assert(d.at("zone").text == "within_range");
+
+        // Explicit --intel overrides AMD auto-detect
+        const Json eIntelOv = runCmd({
+            "r9-ui-util", "vclamp-monitor", "--intel", "--temp-c", "50", "--sio-vcore-mv", "1200"
+        }, 0, &hw, calls);
+        assert(calls == 1u);
+        assert(eIntelOv.at("data").at("is_amd").text == "false");
+        assert(eIntelOv.at("data").at("is_amd_auto_detected").text == "false");
+
+        // --capture NEVER touches live DMI or PCI!
+        TempFile cap("vclamp_hermetic.json");
+        cap.writeText(
+            "{\"is_amd\":true,\"temp_c\":50,\"sio_vcore_mv\":1000,"
+            "\"ec_36\":1,\"ec_37\":224,\"ec_38\":0,\"ec_39\":160,\"ec_3a\":0,\"ec_3b\":128}");
+        const Json eCap = runCmd({"r9-ui-util", "vclamp-monitor", "--capture", cap.path()},
+                                 0, &hw, calls);
+        assert(calls == 0u);
+        assert(eCap.at("data").at("board_product").text.empty());
+        assert(eCap.at("data").at("board_product_source").text == "none");
+        assert(eCap.at("data").at("is_amd_auto_detected").text == "false");
+    }
+
+    // 3. pf-monitor --live-msr on AMD Zen 5 mock (0 reads of 0x19C/0x1B1/0x198!) & Unsupported vendor (-ENODEV)
+    {
+        MockD11Backend hw;
+        hw.setVendorString("AuthenticAMD");
+        hw.setCpuId(0u, 1u, 0x00B40F40u, 0u, 0u, 0u); // Zen 5 Family 0x1A
+        hw.setPci(0u, 0u, 0u, 0x00u, 0x14d81022u);
+        hw.setMsr(0u, 0xC0010293u, UINT64_C(0x00000040002f844c)); // 5500 MHz
+        hw.setMsr(8u, 0xC0010293u, UINT64_C(0x00000040002f8410)); // 5200 MHz
+        hw.setSmn(0x00059800u, 512u << 21u); // 64.0 C
+
+        const Json env = runCmd({
+            "r9-ui-util", "pf-monitor", "--live-msr", "--cpus", "0,8", "--vrm-code", "4"
+        }, 0, &hw, calls);
+        assert(calls == 1u);
+        const Json &d = env.at("data");
+        assert(d.at("hardware_accessed").text == "true");
+        assert(d.at("cpu_vendor").text == "amd");
+        assert(d.at("freq_source").text == "amd_msr_c0010293_zen5");
+        assert(d.at("temp_source").text == "amd_smn_tctl");
+        assert(d.at("temp_available").text == "true");
+        assert(d.at("is_zen5").text == "true");
+        assert(nearEq(jsonDoubleVal(d.at("avg_freq_mhz")), 5350.0));
+        assert(nearEq(jsonDoubleVal(d.at("slowest_freq_mhz")), 5200.0));
+        assert(nearEq(jsonDoubleVal(d.at("fastest_freq_mhz")), 5500.0));
+        assert(nearEq(jsonDoubleVal(d.at("avg_core_temp_c")), 64.0));
+        assert(nearEq(jsonDoubleVal(d.at("hottest_core_temp_c")), 64.0));
+        for (std::size_t i = 0; i < hw.msrReads_.size(); ++i) {
+            assert(hw.msrReads_[i].second != 0x19Cu);
+            assert(hw.msrReads_[i].second != 0x1B1u);
+            assert(hw.msrReads_[i].second != 0x198u);
+        }
+
+        // Unsupported CPU vendor -> -ENODEV, 0 MSR reads
+        MockD11Backend unsup;
+        unsup.setVendorString("HygonGenuine");
+        const Json eUnsup = runCmd({
+            "r9-ui-util", "pf-monitor", "--live-msr", "--cpus", "0,8"
+        }, 3, &unsup, calls);
+        assert(calls == 1u);
+        assert(std::strtol(eUnsup.at("error").text.c_str(), nullptr, 10) == -ENODEV);
+        assert(unsup.msrReads_.empty());
+    }
+
+    // 4. D11 Intel-only CLI live guards on AuthenticAMD -> -ENODEV with 0 MSR/PCI ops
+    {
+        MockD11Backend amdHw;
+        amdHw.setVendorString("AuthenticAMD");
+        amdHw.setPci(0u, 0u, 0u, 0x00u, 0x14d81022u);
+        amdHw.setPci(0u, 30u, 2u, 0x80u, 0x42432710u);
+        amdHw.setMsr(0u, 0x19Cu, UINT64_C(20) << 16u);
+        amdHw.setMsr(0u, 0x198u, UINT64_C(50) << 8u);
+
+        const Json eTf = runCmd({
+            "r9-ui-util", "intel-temp-freq", "--cpus", "0,2"
+        }, 3, &amdHw, calls);
+        assert(calls == 1u);
+        assert(std::strtol(eTf.at("error").text.c_str(), nullptr, 10) == -ENODEV);
+        assert(eTf.at("data").at("hardware_accessed").text == "false");
+        assert(amdHw.msrReads_.empty());
+
+        const Json eAdl = runCmd({
+            "r9-ui-util", "affinity-oc", "--apply",
+            "--platform", "intel-adl", "--ratio", "50", "--vcore-mv", "1300"
+        }, 3, &amdHw, calls);
+        assert(calls == 1u);
+        assert(std::strtol(eAdl.at("error").text.c_str(), nullptr, 10) == -ENODEV);
+        assert(amdHw.msrWrites_.empty() && amdHw.pciWrites_.empty());
+
+        const Json eSpr = runCmd({
+            "r9-ui-util", "affinity-oc", "--apply",
+            "--platform", "intel-spr", "--vcore-mv", "1300", "--bclk-mhz", "102.0",
+            "--has-spr-pci-bdf", "--spr-pci-bus", "0", "--spr-pci-device", "30", "--spr-pci-function", "2"
+        }, 3, &amdHw, calls);
+        assert(calls == 1u);
+        assert(std::strtol(eSpr.at("error").text.c_str(), nullptr, 10) == -ENODEV);
+        assert(amdHw.msrWrites_.empty() && amdHw.pciWrites_.empty());
+
+        // AMD affinity-oc on AuthenticAMD host still succeeds!
+        const Json eAmdOc = runCmd({
+            "r9-ui-util", "affinity-oc", "--apply",
+            "--platform", "amd-tr5", "--ratio", "54.25"
+        }, 0, &amdHw, calls);
+        assert(calls == 1u);
+        assert(eAmdOc.at("data").at("applied_freq_mhz").text == "5425");
+    }
+
+    ++gTestsPassed;
+}
+
 } // namespace
 
 int main() {
@@ -1130,6 +1455,7 @@ int main() {
     testPfMonitor();
     testVClampMonitor();
     testIntelTempFreq();
+    testR15DmiAutoDetectPfAmdAndIntelGuards();
     std::cout << "r9_d11_cli_test: PASS (" << gTestsPassed << " groups)\n";
     return 0;
 }

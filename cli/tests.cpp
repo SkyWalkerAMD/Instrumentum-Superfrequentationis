@@ -3289,11 +3289,14 @@ void granite9887AndSmuProbeCommands() {
             assert(d.messages.size() == 1u && d.messages[0] == std::stoul(item.first));
         }
     }
-    // 2. Granite Ridge SMU 98.87.0 (0x00625700) read-only unlock for all 4 query commands.
+    // 2. Granite Ridge SMU 98.87.0 (0x00625700) read-only unlock for all 4 query commands + additive JSON clarity.
     {
         AmdPboFixture d; d.useGraniteLimits(); d.firmwareVersion = 0x00625700u; d.capsRaw = 7;
         const auto text = runSilent(d, {"amd-pbo-capabilities", "--cpu", "130", "--platform", "granite-ridge"}, 0);
         assert(text.find("\"firmware_version\":\"0x00625700\"") != std::string::npos);
+        assert(text.find("\"write_supported_firmware_version\":\"0x00625400\"") != std::string::npos);
+        assert(text.find("\"read_supported_firmware_versions\":[\"0x00625400\",\"0x00625700\"]") != std::string::npos);
+        assert(text.find("read-only SMU 98.84.0 / 98.87.0; writes strictly SMU 98.84.0 only") != std::string::npos);
         assert(text.find("\"capabilities_raw\":\"0x00000007\"") != std::string::npos);
         assert(text.find("\"limit_commands_available\":false") != std::string::npos);
         assert(text.find("\"fmax_command_available\":false") != std::string::npos);
@@ -3304,6 +3307,10 @@ void granite9887AndSmuProbeCommands() {
         AmdPboFixture d; d.useGraniteFmax(); d.firmwareVersion = 0x00625700u; d.fmaxMHz = 5500;
         const auto text = runSilent(d, {"amd-pbo-fmax-read", "--cpu", "130", "--platform", "granite-ridge"}, 0);
         assert(text.find("\"firmware_version\":\"0x00625700\"") != std::string::npos);
+        assert(text.find("\"supported_firmware_version\":\"0x00625400\"") != std::string::npos);
+        assert(text.find("\"write_supported_firmware_version\":\"0x00625400\"") != std::string::npos);
+        assert(text.find("\"read_supported_firmware_versions\":[\"0x00625400\",\"0x00625700\"]") != std::string::npos);
+        assert(text.find("read-only SMU 98.84.0 / 98.87.0; writes strictly SMU 98.84.0 only") != std::string::npos);
         assert(text.find("\"current_fmax_mhz\":5500") != std::string::npos);
         assert((d.messages == std::vector<std::uint32_t>{2, 0x6f, 0x6e, 2}) && !d.settings);
     }
@@ -3311,6 +3318,10 @@ void granite9887AndSmuProbeCommands() {
         AmdPboFixture d; d.useGraniteScalar(); d.firmwareVersion = 0x00625700u; d.capsRaw = 4; d.scalarRaw = 0x3f800000u;
         const auto text = runSilent(d, {"amd-pbo-scalar-read", "--cpu", "130", "--platform", "granite-ridge"}, 0);
         assert(text.find("\"firmware_version\":\"0x00625700\"") != std::string::npos);
+        assert(text.find("\"supported_firmware_version\":\"0x00625400\"") != std::string::npos);
+        assert(text.find("\"write_supported_firmware_version\":\"0x00625400\"") != std::string::npos);
+        assert(text.find("\"read_supported_firmware_versions\":[\"0x00625400\",\"0x00625700\"]") != std::string::npos);
+        assert(text.find("read-only SMU 98.84.0 / 98.87.0; writes strictly SMU 98.84.0 only") != std::string::npos);
         assert(text.find("\"write_available\":false") != std::string::npos);
         assert((d.messages == std::vector<std::uint32_t>{2, 0x6f, 0x6d, 0x6f, 2}) && !d.settings);
     }
@@ -3318,8 +3329,25 @@ void granite9887AndSmuProbeCommands() {
         AmdPboFixture d; d.useGraniteShaper(); d.firmwareVersion = 0x00625700u; d.capsRaw = 7; d.shaperWords = {{0, 1, 2, 3, 4}};
         const auto text = runSilent(d, {"amd-curve-shaper-read", "--cpu", "130", "--platform", "granite-ridge"}, 0);
         assert(text.find("\"firmware_version\":\"0x00625700\"") != std::string::npos);
+        assert(text.find("\"supported_firmware_version\":\"0x00625400\"") != std::string::npos);
+        assert(text.find("\"write_supported_firmware_version\":\"0x00625400\"") != std::string::npos);
+        assert(text.find("\"read_supported_firmware_versions\":[\"0x00625400\",\"0x00625700\"]") != std::string::npos);
+        assert(text.find("read-only SMU 98.84.0 / 98.87.0; writes strictly SMU 98.84.0 only") != std::string::npos);
         assert(text.find("\"write_ready\":false") != std::string::npos);
         assert((d.messages == std::vector<std::uint32_t>{2, 0x6f, 0x84, 0x6f, 2}) && !d.settings);
+    }
+    // Verify Shimada additive version fields stay faithful (fmax=0x00732e00; scalar/caps=null).
+    {
+        AmdPboFixture d; d.allowFmaxReadback = true; d.fmaxMHz = 5500;
+        const auto fmaxText = runSilent(d, {"amd-pbo-fmax-read", "--cpu", "130"}, 0);
+        assert(fmaxText.find("\"write_supported_firmware_version\":\"0x00732e00\"") != std::string::npos);
+        assert(fmaxText.find("\"read_supported_firmware_versions\":[\"0x00732e00\"]") != std::string::npos);
+        const auto scalarText = runSilent(d, {"amd-pbo-scalar-read", "--cpu", "130"}, 0);
+        assert(scalarText.find("\"write_supported_firmware_version\":null") != std::string::npos);
+        assert(scalarText.find("\"read_supported_firmware_versions\":null") != std::string::npos);
+        const auto capsText = runSilent(d, {"amd-pbo-capabilities", "--cpu", "130"}, 0);
+        assert(capsText.find("\"write_supported_firmware_version\":null") != std::string::npos);
+        assert(capsText.find("\"read_supported_firmware_versions\":null") != std::string::npos);
     }
     // 3. All 6 Granite Ridge write commands remain strictly rejected (-ENOTSUP) on 0x00625700.
     const std::vector<std::vector<std::string>> writes = {
@@ -3337,7 +3365,47 @@ void granite9887AndSmuProbeCommands() {
         d.firmwareVersion = 0x00625700u; d.fmaxMHz = 5500; d.capsRaw = 7; d.shaperWords = {{0, 1, 2, 3, 4}};
         const auto text = runSilent(d, writes[i], 3);
         assert(text.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos);
+        assert(text.find("\"write_supported_firmware_version\":\"0x00625400\"") != std::string::npos);
+        assert(text.find("\"read_supported_firmware_versions\":[\"0x00625400\",\"0x00625700\"]") != std::string::npos);
         assert(d.messages == std::vector<std::uint32_t>{2} && !d.settings && !d.shaperWrites);
+    }
+    // 4. Granite Ridge 0x00620205 PM native read on SMU 0x00625700: live-calibrated sibling & Core Row 1 voltage_model.
+    {
+        granite_pm_fixture::Device d;
+        d.smuVersion = 0x00625700u;
+        const auto text = runSilent(d, {"amd-pm-native-read", "--cpu", "130", "--platform", "granite-ridge"}, 0);
+        const auto root = capture_json::Parser(text, amdPmCaptureMaximumBytes, 65536).parse();
+        const auto &pm = root.at("data").at("pm");
+        assert(pm.at("fields").items.size() == 56u);
+        assert(pm.at("granite_live_calibrated").items.size() == 11u);
+        assert(pm.at("granite_live_calibrated_reference").text == "live-9950x3d2-0x00620205-smu-0x00625700");
+        const unsigned liveIdx[11] = {20u,21u,22u,23u,24u,25u,26u,277u,113u,114u,115u};
+        for (std::size_t i = 0; i < 11u; ++i) {
+            const auto &item = pm.at("granite_live_calibrated").items[i];
+            assert(capture_json::word(item.at("offset")) == 4u * liveIdx[i]);
+            assert(item.at("unit").text == (i < 8u ? "W" : "MHz"));
+            for (const char *flag : {"same_boot_verified","mp5_commit_verified","physical_unit_verified",
+                    "physical_rail_verified","capture_firmware_verified","freshness_verified",
+                    "setting_readback_verified","runtime_write_enabled"})
+                assert(capture_json::equals(item.at(flag), capture_json::Json::Boolean, "false"));
+        }
+        const auto &coreRow1 = pm.at("firmware_core_arrays").items[16];
+        assert(coreRow1.at("name").text == "Core voltage model (averaged)");
+        assert(coreRow1.at("unit").text == "V" && coreRow1.at("unit_evidence").text == "granite-mp5-98.84.0-static");
+        assert(capture_json::equals(coreRow1.at("voltage_model"), capture_json::Json::Boolean, "true"));
+        assert(capture_json::equals(coreRow1.at("measured_voltage"), capture_json::Json::Boolean, "false"));
+        assert(capture_json::equals(coreRow1.at("freshness_verified"), capture_json::Json::Boolean, "false"));
+        assert(capture_json::equals(coreRow1.at("setting_readback_verified"), capture_json::Json::Boolean, "false"));
+        assert(!coreRow1.has("producer_kind") && !coreRow1.has("producer_note") && !coreRow1.has("producer_evidence"));
+        assert(!coreRow1.has("producer_source_address") && !coreRow1.has("reference_address_space"));
+    }
+    {
+        granite_pm_fixture::Device d1;
+        d1.smuVersion = 0x00625700u; d1.version = 0x00620105u; d1.size = 1828u;
+        d1.bytes = granite_pm_fixture::bytes(1828u);
+        const auto text = runSilent(d1, {"amd-pm-native-read", "--cpu", "130", "--platform", "granite-ridge"}, 0);
+        const auto root = capture_json::Parser(text, amdPmCaptureMaximumBytes, 65536).parse();
+        assert(root.at("data").at("pm").at("granite_live_calibrated").items.empty());
     }
 }
 void pboOfflineCommands() {

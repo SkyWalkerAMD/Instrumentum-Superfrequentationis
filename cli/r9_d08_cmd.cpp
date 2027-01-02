@@ -132,6 +132,25 @@ int emitOpError(std::ostream &out,
     return r9EmitEnvelope(out, cmd, 3, normalized, detail, data);
 }
 
+int requireIntelLiveHostOrEmit(const R9LiveTransportBundle &bundle,
+                               const std::string &subcommand,
+                               std::ostream &out) {
+    std::string vendor;
+    const int rc = r9RequireIntelLiveHost(bundle, &vendor);
+    if (rc != 0) {
+        const std::string detail = vendor.empty()
+            ? std::string("Intel-only command refused on non-Intel host")
+            : ("Intel-only command refused on non-Intel host (" + vendor + ")");
+        return emitOpError(out, kD08Command, rc, detail, {
+            {"subcommand", quote(subcommand)},
+            {"offline", boolean(false)},
+            {"hardware_accessed", boolean(false)},
+            {"cpu_vendor", quote(vendor)}
+        });
+    }
+    return 0;
+}
+
 bool parseExecutionModeOpt(const R9CliOptions &opts,
                            ExecutionMode &outMode,
                            std::string &errorOut) {
@@ -1159,6 +1178,7 @@ int runAdlXoc(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "adl-xoc", out)) return guardRc;
 
     std::unique_ptr<R8VrmController> vrm6926 = makeCliVrmController(
         bundle, vrmBus, vrmFamily, R8VrmFactory::TypeVrm3701Ec,
@@ -1396,6 +1416,7 @@ int runArlXoc(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "arl-xoc", out)) return guardRc;
 
     std::unique_ptr<R8VrmController> vrmParent = makeCliVrmController(
         bundle, vrmBus, vrmFamily, ArlXocController::kArlVrmId,
@@ -1605,6 +1626,7 @@ int runGnrXoc(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "gnr-xoc", out)) return guardRc;
 
     std::unique_ptr<R8VrmController> vrmParent = makeCliVrmController(
         bundle, vrmBus, vrmFamily, GnrXocController::kGnrVrmId,
@@ -1847,6 +1869,7 @@ int runNvlXoc(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "nvl-xoc", out)) return guardRc;
 
     std::uint16_t nvlPreferredVrmId = NvlXocController::selectVrmParentId(static_cast<int>(checkVrmCode));
     if (checkVrmCode == 0x17u) {
@@ -1989,6 +2012,7 @@ int runPm0(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "pm0", out)) return guardRc;
 
     IntelPm0Monitor mon;
     IntelPm0StaticSnapshot snap;
@@ -2070,6 +2094,7 @@ int runPm2(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "pm2", out)) return guardRc;
 
     CliMemCfgSeam memCfg(bundle.lowLevel.get(), &cores);
     IntelPm2Worker w1;
@@ -2169,6 +2194,7 @@ int runPm3(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "pm3", out)) return guardRc;
 
     CliPlatformEnv env(opts.getString("--motherboard"));
     CliMemCfgSeam memCfg(bundle.lowLevel.get(), &cores, adcRail0, adcRail1);
@@ -2327,6 +2353,7 @@ int runPerfBias(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "perfbias", out)) return guardRc;
 
     if (op == "read") {
         if (family == "intel") {
@@ -2621,6 +2648,7 @@ int runHgs(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "hgs", out)) return guardRc;
 
     if (op == "probe") {
         bool supported = false;
@@ -2739,6 +2767,7 @@ int runPerfMetrics(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "perf-metrics", out)) return guardRc;
 
     IntelPerfMetricTool tool;
     if (op == "status") {
@@ -3009,9 +3038,34 @@ int runHedtTools(const std::vector<std::string> &args,
         R9CliLazyHardware lazyHw(factory);
         R9LiveTransportBundle bundle;
         R8LowLevelBus *busPtr = nullptr;
+        std::string detectedVendor;
+        bool nonIntelAutoDetected = false;
         if (needsLiveProbe) {
             const int acqRc = lazyHw.acquire(bundle, &err);
             if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+            const int vendorRc = r9RequireIntelLiveHost(bundle, &detectedVendor);
+            if (vendorRc != 0) {
+                nonIntelAutoDetected = true;
+                ctx.isAmd = true;
+                const std::string refusalMsg = detectedVendor.empty()
+                    ? std::string("Intel-only command refused on non-Intel host")
+                    : ("Intel-only command refused on non-Intel host (" + detectedVendor + ")");
+                const Fields data = {
+                    {"subcommand", quote("hedt-tools")},
+                    {"op", quote("launch-audit")},
+                    {"offline", boolean(false)},
+                    {"hardware_accessed", boolean(false)},
+                    {"action", quote(actionName)},
+                    {"allowed", boolean(false)},
+                    {"hidden_tier2", boolean(false)},
+                    {"target_panel", quote("")},
+                    {"warning_title", quote("Error")},
+                    {"warning_body", quote(refusalMsg)},
+                    {"cpu_vendor", quote(detectedVendor)},
+                    {"non_intel_auto_detected", boolean(nonIntelAutoDetected)}
+                };
+                return emitOpError(out, kD08Command, vendorRc, refusalMsg, data);
+            }
             busPtr = bundle.lowLevel.get();
         }
 
@@ -3041,6 +3095,7 @@ int runHedtTools(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
+    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "hedt-tools", out)) return guardRc;
 
     if (op == "voltage-skew") {
         const HedtVoltageSkewMode sm = (skewModeStr == "conservative")

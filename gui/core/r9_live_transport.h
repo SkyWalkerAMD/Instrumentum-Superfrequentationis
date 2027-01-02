@@ -9,6 +9,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <string>
 
 namespace octool { namespace core {
 
@@ -137,5 +138,13 @@ R9LiveTransportBundle makeR9LiveTransportBundle(
 // Returns true if already attached or discovered; returns false (with optional
 // `*errorOut` set to the discovery error, e.g. -ENODEV on non-AMD hosts) otherwise.
 bool ensureAmdFchSmb(R9LiveTransportBundle &bundle, int *errorOut = nullptr);
+
+// Upfront CPUID vendor check for Intel-only live commands/panels over a bundle.
+// Protects EC/SMBus/VRM-only Intel paths too while allowing lowLevel==nullptr mocks.
+inline int r9RequireIntelLiveHost(const R9LiveTransportBundle &bundle,
+                                  std::string *vendorOut = nullptr) {
+    if (vendorOut) vendorOut->clear();
+    return bundle.lowLevel ? r8RequireIntelCpu(*bundle.lowLevel, vendorOut) : 0;
+}
 
 } } // namespace octool::core

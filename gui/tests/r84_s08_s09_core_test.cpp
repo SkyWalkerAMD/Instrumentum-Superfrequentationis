@@ -72,6 +72,7 @@ public:
         return -ENOTSUP;
     }
     int msrRead(unsigned, std::uint32_t reg, std::uint64_t &out) override {
+        ++msrReads_;
         out = 0;
         if (reg == 0x150u) {
             if (msr150StickyBusy_) {
@@ -112,14 +113,34 @@ public:
         }
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        ++cpuidCalls_;
         CpuIdReply r;
+        if (cpuVendorMode_ == 1 && leaf == 0u) {
+            r.error = 0;
+            r.words[0] = 0x10u;
+            r.words[1] = 0x68747541u; // "Auth"
+            r.words[2] = 0x444d4163u; // "cAMD"
+            r.words[3] = 0x69746e65u; // "enti"
+            return r;
+        }
+        if (cpuVendorMode_ == 2 && leaf == 0u) {
+            r.error = 0;
+            r.words[0] = 0x10u;
+            r.words[1] = 0x756e6547u; // "Genu"
+            r.words[2] = 0x6c65746eu; // "ntel"
+            r.words[3] = 0x49656e69u; // "ineI"
+            return r;
+        }
         r.error = -ENOTSUP;
         return r;
     }
     R8Clock &clock() override { return clock_; }
 
     MockClock clock_;
+    int cpuVendorMode_ = 0; // 0: -ENOTSUP, 1: AuthenticAMD, 2: GenuineIntel
+    unsigned cpuidCalls_ = 0u;
+    unsigned msrReads_ = 0u;
     std::uint32_t domain0_ = 0x11223344u;
     std::uint32_t domain5_ = 0x55667788u;
     std::uint32_t domain2_ = 0x99aabbccu;
@@ -141,6 +162,7 @@ public:
     };
 
     int readEcRamByte(std::uint8_t bank, std::uint8_t offset, std::uint8_t &out) override {
+        ++reads_;
         if (forceReadErr_ != 0) return forceReadErr_;
         const std::uint16_t key = static_cast<std::uint16_t>((static_cast<std::uint16_t>(bank) << 8u) | offset);
         const auto it = ram_.find(key);
@@ -170,6 +192,7 @@ public:
     }
 
     int forceReadErr_ = 0;
+    unsigned reads_ = 0u;
     std::map<std::uint16_t, std::uint8_t> ram_;
     std::vector<WriteOp> writes_;
 };
@@ -1906,6 +1929,100 @@ void testGroup11UbsanGuardsAndRunBusyPolling() {
         const R84IntelVfSampleTrace trRep = ctlRep.runSamplePass();
         checkTrue(trRep.error == 0);
         checkTrue(busRep.clock_.now_ == 8000000u);
+    }
+
+    // 6. R15 Intel-only CPUID live guards: AuthenticAMD -> -ENODEV with 0 MSR/EC/sink ops!
+    {
+        class CountingPerCoreSink final : public R84HedtPerCoreSink {
+        public:
+            unsigned calls = 0u;
+            int throttleDown() override { ++calls; return 0; }
+            int enablePerCoreOverride() override { ++calls; return 0; }
+            int setPowerLimit() override { ++calls; return 0; }
+            int setIccMax() override { ++calls; return 0; }
+            int writeCoreVoltage(int, int, int) override { ++calls; return 0; }
+            int writeCoreRatio(int, int) override { ++calls; return 0; }
+            int writeCoreToAdapt(int) override { ++calls; return 0; }
+        };
+
+        // 6a. R84IntelVfController (ADL + pre-ADL, runSamplePass + plotCurve) on AuthenticAMD
+        MockLowLevelBus amdBus;
+        amdBus.cpuVendorMode_ = 1; // AuthenticAMD
+        MockEc amdEc;
+        amdEc.setByte(4u, 5u, 1u);
+        ScriptedSampler amdSampler(1210, 95);
+
+        R84IntelVfConfig adlCfg;
+        adlCfg.isAdl = true;
+        R84IntelVfController vfAdl(amdBus, &amdEc, amdSampler, adlCfg);
+        const R84IntelVfSampleTrace trAdl = vfAdl.runSamplePass();
+        checkTrue(trAdl.error == -ENODEV);
+        const R84IntelVfPlotResult plNonAvx = vfAdl.plotCurve(false);
+        checkTrue(plNonAvx.status.error == -ENODEV && plNonAvx.curve.empty());
+        const R84IntelVfPlotResult plAvx = vfAdl.plotCurve(true);
+        checkTrue(plAvx.status.error == -ENODEV && plAvx.curve.empty());
+
+        R84IntelVfConfig preCfg;
+        preCfg.isAdl = false;
+        preCfg.brandString = "Intel Core i9-10900K";
+        R84IntelVfController vfPre(amdBus, &amdEc, amdSampler, preCfg);
+        const R84IntelVfSampleTrace trPre = vfPre.runSamplePass();
+        checkTrue(trPre.error == -ENODEV);
+
+        checkTrue(amdBus.msrWrites_.empty());
+        checkTrue(amdBus.msrReads_ == 0u);
+        checkTrue(amdEc.writes_.empty());
+        checkTrue(amdEc.reads_ == 0u);
+        checkTrue(amdSampler.vidCalls_ == 0u && amdSampler.currCalls_ == 0u);
+        checkTrue(amdBus.clock_.calls_ == 0);
+
+        // 6b. R84HedtQueryController::runX2999 Mode 1 on AuthenticAMD -> -ENODEV, 0 MSR & 0 sink ops;
+        //     Offline Predict / CheckBios / getOutputs / checkVfs remain 100% functional!
+        StrictHedtCsvSource hedtCsv;
+        R84HedtQueryController hedtCtl(hedtCsv, &amdBus, R84S08S09Policy::SafeHardwareWrite);
+        CountingPerCoreSink sink;
+        hedtCtl.setPerCoreSink(&sink);
+        R84HedtQueryInputs hIn;
+        R84HedtX2999Context hCtx;
+        hCtx.coreVidsMv = {1100, 1120, 1140};
+        hCtx.ecRam45Actual = 0x10u;
+
+        const R84HedtX2999Result hWrite = hedtCtl.runX2999(
+            R84HedtX2999Mode::ReadAndSet, hIn, hCtx, true);
+        checkTrue(hWrite.status.error == -ENODEV);
+        checkTrue(hWrite.hwWritesPerformed == 0u && !hWrite.wroteMsr1Ad && !hWrite.wroteMsr1Ae);
+        checkTrue(sink.calls == 0u);
+        checkTrue(amdBus.msrWrites_.empty() && amdBus.msrReads_ == 0u);
+
+        // Offline paths untouched even when AMD bus is bound!
+        checkTrue(hedtCtl.getOutputs(hIn, hCtx.moboName).status.error == 0);
+        checkTrue(hedtCtl.checkVfs(hIn, hCtx.moboName).status.error == 0);
+        checkTrue(hedtCtl.runX2999(R84HedtX2999Mode::Predict, hIn, hCtx, false).status.error == 0);
+        checkTrue(hedtCtl.runX2999(R84HedtX2999Mode::CheckBios, hIn, hCtx, false).status.error == 0);
+
+        // 6c. R84IntelClientController::runGet on AuthenticAMD (with config.isAmd == false)
+        R84IntelClientConfig clCfg;
+        clCfg.isAmd = false;
+        clCfg.sampleCount = 10u;
+        R84IntelClientController clCtl(amdBus, amdSampler, clCfg);
+        const R84IntelClientGetResult clRes = clCtl.runGet();
+        checkTrue(clRes.status.error == -ENODEV);
+        checkTrue(clRes.amdRejected == true);
+        checkTrue(amdBus.msrWrites_.empty() && amdBus.msrReads_ == 0u);
+        checkTrue(amdSampler.vidCalls_ == 0u && amdBus.clock_.calls_ == 0);
+
+        // 6d. Positive check: GenuineIntel still succeeds across all 3 controllers
+        MockLowLevelBus intelBus;
+        intelBus.cpuVendorMode_ = 2; // GenuineIntel
+        MockEc intelEc;
+        intelEc.setByte(4u, 5u, 1u);
+        ScriptedSampler intelSampler(1210, 95);
+        R84IntelVfController vfIntel(intelBus, &intelEc, intelSampler, adlCfg);
+        checkTrue(vfIntel.runSamplePass().error == 0);
+        R84HedtQueryController hedtIntel(hedtCsv, &intelBus);
+        checkTrue(hedtIntel.runX2999(R84HedtX2999Mode::ReadAndSet, hIn, hCtx, true).status.error == 0);
+        R84IntelClientController clIntel(intelBus, intelSampler, clCfg);
+        checkTrue(clIntel.runGet().status.error == 0);
     }
 
     ++gScenarioGroups;
