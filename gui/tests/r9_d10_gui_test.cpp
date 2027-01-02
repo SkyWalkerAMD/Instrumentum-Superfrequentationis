@@ -69,7 +69,14 @@ public:
     std::vector<IoWriteRec> ioWrites;
     std::vector<std::uint32_t> cf9Writes;
     std::vector<MemWriteRec> memWrites;
+    unsigned memReadCount = 0u;
+    unsigned pci48ReadCount = 0u;
     unsigned msrWriteCount = 0u;
+
+    // AMD UMC SMN (0xe0/0xe4) simulator
+    std::uint32_t smnIndex = 0u;
+    std::map<std::uint32_t, std::uint32_t> smnRegs;
+    unsigned smnE4Writes = 0u;
 
     // Intel PCH SMBus + SPD5118 simulator @ 0xEFA0
     bool simPchSpd = false;
@@ -141,6 +148,7 @@ public:
     int memRead(std::uint64_t phys, int width, std::uint64_t &out) override {
         (void)width;
         ++totalOps;
+        ++memReadCount;
         if (simSagv && phys == sagvMchbar + 0x5DA4u) {
             out = 0x00000022ULL;
             return 0;
@@ -174,6 +182,14 @@ public:
                 std::uint16_t off, int width, std::uint32_t &out) override {
         (void)width;
         ++totalOps;
+        if (bus == 0u && dev == 0u && fn == 0u && (off == 0x48u || off == 0x4Cu)) {
+            ++pci48ReadCount;
+        }
+        if (bus == 0u && dev == 0u && fn == 0u && off == 0xE4u) {
+            const auto it = smnRegs.find(smnIndex);
+            out = (it != smnRegs.end()) ? it->second : 0xFFFFFFFFu;
+            return 0;
+        }
         const std::uint64_t key =
             (static_cast<std::uint64_t>(bus) << 24u) |
             (static_cast<std::uint64_t>(dev) << 19u) |
@@ -183,8 +199,15 @@ public:
         return 0;
     }
 
-    int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override {
+    int pciWrite(unsigned bus, unsigned dev, unsigned fn,
+                 std::uint16_t off, int width, std::uint32_t value) override {
+        (void)width;
         ++totalOps;
+        if (bus == 0u && dev == 0u && fn == 0u && off == 0xE0u) {
+            smnIndex = value;
+        } else if (bus == 0u && dev == 0u && fn == 0u && off == 0xE4u) {
+            ++smnE4Writes;
+        }
         return 0;
     }
 
@@ -1002,6 +1025,7 @@ private slots:
         const std::uint64_t mchbar = 0x00000002FEDC0000ULL;
         const std::uint64_t pciKey48 = 0x48u;
         const std::uint64_t pciKey4C = 0x4Cu;
+        ll->pci[0x00u] = 0x7D008086u; // Intel host bridge (vendor 0x8086)
         ll->pci[pciKey48] = static_cast<std::uint32_t>(mchbar & 0xFFFFFFFFULL) | 1u;
         ll->pci[pciKey4C] = static_cast<std::uint32_t>(mchbar >> 32u);
         ll->simSagv = true;
@@ -1172,6 +1196,164 @@ private slots:
         panel.setSuppressDialogs(true);
         if (hadEnv) qputenv("OCTOOL_SUPPRESS_DIALOGS", prevEnv);
         else qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
+    }
+
+    void amdUmcMemtimeAndIntelMchbarRefusal() {
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+
+        // Live 9950X3D2 PCI 0:0.0 (1022:14d8) + garbage AMD 0x48/0x4C that previously triggered ioremap WARN
+        ll->pci[0x00u] = 0x14D81022u;
+        ll->pci[0x48u] = 0x00000080u;
+        ll->pci[0x4Cu] = 0x00800000u;
+        for (unsigned bank = 0u; bank < 2u; ++bank) {
+            const std::uint32_t base = 0x50000u + bank * 0x100000u;
+            ll->smnRegs[base + 0x200u] = 0x00050c80u;
+            ll->smnRegs[base + 0x204u] = 0x26263a20u;
+            ll->smnRegs[base + 0x208u] = 0x0026009cu;
+            ll->smnRegs[base + 0x20Cu] = 0x18001008u;
+            ll->smnRegs[base + 0x210u] = 0x00000020u;
+            ll->smnRegs[base + 0x214u] = 0x0020081eu;
+            ll->smnRegs[base + 0x218u] = 0x00000060u;
+            ll->smnRegs[base + 0x230u] = 0x00c0ffffu;
+            ll->smnRegs[base + 0x260u] = 0x00c00138u;
+            ll->smnRegs[base + 0x264u] = 0x00c00138u;
+            ll->smnRegs[base + 0x268u] = 0x020003b0u; // slot 2: tRFC=944, tRFC2=512
+            ll->smnRegs[base + 0x2C8u] = 0x000001a0u; // tRFCsb=416
+        }
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, smb));
+        // Zero constructor I/O invariant
+        QCOMPARE(ll->totalOps, 0u);
+
+        // 1. Default Auto (index 0) on AMD host routes to AMD UMC with ZERO MMIO/PCI-0x48 reads!
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadFreqBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(panel.statusText().contains(QStringLiteral("6400 MT/s")));
+        QVERIFY(panel.statusText().contains(QStringLiteral("CL32-38-38-58")));
+        QCOMPARE(ll->memReadCount, 0u);
+        QCOMPARE(static_cast<int>(ll->memWrites.size()), 0);
+        QCOMPARE(ll->pci48ReadCount, 0u);
+        QCOMPARE(ll->smnE4Writes, 0u);
+
+        // Dedicated "Read AMD UMC Timings" button also works
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadAmdUmcBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(panel.findChild<QTableWidget *>(QStringLiteral("d10MemtimeTable"))->rowCount() >= 12);
+
+        // 2. P0 Intel MCHBAR / SAGV / OCMB / GNR reads MUST refuse cleanly on AMD host with ZERO MMIO/0x48!
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeResolveBarBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        panel.findChild<QPushButton *>(QStringLiteral("d10SagvReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        panel.findChild<QPushButton *>(QStringLiteral("d10TimingReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        panel.findChild<QPushButton *>(QStringLiteral("d10GnrTrainReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+
+        // Explicit NVL (index 3) and ARL (index 1) refused on AMD host too!
+        auto *genCombo = panel.findChild<QComboBox *>(QStringLiteral("d10MemtimeGenCombo"));
+        genCombo->setCurrentIndex(3); // NVL
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadFreqBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        genCombo->setCurrentIndex(1); // ARL
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadFreqBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QCOMPARE(ll->memReadCount, 0u);
+        QCOMPARE(static_cast<int>(ll->memWrites.size()), 0);
+        QCOMPARE(ll->pci48ReadCount, 0u);
+
+        // Explicit AMD UMC (index 4) write ops fail closed with -EOPNOTSUPP and zero bus ops
+        genCombo->setCurrentIndex(4);
+        const unsigned opsBeforeAmdWrite = ll->totalOps;
+        panel.findChild<QPushButton *>(QStringLiteral("d10SagvWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EOPNOTSUPP);
+        panel.findChild<QPushButton *>(QStringLiteral("d10TimingWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EOPNOTSUPP);
+        panel.findChild<QPushButton *>(QStringLiteral("d10TrdpdenWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EOPNOTSUPP);
+        QCOMPARE(ll->totalOps, opsBeforeAmdWrite);
+    }
+
+    void autoAddrAndDiscoverParity() {
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+
+        const Ddr5SpdImage synth = makeSyntheticDdr5Spd();
+        smb->simAmdSpd = true;
+        smb->amdSpdMr = synth.mrRegs;
+        smb->amdSpdNvm = synth.eeprom;
+        // Populate ONLY A2/B2 (0xA2/0xA6 SPD, 0x92/0x96 PMIC)
+        smb->presentAddrs.insert(0xA2u);
+        smb->presentAddrs.insert(0xA6u);
+        smb->presentAddrs.insert(0x92u);
+        smb->presentAddrs.insert(0x96u);
+        smb->setReg(0x92u, 0x3Cu, 0x8Au); // Richtek
+        smb->setReg(0x92u, 0x3Du, 0x8Cu);
+        smb->setReg(0x92u, 0x2Fu, 0x04u);
+        smb->setReg(0x92u, 0x2Bu, 0x42u);
+        smb->setReg(0x92u, 0x21u, 0x78u);
+        smb->setReg(0x92u, 0x25u, 0x78u);
+        smb->setReg(0x92u, 0x27u, 0x78u);
+        smb->setReg(0x92u, 0x33u, 0x00u);
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, smb));
+        QCOMPARE(smb->probeCount, 0u); // Zero constructor I/O
+
+        // 1. SPD Discover + Auto read + Auto write refusal
+        panel.findChild<QComboBox *>(QStringLiteral("d10SpdBusCombo"))->setCurrentIndex(2); // AMD SMBus
+        panel.findChild<QPushButton *>(QStringLiteral("d10SpdDiscoverBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        auto *spdCombo = panel.findChild<QComboBox *>(QStringLiteral("d10SpdAddrCombo"));
+        QCOMPARE(spdCombo->currentText(), QStringLiteral("0xA2"));
+        QVERIFY(panel.statusText().contains(QStringLiteral("0xA2, 0xA6")));
+
+        // Select Auto (last entry) and read -> auto-discovers 0xA2 and reads cleanly
+        spdCombo->setCurrentIndex(spdCombo->count() - 1);
+        panel.findChild<QPushButton *>(QStringLiteral("d10SpdReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(panel.statusText().contains(QStringLiteral("0xA2")));
+        // Write with Auto selected fails closed (-EINVAL)
+        panel.findChild<QPushButton *>(QStringLiteral("d10SpdWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EINVAL);
+
+        // 2. PMIC Discover + Auto read + Auto write refusal
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicDiscoverBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        auto *pmicCombo = panel.findChild<QComboBox *>(QStringLiteral("d10PmicAddrCombo"));
+        QCOMPARE(pmicCombo->currentText(), QStringLiteral("0x92"));
+        QVERIFY(panel.statusText().contains(QStringLiteral("0x92, 0x96")));
+
+        pmicCombo->setCurrentIndex(pmicCombo->count() - 1);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.lastPmicSettings().vendor, PmicVendor::Richtek);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EINVAL);
+
+        // 3. PMIC Raw Discover + Auto read + Auto write refusal
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicRawDiscoverBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        auto *rawCombo = panel.findChild<QComboBox *>(QStringLiteral("d10PmicRawAddrCombo"));
+        QCOMPARE(rawCombo->currentText(), QStringLiteral("0x92"));
+
+        rawCombo->setCurrentIndex(rawCombo->count() - 1);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicRawReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(panel.statusText().contains(QStringLiteral("0x92")));
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicRawWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EINVAL);
+
+        // 4. Empty bus with Auto fails cleanly with -ENXIO
+        smb->presentAddrs.clear();
+        panel.findChild<QPushButton *>(QStringLiteral("d10SpdReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENXIO);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENXIO);
+        panel.findChild<QPushButton *>(QStringLiteral("d10PmicRawReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENXIO);
     }
 };
 

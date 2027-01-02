@@ -23,6 +23,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -56,6 +57,7 @@ public:
     std::map<std::uint64_t, std::uint64_t> mem;
     std::map<std::uint64_t, std::uint64_t> msrs;
     std::map<std::uint32_t, std::uint32_t> pci;
+    std::function<CpuIdReply(unsigned, std::uint32_t, std::uint32_t)> cpuidFn;
     std::uint32_t lastSmnAddr = 0;
     std::vector<std::uint32_t> smnAddrLog;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> smnWriteLog;
@@ -136,7 +138,10 @@ public:
         msrs[msrKey(cpu, reg)] = value;
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply(); }
+    CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) override {
+        if (cpuidFn) return cpuidFn(cpu, leaf, subleaf);
+        return CpuIdReply();
+    }
     R8Clock &clock() override { return clk; }
 };
 
@@ -873,7 +878,8 @@ private slots:
         QCOMPARE(static_cast<std::uint32_t>((p0 >> 14) & 0xffu), static_cast<std::uint32_t>(201u)); // SVI3 (1250-245)/5
         QCOMPARE(p0 & UINT64_C(0x00000000ffc00000), UINT64_C(0x000000004ac00000)); // Idd preserved!
 
-        // Live R8LiveAmdSmuTransport via GUI: SVI3 VID encoding (201, NOT 1250) on opcode 0x28!
+        // Live R8LiveAmdSmuTransport via GUI on Shimada: SVI3 VID encoding (201, NOT 1250) on opcode 0x28
+        // routed to BIOS-SMU mailbox 0x03b10930 / 0x03b1097c / 0x03b109c4 (NOT RSMU 0x03b10924 / 0x03b10a40)!
         panel.setSmuTransport(std::shared_ptr<R8AmdSmuTransport>());
         h.bus->smnWriteLog.clear();
         panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfOneFreqSpin"))->setValue(5200);
@@ -884,14 +890,117 @@ private slots:
         bool sawEncodedVid201 = false;
         bool sawRawMv1250 = false;
         bool sawOp28 = false;
+        bool sawWrongRsmuOp28 = false;
         for (std::size_t i = 0; i < h.bus->smnWriteLog.size(); ++i) {
-            if (h.bus->smnWriteLog[i].first == 0x03b10a40u && h.bus->smnWriteLog[i].second == 201u) sawEncodedVid201 = true;
-            if (h.bus->smnWriteLog[i].first == 0x03b10a40u && h.bus->smnWriteLog[i].second == 1250u) sawRawMv1250 = true;
-            if (h.bus->smnWriteLog[i].first == 0x03b10924u && h.bus->smnWriteLog[i].second == 0x28u) sawOp28 = true;
+            if (h.bus->smnWriteLog[i].first == 0x03b109c4u && h.bus->smnWriteLog[i].second == 201u) sawEncodedVid201 = true;
+            if (h.bus->smnWriteLog[i].first == 0x03b109c4u && h.bus->smnWriteLog[i].second == 1250u) sawRawMv1250 = true;
+            if (h.bus->smnWriteLog[i].first == 0x03b10930u && h.bus->smnWriteLog[i].second == 0x28u) sawOp28 = true;
+            if (h.bus->smnWriteLog[i].first == 0x03b10924u && h.bus->smnWriteLog[i].second == 0x28u) sawWrongRsmuOp28 = true;
         }
         QVERIFY(sawEncodedVid201);
         QVERIFY(!sawRawMv1250);
         QVERIFY(sawOp28);
+        QVERIFY(!sawWrongRsmuOp28);
+    }
+
+    void r13Zen5DualX3dGuiParity() {
+        TestHarness h;
+        h.bus->pci[MockGuiLowLevelBus::pciKey(0u, 0u, 0u, 0x00u)] = 0x14d81022u; // Granite Ridge
+        const std::string brand = "AMD Ryzen 9 9950X3D2 16-Core Processor          ";
+        h.bus->cpuidFn = [brand](unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) -> CpuIdReply {
+            if (leaf == 0x00000000u) {
+                CpuIdReply r;
+                r.words[0] = 0x10u; r.words[1] = 0x68747541u; r.words[3] = 0x69746e65u; r.words[2] = 0x444d4163u;
+                return r;
+            }
+            if (leaf == 0x00000001u) {
+                CpuIdReply r; r.words[0] = 0x00b40f40u; r.words[1] = (cpu << 24); return r;
+            }
+            if (leaf == 0x80000000u) {
+                CpuIdReply r; r.words[0] = 0x80000028u; return r;
+            }
+            if (leaf >= 0x80000002u && leaf <= 0x80000004u) {
+                CpuIdReply r;
+                const unsigned idx = leaf - 0x80000002u;
+                for (unsigned w = 0; w < 4u; ++w) {
+                    const std::size_t off = static_cast<std::size_t>(idx * 16u + w * 4u);
+                    std::uint32_t word = 0u;
+                    for (unsigned b = 0; b < 4u; ++b) {
+                        const char ch = (off + b < brand.size()) ? brand[off + b] : '\0';
+                        word |= static_cast<std::uint32_t>(static_cast<unsigned char>(ch)) << (b * 8u);
+                    }
+                    r.words[w] = word;
+                }
+                return r;
+            }
+            if (leaf == 0x80000008u) {
+                CpuIdReply r; r.words[0] = 0x00003030u; r.words[2] = 15u; return r;
+            }
+            if (leaf == 0x8000001eu) {
+                CpuIdReply r; r.words[0] = cpu; r.words[1] = 0u; return r;
+            }
+            if (leaf == 0x8000001du) {
+                if (subleaf == 0u) { CpuIdReply r; r.words[0] = 1u | (1u << 5); return r; }
+                if (subleaf == 1u) { CpuIdReply r; r.words[0] = 2u | (1u << 5); return r; }
+                if (subleaf == 2u) { CpuIdReply r; r.words[0] = 3u | (2u << 5); return r; }
+                if (subleaf == 3u) {
+                    CpuIdReply r;
+                    r.words[0] = 115043u; r.words[1] = 62914623u; r.words[2] = 98303u; r.words[3] = 1u;
+                    return r;
+                }
+                return CpuIdReply();
+            }
+            return CpuIdReply();
+        };
+
+        R9D06AmdOcPanel panel(h.ctx);
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+
+        // 1. probePlatformLive preserves CPUID-detected 9950X3D2 topology & dual-V-Cache L3!
+        QVERIFY(panel.probePlatformLive());
+        QVERIFY(panel.platformContext().isGranite);
+        QVERIFY(!panel.platformContext().isRaphael);
+        QCOMPARE(panel.platformContext().logicalCpus, 16u);
+        QCOMPARE(panel.platformContext().physicalCores, 16u);
+        QCOMPARE(panel.platformContext().ccxCount, 2u);
+        QCOMPARE(panel.platformContext().l3PerCcdBytes, static_cast<std::uint64_t>(100663296u));
+        QCOMPARE(panel.platformContext().l3TotalBytes, static_cast<std::uint64_t>(201326592u));
+        QVERIFY(panel.platformContext().isX3d);
+        QVERIFY(panel.platformContext().isDualX3d);
+        QCOMPARE(QString::fromStdString(panel.platformContext().cpuBrand),
+                 QStringLiteral("AMD Ryzen 9 9950X3D2 16-Core Processor"));
+        QCOMPARE(panel.findChild<QSpinBox *>(QStringLiteral("r9D06DetectPhysicalCoresSpin"))->value(), 16);
+        QVERIFY(panel.statusText().contains(QStringLiteral("isGranite=true")));
+        QVERIFY(panel.statusText().contains(QStringLiteral("dualX3d=true")));
+        QVERIFY(panel.statusText().contains(QStringLiteral("192MiB")));
+
+        // 2. cfPStateVidSpin_ widened to 0..511 and writes 9-bit VID (bit 32 + bits [21:14])
+        auto *vidSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfPStateVidSpin"));
+        QVERIFY(vidSpin != nullptr);
+        QCOMPARE(vidSpin->maximum(), 511);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06DetectLogicalCpusSpin"))->setValue(1);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfPStateFidSpin"))->setValue(1100);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfPStateFreqMhzSpin"))->setValue(0);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfPStateVidMvSpin"))->setValue(0);
+        vidSpin->setValue(260); // 0x104
+        QVERIFY(panel.applyCpuFuncPState());
+        const std::uint64_t p0Msr = h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc0010064u)];
+        QCOMPARE(static_cast<std::uint32_t>((p0Msr >> 32) & 1u), 1u);
+        QCOMPARE(static_cast<std::uint32_t>((p0Msr >> 14) & 0xffu), 4u);
+
+        // 3. decodePercoreCppcOffline passes isZen5 (5500 MHz on 0x800000004ab3444c)
+        panel.findChild<QLineEdit *>(QStringLiteral("r9D06CppcP0MsrEdit"))->setText(QStringLiteral("0x800000004ab3444c"));
+        panel.findChild<QLineEdit *>(QStringLiteral("r9D06CppcReqMsrEdit"))->setText(QStringLiteral("0x0000ecec"));
+        QVERIFY(panel.decodePercoreCppcOffline());
+        QCOMPARE(panel.lastCppcState().p0FreqMhz, static_cast<std::uint32_t>(5500u));
+
+        // 4. sampleAmdVfMsrLive & decodeAndPlotAmdVfMsrOffline pass isZen5 (12-bit FID + 9-bit SVI3 VID)
+        h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc0010293u)] = UINT64_C(0x000000010000444c); // 5500 MHz @ 1530 mV
+        QVERIFY(panel.sampleAmdVfMsrLive());
+        QVERIFY(panel.statusText().contains(QStringLiteral("5500 MHz @ 1530 mV")));
+        panel.findChild<QLineEdit *>(QStringLiteral("r9D06AmdVfRawMsrEdit"))->setText(QStringLiteral("0x000000400032844c"));
+        QVERIFY(panel.decodeAndPlotAmdVfMsrOffline());
+        QVERIFY(panel.statusText().contains(QStringLiteral("5500 MHz @ 1255 mV")));
     }
 };
 

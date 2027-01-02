@@ -192,9 +192,24 @@ void shimadaCompatibility() {
     assert(!encodeShimadaAllCoreCurve(50,argument) && argument==50);
     assert(encodeGraniteAllCoreCurve(31,argument)==-ERANGE && !argument);
 }
+void granite9887WriteReject() {
+    for(unsigned version:{0x00625500u,0x00625700u}) {
+        Test t;t.fake->firmwareVersion=version;const auto out=t.set(-10);
+        assert(out.error==-ENOTSUP && out.before.firmwareValid && out.before.firmwareVersion==version);
+        assert(!out.writeAttempted && !out.accepted && !out.verified && !t.fake->settings);
+        assert(t.fake->messages==std::vector<std::uint32_t>{2});
+    }
+    Test drift;bool drifted=false;
+    drift.fake->afterRequest=[&] {
+        if(!drifted && drift.fake->argumentReads==3) { drifted=true;drift.fake->firmwareVersion=0x00625700u; }
+    };
+    const auto out=drift.set(-10);
+    assert(drifted && out.error==-ENOTSUP && !out.writeAttempted && !out.accepted && !out.verified && !drift.fake->settings);
+}
 }
 int main() {
     encodingAndGuards();identitiesAndVersions();acknowledgedCounts();completeCapabilityAndIdentityComparison();
     rejectionAndTimeout();partialTransportAndCancellation();closedTransport();shimadaCompatibility();
-    std::cout << "8 Granite all-core curve scenario groups passed\n";
+    granite9887WriteReject();
+    std::cout << "9 Granite all-core curve scenario groups passed\n";
 }

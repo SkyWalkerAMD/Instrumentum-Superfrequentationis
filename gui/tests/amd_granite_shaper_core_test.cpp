@@ -679,6 +679,52 @@ void offlineHostPair() {
         rejected(compareAmdCurveShaperHost(host, local));
     }
 }
+void granite9887ReadOnlyAndWriteReject() {
+    for(unsigned caps:{0u,4u,0x10000u,0x80000005u}) {
+        Test t;t.fake->firmwareVersion=0x00625700u;t.fake->capsRaw=caps;
+        const auto out=t.read();
+        assert(!out.error && out.valid && out.rawValid && out.raw==packed && out.counts==decoded);
+        assert(out.firmwareValid && out.firmwareVersion==0x00625700u && out.firmwareResponse==1);
+        assert(out.capabilities.valid && out.capabilities.raw==caps);
+        assert(out.capabilitiesAfter.valid && out.capabilitiesAfter.raw==caps);
+        assert((t.fake->messages==std::vector<std::uint32_t>{2,0x6f,0x84,0x6f,2}) && !t.fake->settings);
+    }
+    for(unsigned bad:{0x00625401u,0x00625500u,0x00625800u}) {
+        Test t;t.fake->firmwareVersion=bad;const auto out=t.read();unpublished(out);
+        assert(out.error==-ENOTSUP && out.firmwareValid && out.firmwareVersion==bad);
+        assert(t.fake->messages==std::vector<std::uint32_t>{2} && !t.fake->settings);
+    }
+    for(unsigned dir=0;dir<2;++dir) {
+        Test t;t.fake->firmwareVersion=dir?0x00625700u:0x00625400u;
+        bool drifted=false;
+        t.fake->afterRequest=[&] {
+            if(!drifted && t.fake->shaperReads==5) { drifted=true;t.fake->firmwareVersion=dir?0x00625400u:0x00625700u; }
+        };
+        const auto out=t.read();unpublished(out);
+        assert(drifted && out.error==-EAGAIN && !t.fake->settings);
+        assert((t.fake->messages==std::vector<std::uint32_t>{2,0x6f,0x84,0x6f,2}));
+    }
+    // Both mutating and no-op Curve Shaper writes must fail -ENOTSUP on 0x00625700u.
+    for(bool noop:{false,true}) {
+        WriteTest t;t.fake->firmwareVersion=0x00625700u;
+        const std::array<int,3> values=noop?std::array<int,3>{{0,10,30}}:requested;
+        const auto out=t.set(2,values);
+        assert(out.error==-ENOTSUP && out.before.firmwareValid && out.before.firmwareVersion==0x00625700u);
+        assert(!out.writeAttempted && !out.accepted && !out.verified && !out.unchanged);
+        assert(t.fake->messages==std::vector<std::uint32_t>{2} && !t.fake->settings && !t.fake->shaperWrites);
+    }
+    for(unsigned stage=0;stage<2;++stage) {
+        WriteTest t;bool drifted=false;
+        t.fake->afterRequest=[&] {
+            if(drifted)return;
+            if(stage==0 && t.fake->argumentReads==9) { drifted=true;t.fake->firmwareVersion=0x00625700u; }
+            if(stage==1 && t.fake->shaperWrites==1) { drifted=true;t.fake->firmwareVersion=0x00625700u; }
+        };
+        const auto out=t.set();
+        assert(drifted && out.error==-ENOTSUP && !out.verified);
+        assert(out.writeAttempted==(stage==1) && t.fake->shaperWrites==stage && t.fake->settings==stage);
+    }
+}
 }
 int main() {
     fixedAndAllSignedBytes();badTierNeverPublishes();identities();exactFirmware();savedCountsWithoutPboGate();
@@ -687,5 +733,6 @@ int main() {
     writeStateDrift();writeReadbackDifferences();writeRejectionAndLostAck();writeHalFaultBoundaries();
     writeCancellation();closedWriteTransport();
     offlineSaveAreaBounds();offlineSavedFeatureMask();offlineLocalImage();offlineHostPair();
-    std::cout << "24 Granite Curve Shaper scenario groups passed\n";
+    granite9887ReadOnlyAndWriteReject();
+    std::cout << "25 Granite Curve Shaper scenario groups passed\n";
 }

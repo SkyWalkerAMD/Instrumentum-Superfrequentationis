@@ -4,8 +4,9 @@
 #include <array>
 
 namespace octool { namespace core {
-// GraniteRidge is an explicit target for the separate, pinned Fmax service.
-// It has no generic BIOS SMU command allowlist.
+// GraniteRidge is an explicit read-only probe target (1Ah/44h, 1022:14d8,
+// RSMU 0x3b10524/0x3b10570/0x3b10a40) and target for the separate, pinned
+// PBO/Fmax/Curve Shaper services. It has no generic BIOS SMU command allowlist.
 enum class SmuProfile { None, Shimada, Phoenix, Gpt, GraniteRidge };
 struct SmuTarget {
     unsigned cpu = 0, bus = 0, device = 0, function = 0;

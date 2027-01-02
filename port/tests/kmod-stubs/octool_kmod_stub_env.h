@@ -113,6 +113,9 @@ typedef unsigned long vm_flags_t;
 #ifndef CONFIG_ACPI
 #define CONFIG_ACPI 1
 #endif
+#ifndef CONFIG_X86
+#define CONFIG_X86 1
+#endif
 
 #define container_of(ptr, type, member) \
 	((type *)((char *)(ptr) - offsetof(type, member)))
@@ -225,6 +228,11 @@ static inline bool IS_ERR(const void *ptr)
 	return (uintptr_t)ptr >= (uintptr_t)(-MAX_ERRNO);
 }
 
+/* CPU info double for x86 physical address width checks */
+struct cpuinfo_x86 {
+	u8 x86_phys_bits;
+};
+
 /* ---- Stub state controlled by kmod_stub_test.c -------------------------- */
 struct stub_state {
 	/* Capabilities & init/exit failure injection */
@@ -266,6 +274,7 @@ struct stub_state {
 	unsigned long wmb_saw_result;
 
 	/* CPU / MSR / CPUID / TSC */
+	struct cpuinfo_x86 boot_cpu;
 	unsigned int nr_cpus;
 	unsigned int online_mask;
 	int msr_err;
@@ -458,6 +467,7 @@ static inline void writeq(u64 v, volatile void __iomem *addr)
 }
 
 /* CPU / MSR / CPUID / TSC */
+#define boot_cpu_data (STUB.boot_cpu)
 #define nr_cpu_ids (STUB.nr_cpus)
 static inline bool cpu_online(unsigned int cpu)
 {

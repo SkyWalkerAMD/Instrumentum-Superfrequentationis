@@ -702,6 +702,7 @@ void testCatalogAndDispatchGuards() {
         {"r9-board-vrm"},
         {"r9-board-vrm", "bogus"},
         {"r9-board-vrm", "asusvrm", "--apply"},
+        {"r9-board-vrm", "asusvrm", "--amd", "--intel"},
         {"r9-board-vrm", "vclamp", "--amd", "--arl"},
         {"r9-board-vrm", "vclamp", "--co-mitigator-mv", "100"},
         {"r9-board-vrm", "vclamp", "--vmin-mv", "900", "--ceil-low-mv", "1200", "--apply"},
@@ -1602,6 +1603,26 @@ void testAmdAm5Asp2206AndFchSmb() {
         assertHas(out, "\"temp_c\":42");
     }
 
+    // 2b. Live ASP2206 Page 1 (VSOC) READ_POUT 0x1821 -> 16.5 W & 0x181C -> 14.0 W (NOT 264 W / 224 W!)
+    {
+        hw.setEcSmbWord(0x86u, 1u, 0x96u, 0x1821u);
+        const std::string out1821 = runCmd(hw, {"r9-vrm-monitor", "vrmread-am5", "--json"}, 0, calls);
+        assertHas(out1821, "\"ok\":true");
+        assertHas(out1821, "\"name\":\"VSOC\"");
+        assertHas(out1821, "\"pout_w\":16.5");
+        assertHas(out1821, "\"16.5w\"");
+
+        hw.setEcSmbWord(0x86u, 1u, 0x96u, 0x181cu);
+        const std::string out181c = runCmd(hw, {"r9-vrm-monitor", "vrmread-am5", "--json"}, 0, calls);
+        assertHas(out181c, "\"ok\":true");
+        assertHas(out181c, "\"name\":\"VSOC\"");
+        assertHas(out181c, "\"pout_w\":14");
+        assertHas(out181c, "\"14w\"");
+
+        // Restore 0xF050 (20 W) for subsequent sub-checks.
+        hw.setEcSmbWord(0x86u, 1u, 0x96u, 0xf050u);
+    }
+
     // 3. vrmread-am5 --json when FCH-SMB returns 0xFF (BusError): MUST still return VCore + VSOC cleanly!
     {
         hw.intelSmbIoCount = 0;
@@ -1661,7 +1682,8 @@ void testAmdAm5Asp2206AndFchSmb() {
         assertHas(outFree, "\"pout_w\":14");
     }
 
-    // 5. asusvrm on AMD AM5 auto-detects 0x0e (isNvl=false) and decodes VCore via R8Vrm2206::readVcore
+    // 5. asusvrm on AMD AM5 auto-detects 0x0e (isNvl=false), emits is_amd:true without --amd,
+    //    honors explicit --intel override on AMD host, and honors explicit --amd on Intel host!
     {
         hw.intelSmbIoCount = 0;
         const std::string out = runCmd(hw, {"r9-board-vrm", "asusvrm", "--json"}, 0, calls);
@@ -1669,7 +1691,32 @@ void testAmdAm5Asp2206AndFchSmb() {
         assert(hw.stopEcCount == hw.startEcCount);
         assertHas(out, "\"ok\":true");
         assertHas(out, "\"vrm_code\":\"0x0e\"");
+        assertHas(out, "\"is_amd\":true");
         assertHas(out, "\"vcore_mv\":1250");
+
+        // Explicit --intel overrides AMD PCI 0:0.0 auto-detection cleanly.
+        const std::string outIntelOverride = runCmd(hw, {
+            "r9-board-vrm", "asusvrm", "--intel", "--vrm-type", "vrm2206", "--json"
+        }, 0, calls);
+        assertHas(outIntelOverride, "\"ok\":true");
+        assertHas(outIntelOverride, "\"vrm_code\":\"0x0e\"");
+        assertHas(outIntelOverride, "\"is_amd\":false");
+        assertHas(outIntelOverride, "\"vcore_mv\":1250");
+
+        // On an Intel host (PCI 0:0.0 = 0x8086), default emits is_amd:false and explicit --amd emits is_amd:true.
+        hw.setPciReg(0u, 0u, 0u, 0x00u, 0x12348086u);
+        const std::string outIntelDefault = runCmd(hw, {
+            "r9-board-vrm", "asusvrm", "--vrm-type", "vrm2206", "--json"
+        }, 0, calls);
+        assertHas(outIntelDefault, "\"ok\":true");
+        assertHas(outIntelDefault, "\"is_amd\":false");
+
+        const std::string outAmdOverride = runCmd(hw, {
+            "r9-board-vrm", "asusvrm", "--amd", "--vrm-type", "vrm2206", "--json"
+        }, 0, calls);
+        assertHas(outAmdOverride, "\"ok\":true");
+        assertHas(outAmdOverride, "\"is_amd\":true");
+        hw.setPciReg(0u, 0u, 0u, 0x00u, 0x14d81022u);
     }
 
     ++gSuitesPassed;

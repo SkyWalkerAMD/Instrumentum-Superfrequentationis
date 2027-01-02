@@ -1989,17 +1989,23 @@ void testVrm2206() {
         assert(vrm.executionMode() == R8ExecutionMode::SafeHardwareWrite);
         env.ecStoppedAtOp.clear();
 
-        // Page 0 Pout: 0x0019 -> 50 W, plus high-bit mask check (0xe000 | 125 -> 250 W).
+        // Page 0 Pout: 0x0019 -> 50 W, live 0x1819 -> 50 W, plus high-bit mask check (0xe000 | 125 -> 250 W).
         assert(vrm.selectLoop(0u) == 0);
         assert(approxEqual(vrm.readWord(0x8bu).scaledValue, 1000.0));
         assert(approxEqual(vrm.readWord(0x8cu).scaledValue, 25.0));
         assert(approxEqual(vrm.readWord(0x96u).scaledValue, 50.0));
         assert(approxEqual(vrm.getPout(1u).scaledValue, 50.0));
         assert(approxEqual(vrm.readWord(0x8du).scaledValue, 64.0));
+        env.setReg16(0x86u, 0u, 0x96u, 0x1819u); // ASP2206 live Page 0 VCore (+3 header, mant=25 -> 50 W)
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 50.0));
         env.setReg16(0x86u, 0u, 0x96u, static_cast<std::uint16_t>(0xe000u | 125u));
         assert(approxEqual(vrm.readWord(0x96u).scaledValue, 250.0));
 
-        // Page 1 Pout: exp==0 (0x00E0 -> 14.0 W), and non-zero Linear11 exponents (0xE0E0 -> 14.0 W, 0xF064 -> 25.0 W).
+        // Page 1 Pout (SafeHardwareWrite):
+        //   - (raw & 0xf800) == 0x1800 -> (raw & 0x03ff) * 0.5 W (live 9950X3D2 0x1821 -> 16.5 W,
+        //     9950X 0x181C -> 14.0 W, 0x1c21 -> 16.5 W, 0x1800 -> 0.0 W);
+        //   - (raw & 0xf800) == 0x0000 -> (raw & 0x07ff) / 16.0 W (0x00E0 -> 14.0 W);
+        //   - negative-exponent Linear11 -> r8DecodeLinear11 (0xE0E0 -> 14.0 W, 0xF050 -> 20.0 W, 0xF064 -> 25.0 W).
         assert(vrm.selectLoop(1u) == 0);
         assert(approxEqual(vrm.readWord(0x8bu).scaledValue, 1250.0));
         assert(approxEqual(vrm.readWord(0x8cu).scaledValue, 30.0));
@@ -2007,9 +2013,23 @@ void testVrm2206() {
         assert(approxEqual(vrm.getPout(2u).scaledValue, 14.0));
         assert(approxEqual(vrm.readWord(0x8du).scaledValue, 57.5));
 
+        env.setReg16(0x86u, 1u, 0x96u, 0x1821u); // live 9950X3D2 VSOC: (0x21 = 33) * 0.5 = 16.5 W
+        const auto p1821 = vrm.readWord(0x96u);
+        assert(p1821.error == 0 && p1821.rawValue == 0x1821u && approxEqual(p1821.scaledValue, 16.5));
+        assert(approxEqual(vrm.getPout(2u).scaledValue, 16.5));
+        env.setReg16(0x86u, 1u, 0x96u, 0x181cu); // live 9950X VSOC: (0x1c = 28) * 0.5 = 14.0 W
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 14.0));
+        assert(approxEqual(vrm.getPout(2u).scaledValue, 14.0));
+        env.setReg16(0x86u, 1u, 0x96u, 0x1c21u); // bit 10 masked by 0x03ff -> 33 * 0.5 = 16.5 W
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 16.5));
+        env.setReg16(0x86u, 1u, 0x96u, 0x1800u); // zero mantissa -> 0.0 W
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 0.0));
+
         env.setReg16(0x86u, 1u, 0x96u, 0xe0e0u); // Linear11: exp=-4 (28), mant=224 -> 14.0 W
         assert(approxEqual(vrm.readWord(0x96u).scaledValue, 14.0));
         assert(approxEqual(vrm.getPout(2u).scaledValue, 14.0));
+        env.setReg16(0x86u, 1u, 0x96u, 0xf050u); // Linear11: exp=-2 (30), mant=80 -> 20.0 W
+        assert(approxEqual(vrm.readWord(0x96u).scaledValue, 20.0));
         env.setReg16(0x86u, 1u, 0x96u, static_cast<std::uint16_t>((30u << 11) | 100u)); // Linear11: 100 * 2^-2 = 25.0 W
         assert(approxEqual(vrm.readWord(0x96u).scaledValue, 25.0));
 
@@ -2095,10 +2115,18 @@ void testVrm2206() {
         assert(vrmRep.executionMode() == R8ExecutionMode::FaithfulElfReplay);
         env.ecStoppedAtOp.clear();
 
-        // Loop 0 POUT unchanged (50.0 W); Loop 1 POUT keeps exact ELF Linear11 (0x00E0 -> 224.0 W).
+        // Loop 0 POUT unchanged (50.0 W); Loop 1 POUT keeps exact ELF 0x3bac10 Linear11:
+        //   0x00E0 -> 224.0 W, 0x1821 -> 33 * 2^3 = 264.0 W, 0x181C -> 28 * 2^3 = 224.0 W.
         assert(vrmRep.selectLoop(0u) == 0);
         assert(approxEqual(vrmRep.readWord(0x96u).scaledValue, 50.0));
         assert(vrmRep.selectLoop(1u) == 0);
+        assert(approxEqual(vrmRep.readWord(0x96u).scaledValue, 224.0));
+        assert(approxEqual(vrmRep.getPout(2u).scaledValue, 224.0));
+
+        env.setReg16(0x86u, 1u, 0x96u, 0x1821u);
+        assert(approxEqual(vrmRep.readWord(0x96u).scaledValue, 264.0));
+        assert(approxEqual(vrmRep.getPout(2u).scaledValue, 264.0));
+        env.setReg16(0x86u, 1u, 0x96u, 0x181cu);
         assert(approxEqual(vrmRep.readWord(0x96u).scaledValue, 224.0));
         assert(approxEqual(vrmRep.getPout(2u).scaledValue, 224.0));
 

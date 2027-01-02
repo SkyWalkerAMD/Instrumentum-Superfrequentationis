@@ -322,97 +322,212 @@ private:
     core::R8EcSmbusTransport &smbus_;
 };
 
+bool isAmdHostPlatform(const core::R9LiveTransportBundle &bundle) {
+    if (!bundle.lowLevel) return false;
+    std::uint32_t idReg = 0u;
+    if (bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) {
+        return false;
+    }
+    const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+    return (vendor == 0x1022u || vendor == 0x1002u);
+}
+
+// Per ELF SIO::SIO (0x4c399f..0x4c3a33): auto-probe PCI 0:0.0 for AMD 1022:14B5 / 1022:14D8
+// (and AM5 Phoenix 1022:14E8) to enable the Nuvoton SIO AMD HWM/LDN-0x0B quirk automatically.
+bool detectAmdSioQuirk(core::R8LowLevelBus &bus) {
+    std::uint32_t idReg = 0u;
+    if (bus.pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) {
+        return false;
+    }
+    const std::uint16_t vid = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+    const std::uint16_t did = static_cast<std::uint16_t>((idReg >> 16u) & 0xFFFFu);
+    if (vid != 0x1022u || did == 0xFFFFu || did == 0x0000u) {
+        return false;
+    }
+    return (did == 0x14B5u || did == 0x14D8u || did == 0x14E8u);
+}
+
+enum class PchSmbBusKind {
+    Auto,
+    Amd,
+    AmdFchSmb,
+    Pch,
+    I2cDev
+};
+
+bool parsePchSmbBus(const std::string &raw, PchSmbBusKind &out) {
+    std::string low(raw);
+    for (std::size_t i = 0; i < low.size(); ++i) {
+        low[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(low[i])));
+    }
+    if (low == "auto") { out = PchSmbBusKind::Auto; return true; }
+    if (low == "amd") { out = PchSmbBusKind::Amd; return true; }
+    if (low == "amd-fch-smb" || low == "amd-fch" || low == "fchsmb" || low == "fch-smb") {
+        out = PchSmbBusKind::AmdFchSmb;
+        return true;
+    }
+    if (low == "pch" || low == "mbsmb" || low == "mb-smb" || low == "intel" || low == "smbus") {
+        out = PchSmbBusKind::Pch;
+        return true;
+    }
+    if (low == "i2c-dev" || low == "i2c") { out = PchSmbBusKind::I2cDev; return true; }
+    return false;
+}
+
 class LivePchSmbusAdapter final : public core::IR84PchSmbusTransport {
 public:
     LivePchSmbusAdapter(core::R8LowLevelBus &bus,
                         core::R8MbSmbTransport &mbSmb,
                         std::uint16_t ioBase)
-        : bus_(bus), mbSmb_(mbSmb), ioBase_(ioBase) {}
+        : bus_(&bus),
+          mbSmb_(&mbSmb),
+          smbus_(&mbSmb),
+          amdFch_(nullptr),
+          ioBase_(ioBase),
+          isIntelPch_(true) {}
+
+    LivePchSmbusAdapter(core::R8SmbusI2cTransport &smbus,
+                        core::R8AmdFchSmbTransport *amdFch,
+                        std::uint16_t ioBase)
+        : bus_(nullptr),
+          mbSmb_(nullptr),
+          smbus_(&smbus),
+          amdFch_(amdFch),
+          ioBase_(ioBase),
+          isIntelPch_(false) {}
 
     int scanValidAddresses(std::vector<std::uint8_t> &addrsOut) override {
         addrsOut.clear();
+        if (!smbus_) return -ENODEV;
         for (unsigned addr = 0x02u; addr <= 0xFEu; addr += 2u) {
-            if (mbSmb_.probeAddress(static_cast<std::uint8_t>(addr)) == core::R8BusProbeStatus::Hit) {
+            if (smbus_->probeAddress(static_cast<std::uint8_t>(addr)) == core::R8BusProbeStatus::Hit) {
                 addrsOut.push_back(static_cast<std::uint8_t>(addr));
             }
         }
         return 0;
     }
     int readByte(std::uint8_t addr, std::uint8_t cmd, std::uint8_t &out) override {
-        return mbSmb_.readByte(addr, cmd, out);
+        return smbus_ ? smbus_->readByte(addr, cmd, out) : -ENODEV;
     }
     int writeByte(std::uint8_t addr, std::uint8_t cmd, std::uint8_t val) override {
-        return mbSmb_.writeByte(addr, cmd, val);
+        return smbus_ ? smbus_->writeByte(addr, cmd, val) : -ENODEV;
     }
     int readWord(std::uint8_t addr, std::uint8_t cmd, std::uint16_t &out) override {
-        return mbSmb_.readWord(addr, cmd, out);
+        return smbus_ ? smbus_->readWord(addr, cmd, out) : -ENODEV;
     }
     int writeWord(std::uint8_t addr, std::uint8_t cmd, std::uint16_t val) override {
-        return mbSmb_.writeWord(addr, cmd, val);
+        return smbus_ ? smbus_->writeWord(addr, cmd, val) : -ENODEV;
     }
     int readBlock(std::uint8_t addr, std::uint8_t cmd, std::uint8_t count,
                   std::vector<std::uint8_t> &out) override {
         out.clear();
+        if (!smbus_) return -ENODEV;
         const std::size_t n = std::min<std::size_t>(count, 32u);
         if (n == 0u) return -EINVAL;
         std::uint8_t buf[32] = {};
-        const int rc = mbSmb_.readBlock(addr, &cmd, 1u, buf, n);
+        const int rc = smbus_->readBlock(addr, &cmd, 1u, buf, n);
         if (rc == 0) out.assign(buf, buf + n);
         return rc;
     }
     int writeBlock(std::uint8_t addr, std::uint8_t cmd,
                    const std::vector<std::uint8_t> &data, std::uint8_t count) override {
+        if (!smbus_) return -ENODEV;
         const std::size_t n = std::min<std::size_t>(std::min<std::size_t>(count, data.size()), 32u);
         if (n == 0u) return -EINVAL;
-        return mbSmb_.writeBlock(addr, &cmd, 1u, data.data(), n);
+        return smbus_->writeBlock(addr, &cmd, 1u, data.data(), n);
     }
     int readBlockProcess(std::uint8_t addr, std::uint8_t cmd,
                          const std::vector<std::uint8_t> &txData, std::uint8_t count,
                          std::vector<std::uint8_t> &rxOut) override {
-        return core::r84PchSmbusBlockProcess(bus_, endpoint(), addr, cmd, txData, count, rxOut);
+        rxOut.clear();
+        if (!isIntelPch_ || !bus_) return -EOPNOTSUPP;
+        return core::r84PchSmbusBlockProcess(*bus_, endpoint(), addr, cmd, txData, count, rxOut);
     }
     int writeBlockProcess(std::uint8_t addr, std::uint8_t cmd,
                           const std::vector<std::uint8_t> &txData, std::uint8_t count,
                           std::vector<std::uint8_t> &rxOut) override {
-        return core::r84PchSmbusBlockProcess(bus_, endpoint(), addr, cmd, txData, count, rxOut);
+        rxOut.clear();
+        if (!isIntelPch_ || !bus_) return -EOPNOTSUPP;
+        return core::r84PchSmbusBlockProcess(*bus_, endpoint(), addr, cmd, txData, count, rxOut);
     }
     int processCallRead(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                         std::uint16_t &readOut) override {
-        return core::r84PchSmbusProcessCall(bus_, endpoint(), addr, cmd, writeVal, readOut);
+        readOut = 0u;
+        if (!isIntelPch_ || !bus_) return -EOPNOTSUPP;
+        return core::r84PchSmbusProcessCall(*bus_, endpoint(), addr, cmd, writeVal, readOut);
     }
     int processCallWrite(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                          std::uint16_t &readOut) override {
-        return core::r84PchSmbusProcessCall(bus_, endpoint(), addr, cmd, writeVal, readOut);
+        readOut = 0u;
+        if (!isIntelPch_ || !bus_) return -EOPNOTSUPP;
+        return core::r84PchSmbusProcessCall(*bus_, endpoint(), addr, cmd, writeVal, readOut);
     }
     int quickRead(std::uint8_t addr) override {
-        return core::r84PchSmbusQuick(bus_, endpoint(), addr, true);
+        if (isIntelPch_ && bus_) {
+            return core::r84PchSmbusQuick(*bus_, endpoint(), addr, true);
+        }
+        if (!smbus_) return -ENODEV;
+        core::R8BusStatus diag;
+        const core::R8BusProbeStatus st = smbus_->probeAddress(addr, &diag);
+        if (st == core::R8BusProbeStatus::Hit) return 0;
+        if (st == core::R8BusProbeStatus::Miss) return -ENXIO;
+        return (diag.error != 0) ? diag.error : -EIO;
     }
     int quickWrite(std::uint8_t addr) override {
-        return core::r84PchSmbusQuick(bus_, endpoint(), addr, false);
+        if (isIntelPch_ && bus_) {
+            return core::r84PchSmbusQuick(*bus_, endpoint(), addr, false);
+        }
+        return -EOPNOTSUPP;
     }
     int receiveByte(std::uint8_t addr, std::uint8_t &out) override {
-        return core::r84PchSmbusReceiveByte(bus_, endpoint(), addr, out);
+        out = 0u;
+        if (isIntelPch_ && bus_) {
+            return core::r84PchSmbusReceiveByte(*bus_, endpoint(), addr, out);
+        }
+        if (amdFch_) {
+            return amdFch_->txRx(addr, nullptr, 0u, &out, 1u);
+        }
+        return -EOPNOTSUPP;
     }
     int sendByte(std::uint8_t addr, std::uint8_t cmd) override {
-        return core::r84PchSmbusSendByte(bus_, endpoint(), addr, cmd);
+        if (isIntelPch_ && bus_) {
+            return core::r84PchSmbusSendByte(*bus_, endpoint(), addr, cmd);
+        }
+        if (amdFch_) {
+            return amdFch_->txRx(addr, &cmd, 1u, nullptr, 0u);
+        }
+        return smbus_ ? smbus_->writeBlock(addr, &cmd, 1u, nullptr, 0u) : -ENODEV;
     }
     int i2cRead(std::uint8_t addr, std::uint8_t cmd, std::uint16_t len,
                 std::vector<std::uint8_t> &out) override {
-        return core::r84PchSmbusI2cReadBounded(bus_, ioBase_, addr, cmd, len, out);
+        out.clear();
+        if (isIntelPch_ && bus_) {
+            return core::r84PchSmbusI2cReadBounded(*bus_, ioBase_, addr, cmd, len, out);
+        }
+        if (!amdFch_ && smbus_) {
+            const std::uint8_t n = static_cast<std::uint8_t>(std::min<std::uint16_t>(len, 32u));
+            return readBlock(addr, cmd, n, out);
+        }
+        return -EOPNOTSUPP;
     }
 
 private:
     core::R84PchSmbusBusEndpoint endpoint() const {
         core::R84PchSmbusBusEndpoint ep;
-        ep.useMmio = (mbSmb_.config().accessMode == core::R8MbSmbAccessMode::Mmio);
+        if (mbSmb_) {
+            ep.useMmio = (mbSmb_->config().accessMode == core::R8MbSmbAccessMode::Mmio);
+            ep.mmioBase = mbSmb_->config().mmioBase;
+        }
         ep.ioBase = ioBase_;
-        ep.mmioBase = mbSmb_.config().mmioBase;
         return ep;
     }
 
-    core::R8LowLevelBus &bus_;
-    core::R8MbSmbTransport &mbSmb_;
+    core::R8LowLevelBus *bus_;
+    core::R8MbSmbTransport *mbSmb_;
+    core::R8SmbusI2cTransport *smbus_;
+    core::R8AmdFchSmbTransport *amdFch_;
     std::uint16_t ioBase_;
+    bool isIntelPch_;
 };
 
 class LiveLegacyVrmBackend final : public core::IR84LegacyVrmBackend {
@@ -921,7 +1036,7 @@ int handlePchSmb(const std::vector<std::string> &args,
     std::string err;
     const std::vector<std::string> flags = {"--json", "--apply", "--hex"};
     const std::vector<std::string> keys = {
-        "--capture", "--op", "--protocol", "--addr", "--cmd", "--count", "--value", "--data", "--io-base"
+        "--capture", "--op", "--bus", "--protocol", "--addr", "--cmd", "--count", "--value", "--data", "--io-base"
     };
     if (opts.parse(args, 2u, flags, keys, err) != 0) return emitUsageError(out, cmd, err);
     if (!opts.positionals().empty()) {
@@ -942,9 +1057,26 @@ int handlePchSmb(const std::vector<std::string> &args,
         return emitUsageError(out, cmd, err);
     }
 
+    const bool hasExplicitIoBase = opts.hasValue("--io-base");
+    PchSmbBusKind busKind = hasExplicitIoBase ? PchSmbBusKind::Pch : PchSmbBusKind::Auto;
+    if (opts.hasValue("--bus")) {
+        if (!parsePchSmbBus(opts.getString("--bus"), busKind)) {
+            return emitUsageError(
+                out, cmd,
+                "Invalid --bus for pchsmb (expected auto|amd|amd-fch-smb|pch|i2c-dev): " +
+                opts.getString("--bus"));
+        }
+    }
+    if (busKind == PchSmbBusKind::I2cDev && hasExplicitIoBase) {
+        return emitUsageError(out, cmd, "--io-base cannot be combined with --bus i2c-dev");
+    }
+
     std::uint64_t ioBase = core::R8MbSmbConfig::DefaultIoBase;
     if (!opts.getHex64("--io-base", ioBase, err, 0xFFFFu, false, core::R8MbSmbConfig::DefaultIoBase)) {
         return emitUsageError(out, cmd, err);
+    }
+    if (hasExplicitIoBase && (ioBase == 0u || ioBase > 0xFF00u)) {
+        return emitUsageError(out, cmd, "Invalid --io-base: out of valid 16-bit I/O window");
     }
 
     core::R84PchSmbusProtocol proto = core::R84PchSmbusProtocol::Byte;
@@ -970,13 +1102,68 @@ int handlePchSmb(const std::vector<std::string> &args,
 
     core::R9LiveTransportConfig cfg;
     cfg.mbSmbConfig.ioBase = static_cast<std::uint16_t>(ioBase);
+    if (hasExplicitIoBase && (busKind == PchSmbBusKind::Amd || busKind == PchSmbBusKind::AmdFchSmb)) {
+        cfg.amdFchSmbConfig.ioBase = static_cast<std::uint16_t>(ioBase);
+        cfg.enableAmdFchSmb = true;
+    }
+
     R9CliLazyHardware hw(factory, cfg);
     core::R9LiveTransportBundle bundle;
-    const int acqRc = hw.acquire(bundle, &err);
-    if (acqRc != 0) return emitOpError(out, cmd, acqRc, err);
+    std::unique_ptr<LivePchSmbusAdapter> adapter;
+    std::string resolvedBus = "pch";
+    std::uint16_t resolvedIoBase = static_cast<std::uint16_t>(ioBase);
 
-    LivePchSmbusAdapter adapter(*bundle.lowLevel, *bundle.mbSmbConcrete, static_cast<std::uint16_t>(ioBase));
-    core::R84PchSmbusController ctrl(adapter);
+    if (busKind == PchSmbBusKind::I2cDev) {
+        bundle.clock.reset(new core::R8SystemClock());
+        hw.attachOsDevicesOnly(bundle);
+        resolvedBus = "i2c-dev";
+        resolvedIoBase = 0u;
+        if (!bundle.i2cDev) {
+            return emitOpError(out, cmd, -EOPNOTSUPP,
+                               "Linux /dev/i2c-N transport is unavailable on this platform", {
+                                   {"subcommand", quote("pchsmb")},
+                                   {"op", quote(op)},
+                                   {"bus", quote(resolvedBus)},
+                                   {"offline", boolean(false)},
+                                   {"hardware_accessed", boolean(false)}
+                               });
+        }
+        adapter.reset(new LivePchSmbusAdapter(*bundle.i2cDev, nullptr, 0u));
+    } else {
+        const int acqRc = hw.acquire(bundle, &err);
+        if (acqRc != 0) return emitOpError(out, cmd, acqRc, err);
+
+        const bool useAmdFch =
+            (busKind == PchSmbBusKind::Amd || busKind == PchSmbBusKind::AmdFchSmb) ||
+            (busKind == PchSmbBusKind::Auto && isAmdHostPlatform(bundle));
+
+        if (useAmdFch) {
+            resolvedBus = "amd-fch-smb";
+            int fchErr = 0;
+            if (!bundle.amdFchSmb && !core::ensureAmdFchSmb(bundle, &fchErr)) {
+                return emitOpError(out, cmd, (fchErr != 0) ? fchErr : -ENODEV,
+                                   "AMD FCH SMBus controller not detected", {
+                                       {"subcommand", quote("pchsmb")},
+                                       {"op", quote(op)},
+                                       {"bus", quote(resolvedBus)},
+                                       {"offline", boolean(false)},
+                                       {"hardware_accessed", boolean(true)}
+                                   });
+            }
+            resolvedIoBase = bundle.amdFchSmbConcrete
+                                 ? bundle.amdFchSmbConcrete->config().ioBase
+                                 : core::R8AmdFchSmbConfig::DefaultIoBase;
+            adapter.reset(new LivePchSmbusAdapter(
+                *bundle.amdFchSmb, bundle.amdFchSmbConcrete.get(), resolvedIoBase));
+        } else {
+            resolvedBus = "pch";
+            resolvedIoBase = static_cast<std::uint16_t>(ioBase);
+            adapter.reset(new LivePchSmbusAdapter(
+                *bundle.lowLevel, *bundle.mbSmbConcrete, resolvedIoBase));
+        }
+    }
+
+    core::R84PchSmbusController ctrl(*adapter);
     for (std::size_t i = 0; i < blockBytes.size(); ++i) {
         (void)ctrl.setBlockByte(static_cast<int>(i), blockBytes[i]);
     }
@@ -988,7 +1175,8 @@ int handlePchSmb(const std::vector<std::string> &args,
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("pchsmb")},
             {"op", quote("scan")},
-            {"io_base", quote(r9HexString(ioBase, 2u))},
+            {"bus", quote(resolvedBus)},
+            {"io_base", quote(r9HexString(resolvedIoBase, 2u))},
             {"addresses", bytesToHexArrayJson(addrs)},
             {"count", number(static_cast<double>(addrs.size()))},
             {"offline", boolean(false)},
@@ -1007,6 +1195,8 @@ int handlePchSmb(const std::vector<std::string> &args,
         return emitOpError(out, cmd, res.error, res.statusText, {
             {"subcommand", quote("pchsmb")},
             {"op", quote(op)},
+            {"bus", quote(resolvedBus)},
+            {"io_base", quote(r9HexString(resolvedIoBase, 2u))},
             {"executed_ops", stringsToJsonArray(res.executedOps)},
             {"status_text", quote(res.statusText)},
             {"offline", boolean(false)},
@@ -1016,7 +1206,8 @@ int handlePchSmb(const std::vector<std::string> &args,
     return r9EmitEnvelope(out, cmd, 0, 0, "", {
         {"subcommand", quote("pchsmb")},
         {"op", quote(op)},
-        {"io_base", quote(r9HexString(ioBase, 2u))},
+        {"bus", quote(resolvedBus)},
+        {"io_base", quote(r9HexString(resolvedIoBase, 2u))},
         {"addr", quote(r9HexString(addr, 1u))},
         {"cmd", quote(r9HexString(regCmd, 1u))},
         {"value", number(static_cast<double>(res.value))},
@@ -1037,7 +1228,8 @@ int handleNctSio(const std::vector<std::string> &args,
     R9CliOptions opts;
     std::string err;
     const std::vector<std::string> flags = {
-        "--json", "--apply", "--nvl", "--ec-present", "--koop", "--asus", "--amd-quirk", "--skip-gate"
+        "--json", "--apply", "--nvl", "--ec-present", "--koop", "--asus",
+        "--amd-quirk", "--no-amd-quirk", "--skip-gate"
     };
     const std::vector<std::string> keys = {
         "--capture", "--op", "--ldn", "--bank", "--reg", "--offset", "--addr", "--proto", "--value"
@@ -1045,6 +1237,9 @@ int handleNctSio(const std::vector<std::string> &args,
     if (opts.parse(args, 2u, flags, keys, err) != 0) return emitUsageError(out, cmd, err);
     if (!opts.positionals().empty()) {
         return emitUsageError(out, cmd, "Unexpected positional argument: " + opts.positionals().front());
+    }
+    if (opts.hasFlag("--amd-quirk") && opts.hasFlag("--no-amd-quirk")) {
+        return emitUsageError(out, cmd, "Conflicting options: --amd-quirk and --no-amd-quirk");
     }
     if (opts.hasValue("--capture")) {
         if (opts.hasFlag("--apply")) {
@@ -1122,8 +1317,12 @@ int handleNctSio(const std::vector<std::string> &args,
     const int acqRc = hw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, cmd, acqRc, err);
 
+    const bool amdQuirkAuto = detectAmdSioQuirk(*bundle.lowLevel);
+    const bool amdQuirk = opts.hasFlag("--no-amd-quirk")
+                              ? false
+                              : (opts.hasFlag("--amd-quirk") ? true : amdQuirkAuto);
     core::R84SioLowLevelTransport sio(*bundle.lowLevel);
-    const int initRc = sio.initialize(opts.hasFlag("--amd-quirk"));
+    const int initRc = sio.initialize(amdQuirk);
     if (initRc != 0) return emitOpError(out, cmd, initRc, "SIO initialization failed");
 
     core::R84NctSioController ctrl(sio, bundle.ec.get());
@@ -1135,6 +1334,8 @@ int handleNctSio(const std::vector<std::string> &args,
             {"subcommand", quote("nct-sio")},
             {"op", quote("gate")},
             {"supported", boolean(true)},
+            {"amd_quirk", boolean(amdQuirk)},
+            {"amd_quirk_auto_detected", boolean(amdQuirkAuto)},
             {"hwm_base", quote(r9HexString(sio.hwmBase(), 2u))},
             {"smb_base", quote(r9HexString(sio.smbBase(), 2u))},
             {"offline", boolean(false)},
@@ -1176,6 +1377,8 @@ int handleNctSio(const std::vector<std::string> &args,
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("nct-sio")},
             {"op", quote("poll")},
+            {"amd_quirk", boolean(amdQuirk)},
+            {"amd_quirk_auto_detected", boolean(amdQuirkAuto)},
             {"smb_base", quote(snap.smbBaseHex)},
             {"voltages", array(volts)},
             {"temps", array(temps)},
@@ -1191,6 +1394,8 @@ int handleNctSio(const std::vector<std::string> &args,
         if (rc != 0) return emitOpError(out, cmd, rc, r9ErrnoMessage(rc));
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("nct-sio")}, {"op", quote(op)},
+            {"amd_quirk", boolean(amdQuirk)},
+            {"amd_quirk_auto_detected", boolean(amdQuirkAuto)},
             {"ldn", quote(r9HexString(ldn, 1u))}, {"reg", quote(r9HexString(reg, 1u))},
             {"value", number(static_cast<double>(outByte))},
             {"value_hex", quote(r9HexString(outByte, 1u))},
@@ -1203,6 +1408,8 @@ int handleNctSio(const std::vector<std::string> &args,
         if (rc != 0) return emitOpError(out, cmd, rc, r9ErrnoMessage(rc));
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("nct-sio")}, {"op", quote(op)},
+            {"amd_quirk", boolean(amdQuirk)},
+            {"amd_quirk_auto_detected", boolean(amdQuirkAuto)},
             {"ldn", quote(r9HexString(ldn, 1u))}, {"reg", quote(r9HexString(reg, 1u))},
             {"value_hex", quote(r9HexString(value, 1u))},
             {"offline", boolean(false)}, {"hardware_accessed", boolean(true)}
@@ -1214,6 +1421,8 @@ int handleNctSio(const std::vector<std::string> &args,
         if (rc != 0) return emitOpError(out, cmd, rc, r9ErrnoMessage(rc));
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("nct-sio")}, {"op", quote(op)},
+            {"amd_quirk", boolean(amdQuirk)},
+            {"amd_quirk_auto_detected", boolean(amdQuirkAuto)},
             {"bank", number(static_cast<double>(bank))}, {"reg", quote(r9HexString(reg, 1u))},
             {"value", number(static_cast<double>(outByte))},
             {"value_hex", quote(r9HexString(outByte, 1u))},
@@ -1226,6 +1435,8 @@ int handleNctSio(const std::vector<std::string> &args,
         if (rc != 0) return emitOpError(out, cmd, rc, r9ErrnoMessage(rc));
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("nct-sio")}, {"op", quote(op)},
+            {"amd_quirk", boolean(amdQuirk)},
+            {"amd_quirk_auto_detected", boolean(amdQuirkAuto)},
             {"bank", number(static_cast<double>(bank))}, {"reg", quote(r9HexString(reg, 1u))},
             {"value_hex", quote(r9HexString(value, 1u))},
             {"offline", boolean(false)}, {"hardware_accessed", boolean(true)}
@@ -1237,6 +1448,8 @@ int handleNctSio(const std::vector<std::string> &args,
         if (rc != 0) return emitOpError(out, cmd, rc, r9ErrnoMessage(rc));
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("nct-sio")}, {"op", quote(op)},
+            {"amd_quirk", boolean(amdQuirk)},
+            {"amd_quirk_auto_detected", boolean(amdQuirkAuto)},
             {"offset", quote(r9HexString(offset, 1u))},
             {"value", number(static_cast<double>(outByte))},
             {"value_hex", quote(r9HexString(outByte, 1u))},
@@ -1248,6 +1461,8 @@ int handleNctSio(const std::vector<std::string> &args,
         if (rc != 0) return emitOpError(out, cmd, rc, r9ErrnoMessage(rc));
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("nct-sio")}, {"op", quote(op)},
+            {"amd_quirk", boolean(amdQuirk)},
+            {"amd_quirk_auto_detected", boolean(amdQuirkAuto)},
             {"offset", quote(r9HexString(offset, 1u))},
             {"value_hex", quote(r9HexString(value, 1u))},
             {"offline", boolean(false)}, {"hardware_accessed", boolean(true)}
@@ -1261,6 +1476,8 @@ int handleNctSio(const std::vector<std::string> &args,
         if (rc != 0) return emitOpError(out, cmd, rc, msg);
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("nct-sio")}, {"op", quote(op)},
+            {"amd_quirk", boolean(amdQuirk)},
+            {"amd_quirk_auto_detected", boolean(amdQuirkAuto)},
             {"addr", quote(r9HexString(addr, 1u))}, {"reg", quote(r9HexString(reg, 1u))},
             {"value", number(static_cast<double>(outVal))},
             {"value_hex", quote(r9HexString(outVal))},
@@ -1275,6 +1492,8 @@ int handleNctSio(const std::vector<std::string> &args,
         if (rc != 0) return emitOpError(out, cmd, rc, msg);
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("nct-sio")}, {"op", quote(op)},
+            {"amd_quirk", boolean(amdQuirk)},
+            {"amd_quirk_auto_detected", boolean(amdQuirkAuto)},
             {"addr", quote(r9HexString(addr, 1u))}, {"reg", quote(r9HexString(reg, 1u))},
             {"value_hex", quote(r9HexString(value))},
             {"offline", boolean(false)}, {"hardware_accessed", boolean(true)}
@@ -1285,6 +1504,8 @@ int handleNctSio(const std::vector<std::string> &args,
     if (rc != 0) return emitOpError(out, cmd, rc, r9ErrnoMessage(rc));
     return r9EmitEnvelope(out, cmd, 0, 0, "", {
         {"subcommand", quote("nct-sio")}, {"op", quote("smb-scan")},
+        {"amd_quirk", boolean(amdQuirk)},
+        {"amd_quirk_auto_detected", boolean(amdQuirkAuto)},
         {"addresses", bytesToHexArrayJson(addrs)},
         {"count", number(static_cast<double>(addrs.size()))},
         {"offline", boolean(false)}, {"hardware_accessed", boolean(true)}
@@ -3237,6 +3458,7 @@ const char *r9D05HelpAppendix() {
            "                bios-cap|legacy-vrm|mps2971|usb-osc|osc-clamp|get-ac-ll|\n"
            "                slipstream-ec> [OPTIONS] [--capture FILE] [--apply] [--json]\n"
            "                                   Engineering bus/SIO/PECI/SB-RMI/OSC tools (--apply required for writes;\n"
+           "                                   pchsmb: --bus auto|amd|amd-fch-smb|pch|i2c-dev; nct-sio: auto AMD quirk / --no-amd-quirk;\n"
            "                                   osc-clamp default margins: 3.0 C / 20.0 mV, 0 allowed; --replay for ELF trunc)\n"
            "  r9-flashec <status|inspect|patch-offline> [OPTIONS] [--json]\n"
            "                                   Offline EC ROM inspection/patching ONLY (live flash permanently -EPERM)\n";

@@ -2278,8 +2278,14 @@ DimmFlexStopReport DimmFlexWorkerCoordinator::stopAndWaitBounded(R8Clock &clock,
 
 int resolveIntelMchbar(R8LowLevelBus &bus, bool isNvl, std::uint64_t &mchbarOut) {
     mchbarOut = 0u;
+    std::uint32_t pciId = 0u;
+    int rc = bus.pciRead(0u, 0u, 0u, 0x00u, 4, pciId);
+    if (rc != 0) return rc;
+    if (pciId == 0xFFFFFFFFu || static_cast<std::uint16_t>(pciId & 0xFFFFu) != 0x8086u) {
+        return -ENODEV;
+    }
     std::uint32_t lo = 0u;
-    int rc = bus.pciRead(0u, 0u, 0u, 0x48u, 4, lo);
+    rc = bus.pciRead(0u, 0u, 0u, 0x48u, 4, lo);
     if (rc != 0) return rc;
     if (lo == 0xFFFFFFFFu) return -ENODEV;
     std::uint64_t base = static_cast<std::uint64_t>(lo & ~1u);

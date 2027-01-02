@@ -64,6 +64,13 @@ std::string command(HardwareBackend &device, const std::vector<std::string> &arg
     if (emit) std::cout << out.str();
     return out.str();
 }
+std::string runSilent(HardwareBackend &device, const std::vector<std::string> &args, int expected) {
+    std::ostringstream out;
+    const int code = run(args, out, [&] { return std::unique_ptr<HardwareBackend>(new Borrowed(device)); });
+    if (code != expected) std::cerr << out.str();
+    assert(code == expected);
+    return out.str();
+}
 
 void l3TopologyCommands() {
     for(unsigned mode=0;mode<4;++mode) {
@@ -3154,6 +3161,84 @@ void graniteCurveShaperWriteInvalidBeforeOpen() {
         assert(run(args,out,[&]{++opened;return std::unique_ptr<HardwareBackend>(new AmdPboFixture);})==2 && !opened);
     }
 }
+void granite9887AndSmuProbeCommands() {
+    // 1. amd-smu-probe --profile granite-ridge (read-only) + strict rejection of amd-smu-read/send.
+    {
+        AmdPboFixture d; d.useGraniteFmax();
+        const auto text = runSilent(d, {"amd-smu-probe", "--cpu", "130", "--profile", "granite-ridge"}, 0);
+        assert(text.find("\"profile\":\"granite-ridge\"") != std::string::npos);
+        assert(text.find("\"pci_identity\":\"0x14d81022\"") != std::string::npos);
+        assert(!d.commands && !d.settings);
+        for (const auto &req : d.requests) assert(!req.write);
+    }
+    {
+        AmdPboFixture wrongModel; wrongModel.useGraniteFmax(); wrongModel.model = 0x08;
+        const auto text = runSilent(wrongModel, {"amd-smu-probe", "--cpu", "130", "--profile", "granite-ridge"}, 3);
+        assert(text.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && wrongModel.requests.empty());
+    }
+    {
+        AmdPboFixture wrongPci; wrongPci.useGraniteFmax(); wrongPci.pciId = 0x153a1022u;
+        const auto text = runSilent(wrongPci, {"amd-smu-probe", "--cpu", "130", "--profile", "granite-ridge"}, 3);
+        assert(text.find("\"error\":" + std::to_string(-ENODEV)) != std::string::npos && !wrongPci.settings);
+    }
+    for (const auto &args : std::vector<std::vector<std::string>>{
+        {"amd-smu-read", "--cpu", "0", "--profile", "granite-ridge", "--message", "2"},
+        {"amd-smu-send", "--cpu", "0", "--profile", "granite-ridge", "--message", "2", "--arg0", "0", "--apply"},
+        {"amd-smu-probe", "--cpu", "0", "--profile", "granite-ridge", "--device", "32"}}) {
+        unsigned opened = 0; std::ostringstream out;
+        assert(run(args, out, [&] { ++opened; return std::unique_ptr<HardwareBackend>(new AmdPboFixture); }) == 2 && !opened);
+    }
+    // 2. Granite Ridge SMU 98.87.0 (0x00625700) read-only unlock for all 4 query commands.
+    {
+        AmdPboFixture d; d.useGraniteLimits(); d.firmwareVersion = 0x00625700u; d.capsRaw = 7;
+        const auto text = runSilent(d, {"amd-pbo-capabilities", "--cpu", "130", "--platform", "granite-ridge"}, 0);
+        assert(text.find("\"firmware_version\":\"0x00625700\"") != std::string::npos);
+        assert(text.find("\"capabilities_raw\":\"0x00000007\"") != std::string::npos);
+        assert(text.find("\"limit_commands_available\":false") != std::string::npos);
+        assert(text.find("\"fmax_command_available\":false") != std::string::npos);
+        assert(text.find("\"all_core_curve_command_available\":false") != std::string::npos);
+        assert((d.messages == std::vector<std::uint32_t>{2, 0x6f, 2}) && !d.settings);
+    }
+    {
+        AmdPboFixture d; d.useGraniteFmax(); d.firmwareVersion = 0x00625700u; d.fmaxMHz = 5500;
+        const auto text = runSilent(d, {"amd-pbo-fmax-read", "--cpu", "130", "--platform", "granite-ridge"}, 0);
+        assert(text.find("\"firmware_version\":\"0x00625700\"") != std::string::npos);
+        assert(text.find("\"current_fmax_mhz\":5500") != std::string::npos);
+        assert((d.messages == std::vector<std::uint32_t>{2, 0x6f, 0x6e, 2}) && !d.settings);
+    }
+    {
+        AmdPboFixture d; d.useGraniteScalar(); d.firmwareVersion = 0x00625700u; d.capsRaw = 4; d.scalarRaw = 0x3f800000u;
+        const auto text = runSilent(d, {"amd-pbo-scalar-read", "--cpu", "130", "--platform", "granite-ridge"}, 0);
+        assert(text.find("\"firmware_version\":\"0x00625700\"") != std::string::npos);
+        assert(text.find("\"write_available\":false") != std::string::npos);
+        assert((d.messages == std::vector<std::uint32_t>{2, 0x6f, 0x6d, 0x6f, 2}) && !d.settings);
+    }
+    {
+        AmdPboFixture d; d.useGraniteShaper(); d.firmwareVersion = 0x00625700u; d.capsRaw = 7; d.shaperWords = {{0, 1, 2, 3, 4}};
+        const auto text = runSilent(d, {"amd-curve-shaper-read", "--cpu", "130", "--platform", "granite-ridge"}, 0);
+        assert(text.find("\"firmware_version\":\"0x00625700\"") != std::string::npos);
+        assert(text.find("\"write_ready\":false") != std::string::npos);
+        assert((d.messages == std::vector<std::uint32_t>{2, 0x6f, 0x84, 0x6f, 2}) && !d.settings);
+    }
+    // 3. All 6 Granite Ridge write commands remain strictly rejected (-ENOTSUP) on 0x00625700.
+    const std::vector<std::vector<std::string>> writes = {
+        {"amd-pbo-fmax-set", "--cpu", "130", "--platform", "granite-ridge", "--mhz", "5000", "--expect-mhz", "5500", "--expect-caps", "4", "--apply"},
+        {"amd-pbo-scalar-set", "--cpu", "130", "--platform", "granite-ridge", "--scalar", "5", "--expect-raw", "0x3f800000", "--expect-caps", "4", "--apply"},
+        {"amd-pbo-limit-set", "--cpu", "130", "--platform", "granite-ridge", "--limit", "ppt", "--value", "350", "--expect-caps", "2", "--apply"},
+        {"amd-oc-mode-set", "--cpu", "130", "--platform", "granite-ridge", "--enabled", "1", "--expect-caps", "7", "--apply"},
+        {"amd-curve-all-set", "--cpu", "130", "--platform", "granite-ridge", "--margin", "-10", "--expect-caps", "4", "--apply"},
+        {"amd-curve-shaper-set", "--cpu", "130", "--platform", "granite-ridge", "--tier", "2", "--counts", "-50,0,30", "--expect-words", "0,1,2,3,4", "--expect-caps", "7", "--apply"},
+    };
+    for (std::size_t i = 0; i < writes.size(); ++i) {
+        AmdPboFixture d;
+        d.useGraniteFmax(); d.useGraniteScalar(); d.useGraniteLimits(); d.useGraniteMode();
+        d.useGraniteCurve(); d.useGraniteShaperWrite();
+        d.firmwareVersion = 0x00625700u; d.fmaxMHz = 5500; d.capsRaw = 7; d.shaperWords = {{0, 1, 2, 3, 4}};
+        const auto text = runSilent(d, writes[i], 3);
+        assert(text.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos);
+        assert(d.messages == std::vector<std::uint32_t>{2} && !d.settings && !d.shaperWrites);
+    }
+}
 void pboOfflineCommands() {
     unsigned opened = 0;
     const auto factory = [&] { ++opened; return std::unique_ptr<HardwareBackend>(new AmdPboFixture); };
@@ -3213,6 +3298,7 @@ int main(int argc, char **argv) {
     graniteAllCoreCurveCommands(); graniteAllCoreCurveInvalidBeforeOpen();
     graniteCurveShaperCommands(); graniteCurveShaperInvalidBeforeOpen();
     graniteCurveShaperWriteCommands(); graniteCurveShaperWriteInvalidBeforeOpen();
+    granite9887AndSmuProbeCommands();
     allCoreCurveCommands(); allCoreCurveInvalidBeforeOpen();
     pboQueryCommands(); pboQueryInvalidBeforeOpen();
     powerAdjustmentCommands(); powerAdjustmentInvalidBeforeOpen();

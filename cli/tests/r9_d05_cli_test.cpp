@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "r9_d05_cmd.h"
 
+#include "core/r8_bus_vrm.h"
 #include "core/r84_s02b_board_eng.h"
 #include "core/r9_parity_catalog.h"
 
@@ -143,6 +144,23 @@ struct D05MockState {
     std::map<std::uint16_t, std::uint8_t> pchByte;  // (addr << 8) | cmd
     std::map<std::uint16_t, std::uint16_t> pchWord; // (addr << 8) | cmd
     std::vector<std::uint8_t> pchPresentAddrs;
+    unsigned pchIntelIoOps = 0u;
+
+    // Optional PCI host + AMD FCH SMBus mock (disabled by default for legacy Intel test preservation)
+    std::uint32_t pciHostId = 0x00000000u;     // PCI 0:0.0
+    std::uint32_t pciFchSmbId = 0x00000000u;   // PCI 0:20.0 (0:0x14.0)
+    bool enableAmdFchSmb = false;
+    std::uint16_t amdFchIoBase = 0x0B00u;
+    std::uint8_t fchHstSts = 0u;
+    std::uint8_t fchHstCmd = 0u;
+    std::uint8_t fchXmitSlva = 0u;
+    std::uint8_t fchD0 = 0u;
+    std::uint8_t fchD1 = 0u;
+    std::map<std::uint16_t, std::uint8_t> fchByte;  // (addr << 8) | cmd
+    std::map<std::uint16_t, std::uint16_t> fchWord; // (addr << 8) | cmd
+    std::vector<std::uint8_t> fchPresentAddrs;
+    std::vector<std::uint8_t> fchSendByteLog;
+    unsigned amdFchIoOps = 0u;
 
     // Nuvoton SuperIO (0x2E/0x2F, HWM 0x295/0x296, SIO_SMB 0x0B00, SB-RMI 0x0B20)
     std::uint8_t sioIdx = 0u;
@@ -152,6 +170,8 @@ struct D05MockState {
     std::uint8_t hwmBank = 0u;
     std::map<std::uint16_t, std::uint8_t> hwmReg; // (bank << 8) | reg
     unsigned peciTriggerCount = 0u;
+    unsigned sioPort022dWrites = 0u;
+    std::uint8_t sioPort022dLastVal = 0u;
 
     // SIO_SMB @ 0x0B00 (real Nuvoton offsets: +0x00/+0x01 data, +0x02 proto, +0x03 reg,
     //                   +0x04 ctrl/start, +0x05 slave addr, +0x09 err status, +0x0E busy/done, +0x0F bank)
@@ -418,6 +438,26 @@ public:
 
     Reply execute(const Request &req) override {
         Reply r;
+        if (req.space == Space::Pci) {
+            r.error = 0;
+            if (!req.write && req.bus == 0u && req.device == 0u && req.function == 0u && req.address == 0x00u) {
+                r.value = s_.pciHostId;
+            } else if (!req.write && req.bus == 0u && req.device == 0x14u && req.function == 0u && req.address == 0x00u) {
+                r.value = s_.pciFchSmbId;
+            } else {
+                r.value = 0u;
+            }
+            return r;
+        }
+        if (req.space == Space::Memory) {
+            r.error = 0;
+            if (s_.enableAmdFchSmb && !req.write && req.address == R8AmdFchSmbConfig::DefaultPmioBase) {
+                r.value = static_cast<std::uint64_t>(s_.amdFchIoBase);
+            } else {
+                r.value = 0u;
+            }
+            return r;
+        }
         if (req.space != Space::Io) {
             r.error = 0;
             r.value = 0u;
@@ -468,6 +508,19 @@ private:
             return (it != s_.hwmReg.end()) ? it->second : 0u;
         }
 
+        // AMD FCH SMBus @ amdFchIoBase..+0x0F (when enabled in AM5 tests)
+        if (s_.enableAmdFchSmb &&
+            port >= s_.amdFchIoBase && port <= static_cast<std::uint16_t>(s_.amdFchIoBase + 0x0Fu)) {
+            ++s_.amdFchIoOps;
+            const std::uint8_t off = static_cast<std::uint8_t>(port - s_.amdFchIoBase);
+            if (off == 0x00u) return s_.fchHstSts;
+            if (off == 0x03u) return s_.fchHstCmd;
+            if (off == 0x04u) return s_.fchXmitSlva;
+            if (off == 0x05u) return s_.fchD0;
+            if (off == 0x06u) return s_.fchD1;
+            return 0u;
+        }
+
         // SIO_SMB @ 0x0B00..0x0B0F (exact Nuvoton offsets: +0x09 err, +0x0E busy/done, +0x04 ctrl, +0x0F bank)
         if (port >= 0x0B00u && port <= 0x0B0Fu) {
             const std::uint8_t off = static_cast<std::uint8_t>(port - 0x0B00u);
@@ -504,6 +557,7 @@ private:
 
         // PCH SMBus @ pchIoBase..+0x0F
         if (port >= s_.pchIoBase && port <= static_cast<std::uint16_t>(s_.pchIoBase + 0x0Fu)) {
+            ++s_.pchIntelIoOps;
             const std::uint8_t off = static_cast<std::uint8_t>(port - s_.pchIoBase);
             if (off == 0x00u) return s_.pchHstSts;
             if (off == 0x02u) { s_.pchBlockPos = 0u; return 0u; } // E32B FIFO ptr reset
@@ -563,6 +617,59 @@ private:
                 s_.hwmReg[static_cast<std::uint16_t>((static_cast<unsigned>(s_.hwmBank) << 8u) | s_.hwmIdx)] = val;
                 if (s_.hwmBank == 7u && s_.hwmIdx == 0x01u && val == 0x86u) {
                     ++s_.peciTriggerCount;
+                }
+            }
+            return;
+        }
+
+        // AMD SIO quirk I/O port 0x022D (0x0220 + 0x0D)
+        if (port == 0x022Du) {
+            ++s_.sioPort022dWrites;
+            s_.sioPort022dLastVal = val;
+            return;
+        }
+
+        // AMD FCH SMBus @ amdFchIoBase..+0x0F (when enabled in AM5 tests)
+        if (s_.enableAmdFchSmb &&
+            port >= s_.amdFchIoBase && port <= static_cast<std::uint16_t>(s_.amdFchIoBase + 0x0Fu)) {
+            ++s_.amdFchIoOps;
+            const std::uint8_t off = static_cast<std::uint8_t>(port - s_.amdFchIoBase);
+            if (off == 0x00u) s_.fchHstSts = static_cast<std::uint8_t>(s_.fchHstSts & ~val);
+            else if (off == 0x03u) s_.fchHstCmd = val;
+            else if (off == 0x04u) s_.fchXmitSlva = val;
+            else if (off == 0x05u) s_.fchD0 = val;
+            else if (off == 0x06u) s_.fchD1 = val;
+            else if (off == 0x02u && (val & 0x40u) != 0u) {
+                const std::uint8_t addr = static_cast<std::uint8_t>(s_.fchXmitSlva & 0xFEu);
+                const bool isRead = (s_.fchXmitSlva & 0x01u) != 0u;
+                const bool hit = std::find(s_.fchPresentAddrs.begin(), s_.fchPresentAddrs.end(),
+                                           addr) != s_.fchPresentAddrs.end();
+                if (!hit) {
+                    s_.fchHstSts = 0x04u; // DEV_ERR (NACK)
+                    return;
+                }
+                const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(addr) << 8u) | s_.fchHstCmd);
+                const std::uint8_t proto = static_cast<std::uint8_t>(val & 0x1Cu);
+                if (proto == 0x04u) { // Send / Receive Byte (kFchSmbProtoByte = 1)
+                    if (isRead) s_.fchD0 = 0x7Cu;
+                    else s_.fchSendByteLog.push_back(s_.fchHstCmd);
+                    s_.fchHstSts = 0x02u;
+                } else if (proto == 0x08u) { // Byte data
+                    if (isRead) s_.fchD0 = s_.fchByte[k];
+                    else s_.fchByte[k] = s_.fchD0;
+                    s_.fchHstSts = 0x02u;
+                } else if (proto == 0x0Cu) { // Word data
+                    if (isRead) {
+                        const std::uint16_t w = s_.fchWord[k];
+                        s_.fchD0 = static_cast<std::uint8_t>(w & 0xFFu);
+                        s_.fchD1 = static_cast<std::uint8_t>((w >> 8u) & 0xFFu);
+                    } else {
+                        s_.fchWord[k] = static_cast<std::uint16_t>(
+                            s_.fchD0 | (static_cast<unsigned>(s_.fchD1) << 8u));
+                    }
+                    s_.fchHstSts = 0x02u;
+                } else {
+                    s_.fchHstSts = 0x02u;
                 }
             }
             return;
@@ -662,6 +769,7 @@ private:
 
         // PCH SMBus @ pchIoBase..+0x0F
         if (port >= s_.pchIoBase && port <= static_cast<std::uint16_t>(s_.pchIoBase + 0x0Fu)) {
+            ++s_.pchIntelIoOps;
             const std::uint8_t off = static_cast<std::uint8_t>(port - s_.pchIoBase);
             if (off == 0x00u) s_.pchHstSts = 0u;
             else if (off == 0x03u) s_.pchHstCmd = val;
@@ -922,6 +1030,167 @@ void testNctSioSubcommand() {
 
     out = invoke(st, opens, {"r9-board-eng", "nct-sio", "--op", "smb-write", "--proto", "block", "--addr", "0x52", "--reg", "0x04", "--value", "0x1234", "--apply"}, 3);
     assert(hasSubstr(out, "BLOCK Write Not Supported"));
+}
+
+void testPchSmbAm5FchRouting() {
+    // 1. Validation gates (ZERO factory calls!)
+    {
+        D05MockState st;
+        unsigned opens = 0u;
+        (void)invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan", "--bus", "bogus"}, 2);
+        (void)invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan", "--bus", "i2c-dev", "--io-base", "0xefa0"}, 2);
+        assert(opens == 0u);
+    }
+
+    // 2. AMD AM5 (1022:14d8) + FCH SMBus (1022:790b @ 0x0B00):
+    //    default --bus auto MUST route to amd-fch-smb with ZERO touches to Intel 0xEFA0!
+    {
+        D05MockState st;
+        st.pciHostId = 0x14D81022u;
+        st.pciFchSmbId = 0x790B1022u;
+        st.enableAmdFchSmb = true;
+        st.amdFchIoBase = 0x0B00u;
+        st.fchPresentAddrs = {0x92u, 0x96u, 0xA2u, 0xA6u};
+        st.fchByte[(0xA2u << 8u) | 0x02u] = 0x12u; // DDR5 SPD type
+        st.fchWord[(0x92u << 8u) | 0x04u] = 0x5A3Cu;
+
+        unsigned opens = 0u;
+        std::string out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan", "--json"}, 0);
+        assert(hasSubstr(out, "\"bus\":\"amd-fch-smb\""));
+        assert(hasSubstr(out, "\"io_base\":\"0x0b00\""));
+        assert(hasSubstr(out, "\"0x92\"") && hasSubstr(out, "\"0xa2\"") && hasSubstr(out, "\"0xa6\""));
+        assert(st.pchIntelIoOps == 0u); // STRICT: zero 0xefa0 touches on AMD!
+        assert(st.amdFchIoOps > 0u);
+
+        // Live byte read, word read, byte write + readback over AMD FCH 0x0B00
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "read", "--protocol", "byte", "--addr", "0xa2", "--cmd", "0x02", "--hex"}, 0);
+        assert(hasSubstr(out, "\"bus\":\"amd-fch-smb\"") && hasSubstr(out, "\"formatted_value\":\"0x12\""));
+        assert(st.pchIntelIoOps == 0u);
+
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "read", "--protocol", "word", "--addr", "0x92", "--cmd", "0x04"}, 0);
+        assert(hasSubstr(out, "\"bus\":\"amd-fch-smb\"") && hasSubstr(out, "\"value\":23100")); // 0x5A3C
+        assert(st.pchIntelIoOps == 0u);
+
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "write", "--protocol", "byte", "--addr", "0x92", "--cmd", "0x10", "--value", "0x7E", "--apply"}, 0);
+        assert(hasSubstr(out, "\"bus\":\"amd-fch-smb\"") && hasSubstr(out, "\"ok\":true"));
+        assert(st.pchIntelIoOps == 0u);
+
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "read", "--protocol", "byte", "--addr", "0x92", "--cmd", "0x10", "--hex"}, 0);
+        assert(hasSubstr(out, "\"formatted_value\":\"0x7e\""));
+        assert(st.pchIntelIoOps == 0u);
+
+        // Send/Receive Byte & Quick Read over AMD FCH
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "read", "--protocol", "send-rec", "--addr", "0x92", "--hex"}, 0);
+        assert(hasSubstr(out, "\"formatted_value\":\"0x7c\""));
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "write", "--protocol", "send-rec", "--addr", "0x92", "--cmd", "0x55", "--apply"}, 0);
+        assert(!st.fchSendByteLog.empty() && st.fchSendByteLog.back() == 0x55u);
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "read", "--protocol", "quick", "--addr", "0xa2"}, 0);
+        assert(hasSubstr(out, "\"ok\":true"));
+        assert(st.pchIntelIoOps == 0u);
+
+        // Intel-only i2c-read cleanly returns -EOPNOTSUPP on AMD FCH (zero 0xefa0 touches!)
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "read", "--protocol", "i2c-read", "--addr", "0xa2", "--cmd", "0x00", "--count", "4"}, 3);
+        assert(hasSubstr(out, errnoJsonField(-EOPNOTSUPP)) && st.pchIntelIoOps == 0u);
+
+        // Explicit --bus amd and --bus amd-fch-smb
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan", "--bus", "amd"}, 0);
+        assert(hasSubstr(out, "\"bus\":\"amd-fch-smb\"") && st.pchIntelIoOps == 0u);
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan", "--bus", "amd-fch-smb"}, 0);
+        assert(hasSubstr(out, "\"bus\":\"amd-fch-smb\"") && st.pchIntelIoOps == 0u);
+
+        // Explicit --io-base WITHOUT --bus preserves exact Intel mbSmb backward compatibility!
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan", "--io-base", "0xefa0"}, 0);
+        assert(hasSubstr(out, "\"bus\":\"pch\"") && hasSubstr(out, "\"io_base\":\"0xefa0\"") && hasSubstr(out, "\"0x76\""));
+        assert(st.pchIntelIoOps > 0u);
+    }
+
+    // 3. AMD host with missing FCH PCI 0:20.0 -> -ENODEV, ZERO Intel 0xEFA0 touches!
+    {
+        D05MockState st;
+        st.pciHostId = 0x14D81022u;
+        st.pciFchSmbId = 0xFFFFFFFFu;
+        unsigned opens = 0u;
+        std::string out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan"}, 3);
+        assert(hasSubstr(out, "\"bus\":\"amd-fch-smb\"") && hasSubstr(out, errnoJsonField(-ENODEV)));
+        assert(st.pchIntelIoOps == 0u);
+    }
+
+    // 4. Intel host (8086:a700): auto stays on Intel PCH, explicit --bus amd-fch-smb fails -ENODEV
+    {
+        D05MockState st;
+        st.pciHostId = 0xA7008086u;
+        st.pciFchSmbId = 0xFFFFFFFFu;
+        unsigned opens = 0u;
+        std::string out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan", "--bus", "amd-fch-smb"}, 3);
+        assert(hasSubstr(out, errnoJsonField(-ENODEV)) && st.pchIntelIoOps == 0u);
+
+        out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan"}, 0);
+        assert(hasSubstr(out, "\"bus\":\"pch\"") && hasSubstr(out, "\"io_base\":\"0xefa0\"") && hasSubstr(out, "\"0x50\""));
+        assert(st.pchIntelIoOps > 0u && st.amdFchIoOps == 0u);
+    }
+}
+
+void testNctSioAutoAmdQuirk() {
+    // 1. Conflicting --amd-quirk + --no-amd-quirk -> exit 2, ZERO factory calls
+    {
+        D05MockState st;
+        unsigned opens = 0u;
+        std::string out = invoke(st, opens, {"r9-board-eng", "nct-sio", "--op", "gate", "--amd-quirk", "--no-amd-quirk"}, 2);
+        assert(hasSubstr(out, "Conflicting options") && opens == 0u);
+    }
+
+    // 2. AMD Granite Ridge 1022:14d8 -> auto enables amdQuirk (LDN 0x0B CR 0x30 = 0x03 & port 0x022D = 0x03)
+    {
+        D05MockState st;
+        st.pciHostId = 0x14D81022u;
+        unsigned opens = 0u;
+        std::string out = invoke(st, opens, {"r9-board-eng", "nct-sio", "--op", "gate"}, 0);
+        assert(hasSubstr(out, "\"amd_quirk\":true"));
+        assert(hasSubstr(out, "\"amd_quirk_auto_detected\":true"));
+        assert(st.sioCfg[(0x0Bu << 8u) | 0x30u] == 0x03u);
+        assert(st.sioPort022dWrites == 1u && st.sioPort022dLastVal == 0x03u);
+    }
+
+    // 3. AMD Rembrandt 1022:14b5 -> auto enables amdQuirk on poll too
+    {
+        D05MockState st;
+        st.pciHostId = 0x14B51022u;
+        unsigned opens = 0u;
+        std::string out = invoke(st, opens, {"r9-board-eng", "nct-sio", "--op", "poll"}, 0);
+        assert(hasSubstr(out, "\"amd_quirk\":true"));
+        assert(hasSubstr(out, "\"amd_quirk_auto_detected\":true"));
+        assert(st.sioCfg[(0x0Bu << 8u) | 0x30u] == 0x03u);
+        assert(st.sioPort022dWrites == 1u);
+    }
+
+    // 4. AMD 1022:14d8 WITH explicit --no-amd-quirk -> suppresses quirk cleanly
+    {
+        D05MockState st;
+        st.pciHostId = 0x14D81022u;
+        unsigned opens = 0u;
+        std::string out = invoke(st, opens, {"r9-board-eng", "nct-sio", "--op", "gate", "--no-amd-quirk"}, 0);
+        assert(hasSubstr(out, "\"amd_quirk\":false"));
+        assert(hasSubstr(out, "\"amd_quirk_auto_detected\":true"));
+        assert(st.sioCfg.count((0x0Bu << 8u) | 0x30u) == 0u);
+        assert(st.sioPort022dWrites == 0u);
+    }
+
+    // 5. Intel 8086:a700 -> auto disables quirk; explicit --amd-quirk still works
+    {
+        D05MockState st;
+        st.pciHostId = 0xA7008086u;
+        unsigned opens = 0u;
+        std::string out = invoke(st, opens, {"r9-board-eng", "nct-sio", "--op", "gate"}, 0);
+        assert(hasSubstr(out, "\"amd_quirk\":false"));
+        assert(hasSubstr(out, "\"amd_quirk_auto_detected\":false"));
+        assert(st.sioPort022dWrites == 0u);
+
+        out = invoke(st, opens, {"r9-board-eng", "nct-sio", "--op", "gate", "--amd-quirk"}, 0);
+        assert(hasSubstr(out, "\"amd_quirk\":true"));
+        assert(hasSubstr(out, "\"amd_quirk_auto_detected\":false"));
+        assert(st.sioCfg[(0x0Bu << 8u) | 0x30u] == 0x03u);
+        assert(st.sioPort022dWrites == 1u);
+    }
 }
 
 void testPeciSubcommand() {
@@ -1402,7 +1671,9 @@ int main() {
     testCatalogAndDispatchBasics();
     testEcSmbSubcommand();
     testPchSmbSubcommand();
+    testPchSmbAm5FchRouting();
     testNctSioSubcommand();
+    testNctSioAutoAmdQuirk();
     testPeciSubcommand();
     testSbRmiSubcommand();
     testClkGenAndFivrSubcommands();

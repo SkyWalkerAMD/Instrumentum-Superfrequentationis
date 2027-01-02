@@ -1570,9 +1570,10 @@ void testGroup5DimmFlex() {
 // Group 6: MemTime (NVL/ARL/GNR) & Hidden DRAM Tuners (R8 #1-#4, #6; H01, H16, H17)
 // ============================================================================
 void testGroup6MemTimeAndTuners() {
-    // resolveIntelMchbar (32-bit ARL vs 64-bit NVL + invalid 0xFFFFFFFF / zero-base rejection)
+    // resolveIntelMchbar (Intel 0x8086 gate + 32-bit ARL vs 64-bit NVL + invalid 0xFFFFFFFF / zero-base rejection)
     {
         MockLowLevelBus bus;
+        bus.pci[0x00u] = 0x7D008086u; // Intel host bridge (vendor 0x8086)
         bus.pci[0x48u] = 0xFEDC0001u;
         bus.pci[0x4Cu] = 0x00000002u;
         std::uint64_t arlBar = 0u, nvlBar = 0u;
@@ -1590,6 +1591,18 @@ void testGroup6MemTimeAndTuners() {
         bus.pci[0x4Cu] = 0x00000000u;
         badBar = 0x1234ULL;
         CHECK(resolveIntelMchbar(bus, true, badBar) == -ENODEV && badBar == 0u);
+
+        // P0 AM5 guard: AMD (1022:14d8), 0xFFFFFFFF, or 0x0000 host MUST refuse with -ENODEV
+        // BEFORE reading PCI 0x48/0x4C (even when 0x48/0x4C hold AMD values like 0x80 / 0x00800000).
+        bus.pci[0x48u] = 0x00000080u;
+        bus.pci[0x4Cu] = 0x00800000u;
+        for (std::uint32_t nonIntelId : {0x14D81022u, 0x153A1022u, 0xFFFFFFFFu, 0x00000000u}) {
+            bus.pci[0x00u] = nonIntelId;
+            badBar = 0xDEADULL;
+            CHECK(resolveIntelMchbar(bus, true, badBar) == -ENODEV && badBar == 0u);
+            badBar = 0xDEADULL;
+            CHECK(resolveIntelMchbar(bus, false, badBar) == -ENODEV && badBar == 0u);
+        }
     }
 
     // R8 Delta #1 & #2 + H01: GET_DYNAMIC_FREQ / SET_DYNAMIC_FREQ SAGV switch + restore

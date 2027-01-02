@@ -118,22 +118,55 @@ public:
         std::uint8_t d1 = 0x00u;
     };
     bool amdAm5Mode = false;
-    std::uint32_t pci000Id = 0xFFFFFFFFu;
+    std::uint32_t pci000Id = 0xA7008086u; // Intel host bridge default; enableAmdAm5Host() switches to 0x14d81022
     std::uint32_t pci020Id = 0xFFFFFFFFu;
     std::map<std::uint16_t, FchSmbState> fchState;
     std::map<std::uint16_t, unsigned> fchSmbOps;
     unsigned intelEfa0Touches = 0u;
 
+    // AMD UMC SMN (0xe0/0xe4) simulation + Intel MCHBAR/MMIO audit counters
+    std::uint32_t smnIndex = 0u;
+    std::map<std::uint32_t, std::uint32_t> smnRegs;
+    unsigned smnE0Writes = 0u;
+    unsigned smnE4Writes = 0u;
+    unsigned pci48Reads = 0u;
+    unsigned mmioReadCount = 0u;
+    unsigned mmioWriteCount = 0u;
+
     void enableAmdAm5Host(std::uint16_t discoveredBase = 0x0B00u) {
         amdAm5Mode = true;
         pci000Id = 0x14d81022u; // AMD AM5 root complex (vendor 0x1022)
         pci020Id = 0x790b1022u; // AMD FCH SMBus controller (PCI 0:20.0)
+        // Live 9950X3D2 PCI 0x48/0x4C values that previously produced invalid MCHBAR 0x0080000000013000
+        mchbar = 0x0080000000000080ULL;
         mmio[0xFED80300ULL] = static_cast<std::uint64_t>(discoveredBase) | 0x01ULL;
         fchState.clear();
         fchSmbOps.clear();
         fchState[discoveredBase] = FchSmbState();
         fchState[0x0B20u] = FchSmbState();
         intelEfa0Touches = 0u;
+        pci48Reads = 0u;
+        mmioReadCount = 0u;
+        mmioWriteCount = 0u;
+    }
+
+    void seedLiveGraniteUmcBanks() {
+        smnRegs.clear();
+        for (unsigned bank = 0u; bank < 2u; ++bank) {
+            const std::uint32_t base = 0x50000u + bank * 0x100000u;
+            smnRegs[base + 0x200u] = 0x00050c80u; // 3200 MHz (6400 MT/s), GDM=1, Cmd2t=0
+            smnRegs[base + 0x204u] = 0x26263a20u; // tCL=32, tRAS=58, tRCDRD=38, tRCDWR=38
+            smnRegs[base + 0x208u] = 0x0026009cu; // tRP=38, tRC=156
+            smnRegs[base + 0x20Cu] = 0x18001008u; // tRTP=24, tRRD_L=16, tRRD_S=8
+            smnRegs[base + 0x210u] = 0x00000020u; // tFAW=32
+            smnRegs[base + 0x214u] = 0x0020081eu; // tWTR_L=32, tWTR_S=8, tCWL=30
+            smnRegs[base + 0x218u] = 0x00000060u; // tWR=96
+            smnRegs[base + 0x230u] = 0x00c0ffffu; // tREFI=65535
+            smnRegs[base + 0x260u] = 0x00c00138u; // slot 0 unpopulated default (0x138)
+            smnRegs[base + 0x264u] = 0x00c00138u; // slot 1 unpopulated default (0x138)
+            smnRegs[base + 0x268u] = 0x020003b0u; // slot 2 populated (A2/B2): tRFC=944, tRFC2=512
+            smnRegs[base + 0x2C8u] = 0x000001a0u; // tRFCsb=416
+        }
     }
 
     // SPD5118 device at 0xA0 (or multi-address list when useSpdAddrList == true)
@@ -624,17 +657,36 @@ private:
     }
 
     void handlePci(const Request &req, Reply &r) {
-        if (!req.write && req.bus == 0u && req.device == 0u && req.function == 0u) {
+        if (req.bus == 0u && req.device == 0u && req.function == 0u) {
+            if (req.write) {
+                if (req.address == 0xE0u) {
+                    ++smnE0Writes;
+                    smnIndex = static_cast<std::uint32_t>(req.value);
+                    return;
+                }
+                if (req.address == 0xE4u) {
+                    ++smnE4Writes;
+                    return;
+                }
+                return;
+            }
             if (req.address == 0x00u) {
                 r.value = pci000Id;
                 return;
             }
             if (req.address == 0x48u) {
-                r.value = static_cast<std::uint32_t>(mchbar & 0xFFFFFFFFULL) | 1u;
+                ++pci48Reads;
+                r.value = static_cast<std::uint32_t>(mchbar & 0xFFFFFFFFULL) | (amdAm5Mode ? 0u : 1u);
                 return;
             }
             if (req.address == 0x4Cu) {
+                ++pci48Reads;
                 r.value = static_cast<std::uint32_t>(mchbar >> 32u);
+                return;
+            }
+            if (req.address == 0xE4u) {
+                const auto it = smnRegs.find(smnIndex);
+                r.value = (it != smnRegs.end()) ? it->second : 0xFFFFFFFFu;
                 return;
             }
         }
@@ -648,10 +700,12 @@ private:
 
     void handleMem(const Request &req, Reply &r) {
         if (!req.write) {
+            ++mmioReadCount;
             const auto it = mmio.find(req.address);
             r.value = (it != mmio.end()) ? it->second : 0u;
             return;
         }
+        ++mmioWriteCount;
         mmio[req.address] = req.value;
         if (req.address == mchbar + 0x5DA4u) {
             const std::uint32_t cmd = static_cast<std::uint32_t>(req.value & 0xFFFFFFFFULL);
@@ -740,6 +794,8 @@ void testApiAndCatalogParity() {
     CHECK(helpStr.find("--allow-hard-reset") != std::string::npos);
     CHECK(helpStr.find("[--addr 0xA0|auto]") != std::string::npos);
     CHECK(helpStr.find("[--addr 0x90|auto") != std::string::npos);
+    CHECK(helpStr.find("pmic-raw    [--addr 0x90|auto]") != std::string::npos);
+    CHECK(helpStr.find("[--platform auto|amd|nvl|arl|gnr]") != std::string::npos);
     CHECK(helpStr.find("auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev") != std::string::npos);
 
     const R9ParityEntry *entry = findR9ParityByCliCommand("r9-ddr5-mem");
@@ -1702,6 +1758,140 @@ void testAutoAddrDiscovery() {
         CHECK(r.json.find("\"addr\":\"0x90\"") != std::string::npos);
         CHECK(r.json.find("\"detected_addrs\"") == std::string::npos);
     }
+
+    // 6. pmic-raw --addr auto on AMD AM5 (populated at 0x92 & 0x96, empty -> -ENXIO, write rejected)
+    {
+        MockDdr5Backend amdDev;
+        amdDev.enableAmdAm5Host(0x0B00u);
+        amdDev.pmicRegs.clear();
+        amdDev.pmicAdcByMux.clear();
+        amdDev.initPmic(0x92u, 0x78u);
+        amdDev.initPmic(0x96u, 0x8Cu);
+
+        RunResult r = runCmd(amdDev, {"r9-ddr5-mem", "pmic-raw", "--addr", "auto", "--count", "64", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"addr\":\"0x92\"") != std::string::npos);
+        CHECK(r.json.find("\"detected_addrs\":[\"0x92\",\"0x96\"]") != std::string::npos);
+        CHECK(amdDev.intelEfa0Touches == 0u);
+
+        // Write with --addr auto rejected before hardware open
+        r = runCmd(amdDev, {"r9-ddr5-mem", "pmic-raw", "--addr", "auto", "--reg", "0x21", "--value", "0x78", "--apply"});
+        CHECK(r.code == 2 && r.opened == 0u);
+
+        // Empty bus -> -ENXIO
+        amdDev.pmicRegs.clear();
+        amdDev.pmicAdcByMux.clear();
+        r = runCmd(amdDev, {"r9-ddr5-mem", "pmic-raw", "--addr", "auto", "--json"});
+        CHECK(r.code == 3 && r.opened == 1u);
+        CHECK(r.json.find(enxioErr) != std::string::npos);
+    }
+}
+
+void testMemtimeAmdUmcAndMchbarRefusal() {
+    const std::string enodevErr = "\"error\":" + std::to_string(-ENODEV);
+
+    // 1. Live AMD AM5 host (PCI 0:0.0 = 0x14d81022): default --platform auto routes to AMD UMC!
+    {
+        MockDdr5Backend amdDev;
+        amdDev.enableAmdAm5Host(0x0B00u);
+        amdDev.seedLiveGraniteUmcBanks();
+
+        RunResult r = runCmd(amdDev, {"r9-ddr5-mem", "memtime", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"ok\":true") != std::string::npos);
+        CHECK(r.json.find("\"mode\":\"live-amd-umc\"") != std::string::npos);
+        CHECK(r.json.find("\"platform\":\"amd\"") != std::string::npos);
+        CHECK(r.json.find("\"pci_identity\":\"0x14d81022\"") != std::string::npos);
+        CHECK(r.json.find("\"active_bank_count\":2") != std::string::npos);
+        CHECK(r.json.find("\"primary_bank\":0") != std::string::npos);
+        CHECK(r.json.find("\"refresh_slot\":2") != std::string::npos);
+        CHECK(r.json.find("\"refresh_slot_auto_detected\":true") != std::string::npos);
+        CHECK(r.json.find("\"mclk_mhz\":3200") != std::string::npos);
+        CHECK(r.json.find("\"mt_s\":6400") != std::string::npos);
+        CHECK(r.json.find("\"tcl\":32") != std::string::npos);
+        CHECK(r.json.find("\"trcdrd\":38") != std::string::npos);
+        CHECK(r.json.find("\"trcdwr\":38") != std::string::npos);
+        CHECK(r.json.find("\"trp\":38") != std::string::npos);
+        CHECK(r.json.find("\"tras\":58") != std::string::npos);
+        CHECK(r.json.find("\"trc\":156") != std::string::npos);
+        CHECK(r.json.find("\"tfaw\":32") != std::string::npos);
+        CHECK(r.json.find("\"trfc\":944") != std::string::npos);
+        CHECK(r.json.find("\"trefi\":65535") != std::string::npos);
+        CHECK(r.json.find("\"twr\":96") != std::string::npos);
+        CHECK(r.json.find("\"trtp\":24") != std::string::npos);
+        CHECK(r.json.find("\"trrd_l\":16") != std::string::npos);
+        CHECK(r.json.find("\"trrd_s\":8") != std::string::npos);
+        CHECK(r.json.find("\"twtr_l\":32") != std::string::npos);
+        CHECK(r.json.find("\"twtr_s\":8") != std::string::npos);
+        CHECK(r.json.find("\"gear_down_en\":true") != std::string::npos);
+        CHECK(r.json.find("\"cmd2t\":false") != std::string::npos);
+        CHECK(r.json.find("\"banks\":[") != std::string::npos);
+        // P0 CRITICAL proof: ZERO MMIO reads, ZERO PCI 0x48/0x4C reads, ZERO SMN E4 writes!
+        CHECK(amdDev.mmioReadCount == 0u && amdDev.mmioWriteCount == 0u);
+        CHECK(amdDev.pci48Reads == 0u && amdDev.smnE4Writes == 0u);
+
+        // Explicit --platform amd --bank 1 --refresh-slot 2
+        r = runCmd(amdDev, {
+            "r9-ddr5-mem", "memtime", "--platform", "amd", "--bank", "1", "--refresh-slot", "2", "--json"
+        });
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"primary_bank\":1") != std::string::npos);
+        CHECK(r.json.find("\"active_bank_count\":1") != std::string::npos);
+        CHECK(r.json.find("\"trfc\":944") != std::string::npos);
+        CHECK(amdDev.mmioReadCount == 0u && amdDev.pci48Reads == 0u);
+
+        // P0 CRITICAL: explicit Intel platforms (nvl/arl/gnr) and --sagv-read MUST be refused
+        // on AMD host with -ENODEV and ZERO MMIO/PCI-0x48 accesses!
+        const std::vector<std::vector<std::string>> refusedCalls = {
+            {"r9-ddr5-mem", "memtime", "--platform", "nvl", "--json"},
+            {"r9-ddr5-mem", "memtime", "--platform", "arl", "--json"},
+            {"r9-ddr5-mem", "memtime", "--platform", "gnr", "--mc-bar", "0x200000000", "--json"},
+            {"r9-ddr5-mem", "memtime", "--sagv-read", "--json"},
+            {"r9-ddr5-mem", "memtime", "--platform", "amd", "--sagv-read", "--json"}
+        };
+        for (std::size_t i = 0; i < refusedCalls.size(); ++i) {
+            amdDev.mmioReadCount = 0u;
+            amdDev.mmioWriteCount = 0u;
+            amdDev.pci48Reads = 0u;
+            r = runCmd(amdDev, refusedCalls[i]);
+            CHECK(r.code == 3 && r.opened == 1u);
+            CHECK(r.json.find("\"ok\":false") != std::string::npos);
+            CHECK(r.json.find(enodevErr) != std::string::npos);
+            CHECK(r.json.find("Intel MCHBAR timing read refused on non-Intel host; use --platform amd or auto") != std::string::npos);
+            CHECK(amdDev.mmioReadCount == 0u && amdDev.mmioWriteCount == 0u && amdDev.pci48Reads == 0u);
+        }
+
+        // AMD UMC write refused cleanly before hardware open
+        r = runCmd(amdDev, {
+            "r9-ddr5-mem", "memtime", "--platform", "amd", "--reg", "0x02", "--value", "30", "--apply"
+        });
+        CHECK(r.code == 2 && r.opened == 0u);
+    }
+
+    // 2. Default --platform auto on Intel host routes to Intel NVL MCHBAR, while --platform amd is refused!
+    {
+        MockDdr5Backend intelDev;
+        intelDev.pci000Id = 0xA7008086u;
+        intelDev.smnE0Writes = 0u;
+
+        RunResult r = runCmd(intelDev, {"r9-ddr5-mem", "memtime", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"platform\":\"nvl\"") != std::string::npos);
+        CHECK(r.json.find("\"odt_matrix_enabled\":true") != std::string::npos);
+        CHECK(intelDev.smnE0Writes == 0u);
+
+        r = runCmd(intelDev, {"r9-ddr5-mem", "memtime", "--platform", "amd", "--json"});
+        CHECK(r.code == 3 && r.opened == 1u);
+        CHECK(r.json.find(enodevErr) != std::string::npos);
+        CHECK(intelDev.smnE0Writes == 0u);
+    }
+
+    // 3. Invalid --platform rejected before hardware open
+    {
+        MockDdr5Backend dev;
+        RunResult r = runCmd(dev, {"r9-ddr5-mem", "memtime", "--platform", "bogus"});
+        CHECK(r.code == 2 && r.opened == 0u);
+    }
 }
 
 } // namespace
@@ -1714,6 +1904,7 @@ int main() {
     testDimmFlexMemtimeAndDramTuners();
     testAmdAm5FchSmbAutoAndExplicit();
     testAutoAddrDiscovery();
+    testMemtimeAmdUmcAndMchbarRefusal();
     std::cout << "r9_d10_cli_test: ALL PASS (" << gChecks << " checks)\n";
     return 0;
 }

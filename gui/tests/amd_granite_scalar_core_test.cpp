@@ -117,8 +117,51 @@ void closedTransport() {
         Test t;assert(t.service.transaction([&](HardwareSession &s){return detail::exchangeGraniteScalar(s,0x5b,argument).error;})==-EINVAL && !t.fake->calls);
     }
 }
+void granite9887ReadOnlyAndWriteReject() {
+    for(unsigned raw:{0u,0x3f800000u,0x40200000u,0x41200000u,0x7f800001u}) {
+        Test t;t.fake->firmwareVersion=0x00625700u;t.fake->scalarRaw=raw;
+        const auto r=t.read();double ignored=0;
+        assert(r.firmwareValid && r.firmwareVersion==0x00625700u);
+        assert(r.valid==decodeAmdPboScalar(raw,ignored) && r.rawValid && r.raw==raw);
+        assert((t.fake->messages==std::vector<std::uint32_t>{2,0x6f,0x6d,0x6f,2}) && !t.fake->settings);
+    }
+    for(unsigned bad:{0x00625401u,0x00625500u,0x00625800u}) {
+        Test t;t.fake->firmwareVersion=bad;const auto r=t.read();
+        assert(r.error==-ENOTSUP && r.firmwareValid && r.firmwareVersion==bad && !r.rawValid);
+        assert(t.fake->messages==std::vector<std::uint32_t>{2} && !t.fake->settings);
+    }
+    for(unsigned dir=0;dir<2;++dir) {
+        Test t;t.fake->firmwareVersion=dir?0x00625700u:0x00625400u;
+        bool drifted=false;
+        t.fake->afterRequest=[&] {
+            if(!drifted && t.fake->argumentReads==4) { drifted=true;t.fake->firmwareVersion=dir?0x00625400u:0x00625700u; }
+        };
+        const auto r=t.read();
+        assert(drifted && r.error==-EAGAIN && !r.valid && !r.rawValid && !t.fake->settings);
+        assert((t.fake->messages==std::vector<std::uint32_t>{2,0x6f,0x6d,0x6f,2}));
+    }
+    // Both mutating and no-op writes must fail -ENOTSUP on 0x00625700u.
+    for(unsigned value:{1u,5u}) {
+        Test t;t.fake->firmwareVersion=0x00625700u;
+        const auto r=t.set(value);
+        assert(r.error==-ENOTSUP && !r.writeAttempted && !r.accepted && !r.verified && !r.unchanged);
+        assert(r.before.firmwareValid && r.before.firmwareVersion==0x00625700u);
+        assert(t.fake->messages==std::vector<std::uint32_t>{2} && !t.fake->settings);
+    }
+    for(unsigned stage=0;stage<2;++stage) {
+        Test t;bool drifted=false;
+        t.fake->afterRequest=[&] {
+            if(drifted)return;
+            if(stage==0 && t.fake->argumentReads==5) { drifted=true;t.fake->firmwareVersion=0x00625700u; }
+            if(stage==1 && t.fake->settings) { drifted=true;t.fake->firmwareVersion=0x00625700u; }
+        };
+        const auto r=t.set();
+        assert(drifted && r.error==(stage==0?-EAGAIN:-ENOTSUP) && !r.verified && t.fake->settings==stage);
+    }
+}
 }
 int main() {
     guards();reads();writes();clamping();stale();errors();faultsAndCancellation();closedTransport();
-    std::cout<<"8 Granite scalar scenario groups passed\n";
+    granite9887ReadOnlyAndWriteReject();
+    std::cout<<"9 Granite scalar scenario groups passed\n";
 }

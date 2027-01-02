@@ -32,6 +32,7 @@
 #include <QTableWidgetItem>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QVariant>
 
 #include <algorithm>
 #include <cerrno>
@@ -210,6 +211,16 @@ bool isAmdPciHost(R8LowLevelBus *lowLevel) {
     if (lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) return false;
     const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xffffu);
     return vendor == 0x1022u || vendor == 0x1002u;
+}
+
+std::uint16_t resolveComboTypeIdForProbe(std::uint16_t typeId, std::uint8_t vrmCode) {
+    if (typeId == R8VrmFactory::TypeVrm2902 || (typeId == 0u && vrmCode == 0x16u)) {
+        return R8VrmFactory::TypeVrm2901;
+    }
+    if (typeId == 0u && vrmCode != 0u) {
+        return R8VrmFactory::TypeVrm2308;
+    }
+    return typeId;
 }
 
 // Selects the AM5 FCH-SMB transport for optional VDDIO 0x60 without ever
@@ -853,8 +864,25 @@ R9D04VrmMonitorPanel::R9D04VrmMonitorPanel(const R9PanelLiveContext &ctx, QWidge
     pollTimer_->setObjectName(QStringLiteral("vrmPollTimer"));
     pollTimer_->setInterval(pollIntervalSpin_->value());
 
+    // Auto-probe state (dynamic QObject properties; zero hardware I/O in ctor).
+    setProperty("vrmUserSelectedOrProbed", false);
+    setProperty("vrmAutoProbedMode", -1);
+
     connect(modeCombo_, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &R9D04VrmMonitorPanel::onModeChanged);
+    connect(vrmCodeSpin_, QOverload<int>::of(&QSpinBox::valueChanged),
+            this, [this](int) {
+        setProperty("vrmUserSelectedOrProbed", true);
+    });
+    connect(vrmTypeCombo_, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, [this](int) {
+        setProperty("vrmUserSelectedOrProbed", true);
+    });
+    connect(probeStrixHaloCheck_, &QCheckBox::toggled, this, [this](bool) {
+        if (!property("vrmUserSelectedOrProbed").toBool()) {
+            setProperty("vrmAutoProbedMode", -1);
+        }
+    });
     connect(adlEcramCheck_, &QCheckBox::toggled, this, [this](bool checked) {
         if (checked && vrmCodeSpin_->value() != 3 && vrmCodeSpin_->value() != 7) {
             vrmCodeSpin_->setValue(3);
@@ -983,11 +1011,18 @@ bool R9D04VrmMonitorPanel::probeVrmCode() {
                           true);
         return false;
     }
+    const bool prevCodeBlock = vrmCodeSpin_->blockSignals(true);
     vrmCodeSpin_->setValue(static_cast<int>(chk.vrmCode));
-    const int typeIdx = vrmTypeCombo_->findData(static_cast<int>(chk.typeId));
+    vrmCodeSpin_->blockSignals(prevCodeBlock);
+    const std::uint16_t comboTypeId = resolveComboTypeIdForProbe(chk.typeId, chk.vrmCode);
+    const int typeIdx = vrmTypeCombo_->findData(static_cast<int>(comboTypeId));
     if (typeIdx >= 0) {
+        const bool prevTypeBlock = vrmTypeCombo_->blockSignals(true);
         vrmTypeCombo_->setCurrentIndex(typeIdx);
+        vrmTypeCombo_->blockSignals(prevTypeBlock);
     }
+    setProperty("vrmUserSelectedOrProbed", true);
+    setProperty("vrmAutoProbedMode", static_cast<int>(currentMode()));
     const QString platformTag = strixHalo
         ? QStringLiteral("Strix Halo")
         : (probeCtx.isAmd ? QStringLiteral("AMD") : QStringLiteral("NVL"));
@@ -1003,6 +1038,74 @@ bool R9D04VrmMonitorPanel::probeVrmCode() {
 
 bool R9D04VrmMonitorPanel::pollOnce() {
     const Mode mode = currentMode();
+
+    // Auto-probe live VRM on first poll when not yet probed or manually selected
+    // (matches CLI vrmread / vrmread-am5 parity while keeping ctor zero-I/O).
+    const bool needsVrmController =
+        (mode == ModeVrmRead && !adlEcramCheck_->isChecked()) ||
+        mode == ModeVrmReadAm5 ||
+        mode == ModeVrmReadFree ||
+        mode == ModeVrmZenith;
+    if (needsVrmController &&
+        !overrideVrms_[0] &&
+        !property("vrmUserSelectedOrProbed").toBool() &&
+        property("vrmAutoProbedMode").toInt() != static_cast<int>(mode) &&
+        ctx_.transports.ec && ctx_.transports.ecSmbus) {
+        R8VrmProbeContext probeCtx;
+        const bool strixHalo = probeStrixHaloCheck_ && probeStrixHaloCheck_->isChecked();
+        const bool amdHost = isAmdPciHost(ctx_.transports.lowLevel.get());
+        const bool isAm5Mode = (mode == ModeVrmReadAm5);
+        probeCtx.isStrixHalo = strixHalo;
+        probeCtx.isAmd = strixHalo || amdHost || isAm5Mode;
+        probeCtx.isNvl = !probeCtx.isAmd;
+        probeCtx.motherboardProduct =
+            probeMoboEdit_ ? probeMoboEdit_->text().toStdString() : std::string();
+        const R8VrmCheckResult chk = checkVrm(
+            *ctx_.transports.ec,
+            *ctx_.transports.ecSmbus,
+            probeCtx,
+            ctx_.transports.ecPort.get());
+        setProperty("vrmAutoProbedMode", static_cast<int>(mode));
+        if (chk.error != 0) {
+            r9SetStatusBanner(statusBanner_,
+                              QStringLiteral("Auto-probe VRM failed (err=%1, resumeErr=%2).")
+                                  .arg(chk.error)
+                                  .arg(chk.resumeError),
+                              true);
+            return false;
+        }
+        if (chk.vrmCode != 0u) {
+            const bool prevCodeBlock = vrmCodeSpin_->blockSignals(true);
+            vrmCodeSpin_->setValue(static_cast<int>(chk.vrmCode));
+            vrmCodeSpin_->blockSignals(prevCodeBlock);
+            const std::uint16_t comboTypeId = resolveComboTypeIdForProbe(chk.typeId, chk.vrmCode);
+            const int typeIdx = vrmTypeCombo_->findData(static_cast<int>(comboTypeId));
+            if (typeIdx >= 0) {
+                const bool prevTypeBlock = vrmTypeCombo_->blockSignals(true);
+                vrmTypeCombo_->setCurrentIndex(typeIdx);
+                vrmTypeCombo_->blockSignals(prevTypeBlock);
+            }
+            setProperty("vrmUserSelectedOrProbed", true);
+        } else if (isAm5Mode) {
+            const R8BusProbeStatus p80 = ctx_.transports.ecSmbus->probeAddress(0x80u);
+            if (p80 == R8BusProbeStatus::BusError) {
+                r9SetStatusBanner(statusBanner_,
+                                  QStringLiteral("Auto-probe VRM (AM5) failed: EC-SMB bus error probing 0x80 (-EIO)."),
+                                  true);
+                return false;
+            }
+            if (p80 == R8BusProbeStatus::Hit) {
+                const int typeIdx = vrmTypeCombo_->findData(static_cast<int>(R8VrmFactory::TypeVrm2308));
+                if (typeIdx >= 0) {
+                    const bool prevTypeBlock = vrmTypeCombo_->blockSignals(true);
+                    vrmTypeCombo_->setCurrentIndex(typeIdx);
+                    vrmTypeCombo_->blockSignals(prevTypeBlock);
+                }
+                setProperty("vrmUserSelectedOrProbed", true);
+            }
+        }
+    }
+
     const int vrmCode = vrmCodeSpin_->value();
     const std::uint16_t selectedType =
         static_cast<std::uint16_t>(vrmTypeCombo_->currentData().toInt());

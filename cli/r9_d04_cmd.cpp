@@ -1409,7 +1409,7 @@ int runBoardVrmAsusVrm(const std::string &cmd,
     R9CliOptions opts;
     std::string parseErr;
     const std::vector<std::string> flags = {
-        "--json", "--apply", "--amd", "--ayw-oc", "--disable-ocp", "--max-zenith-ocp"
+        "--json", "--apply", "--amd", "--intel", "--ayw-oc", "--disable-ocp", "--max-zenith-ocp"
     };
     const std::vector<std::string> keys = {
         "--capture", "--vrm-code", "--vrm-type", "--vrm-addr", "--mobo",
@@ -1421,6 +1421,10 @@ int runBoardVrmAsusVrm(const std::string &cmd,
     if (!opts.positionals().empty()) {
         return r9EmitEnvelope(out, cmd, 2, -EINVAL,
                               "Unexpected positional argument: " + opts.positionals().front(),
+                              {{"subcommand", quote(sub)}});
+    }
+    if (opts.hasFlag("--amd") && opts.hasFlag("--intel")) {
+        return r9EmitEnvelope(out, cmd, 2, -EINVAL, "Conflicting flags: --amd and --intel",
                               {{"subcommand", quote(sub)}});
     }
 
@@ -1481,6 +1485,12 @@ int runBoardVrmAsusVrm(const std::string &cmd,
         });
     }
 
+    const bool isAmd = opts.hasFlag("--amd")
+                           ? true
+                           : (opts.hasFlag("--intel")
+                                  ? false
+                                  : isAmdPciHost(bundle.lowLevel.get()));
+
     const std::string mobo = opts.getString("--mobo");
     int vrmCode = 0;
     if (opts.hasValue("--vrm-code")) {
@@ -1488,10 +1498,9 @@ int runBoardVrmAsusVrm(const std::string &cmd,
     } else if (vrmType != "auto") {
         vrmCode = defaultVrmCodeForTypeName(vrmType);
     } else {
-        const bool amdHost = opts.hasFlag("--amd") || isAmdPciHost(bundle.lowLevel.get());
         core::R8VrmProbeContext pctx;
-        pctx.isAmd = amdHost;
-        pctx.isNvl = !amdHost;
+        pctx.isAmd = isAmd;
+        pctx.isNvl = !isAmd;
         pctx.motherboardProduct = mobo;
         const core::R8VrmCheckResult chk = core::checkVrm(
             *bundle.ec, *bundle.ecSmbus, pctx, bundle.ecPort.get());
@@ -1505,7 +1514,7 @@ int runBoardVrmAsusVrm(const std::string &cmd,
     }
 
     s02a::AsusVrmController ctrl;
-    s02a::S02aStatus st = ctrl.init(vrmCode, mobo, opts.hasFlag("--amd"), opts.hasFlag("--ayw-oc"),
+    s02a::S02aStatus st = ctrl.init(vrmCode, mobo, isAmd, opts.hasFlag("--ayw-oc"),
                                     s02a::S02aExecMode::SafeHardwareWrite);
     if (st.error != 0) {
         return emitS02aFailure(out, cmd, sub, st, true);

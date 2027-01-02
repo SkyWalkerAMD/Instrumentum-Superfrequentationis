@@ -6,13 +6,14 @@
 
 namespace octool { namespace core {
 namespace {
-struct Mailbox { std::uint32_t device, message, response, args; unsigned family; };
+struct Mailbox { std::uint32_t device, message, response, args; unsigned family; int model; };
 Mailbox mailbox(SmuProfile profile) {
     switch (profile) {
-    case SmuProfile::Shimada: return {0x153a, 0x3b10930, 0x3b1097c, 0x3b109c4, 0x1a};
-    case SmuProfile::Phoenix: return {0x14e8, 0x3b10528, 0x3b10578, 0x3b10998, 0x19};
-    case SmuProfile::Gpt: return {0x1122, 0x3b10928, 0x3b10978, 0x3b10998, 0x1a};
-    default: return {0, 0, 0, 0, 0};
+    case SmuProfile::Shimada: return {0x153a, 0x3b10930, 0x3b1097c, 0x3b109c4, 0x1a, -1};
+    case SmuProfile::Phoenix: return {0x14e8, 0x3b10528, 0x3b10578, 0x3b10998, 0x19, -1};
+    case SmuProfile::Gpt: return {0x1122, 0x3b10928, 0x3b10978, 0x3b10998, 0x1a, -1};
+    case SmuProfile::GraniteRidge: return {0x14d8, 0x3b10524, 0x3b10570, 0x3b10a40, 0x1a, 0x44};
+    default: return {0, 0, 0, 0, 0, -1};
     }
 }
 Request pci(const SmuTarget &t, unsigned offset) {
@@ -50,7 +51,8 @@ SmuProbe probeSmu(HardwareSession &s, const SmuTarget &t) {
     if (!m.device || validateRequest(pci(t, 0)) != ValidationError::None) { out.error = -EINVAL; return out; }
     out.identity = identifyCpu(s, t.cpu);
     if ((out.error = out.identity.error)) return out;
-    if (!out.identity.amd || out.identity.family != m.family) { out.error = -ENOTSUP; return out; }
+    if (!out.identity.amd || out.identity.family != m.family ||
+        (m.model >= 0 && out.identity.model != unsigned(m.model))) { out.error = -ENOTSUP; return out; }
     const auto id = s.execute(pci(t, 0));
     if ((out.error = id.error)) return out;
     out.pciIdentity = std::uint32_t(id.value);

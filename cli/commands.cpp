@@ -406,8 +406,14 @@ Command parse(const std::vector<std::string> &args) {
     }
     if (smu) {
         const auto profile = get(options, "--profile");
-        require(profile == "shimada" || profile == "phoenix" || profile == "gpt", "--profile must be shimada, phoenix or gpt");
-        c.smu.profile = profile == "shimada" ? SmuProfile::Shimada : profile == "phoenix" ? SmuProfile::Phoenix : SmuProfile::Gpt;
+        const bool graniteAllowed = c.name == "amd-smu-probe";
+        require(profile == "shimada" || profile == "phoenix" || profile == "gpt" ||
+                (graniteAllowed && profile == "granite-ridge"),
+                graniteAllowed ? "--profile must be shimada, phoenix, gpt or granite-ridge"
+                               : "--profile must be shimada, phoenix or gpt");
+        c.smu.profile = profile == "shimada" ? SmuProfile::Shimada :
+                        profile == "phoenix" ? SmuProfile::Phoenix :
+                        profile == "granite-ridge" ? SmuProfile::GraniteRidge : SmuProfile::Gpt;
     }
     if (c.name == "amd-smu-read" || c.name == "amd-smu-send") {
         c.message.message = uintOption(options, "--message", UINT32_MAX);
@@ -866,7 +872,8 @@ private: HardwareSession &s_;
 };
 Fields curveShaperState(const AmdCurveShaper &r) {
     std::vector<std::string> rows,words;
-    bool ready=r.valid && !r.error && r.rawValid && amdAllCoreCurveAvailable(r.capabilities.raw);
+    bool ready=r.valid && !r.error && r.rawValid && r.firmwareValid &&
+        r.firmwareVersion==0x00625400u && amdAllCoreCurveAvailable(r.capabilities.raw);
     if(r.valid && !r.error)for(unsigned tier=0;tier<5;++tier) {
         std::vector<std::string> counts;
         for(unsigned point=0;point<3;++point)counts.push_back(number(r.counts[tier][point]));
@@ -1259,7 +1266,9 @@ Result hardware(const Command &c, HardwareSession &s) {
         out.data.push_back({"points", array(values)});
     } else if (c.name == "amd-smu-probe" || c.name == "amd-smu-read" || c.name == "amd-smu-send") {
         out.data.push_back({"pci", pci(c.smu.bus, c.smu.device, c.smu.function)});
-        out.data.push_back({"profile", quote(c.smu.profile == SmuProfile::Shimada ? "shimada" : c.smu.profile == SmuProfile::Phoenix ? "phoenix" : "gpt")});
+        out.data.push_back({"profile", quote(c.smu.profile == SmuProfile::Shimada ? "shimada" :
+            c.smu.profile == SmuProfile::Phoenix ? "phoenix" :
+            c.smu.profile == SmuProfile::GraniteRidge ? "granite-ridge" : "gpt")});
         if (c.name == "amd-smu-probe") {
             const auto p = probeSmu(s, c.smu); out.error = p.error;
             out.data.push_back({"identity", identity(p.identity)}); out.data.push_back({"pci_identity", p.error ? "null" : hex(p.pciIdentity)});
@@ -1338,6 +1347,7 @@ Result hardware(const Command &c, HardwareSession &s) {
     } else if (c.name == "amd-pbo-capabilities") {
         const auto r = readAmdPboCapabilities(s, c.smu); out.error = r.error;
         const bool granite=c.smu.profile==SmuProfile::GraniteRidge;
+        const bool graniteWriteVersion=!granite || (r.firmwareValid && r.firmwareVersion==0x00625400u);
         out.data = {{"capabilities_raw", r.valid ? hex(r.raw) : "null"}, {"valid", boolean(r.valid)},
             {"platform",quote(granite?"granite-ridge":"shimada")},
             {"firmware_version",r.firmwareValid?hex(r.firmwareVersion):"null"},
@@ -1345,9 +1355,9 @@ Result hardware(const Command &c, HardwareSession &s) {
             {"manual_oc_available", r.valid ? boolean(amdManualOcAvailable(r.raw)) : "null"},
             {"manual_oc_enabled", r.valid ? boolean(amdManualOcEnabled(r.raw)) : "null"},
             {"power_limits_available", r.valid ? boolean(r.raw & 2u) : "null"},
-            {"limit_commands_available", boolean(r.valid && amdPboLimitsAvailable(r.raw))},
-            {"fmax_command_available", boolean(r.valid && amdPboFmaxAvailable(r.raw))},
-            {"all_core_curve_command_available", boolean(r.valid && amdAllCoreCurveAvailable(r.raw))},
+            {"limit_commands_available", boolean(r.valid && graniteWriteVersion && amdPboLimitsAvailable(r.raw))},
+            {"fmax_command_available", boolean(r.valid && graniteWriteVersion && amdPboFmaxAvailable(r.raw))},
+            {"all_core_curve_command_available", boolean(r.valid && graniteWriteVersion && amdAllCoreCurveAvailable(r.raw))},
             {"manual_oc_frequency_command_available",boolean(!granite && r.valid && amdManualOcEnabled(r.raw))},
             {"current_fmax_mhz", "null"}, {"readback_supported", "null"},
             {"fmax_readback_command",quote("amd-pbo-fmax-read")},
@@ -1466,7 +1476,7 @@ Result hardware(const Command &c, HardwareSession &s) {
                 {"raw", r.rawValid ? hex(r.raw) : "null"}, {"multiplier", r.valid && !r.error ? number(r.multiplier) : "null"},
                 {"firmware_version",r.firmwareValid?hex(r.firmwareVersion):"null"},
                 {"capabilities",r.capabilities.valid?hex(r.capabilities.raw):"null"},
-                {"write_available",boolean(r.valid && !r.error && (!r.firmwareValid || amdPboFmaxAvailable(r.capabilities.raw)))}});
+                {"write_available",boolean(r.valid && !r.error && (!r.firmwareValid || (r.firmwareVersion == 0x00625400u && amdPboFmaxAvailable(r.capabilities.raw))))}});
         };
         const bool granite = c.smu.profile == SmuProfile::GraniteRidge;
         out.data.push_back({"platform",quote(granite?"granite-ridge":"shimada")});

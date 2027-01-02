@@ -804,11 +804,53 @@ void testCluster1RawVrm() {
     assert(freeB.poll({&v4}, outB).error == 0);
     assert(near(outA[0].ioutA, 50.0) && near(outA[1].ioutA, 50.0) && near(outB[0].ioutA, 100.0));
 
-    // 6. VrmReadFreeEcramView bounded close (fixes LQ-C1-06)
+    // 6. VrmReadFreeEcramView bounded close (fixes LQ-C1-06) + ELF-exact BE16 Bank 4 rail audit
     VrmReadFreeEcramView ecramView({0u, 1u}, {"R0", "R1"});
     assert(ecramView.attemptWrite().error == -EPERM);
     std::vector<VrmTelemetrySample> ecramOut;
     assert(ecramView.poll(ec, ecramOut).error == 0 && ecramOut.size() == 2u);
+    {
+        // Rail-switched EC Bank 4 mock reproducing exact ELF VRM_ECRAM (0x3c50e0..0x3c5251):
+        //   EC[4, 0x02] selects rail; 0x17..0x18=Temp, 0x19..0x1a=Iout, 0x1b..0x1c=Vout, 0x1d..0x1e=Pout (all BE16, unscaled).
+        //   Verifies both live X870E Bank 4 raw dump bytes (Rail0=200, Rail1=8) and calibrated 1 W/LSB Rail2=75 W
+        //   are preserved verbatim without spurious per-rail multipliers.
+        struct RailBank4MockEc final : public R8EcTransport {
+            std::uint8_t activeRail = 0u;
+            std::map<std::uint8_t, std::array<std::uint8_t, 8> > railRegs;
+            int readEcRamByte(std::uint8_t bank, std::uint8_t off, std::uint8_t &out) override {
+                out = 0u;
+                if (bank == 4u && off >= 0x17u && off <= 0x1eu) {
+                    const auto it = railRegs.find(activeRail);
+                    if (it != railRegs.end()) out = it->second[static_cast<std::size_t>(off - 0x17u)];
+                }
+                return 0;
+            }
+            int writeEcRamByte(std::uint8_t bank, std::uint8_t off, std::uint8_t val) override {
+                if (bank == 4u && off == 0x02u) activeRail = val;
+                return 0;
+            }
+            int readEcRamWord(std::uint8_t, std::uint8_t, std::uint16_t &) override { return -ENOTSUP; }
+            int writeEcRamWord(std::uint8_t, std::uint8_t, std::uint16_t) override { return -ENOTSUP; }
+            int stopEc() override { return 0; }
+            int startEc() override { return 0; }
+            int readEcI2c(std::uint8_t, std::uint8_t, std::uint8_t *, std::size_t) override { return -ENOTSUP; }
+            int writeEcI2c(std::uint8_t, std::uint8_t, const std::uint8_t *, std::size_t) override { return -ENOTSUP; }
+        };
+        RailBank4MockEc railEc;
+        // Exact live Bank 4 offsets 0x17..0x1e: Temp(BE16), Iout(BE16), Vout(BE16), Pout(BE16)
+        railEc.railRegs[0u] = {{0x00u, 0x1du, 0x00u, 0x26u, 0x04u, 0xe9u, 0x00u, 0xc8u}}; // 29 C, 38 A, 1257 mV, 200 W raw
+        railEc.railRegs[1u] = {{0x00u, 0x1eu, 0x00u, 0x0du, 0x04u, 0xe9u, 0x00u, 0x08u}}; // 30 C, 13 A, 1257 mV,   8 W raw
+        railEc.railRegs[2u] = {{0x00u, 0x2du, 0x00u, 0x3cu, 0x04u, 0xe2u, 0x00u, 0x4bu}}; // 45 C, 60 A, 1250 mV,  75 W (1 W/LSB)
+        VrmReadFreeEcramView railView({0u, 1u, 2u}, {"Rail0", "Rail1", "Rail2"});
+        std::vector<VrmTelemetrySample> railOut;
+        assert(railView.poll(railEc, railOut).error == 0 && railOut.size() == 3u);
+        assert(railOut[0].name == "Rail0" && near(railOut[0].voutMv, 1257.0) && near(railOut[0].ioutA, 38.0) &&
+               near(railOut[0].poutW, 200.0) && near(railOut[0].tempC, 29.0) && !railOut[0].hasInputMetrics);
+        assert(railOut[1].name == "Rail1" && near(railOut[1].voutMv, 1257.0) && near(railOut[1].ioutA, 13.0) &&
+               near(railOut[1].poutW, 8.0) && near(railOut[1].tempC, 30.0) && !railOut[1].hasInputMetrics);
+        assert(railOut[2].name == "Rail2" && near(railOut[2].voutMv, 1250.0) && near(railOut[2].ioutA, 60.0) &&
+               near(railOut[2].poutW, 75.0) && near(railOut[2].tempC, 45.0) && !railOut[2].hasInputMetrics);
+    }
     std::atomic<bool> stuck(false);
     MockClock clk2;
     assert(ecramView.closeBounded(stuck, clk2, 4000u, 1000u).error == -ETIMEDOUT);

@@ -315,6 +315,61 @@ int readPmFloatBlock(R8LowLevelBus &bus, std::uint64_t pmPhysBase,
     return 0;
 }
 
+bool queryCpuL3CacheDomain(R8LowLevelBus &bus, unsigned cpu,
+                           std::uint64_t &bytesOut, unsigned &sharingShiftOut) {
+    bytesOut = 0u;
+    sharingShiftOut = 0u;
+    for (unsigned subleaf = 0u; subleaf < 8u; ++subleaf) {
+        const CpuIdReply r = bus.cpuid(cpu, 0x8000001Du, subleaf);
+        if (r.error != 0) return false;
+        const unsigned type = r.words[0] & 0x1Fu;
+        const unsigned level = (r.words[0] >> 5) & 0x7u;
+        if (type == 0u) return false;
+        if (level != 3u || type != 3u) continue;
+
+        const std::uint64_t lineBytes = static_cast<std::uint64_t>(r.words[1] & 0xFFFu) + 1u;
+        const std::uint64_t partitions = static_cast<std::uint64_t>((r.words[1] >> 12) & 0x3FFu) + 1u;
+        const std::uint64_t ways = static_cast<std::uint64_t>((r.words[1] >> 22) & 0x3FFu) + 1u;
+        const std::uint64_t sets = static_cast<std::uint64_t>(r.words[2]) + 1u;
+
+        std::uint64_t bytes = sets;
+        const std::uint64_t factors[3] = {lineBytes, partitions, ways};
+        for (std::size_t i = 0; i < 3u; ++i) {
+            if (bytes > std::numeric_limits<std::uint64_t>::max() / factors[i]) {
+                return false;
+            }
+            bytes *= factors[i];
+        }
+        const unsigned sharingCap = ((r.words[0] >> 14) & 0xFFFu) + 1u;
+        unsigned shift = 0u;
+        while (shift < 31u && (UINT64_C(1) << shift) < static_cast<std::uint64_t>(sharingCap)) {
+            ++shift;
+        }
+        bytesOut = bytes;
+        sharingShiftOut = shift;
+        return bytes > 0u;
+    }
+    return false;
+}
+
+bool queryCpuApicId(R8LowLevelBus &bus, unsigned cpu, bool hasLeaf1e, std::uint32_t &apicOut) {
+    apicOut = 0u;
+    if (hasLeaf1e) {
+        const CpuIdReply r1e = bus.cpuid(cpu, 0x8000001Eu, 0u);
+        if (r1e.error == 0 &&
+            (r1e.words[0] != 0u || r1e.words[1] != 0u || r1e.words[2] != 0u || r1e.words[3] != 0u)) {
+            apicOut = r1e.words[0];
+            return true;
+        }
+    }
+    const CpuIdReply r1 = bus.cpuid(cpu, 0x00000001u, 0u);
+    if (r1.error == 0 && r1.words[1] != 0u) {
+        apicOut = (r1.words[1] >> 24) & 0xFFu;
+        return true;
+    }
+    return false;
+}
+
 } // namespace
 
 // ============================================================================
@@ -464,6 +519,75 @@ int detectAmdPlatformContext(R8LowLevelBus &bus, R8AmdPlatformContext &out) {
         }
     }
 
+    // Query CPUID 0x8000001D L3 cache topology across CCD domains to detect
+    // 3D V-Cache (96 MiB/CCD) and dual-V-Cache (e.g. 9950X3D2: 96 MiB x 2 = 192 MiB).
+    if (out.isAmd && rExtMax.error == 0 && rExtMax.words[0] >= 0x8000001Du) {
+        static constexpr std::uint64_t kX3dMinL3Bytes =
+            UINT64_C(96) * UINT64_C(1024) * UINT64_C(1024);
+        std::uint64_t l3Cpu0 = 0u;
+        unsigned shift0 = 0u;
+        if (queryCpuL3CacheDomain(bus, 0u, l3Cpu0, shift0) && l3Cpu0 > 0u) {
+            if (out.ccxCount <= 1u) {
+                out.l3PerCcdBytes = l3Cpu0;
+                out.l3TotalBytes = l3Cpu0;
+                out.isX3d = (l3Cpu0 >= kX3dMinL3Bytes);
+                out.isDualX3d = false;
+            } else {
+                const bool hasLeaf1e = (rExtMax.words[0] >= 0x8000001Eu);
+                std::map<std::uint32_t, std::uint64_t> domainsByCacheId;
+                std::uint32_t apic0 = 0u;
+                if (queryCpuApicId(bus, 0u, hasLeaf1e, apic0)) {
+                    domainsByCacheId[apic0 >> shift0] = l3Cpu0;
+                }
+                const unsigned scanLimit = std::min(out.logicalCpus, 256u);
+                for (unsigned cpu = 1u; cpu < scanLimit; ++cpu) {
+                    std::uint32_t apic = 0u;
+                    if (!queryCpuApicId(bus, cpu, hasLeaf1e, apic)) {
+                        continue;
+                    }
+                    const std::uint32_t cid = apic >> shift0;
+                    if (domainsByCacheId.find(cid) != domainsByCacheId.end()) {
+                        continue;
+                    }
+                    std::uint64_t l3Cpu = 0u;
+                    unsigned sh = 0u;
+                    if (queryCpuL3CacheDomain(bus, cpu, l3Cpu, sh) && l3Cpu > 0u) {
+                        domainsByCacheId[cid] = l3Cpu;
+                    }
+                }
+
+                if (domainsByCacheId.size() >= 2u) {
+                    std::uint64_t maxDomain = 0u;
+                    std::uint64_t totalBytes = 0u;
+                    unsigned x3dDomains = 0u;
+                    for (std::map<std::uint32_t, std::uint64_t>::const_iterator it = domainsByCacheId.begin();
+                         it != domainsByCacheId.end(); ++it) {
+                        if (it->second > maxDomain) maxDomain = it->second;
+                        if (totalBytes <= std::numeric_limits<std::uint64_t>::max() - it->second) {
+                            totalBytes += it->second;
+                        }
+                        if (it->second >= kX3dMinL3Bytes) {
+                            ++x3dDomains;
+                        }
+                    }
+                    out.l3PerCcdBytes = maxDomain;
+                    out.l3TotalBytes = totalBytes;
+                    out.isX3d = (x3dDomains >= 1u);
+                    out.isDualX3d = (x3dDomains >= 2u);
+                } else {
+                    // Fallback when mock/capture bus does not differentiate per-CPU APIC IDs:
+                    // assume symmetric L3 per CCD across out.ccxCount domains.
+                    out.l3PerCcdBytes = l3Cpu0;
+                    out.l3TotalBytes = (l3Cpu0 <= std::numeric_limits<std::uint64_t>::max() / out.ccxCount)
+                        ? (l3Cpu0 * static_cast<std::uint64_t>(out.ccxCount))
+                        : l3Cpu0;
+                    out.isX3d = (l3Cpu0 >= kX3dMinL3Bytes);
+                    out.isDualX3d = (out.ccxCount >= 2u && l3Cpu0 >= kX3dMinL3Bytes);
+                }
+            }
+        }
+    }
+
     return 0;
 }
 
@@ -599,8 +723,12 @@ R8AmdSmuReply R8LiveAmdSmuTransport::sendMailbox(const char *kind,
 }
 
 R8AmdSmuReply R8LiveAmdSmuTransport::biosSmuCmd(std::uint8_t cmd, std::uint64_t arg) {
-    // Exact ELF smu_cmd2 (0x222890): calls lock_tsc(), selects family RSMU/BIOS mailbox,
-    // zeroes SMU_ARG2..ARG5.
+    // Exact ELF smu_cmd2 (0x222890): calls lock_tsc(), selects family BIOS-SMU mailbox,
+    // zeroes SMU_ARG2..ARG5 via PCI 0:0.0 indirect SMN 0xF8/0xFC (Wr_SMU_arg @ 0x222010).
+    // ELF .data (0x1c983a0..0x1c983d8) defaults Granite Ridge / Raphael / desktop to
+    // SMU_DATAPORT=0x03b10530, SMU_IOPORT=0x03b1057c, SMU_ARG0=0x03b109c4.
+    // set_to_shimada (0x2208e0) sets 0x03b10930 / 0x03b1097c / 0x03b109c4.
+    // (RSMU 0x03b10524/0x03b10570/0x03b10a40 & 0x03b10924/0x03b10970/0x03b10a40 belong to mp1SmuCmd!)
     const int lrc = lockAmdTscAllThreads(bus_, ctx_.logicalCpus);
     if (lrc != 0) {
         R8AmdSmuReply rep;
@@ -619,13 +747,9 @@ R8AmdSmuReply R8LiveAmdSmuTransport::biosSmuCmd(std::uint8_t cmd, std::uint64_t 
         respReg = 0x03b10578u;
         argReg = 0x03b10998u;
     } else if (ctx_.isShimada) {
-        msgReg = 0x03b10924u;
-        respReg = 0x03b10970u;
-        argReg = 0x03b10a40u;
-    } else if (ctx_.isGranite || ctx_.isRaphael) {
-        msgReg = 0x03b10524u;
-        respReg = 0x03b10570u;
-        argReg = 0x03b10a40u;
+        msgReg = 0x03b10930u;
+        respReg = 0x03b1097cu;
+        argReg = 0x03b109c4u;
     }
     return sendMailbox("bios_smu", msgReg, respReg, argReg,
                        static_cast<std::uint32_t>(cmd), arg, true);
@@ -812,9 +936,10 @@ int R8LiveAmdSmuTransport::flushCacheX3d() {
 
 int flushCacheX3dBounded(std::size_t words, R84S03Mode mode, std::int32_t &checksumOut) {
     checksumOut = 0;
-    // Original ELF allocates 26,000,000 uint64_t (~208 MB) with unchecked malloc.
-    // Cap SafeHardwareWrite at 32,000,000 words (~256 MB) and reject 0.
-    static constexpr std::size_t kSafeMaxWords = 32000000u;
+    // Original ELF allocates 26,000,000 uint64_t (~198.4 MiB) with unchecked malloc.
+    // Cap SafeHardwareWrite at 33,554,432 words (256 MiB / 32 Mi words, supporting
+    // dual-V-Cache 192 MiB L3 CPUs such as 9950X3D2) and reject 0.
+    static constexpr std::size_t kSafeMaxWords = kAmdX3dFlushSafeMaxWords;
     if (words == 0u) return -EINVAL;
     if (mode == R84S03Mode::SafeHardwareWrite && words > kSafeMaxWords) {
         return -ENOMEM;
@@ -2497,6 +2622,10 @@ CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
             st.error = -ERANGE;
             return st;
         }
+        if (cfg.targetVidMv == 0u && cfg.vid > 0xffu) {
+            st.error = -EINVAL;
+            return st;
+        }
     } else {
         if (cfg.targetFreqMhz == 0u && cfg.fid > 0xfffu) {
             st.error = -EINVAL;
@@ -2506,10 +2635,13 @@ CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
             st.error = -ERANGE;
             return st;
         }
+        if (cfg.targetVidMv == 0u && cfg.vid > 0x1ffu) {
+            st.error = -EINVAL;
+            return st;
+        }
     }
 
     std::uint32_t encodedVid = static_cast<std::uint32_t>(cfg.vid);
-    bool hasEncodedVidMv = false;
     if (cfg.targetVidMv > 0u) {
         const int vrc = encodeAmdOcVidCode(ctx, static_cast<int>(cfg.targetVidMv),
                                            R84S03Mode::SafeHardwareWrite, encodedVid);
@@ -2525,7 +2657,6 @@ CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
             st.error = -ERANGE;
             return st;
         }
-        hasEncodedVidMv = true;
     }
 
     // Pass 1 (D06-R10-04): lock_tsc() (MSR_HWCR bit 21) AND CPB (bit 25 CpbDis)
@@ -2566,8 +2697,8 @@ CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
             val &= ~(UINT64_C(0x3ff) << 22);
             val |= (static_cast<std::uint64_t>(cfg.iddValue & 0xff) << 22) | UINT64_C(0x40000000);
         }
-        if (hasEncodedVidMv && isZen5PState) {
-            // Zen 5 SVI3 9-bit VID uses bit 32 for CpuVid[8]
+        if (isZen5PState) {
+            // Zen 5 SVI3 9-bit VID uses bit 32 for CpuVid[8] (both targetVidMv and raw 9-bit cfg.vid)
             val &= ~(UINT64_C(1) << 32);
             val |= (static_cast<std::uint64_t>((encodedVid >> 8) & 1u) << 32);
         }
@@ -3185,12 +3316,13 @@ static const ByCoreRuleRow *selectMatchingRule(const std::vector<ByCoreRuleRow> 
     return matched;
 }
 
-static double averageRuleFreq(const ByCoreRuleRow &r) {
+static double averageRuleFreq(const ByCoreRuleRow &r, unsigned ccxCount = 4u) {
+    const unsigned n = (ccxCount >= 1u && ccxCount <= 4u) ? ccxCount : 4u;
     double sum = 0.0;
-    for (std::size_t c = 0; c < 4u; ++c) {
+    for (unsigned c = 0; c < n; ++c) {
         sum += static_cast<double>(r.ccxMhz[c]);
     }
-    return sum * 0.25;
+    return sum / static_cast<double>(n);
 }
 
 int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
@@ -3208,12 +3340,22 @@ int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
     }
     const int pkgPowerW = static_cast<int>(tele.packagePowerW);
 
+    // Derive topology-aware coresPerCcx when ccxCount is supplied (e.g. 16C / 2 CCD = 8 cores/CCD
+    // on 9950X3D2), while keeping legacy 4-cores/CCX behavior when ccxCount == 0.
+    const bool hasExplicitTopology = (tele.ccxCount > 0u);
+    const unsigned ccxActive = hasExplicitTopology
+        ? std::min<unsigned>(4u, tele.ccxCount)
+        : ((tele.coreCount > 8u) ? 4u : 2u);
+    const unsigned coresPerCcx = hasExplicitTopology
+        ? std::max<unsigned>(1u, (std::max<unsigned>(1u, tele.coreCount) + ccxActive - 1u) / ccxActive)
+        : 4u;
+    const unsigned evalCcxLimit = hasExplicitTopology ? ccxActive : 4u;
+
     std::array<int, 4> ccxMaxTemp{{0, 0, 0, 0}};
-    const unsigned ccxActive = (tele.coreCount > 8u) ? 4u : 2u;
     for (unsigned ccx = 0; ccx < ccxActive; ++ccx) {
         int mx = 0;
-        for (unsigned c = 0; c < 4u; ++c) {
-            const std::size_t idx = static_cast<std::size_t>(ccx * 4u + c);
+        for (unsigned c = 0; c < coresPerCcx; ++c) {
+            const std::size_t idx = static_cast<std::size_t>(ccx * coresPerCcx + c);
             if (idx < tele.coreTempC.size()) {
                 const int tc = static_cast<int>(tele.coreTempC[idx]);
                 if (tc > mx) mx = tc;
@@ -3221,15 +3363,14 @@ int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
         }
         ccxMaxTemp[ccx] = mx;
     }
-    // Exact ELF amd_bycore::caliwhileloop (0x6f0b90:219): unused CCX2/CCX3 default to 99C on <=8-core CPUs
-    if (tele.coreCount < 9u) {
-        ccxMaxTemp[2] = 99;
-        ccxMaxTemp[3] = 99;
+    // Unused CCX slots default to 99C (matches ELF 0x6f0b90:219 on <=8-core CPUs)
+    for (unsigned ccx = ccxActive; ccx < 4u; ++ccx) {
+        ccxMaxTemp[ccx] = 99;
     }
 
     // D06-R10-06: Build candidate rules across CoreCount, Power, and per-CCX Temp,
     // using max(vid) across matched per-CCX temp rules and selecting the SINGLE winning
-    // rule with the lowest average 4-CCX frequency (never cross-mixing another rule's lower VID!).
+    // rule with the lowest average frequency (never cross-mixing another rule's lower VID!).
     std::vector<ByCoreRuleRow> candidates;
     if (const ByCoreRuleRow *r = selectMatchingRule(coreRules, loadedCores)) {
         candidates.push_back(*r);
@@ -3241,7 +3382,7 @@ int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
     // Determine fallback baseline for cooler CCXs that haven't hit a temp threshold yet
     const ByCoreRuleRow *nonTempBase = nullptr;
     for (std::size_t i = 0; i < candidates.size(); ++i) {
-        if (!nonTempBase || averageRuleFreq(candidates[i]) < averageRuleFreq(*nonTempBase)) {
+        if (!nonTempBase || averageRuleFreq(candidates[i], evalCcxLimit) < averageRuleFreq(*nonTempBase, evalCcxLimit)) {
             nonTempBase = &candidates[i];
         }
     }
@@ -3249,7 +3390,7 @@ int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
     if (!tempRules.empty()) {
         ByCoreRuleRow tempCand;
         bool anyTempMatched = false;
-        for (unsigned ccx = 0; ccx < 4u; ++ccx) {
+        for (unsigned ccx = 0; ccx < evalCcxLimit; ++ccx) {
             const ByCoreRuleRow *tr = selectMatchingRule(tempRules, ccxMaxTemp[ccx]);
             if (tr != nullptr) {
                 anyTempMatched = true;
@@ -3270,11 +3411,11 @@ int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
     }
 
     if (!candidates.empty()) {
-        // Select single winning candidate with lowest average 4-CCX frequency
+        // Select single winning candidate with lowest average active-CCX frequency
         std::size_t bestIdx = 0u;
-        double bestAvg = averageRuleFreq(candidates[0]);
+        double bestAvg = averageRuleFreq(candidates[0], evalCcxLimit);
         for (std::size_t i = 1u; i < candidates.size(); ++i) {
-            const double avg = averageRuleFreq(candidates[i]);
+            const double avg = averageRuleFreq(candidates[i], evalCcxLimit);
             if (avg < bestAvg) {
                 bestAvg = avg;
                 bestIdx = i;
@@ -3300,8 +3441,8 @@ int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
             if (rc != 0) return rc;
             state.ocEnabled = true;
         }
-        // 3. Apply changed CCX frequencies
-        for (unsigned ccx = 0; ccx < 4u; ++ccx) {
+        // 3. Apply changed CCX frequencies (strictly bounded to active CCD/CCX count when topology is known!)
+        for (unsigned ccx = 0; ccx < evalCcxLimit; ++ccx) {
             const int mhz = win.ccxMhz[ccx];
             if (mhz > 0 && mhz != state.prevCcxMhz[ccx]) {
                 const int rc = smu.setPerCcxFreqMhz(static_cast<int>(ccx), mhz);
@@ -3319,12 +3460,9 @@ int evaluateByCoreStep(const std::vector<ByCoreRuleRow> &coreRules,
 
     std::ostringstream oss;
     oss << "Loaded Cores: " << loadedCores << "\n"
-        << "Power: " << pkgPowerW << "w\n"
-        << "CCX0 Temp: " << ccxMaxTemp[0] << "C\n"
-        << "CCX1 Temp: " << ccxMaxTemp[1] << "C";
-    if (tele.coreCount > 8u) {
-        oss << "\nCCX2 Temp: " << ccxMaxTemp[2] << "C\n"
-            << "CCX3 Temp: " << ccxMaxTemp[3] << "C";
+        << "Power: " << pkgPowerW << "w";
+    for (unsigned ccx = 0; ccx < ccxActive; ++ccx) {
+        oss << "\nCCX" << ccx << " Temp: " << ccxMaxTemp[ccx] << "C";
     }
     logOut = oss.str();
     return 0;
@@ -3441,6 +3579,18 @@ void closeXfrSim(XfrSimState &state, R84S03Mode mode, R8AmdSmuTransport *smu) {
 // 7-17. amdvf + All 10 QThread Workers
 // ============================================================================
 
+bool isKnownGraniteBrandSku(const std::string &brand) {
+    static const char *const kGraniteSkus[] = {
+        "9950X3D2", "9950X3D", "9900X3D", "9850X3D", "9800X3D", "9600X3D",
+        "9950X", "9900X", "9700X", "9600X",
+        "9950", "9900", "9800", "9700", "9600"
+    };
+    for (std::size_t i = 0; i < sizeof(kGraniteSkus) / sizeof(kGraniteSkus[0]); ++i) {
+        if (brand.find(kGraniteSkus[i]) != std::string::npos) return true;
+    }
+    return false;
+}
+
 bool isKnownRaphaelBrandSku(const std::string &brand) {
     static const char *const kSkus[] = {
         "7800X3D", "7900X3D", "7950X3D", "7600X", "7700X", "7900X",
@@ -3449,45 +3599,47 @@ bool isKnownRaphaelBrandSku(const std::string &brand) {
     for (std::size_t i = 0; i < sizeof(kSkus) / sizeof(kSkus[0]); ++i) {
         if (brand.find(kSkus[i]) != std::string::npos) return true;
     }
-    return false;
+    return isKnownGraniteBrandSku(brand);
 }
 
 AmdVfButtonDispatch resolveAmdVfButtonDispatch(const R8AmdPlatformContext &ctx, AmdVfButton button) {
     AmdVfButtonDispatch d;
     d.button = button;
+    const bool usesAm5Path = ctx.isRaphael || ctx.isGranite;
+    const bool usesTr5Path = ctx.isTr5 || ctx.isShimada;
     switch (button) {
     case AmdVfButton::GetMaxFreq:
         d.label = "Get Max Freq";
-        d.usesRaphaelPath = ctx.isRaphael;
-        d.helperName = ctx.isRaphael ? "get_output+scaleit" : "calculate_freq2c";
+        d.usesRaphaelPath = usesAm5Path;
+        d.helperName = usesAm5Path ? "get_output+scaleit" : "calculate_freq2c";
         break;
     case AmdVfButton::GetVolt:
         d.label = "Get Volt";
-        d.usesRaphaelPath = ctx.isRaphael;
-        d.helperName = ctx.isRaphael ? "get_output+scaleit" : "calculate_voltc";
+        d.usesRaphaelPath = usesAm5Path;
+        d.helperName = usesAm5Path ? "get_output+scaleit" : "calculate_voltc";
         break;
     case AmdVfButton::GetScaling:
         d.label = "Get Scaling";
-        d.usesRaphaelPath = ctx.isRaphael;
-        d.helperName = ctx.isRaphael ? "raphael_scaling_charts" : "legacy_scaling_charts";
+        d.usesRaphaelPath = usesAm5Path;
+        d.helperName = usesAm5Path ? "raphael_scaling_charts" : "legacy_scaling_charts";
         break;
     case AmdVfButton::GetSp:
         d.label = "Get SP";
-        d.usesRaphaelPath = ctx.isRaphael;
+        d.usesRaphaelPath = usesAm5Path;
         d.requiresLiveThreads = true;
-        d.helperName = ctx.isRaphael ? "raphael_pred" : "sq_loopc";
+        d.helperName = usesAm5Path ? "raphael_pred" : "sq_loopc";
         break;
     case AmdVfButton::GetBoostCurve:
         d.label = "Get Boost Curve";
-        d.usesTr5Path = ctx.isTr5;
+        d.usesTr5Path = usesTr5Path;
         d.requiresLiveThreads = true;
-        d.helperName = ctx.isTr5 ? "tr5_get_boost_curve" : "get_boost_curve";
+        d.helperName = usesTr5Path ? "tr5_get_boost_curve" : "get_boost_curve";
         break;
     case AmdVfButton::LoopBoostCurve:
         d.label = "Loop Boost Curve";
-        d.usesTr5Path = ctx.isTr5;
+        d.usesTr5Path = usesTr5Path;
         d.requiresLiveThreads = true;
-        d.helperName = ctx.isTr5 ? "tr5_loop_boost_curve" : "loop_boost_curve";
+        d.helperName = usesTr5Path ? "tr5_loop_boost_curve" : "loop_boost_curve";
         break;
     case AmdVfButton::GetAllRoundPerf:
         d.label = "Get All Round Perf";
@@ -3496,21 +3648,21 @@ AmdVfButtonDispatch resolveAmdVfButtonDispatch(const R8AmdPlatformContext &ctx, 
         break;
     case AmdVfButton::GetVfBeforeStretch:
         d.label = "Get VF just b4 Stretch";
-        d.usesTr5Path = ctx.isTr5;
+        d.usesTr5Path = usesTr5Path;
         d.requiresLiveThreads = true;
-        d.helperName = ctx.isTr5 ? "tr5_get_stretch" : "get_stretch";
+        d.helperName = usesTr5Path ? "tr5_get_stretch" : "get_stretch";
         break;
     case AmdVfButton::GetVf:
         d.label = "Get VF";
-        d.usesTr5Path = ctx.isTr5;
+        d.usesTr5Path = usesTr5Path;
         d.requiresLiveThreads = true;
-        d.helperName = ctx.isTr5 ? "tr5_get_vf" : "get_vf";
+        d.helperName = usesTr5Path ? "tr5_get_vf" : "get_vf";
         break;
     case AmdVfButton::GetBoth:
         d.label = "Get Both";
-        d.usesTr5Path = ctx.isTr5;
+        d.usesTr5Path = usesTr5Path;
         d.requiresLiveThreads = true;
-        d.helperName = ctx.isTr5 ? "tr5_get_both" : "get_both";
+        d.helperName = usesTr5Path ? "tr5_get_both" : "get_both";
         break;
     case AmdVfButton::SaveCsv:
         d.label = "Save CSV";
@@ -3518,9 +3670,9 @@ AmdVfButtonDispatch resolveAmdVfButtonDispatch(const R8AmdPlatformContext &ctx, 
         break;
     case AmdVfButton::LoopFocusCores:
         d.label = "Loop Focus Cores";
-        d.usesTr5Path = ctx.isTr5;
+        d.usesTr5Path = usesTr5Path;
         d.requiresLiveThreads = true;
-        d.helperName = ctx.isTr5 ? "tr5_loop_focus_cores" : "loop_focus_cores";
+        d.helperName = usesTr5Path ? "tr5_loop_focus_cores" : "loop_focus_cores";
         break;
     case AmdVfButton::TraceVf:
         d.label = "Trace VF ";
@@ -3539,13 +3691,15 @@ int decodeAmdMsrC0010293(std::uint64_t rawMsr, AmdVfCoreSample &out, bool isZen5
 
     if (isZen5) {
         // Zen 5 (Family 0x1A) 12-bit FID (`fid12-x5`): bits [11:0] * 5 MHz (no DID field);
-        // SVI3 VID: vid * 5 + 245 mV.
+        // SVI3 9-bit VID: bit 32 (CpuVid[8]) | bits [21:14] (CpuVid[7:0]), vid9 * 5 + 245 mV.
         const std::uint64_t fid12 = static_cast<std::uint64_t>(lo & 0xfffu);
         if (fid12 == 0u) {
             return -EINVAL;
         }
+        const std::uint64_t vid9 =
+            (((rawMsr >> 32) & UINT64_C(1)) << 8) | vid;
         out.freqMhz = fid12 * UINT64_C(5);
-        out.vidMv = vid * UINT64_C(5) + UINT64_C(245);
+        out.vidMv = vid9 * UINT64_C(5) + UINT64_C(245);
         return 0;
     }
 
@@ -4260,6 +4414,9 @@ void decodeR84S03ByCore(const Json &inputs, BoardPanelResult &result,
 
     ByCoreTelemetry tele;
     tele.coreCount = inputs.has("core_count") ? capture_json::uint(inputs.at("core_count"), 16u) : 8u;
+    if (inputs.has("ccx_count")) {
+        tele.ccxCount = capture_json::uint(inputs.at("ccx_count"), 4u);
+    }
     tele.packagePowerW = static_cast<float>(readNum(inputs.at("power_w")));
     const auto &c0Arr = inputs.at("core_c0");
     check(c0Arr.kind == Json::Array, "Expected core_c0 array");
@@ -4324,9 +4481,12 @@ void decodeR84S03AmdVf(const Json &inputs, BoardPanelResult &result,
     result.panel = "amdvf";
     const R84S03Mode mode = readCaptureMode(inputs);
     const std::uint32_t msrLo = capture_json::word(inputs.at("msr_c0010293_lo"));
+    const std::uint32_t msrHi = inputs.has("msr_c0010293_hi")
+        ? capture_json::word(inputs.at("msr_c0010293_hi")) : 0u;
+    const std::uint64_t rawMsr = (static_cast<std::uint64_t>(msrHi) << 32) | msrLo;
     const bool isZen5 = readBoolOpt(inputs, "is_zen5", false);
     AmdVfCoreSample sample;
-    check(decodeAmdMsrC0010293(msrLo, sample, isZen5) == 0,
+    check(decodeAmdMsrC0010293(rawMsr, sample, isZen5) == 0,
           isZen5 ? "Invalid MSR 0xC0010293 (fid12==0)" : "Invalid MSR 0xC0010293 (did==0)");
 
     double elapsed = readNum(inputs.at("elapsed_sec"));

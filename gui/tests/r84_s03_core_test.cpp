@@ -12,6 +12,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <iostream>
 #include <map>
 #include <set>
@@ -43,6 +44,7 @@ public:
     std::map<std::uint64_t, std::uint64_t> msrs;
     std::map<std::uint32_t, std::uint32_t> pci32;
     std::map<std::uint32_t, CpuIdReply> cpuidLeaves;
+    std::function<CpuIdReply(unsigned, std::uint32_t, std::uint32_t)> cpuidFn;
     std::vector<std::pair<unsigned, std::pair<std::uint32_t, std::uint64_t>>> msrWriteLog;
     int failMsrWriteOnCall = -1;
     int msrWriteCalls = 0;
@@ -93,7 +95,8 @@ public:
         msrWriteLog.push_back(std::make_pair(cpu, std::make_pair(reg, value)));
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) override {
+        if (cpuidFn) return cpuidFn(cpu, leaf, subleaf);
         const auto it = cpuidLeaves.find(leaf);
         return (it != cpuidLeaves.end()) ? it->second : CpuIdReply();
     }
@@ -1424,6 +1427,7 @@ public:
 
     MockSmnLowLevelBus() {
         smn[0x03b10978u] = 0x01u;
+        smn[0x03b1097cu] = 0x01u;
         smn[0x03b10578u] = 0x01u;
         smn[0x03b10970u] = 0x01u;
         smn[0x03b10570u] = 0x01u;
@@ -1460,6 +1464,7 @@ public:
             smnWrites.push_back(std::make_pair(lastSmnIdx, val));
             // Complete mailbox writes immediately with OK=0x01
             if (lastSmnIdx == 0x03b10928u) smn[0x03b10978u] = 0x01u;
+            else if (lastSmnIdx == 0x03b10930u) smn[0x03b1097cu] = 0x01u;
             else if (lastSmnIdx == 0x03b10528u) smn[0x03b10578u] = 0x01u;
             else if (lastSmnIdx == 0x03b10924u) smn[0x03b10970u] = 0x01u;
             else if (lastSmnIdx == 0x03b10524u) smn[0x03b10570u] = 0x01u;
@@ -1509,16 +1514,25 @@ void testR10Wave2D06Regressions() {
         assert(encodeAmdOcVidCode(zen2, 1700, R84S03Mode::FaithfulElfReplay, vid) == 0 &&
                static_cast<std::int32_t>(vid) == -24); // Replay witnesses ELF underflow!
 
-        // Live transport on AM5 Granite: 0x24/0x25, 0x28(vid=201), 0x27 x 8 cores, SMU_ARG2..5 zeroed, lock_tsc!
+        // Live transport on AM5 Granite: BIOS-SMU mailbox 0x03b10530/0x03b1057c/0x03b109c4
+        // (0x24/0x25, 0x28(vid=201), 0x27 x 8 cores, SMU_ARG2..5 zeroed, lock_tsc!)
         MockSmnLowLevelBus bus;
-        bus.smn[0x03b10a48u] = 0xdeadbeefu; // dirty SMU_ARG2
-        bus.smn[0x03b10a54u] = 0xbaadf00du; // dirty SMU_ARG5
+        bus.smn[0x03b109ccu] = 0xdeadbeefu; // dirty BIOS-SMU SMU_ARG2 (0x03b109c4 + 8)
+        bus.smn[0x03b109d8u] = 0xbaadf00du; // dirty BIOS-SMU SMU_ARG5 (0x03b109c4 + 20)
         R8LiveAmdSmuTransport smu(bus, am5, R84S03Mode::SafeHardwareWrite);
         assert(smu.setOcMode(true) == 0);
         assert(smu.trace().size() == 1u && smu.trace()[0].cmd == 0x24u && smu.trace()[0].arg == 1u);
-        // SMU_ARG2..ARG5 explicitly zeroed!
-        assert(bus.smn[0x03b10a48u] == 0u && bus.smn[0x03b10a4cu] == 0u &&
-               bus.smn[0x03b10a50u] == 0u && bus.smn[0x03b10a54u] == 0u);
+        // SMU_ARG2..ARG5 explicitly zeroed on BIOS-SMU mailbox 0x03b109c4!
+        assert(bus.smn[0x03b109ccu] == 0u && bus.smn[0x03b109d0u] == 0u &&
+               bus.smn[0x03b109d4u] == 0u && bus.smn[0x03b109d8u] == 0u);
+        // Verify BIOS-SMU message register 0x03b10530 was written (NOT RSMU 0x03b10524)!
+        bool sawBios0530 = false;
+        bool sawRsmu0524 = false;
+        for (std::size_t i = 0; i < bus.smnWrites.size(); ++i) {
+            if (bus.smnWrites[i].first == 0x03b10530u && bus.smnWrites[i].second == 0x24u) sawBios0530 = true;
+            if (bus.smnWrites[i].first == 0x03b10524u) sawRsmu0524 = true;
+        }
+        assert(sawBios0530 && !sawRsmu0524);
         // lock_tsc() set bit 21 on MSR 0xC0010015 across both logical CPUs!
         assert((bus.msrs[(UINT64_C(0) << 32) | 0xc0010015u] & (UINT64_C(1) << 21)) != 0u);
         assert((bus.msrs[(UINT64_C(1) << 32) | 0xc0010015u] & (UINT64_C(1) << 21)) != 0u);
@@ -1983,6 +1997,263 @@ void testR11Zen5GraniteDetectAndFid12() {
     }
 }
 
+// ============================================================================
+// Group 9: R13 P0 BIOS-SMU Mailbox, Zen 5 9-Bit VID, 9950X3D2 Dual-V-Cache & 2-CCD ByCore
+// ============================================================================
+CpuIdReply makeL3Leaf(std::uint32_t sets, unsigned ways, unsigned lineBytes, unsigned sharingCap) {
+    CpuIdReply r;
+    // type=3 (unified), level=3 (L3), sharingCap-1 in [25:14]
+    r.words[0] = 3u | (3u << 5) | (((sharingCap - 1u) & 0xfffu) << 14);
+    r.words[1] = ((lineBytes - 1u) & 0xfffu) | (0u << 12) | (((ways - 1u) & 0x3ffu) << 22);
+    r.words[2] = sets - 1u;
+    r.words[3] = 1u;
+    return r;
+}
+
+void testR13DualX3dAnd9BitVidRegressions() {
+    // 1. P0 BIOS-SMU vs MP1 RSMU mailbox separation on Granite Ridge, Raphael & Shimada Peak
+    {
+        auto assertHasSmnWrite = [](const MockSmnLowLevelBus &b, std::uint32_t addr, std::uint32_t val) {
+            for (std::size_t i = 0; i < b.smnWrites.size(); ++i) {
+                if (b.smnWrites[i].first == addr && b.smnWrites[i].second == val) return true;
+            }
+            return false;
+        };
+
+        // Granite Ridge: biosSmuCmd -> 0x3b10530/0x3b1057c/0x3b109c4; mp1SmuCmd -> 0x3b10524/0x3b10570/0x3b10a40
+        MockSmnLowLevelBus grBus;
+        R8AmdPlatformContext grCtx; grCtx.isGranite = true; grCtx.logicalCpus = 1u;
+        R8LiveAmdSmuTransport grSmu(grBus, grCtx, R84S03Mode::SafeHardwareWrite);
+        assert(grSmu.setOcVidMv(1250) == 0);
+        assert(assertHasSmnWrite(grBus, 0x03b109c4u, 201u));
+        assert(assertHasSmnWrite(grBus, 0x03b10530u, 0x28u));
+        assert(!assertHasSmnWrite(grBus, 0x03b10524u, 0x28u));
+        grBus.smnWrites.clear();
+        assert(grSmu.setPboFmaxOffset(200u) == 0);
+        assert(assertHasSmnWrite(grBus, 0x03b10a40u, 200u));
+        assert(assertHasSmnWrite(grBus, 0x03b10524u, 0x70u));
+
+        // Raphael: same BIOS-SMU 0x3b10530/0x3b1057c/0x3b109c4 vs MP1 RSMU 0x3b10524/0x3b10570/0x3b10a40
+        MockSmnLowLevelBus raBus;
+        R8AmdPlatformContext raCtx; raCtx.isRaphael = true; raCtx.logicalCpus = 1u;
+        R8LiveAmdSmuTransport raSmu(raBus, raCtx, R84S03Mode::SafeHardwareWrite);
+        assert(raSmu.setCurveOptAllCore(-15) == 0);
+        assert(assertHasSmnWrite(raBus, 0x03b10530u, 0x36u));
+        assert(!assertHasSmnWrite(raBus, 0x03b10524u, 0x36u));
+        assert(raSmu.toggleDynamicMem(true) == 0);
+        assert(assertHasSmnWrite(raBus, 0x03b10530u, 0x56u));
+
+        // Shimada Peak: biosSmuCmd -> 0x3b10930/0x3b1097c/0x3b109c4; mp1SmuCmd -> 0x3b10924/0x3b10970/0x3b10a40
+        MockSmnLowLevelBus shBus;
+        R8AmdPlatformContext shCtx; shCtx.isShimada = true; shCtx.isTr5 = true; shCtx.logicalCpus = 1u;
+        R8LiveAmdSmuTransport shSmu(shBus, shCtx, R84S03Mode::SafeHardwareWrite);
+        assert(shSmu.setOcMode(true) == 0);
+        assert(assertHasSmnWrite(shBus, 0x03b109c4u, 1u));
+        assert(assertHasSmnWrite(shBus, 0x03b10930u, 0x24u));
+        assert(!assertHasSmnWrite(shBus, 0x03b10924u, 0x24u));
+        shBus.smnWrites.clear();
+        assert(shSmu.setPboFmaxOffset(150u) == 0);
+        assert(assertHasSmnWrite(shBus, 0x03b10a40u, 150u));
+        assert(assertHasSmnWrite(shBus, 0x03b10924u, 0x70u));
+    }
+
+    // 2. Zen 5 9-bit SVI3 VID decoding in decodeAmdMsrC0010293 & 9-bit AmdPStateConfig::vid
+    {
+        // fid12 = 0x44c (1100 -> 5500 MHz), vid9 = 0x101 (257 -> 257*5 + 245 = 1530 mV)
+        const std::uint64_t msr9Bit = (UINT64_C(1) << 32) | (UINT64_C(1) << 14) | UINT64_C(0x44c);
+        AmdVfCoreSample s5;
+        assert(decodeAmdMsrC0010293(msr9Bit, s5, true) == 0);
+        assert(s5.freqMhz == 5500u && s5.vidMv == 1530u);
+
+        // Max 9-bit VID (511 = 0x1ff -> 511*5 + 245 = 2800 mV)
+        const std::uint64_t msrMax9 = (UINT64_C(1) << 32) | (UINT64_C(0xff) << 14) | UINT64_C(0x44c);
+        assert(decodeAmdMsrC0010293(msrMax9, s5, true) == 0);
+        assert(s5.vidMv == 2800u);
+
+        // Pre-Zen5 keeps 8-bit VID (ignores bit 32)
+        const std::uint64_t z4WithBit32 = (UINT64_C(1) << 32) | (UINT64_C(200) << 14) | (UINT64_C(8) << 8) | UINT64_C(200);
+        AmdVfCoreSample s4;
+        assert(decodeAmdMsrC0010293(z4WithBit32, s4, false) == 0);
+        assert(s4.freqMhz == 5000u && s4.vidMv == 1245u); // 200*5 + 245 = 1245, NOT 2525!
+
+        // Offline r84-s03-amdvf capture with msr_c0010293_hi
+        const PanelActionTable tbl = r84S03Actions();
+        const PanelAction *vfAct = findPanelActionInTable(tbl, "global", "r84-s03-amdvf");
+        assert(vfAct != nullptr);
+        const auto vfJson = capture_json::Parser(
+            "{\"mode\":\"safe\",\"is_zen5\":true,\"msr_c0010293_lo\":\"0x0000444c\","
+            "\"msr_c0010293_hi\":\"0x00000001\",\"elapsed_sec\":10,\"worker_count\":2}").parse();
+        BoardPanelResult vfRes;
+        vfAct->decode(vfJson, vfRes, nullptr);
+        assert(vfRes.fields[0].raw == "5500" && vfRes.fields[1].raw == "1530");
+
+        // applyAmdPState with 9-bit raw cfg.vid on Zen 5 vs 8-bit cap on pre-Zen 5
+        MockLowLevelBus bus;
+        R8AmdPlatformContext grCtx; grCtx.isGranite = true; grCtx.logicalCpus = 1u;
+        AmdPStateConfig cfg;
+        cfg.pstateIndex = 0u; cfg.enable = true; cfg.fid = 0x44cu; cfg.vid = 0x104u; // 260
+        assert(applyAmdPState(grCtx, cfg, bus).error == 0);
+        const std::uint64_t raw260 = bus.msrs[MockLowLevelBus::msrKey(0u, 0xc0010064u)];
+        assert(((raw260 >> 32) & 1u) == 1u);
+        assert(((raw260 >> 14) & 0xffu) == 0x04u);
+
+        // Writing raw 8-bit VID (<256) on Zen 5 MUST clear stale bit 32!
+        cfg.vid = 0x40u;
+        assert(applyAmdPState(grCtx, cfg, bus).error == 0);
+        const std::uint64_t raw64 = bus.msrs[MockLowLevelBus::msrKey(0u, 0xc0010064u)];
+        assert(((raw64 >> 32) & 1u) == 0u);
+        assert(((raw64 >> 14) & 0xffu) == 0x40u);
+
+        // Out-of-range VID rejected: >511 on Zen 5, >255 on pre-Zen 5
+        cfg.vid = 512u;
+        assert(applyAmdPState(grCtx, cfg, bus).error == -EINVAL);
+        R8AmdPlatformContext raphCtx; raphCtx.isRaphael = true; raphCtx.logicalCpus = 1u;
+        cfg.fid = 0xa0u; cfg.did = 8u; cfg.vid = 256u;
+        assert(applyAmdPState(raphCtx, cfg, bus).error == -EINVAL);
+    }
+
+    // 3. CPUID 0x8000001D L3 detection (9950X3D2 dual-V-Cache, 9950X3D asymmetric, 9950X, 9800X3D) + flush cap
+    {
+        auto buildGraniteBus = [](unsigned logicalCpus, unsigned threadsPerCore,
+                                  const std::string &brand,
+                                  std::uint32_t ccd0Sets, std::uint32_t ccd1Sets,
+                                  unsigned sharingCap) -> MockLowLevelBus {
+            MockLowLevelBus b;
+            b.pci32[MockLowLevelBus::pciKey(0, 0, 0, 0)] = 0x14d81022u;
+            seedMockBrandLeaves(b, brand);
+            const std::map<std::uint32_t, CpuIdReply> brandLeaves = b.cpuidLeaves;
+            b.cpuidFn = [logicalCpus, threadsPerCore, ccd0Sets, ccd1Sets, sharingCap, brandLeaves](
+                            unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) -> CpuIdReply {
+                if (leaf == 0x00000000u) {
+                    CpuIdReply r;
+                    r.words[0] = 0x10u; r.words[1] = 0x68747541u; r.words[3] = 0x69746e65u; r.words[2] = 0x444d4163u;
+                    return r;
+                }
+                if (leaf == 0x00000001u) {
+                    CpuIdReply r; r.words[0] = 0x00b40f40u; r.words[1] = (cpu << 24); return r;
+                }
+                if (leaf == 0x80000000u) {
+                    CpuIdReply r; r.words[0] = 0x80000028u; return r;
+                }
+                if (leaf >= 0x80000002u && leaf <= 0x80000004u) {
+                    const auto it = brandLeaves.find(leaf);
+                    return (it != brandLeaves.end()) ? it->second : CpuIdReply();
+                }
+                if (leaf == 0x80000008u) {
+                    CpuIdReply r; r.words[0] = 0x00003030u; r.words[2] = logicalCpus - 1u; return r;
+                }
+                if (leaf == 0x8000001eu) {
+                    CpuIdReply r; r.words[0] = cpu; r.words[1] = ((threadsPerCore - 1u) << 8); return r;
+                }
+                if (leaf == 0x8000001du) {
+                    if (subleaf == 0u) { CpuIdReply r; r.words[0] = 1u | (1u << 5); return r; } // L1D
+                    if (subleaf == 1u) { CpuIdReply r; r.words[0] = 2u | (1u << 5); return r; } // L1I
+                    if (subleaf == 2u) { CpuIdReply r; r.words[0] = 3u | (2u << 5); return r; } // L2
+                    if (subleaf == 3u) {
+                        const bool isCcd1 = (cpu >= sharingCap);
+                        return makeL3Leaf(isCcd1 ? ccd1Sets : ccd0Sets, 16u, 64u, sharingCap);
+                    }
+                    return CpuIdReply(); // type=0 terminator
+                }
+                return CpuIdReply();
+            };
+            return b;
+        };
+
+        // 9950X3D2: 16C SMT-off (16L/16P/2 CCD), 96 MiB x 2 = 192 MiB (98304 sets * 16 ways * 64 B)
+        MockLowLevelBus b9950x3d2 = buildGraniteBus(16u, 1u, "AMD Ryzen 9 9950X3D2 16-Core Processor", 98304u, 98304u, 8u);
+        R8AmdPlatformContext ctxDual;
+        assert(detectAmdPlatformContext(b9950x3d2, ctxDual) == 0);
+        assert(ctxDual.isGranite && ctxDual.logicalCpus == 16u && ctxDual.physicalCores == 16u && ctxDual.ccxCount == 2u);
+        assert(ctxDual.l3PerCcdBytes == UINT64_C(100663296));
+        assert(ctxDual.l3TotalBytes == UINT64_C(201326592));
+        assert(ctxDual.isX3d && ctxDual.isDualX3d);
+        assert(recommendedFlushCacheX3dWords(ctxDual) == kAmdX3dFlushDualX3dWords);
+        assert(kAmdX3dFlushDualX3dWords == 33554432u); // 256 MiB (32 Mi words)
+
+        // 9950X3D asymmetric: CCD0 = 96 MiB (98304 sets), CCD1 = 32 MiB (32768 sets) -> 128 MiB, isX3d=true, isDualX3d=false!
+        MockLowLevelBus b9950x3d = buildGraniteBus(16u, 1u, "AMD Ryzen 9 9950X3D 16-Core Processor", 98304u, 32768u, 8u);
+        R8AmdPlatformContext ctxAsym;
+        assert(detectAmdPlatformContext(b9950x3d, ctxAsym) == 0);
+        assert(ctxAsym.l3PerCcdBytes == UINT64_C(100663296));
+        assert(ctxAsym.l3TotalBytes == UINT64_C(134217728));
+        assert(ctxAsym.isX3d && !ctxAsym.isDualX3d);
+        assert(recommendedFlushCacheX3dWords(ctxAsym) == kAmdX3dFlushElfDefaultWords); // ELF-compatible default!
+
+        // 9950X non-X3D: CCD0 = 32 MiB, CCD1 = 32 MiB -> 64 MiB, isX3d=false, isDualX3d=false
+        MockLowLevelBus b9950x = buildGraniteBus(16u, 1u, "AMD Ryzen 9 9950X 16-Core Processor", 32768u, 32768u, 8u);
+        R8AmdPlatformContext ctxNonX3d;
+        assert(detectAmdPlatformContext(b9950x, ctxNonX3d) == 0);
+        assert(ctxNonX3d.l3PerCcdBytes == UINT64_C(33554432));
+        assert(ctxNonX3d.l3TotalBytes == UINT64_C(67108864));
+        assert(!ctxNonX3d.isX3d && !ctxNonX3d.isDualX3d);
+
+        // 9800X3D single-CCD X3D: 8C -> 96 MiB, isX3d=true, isDualX3d=false
+        MockLowLevelBus b9800x3d = buildGraniteBus(8u, 1u, "AMD Ryzen 7 9800X3D 8-Core Processor", 98304u, 0u, 8u);
+        R8AmdPlatformContext ctxSingleX3d;
+        assert(detectAmdPlatformContext(b9800x3d, ctxSingleX3d) == 0);
+        assert(ctxSingleX3d.ccxCount == 1u && ctxSingleX3d.l3TotalBytes == UINT64_C(100663296));
+        assert(ctxSingleX3d.isX3d && !ctxSingleX3d.isDualX3d);
+
+        // flushCacheX3dBounded safe cap = 256 MiB (33554432 words)
+        std::int32_t sum = 0;
+        assert(flushCacheX3dBounded(kAmdX3dFlushSafeMaxWords + 1u, R84S03Mode::SafeHardwareWrite, sum) == -ENOMEM);
+    }
+
+    // 4. Granite Ridge SKU detection & resolveAmdVfButtonDispatch
+    {
+        assert(isKnownGraniteBrandSku("AMD Ryzen 9 9950X3D2 16-Core Processor"));
+        assert(isKnownGraniteBrandSku("AMD Ryzen 9 9950X3D 16-Core Processor"));
+        assert(isKnownGraniteBrandSku("AMD Ryzen 9 9950X 16-Core Processor"));
+        assert(isKnownGraniteBrandSku("AMD Ryzen 7 9800X3D 8-Core Processor"));
+        assert(!isKnownGraniteBrandSku("AMD Ryzen 9 7950X3D 16-Core Processor"));
+        assert(isKnownRaphaelBrandSku("AMD Ryzen 9 9950X3D2 16-Core Processor"));
+        assert(isKnownRaphaelBrandSku("AMD Ryzen 9 7950X3D 16-Core Processor"));
+
+        R8AmdPlatformContext grCtx;
+        grCtx.isGranite = true;
+        grCtx.isRaphael = false;
+        const auto dFreq = resolveAmdVfButtonDispatch(grCtx, AmdVfButton::GetMaxFreq);
+        assert(dFreq.usesRaphaelPath && std::string(dFreq.helperName) == "get_output+scaleit");
+        const auto dSp = resolveAmdVfButtonDispatch(grCtx, AmdVfButton::GetSp);
+        assert(dSp.usesRaphaelPath && std::string(dSp.helperName) == "raphael_pred");
+        const auto dSc = resolveAmdVfButtonDispatch(grCtx, AmdVfButton::GetScaling);
+        assert(dSc.usesRaphaelPath && std::string(dSc.helperName) == "raphael_scaling_charts");
+    }
+
+    // 5. evaluateByCoreStep 2-CCD 16-core fix (9950X3D2: 2 CCD x 8 cores, NEVER writes CCD 2 & 3!)
+    {
+        std::vector<ByCoreRuleRow> coreRules;
+        assert(parseByCoreCsv("2,5500,5400,5300,5200,1260\n", coreRules) == 0);
+        std::vector<ByCoreRuleRow> tempRules;
+        // Temp rule at 70C MUST NOT be falsely triggered by unused CCX2/CCX3 (99C sentinel)!
+        assert(parseByCoreCsv("70,4800,4800,4800,4800,1150\n", tempRules) == 0);
+
+        ByCoreTelemetry tele;
+        tele.coreCount = 16u;
+        tele.ccxCount = 2u; // 2 CCD x 8 cores!
+        tele.coreC0Pct = {95.0f, 90.0f, 10.0f, 5.0f}; // 2 loaded cores
+        tele.packagePowerW = 120.0f;
+        // CCD0 = cores 0..7 (peak at core 7 = 66C); CCD1 = cores 8..15 (peak at core 14 = 62C)
+        for (std::size_t i = 0; i < 16u; ++i) tele.coreTempC[i] = 55.0f;
+        tele.coreTempC[7] = 66.0f;
+        tele.coreTempC[14] = 62.0f;
+
+        MockSmu smu;
+        std::string logOut;
+        assert(evaluateByCoreStep(coreRules, {}, tempRules, tele, smu, logOut) == 0);
+        // MUST write ONLY CCD 0 and CCD 1 (NEVER invalid CCD 2 or CCD 3!)
+        assert(smu.perCcxWrites.size() == 2u);
+        assert(smu.perCcxWrites[0].first == 0 && smu.perCcxWrites[0].second == 5500);
+        assert(smu.perCcxWrites[1].first == 1 && smu.perCcxWrites[1].second == 5400);
+        assert(smu.lastOcVidMv == 1260);
+        assert(logOut.find("CCX0 Temp: 66C") != std::string::npos);
+        assert(logOut.find("CCX1 Temp: 62C") != std::string::npos);
+        assert(logOut.find("CCX2 Temp:") == std::string::npos);
+        assert(logOut.find("CCX3 Temp:") == std::string::npos);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1994,6 +2265,7 @@ int main() {
     testPanelActionRegistryAndDecoders();
     testR10Wave2D06Regressions();
     testR11Zen5GraniteDetectAndFid12();
-    std::cout << "r84_s03_core_test: 8 scenario groups passed (all 17 S03 classes, Strix Halo PM/AM3, 15 legacy quirks, 11 registry actions, R10 Wave 2 + R11 Zen 5 regressions)\n";
+    testR13DualX3dAnd9BitVidRegressions();
+    std::cout << "r84_s03_core_test: 9 scenario groups passed (all 17 S03 classes, Strix Halo PM/AM3, 15 legacy quirks, 11 registry actions, R10/R11/R13 regressions)\n";
     return 0;
 }

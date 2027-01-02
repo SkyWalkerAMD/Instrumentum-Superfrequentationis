@@ -26,6 +26,7 @@
 #include <QVBoxLayout>
 
 #include <atomic>
+#include <cctype>
 #include <cerrno>
 #include <cmath>
 #include <cstddef>
@@ -35,6 +36,11 @@
 #include <string>
 #include <utility>
 #include <vector>
+
+#ifdef __linux__
+#include <dirent.h>
+#include <fstream>
+#endif
 
 namespace octool { namespace gui {
 
@@ -381,8 +387,16 @@ public:
             recordError(-ENODEV);
             return -ENODEV;
         }
+        if (cmd != nullptr && cmdLen == 1u && dataLen == 0u) {
+            if (auto *fch = dynamic_cast<core::R8AmdFchSmbTransport *>(t.get())) {
+                const int rc = fch->txRx(address, cmd, 1u, nullptr, 0u, diag);
+                if (rc != 0) recordError(rc);
+                return rc;
+            }
+        }
         int rc = t->writeBlock(address, cmd, cmdLen, data, dataLen, diag);
-        if (rc == -EINVAL && cmd != nullptr && cmdLen == 1u && dataLen == 0u) {
+        if ((rc == -EINVAL || rc == -EOPNOTSUPP) &&
+            cmd != nullptr && cmdLen == 1u && dataLen == 0u) {
             rc = t->writeByte(address, cmd[0], 0x00u, diag);
         }
         if (rc != 0) recordError(rc);
@@ -2984,11 +2998,122 @@ void R9D01ForceSensorHost::onExportJsonClicked() { (void)exportJsonToFile(); }
 // 6. R9D01DramRgbHost (ENE Aura DRAM RGB)
 // ============================================================================
 
+namespace {
+
+bool isAmdHostPlatformD01(const core::R9LiveTransportBundle &bundle) {
+    if (!bundle.lowLevel) return false;
+    std::uint32_t idReg = 0u;
+    if (bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) {
+        return false;
+    }
+    const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+    return (vendor == 0x1022u || vendor == 0x1002u);
+}
+
+#ifdef __linux__
+bool hasLinuxPiix4I2cAdapterD01() {
+    DIR *dir = ::opendir("/sys/bus/i2c/devices");
+    if (!dir) return false;
+    bool found = false;
+    struct dirent *ent = nullptr;
+    while ((ent = ::readdir(dir)) != nullptr) {
+        const std::string name(ent->d_name);
+        if (name.size() <= 4u || name.compare(0u, 4u, "i2c-") != 0) continue;
+        std::ifstream f(("/sys/bus/i2c/devices/" + name + "/name").c_str());
+        std::string line;
+        if (f && std::getline(f, line)) {
+            for (std::size_t i = 0; i < line.size(); ++i) {
+                line[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(line[i])));
+            }
+            if (line.find("piix4") != std::string::npos) {
+                found = true;
+                break;
+            }
+        }
+    }
+    ::closedir(dir);
+    return found;
+}
+#endif
+
+std::shared_ptr<core::R8SmbusI2cTransport> resolveDramRgbTransportLive(
+    core::R9LiveTransportBundle &bundle,
+    int busIndex,
+    QString &resolvedBusNameOut) {
+    resolvedBusNameOut = QStringLiteral("auto");
+    if (busIndex == 0) { // Auto
+        if (isAmdHostPlatformD01(bundle)) {
+            if (bundle.i2cDev) {
+#ifdef __linux__
+                const bool i2cCandidate = hasLinuxPiix4I2cAdapterD01();
+#else
+                const bool i2cCandidate = true;
+#endif
+                if (i2cCandidate) {
+                    core::R8BusStatus diag;
+                    const core::R8BusProbeStatus st = bundle.i2cDev->probeAddress(0xA0u, &diag);
+                    if (st == core::R8BusProbeStatus::Hit || st == core::R8BusProbeStatus::Miss) {
+                        resolvedBusNameOut = QStringLiteral("i2c");
+                        return bundle.i2cDev;
+                    }
+                }
+            }
+            if (!bundle.amdFchSmb) {
+                (void)core::ensureAmdFchSmb(bundle);
+            }
+            resolvedBusNameOut = QStringLiteral("amd-fch-smb");
+            return bundle.amdFchSmb; // NEVER fall back to Intel 0xefa0 on AMD!
+        }
+        if (bundle.mbSmb) {
+            resolvedBusNameOut = QStringLiteral("mbsmb");
+            return bundle.mbSmb;
+        }
+        if (bundle.amdFchSmb) {
+            resolvedBusNameOut = QStringLiteral("amd-fch-smb");
+            return bundle.amdFchSmb;
+        }
+        if (bundle.i2cDev) {
+            resolvedBusNameOut = QStringLiteral("i2c");
+            return bundle.i2cDev;
+        }
+        return std::shared_ptr<core::R8SmbusI2cTransport>();
+    }
+    if (busIndex == 1) { // AMD FCH-SMB
+        resolvedBusNameOut = QStringLiteral("amd-fch-smb");
+        if (!bundle.amdFchSmb) {
+            (void)core::ensureAmdFchSmb(bundle);
+        }
+        return bundle.amdFchSmb;
+    }
+    if (busIndex == 2) {
+        resolvedBusNameOut = QStringLiteral("mbsmb");
+        return bundle.mbSmb;
+    }
+    if (busIndex == 3) {
+        resolvedBusNameOut = QStringLiteral("ecsmb");
+        return bundle.ecSmbus;
+    }
+    if (busIndex == 4) {
+        resolvedBusNameOut = QStringLiteral("nvl-i2c");
+        return bundle.nvlI2c;
+    }
+    if (busIndex == 5) {
+        resolvedBusNameOut = QStringLiteral("i2c");
+        return bundle.i2cDev;
+    }
+    return std::shared_ptr<core::R8SmbusI2cTransport>();
+}
+
+} // namespace
+
 R9D01DramRgbHost::R9D01DramRgbHost(const R9PanelLiveContext &ctx, QWidget *parent)
     : QWidget(parent),
       ctx_(ctx),
       effectiveClock_(resolveClock(ctx)),
-      busAdapter_(std::make_shared<detail::R9D01DramRgbBusAdapter>(ctx.transports.mbSmb)),
+      busAdapter_(std::make_shared<detail::R9D01DramRgbBusAdapter>(
+          ctx.transports.amdFchSmb
+              ? ctx.transports.amdFchSmb
+              : (ctx.transports.mbSmb ? ctx.transports.mbSmb : ctx.transports.i2cDev))),
       suppressDialogs_(ctx.suppressDialogs || qEnvironmentVariableIsSet("OCTOOL_SUPPRESS_DIALOGS")),
       confirmHook_(),
       lastProbe_(),
@@ -3007,6 +3132,8 @@ R9D01DramRgbHost::R9D01DramRgbHost(const R9PanelLiveContext &ctx, QWidget *paren
     toolbar->addWidget(new QLabel(QStringLiteral("Bus:"), this));
     busCombo_ = new QComboBox(this);
     busCombo_->setObjectName(QStringLiteral("r9D01DramRgbBusCombo"));
+    busCombo_->addItem(QStringLiteral("Auto"));
+    busCombo_->addItem(QStringLiteral("AMD FCH-SMB"));
     busCombo_->addItem(QStringLiteral("mbsmb"));
     busCombo_->addItem(QStringLiteral("ecsmb"));
     busCombo_->addItem(QStringLiteral("nvl-i2c"));
@@ -3072,41 +3199,60 @@ R9D01DramRgbHost::~R9D01DramRgbHost() {
 }
 
 std::shared_ptr<core::R8SmbusI2cTransport> R9D01DramRgbHost::transportForBusIndex(int index) const {
+    // Purely passive lookup (ZERO hardware I/O in constructor or combo switch!).
     switch (index) {
-    case 0: return ctx_.transports.mbSmb;
-    case 1: return ctx_.transports.ecSmbus;
-    case 2: return ctx_.transports.nvlI2c;
-    case 3: return ctx_.transports.i2cDev;
+    case 0:
+        if (ctx_.transports.amdFchSmb) return ctx_.transports.amdFchSmb;
+        if (ctx_.transports.mbSmb) return ctx_.transports.mbSmb;
+        return ctx_.transports.i2cDev;
+    case 1: return ctx_.transports.amdFchSmb;
+    case 2: return ctx_.transports.mbSmb;
+    case 3: return ctx_.transports.ecSmbus;
+    case 4: return ctx_.transports.nvlI2c;
+    case 5: return ctx_.transports.i2cDev;
     default: return std::shared_ptr<core::R8SmbusI2cTransport>();
     }
 }
 
 QString R9D01DramRgbHost::selectedBusName() const {
-    if (!busCombo_) return QStringLiteral("mbsmb");
+    if (!busCombo_) return QStringLiteral("auto");
     switch (busCombo_->currentIndex()) {
-    case 0: return QStringLiteral("mbsmb");
-    case 1: return QStringLiteral("ecsmb");
-    case 2: return QStringLiteral("nvl-i2c");
-    case 3: return QStringLiteral("i2c");
-    default: return QStringLiteral("mbsmb");
+    case 0: return QStringLiteral("auto");
+    case 1: return QStringLiteral("amd-fch-smb");
+    case 2: return QStringLiteral("mbsmb");
+    case 3: return QStringLiteral("ecsmb");
+    case 4: return QStringLiteral("nvl-i2c");
+    case 5: return QStringLiteral("i2c");
+    default: return QStringLiteral("auto");
     }
 }
 
 bool R9D01DramRgbHost::selectBus(const QString &busName) {
     const QString low = busName.trimmed().toLower();
     int targetIdx = -1;
-    if (low == QStringLiteral("mbsmb") || low == QStringLiteral("pchsmb") || low == QStringLiteral("smbus")) {
+    if (low == QStringLiteral("auto")) {
         targetIdx = 0;
-    } else if (low == QStringLiteral("ecsmb") || low == QStringLiteral("ec")) {
+    } else if (low == QStringLiteral("amd") || low == QStringLiteral("amd-fch-smb") ||
+               low == QStringLiteral("amd-fch") || low == QStringLiteral("fchsmb") ||
+               low == QStringLiteral("fch-smb")) {
         targetIdx = 1;
-    } else if (low == QStringLiteral("nvl-i2c") || low == QStringLiteral("nvli2c")) {
+    } else if (low == QStringLiteral("mbsmb") || low == QStringLiteral("mb-smb") ||
+               low == QStringLiteral("pchsmb") || low == QStringLiteral("smbus") ||
+               low == QStringLiteral("intel")) {
         targetIdx = 2;
-    } else if (low == QStringLiteral("i2c") || low == QStringLiteral("i2c-dev")) {
+    } else if (low == QStringLiteral("ecsmb") || low == QStringLiteral("ec-smbus") ||
+               low == QStringLiteral("ec")) {
         targetIdx = 3;
+    } else if (low == QStringLiteral("nvl-i2c") || low == QStringLiteral("nvli2c")) {
+        targetIdx = 4;
+    } else if (low == QStringLiteral("i2c") || low == QStringLiteral("i2c-dev")) {
+        targetIdx = 5;
     } else {
-        r9SetStatusBanner(statusBanner_,
-                          QStringLiteral("Unknown DRAM RGB bus '%1' (expected mbsmb|ecsmb|nvl-i2c|i2c)").arg(busName),
-                          true);
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("Unknown DRAM RGB bus '%1' (expected auto|amd|amd-fch-smb|mbsmb|ecsmb|nvl-i2c|i2c)")
+                .arg(busName),
+            true);
         return false;
     }
     if (busCombo_) {
@@ -3119,6 +3265,17 @@ bool R9D01DramRgbHost::selectBus(const QString &busName) {
 }
 
 bool R9D01DramRgbHost::hasSelectedBusTransport() const {
+    const int idx = busCombo_ ? busCombo_->currentIndex() : 0;
+    if (idx == 0) {
+        return (busAdapter_ && busAdapter_->hasTarget()) ||
+               ctx_.transports.hasLowLevel() ||
+               static_cast<bool>(ctx_.transports.amdFchSmb) ||
+               static_cast<bool>(ctx_.transports.mbSmb) ||
+               static_cast<bool>(ctx_.transports.i2cDev);
+    }
+    if (idx == 1) {
+        return static_cast<bool>(ctx_.transports.amdFchSmb) || ctx_.transports.hasLowLevel();
+    }
     return busAdapter_ && busAdapter_->hasTarget();
 }
 
@@ -3156,21 +3313,36 @@ core::R8DramRgbProbeResult R9D01DramRgbHost::probe() {
         res.error = -ENODEV;
         return res;
     }
-    if (busAdapter_) busAdapter_->clearLastError();
+    const int idx = busCombo_ ? busCombo_->currentIndex() : 0;
+    QString activeBusName = selectedBusName();
+    if (busAdapter_) {
+        busAdapter_->setTarget(resolveDramRgbTransportLive(ctx_.transports, idx, activeBusName));
+        busAdapter_->clearLastError();
+    }
+    if (!busAdapter_ || !busAdapter_->hasTarget()) {
+        res.error = -ENODEV;
+        res.boundary = "unsupported";
+        lastProbe_ = res;
+        r9SetStatusBanner(statusBanner_,
+                          QStringLiteral("DRAM RGB probe failed (-19: no transport) on bus '%1'")
+                              .arg(activeBusName),
+                          true);
+        return res;
+    }
     res = inner_->probeAndPopulate();
     lastProbe_ = res;
     if (res.error == 0) {
         r9SetStatusBanner(statusBanner_,
                           QStringLiteral("Probed %1 Aura DRAM RGB slot(s) on bus '%2'")
                               .arg(static_cast<qulonglong>(res.dimmSlots.size()))
-                              .arg(selectedBusName()),
+                              .arg(activeBusName),
                           false);
     } else {
         r9SetStatusBanner(statusBanner_,
                           QStringLiteral("DRAM RGB probe failed (%1: %2) on bus '%3'")
                               .arg(res.error)
                               .arg(QString::fromStdString(res.boundary))
-                              .arg(selectedBusName()),
+                              .arg(activeBusName),
                           true);
     }
     return res;
@@ -3181,13 +3353,26 @@ bool R9D01DramRgbHost::runGatedInnerApply(const QString &actionDesc) {
         lastApplyError_ = -ENODEV;
         return false;
     }
+    const int idx = busCombo_ ? busCombo_->currentIndex() : 0;
+    QString activeBusName = selectedBusName();
+    if (idx == 0 || idx == 1) {
+        busAdapter_->setTarget(resolveDramRgbTransportLive(ctx_.transports, idx, activeBusName));
+    }
+    if (!busAdapter_->hasTarget()) {
+        lastApplyError_ = -ENODEV;
+        r9SetStatusBanner(statusBanner_,
+                          QStringLiteral("DRAM RGB %1 failed: no live '%2' transport bound")
+                              .arg(actionDesc, activeBusName),
+                          true);
+        return false;
+    }
     busAdapter_->clearLastError();
     const bool invoked = QMetaObject::invokeMethod(inner_, "onApplyClicked", Qt::DirectConnection);
     if (!invoked) {
         lastApplyError_ = -ENOSYS;
         r9SetStatusBanner(statusBanner_,
                           QStringLiteral("DRAM RGB %1 failed on bus '%2': internal slot dispatch error")
-                              .arg(actionDesc, selectedBusName()),
+                              .arg(actionDesc, activeBusName),
                           true);
         return false;
     }
@@ -3206,17 +3391,17 @@ bool R9D01DramRgbHost::runGatedInnerApply(const QString &actionDesc) {
         lastApplyError_ = (busErr != 0) ? busErr : -EIO;
         const QString msg = !innerErrText.isEmpty()
                                 ? QStringLiteral("DRAM RGB %1 failed on bus '%2': %3")
-                                      .arg(actionDesc, selectedBusName(), innerErrText)
+                                      .arg(actionDesc, activeBusName, innerErrText)
                                 : QStringLiteral("DRAM RGB %1 failed (%2) on bus '%3'")
                                       .arg(actionDesc)
                                       .arg(lastApplyError_)
-                                      .arg(selectedBusName());
+                                      .arg(activeBusName);
         r9SetStatusBanner(statusBanner_, msg, true);
         return false;
     }
     lastApplyError_ = 0;
     r9SetStatusBanner(statusBanner_,
-                      QStringLiteral("Applied DRAM RGB %1 on bus '%2'").arg(actionDesc, selectedBusName()),
+                      QStringLiteral("Applied DRAM RGB %1 on bus '%2'").arg(actionDesc, activeBusName),
                       false);
     return true;
 }

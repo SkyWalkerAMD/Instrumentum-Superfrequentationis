@@ -781,7 +781,7 @@ void R9D01GuiTest::testDramRgbHostProbeApplyDarkConfirmAndOffline() {
 
     R9D01DramRgbHost host(ctx);
     QCOMPARE(host.objectName(), QStringLiteral("r9D01DramRgbPanel"));
-    QCOMPARE(host.selectedBusName(), QStringLiteral("mbsmb"));
+    QCOMPARE(host.selectedBusName(), QStringLiteral("auto"));
     QVERIFY(host.hasSelectedBusTransport());
     QCOMPARE(mbSmb->totalIoCount(), 0u);
     QCOMPARE(ecSmb->totalIoCount(), 0u);
@@ -838,8 +838,10 @@ void R9D01GuiTest::testDramRgbHostProbeApplyDarkConfirmAndOffline() {
     QCOMPARE(host.innerPanel()->modeCombo()->currentIndex(), 0);
     QVERIFY(!host.innerPanel()->controller().animationActive());
 
-    // Bus selector parity (mbsmb|ecsmb|nvl-i2c|i2c)
+    // Bus selector parity (auto|amd-fch-smb|mbsmb|ecsmb|nvl-i2c|i2c)
     QVERIFY(!host.selectBus(QStringLiteral("bad-bus")));
+    QVERIFY(host.selectBus(QStringLiteral("mbsmb")));
+    QCOMPARE(host.selectedBusName(), QStringLiteral("mbsmb"));
     QVERIFY(host.selectBus(QStringLiteral("ecsmb")));
     QCOMPARE(host.selectedBusName(), QStringLiteral("ecsmb"));
     const auto ecPr = host.probe();
@@ -849,10 +851,110 @@ void R9D01GuiTest::testDramRgbHostProbeApplyDarkConfirmAndOffline() {
     QVERIFY(ecSmb->sendByte0x81Writes.load() >= 1u);
     QVERIFY(host.exportJson().contains(QStringLiteral("\"bus\": \"ecsmb\"")));
 
+    QVERIFY(host.selectBus(QStringLiteral("amd-fch-smb")));
+    QCOMPARE(host.selectedBusName(), QStringLiteral("amd-fch-smb"));
+    QVERIFY(!host.hasSelectedBusTransport()); // no lowLevel or amdFchSmb bound
+    QCOMPARE(host.probe().error, -ENODEV);
+
     QVERIFY(host.selectBus(QStringLiteral("i2c")));
     QVERIFY(!host.hasSelectedBusTransport());
     QVERIFY(!host.applyCurrentSelection());
     QCOMPARE(host.lastApplyError(), -ENODEV);
+
+    // AM5 auto-routing & explicit AMD FCH-SMB parity (zero ctor I/O, zero Intel mbSmb touches!)
+    {
+        class Am5DramRgbBus final : public R8LowLevelBus {
+        public:
+            explicit Am5DramRgbBus(std::shared_ptr<R8Clock> c) : clock_(std::move(c)) {}
+            std::atomic<unsigned> opCount{0};
+            std::atomic<unsigned> intelMbSmbOps{0};
+            std::atomic<unsigned> amdFchOps{0};
+            std::atomic<unsigned> sendByte81Count{0};
+            std::uint8_t sts = 0;
+            std::uint8_t cmd = 0;
+            std::uint8_t slva = 0;
+            std::uint8_t d0 = 0;
+
+            int checkpoint() const override { return 0; }
+            int ioRead(std::uint16_t port, int, std::uint32_t &out) override {
+                ++opCount;
+                out = 0;
+                if (port >= 0xefa0u && port <= 0xefafu) ++intelMbSmbOps;
+                if (port >= 0x0b00u && port <= 0x0b0fu) {
+                    ++amdFchOps;
+                    const std::uint8_t reg = static_cast<std::uint8_t>(port - 0x0b00u);
+                    if (reg == 0x00u) out = sts;
+                    else if (reg == 0x05u) out = d0;
+                }
+                return 0;
+            }
+            int ioWrite(std::uint16_t port, int, std::uint32_t val) override {
+                ++opCount;
+                if (port >= 0xefa0u && port <= 0xefafu) ++intelMbSmbOps;
+                if (port >= 0x0b00u && port <= 0x0b0fu) {
+                    ++amdFchOps;
+                    const std::uint8_t reg = static_cast<std::uint8_t>(port - 0x0b00u);
+                    const std::uint8_t b = static_cast<std::uint8_t>(val & 0xffu);
+                    if (reg == 0x00u) sts = static_cast<std::uint8_t>(sts & ~b);
+                    else if (reg == 0x03u) cmd = b;
+                    else if (reg == 0x04u) slva = b;
+                    else if (reg == 0x05u) d0 = b;
+                    else if (reg == 0x02u && (b & 0x40u) != 0u) {
+                        const std::uint8_t a = static_cast<std::uint8_t>(slva & 0xfeu);
+                        const std::uint8_t proto = static_cast<std::uint8_t>(b & 0x1cu);
+                        if (a == 0xa2u || a == 0xe2u) {
+                            if (proto == 0x04u && cmd == 0x81u) ++sendByte81Count;
+                            d0 = 0x5au;
+                            sts = 0x02u;
+                        } else {
+                            sts = 0x04u;
+                        }
+                    }
+                }
+                return 0;
+            }
+            int ecRead(std::uint8_t, std::uint8_t &out) override { ++opCount; out = 0; return 0; }
+            int ecWrite(std::uint8_t, std::uint8_t) override { ++opCount; return 0; }
+            int memRead(std::uint64_t phys, int, std::uint64_t &out) override {
+                ++opCount;
+                out = (phys == R8AmdFchSmbConfig::DefaultPmioBase) ? 0x0b00u : 0u;
+                return 0;
+            }
+            int memWrite(std::uint64_t, int, std::uint64_t) override { ++opCount; return 0; }
+            int pciRead(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t &out) override {
+                ++opCount;
+                if (b == 0u && d == 0u && f == 0u && off == 0x00u) out = 0x14d81022u;
+                else if (b == 0u && d == 0x14u && f == 0u && off == 0x00u) out = 0x790b1022u;
+                else out = 0xffffffffu;
+                return 0;
+            }
+            int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override { ++opCount; return 0; }
+            int msrRead(unsigned, std::uint32_t, std::uint64_t &out) override { ++opCount; out = 0; return 0; }
+            int msrWrite(unsigned, std::uint32_t, std::uint64_t) override { ++opCount; return 0; }
+            CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { ++opCount; return CpuIdReply(); }
+            R8Clock &clock() override { return *clock_; }
+        private:
+            std::shared_ptr<R8Clock> clock_;
+        };
+
+        auto am5Bus = std::make_shared<Am5DramRgbBus>(clk);
+        R9PanelLiveContext am5Ctx;
+        am5Ctx.suppressDialogs = true;
+        am5Ctx.transports = makeR9LiveTransportBundleFromBus(am5Bus, R9LiveTransportConfig(), clk);
+
+        R9D01DramRgbHost am5Host(am5Ctx);
+        QCOMPARE(am5Host.selectedBusName(), QStringLiteral("auto"));
+        QCOMPARE(am5Bus->opCount.load(), 0u); // ZERO ctor I/O!
+
+        const auto am5Pr = am5Host.probe();
+        QCOMPARE(am5Pr.error, 0);
+        QCOMPARE(am5Pr.dimmSlots.size(), static_cast<std::size_t>(1u));
+        QCOMPARE(am5Pr.dimmSlots[0].rgbAddr, static_cast<std::uint8_t>(0xe2u));
+        QCOMPARE(am5Bus->intelMbSmbOps.load(), 0u); // ZERO 0xefa0 touches on AM5!
+        QVERIFY(am5Bus->amdFchOps.load() > 0u);
+        QVERIFY(am5Bus->sendByte81Count.load() >= 1u);
+        QVERIFY(am5Host.statusBanner()->text().contains(QStringLiteral("amd-fch-smb")));
+    }
 
     // Offline JSON load (ZERO SMBus I/O)
     const unsigned smbIoBefore = mbSmb->totalIoCount() + ecSmb->totalIoCount();

@@ -197,7 +197,7 @@ public:
     int readBlock(std::uint8_t addr, const std::uint8_t *cmd, std::size_t cmdLen,
                   std::uint8_t *out, std::size_t outLen, R8BusStatus *diag) override {
         if (diag) *diag = R8BusStatus{};
-        if (!cmd || cmdLen < 1u || !out || outLen != 4u) return -EINVAL;
+        if (!cmd || cmdLen < 1u || !out || outLen == 0u || outLen > 4u) return -EINVAL;
         ++readCount;
         std::uint32_t v = 0u;
         if (cmd[0] == 0xceu) {
@@ -208,10 +208,9 @@ public:
             const auto it = pagedBlocks.find(pkey(addr, curPage(addr), cmd[0]));
             if (it != pagedBlocks.end()) v = it->second;
         }
-        out[0] = static_cast<std::uint8_t>(v & 0xffu);
-        out[1] = static_cast<std::uint8_t>((v >> 8) & 0xffu);
-        out[2] = static_cast<std::uint8_t>((v >> 16) & 0xffu);
-        out[3] = static_cast<std::uint8_t>((v >> 24) & 0xffu);
+        for (std::size_t i = 0u; i < outLen; ++i) {
+            out[i] = static_cast<std::uint8_t>((v >> (8u * i)) & 0xffu);
+        }
         return 0;
     }
     int writeBlock(std::uint8_t addr, const std::uint8_t *cmd, std::size_t cmdLen,
@@ -330,6 +329,7 @@ public:
     std::uint8_t hwmIndex = 0u;
     std::uint8_t hwmBank = 0u;
     std::uint16_t hwmBasePort = 0x0295u;
+    std::uint32_t pci000Id = 0x80861234u;
     int efEnterCount = 0;
     int efExitCount = 0;
     int ioReadCount = 0;
@@ -406,8 +406,8 @@ public:
     int ecWrite(std::uint8_t, std::uint8_t) override { return 0; }
     int memRead(std::uint64_t, int, std::uint64_t &out) override { out = 0u; return 0; }
     int memWrite(std::uint64_t, int, std::uint64_t) override { return 0; }
-    int pciRead(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t &out) override {
-        out = 0x80861234u;
+    int pciRead(unsigned bus, unsigned dev, unsigned fn, std::uint16_t off, int, std::uint32_t &out) override {
+        out = (bus == 0u && dev == 0u && fn == 0u && off == 0x00u) ? pci000Id : 0x80861234u;
         return 0;
     }
     int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override { return 0; }
@@ -1103,6 +1103,71 @@ private slots:
         QVERIFY(smbus->mfrBlockWriteCount >= 4);
         QCOMPARE(smbus->mfrDwords[MockSmbus::mfrKey(0x40u, VrmReg::kMfrIoutScale)], static_cast<std::uint32_t>(2u));
         QCOMPARE(ec->stopCount, ec->startCount);
+    }
+
+    void vrmMonitorAutoProbeAm5Asp2206() {
+        auto ec = std::make_shared<MockEc>();
+        auto smbus = std::make_shared<MockSmbus>();
+        auto bus = std::make_shared<MockSioAndMsrBus>();
+
+        // Seed AMD AM5 host (1022:14d8) + ASP2206 @ EC-SMB 0x86 with live 9950X3D2 readings:
+        //   Page 0 VCore: Vout=1257.8125mV (0x0284), Iout=40.5A, Pout=0x1819 (50W), Temp=29C, Vin=12250mV
+        //   Page 1 VSOC:  Vout=1257.8125mV (0x0284), Iout=13.375A, Pout=0x1821 (16.5W!), Temp=30C
+        bus->pci000Id = 0x14d81022u;
+        smbus->probes[0x86u] = R8BusProbeStatus::Hit;
+        smbus->pagedBlocks[MockSmbus::pkey(0x86u, 0u, 0x99u)] = 0x02u;
+        smbus->pagedBytes[MockSmbus::pkey(0x86u, 0u, 0x20u)] = 0x17u; // exp = -9
+
+        smbus->pagedWords[MockSmbus::pkey(0x86u, 0u, 0x8bu)] = 0x0284u;
+        smbus->pagedWords[MockSmbus::pkey(0x86u, 0u, 0x8cu)] = static_cast<std::uint16_t>((29u << 11) | 324u);
+        smbus->pagedWords[MockSmbus::pkey(0x86u, 0u, 0x96u)] = 0x1819u;
+        smbus->pagedWords[MockSmbus::pkey(0x86u, 0u, 0x8du)] = 29u;
+        smbus->pagedWords[MockSmbus::pkey(0x86u, 0u, 0x88u)] = static_cast<std::uint16_t>((28u << 11) | 196u);
+        smbus->pagedWords[MockSmbus::pkey(0x86u, 0u, 0x89u)] = 0u;
+        smbus->pagedWords[MockSmbus::pkey(0x86u, 0u, 0x97u)] = 0u;
+
+        smbus->pagedWords[MockSmbus::pkey(0x86u, 1u, 0x8bu)] = 0x0284u;
+        smbus->pagedWords[MockSmbus::pkey(0x86u, 1u, 0x8cu)] = static_cast<std::uint16_t>((29u << 11) | 107u);
+        smbus->pagedWords[MockSmbus::pkey(0x86u, 1u, 0x96u)] = 0x1821u;
+        smbus->pagedWords[MockSmbus::pkey(0x86u, 1u, 0x8du)] = 30u;
+
+        const R9PanelLiveContext ctx = makeMockContext(ec, smbus, bus);
+        R9D04VrmMonitorPanel monPanel(ctx);
+
+        // Zero hardware I/O in constructor and mode switch!
+        QCOMPARE(ec->readCount, 0);
+        QCOMPARE(ec->writeCount, 0);
+        QCOMPARE(smbus->probeCount, 0);
+        QCOMPARE(smbus->readCount, 0);
+        monPanel.setCurrentMode(R9D04VrmMonitorPanel::ModeVrmReadAm5);
+        QCOMPARE(smbus->probeCount, 0);
+        QCOMPARE(smbus->readCount, 0);
+
+        // First pollOnce() WITHOUT clicking Probe VRM auto-probes ASP2206 (0x0e / TypeVrm2206)!
+        QVERIFY(monPanel.pollOnce());
+        QCOMPARE(monPanel.findChild<QSpinBox *>(QStringLiteral("vrmCodeSpin"))->value(), 0x0e);
+        QCOMPARE(monPanel.findChild<QComboBox *>(QStringLiteral("vrmTypeCombo"))->currentData().toInt(),
+                 static_cast<int>(R8VrmFactory::TypeVrm2206));
+        QCOMPARE(monPanel.resultsTable()->rowCount(), 4);
+        QCOMPARE(monPanel.resultsTable()->item(0, 0)->text(), QStringLiteral("VCore"));
+        QCOMPARE(monPanel.resultsTable()->item(0, 3)->text(), QStringLiteral("50w"));
+        QCOMPARE(monPanel.resultsTable()->item(1, 0)->text(), QStringLiteral("VSOC"));
+        QCOMPARE(monPanel.resultsTable()->item(1, 3)->text(), QStringLiteral("16.5w"));
+        QVERIFY(ec->stopCount > 0);
+        QCOMPARE(ec->stopCount, ec->startCount);
+
+        // Second pollOnce() does NOT re-run checkVrm() (only probes optional AM5 VMisc/VDDIO rails).
+        const int probesAfterFirst = smbus->probeCount;
+        QVERIFY(monPanel.pollOnce());
+        QVERIFY(smbus->probeCount - probesAfterFirst <= 3); // 0xc2, 0x1c, 0xc0 in VrmReadAm5View::init only
+        QCOMPARE(ec->stopCount, ec->startCount);
+
+        // Manual vrmCodeSpin=0 selection is never overridden by auto-probe.
+        R9D04VrmMonitorPanel manualPanel(ctx);
+        manualPanel.setCurrentMode(R9D04VrmMonitorPanel::ModeVrmRead);
+        manualPanel.findChild<QSpinBox *>(QStringLiteral("vrmCodeSpin"))->setValue(0);
+        QVERIFY(!manualPanel.pollOnce());
+        QCOMPARE(manualPanel.findChild<QSpinBox *>(QStringLiteral("vrmCodeSpin"))->value(), 0);
     }
 
     void tuningNvlMb2VzedcParity() {

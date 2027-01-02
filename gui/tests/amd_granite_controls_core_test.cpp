@@ -302,10 +302,108 @@ void closedTransportsAndOldApis() {
         return 0;
     })==0 && !old.fake->calls);
 }
+void granite9887ReadOnlyAndWriteReject() {
+    assert(isSupportedGraniteReadSmuVersion(0x00625400u));
+    assert(isSupportedGraniteReadSmuVersion(0x00625700u));
+    for(unsigned bad:{0u,0x00625300u,0x00625401u,0x00625500u,0x00625600u,0x00625701u,0x00625800u,0x00732e00u,UINT32_MAX})
+        assert(!isSupportedGraniteReadSmuVersion(bad));
+    for(unsigned raw:{0u,3u,0x10001u,0x80000003u,UINT32_MAX}) {
+        Test t;t.fake->firmwareVersion=0x00625700u;t.fake->capsRaw=raw;
+        const auto out=t.read();
+        assert(!out.error && out.valid && out.raw==raw && out.response==1 && out.messageAttempted);
+        assert(out.firmwareValid && out.firmwareVersion==0x00625700u && !t.fake->settings);
+        messages(t,{2,0x6f,2});arguments(t);
+    }
+    for(unsigned bad:{0x00625401u,0x00625500u,0x00625800u}) {
+        Test t;t.fake->firmwareVersion=bad;const auto out=t.read();
+        assert(out.error==-ENOTSUP && !out.valid && out.firmwareValid && out.firmwareVersion==bad && !t.fake->settings);
+        messages(t,{2});arguments(t);
+    }
+    // Exact pre/post firmware recheck must reject drift between 98.84.0 and 98.87.0 in both directions.
+    for(unsigned dir=0;dir<2;++dir) {
+        Test t;t.fake->firmwareVersion=dir?0x00625700u:0x00625400u;
+        bool drifted=false;
+        t.fake->afterRequest=[&] {
+            if(!drifted && t.fake->argumentReads==2) {
+                drifted=true;t.fake->firmwareVersion=dir?0x00625400u:0x00625700u;
+            }
+        };
+        const auto out=t.read();
+        assert(drifted && out.error==-EAGAIN && !out.valid && !t.fake->settings);
+        messages(t,{2,0x6f,2});
+    }
+    // All write paths remain strictly gated on 0x00625400u (never unlocked for 0x00625700u).
+    for(unsigned i=0;i<4;++i) {
+        Test t;t.fake->firmwareVersion=0x00625700u;
+        const auto out=t.limit(kinds[i],100,3);
+        assert(out.error==-ENOTSUP && !out.writeAttempted && !out.accepted && !out.verified);
+        assert(out.before.firmwareValid && out.before.firmwareVersion==0x00625700u && !t.fake->settings);
+        messages(t,{2});arguments(t);
+    }
+    for(unsigned scenario=0;scenario<4;++scenario) {
+        Test t;t.fake->firmwareVersion=0x00625700u;
+        const bool enabled=(scenario & 1u)!=0;
+        const unsigned caps=scenario<2?(enabled?3u:0x10003u):(enabled?0x10003u:3u); // Include no-op cases.
+        t.fake->capsRaw=caps;
+        const auto out=t.mode(enabled,caps);
+        assert(out.error==-ENOTSUP && !out.writeAttempted && !out.accepted && !out.verified && !out.unchanged);
+        assert(out.before.firmwareValid && out.before.firmwareVersion==0x00625700u && !t.fake->settings);
+        messages(t,{2});arguments(t);
+    }
+    // Mid-transaction drift from 98.84.0 to 98.87.0 must fail writes (pre-write and verify).
+    for(unsigned mode=0;mode<3;++mode) {
+        Test t;bool drifted=false;
+        t.fake->afterRequest=[&] {
+            if(drifted)return;
+            if(mode<2 && t.fake->argumentReads==3) { drifted=true;t.fake->firmwareVersion=0x00625700u; }
+            if(mode==2 && t.fake->settings) { drifted=true;t.fake->firmwareVersion=0x00625700u; }
+        };
+        if(mode==0) {
+            const auto out=t.limit();
+            assert(drifted && out.error==-ENOTSUP && !out.writeAttempted && !t.fake->settings);
+        } else {
+            const auto out=t.mode();
+            assert(drifted && out.error==-ENOTSUP && !out.verified && t.fake->settings==(mode==2?1u:0u));
+            assert(out.writeAttempted==(mode==2));
+        }
+    }
+}
+void graniteSmuProbeReadOnly() {
+    {
+        Test t;SmuProbe p;
+        assert(t.service.transaction([&](HardwareSession &s) { p=probeSmu(s,t.target); return p.error; })==0);
+        assert(!p.error && p.identity.amd && p.identity.family==0x1a && p.identity.model==0x44);
+        assert(p.pciIdentity==0x14d81022u && !t.fake->commands && !t.fake->settings);
+        for(const auto &req:t.fake->requests) assert(!req.write);
+    }
+    for(unsigned scenario=0;scenario<7;++scenario) {
+        Test t;
+        if(scenario==0)t.fake->amd=false;
+        if(scenario==1)t.fake->family=0x19;
+        if(scenario==2)t.fake->model=0x08;
+        if(scenario==3)t.fake->model=0x45;
+        if(scenario==4)t.fake->pciId=0x153a1022u;
+        if(scenario==5)t.fake->pciId=UINT32_MAX;
+        if(scenario==6)t.target.device=32;
+        SmuProbe p;
+        const int err=t.service.transaction([&](HardwareSession &s) { p=probeSmu(s,t.target); return p.error; });
+        const int expected=scenario==6?-EINVAL:(scenario==4 || scenario==5)?-ENODEV:-ENOTSUP;
+        assert(err==expected && p.error==expected && !t.fake->commands && !t.fake->settings);
+        if(scenario<=3 || scenario==6) assert(t.fake->requests.empty());
+        for(const auto &req:t.fake->requests) assert(!req.write);
+    }
+    // sendSmu must remain strictly closed for GraniteRidge on every opcode.
+    for(unsigned msg:{0u,1u,2u,0x24u,0x56u,0x6fu,0x70u,0x84u,0xa6u}) {
+        Test t;SmuCommand cmd;cmd.message=msg;SmuReply reply;
+        assert(t.service.transaction([&](HardwareSession &s) { reply=sendSmu(s,t.target,cmd); return reply.error; })==-EINVAL);
+        assert(reply.error==-EINVAL && !reply.messageAttempted && !t.fake->calls && !t.fake->settings);
+    }
+}
 }
 int main() {
     identitiesAndVersions();capabilityReads();limitInputGuards();limitsAcknowledgedOnly();
     changesBeforeWrite();modeTransitions();modeNoopAndPermission();modeReadbackAndIdentity();
     rejectionsAndTimeouts();faultsAndCancellation();closedTransportsAndOldApis();
-    std::cout << "11 Granite controls scenario groups passed\n";
+    granite9887ReadOnlyAndWriteReject();graniteSmuProbeReadOnly();
+    std::cout << "13 Granite controls scenario groups passed\n";
 }

@@ -2,6 +2,7 @@
 #include "r9_d10_cmd.h"
 #include "r9_cli_common.h"
 #include "json.h"
+#include "core/amd_umc.h"
 #include "core/board_panel.h"
 #include "core/r84_s06_ddr5_mem.h"
 #include "core/r9_parity_catalog.h"
@@ -248,14 +249,57 @@ std::string resolveRequestedBus(const R9CliOptions &opts, const char *explicitBa
     return std::string("auto");
 }
 
+int readHostPciIdentity(const core::R9LiveTransportBundle &bundle,
+                        std::uint32_t &pciIdOut,
+                        std::uint16_t &vendorOut) {
+    pciIdOut = 0u;
+    vendorOut = 0xFFFFu;
+    if (!bundle.lowLevel) return -ENODEV;
+    const int rc = bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, pciIdOut);
+    if (rc != 0) return rc;
+    vendorOut = static_cast<std::uint16_t>(pciIdOut & 0xFFFFu);
+    return 0;
+}
+
 bool isAmdHostPlatform(const core::R9LiveTransportBundle &bundle) {
-    if (!bundle.lowLevel) return false;
     std::uint32_t idReg = 0u;
-    if (bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) {
+    std::uint16_t vendor = 0xFFFFu;
+    if (readHostPciIdentity(bundle, idReg, vendor) != 0) {
         return false;
     }
-    const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xFFFFu);
-    return (vendor == 0x1022u || vendor == 0x1002u);
+    return (idReg != 0xFFFFFFFFu && (vendor == 0x1022u || vendor == 0x1002u));
+}
+
+std::string serializeAmdUmcBankTimings(const core::AmdUmcBankTimings &b) {
+    return object({
+        {"bank", number(static_cast<double>(b.bank))},
+        {"refresh_slot", number(static_cast<double>(b.refreshSlot))},
+        {"refresh_slot_auto_detected", boolean(b.refreshSlotAutoDetected)},
+        {"mclk_mhz", number(static_cast<double>(b.mclkMhz))},
+        {"mt_s", number(static_cast<double>(b.mtS))},
+        {"tcl", number(static_cast<double>(b.tcl))},
+        {"trcdrd", number(static_cast<double>(b.trcdrd))},
+        {"trcdwr", number(static_cast<double>(b.trcdwr))},
+        {"trp", number(static_cast<double>(b.trp))},
+        {"tras", number(static_cast<double>(b.tras))},
+        {"trc", number(static_cast<double>(b.trc))},
+        {"tfaw", number(static_cast<double>(b.tfaw))},
+        {"trfc", number(static_cast<double>(b.trfc))},
+        {"trfc2", number(static_cast<double>(b.trfc2))},
+        {"trfcsb", number(static_cast<double>(b.trfcsb))},
+        {"trfc_valid", boolean(b.trfcValid)},
+        {"trefi", number(static_cast<double>(b.trefi))},
+        {"twr", number(static_cast<double>(b.twr))},
+        {"trtp", number(static_cast<double>(b.trtp))},
+        {"trrd_l", number(static_cast<double>(b.trrdL))},
+        {"trrd_s", number(static_cast<double>(b.trrdS))},
+        {"twtr_l", number(static_cast<double>(b.twtrL))},
+        {"twtr_s", number(static_cast<double>(b.twtrS))},
+        {"tcwl", number(static_cast<double>(b.tcwl))},
+        {"gear_down_en", boolean(b.gearDownEn)},
+        {"cmd2t", boolean(b.cmd2t)},
+        {"unmapped_registers_skipped", number(static_cast<double>(b.unmappedRegistersSkipped))}
+    });
 }
 
 #ifdef __linux__
@@ -1740,8 +1784,19 @@ int handlePmicRaw(const std::vector<std::string> &args,
     if (!validateSmbusBusName(busName, false, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
+    const bool autoAddr = opts.hasValue("--addr") && isAutoKeyword(opts.getString("--addr"));
+    if (autoAddr) {
+        if (isWrite) {
+            return emitSubError(out, sub, 2, -EINVAL,
+                                "--addr auto is read-only; specify an explicit PMIC address for writes");
+        }
+        if (opts.hasValue("--spd-addr")) {
+            return emitSubError(out, sub, 2, -EINVAL,
+                                "Cannot specify both --addr and --spd-addr");
+        }
+    }
     std::uint8_t addr = 0x90u;
-    if (!resolvePmicAddrOption(opts, addr, err)) {
+    if (!autoAddr && !resolvePmicAddrOption(opts, addr, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
@@ -1783,6 +1838,22 @@ int handlePmicRaw(const std::vector<std::string> &args,
         addr, smbus, resolvedBus, err);
     if (selRc != 0) {
         return emitSubError(out, sub, 3, selRc, err);
+    }
+
+    std::vector<std::uint8_t> detectedAddrs;
+    if (autoAddr) {
+        static const std::uint8_t kPmicCandidates[8] = {
+            0x90u, 0x92u, 0x94u, 0x96u, 0x98u, 0x9Au, 0x9Cu, 0x9Eu
+        };
+        detectedAddrs = probeCandidateAddresses(*smbus, kPmicCandidates, 8u);
+        if (detectedAddrs.empty()) {
+            return emitSubError(out, sub, 3, -ENXIO,
+                                "No DDR5 PMIC devices responded on 0x90..0x9E", {
+                {"bus", quote(resolvedBus)},
+                {"detected_addrs", array(std::vector<std::string>())}
+            });
+        }
+        addr = detectedAddrs.front();
     }
 
     core::PmicRawController ctrl(core::S06ExecutionPolicy::SafeHardwareWrite);
@@ -1835,6 +1906,10 @@ int handlePmicRaw(const std::vector<std::string> &args,
         {"register_count", number(static_cast<double>(regs.size()))},
         {"registers", array(regHex)}
     };
+    if (autoAddr) {
+        data.push_back(std::make_pair(
+            std::string("detected_addrs"), array(formatHexAddrArray(detectedAddrs))));
+    }
     if (opts.hasValue("--reg")) {
         data.push_back(std::make_pair(std::string("selected_reg"), quote(r9HexString(regVal, 1u))));
         data.push_back(std::make_pair(
@@ -2789,6 +2864,7 @@ int handleMemtime(const std::vector<std::string> &args,
     const std::vector<std::string> flags = {"--json", "--apply", "--write", "--sagv-read", "--geardown"};
     const std::vector<std::string> keys = {
         "--capture", "--edits", "--platform", "--mchbar", "--mc-bar",
+        "--bank", "--refresh-slot",
         "--sagv-set", "--reg", "--target", "--shift", "--mask", "--ui-index", "--value",
         "--trdpden", "--lo-reg", "--lo-target", "--lo-shift", "--lo-mask",
         "--hi-reg", "--hi-target", "--hi-shift", "--hi-mask", "--hi-value-shift",
@@ -2809,10 +2885,11 @@ int handleMemtime(const std::vector<std::string> &args,
         return runOfflineCapture(sub, opts.getString("--capture"), edits, out);
     }
 
-    const std::string platform = opts.getString("--platform", "nvl");
-    if (platform != "nvl" && platform != "arl" && platform != "gnr") {
+    const std::string platform = opts.getString("--platform", "auto");
+    if (platform != "auto" && platform != "amd" &&
+        platform != "nvl" && platform != "arl" && platform != "gnr") {
         return emitSubError(out, sub, 2, -EINVAL,
-                            "Invalid --platform (expected nvl, arl, or gnr): " + platform);
+                            "Invalid --platform (expected auto, amd, nvl, arl, or gnr): " + platform);
     }
 
     const bool isWrite = opts.hasFlag("--write") || opts.hasValue("--sagv-set") ||
@@ -2855,15 +2932,37 @@ int handleMemtime(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        if (platform == "amd") {
+            return emitSubError(out, sub, 2, -EOPNOTSUPP,
+                                "AMD UMC memory timings are read-only", {
+                {"hardware_accessed", boolean(false)}
+            });
+        }
     }
 
-    const bool isNvl = (platform == "nvl");
+    const bool hasExplicitBank = opts.hasValue("--bank");
+    const bool hasExplicitRefreshSlot = opts.hasValue("--refresh-slot");
+    std::uint64_t bankVal = 0u;
+    std::uint64_t refreshSlotVal = 0u;
+    if (hasExplicitBank || hasExplicitRefreshSlot) {
+        if (platform == "nvl" || platform == "arl" || platform == "gnr") {
+            return emitSubError(out, sub, 2, -EINVAL,
+                                "--bank and --refresh-slot are only valid for AMD UMC (--platform amd or auto)");
+        }
+        if (hasExplicitBank && !opts.getUInt64("--bank", bankVal, err, 22u, true)) {
+            return emitSubError(out, sub, 2, -EINVAL, err);
+        }
+        if (hasExplicitRefreshSlot && !opts.getUInt64("--refresh-slot", refreshSlotVal, err, 15u, true)) {
+            return emitSubError(out, sub, 2, -EINVAL, err);
+        }
+    }
+
     std::uint64_t mchbar = 0u;
     if (opts.hasValue("--mchbar") && !opts.getUInt64("--mchbar", mchbar, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
-    // Validate write parameters before acquiring hardware.
+    // Validate write/read parameters before acquiring hardware.
     std::uint64_t mcBar = 0u;
     std::uint64_t sagvSet = 0u;
     std::uint64_t regVal = 0u, targetVal = 0u, maskVal = 0xFFu, uiIndex = 0u, writeVal = 0u;
@@ -2902,7 +3001,7 @@ int handleMemtime(const std::vector<std::string> &args,
                 return emitSubError(out, sub, 2, -EINVAL, err);
             }
         }
-    } else if (platform == "gnr") {
+    } else if (platform == "gnr" || opts.hasValue("--mc-bar")) {
         if (!opts.getUInt64("--mc-bar", mcBar, err, ~static_cast<std::uint64_t>(0), true) ||
             mcBar == 0u) {
             return emitSubError(out, sub, 2, -EINVAL,
@@ -2925,7 +3024,148 @@ int handleMemtime(const std::vector<std::string> &args,
         return emitSubError(out, sub, 3, acqRc, err.empty() ? r9ErrnoMessage(acqRc) : err);
     }
 
-    if (platform == "gnr") {
+    // P0 CRITICAL: Always inspect PCI 0:0.0 vendor ID BEFORE reading Intel
+    // MCHBAR (0x48/0x4C) or issuing ANY MMIO/SAGV access.
+    std::uint32_t hostPciId = 0u;
+    std::uint16_t hostVendor = 0xFFFFu;
+    const int pciRc = readHostPciIdentity(bundle, hostPciId, hostVendor);
+    if (pciRc != 0) {
+        return emitSubError(out, sub, 3, pciRc, r9ErrnoMessage(pciRc));
+    }
+    const bool isAmdHost = (hostPciId != 0xFFFFFFFFu && hostVendor == 0x1022u);
+    const bool isIntelHost = (hostPciId != 0xFFFFFFFFu && hostVendor == 0x8086u);
+    const bool wantsIntelOnlyOpt =
+        opts.hasFlag("--sagv-read") || opts.hasValue("--sagv-set") ||
+        opts.hasValue("--trdpden") || opts.hasValue("--mchbar") ||
+        opts.hasValue("--mc-bar") || opts.hasValue("--reg") || opts.hasValue("--value");
+
+    const char *const kNonIntelRefusal =
+        "Intel MCHBAR timing read refused on non-Intel host; use --platform amd or auto";
+
+    std::string resolvedPlatform = platform;
+    if (platform == "nvl" || platform == "arl" || platform == "gnr") {
+        if (!isIntelHost) {
+            return emitSubError(out, sub, 3, -ENODEV, kNonIntelRefusal, {
+                {"platform", quote(platform)},
+                {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                {"pci_vendor", quote(r9HexString(hostVendor, 2u))},
+                {"hardware_accessed", boolean(true)}
+            });
+        }
+    } else if (platform == "auto") {
+        if (isAmdHost) {
+            if (wantsIntelOnlyOpt) {
+                return emitSubError(out, sub, 3, -ENODEV, kNonIntelRefusal, {
+                    {"platform", quote("amd")},
+                    {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                    {"pci_vendor", quote(r9HexString(hostVendor, 2u))},
+                    {"hardware_accessed", boolean(true)}
+                });
+            }
+            if (isWrite) {
+                return emitSubError(out, sub, 3, -EOPNOTSUPP,
+                                    "AMD UMC memory timings are read-only", {
+                    {"platform", quote("amd")},
+                    {"hardware_accessed", boolean(true)}
+                });
+            }
+            resolvedPlatform = "amd";
+        } else if (isIntelHost) {
+            if (hasExplicitBank || hasExplicitRefreshSlot) {
+                return emitSubError(out, sub, 2, -EINVAL,
+                                    "--bank and --refresh-slot are only valid on AMD UMC hosts");
+            }
+            resolvedPlatform = opts.hasValue("--mc-bar") ? "gnr" : "nvl";
+        } else {
+            return emitSubError(out, sub, 3, -ENODEV, kNonIntelRefusal, {
+                {"platform", quote("auto")},
+                {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                {"pci_vendor", quote(r9HexString(hostVendor, 2u))},
+                {"hardware_accessed", boolean(true)}
+            });
+        }
+    } else { // platform == "amd"
+        if (wantsIntelOnlyOpt) {
+            return emitSubError(out, sub, 3, -ENODEV, kNonIntelRefusal, {
+                {"platform", quote("amd")},
+                {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                {"pci_vendor", quote(r9HexString(hostVendor, 2u))},
+                {"hardware_accessed", boolean(true)}
+            });
+        }
+        if (!isAmdHost) {
+            return emitSubError(out, sub, 3, -ENODEV,
+                                "AMD UMC timing read refused on non-AMD host", {
+                {"platform", quote("amd")},
+                {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                {"pci_vendor", quote(r9HexString(hostVendor, 2u))},
+                {"hardware_accessed", boolean(true)}
+            });
+        }
+    }
+
+    if (resolvedPlatform == "amd") {
+        core::AmdUmcMemtimeOptions umcOpts;
+        umcOpts.explicitBank = hasExplicitBank;
+        umcOpts.bank = static_cast<unsigned>(bankVal);
+        umcOpts.explicitRefreshSlot = hasExplicitRefreshSlot;
+        umcOpts.refreshSlot = static_cast<unsigned>(refreshSlotVal);
+        const core::AmdUmcMemtimeSnapshot umc = core::readAmdUmcMemtime(*bundle.lowLevel, umcOpts);
+        if (umc.error != 0) {
+            const std::string msg = (umc.error == -ENODATA)
+                                        ? "No active AMD UMC memory channels detected"
+                                        : r9ErrnoMessage(umc.error);
+            return emitSubError(out, sub, 3, umc.error, msg, {
+                {"platform", quote("amd")},
+                {"pci_identity", quote(r9HexString(umc.pciIdentity, 4u))},
+                {"hardware_accessed", boolean(true)}
+            });
+        }
+        std::vector<std::string> bankObjs;
+        bankObjs.reserve(umc.banks.size());
+        for (std::size_t i = 0; i < umc.banks.size(); ++i) {
+            bankObjs.push_back(serializeAmdUmcBankTimings(umc.banks[i]));
+        }
+        return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
+            {"subcommand", quote(sub)},
+            {"mode", quote("live-amd-umc")},
+            {"hardware_accessed", boolean(true)},
+            {"platform", quote("amd")},
+            {"pci_identity", quote(r9HexString(umc.pciIdentity, 4u))},
+            {"primary_bank", number(static_cast<double>(umc.primaryBank))},
+            {"refresh_slot", number(static_cast<double>(umc.refreshSlot))},
+            {"refresh_slot_auto_detected", boolean(umc.refreshSlotAutoDetected)},
+            {"active_bank_count", number(static_cast<double>(umc.banks.size()))},
+            {"mclk_mhz", number(static_cast<double>(umc.mclkMhz))},
+            {"mt_s", number(static_cast<double>(umc.mtS))},
+            {"tcl", number(static_cast<double>(umc.tcl))},
+            {"trcdrd", number(static_cast<double>(umc.trcdrd))},
+            {"trcdwr", number(static_cast<double>(umc.trcdwr))},
+            {"trp", number(static_cast<double>(umc.trp))},
+            {"tras", number(static_cast<double>(umc.tras))},
+            {"trc", number(static_cast<double>(umc.trc))},
+            {"tfaw", number(static_cast<double>(umc.tfaw))},
+            {"trfc", number(static_cast<double>(umc.trfc))},
+            {"trfc2", number(static_cast<double>(umc.trfc2))},
+            {"trfcsb", number(static_cast<double>(umc.trfcsb))},
+            {"trfc_valid", boolean(umc.trfcValid)},
+            {"trefi", number(static_cast<double>(umc.trefi))},
+            {"twr", number(static_cast<double>(umc.twr))},
+            {"trtp", number(static_cast<double>(umc.trtp))},
+            {"trrd_l", number(static_cast<double>(umc.trrdL))},
+            {"trrd_s", number(static_cast<double>(umc.trrdS))},
+            {"twtr_l", number(static_cast<double>(umc.twtrL))},
+            {"twtr_s", number(static_cast<double>(umc.twtrS))},
+            {"tcwl", number(static_cast<double>(umc.tcwl))},
+            {"gear_down_en", boolean(umc.gearDownEn)},
+            {"cmd2t", boolean(umc.cmd2t)},
+            {"unmapped_registers_skipped", number(static_cast<double>(umc.unmappedRegistersSkipped))},
+            {"banks", array(bankObjs)}
+        });
+    }
+
+    const bool isNvl = (resolvedPlatform == "nvl");
+    if (resolvedPlatform == "gnr") {
         core::GnrChannelTrainingRegs regs;
         const int rc = core::readGnrChannelTrainingRegs(*bundle.lowLevel, mcBar, regs);
         if (rc != 0) return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc));
@@ -2963,7 +3203,7 @@ int handleMemtime(const std::vector<std::string> &args,
                 {"subcommand", quote(sub)},
                 {"mode", quote("sagv-write")},
                 {"hardware_accessed", boolean(true)},
-                {"platform", quote(platform)},
+                {"platform", quote(resolvedPlatform)},
                 {"mchbar", quote(r9HexString(mchbar, 8u))},
                 {"sagv_point", number(static_cast<double>(sagvSet))}
             });
@@ -2984,7 +3224,7 @@ int handleMemtime(const std::vector<std::string> &args,
                 {"subcommand", quote(sub)},
                 {"mode", quote("split-trdpden-write")},
                 {"hardware_accessed", boolean(true)},
-                {"platform", quote(platform)},
+                {"platform", quote(resolvedPlatform)},
                 {"trdpden", number(static_cast<double>(trdpdenVal))},
                 {"geardown", boolean(geardown)}
             });
@@ -3001,7 +3241,7 @@ int handleMemtime(const std::vector<std::string> &args,
             {"subcommand", quote(sub)},
             {"mode", quote("mailbox-write")},
             {"hardware_accessed", boolean(true)},
-            {"platform", quote(platform)},
+            {"platform", quote(resolvedPlatform)},
             {"ui_index", number(static_cast<double>(uiIndex))},
             {"reg", quote(r9HexString(regVal, 1u))},
             {"value", number(static_cast<double>(writeVal))},
@@ -3026,7 +3266,7 @@ int handleMemtime(const std::vector<std::string> &args,
         {"subcommand", quote(sub)},
         {"mode", quote("live-read")},
         {"hardware_accessed", boolean(true)},
-        {"platform", quote(platform)},
+        {"platform", quote(resolvedPlatform)},
         {"mchbar", quote(r9HexString(mchbar, 8u))},
         {"mem_freq_reg", quote(r9HexString(freqReg, 4u))},
         {"mchbar_e088", quote(r9HexString(e088Lo, 4u))},
@@ -3343,14 +3583,14 @@ const char *r9D10HelpAppendix() {
            "  r9-ddr5-mem spd-decode  --file FILE | --hex HEX | --capture FILE | --xmp-name NAME\n"
            "  r9-ddr5-mem pmic-read   [--addr 0x90|auto | --spd-addr 0xA0 | --addrs LIST] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--ren-hack] [--capture FILE]\n"
            "  r9-ddr5-mem pmic-write  --apply [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--swa-mv N ...] [--ec-pmic2 [--hard-reset-cf9 --allow-hard-reset]]\n"
-           "  r9-ddr5-mem pmic-raw    [--addr 0x90] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--count 64] | --reg R --value V --apply\n"
+           "  r9-ddr5-mem pmic-raw    [--addr 0x90|auto] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--count 64] | --reg R --value V --apply\n"
            "  r9-ddr5-mem ckd-read    [--addr 0xB0 | --discover] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--capture FILE]\n"
            "  r9-ddr5-mem ckd-write   --apply [--addr 0xB0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] (--regs BYTES | --file FILE | --offset OFF --value V)\n"
            "  r9-ddr5-mem rcd-read    [--addr 0xB0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--discover] [--channel C --page P --reg R] [--dump-text]\n"
            "  r9-ddr5-mem rcd-write   --apply [--addr 0xB0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] (--cmd C | --bytes B0..B3 | --field-val V | --file FILE)\n"
            "  r9-ddr5-mem rcd-errors  [--addr 0xB0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--capture FILE]\n"
            "  r9-ddr5-mem dimm-flex   [--gen nvl|arl|adl] [--enable BOOL --l1 N --l2 N --apply] [--file|--csv CSV]\n"
-           "  r9-ddr5-mem memtime     [--platform nvl|arl|gnr] [--sagv-read] [--sagv-set P --apply] [--capture FILE]\n"
+           "  r9-ddr5-mem memtime     [--platform auto|amd|nvl|arl|gnr] [--bank N] [--refresh-slot S] [--sagv-read] [--sagv-set P --apply] [--capture FILE]\n"
            "  r9-ddr5-mem dram-tuners [--meta] [--path P] [--file FILE] [--offset OFF --mchbar H [--value V --apply]]\n";
 }
 

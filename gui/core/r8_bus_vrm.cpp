@@ -3707,17 +3707,27 @@ R8VrmTransferResult R8Vrm2206::readWord(std::uint16_t reg) {
         break;
     case 0x96u: // READ_POUT ([rbx+0x174]):
                 // loop 0 = (raw & 0x3ff) * 2 W;
-                // loop 1 = ASP2206 1/16 W fixed-point when exp==0 (or Linear11 W) in SafeHardwareWrite;
-                //          exact ELF Linear11 W (0x3bac10) in FaithfulElfReplay
+                // loop 1 = SafeHardwareWrite:
+                //            - (raw & 0xf800) == 0x1800 -> ASP2206 fixed +3 header on 0.5 W/LSB
+                //              register ((raw & 0x3ff) * 0.5 W; e.g. 0x1821 -> 16.5 W, 0x181C -> 14.0 W);
+                //            - (raw & 0xf800) == 0x0000 -> 1/16 W fixed-point ((raw & 0x7ff) / 16.0 W);
+                //            - otherwise standard PMBus Linear11 W (e.g. negative-exponent 0xF050 -> 20 W).
+                //          FaithfulElfReplay:
+                //            - exact ELF Linear11 W (0x3bac10: 0x1821 -> 264.0 W, 0x181C -> 224.0 W).
         res.error = bus_->writeByte(addr_, 0x00u, loop_);
         if (res.error == 0) res.error = bus_->readWord(addr_, 0x96u, raw);
         if (res.error == 0) {
             res.rawValue = raw;
             if (loop_ == 0u) {
                 res.scaledValue = static_cast<double>((raw & 0x03ffu) * 2u);
-            } else if (mode_ == R8ExecutionMode::SafeHardwareWrite &&
-                       loop_ == 1u && (raw & 0xf800u) == 0u) {
-                res.scaledValue = static_cast<double>(raw & 0x07ffu) / 16.0;
+            } else if (mode_ == R8ExecutionMode::SafeHardwareWrite && loop_ == 1u) {
+                if ((raw & 0xf800u) == 0x1800u) {
+                    res.scaledValue = static_cast<double>(raw & 0x03ffu) * 0.5;
+                } else if ((raw & 0xf800u) == 0x0000u) {
+                    res.scaledValue = static_cast<double>(raw & 0x07ffu) / 16.0;
+                } else {
+                    res.scaledValue = r8DecodeLinear11(raw, R8ExecutionMode::SafeHardwareWrite);
+                }
             } else {
                 res.scaledValue = r8DecodeLinear11(raw, R8ExecutionMode::SafeHardwareWrite);
             }

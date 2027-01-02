@@ -38,6 +38,11 @@ class D01MockHardwareBackend final : public HardwareBackend {
 public:
     std::uint64_t nvlMmioBase = R8NvlI2cMasterConfig::DefaultMmioBase;
     std::uint16_t smbusIoBase = R8MbSmbConfig::DefaultIoBase;
+    std::uint16_t amdFchIoBase = R8AmdFchSmbConfig::DefaultIoBase;
+    bool enablePciMock = false;
+    std::uint32_t pciHostId = 0x00000000u;     // PCI 0:0.0
+    std::uint32_t pciFchSmbId = 0x00000000u;   // PCI 0:20.0 (0:0x14.0)
+    bool enableAmdFchSmb = false;
 
     // EC RAM: key = (bank << 8) | offset
     std::map<std::uint16_t, std::uint8_t> ecRam;
@@ -62,6 +67,14 @@ public:
     bool captureDramLedRam = false;
     std::uint16_t lastDramRgbPtr = 0;
 
+    // AMD FCH SMBus devices (0x0B00..0x0B0F): key = (addr << 8) | reg
+    std::set<std::uint8_t> amdFchPresent;
+    std::map<std::uint16_t, std::uint8_t> amdFchBytes;
+    std::map<std::uint16_t, std::uint16_t> amdFchWords;
+    std::vector<std::uint8_t> amdFchDramRgbLedRamWrites;
+    std::vector<std::uint8_t> amdFchSendByteLog;
+    std::uint16_t lastAmdFchDramRgbPtr = 0;
+
     // NVL DW_apb_i2c devices: key = (addr << 16) | (page << 8) | reg
     std::map<std::uint8_t, std::uint8_t> i2cPage;
     std::map<std::uint32_t, std::uint8_t> i2cBytes;
@@ -70,6 +83,8 @@ public:
 
     unsigned ioOps = 0;
     unsigned memOps = 0;
+    unsigned intelMbSmbIoOps = 0;
+    unsigned amdFchSmbIoOps = 0;
 
     static std::uint16_t ecKey(std::uint8_t bank, std::uint8_t off) {
         return static_cast<std::uint16_t>((static_cast<unsigned>(bank) << 8) | off);
@@ -112,6 +127,18 @@ public:
             handleMem(req, rep);
             return rep;
         }
+        if (req.space == Space::Pci && enablePciMock) {
+            if (!req.write && req.bus == 0u && req.device == 0u && req.function == 0u && req.address == 0x00u) {
+                rep.value = pciHostId;
+                return rep;
+            }
+            if (!req.write && req.bus == 0u && req.device == 0x14u && req.function == 0u && req.address == 0x00u) {
+                rep.value = pciFchSmbId;
+                return rep;
+            }
+            rep.value = 0xffffffffULL;
+            return rep;
+        }
         rep.error = -EOPNOTSUPP;
         return rep;
     }
@@ -132,6 +159,13 @@ private:
     std::uint8_t smbSlva_ = 0;
     std::uint8_t smbD0_ = 0;
     std::uint8_t smbD1_ = 0;
+
+    // AMD FCH SMBus registers (PIIX4-compatible)
+    std::uint8_t fchSts_ = 0;
+    std::uint8_t fchCmd_ = 0;
+    std::uint8_t fchSlva_ = 0;
+    std::uint8_t fchD0_ = 0;
+    std::uint8_t fchD1_ = 0;
 
     // DW_apb_i2c registers
     std::uint32_t dwCon_ = 0x25u;
@@ -316,8 +350,84 @@ private:
             return;
         }
 
+        // AMD FCH SMBus Port I/O window (0x0B00..0x0B0F)
+        if (enableAmdFchSmb &&
+            port >= amdFchIoBase && port < static_cast<std::uint16_t>(amdFchIoBase + 0x10u)) {
+            ++amdFchSmbIoOps;
+            const std::uint8_t reg = static_cast<std::uint8_t>(port - amdFchIoBase);
+            if (!req.write) {
+                switch (reg) {
+                case 0x00u: rep.value = fchSts_; break;
+                case 0x03u: rep.value = fchCmd_; break;
+                case 0x04u: rep.value = fchSlva_; break;
+                case 0x05u: rep.value = fchD0_; break;
+                case 0x06u: rep.value = fchD1_; break;
+                default: rep.value = 0u; break;
+                }
+                return;
+            }
+            switch (reg) {
+            case 0x00u:
+                fchSts_ = static_cast<std::uint8_t>(fchSts_ & ~val);
+                break;
+            case 0x02u: // HST_CNT
+                if ((val & 0x40u) != 0u) {
+                    const std::uint8_t addr = static_cast<std::uint8_t>(fchSlva_ & 0xfeu);
+                    const bool isRead = (fchSlva_ & 0x01u) != 0u;
+                    const std::uint8_t proto = static_cast<std::uint8_t>(val & 0x1cu);
+                    if (amdFchPresent.count(addr) == 0u) {
+                        fchSts_ = 0x04u; // DEV_ERR (Miss / -ENXIO)
+                    } else if (proto == 0x04u) { // SMBus Send/Receive Byte (kFchSmbProtoByte = 1)
+                        if (!isRead) {
+                            amdFchSendByteLog.push_back(fchCmd_);
+                        } else {
+                            const auto it = amdFchBytes.find(mbKey(addr, fchCmd_));
+                            fchD0_ = (it != amdFchBytes.end()) ? it->second : 0u;
+                        }
+                        fchSts_ = 0x02u;
+                    } else if (proto == 0x08u) { // Byte Data
+                        if (isRead) {
+                            const auto it = amdFchBytes.find(mbKey(addr, fchCmd_));
+                            fchD0_ = (it != amdFchBytes.end()) ? it->second : 0u;
+                        } else {
+                            amdFchBytes[mbKey(addr, fchCmd_)] = fchD0_;
+                            if (captureDramLedRam && fchCmd_ == 0x01u && lastAmdFchDramRgbPtr == 0x0081u) {
+                                amdFchDramRgbLedRamWrites.push_back(fchD0_);
+                            }
+                        }
+                        fchSts_ = 0x02u;
+                    } else if (proto == 0x0cu) { // Word Data
+                        if (isRead) {
+                            const auto it = amdFchWords.find(mbKey(addr, fchCmd_));
+                            const std::uint16_t w = (it != amdFchWords.end()) ? it->second : 0u;
+                            fchD0_ = static_cast<std::uint8_t>(w & 0xffu);
+                            fchD1_ = static_cast<std::uint8_t>((w >> 8) & 0xffu);
+                        } else {
+                            const std::uint16_t w = static_cast<std::uint16_t>(
+                                static_cast<unsigned>(fchD0_) | (static_cast<unsigned>(fchD1_) << 8));
+                            amdFchWords[mbKey(addr, fchCmd_)] = w;
+                            if (fchCmd_ == 0x00u) {
+                                lastAmdFchDramRgbPtr = w;
+                            }
+                        }
+                        fchSts_ = 0x02u;
+                    } else {
+                        fchSts_ = 0x02u;
+                    }
+                }
+                break;
+            case 0x03u: fchCmd_ = val; break;
+            case 0x04u: fchSlva_ = val; break;
+            case 0x05u: fchD0_ = val; break;
+            case 0x06u: fchD1_ = val; break;
+            default: break;
+            }
+            return;
+        }
+
         // Intel PCH SMBus Port I/O window
         if (port >= smbusIoBase && port < static_cast<std::uint16_t>(smbusIoBase + 0x10u)) {
+            ++intelMbSmbIoOps;
             const std::uint8_t reg = static_cast<std::uint8_t>(port - smbusIoBase);
             if (!req.write) {
                 switch (reg) {
@@ -385,6 +495,10 @@ private:
     }
 
     void handleMem(const Request &req, Reply &rep) {
+        if (enableAmdFchSmb && !req.write && req.address == R8AmdFchSmbConfig::DefaultPmioBase) {
+            rep.value = static_cast<std::uint64_t>(amdFchIoBase);
+            return;
+        }
         if (req.address < nvlMmioBase || req.address >= nvlMmioBase + 0x1000ULL) {
             rep.error = -EFAULT;
             return;
@@ -570,6 +684,9 @@ void testInvalidArgsZeroFactory() {
         {"r9-force-sensor", "led-set", "--apply"},
         {"r9-force-sensor", "led-set", "--apply", "--mode", "9"},
         {"r9-dram-rgb"},
+        {"r9-dram-rgb", "probe", "--bus", "bogus"},
+        {"r9-dram-rgb", "probe", "--bus", "amd-fch-smb", "--smbus-mmio-base", "0xfe000000"},
+        {"r9-dram-rgb", "probe", "--bus", "amd", "--smbus-mmio-base", "0xfe000000"},
         {"r9-dram-rgb", "apply", "--apply", "--r", "300"},
         {"r9-dram-rgb", "apply", "--apply", "--mode", "rainbow"},
         {"r9-dram-rgb", "dark", "--apply", "--slot", "99"},
@@ -942,6 +1059,113 @@ void testLiveDramRgb() {
     }
 }
 
+void testLiveDramRgbAm5Routing() {
+    // 1. AMD AM5 Granite Ridge (1022:14d8) + FCH SMBus (1022:790b @ 0x0B00):
+    //    default --bus auto MUST route to amd-fch-smb with ZERO touches to Intel 0xefa0!
+    {
+        D01MockHardwareBackend hw;
+        hw.enablePciMock = true;
+        hw.pciHostId = 0x14d81022u;
+        hw.pciFchSmbId = 0x790b1022u;
+        hw.enableAmdFchSmb = true;
+        hw.amdFchIoBase = 0x0b00u;
+        // 2-DIMM AM5 X870E layout: SPD 0xA2 -> RGB 0xE2, SPD 0xA6 -> RGB 0xE6
+        hw.amdFchPresent.insert(0xA2u);
+        hw.amdFchPresent.insert(0xE2u);
+        hw.amdFchPresent.insert(0xA6u);
+        hw.amdFchPresent.insert(0xE6u);
+
+        const std::string probeOut = runCmd(hw, {"r9-dram-rgb", "probe", "--json"}, 0);
+        assert(probeOut.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+        assert(probeOut.find("\"requested_bus\":\"auto\"") != std::string::npos);
+        assert(probeOut.find("\"slot_count\":2") != std::string::npos);
+        assert(probeOut.find("\"rgb_addr\":\"0xe2\"") != std::string::npos);
+        assert(probeOut.find("\"rgb_addr\":\"0xe6\"") != std::string::npos);
+        assert(hw.intelMbSmbIoOps == 0u); // STRICT: zero 0xefa0 touches on AMD!
+        assert(hw.amdFchSmbIoOps > 0u);
+        // Verified real SMBus Send Byte 0x81 during probe
+        assert(!hw.amdFchSendByteLog.empty() && hw.amdFchSendByteLog.front() == 0x81u);
+
+        hw.captureDramLedRam = true;
+        hw.amdFchDramRgbLedRamWrites.clear();
+        hw.amdFchSendByteLog.clear();
+        const std::string appOut = runCmd(
+            hw,
+            {"r9-dram-rgb", "apply", "--slot", "0", "--mode", "static",
+             "--r", "17", "--g", "34", "--b", "51", "--apply"},
+            0);
+        assert(appOut.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+        assert(appOut.find("\"rbg_wire_led0\":\"113322\"") != std::string::npos);
+        assert(hw.intelMbSmbIoOps == 0u);
+        assert(hw.amdFchDramRgbLedRamWrites.size() == 48u);
+        assert(hw.amdFchDramRgbLedRamWrites[24] == 0x11u);
+        assert(hw.amdFchDramRgbLedRamWrites[25] == 0x33u); // R, B, G wire order
+        assert(hw.amdFchDramRgbLedRamWrites[26] == 0x22u);
+        // Verify 0x80 preamble Send Byte on AMD FCH
+        bool sawPreamble80 = false;
+        for (std::size_t i = 0; i < hw.amdFchSendByteLog.size(); ++i) {
+            if (hw.amdFchSendByteLog[i] == 0x80u) sawPreamble80 = true;
+        }
+        assert(sawPreamble80);
+
+        // Explicit --bus amd and --bus amd-fch-smb
+        const std::string amdOut = runCmd(hw, {"r9-dram-rgb", "probe", "--bus", "amd"}, 0);
+        assert(amdOut.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+        assert(hw.intelMbSmbIoOps == 0u);
+
+        const std::string fchOut = runCmd(hw, {"r9-dram-rgb", "probe", "--bus", "amd-fch-smb"}, 0);
+        assert(fchOut.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+        assert(hw.intelMbSmbIoOps == 0u);
+
+        // --bus auto --smbus-mmio-base on AMD host rejected cleanly with zero 0xefa0 touches
+        const std::string mmioErr = runCmd(
+            hw, {"r9-dram-rgb", "probe", "--bus", "auto", "--smbus-mmio-base", "0xfe000000"}, 3);
+        assert(mmioErr.find("Port I/O only") != std::string::npos);
+        assert(hw.intelMbSmbIoOps == 0u);
+
+        // Explicit --bus mbsmb still honors backward-compatible explicit Intel SMBus request
+        hw.mbSmbPresent.insert(0xA0u);
+        hw.mbSmbPresent.insert(0xE0u);
+        const std::string explicitIntel = runCmd(hw, {"r9-dram-rgb", "probe", "--bus", "mbsmb"}, 0);
+        assert(explicitIntel.find("\"bus\":\"mbsmb\"") != std::string::npos);
+        assert(explicitIntel.find("\"rgb_addr\":\"0xe0\"") != std::string::npos);
+        assert(hw.intelMbSmbIoOps > 0u);
+    }
+
+    // 2. AMD host with missing FCH controller (0:20.0 absent): MUST fail -ENODEV, NEVER touch 0xefa0!
+    {
+        D01MockHardwareBackend hw;
+        hw.enablePciMock = true;
+        hw.pciHostId = 0x14d81022u;
+        hw.pciFchSmbId = 0xffffffffu;
+        hw.enableAmdFchSmb = false;
+        const std::string errOut = runCmd(hw, {"r9-dram-rgb", "probe"}, 3);
+        assert(errOut.find("\"bus\":\"amd-fch-smb\"") != std::string::npos);
+        assert(hw.intelMbSmbIoOps == 0u);
+    }
+
+    // 3. Intel host (8086:a700): default --bus auto stays on Intel mbSmb (0xefa0),
+    //    while explicit --bus amd-fch-smb fails -ENODEV without touching 0xefa0!
+    {
+        D01MockHardwareBackend hw;
+        hw.enablePciMock = true;
+        hw.pciHostId = 0xa7008086u;
+        hw.pciFchSmbId = 0xffffffffu;
+        hw.mbSmbPresent.insert(0xA0u);
+        hw.mbSmbPresent.insert(0xE0u);
+
+        const std::string noAmd = runCmd(hw, {"r9-dram-rgb", "probe", "--bus", "amd-fch-smb"}, 3);
+        assert(noAmd.find("not detected") != std::string::npos);
+        assert(hw.intelMbSmbIoOps == 0u);
+
+        const std::string intelAuto = runCmd(hw, {"r9-dram-rgb", "probe"}, 0);
+        assert(intelAuto.find("\"bus\":\"mbsmb\"") != std::string::npos);
+        assert(intelAuto.find("\"rgb_addr\":\"0xe0\"") != std::string::npos);
+        assert(hw.intelMbSmbIoOps > 0u);
+        assert(hw.amdFchSmbIoOps == 0u);
+    }
+}
+
 void testLiveAm5Tuners() {
     D01MockHardwareBackend hw;
     // Offline meta (zero factory calls!)
@@ -1168,6 +1392,7 @@ int main() {
     testLiveNvlMb3I2cAndEcSmb();
     testLiveMountCompassAndForceSensor();
     testLiveDramRgb();
+    testLiveDramRgbAm5Routing();
     testLiveAm5Tuners();
     testLiveTr5Vrm0AndVrm1();
     testOfflineCapturesZeroFactory();

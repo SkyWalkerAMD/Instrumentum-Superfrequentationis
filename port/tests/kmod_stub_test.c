@@ -29,6 +29,7 @@ static void reset_stub(void)
 	       STUB.ioremap_active == 0 && STUB.pci_refs == 0 && !STUB.pci_locked);
 	memset(&STUB, 0, sizeof(STUB));
 	STUB.cap_mask = (1U << CAP_SYS_RAWIO) | (1U << CAP_SYS_ADMIN);
+	STUB.boot_cpu.x86_phys_bits = 48;
 	STUB.nr_cpus = 4;
 	STUB.online_mask = 0x0bU; /* CPUs 0, 1, 3 online; CPU 2 offline */
 	STUB.pci_cfg_size = 4096;
@@ -423,6 +424,109 @@ static void test_ioctl_read_write_and_opcodes(void)
 	assert(hwio_release(&ino, &f) == 0 && f.private_data == NULL);
 }
 
+static void test_mmio_phys_addr_bounds(void)
+{
+	struct inode ino = {0};
+	struct file f = {0};
+	struct octool_hwio_req req;
+	struct hwio_ctx *ctx;
+	u64 done;
+	u64 last_page_48 = (1ULL << 48) - PAGE_SIZE;
+
+	assert(hwio_open(&ino, &f) == 0);
+	ctx = (struct hwio_ctx *)f.private_data;
+	assert(STUB.boot_cpu.x86_phys_bits == 48);
+	assert(STUB.ioremap_calls == 0);
+
+	/*
+	 * Live Rocky 8.10 / AMD AM5 regression address (bit 55 set > 48-bit
+	 * physical address space): must return -ERANGE BEFORE ioremap().
+	 */
+	memset(&req, 0, sizeof(req));
+	req.user_id = ctx->id;
+	req.cmd = OCTOOL_OP_RD_MEM32;
+	req.data0 = 0x0080000000013000ULL;
+	done = submit_req(&f, ctx, &req);
+	assert(done == (((u64)(u32)-ERANGE << 32) | 1));
+	assert(ctx->mbox[OCTOOL_MBOX_RESULT] == 0);
+	assert(STUB.ioremap_calls == 0);
+
+	req.cmd = OCTOOL_OP_WR_MEM32;
+	req.data0 = 0x0080000000013000ULL;
+	req.data1 = 0x12345678ULL;
+	done = submit_req(&f, ctx, &req);
+	assert(done == (((u64)(u32)-ERANGE << 32) | 1));
+	assert(STUB.ioremap_calls == 0);
+
+	/* Exact out-of-range boundary (1ULL << 48) rejected before ioremap(). */
+	req.cmd = OCTOOL_OP_RD_MEM32;
+	req.data0 = 1ULL << 48;
+	done = submit_req(&f, ctx, &req);
+	assert(done == (((u64)(u32)-ERANGE << 32) | 1));
+	assert(ctx->mbox[OCTOOL_MBOX_RESULT] == 0);
+	assert(STUB.ioremap_calls == 0);
+
+	req.cmd = OCTOOL_OP_WR_MEM32;
+	req.data0 = 1ULL << 48;
+	req.data1 = 0xabcdef01ULL;
+	done = submit_req(&f, ctx, &req);
+	assert(done == (((u64)(u32)-ERANGE << 32) | 1));
+	assert(STUB.ioremap_calls == 0);
+
+	/* Page-crossing access spilling past 48-bit limit rejected before ioremap(). */
+	req.cmd = OCTOOL_OP_RD_MEM64;
+	req.data0 = (1ULL << 48) - 4ULL;
+	done = submit_req(&f, ctx, &req);
+	assert(done == (((u64)(u32)-ERANGE << 32) | 1));
+	assert(ctx->mbox[OCTOOL_MBOX_RESULT] == 0);
+	assert(STUB.ioremap_calls == 0);
+
+	req.cmd = OCTOOL_OP_WR_MEM64;
+	req.data0 = (1ULL << 48) - 4ULL;
+	req.data1 = 0x55aa55aa55aa55aaULL;
+	done = submit_req(&f, ctx, &req);
+	assert(done == (((u64)(u32)-ERANGE << 32) | 1));
+	assert(STUB.ioremap_calls == 0);
+
+	/* Highest valid page ((1ULL << 48) - PAGE_SIZE) is allowed. */
+	req.cmd = OCTOOL_OP_WR_MEM64;
+	req.data0 = last_page_48;
+	req.data1 = 0x0102030405060708ULL;
+	done = submit_req(&f, ctx, &req);
+	assert(done == 1 && STUB.ioremap_calls == 1);
+	assert(STUB.last_ioremap_phys == last_page_48 && STUB.last_ioremap_size == PAGE_SIZE);
+
+	req.cmd = OCTOOL_OP_RD_MEM64;
+	req.data0 = last_page_48;
+	done = submit_req(&f, ctx, &req);
+	assert(done == 1 && STUB.ioremap_calls == 2);
+	assert(ctx->mbox[OCTOOL_MBOX_RESULT] == 0x0102030405060708ULL);
+
+	/* Highest valid aligned qword ((1ULL << 48) - 8) fits in last page. */
+	req.cmd = OCTOOL_OP_RD_MEM64;
+	req.data0 = (1ULL << 48) - 8ULL;
+	done = submit_req(&f, ctx, &req);
+	assert(done == 1 && STUB.ioremap_calls == 3);
+	assert(STUB.last_ioremap_phys == last_page_48 && STUB.last_ioremap_size == PAGE_SIZE);
+
+	/* Respect wider CPU physical address width (e.g. 52-bit LA57/EPYC). */
+	STUB.boot_cpu.x86_phys_bits = 52;
+	req.cmd = OCTOOL_OP_RD_MEM32;
+	req.data0 = 1ULL << 48;
+	done = submit_req(&f, ctx, &req);
+	assert(done == 1 && STUB.ioremap_calls == 4);
+
+	req.data0 = 1ULL << 52;
+	done = submit_req(&f, ctx, &req);
+	assert(done == (((u64)(u32)-ERANGE << 32) | 1) && STUB.ioremap_calls == 4);
+
+	req.data0 = 0x0080000000013000ULL;
+	done = submit_req(&f, ctx, &req);
+	assert(done == (((u64)(u32)-ERANGE << 32) | 1) && STUB.ioremap_calls == 4);
+
+	assert(hwio_release(&ino, &f) == 0 && f.private_data == NULL);
+}
+
 int main(void)
 {
 	reset_stub();
@@ -431,6 +535,8 @@ int main(void)
 	test_open_permissions_oom_and_mmap_lifecycle();
 	reset_stub();
 	test_ioctl_read_write_and_opcodes();
+	reset_stub();
+	test_mmio_phys_addr_bounds();
 	reset_stub();
 
 #ifdef OCTOOL_STUB_HAS_VM_FLAGS_SET

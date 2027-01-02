@@ -1,5 +1,14 @@
 # 功能还原状态
 
+## R13 物理机 9950X3D2 + X870E 实测诊断与六主线闭环修复（2027-01-02）
+
+在 `v2.0.1-r12` 于 **物理 AMD Ryzen 9 9950X3D2（Granite Ridge 双 3D V-Cache `1Ah/44h`，96 MiB × 2 = 192 MiB L3）+ ASUS ProArt X870E-CREATOR WIFI（BIOS 2604，Rocky Linux 8.10 `4.18.0-553.el8_10`）** 纯只读实测验证 R12 `amd-pm-native-read` 双路径（`octool_hwio` + 直连 `/dev/mem`）`2452 B` `0x620205` 全通、Richtek PMIC `Vin=5040 mV / SWA/SWB=1455 mV / SWC=1800 mV` ADC 稳定延迟全通及双 3D V-Cache `192 MiB L3` 验真后，R13 结合实机发现与原版 ELF 深度审计完成了 6 条独立主线修复，详见 **[R13 物理机 9950X3D2 + X870E 实测诊断与六主线修复记录](r13-live-9950x3d2-fixes.md)**：
+
+- **P0 内核 MMIO 物理地址位宽守卫与 AMD UMC Memtime**：`port/kmod/octool_hwio.c::mmio_map_bounds()` 新增 `#ifdef CONFIG_X86` `x86_phys_bits` 越界 `-ERANGE` 拦截（彻底消除 `0x0080000000013000` 触发 `__ioremap_caller` WARNING；`mmio_write()` 严格仅 `ioremap()`，`port/abi/*` 与 `port/hal/*` SHA-256 未变）并移除 `dkms.conf` 废弃 `CLEAN=`；`r84_s06_ddr5_mem` 拒绝非 Intel 主机读取 MCHBAR（`-ENODEV`、零 MMIO/PCI `0x48` 访问）；`amd_umc` 新增实机 `0xFFFFFFFF` 未映射寄存器守卫与 ELF 对齐的 `readAmdUmcMemtime()` 自动扫描解码，D10 CLI/GUI 同步补齐 AMD UMC Memtime 与 SPD/PMIC/PMIC Raw `--addr auto` / Discover 对齐。
+- **P1 Granite Ridge SMU `98.87.0` 只读 PBO 解锁与 ASP2206 VSOC 修复**：`amd_pbo` 仅对 4 条只读命令（`capabilities`/`fmax-read`/`scalar-read`/`curve-shaper-read`）放行 `0x00625700`（全部 6 条 Granite 写路径继续严格钉死 `0x00625400`、`98.87.0` 立即 `-ENOTSUP`，诚实标志位不变），`amd-smu-probe` 新增只读 `--profile granite-ridge`；`R8Vrm2206` 安全模式修复 Page 1 `0x1800` 高位 `0.5 W/LSB` 缩放（实机 `0x1821` `264 W -> 16.5 W`，`FaithfulElfReplay` 保留原版行为），留证 X870E `vrmread-ecram` Bank 4 原始 BE16 行为，`asusvrm` 自动识别 `is_amd`，D04 GUI VRM Monitor 首次轮询自动 `checkVrm()`。
+- **P0 `biosSmuCmd` 邮箱修复、Zen 5 / 9950X3D2 D06 全量加固与 AM5 总线 D01/D05 对齐**：修正 `R8LiveAmdSmuTransport::biosSmuCmd` 邮箱至原版 ELF 地址（`0x03b10530/57c/9c4`、Shimada `0x03b10930/97c/9c4`）；补齐 Zen 5 9-bit SVI3 VID（`0..511` + bit 32）、CPUID `0x8000001D` 双 3D V-Cache `192 MiB L3` 识别与 256 MiB 刷缓存上限、2-CCD `bycore`、连续增量 `APERF`/`MPERF` `clkstretch`、AM5 `cpufunctions` SMBus 及 D06 GUI `probePlatformLive()` / `isZen5` 对齐；`r9-dram-rgb` 与 `r9-board-eng pchsmb` 接入 AM5 `i2c-dev -> ensureAmdFchSmb` 自动路由（零触碰 Intel `0xefa0`），`nct-sio` 按原版 ELF 自动启用 `1022:14b5`/`14d8`/`14e8` AMD quirk（CLI + GUI 1:1）。
+- **验证边界**：本地静态 Clang 23.1.7 全部受影响核心与 CLI 单测、17/17 专项变异验证（22/22 目标运行全击杀）、`validate-local.py`、`test_portability.py`（11/11）与 `check-r7-coverage.py --check` 全部通过；Linux 原生 `kmod_stub_test` / Kbuild / DKMS、Qt5 GUI 测试、11 发行版打包及 `v2.0.1-r13` 9950X3D2 实机复测均为**未运行，等 CI**。
+
 ## R12 物理机复测闭环修复（WB 保留内存 PM 读取、ASP2206 安全对齐、PMIC ADC 稳定延迟与 `--addr auto`，2026-12-29）
 
 在 `v2.0.1-r11` 于物理 **ASUS ProArt X870E-CREATOR WIFI（BIOS 2604）+ AMD Ryzen 9 9950X（`1Ah/44h`，Ubuntu 24.04）** 实测取得 7/10 一次全通并读出实机 DDR5 SPD（`0xA2`/`0xA6`）与 Richtek PMIC（`0x92`/`0x96`）后，R12 针对剩余实机根因完成了 4 项修复，详见 **[R12 X870E + 9950X 复测实机修复记录](r12-live-x870e-followup-fixes.md)**：

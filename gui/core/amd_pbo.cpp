@@ -43,6 +43,9 @@ detail::AmdRsmuReply fmaxExchange(HardwareSession &s, const SmuTarget &t,
 std::uint32_t fmaxVersion(const SmuTarget &t) {
     return t.profile == SmuProfile::GraniteRidge ? 0x00625400u : 0x00732e00u;
 }
+bool graniteVersionAllowed(std::uint32_t v, bool allowReadOnlyVersions) {
+    return allowReadOnlyVersions ? isSupportedGraniteReadSmuVersion(v) : v == 0x00625400u;
+}
 AmdPboCapabilities fmaxCapabilities(HardwareSession &s, const SmuTarget &t) {
     AmdPboCapabilities out;
     if ((out.error = checkFmaxTarget(s,t))) return out;
@@ -55,6 +58,10 @@ std::uint32_t floatBits(unsigned multiplier) {
     const float value = float(multiplier); std::uint32_t raw = 0;
     std::memcpy(&raw, &value, sizeof(raw)); return raw;
 }
+}
+bool isSupportedGraniteReadSmuVersion(std::uint32_t v) {
+    // 98.84.0 (offline capsule baseline) and 98.87.0 (ProArt X870E BIOS 2604 live read-only).
+    return v == 0x00625400u || v == 0x00625700u;
 }
 bool decodeAmdPboScalar(std::uint32_t raw, double &multiplier) {
     static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559, "Requires binary32");
@@ -125,7 +132,9 @@ AmdPboCapabilities readShimadaPboCapabilities(HardwareSession &s, const SmuTarge
     if (out.error) return out;
     out.raw = reply.raw; out.valid = true; return out;
 }
-AmdPboScalar readAmdPboScalar(HardwareSession &s, const SmuTarget &target) {
+namespace {
+AmdPboScalar readAmdPboScalarImpl(HardwareSession &s, const SmuTarget &target,
+                                  bool allowReadOnlyVersions) {
     if (target.profile != SmuProfile::GraniteRidge) return readShimadaPboScalar(s,target);
     AmdPboScalar out;
     if ((out.error = checkFmaxTarget(s,target))) return out;
@@ -134,7 +143,7 @@ AmdPboScalar readAmdPboScalar(HardwareSession &s, const SmuTarget &target) {
     if ((out.error = version.error)) return out;
     if ((out.error = checkFmaxTarget(s,target))) return out;
     out.firmwareVersion = version.raw; out.firmwareValid = true;
-    if (version.raw != 0x00625400u) { out.error = -ENOTSUP; return out; }
+    if (!graniteVersionAllowed(version.raw,allowReadOnlyVersions)) { out.error = -ENOTSUP; return out; }
     out.capabilities = fmaxCapabilities(s,target);
     if ((out.error = out.capabilities.error)) return out;
     if ((out.error = checkFmaxTarget(s,target))) return out;
@@ -153,7 +162,8 @@ AmdPboScalar readAmdPboScalar(HardwareSession &s, const SmuTarget &target) {
     if (!decodeAmdPboScalar(out.raw,out.multiplier)) { out.error = -ERANGE; return out; }
     out.valid = true; return out;
 }
-AmdPboCapabilities readAmdPboCapabilities(HardwareSession &s, const SmuTarget &target) {
+AmdPboCapabilities readAmdPboCapabilitiesImpl(HardwareSession &s, const SmuTarget &target,
+                                              bool allowReadOnlyVersions) {
     if(target.profile != SmuProfile::GraniteRidge) return readShimadaPboCapabilities(s,target);
     AmdPboCapabilities out;
     if((out.error=checkFmaxTarget(s,target))) return out;
@@ -161,7 +171,7 @@ AmdPboCapabilities readAmdPboCapabilities(HardwareSession &s, const SmuTarget &t
     if((out.error=version.error)) return out;
     if((out.error=checkFmaxTarget(s,target))) return out;
     out.firmwareVersion=version.raw;out.firmwareValid=true;
-    if(version.raw!=0x00625400u) {out.error=-ENOTSUP;return out;}
+    if(!graniteVersionAllowed(version.raw,allowReadOnlyVersions)) {out.error=-ENOTSUP;return out;}
     const auto caps=fmaxCapabilities(s,target);
     out.messageAttempted=caps.messageAttempted;out.response=caps.response;
     if((out.error=caps.error)) return out;
@@ -171,6 +181,13 @@ AmdPboCapabilities readAmdPboCapabilities(HardwareSession &s, const SmuTarget &t
     if(recheck.raw!=version.raw) {out.error=-EAGAIN;return out;}
     if((out.error=checkFmaxTarget(s,target))) return out;
     out.raw=caps.raw;out.valid=true;return out;
+}
+}
+AmdPboScalar readAmdPboScalar(HardwareSession &s, const SmuTarget &target) {
+    return readAmdPboScalarImpl(s,target,true);
+}
+AmdPboCapabilities readAmdPboCapabilities(HardwareSession &s, const SmuTarget &target) {
+    return readAmdPboCapabilitiesImpl(s,target,true);
 }
 AmdPboScalarUpdate setAmdPboScalar(HardwareSession &s, const SmuTarget &target,
     std::uint32_t expectedCapabilities, std::uint32_t expectedRaw, unsigned multiplier) {
@@ -182,7 +199,7 @@ AmdPboScalarUpdate setAmdPboScalar(HardwareSession &s, const SmuTarget &target,
     }
     if (!amdPboFmaxAvailable(expectedCapabilities)) { out.error = -ENOTSUP; return out; }
     out.argument = multiplier * 100; out.phase = AmdPboPhase::Compare;
-    out.before = readAmdPboScalar(s,target);
+    out.before = readAmdPboScalarImpl(s,target,false);
     if ((out.error = out.before.error)) return out;
     if (out.before.capabilities.raw != expectedCapabilities || out.before.raw != expectedRaw) {
         out.error = -EAGAIN; return out;
@@ -207,7 +224,7 @@ AmdPboScalarUpdate setAmdPboScalar(HardwareSession &s, const SmuTarget &target,
     out.accepted = sent.response == 1;
     if ((out.error = sent.error)) return out;
     out.phase = AmdPboPhase::Verify;
-    out.after = readAmdPboScalar(s,target);
+    out.after = readAmdPboScalarImpl(s,target,false);
     if ((out.error = out.after.error)) return out;
     if (out.after.capabilities.raw != expectedCapabilities) { out.error = -EAGAIN; return out; }
     if (out.after.raw != requested) { out.error = -EIO; return out; }
@@ -297,7 +314,9 @@ AmdPowerAdjustmentUpdate setShimadaPowerAdjustment(HardwareSession &s, const Smu
     if ((out.error = s.checkpoint())) return out;
     out.verified = true; out.phase = AmdPboPhase::Complete; return out;
 }
-AmdPboFmax readAmdPboFmax(HardwareSession &s, const SmuTarget &target) {
+namespace {
+AmdPboFmax readAmdPboFmaxImpl(HardwareSession &s, const SmuTarget &target,
+                              bool allowReadOnlyVersions) {
     AmdPboFmax out;
     if ((out.error = checkFmaxTarget(s, target))) return out;
     const auto version = fmaxExchange(s,target,2);
@@ -305,7 +324,10 @@ AmdPboFmax readAmdPboFmax(HardwareSession &s, const SmuTarget &target) {
     if ((out.error = version.error)) return out;
     if ((out.error = checkFmaxTarget(s, target))) return out;
     out.firmwareVersion = version.raw; out.firmwareValid = true;
-    if (version.raw != fmaxVersion(target)) { out.error = -ENOTSUP; return out; }
+    const bool versionOk = target.profile == SmuProfile::GraniteRidge
+        ? graniteVersionAllowed(version.raw,allowReadOnlyVersions)
+        : version.raw == fmaxVersion(target);
+    if (!versionOk) { out.error = -ENOTSUP; return out; }
     out.capabilities = fmaxCapabilities(s,target);
     if ((out.error = out.capabilities.error)) return out;
     if ((out.error = checkFmaxTarget(s, target))) return out;
@@ -326,13 +348,17 @@ AmdPboFmax readAmdPboFmax(HardwareSession &s, const SmuTarget &target) {
     if (out.raw > 0xfffffu) { out.error = -ERANGE; return out; }
     out.valid = true; return out;
 }
+}
+AmdPboFmax readAmdPboFmax(HardwareSession &s, const SmuTarget &target) {
+    return readAmdPboFmaxImpl(s, target, true);
+}
 AmdPboFmaxUpdate setAmdPboFmax(HardwareSession &s, const SmuTarget &target,
                                  std::uint32_t expectedCapabilities, unsigned mhz, unsigned expectedMHz) {
     AmdPboFmaxUpdate out; out.requestedMHz = mhz;
     if (!mhz || mhz > 0xfffffu || expectedMHz > 0xfffffu) { out.error = -ERANGE; return out; }
     if (!amdPboFmaxAvailable(expectedCapabilities)) { out.error = -ENOTSUP; return out; }
     out.phase = AmdPboPhase::Compare;
-    out.previous = readAmdPboFmax(s, target);
+    out.previous = readAmdPboFmaxImpl(s, target, false);
     out.before = out.previous.capabilities;
     if ((out.error = out.previous.error)) return out;
     if (out.before.raw != expectedCapabilities || out.previous.raw != expectedMHz) { out.error = -EAGAIN; return out; }
@@ -357,7 +383,7 @@ AmdPboFmaxUpdate setAmdPboFmax(HardwareSession &s, const SmuTarget &target,
     out.accepted = reply.response == 1;
     if ((out.error = reply.error)) return out;
     out.phase = AmdPboPhase::Verify;
-    out.after = readAmdPboFmax(s, target);
+    out.after = readAmdPboFmaxImpl(s, target, false);
     if ((out.error = out.after.error)) return out;
     if (out.after.capabilities.raw != expectedCapabilities) { out.error = -EAGAIN; return out; }
     if (out.after.raw != mhz) { out.error = -EIO; return out; }
@@ -464,10 +490,10 @@ AmdPboLimitUpdate setAmdPboLimit(HardwareSession &s,const SmuTarget &target,
     AmdPboLimitUpdate out;out.limit=limit;out.requested=value;
     if((out.error=encodeAmdPboLimit(limit,value,out.command,out.argument))) return out;
     if(!amdPboLimitsAvailable(expectedCapabilities)) {out.error=-ENOTSUP;return out;}
-    out.phase=AmdPboPhase::Compare;out.before=readAmdPboCapabilities(s,target);
+    out.phase=AmdPboPhase::Compare;out.before=readAmdPboCapabilitiesImpl(s,target,false);
     if((out.error=out.before.error)) return out;
     if(out.before.raw!=expectedCapabilities) {out.error=-EAGAIN;return out;}
-    const auto current=readAmdPboCapabilities(s,target);
+    const auto current=readAmdPboCapabilitiesImpl(s,target,false);
     if((out.error=current.error)) return out;
     if(current.raw!=expectedCapabilities) {out.error=-EAGAIN;return out;}
     if((out.error=checkFmaxTarget(s,target))) return out;
@@ -481,7 +507,7 @@ AmdOcModeUpdate setAmdOcMode(HardwareSession &s,const SmuTarget &target,
     std::uint32_t expectedCapabilities,bool enabled) {
     if(target.profile!=SmuProfile::GraniteRidge) return setShimadaOcMode(s,target,expectedCapabilities,enabled);
     AmdOcModeUpdate out;out.requestedEnabled=enabled;out.command=enabled?0x5d:0x5e;
-    out.phase=AmdPboPhase::Compare;out.before=readAmdPboCapabilities(s,target);
+    out.phase=AmdPboPhase::Compare;out.before=readAmdPboCapabilitiesImpl(s,target,false);
     if((out.error=out.before.error)) return out;
     if(out.before.raw!=expectedCapabilities) {out.error=-EAGAIN;return out;}
     if(amdManualOcEnabled(out.before.raw)==enabled) {
@@ -489,7 +515,7 @@ AmdOcModeUpdate setAmdOcMode(HardwareSession &s,const SmuTarget &target,
         out.after=out.before;out.verified=out.unchanged=true;out.phase=AmdPboPhase::Complete;return out;
     }
     if(enabled && !amdManualOcAvailable(out.before.raw)) {out.error=-ENOTSUP;return out;}
-    const auto current=readAmdPboCapabilities(s,target);
+    const auto current=readAmdPboCapabilitiesImpl(s,target,false);
     if((out.error=current.error)) return out;
     if(current.raw!=expectedCapabilities) {out.error=-EAGAIN;return out;}
     if((out.error=checkFmaxTarget(s,target))) return out;
@@ -497,7 +523,7 @@ AmdOcModeUpdate setAmdOcMode(HardwareSession &s,const SmuTarget &target,
     const auto reply=detail::exchangeGraniteMode(s,out.command);
     out.writeAttempted=reply.messageAttempted;out.response=reply.response;out.accepted=reply.response==1;
     if((out.error=reply.error)) return out;
-    out.phase=AmdPboPhase::Verify;out.after=readAmdPboCapabilities(s,target);
+    out.phase=AmdPboPhase::Verify;out.after=readAmdPboCapabilitiesImpl(s,target,false);
     if((out.error=out.after.error)) return out;
     if(amdManualOcEnabled(out.after.raw)!=enabled) {out.error=-EIO;return out;}
     if((out.error=s.checkpoint())) return out;
@@ -597,10 +623,10 @@ AmdCurveAllUpdate setAmdAllCoreCurve(HardwareSession &s, const SmuTarget &target
     if ((out.error = encodeGraniteAllCoreCurve(margin,out.argument))) return out;
     if (!amdAllCoreCurveAvailable(expectedCapabilities)) { out.error = -ENOTSUP; return out; }
     out.phase = AmdPboPhase::Compare;
-    out.before = readAmdPboCapabilities(s,target);
+    out.before = readAmdPboCapabilitiesImpl(s,target,false);
     if ((out.error = out.before.error)) return out;
     if (out.before.raw != expectedCapabilities) { out.error = -EAGAIN; return out; }
-    const auto current = readAmdPboCapabilities(s,target);
+    const auto current = readAmdPboCapabilitiesImpl(s,target,false);
     if ((out.error = current.error)) return out;
     if (current.raw != expectedCapabilities) { out.error = -EAGAIN; return out; }
     if ((out.error = checkFmaxTarget(s,target))) return out;
@@ -752,7 +778,9 @@ AmdCurveShaperComparison compareAmdCurveShaper(const AmdCurveShaperPreview &prev
     // Equal cells therefore provide no evidence that a commit occurred.
     return result;
 }
-AmdCurveShaper readAmdCurveShaper(HardwareSession &s, const SmuTarget &target) {
+namespace {
+AmdCurveShaper readAmdCurveShaperImpl(HardwareSession &s, const SmuTarget &target,
+                                      bool allowReadOnlyVersions) {
     AmdCurveShaper out;
     if (target.profile != SmuProfile::GraniteRidge) { out.error = -ENOTSUP; return out; }
     if ((out.error = checkFmaxTarget(s,target))) return out;
@@ -761,7 +789,7 @@ AmdCurveShaper readAmdCurveShaper(HardwareSession &s, const SmuTarget &target) {
     if ((out.error = version.error)) return out;
     if ((out.error = checkFmaxTarget(s,target))) return out;
     out.firmwareVersion = version.raw; out.firmwareValid = true;
-    if (version.raw != 0x00625400u) { out.error = -ENOTSUP; return out; }
+    if (!graniteVersionAllowed(version.raw,allowReadOnlyVersions)) { out.error = -ENOTSUP; return out; }
     out.capabilities = fmaxCapabilities(s,target);
     if ((out.error = out.capabilities.error)) return out;
     if ((out.error = checkFmaxTarget(s,target))) return out;
@@ -782,6 +810,10 @@ AmdCurveShaper readAmdCurveShaper(HardwareSession &s, const SmuTarget &target) {
     if ((out.error = s.checkpoint())) return out;
     out.raw = reply.raw; out.counts = counts; out.rawValid = out.valid = true;
     return out;
+}
+}
+AmdCurveShaper readAmdCurveShaper(HardwareSession &s, const SmuTarget &target) {
+    return readAmdCurveShaperImpl(s,target,true);
 }
 int encodeAmdCurveShaper(unsigned tier, const std::array<int, 3> &counts,
                         std::uint32_t &argument) {
@@ -807,7 +839,7 @@ AmdCurveShaperUpdate setAmdCurveShaper(HardwareSession &s, const SmuTarget &targ
     if (!amdAllCoreCurveAvailable(expectedCapabilities)) { out.error = -ENOTSUP; return out; }
     out.requestedRaw = expectedWords; out.requestedRaw[tier] = out.argument;
     out.phase = AmdPboPhase::Compare;
-    out.before = readAmdCurveShaper(s,target);
+    out.before = readAmdCurveShaperImpl(s,target,false);
     if ((out.error = out.before.error)) return out;
     if (out.before.capabilities.raw != expectedCapabilities || out.before.raw != expectedWords) {
         out.error = -EAGAIN; return out;
@@ -817,7 +849,7 @@ AmdCurveShaperUpdate setAmdCurveShaper(HardwareSession &s, const SmuTarget &targ
         out.after = out.before; out.verified = out.unchanged = true;
         out.phase = AmdPboPhase::Complete; return out;
     }
-    const auto current = readAmdCurveShaper(s,target);
+    const auto current = readAmdCurveShaperImpl(s,target,false);
     if ((out.error = current.error)) return out;
     if (current.capabilities.raw != expectedCapabilities || current.raw != expectedWords) {
         out.error = -EAGAIN; return out;
@@ -829,7 +861,7 @@ AmdCurveShaperUpdate setAmdCurveShaper(HardwareSession &s, const SmuTarget &targ
     out.accepted = sent.response == 1;
     if ((out.error = sent.error)) return out;
     out.phase = AmdPboPhase::Verify;
-    out.after = readAmdCurveShaper(s,target);
+    out.after = readAmdCurveShaperImpl(s,target,false);
     if ((out.error = out.after.error)) return out;
     if (out.after.capabilities.raw != expectedCapabilities) { out.error = -EAGAIN; return out; }
     if (out.after.raw != out.requestedRaw) { out.error = -EIO; return out; }

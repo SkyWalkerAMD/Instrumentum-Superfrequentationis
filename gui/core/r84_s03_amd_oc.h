@@ -68,13 +68,18 @@ struct R8AmdPlatformContext {
     unsigned logicalCpus = 16;
     unsigned physicalCores = 8;
     unsigned ccxCount = 2;
+    std::uint64_t l3PerCcdBytes = 0; // CPUID 0x8000001D per-CCD L3 cache size (e.g. 96 MiB on X3D)
+    std::uint64_t l3TotalBytes = 0;  // Aggregate L3 cache size across detected CCD domains
+    bool isX3d = false;              // >= 1 CCD with >= 96 MiB L3 (3D V-Cache)
+    bool isDualX3d = false;          // >= 2 CCDs with >= 96 MiB L3 each (e.g. 9950X3D2: 96 MiB x 2 = 192 MiB)
     std::string cpuBrand;
 };
 
 // Probes PCI 00:00.0 and CPUID (leaf 1 family/model, 0x80000002..0x80000004 brand,
-// 0x80000008/0x8000001E topology) on R8LowLevelBus to populate R8 platform flags
-// (is_strix_halo 1022:1507, is_gpt 1022:1122/1507, Granite Ridge 1Ah/1022:14d8,
-// Raphael 19h/1022:14d8, Shimada Peak 1Ah/1022:14a4, TR5 1022:14a4, Phoenix 1022:14b5).
+// 0x80000008/0x8000001E topology, 0x8000001D L3 cache domains) on R8LowLevelBus
+// to populate R8 platform flags (is_strix_halo 1022:1507, is_gpt 1022:1122/1507,
+// Granite Ridge 1Ah/1022:14d8, Raphael 19h/1022:14d8, Shimada Peak 1Ah/1022:14a4,
+// TR5 1022:14a4, Phoenix 1022:14b5) and X3D / dual-X3D L3 cache attributes.
 // Falls back smoothly to PCI-ID-only classification when CPUID is unavailable.
 int detectAmdPlatformContext(R8LowLevelBus &bus, R8AmdPlatformContext &out);
 
@@ -159,8 +164,14 @@ private:
 };
 
 // Bounded, allocation-checked replacement for legacy flush_cache_x3d (0x4cfd40).
-// In SafeHardwareWrite, caps scratch words and rejects invalid/OOM counts with
-// -EINVAL/-ENOMEM (never dereferences nullptr).
+// In SafeHardwareWrite, caps scratch words at 256 MiB (32 Mi uint64_t words) and
+// rejects invalid/OOM counts with -EINVAL/-ENOMEM (never dereferences nullptr).
+constexpr std::size_t kAmdX3dFlushElfDefaultWords = 26000000u; // ~198.4 MiB (original ELF 0x4cfd40)
+constexpr std::size_t kAmdX3dFlushDualX3dWords = 33554432u;    // 256 MiB (32 Mi words for 192 MiB dual-V-Cache)
+constexpr std::size_t kAmdX3dFlushSafeMaxWords = 33554432u;    // 256 MiB safe hard cap
+inline std::size_t recommendedFlushCacheX3dWords(const R8AmdPlatformContext &ctx) {
+    return ctx.isDualX3d ? kAmdX3dFlushDualX3dWords : kAmdX3dFlushElfDefaultWords;
+}
 int flushCacheX3dBounded(std::size_t words, R84S03Mode mode, std::int32_t &checksumOut);
 
 // Exact get_amd_smu_failure_code (0x2286c0) strings (preserving trailing spaces
@@ -390,7 +401,7 @@ struct AmdPStateConfig {
     bool enable = true;
     std::uint16_t fid = 0x80; // 8-bit pre-Zen5 (25 MHz step) or 12-bit Zen5 (5 MHz step)
     std::uint8_t did = 8;
-    std::uint8_t vid = 0x40;
+    std::uint16_t vid = 0x40; // 8-bit pre-Zen5 (0..255) or 9-bit Zen5 SVI3 (0..511, bit 8 -> MSR bit 32)
     bool cpbEnable = true;
     std::uint32_t targetFreqMhz = 0; // Optional: when >0, encodes MHz/5 (Zen5) or MHz/25 with DID=8 (pre-Zen5)
     std::uint32_t targetVidMv = 0;   // Optional: when >0, encodes via SVI3/SVI2 cal_raw_from_vid
@@ -508,6 +519,7 @@ struct ByCoreTelemetry {
     float packagePowerW = 0.0f;
     std::array<float, 16> coreTempC{{}};
     unsigned coreCount = 8;
+    unsigned ccxCount = 0;          // 0 = legacy 4-cores/CCX fallback; >0 = explicit CCD/CCX count (e.g. 2 on 16C 9950X3D2)
 };
 
 struct ByCoreGovernorState {
@@ -576,6 +588,7 @@ struct AmdVfButtonDispatch {
     const char *helperName = "";
 };
 AmdVfButtonDispatch resolveAmdVfButtonDispatch(const R8AmdPlatformContext &ctx, AmdVfButton button);
+bool isKnownGraniteBrandSku(const std::string &brand);
 bool isKnownRaphaelBrandSku(const std::string &brand);
 
 struct AmdVfCoreSample {

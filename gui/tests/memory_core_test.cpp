@@ -146,6 +146,168 @@ void cancellationStopsBeforeDataRead() {
     },10000,&cancelled);
     assert(error==-ECANCELED && d.fake->calls.size()==2 && out.decoded.values.empty());
 }
+void liveUnmapped0xFFFFFFFFGuard() {
+    struct GraniteFake : HardwareBackend {
+        Reply execute(const Request &r) override {
+            Reply out;
+            assert(r.space==Space::Pci && r.width==4);
+            if(r.address==0) { out.value=0x14d81022u; return out; }
+            if(r.address==0xe0) { assert(r.write); index=std::uint32_t(r.value); return out; }
+            assert(r.address==0xe4 && !r.write);
+            const std::uint32_t off = index & 0xffffu;
+            if(off>=0x11acu && off<=0x121cu) { out.value=UINT32_MAX; return out; }
+            switch(off) {
+            case 0x200u: out.value=0x00050c80u; break; // 3200 MHz, GDM=1, Cmd2t=0
+            case 0x204u: out.value=0x26263a20u; break; // CL32-38-38-58
+            case 0x208u: out.value=0x0026009cu; break; // tRP=38, tRC=156
+            case 0x230u: out.value=0x00c0ffffu; break; // tREFI=65535
+            default: out.value=0x00000000u; break;
+            }
+            return out;
+        }
+        CpuIdReply cpuid(unsigned,std::uint32_t leaf,std::uint32_t) override {
+            CpuIdReply r;
+            if(!leaf) { r.words[0]=1; r.words[1]=0x68747541; r.words[3]=0x69746e65; r.words[2]=0x444d4163; }
+            if(leaf==1) r.words[0]=0x00b40f40u; // Granite Ridge 1Ah/44h
+            return r;
+        }
+        Backend backend(Space) const override { return Backend::Module; }
+        std::uint32_t index=0;
+    };
+    HardwareService service(std::unique_ptr<HardwareBackend>(new GraniteFake));
+    UmcTarget t; t.cpu=0; t.bank=0; t.refreshSlot=0;
+    UmcSnapshot r;
+    service.transaction([&](HardwareSession &s) { r=readAmdUmc(s,t); return r.error; });
+    assert(!r.error && r.registers.size()==56 && r.decoded.values.size()==212);
+    // Primary mapped fields decode cleanly
+    assert(!r.decoded.values[28].error && !r.decoded.values[28].unmapped && r.decoded.values[28].encoded==3200);
+    assert(!r.decoded.values[32].error && !r.decoded.values[32].unmapped && r.decoded.values[32].encoded==32);
+    assert(!r.decoded.values[65].error && !r.decoded.values[65].unmapped && r.decoded.values[65].encoded==65535);
+    // All 68 unmapped 0x11ac..0x121c fields marked unmapped & -ENODATA (no Tcl=63 / Txs=4095 garbage)
+    unsigned unmappedCount=0;
+    for(const auto &v:r.decoded.values) {
+        if(v.offset>=0x11acu && v.offset<=0x121cu) {
+            assert(v.unmapped && v.error==-ENODATA && v.encoded==0 && v.raw==UINT32_MAX);
+            ++unmappedCount;
+        } else {
+            assert(!v.unmapped && !v.error);
+        }
+    }
+    assert(unmappedCount==68);
+    // Offline decodeAmdUmc still preserves pinned raw vectors while setting unmapped=true
+    const auto offline=decodeAmdUmc(r.registers,0);
+    assert(!offline.error && !offline.values[203].error && offline.values[203].unmapped && offline.values[203].encoded==63);
+}
+void amdUmcMemtimeAutoScanAndGuards() {
+    struct VirtualClock final : R8Clock {
+        std::uint64_t now=0;
+        std::uint64_t nowUs() const override { return now; }
+        int delayUs(std::uint32_t us) override { now+=us; return 0; }
+    };
+    struct MockSmnBus final : R8LowLevelBus {
+        VirtualClock clk;
+        std::uint32_t pci000=0x14d81022u;
+        std::uint32_t smnIndex=0;
+        std::map<std::uint32_t,std::uint32_t> smn;
+        unsigned pciReads=0, pciWrites=0, smnE0Writes=0, smnE4Writes=0, memOps=0;
+        int checkpoint() const override { return 0; }
+        int ioRead(std::uint16_t,int,std::uint32_t &out) override { out=0; return -ENOTSUP; }
+        int ioWrite(std::uint16_t,int,std::uint32_t) override { return -ENOTSUP; }
+        int ecRead(std::uint8_t,std::uint8_t &out) override { out=0; return -ENOTSUP; }
+        int ecWrite(std::uint8_t,std::uint8_t) override { return -ENOTSUP; }
+        int memRead(std::uint64_t,int,std::uint64_t &out) override { ++memOps; out=0; return -ENOTSUP; }
+        int memWrite(std::uint64_t,int,std::uint64_t) override { ++memOps; return -ENOTSUP; }
+        int pciRead(unsigned b,unsigned d,unsigned f,std::uint16_t off,int,std::uint32_t &out) override {
+            ++pciReads;
+            if(b==0 && d==0 && f==0 && off==0) { out=pci000; return 0; }
+            if(b==0 && d==0 && f==0 && off==0xe4) {
+                const auto it=smn.find(smnIndex);
+                out=(it!=smn.end()) ? it->second : UINT32_MAX;
+                return 0;
+            }
+            out=UINT32_MAX; return 0;
+        }
+        int pciWrite(unsigned b,unsigned d,unsigned f,std::uint16_t off,int,std::uint32_t v) override {
+            ++pciWrites;
+            if(b==0 && d==0 && f==0 && off==0xe0) { ++smnE0Writes; smnIndex=v; return 0; }
+            if(off==0xe4) ++smnE4Writes;
+            return 0;
+        }
+        int msrRead(unsigned,std::uint32_t,std::uint64_t &out) override { out=0; return -ENOTSUP; }
+        int msrWrite(unsigned,std::uint32_t,std::uint64_t) override { return -ENOTSUP; }
+        CpuIdReply cpuid(unsigned,std::uint32_t,std::uint32_t) override { return CpuIdReply(); }
+        R8Clock &clock() override { return clk; }
+    };
+
+    // 1. Invalid options rejected before any PCI access
+    {
+        MockSmnBus bus;
+        AmdUmcMemtimeOptions bad; bad.explicitBank=true; bad.bank=23;
+        assert(readAmdUmcMemtime(bus,bad).error==-EINVAL && bus.pciReads==0 && bus.pciWrites==0);
+        bad=AmdUmcMemtimeOptions(); bad.explicitRefreshSlot=true; bad.refreshSlot=16;
+        assert(readAmdUmcMemtime(bus,bad).error==-EINVAL && bus.pciReads==0);
+        bad=AmdUmcMemtimeOptions(); bad.maxScanBanks=0;
+        assert(readAmdUmcMemtime(bus,bad).error==-EINVAL && bus.pciReads==0);
+    }
+
+    // 2. Non-AMD host (Intel 0x8086 / invalid 0xFFFFFFFF) refused with -ENODEV and ZERO SMN/MMIO ops
+    for(std::uint32_t id:{0x7d008086u,UINT32_MAX,0u}) {
+        MockSmnBus bus; bus.pci000=id;
+        const auto res=readAmdUmcMemtime(bus);
+        assert(res.error==-ENODEV && bus.smnE0Writes==0 && bus.memOps==0);
+    }
+
+    // 3. Live 9950X3D2 Granite Ridge profile: banks 0 & 1 active, A2/B2 refresh slot 2 populated,
+    //    banks 2..11 unmapped 0xFFFFFFFF
+    {
+        MockSmnBus bus;
+        for(unsigned bank:{0u,1u}) {
+            const std::uint32_t base=0x50000u + bank*0x100000u;
+            bus.smn[base+0x200u]=0x00050c80u; // 3200 MHz, GearDownEn=1, Cmd2t=0
+            bus.smn[base+0x204u]=0x26263a20u; // CL32, tRAS=58, tRCDRD=38, tRCDWR=38
+            bus.smn[base+0x208u]=0x0026009cu; // tRP=38, tRC=156
+            bus.smn[base+0x20cu]=0x18001008u; // tRTP=24, tRRD_L=16, tRRD_S=8
+            bus.smn[base+0x210u]=0x00000020u; // tFAW=32
+            bus.smn[base+0x214u]=0x0020081eu; // tWTR_L=32, tWTR_S=8, tCWL=30
+            bus.smn[base+0x218u]=0x00000060u; // tWR=96
+            bus.smn[base+0x230u]=0x00c0ffffu; // tREFI=65535
+            bus.smn[base+0x260u]=0x00c00138u; // slot 0 unpopulated default (0x138)
+            bus.smn[base+0x264u]=0x00c00138u; // slot 1 unpopulated default (0x138)
+            bus.smn[base+0x268u]=0x020003b0u; // slot 2 populated: tRFC=944, tRFC2=512
+            bus.smn[base+0x2c8u]=0x000001a0u; // tRFCsb=416
+        }
+        const auto res=readAmdUmcMemtime(bus);
+        assert(!res.error && res.pciIdentity==0x14d81022u && res.banks.size()==2u);
+        assert(res.primaryBank==0u && res.banks[0].bank==0u && res.banks[1].bank==1u);
+        assert(res.refreshSlot==2u && res.refreshSlotAutoDetected && res.trfcValid);
+        assert(res.mclkMhz==3200u && res.mtS==6400u);
+        assert(res.tcl==32u && res.trcdrd==38u && res.trcdwr==38u && res.trp==38u && res.tras==58u && res.trc==156u);
+        assert(res.tfaw==32u && res.trfc==944u && res.trfc2==512u && res.trfcsb==416u && res.trefi==65535u);
+        assert(res.twr==96u && res.trtp==24u && res.trrdL==16u && res.trrdS==8u);
+        assert(res.twtrL==32u && res.twtrS==8u && res.tcwl==30u);
+        assert(res.gearDownEn && !res.cmd2t && res.unmappedRegistersSkipped==0u);
+        assert(bus.smnE4Writes==0u && bus.memOps==0u);
+    }
+
+    // 4. Unmapped 0xFFFFFFFF timing register inside active bank skipped safely (no all-1s garbage)
+    {
+        MockSmnBus bus;
+        bus.smn[0x50200u]=0x00050c80u;
+        bus.smn[0x50204u]=0x26263a20u;
+        // Leave 0x50214 and all refresh slots unmapped (0xFFFFFFFF)
+        const auto res=readAmdUmcMemtime(bus);
+        assert(!res.error && res.banks.size()==1u);
+        assert(res.tcl==32u && res.twtrL==0u && res.twtrS==0u && res.tcwl==0u);
+        assert(!res.trfcValid && res.trfc==0u && res.unmappedRegistersSkipped>=3u);
+    }
+
+    // 5. No active banks -> -ENODATA
+    {
+        MockSmnBus bus;
+        const auto res=readAmdUmcMemtime(bus);
+        assert(res.error==-ENODATA && res.banks.empty());
+    }
+}
 struct TopologyFake : HardwareBackend {
     bool amd=true;
     unsigned calls=0,failAt=UINT32_MAX;
@@ -393,9 +555,10 @@ void topologyCatalogPreservesPublished9950x3dBoundaries() {
 int main() {
     originalVectors(); offlineBoundaries(); refreshSelections(); identityGates(); explicitRead();
     failedReadsStop(); cancellationStopsBeforeDataRead();
+    liveUnmapped0xFFFFFFFFGuard(); amdUmcMemtimeAutoScanAndGuards();
     topologyUsesShiftsAndSparseIds(); topologyRejectsMalformedAndUnavailableLeaves();
     topologyDistinguishesL3CapacityWithoutPmMapping(); topologyCacheFailuresDiscardGeometry(); topologyCacheEnumerationBoundedAndSparse();
     topologyCatalogPreservesOsIdsAndCacheGroups(); topologyCatalogRejectsIncompleteAndChangingSets();
     topologyAcceptsPublished9950x3dLevels(); topologyCatalogPreservesPublished9950x3dBoundaries();
-    std::cout << "16 memory and topology scenario groups passed\n";
+    std::cout << "18 memory and topology scenario groups passed\n";
 }

@@ -379,6 +379,16 @@ const char *graniteClassLabel(core::GranitePmWordClass cls) {
     return "unlabelled_raw_word";
 }
 
+bool isZen5PlatformContext(const core::R8AmdPlatformContext &ctx) {
+    if (ctx.isGranite || ctx.isShimada || ctx.isGpt || ctx.isStrixHalo) {
+        return true;
+    }
+    if (ctx.isRaphael || ctx.isPhoenix) {
+        return false;
+    }
+    return ctx.familyType == 0x1Au;
+}
+
 } // namespace
 
 // ============================================================================
@@ -709,20 +719,43 @@ bool R9D06AmdOcPanel::probePlatformLive() {
         setStatus(QStringLiteral("PCI 00:00.0 platform probe failed (errno=%1).").arg(rc), rc);
         return false;
     }
-    detected.logicalCpus = static_cast<unsigned>(detectLogicalCpusSpin_->value());
-    detected.physicalCores = static_cast<unsigned>(detectPhysicalCoresSpin_->value());
-    detected.ccxCount = static_cast<unsigned>(detectCcxCountSpin_->value());
-    detected.cpuBrand = detectBrandEdit_->text().trimmed().toStdString();
+    // Preserve CPUID-detected logicalCpus/physicalCores/ccxCount/cpuBrand/isGranite/isShimada/isDualX3d;
+    // only retain user-entered brand text when CPUID brand leaves were unavailable.
+    if (detected.cpuBrand.empty() && detectBrandEdit_) {
+        detected.cpuBrand = detectBrandEdit_->text().trimmed().toStdString();
+    }
     platformCtx_ = detected;
     syncPlatformContextToUi();
+    if (byCoreCountSpin_) {
+        byCoreCountSpin_->setValue(std::min(16, std::max(1, static_cast<int>(platformCtx_.physicalCores))));
+    }
     auditLaunchSlots();
-    setStatus(QStringLiteral("Live PCI 00:00.0 detected: isAmd=%1 isStrixHalo=%2 isGpt=%3 isRaphael=%4 isTr5=%5 isPhoenix=%6.")
+    const QString l3Info = platformCtx_.l3TotalBytes > 0u
+        ? QStringLiteral(" L3=%1MiB(perCCD=%2MiB,x3d=%3,dualX3d=%4)")
+              .arg(static_cast<qulonglong>(platformCtx_.l3TotalBytes / (1024u * 1024u)))
+              .arg(static_cast<qulonglong>(platformCtx_.l3PerCcdBytes / (1024u * 1024u)))
+              .arg(platformCtx_.isX3d ? QStringLiteral("true") : QStringLiteral("false"),
+                   platformCtx_.isDualX3d ? QStringLiteral("true") : QStringLiteral("false"))
+        : QStringLiteral(" isDualX3d=%1")
+              .arg(platformCtx_.isDualX3d ? QStringLiteral("true") : QStringLiteral("false"));
+    setStatus(QStringLiteral("Live PCI 00:00.0 detected: isAmd=%1 isGranite=%2 isShimada=%3 "
+                             "isStrixHalo=%4 isGpt=%5 isRaphael=%6 isTr5=%7 isPhoenix=%8 "
+                             "CPUs=%9L/%10P CCX=%11%12%13")
                   .arg(platformCtx_.isAmd ? QStringLiteral("true") : QStringLiteral("false"),
+                       platformCtx_.isGranite ? QStringLiteral("true") : QStringLiteral("false"),
+                       platformCtx_.isShimada ? QStringLiteral("true") : QStringLiteral("false"),
                        platformCtx_.isStrixHalo ? QStringLiteral("true") : QStringLiteral("false"),
                        platformCtx_.isGpt ? QStringLiteral("true") : QStringLiteral("false"),
                        platformCtx_.isRaphael ? QStringLiteral("true") : QStringLiteral("false"),
                        platformCtx_.isTr5 ? QStringLiteral("true") : QStringLiteral("false"),
-                       platformCtx_.isPhoenix ? QStringLiteral("true") : QStringLiteral("false")),
+                       platformCtx_.isPhoenix ? QStringLiteral("true") : QStringLiteral("false"))
+                  .arg(platformCtx_.logicalCpus)
+                  .arg(platformCtx_.physicalCores)
+                  .arg(platformCtx_.ccxCount)
+                  .arg(l3Info,
+                       platformCtx_.cpuBrand.empty()
+                           ? QString()
+                           : QStringLiteral(" [%1]").arg(QString::fromStdString(platformCtx_.cpuBrand))),
               0);
     return true;
 }
@@ -1230,7 +1263,7 @@ QWidget *R9D06AmdOcPanel::buildCpuFunctionsTab() {
         cfPStateEnableCheck_ = new QCheckBox(QStringLiteral("Enable"), psBox); cfPStateEnableCheck_->setObjectName(QStringLiteral("r9D06CfPStateEnableCheck")); cfPStateEnableCheck_->setChecked(true);
         cfPStateFidSpin_ = new QSpinBox(psBox); cfPStateFidSpin_->setObjectName(QStringLiteral("r9D06CfPStateFidSpin")); cfPStateFidSpin_->setRange(0, 4095); cfPStateFidSpin_->setValue(0x90);
         cfPStateDidSpin_ = new QSpinBox(psBox); cfPStateDidSpin_->setObjectName(QStringLiteral("r9D06CfPStateDidSpin")); cfPStateDidSpin_->setRange(1, 63); cfPStateDidSpin_->setValue(8);
-        cfPStateVidSpin_ = new QSpinBox(psBox); cfPStateVidSpin_->setObjectName(QStringLiteral("r9D06CfPStateVidSpin")); cfPStateVidSpin_->setRange(0, 255); cfPStateVidSpin_->setValue(0x40);
+        cfPStateVidSpin_ = new QSpinBox(psBox); cfPStateVidSpin_->setObjectName(QStringLiteral("r9D06CfPStateVidSpin")); cfPStateVidSpin_->setRange(0, 511); cfPStateVidSpin_->setValue(0x40);
         cfPStateFreqMhzSpin_ = new QSpinBox(psBox); cfPStateFreqMhzSpin_->setObjectName(QStringLiteral("r9D06CfPStateFreqMhzSpin")); cfPStateFreqMhzSpin_->setRange(0, 20475); cfPStateFreqMhzSpin_->setValue(0); cfPStateFreqMhzSpin_->setSpecialValueText(QStringLiteral("Use FID/DID"));
         cfPStateVidMvSpin_ = new QSpinBox(psBox); cfPStateVidMvSpin_->setObjectName(QStringLiteral("r9D06CfPStateVidMvSpin")); cfPStateVidMvSpin_->setRange(0, 1560); cfPStateVidMvSpin_->setValue(0); cfPStateVidMvSpin_->setSpecialValueText(QStringLiteral("Use Raw VID"));
         cfPStateIddSpin_ = new QSpinBox(psBox); cfPStateIddSpin_->setObjectName(QStringLiteral("r9D06CfPStateIddSpin")); cfPStateIddSpin_->setRange(-1, 255); cfPStateIddSpin_->setValue(-1); cfPStateIddSpin_->setSpecialValueText(QStringLiteral("Preserve (RMW)"));
@@ -1773,7 +1806,7 @@ bool R9D06AmdOcPanel::applyCpuFuncPState() {
     cfg.enable = cfPStateEnableCheck_->isChecked();
     cfg.fid = static_cast<std::uint16_t>(cfPStateFidSpin_->value());
     cfg.did = static_cast<std::uint8_t>(cfPStateDidSpin_->value());
-    cfg.vid = static_cast<std::uint8_t>(cfPStateVidSpin_->value());
+    cfg.vid = static_cast<std::uint16_t>(cfPStateVidSpin_->value());
     cfg.targetFreqMhz = cfPStateFreqMhzSpin_ ? static_cast<std::uint32_t>(cfPStateFreqMhzSpin_->value()) : 0u;
     cfg.targetVidMv = cfPStateVidMvSpin_ ? static_cast<std::uint32_t>(cfPStateVidMvSpin_->value()) : 0u;
     cfg.iddValue = cfPStateIddSpin_ ? cfPStateIddSpin_->value() : -1;
@@ -1829,12 +1862,7 @@ bool R9D06AmdOcPanel::applyCpuFuncSmuio() {
 }
 
 bool R9D06AmdOcPanel::runCpuFuncSmbusOp() {
-    core::R8SmbusI2cTransport *smb0 = ctx_.transports.mbSmb ? ctx_.transports.mbSmb.get() : ctx_.transports.ecSmbus.get();
-    core::R8SmbusI2cTransport *smb1 = ctx_.transports.ecSmbus ? ctx_.transports.ecSmbus.get() : smb0;
-    if (!smb0 || !smb1) {
-        setStatus(QStringLiteral("CPU SMBus unavailable: no SMBus transport attached."), -ENODEV);
-        return false;
-    }
+    syncPlatformContextFromUi();
     std::uint64_t addr = 0;
     std::uint64_t reg = 0;
     std::uint64_t val = 0;
@@ -1856,6 +1884,27 @@ bool R9D06AmdOcPanel::runCpuFuncSmbusOp() {
             return false;
         }
     }
+    core::R8SmbusI2cTransport *smb0 = nullptr;
+    if (platformCtx_.isAmd) {
+        if (ctx_.transports.i2cDev) {
+            const core::R8BusProbeStatus st =
+                ctx_.transports.i2cDev->probeAddress(static_cast<std::uint8_t>(addr));
+            if (st == core::R8BusProbeStatus::Hit || st == core::R8BusProbeStatus::Miss) {
+                smb0 = ctx_.transports.i2cDev.get();
+            }
+        }
+        if (!smb0 && core::ensureAmdFchSmb(ctx_.transports) && ctx_.transports.amdFchSmb) {
+            smb0 = ctx_.transports.amdFchSmb.get();
+        }
+    }
+    if (!smb0) {
+        smb0 = ctx_.transports.mbSmb ? ctx_.transports.mbSmb.get() : ctx_.transports.ecSmbus.get();
+    }
+    core::R8SmbusI2cTransport *smb1 = ctx_.transports.ecSmbus ? ctx_.transports.ecSmbus.get() : smb0;
+    if (!smb0 || !smb1) {
+        setStatus(QStringLiteral("CPU SMBus unavailable: no SMBus transport attached."), -ENODEV);
+        return false;
+    }
     std::uint8_t byteVal = static_cast<std::uint8_t>(val);
     const core::CpuFunctionsStatus st = core::applyCpuSmbusPortOp(
         cfSmbPortCombo_->currentIndex(), isWrite,
@@ -1873,17 +1922,33 @@ bool R9D06AmdOcPanel::runCpuFuncSmbusOp() {
 }
 
 bool R9D06AmdOcPanel::applyCpuFuncAsusDram() {
-    core::R8SmbusI2cTransport *smb0 = ctx_.transports.mbSmb ? ctx_.transports.mbSmb.get() : ctx_.transports.ecSmbus.get();
-    if (!smb0) {
-        setStatus(QStringLiteral("Legacy ASUS DRAM voltage unavailable: no SMBus transport attached."), -ENODEV);
-        return false;
-    }
+    syncPlatformContextFromUi();
     const int railKind = cfAsusDramRailCombo_->currentIndex();
     const std::uint32_t mv = static_cast<std::uint32_t>(cfAsusDramMvSpin_->value());
     const std::uint8_t encoded = core::encodeAsusAmdDramVoltageMv(mv);
     if (!confirmWrite(QStringLiteral("Apply Legacy ASUS DRAM Voltage"),
                       QStringLiteral("Write %1 mV (encoded %2) to rail %3?")
                           .arg(mv).arg(formatHex(encoded, 2), cfAsusDramRailCombo_->currentText()))) {
+        return false;
+    }
+    core::R8SmbusI2cTransport *smb0 = nullptr;
+    if (platformCtx_.isAmd) {
+        const std::uint8_t probeAddr = (railKind == 1) ? 0x28u : 0x22u;
+        if (ctx_.transports.i2cDev) {
+            const core::R8BusProbeStatus st = ctx_.transports.i2cDev->probeAddress(probeAddr);
+            if (st == core::R8BusProbeStatus::Hit || st == core::R8BusProbeStatus::Miss) {
+                smb0 = ctx_.transports.i2cDev.get();
+            }
+        }
+        if (!smb0 && core::ensureAmdFchSmb(ctx_.transports) && ctx_.transports.amdFchSmb) {
+            smb0 = ctx_.transports.amdFchSmb.get();
+        }
+    }
+    if (!smb0) {
+        smb0 = ctx_.transports.mbSmb ? ctx_.transports.mbSmb.get() : ctx_.transports.ecSmbus.get();
+    }
+    if (!smb0) {
+        setStatus(QStringLiteral("Legacy ASUS DRAM voltage unavailable: no SMBus transport attached."), -ENODEV);
         return false;
     }
     const core::CpuFunctionsStatus st = core::applyLegacyAsusDramMv(railKind, mv, *smb0);
@@ -1990,6 +2055,7 @@ bool R9D06AmdOcPanel::readPercoreCppcLive() {
 }
 
 bool R9D06AmdOcPanel::decodePercoreCppcOffline() {
+    syncPlatformContextFromUi();
     std::uint64_t p0Raw = 0;
     std::uint64_t reqRaw = 0;
     if (!parseHexU64Strict(cppcP0MsrEdit_->text(), p0Raw, std::numeric_limits<std::uint64_t>::max()) ||
@@ -1997,10 +2063,15 @@ bool R9D06AmdOcPanel::decodePercoreCppcOffline() {
         setStatus(QStringLiteral("Invalid offline hex MSR value."), -EINVAL);
         return false;
     }
+    const bool isZen5 = isZen5PlatformContext(platformCtx_);
     core::PercoreCppcState st;
-    const int rc = core::decodePState0FreqMhz(p0Raw, executionMode(), st.p0FreqMhz, &st.dfsEq9BugWitnessed);
+    const int rc = core::decodePState0FreqMhz(p0Raw, executionMode(), st.p0FreqMhz,
+                                              &st.dfsEq9BugWitnessed, isZen5);
     if (rc != 0) {
-        setStatus(QStringLiteral("Invalid PState0 MSR (dfs==0 rejected, errno=%1).").arg(rc), rc);
+        setStatus(isZen5
+                      ? QStringLiteral("Invalid PState0 MSR (fid12==0 rejected, errno=%1).").arg(rc)
+                      : QStringLiteral("Invalid PState0 MSR (dfs==0 rejected, errno=%1).").arg(rc),
+                  rc);
         return false;
     }
     const std::uint32_t lo = static_cast<std::uint32_t>(reqRaw & UINT64_C(0xffffffff));
@@ -2454,8 +2525,10 @@ bool R9D06AmdOcPanel::evaluateByCoreLive() {
         return false;
     }
 
+    syncPlatformContextFromUi();
     core::ByCoreTelemetry tele;
     tele.coreCount = static_cast<unsigned>(byCoreCountSpin_->value());
+    tele.ccxCount = std::min<unsigned>(4u, std::max<unsigned>(1u, platformCtx_.ccxCount));
     tele.packagePowerW = static_cast<float>(byCorePowerSpin_->value());
     if (!parseFloatList(byCoreC0Edit_->text(), tele.coreC0Pct)) {
         setStatus(QStringLiteral("Invalid Core C0% CSV list."), -EINVAL);
@@ -2760,6 +2833,7 @@ bool R9D06AmdOcPanel::sampleAmdVfMsrLive() {
         setStatus(QStringLiteral("Live MSR 0xC0010293 read unavailable: no low-level bus attached."), -ENODEV);
         return false;
     }
+    syncPlatformContextFromUi();
     const unsigned cpu = static_cast<unsigned>(cpuSpin_->value());
     std::uint64_t raw = 0;
     const int rc = ctx_.transports.lowLevel->msrRead(cpu, 0xc0010293u, raw);
@@ -2767,46 +2841,63 @@ bool R9D06AmdOcPanel::sampleAmdVfMsrLive() {
         setStatus(QStringLiteral("MSR 0xC0010293 read failed on CPU %1 (errno=%2).").arg(cpu).arg(rc), rc);
         return false;
     }
+    const bool isZen5 = isZen5PlatformContext(platformCtx_) ||
+                        core::isAmdZen5Bus(*ctx_.transports.lowLevel, cpu);
     core::AmdVfCoreSample sample;
-    const int drc = core::decodeAmdMsrC0010293(raw, sample);
+    const int drc = core::decodeAmdMsrC0010293(raw, sample, isZen5);
     if (drc != 0) {
-        setStatus(QStringLiteral("MSR 0xC0010293 decode rejected (did==0, errno=%1).").arg(drc), drc);
+        setStatus(isZen5
+                      ? QStringLiteral("MSR 0xC0010293 decode rejected (fid12==0, errno=%1).").arg(drc)
+                      : QStringLiteral("MSR 0xC0010293 decode rejected (did==0, errno=%1).").arg(drc),
+                  drc);
         return false;
     }
     VfPlotPoint pt;
     pt.label = QStringLiteral("CPU%1#%2").arg(cpu).arg(amdVfPoints_.size() + 1);
-    pt.rawHex = formatHex(raw, 8);
+    pt.rawHex = formatHex(raw, raw > UINT32_MAX ? 16 : 8);
     pt.freqMhz = static_cast<double>(sample.freqMhz);
     pt.vidMv = static_cast<double>(sample.vidMv);
     amdVfPoints_.push_back(pt);
     amdVfRawMsrEdit_->setText(pt.rawHex);
     rebuildAmdVfCurvePlot();
-    setStatus(QStringLiteral("Sampled live MSR 0xC0010293 on CPU %1: %2 MHz @ %3 mV.")
-                  .arg(cpu).arg(sample.freqMhz).arg(sample.vidMv),
+    setStatus(QStringLiteral("Sampled live MSR 0xC0010293 on CPU %1 (%2): %3 MHz @ %4 mV.")
+                  .arg(cpu)
+                  .arg(isZen5 ? QStringLiteral("Zen5") : QStringLiteral("pre-Zen5"))
+                  .arg(sample.freqMhz)
+                  .arg(sample.vidMv),
               0);
     return true;
 }
 
 bool R9D06AmdOcPanel::decodeAndPlotAmdVfMsrOffline() {
+    syncPlatformContextFromUi();
     std::uint64_t raw = 0;
     if (!parseHexU64Strict(amdVfRawMsrEdit_->text(), raw, std::numeric_limits<std::uint64_t>::max())) {
         setStatus(QStringLiteral("Invalid hex MSR 0xC0010293 value."), -EINVAL);
         return false;
     }
+    const bool isZen5 = isZen5PlatformContext(platformCtx_);
     core::AmdVfCoreSample sample;
-    const int rc = core::decodeAmdMsrC0010293(raw, sample);
+    const int rc = core::decodeAmdMsrC0010293(raw, sample, isZen5);
     if (rc != 0) {
-        setStatus(QStringLiteral("MSR 0xC0010293 rejected (did==0 guard, errno=%1).").arg(rc), rc);
+        setStatus(isZen5
+                      ? QStringLiteral("MSR 0xC0010293 rejected (fid12==0 guard, errno=%1).").arg(rc)
+                      : QStringLiteral("MSR 0xC0010293 rejected (did==0 guard, errno=%1).").arg(rc),
+                  rc);
         return false;
     }
     VfPlotPoint pt;
     pt.label = QStringLiteral("Point#%1").arg(amdVfPoints_.size() + 1);
-    pt.rawHex = formatHex(raw, 8);
+    pt.rawHex = formatHex(raw, raw > UINT32_MAX ? 16 : 8);
     pt.freqMhz = static_cast<double>(sample.freqMhz);
     pt.vidMv = static_cast<double>(sample.vidMv);
     amdVfPoints_.push_back(pt);
     rebuildAmdVfCurvePlot();
-    setStatus(QStringLiteral("Plotted decoded MSR 0xC0010293: %1 MHz @ %2 mV.").arg(sample.freqMhz).arg(sample.vidMv), 0);
+    setStatus(QStringLiteral("Plotted decoded MSR 0xC0010293 (%1): %2 MHz @ %3 mV.")
+                  .arg(isZen5 ? QStringLiteral("Zen5") : QStringLiteral("pre-Zen5"))
+                  .arg(sample.freqMhz)
+                  .arg(sample.vidMv),
+              0);
     return true;
 }
 
@@ -3708,6 +3799,13 @@ QString R9D06AmdOcPanel::exportStateJson() const {
     plat.insert(QStringLiteral("is_raphael"), platformCtx_.isRaphael);
     plat.insert(QStringLiteral("is_tr5"), platformCtx_.isTr5);
     plat.insert(QStringLiteral("logical_cpus"), static_cast<int>(platformCtx_.logicalCpus));
+    plat.insert(QStringLiteral("physical_cores"), static_cast<int>(platformCtx_.physicalCores));
+    plat.insert(QStringLiteral("ccx_count"), static_cast<int>(platformCtx_.ccxCount));
+    plat.insert(QStringLiteral("l3_per_ccd_bytes"), static_cast<qint64>(platformCtx_.l3PerCcdBytes));
+    plat.insert(QStringLiteral("l3_total_bytes"), static_cast<qint64>(platformCtx_.l3TotalBytes));
+    plat.insert(QStringLiteral("is_x3d"), platformCtx_.isX3d);
+    plat.insert(QStringLiteral("is_dual_x3d"), platformCtx_.isDualX3d);
+    plat.insert(QStringLiteral("cpu_brand"), QString::fromStdString(platformCtx_.cpuBrand));
     root.insert(QStringLiteral("detect"), plat);
 
     QJsonObject strix;

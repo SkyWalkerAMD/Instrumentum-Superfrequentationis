@@ -700,6 +700,23 @@ S02aStatus pollAdlVrmEcram(R8EcTransport &ec, VrmTelemetrySample &out) {
     return st;
 }
 
+// Exact ELF parity for VRM_ECRAM (octool-linux/octool):
+//   - VRM_ECRAM::VRM_ECRAM (0x3c50e0) / set_rail (0x3c5100): EC[4, 0x02] = railIndex
+//   - get_v (0x3c5120): BE16 EC[4, 0x1b..0x1c] (raw mV, zero scaling)
+//   - get_i (0x3c5170): BE16 EC[4, 0x19..0x1a] (raw A,  zero scaling)
+//   - get_p (0x3c51c0): BE16 EC[4, 0x1d..0x1e] (raw W,  zero scaling)
+//   - get_t (0x3c5210): BE16 EC[4, 0x17..0x18] (raw C,  zero scaling; 16-bit BE)
+//   - vrm_free_ecram_Reader_Thread::run (0xa3d890) & vrmread_free_ecram::starter
+//     (0xa3e0f0, 0xa3e4a3..0xa3e4e8) format the 4 raw integers verbatim.
+// Note: MainWindow::on_actionVRM_triggered (0x909056..0x9091d2, 0x90a620..0x90a733)
+// only dispatches vrmread_free_ecram when checkvrm() == 0x14 (TR5/WRX90E/TRX50 or
+// X670 0xa0 EC-backed rails). On ASP2206 (0x0e) AM5 boards (e.g. X870E), the board
+// EC firmware populates Bank 4 0x1d..0x1e with mis-scaled raw power values (observed
+// live: Rail0=0x00c8 [200, ~4x 50 W], Rail1=0x0008 [8, ~0.5x 16.5 W], verified via
+// raw Bank 4 dump 0x17..0x1e = 00 1E 00 0D 04 E9 00 08). Because VRM_ECRAM is a
+// generic raw EC-RAM reader whose target checkvrm()==0x14 boards emit 1 W/LSB,
+// pollVrmEcramRail preserves exact ELF raw BE16 decoding without per-rail hacks;
+// ASP2206 boards should use direct PMBus vrmread / vrmread-am5 instead.
 S02aStatus pollVrmEcramRail(R8EcTransport &ec, std::uint8_t railIndex,
                             const std::string &name, VrmTelemetrySample &out) {
     S02aStatus st;

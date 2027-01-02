@@ -1485,6 +1485,158 @@ private slots:
         QVERIFY(json.contains(QStringLiteral("8.000")));
         QVERIFY(json.contains(QStringLiteral("96.00")));
     }
+
+    void testAm5PchSmbAndAutoNctSioAmdQuirk() {
+        class Am5BoardEngLowLevelBus final : public R8LowLevelBus {
+        public:
+            TestVirtualClock clk;
+            std::atomic<unsigned> totalOps{0u};
+            std::atomic<unsigned> intelPchOps{0u};
+            std::atomic<unsigned> amdFchOps{0u};
+            unsigned sioPort022dWrites = 0u;
+            std::uint8_t sioPort022dVal = 0u;
+            bool sawSioLdn0bCr30Write = false;
+            std::uint8_t sioIdx = 0u;
+            std::uint8_t sioLdn = 0u;
+            std::uint8_t hwmIdx = 0u;
+            std::uint8_t hwmBank = 0u;
+            std::uint8_t fchSts = 0u;
+            std::uint8_t fchCmd = 0u;
+            std::uint8_t fchSlva = 0u;
+            std::uint8_t fchD0 = 0u;
+            std::map<std::uint16_t, std::uint8_t> fchBytes;
+
+            Am5BoardEngLowLevelBus() {
+                fchBytes[(0xA2u << 8u) | 0x02u] = 0x12u;
+            }
+
+            int checkpoint() const override { return 0; }
+            int ioRead(std::uint16_t port, int, std::uint32_t &out) override {
+                totalOps.fetch_add(1u);
+                out = 0u;
+                if (port >= 0xEFA0u && port <= 0xEFAFu) intelPchOps.fetch_add(1u);
+                if (port >= 0x0B00u && port <= 0x0B0Fu) {
+                    amdFchOps.fetch_add(1u);
+                    const std::uint8_t off = static_cast<std::uint8_t>(port - 0x0B00u);
+                    if (off == 0x00u) out = fchSts;
+                    else if (off == 0x05u) out = fchD0;
+                    return 0;
+                }
+                if (port == 0x2Fu && sioLdn == 0x0Bu) {
+                    if (sioIdx == 0x60u) out = 0x02u;
+                    else if (sioIdx == 0x61u) out = 0x90u;
+                    else if (sioIdx == 0x62u) out = 0x02u;
+                    else if (sioIdx == 0x63u) out = 0x00u;
+                } else if (port == 0x0296u) {
+                    if (hwmBank == 0u && hwmIdx == 0x4Fu) out = 0xA3u;
+                    else if (hwmBank == 4u && hwmIdx == 0x80u) out = 150u;
+                }
+                return 0;
+            }
+            int ioWrite(std::uint16_t port, int, std::uint32_t val) override {
+                totalOps.fetch_add(1u);
+                const std::uint8_t b = static_cast<std::uint8_t>(val & 0xFFu);
+                if (port >= 0xEFA0u && port <= 0xEFAFu) intelPchOps.fetch_add(1u);
+                if (port == 0x022Du) {
+                    ++sioPort022dWrites;
+                    sioPort022dVal = b;
+                    return 0;
+                }
+                if (port == 0x2Eu) { sioIdx = b; return 0; }
+                if (port == 0x2Fu) {
+                    if (sioIdx == 0x07u) sioLdn = b;
+                    else if (sioLdn == 0x0Bu && sioIdx == 0x30u && b == 0x03u) sawSioLdn0bCr30Write = true;
+                    return 0;
+                }
+                if (port == 0x0295u) { hwmIdx = b; return 0; }
+                if (port == 0x0296u && hwmIdx == 0x4Eu) { hwmBank = b; return 0; }
+                if (port >= 0x0B00u && port <= 0x0B0Fu) {
+                    amdFchOps.fetch_add(1u);
+                    const std::uint8_t off = static_cast<std::uint8_t>(port - 0x0B00u);
+                    if (off == 0x00u) fchSts = static_cast<std::uint8_t>(fchSts & ~b);
+                    else if (off == 0x03u) fchCmd = b;
+                    else if (off == 0x04u) fchSlva = b;
+                    else if (off == 0x05u) fchD0 = b;
+                    else if (off == 0x02u && (b & 0x40u) != 0u) {
+                        const std::uint8_t a = static_cast<std::uint8_t>(fchSlva & 0xFEu);
+                        const bool isRead = (fchSlva & 0x01u) != 0u;
+                        if (a == 0xA2u || a == 0x92u) {
+                            const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(a) << 8u) | fchCmd);
+                            if (isRead) fchD0 = fchBytes[k];
+                            else fchBytes[k] = fchD0;
+                            fchSts = 0x02u;
+                        } else {
+                            fchSts = 0x04u;
+                        }
+                    }
+                }
+                return 0;
+            }
+            int ecRead(std::uint8_t, std::uint8_t &out) override { totalOps.fetch_add(1u); out = 0u; return 0; }
+            int ecWrite(std::uint8_t, std::uint8_t) override { totalOps.fetch_add(1u); return 0; }
+            int memRead(std::uint64_t phys, int, std::uint64_t &out) override {
+                totalOps.fetch_add(1u);
+                out = (phys == R8AmdFchSmbConfig::DefaultPmioBase) ? 0x0B00u : 0u;
+                return 0;
+            }
+            int memWrite(std::uint64_t, int, std::uint64_t) override { totalOps.fetch_add(1u); return 0; }
+            int pciRead(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t &out) override {
+                totalOps.fetch_add(1u);
+                if (b == 0u && d == 0u && f == 0u && off == 0x00u) out = 0x14D81022u;
+                else if (b == 0u && d == 0x14u && f == 0u && off == 0x00u) out = 0x790B1022u;
+                else out = 0xFFFFFFFFu;
+                return 0;
+            }
+            int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override { totalOps.fetch_add(1u); return 0; }
+            int msrRead(unsigned, std::uint32_t, std::uint64_t &out) override { totalOps.fetch_add(1u); out = 0u; return 0; }
+            int msrWrite(unsigned, std::uint32_t, std::uint64_t) override { totalOps.fetch_add(1u); return 0; }
+            CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { totalOps.fetch_add(1u); return CpuIdReply(); }
+            R8Clock &clock() override { return clk; }
+        };
+
+        auto bus = std::make_shared<Am5BoardEngLowLevelBus>();
+        R9PanelLiveContext ctx;
+        ctx.transports = makeR9LiveTransportBundleFromBus(bus);
+        ctx.suppressDialogs = true;
+
+        R9D05BoardEngPanel panel(ctx);
+        // STRICT INVARIANT: ZERO hardware I/O in constructor!
+        QCOMPARE(bus->totalOps.load(), 0u);
+
+        // 1. pchsmb Auto routes to AMD FCH 0x0B00 with ZERO Intel 0xEFA0 touches!
+        QCOMPARE(panel.onPchSmbScan(), 0);
+        QCOMPARE(bus->intelPchOps.load(), 0u);
+        QVERIFY(bus->amdFchOps.load() > 0u);
+        const QString scanJson = panel.exportResultsJson();
+        QVERIFY(scanJson.contains(QStringLiteral("amd-fch-smb")));
+        QVERIFY(scanJson.contains(QStringLiteral("0xa2")));
+
+        auto *addrEdit = panel.findChild<QLineEdit *>(QStringLiteral("r9D05PchSmbAddrEdit"));
+        auto *cmdEdit = panel.findChild<QLineEdit *>(QStringLiteral("r9D05PchSmbCmdEdit"));
+        QVERIFY(addrEdit && cmdEdit);
+        addrEdit->setText(QStringLiteral("0xA2"));
+        cmdEdit->setText(QStringLiteral("0x02"));
+        QCOMPARE(panel.onPchSmbRead(), 0);
+        QCOMPARE(bus->intelPchOps.load(), 0u);
+        QVERIFY(panel.exportResultsJson().contains(QStringLiteral("0x12")));
+
+        // 2. nct-sio Auto enables AMD quirk (1022:14D8) lazily on first live read!
+        QCOMPARE(bus->sioPort022dWrites, 0u);
+        QCOMPARE(panel.onNctSioReadHwm(), 0);
+        QVERIFY(bus->sawSioLdn0bCr30Write);
+        QCOMPARE(bus->sioPort022dWrites, 1u);
+        QCOMPARE(bus->sioPort022dVal, static_cast<std::uint8_t>(0x03u));
+
+        // Switching AMD Quirk combo to Force Off suppresses quirk on next init!
+        auto *quirkCombo = panel.findChild<QComboBox *>(QStringLiteral("r9D05NctSioAmdQuirkCombo"));
+        QVERIFY(quirkCombo != nullptr);
+        bus->sawSioLdn0bCr30Write = false;
+        bus->sioPort022dWrites = 0u;
+        quirkCombo->setCurrentIndex(2); // Force Off
+        QCOMPARE(panel.onNctSioReadHwm(), 0);
+        QVERIFY(!bus->sawSioLdn0bCr30Write);
+        QCOMPARE(bus->sioPort022dWrites, 0u);
+    }
 };
 
 QTEST_MAIN(R9D05GuiTest)

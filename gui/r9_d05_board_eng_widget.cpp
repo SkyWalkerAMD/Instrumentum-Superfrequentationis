@@ -417,18 +417,53 @@ private:
     core::R8Clock *clock_;
 };
 
+bool isAmdHostPlatformD05(const core::R9LiveTransportBundle &bundle) {
+    if (!bundle.lowLevel) return false;
+    std::uint32_t idReg = 0u;
+    if (bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) {
+        return false;
+    }
+    const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+    return (vendor == 0x1022u || vendor == 0x1002u);
+}
+
+// Per ELF SIO::SIO (0x4c399f..0x4c3a33): auto-probe PCI 0:0.0 for AMD 1022:14B5 / 1022:14D8
+// (and AM5 Phoenix 1022:14E8) to enable the Nuvoton SIO AMD quirk automatically.
+bool detectAmdSioQuirkD05(core::R8LowLevelBus &bus) {
+    std::uint32_t idReg = 0u;
+    if (bus.pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) {
+        return false;
+    }
+    const std::uint16_t vid = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+    const std::uint16_t did = static_cast<std::uint16_t>((idReg >> 16u) & 0xFFFFu);
+    if (vid != 0x1022u || did == 0xFFFFu || did == 0x0000u) {
+        return false;
+    }
+    return (did == 0x14B5u || did == 0x14D8u || did == 0x14E8u);
+}
+
 class LivePchSmbusAdapter final : public core::IR84PchSmbusTransport {
 public:
-    LivePchSmbusAdapter(core::R8SmbusI2cTransport *mbSmb,
+    LivePchSmbusAdapter(core::R8SmbusI2cTransport *smbus,
                         core::R8MbSmbTransport *mbSmbConcrete,
-                        core::R8LowLevelBus *lowLevel)
-        : mbSmb_(mbSmb), mbSmbConcrete_(mbSmbConcrete), lowLevel_(lowLevel) {}
+                        core::R8LowLevelBus *lowLevel,
+                        core::R8AmdFchSmbTransport *amdFchConcrete = nullptr,
+                        bool isIntelPch = true,
+                        const char *busLabel = "pch")
+        : smbus_(smbus),
+          mbSmbConcrete_(mbSmbConcrete),
+          lowLevel_(lowLevel),
+          amdFchConcrete_(amdFchConcrete),
+          isIntelPch_(isIntelPch),
+          busLabel_(busLabel ? busLabel : "pch") {}
+
+    const char *busLabel() const { return busLabel_; }
 
     int scanValidAddresses(std::vector<std::uint8_t> &addrsOut) override {
         addrsOut.clear();
-        if (!mbSmb_) return -ENODEV;
+        if (!smbus_) return -ENODEV;
         for (unsigned addr = 0x02u; addr <= 0xFEu; addr += 2u) {
-            if (mbSmb_->probeAddress(static_cast<std::uint8_t>(addr)) == core::R8BusProbeStatus::Hit) {
+            if (smbus_->probeAddress(static_cast<std::uint8_t>(addr)) == core::R8BusProbeStatus::Hit) {
                 addrsOut.push_back(static_cast<std::uint8_t>(addr));
             }
         }
@@ -436,86 +471,105 @@ public:
     }
     int readByte(std::uint8_t addr, std::uint8_t cmd, std::uint8_t &out) override {
         out = 0u;
-        return mbSmb_ ? mbSmb_->readByte(addr, cmd, out) : -ENODEV;
+        return smbus_ ? smbus_->readByte(addr, cmd, out) : -ENODEV;
     }
     int writeByte(std::uint8_t addr, std::uint8_t cmd, std::uint8_t val) override {
-        return mbSmb_ ? mbSmb_->writeByte(addr, cmd, val) : -ENODEV;
+        return smbus_ ? smbus_->writeByte(addr, cmd, val) : -ENODEV;
     }
     int readWord(std::uint8_t addr, std::uint8_t cmd, std::uint16_t &out) override {
         out = 0u;
-        return mbSmb_ ? mbSmb_->readWord(addr, cmd, out) : -ENODEV;
+        return smbus_ ? smbus_->readWord(addr, cmd, out) : -ENODEV;
     }
     int writeWord(std::uint8_t addr, std::uint8_t cmd, std::uint16_t val) override {
-        return mbSmb_ ? mbSmb_->writeWord(addr, cmd, val) : -ENODEV;
+        return smbus_ ? smbus_->writeWord(addr, cmd, val) : -ENODEV;
     }
     int readBlock(std::uint8_t addr, std::uint8_t cmd, std::uint8_t count,
                   std::vector<std::uint8_t> &out) override {
         out.clear();
-        if (!mbSmb_) return -ENODEV;
+        if (!smbus_) return -ENODEV;
         const std::size_t n = (count == 0u) ? 1u : static_cast<std::size_t>(count);
         out.assign(n, 0u);
-        return mbSmb_->readBlock(addr, &cmd, 1u, out.data(), out.size());
+        return smbus_->readBlock(addr, &cmd, 1u, out.data(), out.size());
     }
     int writeBlock(std::uint8_t addr, std::uint8_t cmd,
                    const std::vector<std::uint8_t> &data, std::uint8_t count) override {
-        if (!mbSmb_) return -ENODEV;
+        if (!smbus_) return -ENODEV;
         const std::size_t n = std::min<std::size_t>(data.size(), static_cast<std::size_t>(count));
         if (n == 0u) return -EINVAL;
-        return mbSmb_->writeBlock(addr, &cmd, 1u, data.data(), n);
+        return smbus_->writeBlock(addr, &cmd, 1u, data.data(), n);
     }
     int readBlockProcess(std::uint8_t addr, std::uint8_t cmd,
                          const std::vector<std::uint8_t> &txData, std::uint8_t count,
                          std::vector<std::uint8_t> &rxOut) override {
         rxOut.clear();
-        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
+        if (!isIntelPch_ || !lowLevel_) return smbus_ ? -EOPNOTSUPP : -ENODEV;
         return core::r84PchSmbusBlockProcess(*lowLevel_, endpoint(), addr, cmd, txData, count, rxOut);
     }
     int writeBlockProcess(std::uint8_t addr, std::uint8_t cmd,
                           const std::vector<std::uint8_t> &txData, std::uint8_t count,
                           std::vector<std::uint8_t> &rxOut) override {
         rxOut.clear();
-        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
+        if (!isIntelPch_ || !lowLevel_) return smbus_ ? -EOPNOTSUPP : -ENODEV;
         return core::r84PchSmbusBlockProcess(*lowLevel_, endpoint(), addr, cmd, txData, count, rxOut);
     }
     int processCallRead(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                         std::uint16_t &readOut) override {
         readOut = 0u;
-        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
+        if (!isIntelPch_ || !lowLevel_) return smbus_ ? -EOPNOTSUPP : -ENODEV;
         return core::r84PchSmbusProcessCall(*lowLevel_, endpoint(), addr, cmd, writeVal, readOut);
     }
     int processCallWrite(std::uint8_t addr, std::uint8_t cmd, std::uint16_t writeVal,
                          std::uint16_t &readOut) override {
         readOut = 0u;
-        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
+        if (!isIntelPch_ || !lowLevel_) return smbus_ ? -EOPNOTSUPP : -ENODEV;
         return core::r84PchSmbusProcessCall(*lowLevel_, endpoint(), addr, cmd, writeVal, readOut);
     }
     int quickRead(std::uint8_t addr) override {
-        if (lowLevel_) return core::r84PchSmbusQuick(*lowLevel_, endpoint(), addr, true);
-        if (!mbSmb_) return -ENODEV;
-        return (mbSmb_->probeAddress(addr) == core::R8BusProbeStatus::Hit) ? 0 : -ENXIO;
+        if (isIntelPch_ && lowLevel_) return core::r84PchSmbusQuick(*lowLevel_, endpoint(), addr, true);
+        if (!smbus_) return -ENODEV;
+        core::R8BusStatus diag;
+        const core::R8BusProbeStatus st = smbus_->probeAddress(addr, &diag);
+        if (st == core::R8BusProbeStatus::Hit) return 0;
+        if (st == core::R8BusProbeStatus::Miss) return -ENXIO;
+        return (diag.error != 0) ? diag.error : -EIO;
     }
     int quickWrite(std::uint8_t addr) override {
-        if (lowLevel_) return core::r84PchSmbusQuick(*lowLevel_, endpoint(), addr, false);
-        if (!mbSmb_) return -ENODEV;
-        return (mbSmb_->probeAddress(addr) == core::R8BusProbeStatus::Hit) ? 0 : -ENXIO;
+        if (isIntelPch_ && lowLevel_) return core::r84PchSmbusQuick(*lowLevel_, endpoint(), addr, false);
+        return smbus_ ? -EOPNOTSUPP : -ENODEV;
     }
     int receiveByte(std::uint8_t addr, std::uint8_t &out) override {
         out = 0u;
-        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
-        return core::r84PchSmbusReceiveByte(*lowLevel_, endpoint(), addr, out);
+        if (isIntelPch_ && lowLevel_) {
+            return core::r84PchSmbusReceiveByte(*lowLevel_, endpoint(), addr, out);
+        }
+        if (amdFchConcrete_) {
+            return amdFchConcrete_->txRx(addr, nullptr, 0u, &out, 1u);
+        }
+        return smbus_ ? -EOPNOTSUPP : -ENODEV;
     }
     int sendByte(std::uint8_t addr, std::uint8_t cmd) override {
-        if (!lowLevel_) return mbSmb_ ? -EOPNOTSUPP : -ENODEV;
-        return core::r84PchSmbusSendByte(*lowLevel_, endpoint(), addr, cmd);
+        if (isIntelPch_ && lowLevel_) {
+            return core::r84PchSmbusSendByte(*lowLevel_, endpoint(), addr, cmd);
+        }
+        if (amdFchConcrete_) {
+            return amdFchConcrete_->txRx(addr, &cmd, 1u, nullptr, 0u);
+        }
+        return smbus_ ? smbus_->writeBlock(addr, &cmd, 1u, nullptr, 0u) : -ENODEV;
     }
     int i2cRead(std::uint8_t addr, std::uint8_t cmd, std::uint16_t len,
                 std::vector<std::uint8_t> &out) override {
         out.clear();
-        if (!lowLevel_) return -ENODEV;
-        const std::uint16_t ioBase = mbSmbConcrete_
-                                         ? mbSmbConcrete_->config().ioBase
-                                         : core::R8MbSmbConfig::DefaultIoBase;
-        return core::r84PchSmbusI2cReadBounded(*lowLevel_, ioBase, addr, cmd, len, out);
+        if (isIntelPch_ && lowLevel_) {
+            const std::uint16_t ioBase = mbSmbConcrete_
+                                             ? mbSmbConcrete_->config().ioBase
+                                             : core::R8MbSmbConfig::DefaultIoBase;
+            return core::r84PchSmbusI2cReadBounded(*lowLevel_, ioBase, addr, cmd, len, out);
+        }
+        if (!isIntelPch_ && !amdFchConcrete_ && smbus_) {
+            const std::uint8_t n = static_cast<std::uint8_t>(std::min<std::uint16_t>(len, 32u));
+            return readBlock(addr, cmd, n, out);
+        }
+        return smbus_ ? -EOPNOTSUPP : -ENODEV;
     }
 
 private:
@@ -529,9 +583,12 @@ private:
         return ep;
     }
 
-    core::R8SmbusI2cTransport *mbSmb_;
+    core::R8SmbusI2cTransport *smbus_;
     core::R8MbSmbTransport *mbSmbConcrete_;
     core::R8LowLevelBus *lowLevel_;
+    core::R8AmdFchSmbTransport *amdFchConcrete_;
+    bool isIntelPch_;
+    const char *busLabel_;
 };
 
 class LiveLegacyVrmAdapter final : public core::IR84LegacyVrmBackend {
@@ -1105,13 +1162,39 @@ core::IR84EcSmbusTransport *R9D05BoardEngPanel::activeEcSmbus() {
 
 core::IR84PchSmbusTransport *R9D05BoardEngPanel::activePchSmbus() {
     if (pchSmbOverride_) return pchSmbOverride_;
-    if (!ctx_.transports.mbSmb && !ctx_.transports.lowLevel) return nullptr;
-    if (!livePchSmbAdapter_) {
+    if (livePchSmbAdapter_) return livePchSmbAdapter_.get();
+
+    QComboBox *busCombo = findChild<QComboBox *>(QStringLiteral("r9D05PchSmbBusCombo"));
+    const int busMode = busCombo ? busCombo->currentData().toInt() : 0;
+
+    if (busMode == 3) { // Linux I2C-Dev
+        if (!ctx_.transports.i2cDev) return nullptr;
         livePchSmbAdapter_.reset(new LivePchSmbusAdapter(
-            ctx_.transports.mbSmb.get(),
-            ctx_.transports.mbSmbConcrete.get(),
-            ctx_.transports.lowLevel.get()));
+            ctx_.transports.i2cDev.get(), nullptr, nullptr, nullptr, false, "i2c-dev"));
+        return livePchSmbAdapter_.get();
     }
+
+    const bool useAmdFch = (busMode == 1) ||
+                           (busMode == 0 && isAmdHostPlatformD05(ctx_.transports));
+    if (useAmdFch) {
+        if (!ctx_.transports.amdFchSmb) {
+            (void)core::ensureAmdFchSmb(ctx_.transports);
+        }
+        if (!ctx_.transports.amdFchSmb) return nullptr; // NEVER fall back to Intel 0xefa0 on AMD!
+        livePchSmbAdapter_.reset(new LivePchSmbusAdapter(
+            ctx_.transports.amdFchSmb.get(), nullptr, nullptr,
+            ctx_.transports.amdFchSmbConcrete.get(), false, "amd-fch-smb"));
+        return livePchSmbAdapter_.get();
+    }
+
+    if (!ctx_.transports.mbSmb && !ctx_.transports.lowLevel) return nullptr;
+    livePchSmbAdapter_.reset(new LivePchSmbusAdapter(
+        ctx_.transports.mbSmb.get(),
+        ctx_.transports.mbSmbConcrete.get(),
+        ctx_.transports.lowLevel.get(),
+        nullptr,
+        true,
+        "pch"));
     return livePchSmbAdapter_.get();
 }
 
@@ -1128,7 +1211,14 @@ core::IR84SioTransport *R9D05BoardEngPanel::activeSio(int *initErrOut) {
         liveSioInitialized_ = false;
     }
     if (!liveSioInitialized_) {
-        const int rc = liveSioTransport_->initialize(false);
+        QComboBox *quirkCombo = findChild<QComboBox *>(QStringLiteral("r9D05NctSioAmdQuirkCombo"));
+        const int quirkMode = quirkCombo ? quirkCombo->currentData().toInt() : 0;
+        const bool amdQuirk = (quirkMode == 1)
+                                  ? true
+                                  : ((quirkMode == 2)
+                                         ? false
+                                         : detectAmdSioQuirkD05(*ctx_.transports.lowLevel));
+        const int rc = liveSioTransport_->initialize(amdQuirk);
         if (rc != 0) {
             if (initErrOut) *initErrOut = rc;
             return nullptr;
@@ -1576,6 +1666,15 @@ QWidget *R9D05BoardEngPanel::buildPchSmbTab() {
     auto *lay = new QVBoxLayout(w);
 
     auto *grid = new QGridLayout();
+    auto *pchBusCombo = new QComboBox(w);
+    pchBusCombo->setObjectName(QStringLiteral("r9D05PchSmbBusCombo"));
+    pchBusCombo->addItem(QStringLiteral("Auto (AMD FCH / Intel PCH)"), 0);
+    pchBusCombo->addItem(QStringLiteral("AMD FCH-SMB (0x0B00)"), 1);
+    pchBusCombo->addItem(QStringLiteral("Intel PCH (MB_SMB)"), 2);
+    pchBusCombo->addItem(QStringLiteral("Linux I2C-Dev (/dev/i2c)"), 3);
+    connect(pchBusCombo, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
+            this, [this](int) { livePchSmbAdapter_.reset(); });
+
     pchSmbProtoCombo_ = new QComboBox(w);
     pchSmbProtoCombo_->setObjectName(QStringLiteral("r9D05PchSmbProtoCombo"));
     pchSmbProtoCombo_->addItem(QStringLiteral("Byte"), 0);
@@ -1599,17 +1698,19 @@ QWidget *R9D05BoardEngPanel::buildPchSmbTab() {
     pchSmbHexCheck_ = new QCheckBox(QStringLiteral("Hex Output"), w);
     pchSmbHexCheck_->setChecked(true);
 
-    grid->addWidget(new QLabel(QStringLiteral("Protocol:"), w), 0, 0);
-    grid->addWidget(pchSmbProtoCombo_, 0, 1);
-    grid->addWidget(new QLabel(QStringLiteral("Address (hex):"), w), 0, 2);
-    grid->addWidget(pchSmbAddrEdit_, 0, 3);
-    grid->addWidget(new QLabel(QStringLiteral("Command (hex):"), w), 1, 0);
-    grid->addWidget(pchSmbCmdEdit_, 1, 1);
-    grid->addWidget(new QLabel(QStringLiteral("Value / Write Word:"), w), 1, 2);
-    grid->addWidget(pchSmbValEdit_, 1, 3);
-    grid->addWidget(new QLabel(QStringLiteral("Block/I2C Count:"), w), 2, 0);
-    grid->addWidget(pchSmbCountSpin_, 2, 1);
-    grid->addWidget(pchSmbHexCheck_, 2, 2, 1, 2);
+    grid->addWidget(new QLabel(QStringLiteral("Bus:"), w), 0, 0);
+    grid->addWidget(pchBusCombo, 0, 1);
+    grid->addWidget(new QLabel(QStringLiteral("Protocol:"), w), 0, 2);
+    grid->addWidget(pchSmbProtoCombo_, 0, 3);
+    grid->addWidget(new QLabel(QStringLiteral("Address (hex):"), w), 1, 0);
+    grid->addWidget(pchSmbAddrEdit_, 1, 1);
+    grid->addWidget(new QLabel(QStringLiteral("Command (hex):"), w), 1, 2);
+    grid->addWidget(pchSmbCmdEdit_, 1, 3);
+    grid->addWidget(new QLabel(QStringLiteral("Value / Write Word:"), w), 2, 0);
+    grid->addWidget(pchSmbValEdit_, 2, 1);
+    grid->addWidget(new QLabel(QStringLiteral("Block/I2C Count:"), w), 2, 2);
+    grid->addWidget(pchSmbCountSpin_, 2, 3);
+    grid->addWidget(pchSmbHexCheck_, 3, 0, 1, 2);
     lay->addLayout(grid);
 
     auto *btnRow = new QHBoxLayout();
@@ -1687,19 +1788,24 @@ int R9D05BoardEngPanel::onPchSmbScan() {
     core::IR84PchSmbusTransport *pch = activePchSmbus();
     if (!pch) {
         lastError_ = -ENODEV;
-        setStatus(QStringLiteral("PCH SMBus transport unavailable."), true);
+        setStatus(QStringLiteral("PCH / AMD FCH SMBus transport unavailable."), true);
         return lastError_;
     }
+    const QString busLabel = (!pchSmbOverride_ && livePchSmbAdapter_)
+                                 ? QString::fromLatin1(static_cast<LivePchSmbusAdapter *>(livePchSmbAdapter_.get())->busLabel())
+                                 : QStringLiteral("override");
     core::R84PchSmbusController ctrl(*pch, core::R84S02bMode::SafeHardwareWrite);
     std::vector<std::uint8_t> addrs;
     const int rc = ctrl.populateValidAddresses(addrs);
     lastError_ = rc;
     clearResults();
+    appendResultRow(QStringLiteral("pchsmb"), QStringLiteral("bus"), busLabel, QStringLiteral("active_smbus"));
     appendResultRow(QStringLiteral("pchsmb"), QStringLiteral("valid_addresses"),
                     addrs.empty() ? QStringLiteral("(none)") : formatByteVectorHex(addrs),
-                    QStringLiteral("count=%1 rc=%2").arg(static_cast<int>(addrs.size())).arg(rc));
-    setStatus(rc == 0 ? QStringLiteral("PCH SMBus scan complete: %1 device(s).").arg(static_cast<int>(addrs.size()))
-                      : QStringLiteral("PCH SMBus scan failed (%1).").arg(rc),
+                    QStringLiteral("bus=%1 count=%2 rc=%3").arg(busLabel).arg(static_cast<int>(addrs.size())).arg(rc));
+    setStatus(rc == 0 ? QStringLiteral("SMBus (%1) scan complete: %2 device(s).")
+                            .arg(busLabel).arg(static_cast<int>(addrs.size()))
+                      : QStringLiteral("SMBus (%1) scan failed (%2).").arg(busLabel).arg(rc),
               rc != 0);
     return rc;
 }
@@ -1708,9 +1814,12 @@ int R9D05BoardEngPanel::onPchSmbRead() {
     core::IR84PchSmbusTransport *pch = activePchSmbus();
     if (!pch) {
         lastError_ = -ENODEV;
-        setStatus(QStringLiteral("PCH SMBus transport unavailable."), true);
+        setStatus(QStringLiteral("PCH / AMD FCH SMBus transport unavailable."), true);
         return lastError_;
     }
+    const QString busLabel = (!pchSmbOverride_ && livePchSmbAdapter_)
+                                 ? QString::fromLatin1(static_cast<LivePchSmbusAdapter *>(livePchSmbAdapter_.get())->busLabel())
+                                 : QStringLiteral("override");
     std::uint64_t addr = 0, cmd = 0, val = 0;
     if (!parseUIntToken(pchSmbAddrEdit_->text(), 0xFFu, addr, true) ||
         !parseUIntToken(pchSmbCmdEdit_->text(), 0xFFu, cmd, true) ||
@@ -1731,6 +1840,7 @@ int R9D05BoardEngPanel::onPchSmbRead() {
     refreshPchSmbBlockPreview();
     lastError_ = res.error;
     clearResults();
+    appendResultRow(QStringLiteral("pchsmb"), QStringLiteral("bus"), busLabel, QStringLiteral("active_smbus"));
     appendResultRow(QStringLiteral("pchsmb"), QStringLiteral("read_value"),
                     res.formattedValue.empty() ? hexWordQ(res.value) : QString::fromStdString(res.formattedValue),
                     QString::fromStdString(res.statusText));
@@ -1739,17 +1849,18 @@ int R9D05BoardEngPanel::onPchSmbRead() {
                         formatByteVectorHex(res.blockBytes),
                         QStringLiteral("%1 bytes").arg(static_cast<int>(res.blockBytes.size())));
     }
-    setStatus(res.error == 0 ? QStringLiteral("PCH SMBus read OK.")
-                             : QStringLiteral("PCH SMBus read failed (%1): %2").arg(res.error).arg(QString::fromStdString(res.statusText)),
+    setStatus(res.error == 0 ? QStringLiteral("SMBus (%1) read OK.").arg(busLabel)
+                             : QStringLiteral("SMBus (%1) read failed (%2): %3")
+                                   .arg(busLabel).arg(res.error).arg(QString::fromStdString(res.statusText)),
               res.error != 0);
     return res.error;
 }
 
 int R9D05BoardEngPanel::onPchSmbWrite() {
-    core::IR84PchSmbusTransport *pch = activePchSmbus();
-    if (!pch) {
+    if (!pchSmbOverride_ && !ctx_.transports.mbSmb && !ctx_.transports.amdFchSmb &&
+        !ctx_.transports.i2cDev && !ctx_.transports.lowLevel) {
         lastError_ = -ENODEV;
-        setStatus(QStringLiteral("PCH SMBus transport unavailable."), true);
+        setStatus(QStringLiteral("PCH / AMD FCH SMBus transport unavailable."), true);
         return lastError_;
     }
     const auto proto = static_cast<core::R84PchSmbusProtocol>(pchSmbProtoCombo_->currentData().toInt());
@@ -1767,13 +1878,23 @@ int R9D05BoardEngPanel::onPchSmbWrite() {
         return lastError_;
     }
     if (!confirmWrite(QStringLiteral("Confirm PCH SMBus Write"),
-                      QStringLiteral("Write PCH SMBus addr %1 cmd %2 val %3 (%4)?")
+                      QStringLiteral("Write PCH/FCH SMBus addr %1 cmd %2 val %3 (%4)?")
                           .arg(hexByteQ(static_cast<std::uint8_t>(addr)))
                           .arg(hexByteQ(static_cast<std::uint8_t>(cmd)))
                           .arg(hexWordQ(static_cast<std::uint16_t>(val)))
                           .arg(pchSmbProtoCombo_->currentText()))) {
         return -ECANCELED;
     }
+
+    core::IR84PchSmbusTransport *pch = activePchSmbus();
+    if (!pch) {
+        lastError_ = -ENODEV;
+        setStatus(QStringLiteral("PCH / AMD FCH SMBus transport unavailable."), true);
+        return lastError_;
+    }
+    const QString busLabel = (!pchSmbOverride_ && livePchSmbAdapter_)
+                                 ? QString::fromLatin1(static_cast<LivePchSmbusAdapter *>(livePchSmbAdapter_.get())->busLabel())
+                                 : QStringLiteral("override");
 
     core::R84PchSmbusController ctrl(*pch, core::R84S02bMode::SafeHardwareWrite);
     for (int i = 0; i < 32; ++i) {
@@ -1786,11 +1907,13 @@ int R9D05BoardEngPanel::onPchSmbWrite() {
     refreshPchSmbBlockPreview();
     lastError_ = res.error;
     clearResults();
+    appendResultRow(QStringLiteral("pchsmb"), QStringLiteral("bus"), busLabel, QStringLiteral("active_smbus"));
     appendResultRow(QStringLiteral("pchsmb"), QStringLiteral("write_status"),
                     QString::fromStdString(res.statusText),
-                    QStringLiteral("rc=%1").arg(res.error));
-    setStatus(res.error == 0 ? QStringLiteral("PCH SMBus write applied.")
-                             : QStringLiteral("PCH SMBus write failed (%1): %2").arg(res.error).arg(QString::fromStdString(res.statusText)),
+                    QStringLiteral("bus=%1 rc=%2").arg(busLabel).arg(res.error));
+    setStatus(res.error == 0 ? QStringLiteral("SMBus (%1) write applied.").arg(busLabel)
+                             : QStringLiteral("SMBus (%1) write failed (%2): %3")
+                                   .arg(busLabel).arg(res.error).arg(QString::fromStdString(res.statusText)),
               res.error != 0);
     return res.error;
 }
@@ -1811,6 +1934,16 @@ QWidget *R9D05BoardEngPanel::buildNctSioTab() {
     sioKoopCheck_ = new QCheckBox(QStringLiteral("KOOP"), w);
     sioItAsusCheck_ = new QCheckBox(QStringLiteral("IT ASUS"), w);
     sioItAsusCheck_->setChecked(true);
+    auto *amdQuirkCombo = new QComboBox(w);
+    amdQuirkCombo->setObjectName(QStringLiteral("r9D05NctSioAmdQuirkCombo"));
+    amdQuirkCombo->addItem(QStringLiteral("AMD Quirk: Auto (1022:14B5/14D8)"), 0);
+    amdQuirkCombo->addItem(QStringLiteral("AMD Quirk: Force On"), 1);
+    amdQuirkCombo->addItem(QStringLiteral("AMD Quirk: Force Off"), 2);
+    connect(amdQuirkCombo, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
+            this, [this](int) {
+                liveSioInitialized_ = false;
+                liveSbRmiInitialized_ = false;
+            });
     auto *pollBtn = new QPushButton(QStringLiteral("Check Gate & Poll Telemetry"), w);
     pollBtn->setObjectName(QStringLiteral("r9D05NctSioPollBtn"));
     connect(pollBtn, &QPushButton::clicked, this, &R9D05BoardEngPanel::onNctSioInitAndPoll);
@@ -1818,6 +1951,7 @@ QWidget *R9D05BoardEngPanel::buildNctSioTab() {
     flagsRow->addWidget(sioEcPresentCheck_);
     flagsRow->addWidget(sioKoopCheck_);
     flagsRow->addWidget(sioItAsusCheck_);
+    flagsRow->addWidget(amdQuirkCombo);
     flagsRow->addWidget(pollBtn);
     flagsRow->addStretch(1);
     lay->addLayout(flagsRow);

@@ -682,6 +682,8 @@ struct NvlSagvConfig {
 };
 
 // Resolves MCHBAR from PCI 0:0:0 + 0x48 (and +0x4c high dword when isNvl).
+// Verifies Intel host bridge vendor (PCI 0:0:0 & 0xFFFF == 0x8086) BEFORE
+// reading 0x48/0x4C, refusing non-Intel hosts with -ENODEV.
 int resolveIntelMchbar(R8LowLevelBus &bus, bool isNvl, std::uint64_t &mchbarOut);
 
 // R8 Delta #1 + H01: GET_DYNAMIC_FREQ (0x241f00) & SET_DYNAMIC_FREQ (0x242000).

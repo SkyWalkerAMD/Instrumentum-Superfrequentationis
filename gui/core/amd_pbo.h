@@ -34,6 +34,10 @@ struct AmdPboScalarUpdate {
     std::uint32_t argument = 0, response = 0;
     bool writeAttempted = false, accepted = false, verified = false, unchanged = false;
 };
+// Granite Ridge read-only queries accept exact SMU 98.84.0 (0x00625400) and
+// 98.87.0 (0x00625700). All Granite Ridge write operations remain strictly
+// gated on exact SMU 98.84.0 (0x00625400) only.
+bool isSupportedGraniteReadSmuVersion(std::uint32_t version);
 // Preserve nonnegative finite 0..10 query values; zero's policy meaning is not
 // inferred. High-level writes deliberately support integer 1..10 only.
 bool decodeAmdPboScalar(std::uint32_t raw, double &multiplier);

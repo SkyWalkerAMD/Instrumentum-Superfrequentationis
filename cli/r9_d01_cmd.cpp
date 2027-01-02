@@ -9,6 +9,7 @@
 
 #ifdef __linux__
 #include "platform/linux_r9_devices.h"
+#include <dirent.h>
 #endif
 
 #include <array>
@@ -1610,8 +1611,14 @@ public:
     int writeBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
                    const std::uint8_t *data, std::size_t dataLen, core::R8BusStatus *diag) override {
         if (!inner_) return -ENODEV;
+        if (cmd != nullptr && cmdLen == 1u && dataLen == 0u) {
+            if (auto *fch = dynamic_cast<core::R8AmdFchSmbTransport *>(inner_)) {
+                return fch->txRx(address, cmd, 1u, nullptr, 0u, diag);
+            }
+        }
         const int rc = inner_->writeBlock(address, cmd, cmdLen, data, dataLen, diag);
-        if (rc == -EINVAL && cmd != nullptr && cmdLen == 1u && dataLen == 0u) {
+        if ((rc == -EINVAL || rc == -EOPNOTSUPP) &&
+            cmd != nullptr && cmdLen == 1u && dataLen == 0u) {
             return inner_->writeByte(address, cmd[0], 0x00u, diag);
         }
         return rc;
@@ -1624,7 +1631,43 @@ private:
     core::R8SmbusI2cTransport *inner_;
 };
 
+bool isAmdHostPlatform(const core::R9LiveTransportBundle &bundle) {
+    if (!bundle.lowLevel) return false;
+    std::uint32_t idReg = 0u;
+    if (bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) != 0) {
+        return false;
+    }
+    const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+    return (vendor == 0x1022u || vendor == 0x1002u);
+}
+
+#ifdef __linux__
+bool hasLinuxPiix4I2cAdapter() {
+    DIR *dir = ::opendir("/sys/bus/i2c/devices");
+    if (!dir) return false;
+    bool found = false;
+    struct dirent *ent = nullptr;
+    while ((ent = ::readdir(dir)) != nullptr) {
+        const std::string name(ent->d_name);
+        if (name.size() <= 4u || name.compare(0u, 4u, "i2c-") != 0) continue;
+        std::ifstream f(("/sys/bus/i2c/devices/" + name + "/name").c_str());
+        std::string line;
+        if (f && std::getline(f, line)) {
+            if (lowerAscii(line).find("piix4") != std::string::npos) {
+                found = true;
+                break;
+            }
+        }
+    }
+    ::closedir(dir);
+    return found;
+}
+#endif
+
 enum class DramRgbBusKind {
+    Auto,
+    Amd,
+    AmdFchSmb,
     MbSmb,
     EcSmb,
     NvlI2c,
@@ -1633,8 +1676,17 @@ enum class DramRgbBusKind {
 
 bool parseDramRgbBus(const std::string &text, DramRgbBusKind &out) {
     const std::string low = lowerAscii(text);
-    if (low == "mbsmb" || low == "pchsmb" || low == "smbus") { out = DramRgbBusKind::MbSmb; return true; }
-    if (low == "ecsmb" || low == "ec") { out = DramRgbBusKind::EcSmb; return true; }
+    if (low == "auto") { out = DramRgbBusKind::Auto; return true; }
+    if (low == "amd") { out = DramRgbBusKind::Amd; return true; }
+    if (low == "amd-fch-smb" || low == "amd-fch" || low == "fchsmb" || low == "fch-smb") {
+        out = DramRgbBusKind::AmdFchSmb;
+        return true;
+    }
+    if (low == "mbsmb" || low == "mb-smb" || low == "pchsmb" || low == "smbus" || low == "intel") {
+        out = DramRgbBusKind::MbSmb;
+        return true;
+    }
+    if (low == "ecsmb" || low == "ec-smbus" || low == "ec") { out = DramRgbBusKind::EcSmb; return true; }
     if (low == "nvl-i2c" || low == "nvli2c") { out = DramRgbBusKind::NvlI2c; return true; }
     if (low == "i2c" || low == "i2c-dev") { out = DramRgbBusKind::I2cDev; return true; }
     return false;
@@ -1642,12 +1694,15 @@ bool parseDramRgbBus(const std::string &text, DramRgbBusKind &out) {
 
 const char *dramRgbBusName(DramRgbBusKind kind) {
     switch (kind) {
+    case DramRgbBusKind::Auto: return "auto";
+    case DramRgbBusKind::Amd: return "amd";
+    case DramRgbBusKind::AmdFchSmb: return "amd-fch-smb";
     case DramRgbBusKind::MbSmb: return "mbsmb";
     case DramRgbBusKind::EcSmb: return "ecsmb";
     case DramRgbBusKind::NvlI2c: return "nvl-i2c";
     case DramRgbBusKind::I2cDev: return "i2c";
     }
-    return "mbsmb";
+    return "auto";
 }
 
 bool parseDramRgbMode(const std::string &text, core::R8DramRgbMode &out) {
@@ -1738,9 +1793,15 @@ int runDramRgb(const std::vector<std::string> &args,
         return emitUsageError(out, cmd, err);
     }
 
-    DramRgbBusKind busKind = DramRgbBusKind::MbSmb;
-    if (opts.hasValue("--bus") && !parseDramRgbBus(opts.getString("--bus"), busKind)) {
-        return emitUsageError(out, cmd, "Invalid --bus (expected: mbsmb, ecsmb, nvl-i2c, i2c)");
+    DramRgbBusKind busKind = DramRgbBusKind::Auto;
+    if (opts.hasValue("--bus")) {
+        if (!parseDramRgbBus(opts.getString("--bus"), busKind)) {
+            return emitUsageError(
+                out, cmd,
+                "Invalid --bus (expected: auto, amd, amd-fch-smb, mbsmb, ecsmb, nvl-i2c, i2c)");
+        }
+    } else if (opts.hasValue("--smbus-mmio-base")) {
+        busKind = DramRgbBusKind::MbSmb;
     }
     std::int64_t i2cBusNum = 0;
     if (opts.hasValue("--i2c-bus")) {
@@ -1748,9 +1809,23 @@ int runDramRgb(const std::vector<std::string> &args,
             return emitUsageError(out, cmd, err);
         }
     }
+    if (opts.hasValue("--smbus-mmio-base") &&
+        (busKind == DramRgbBusKind::Amd || busKind == DramRgbBusKind::AmdFchSmb)) {
+        return emitUsageError(
+            out, cmd,
+            "--smbus-mmio-base is not supported with AMD FCH SMBus (Port I/O only)");
+    }
     core::R9LiveTransportConfig cfg;
     if (!parseNvlMode3TransportOpts(opts, cfg, err)) {
         return emitUsageError(out, cmd, err);
+    }
+    const bool explicitSmbusIoBase = opts.hasValue("--smbus-io-base");
+    if (explicitSmbusIoBase &&
+        (busKind == DramRgbBusKind::Auto ||
+         busKind == DramRgbBusKind::Amd ||
+         busKind == DramRgbBusKind::AmdFchSmb)) {
+        cfg.amdFchSmbConfig.ioBase = cfg.mbSmbConfig.ioBase;
+        cfg.enableAmdFchSmb = true;
     }
 
     int targetSlot = -1;
@@ -1810,6 +1885,52 @@ int runDramRgb(const std::vector<std::string> &args,
     core::R9LiveTransportBundle bundle;
     std::shared_ptr<core::R8SmbusI2cTransport> customI2cDev;
     core::R8SmbusI2cTransport *rawBus = nullptr;
+    std::string resolvedBus = dramRgbBusName(busKind);
+
+    auto resolveAmdDramBus = [&](bool allowI2cDev, std::string &busErrOut) -> int {
+        if (explicitSmbusIoBase) {
+            rawBus = bundle.amdFchSmb.get();
+            resolvedBus = "amd-fch-smb";
+            if (!rawBus) {
+                busErrOut = "AMD FCH SMBus transport is unavailable";
+                return -ENODEV;
+            }
+            return 0;
+        }
+        if (allowI2cDev) {
+            core::R8SmbusI2cTransport *i2cCandidate = nullptr;
+#ifdef __linux__
+            if (opts.hasValue("--i2c-bus")) {
+                customI2cDev = platform::makeLinuxI2cDevTransport(static_cast<int>(i2cBusNum));
+                i2cCandidate = customI2cDev.get();
+            } else if (hasLinuxPiix4I2cAdapter()) {
+                i2cCandidate = bundle.i2cDev.get();
+            }
+#else
+            i2cCandidate = bundle.i2cDev.get();
+#endif
+            if (i2cCandidate) {
+                core::R8BusStatus diag;
+                const core::R8BusProbeStatus st = i2cCandidate->probeAddress(0xA0u, &diag);
+                if (st == core::R8BusProbeStatus::Hit || st == core::R8BusProbeStatus::Miss) {
+                    rawBus = i2cCandidate;
+                    resolvedBus = "i2c";
+                    return 0;
+                }
+            }
+        }
+        int fchErr = 0;
+        if (core::ensureAmdFchSmb(bundle, &fchErr) && bundle.amdFchSmb) {
+            rawBus = bundle.amdFchSmb.get();
+            resolvedBus = "amd-fch-smb";
+            return 0;
+        }
+        resolvedBus = "amd-fch-smb";
+        busErrOut = allowI2cDev
+            ? "AMD SMBus unavailable (Linux /dev/i2c PIIX4 and FCH-SMB discovery failed)"
+            : "AMD FCH SMBus controller not detected";
+        return (fchErr != 0) ? fchErr : -ENODEV;
+    };
 
     if (busKind == DramRgbBusKind::I2cDev) {
         bundle.clock.reset(new core::R8SystemClock());
@@ -1824,12 +1945,14 @@ int runDramRgb(const std::vector<std::string> &args,
 #else
         rawBus = bundle.i2cDev.get();
 #endif
+        resolvedBus = "i2c";
         if (!rawBus) {
             return emitOpError(out, cmd, -EOPNOTSUPP,
                                "Linux /dev/i2c-N transport is unavailable on this platform",
                                {
                                    {"subcommand", quote(sub)},
-                                   {"bus", quote(dramRgbBusName(busKind))},
+                                   {"bus", quote(resolvedBus)},
+                                   {"requested_bus", quote(dramRgbBusName(busKind))},
                                    {"offline", boolean(false)},
                                    {"hardware_accessed", boolean(false)}
                                });
@@ -1838,14 +1961,63 @@ int runDramRgb(const std::vector<std::string> &args,
         if (hw.acquire(bundle, &err) != 0) {
             return emitOpError(out, cmd, hw.openError(), err, {
                 {"subcommand", quote(sub)},
-                {"bus", quote(dramRgbBusName(busKind))},
+                {"bus", quote(resolvedBus)},
+                {"requested_bus", quote(dramRgbBusName(busKind))},
                 {"offline", boolean(false)},
                 {"hardware_accessed", boolean(false)}
             });
         }
-        if (busKind == DramRgbBusKind::MbSmb) rawBus = bundle.mbSmb.get();
-        else if (busKind == DramRgbBusKind::EcSmb) rawBus = bundle.ecSmbus.get();
-        else rawBus = bundle.nvlI2c.get();
+        if (busKind == DramRgbBusKind::Auto) {
+            if (isAmdHostPlatform(bundle)) {
+                if (opts.hasValue("--smbus-mmio-base")) {
+                    return emitOpError(
+                        out, cmd, -EINVAL,
+                        "--smbus-mmio-base is not supported with AMD FCH SMBus (Port I/O only)",
+                        {
+                            {"subcommand", quote(sub)},
+                            {"bus", quote("amd-fch-smb")},
+                            {"requested_bus", quote(dramRgbBusName(busKind))},
+                            {"offline", boolean(false)},
+                            {"hardware_accessed", boolean(true)}
+                        });
+                }
+                std::string amdErr;
+                const int amdRc = resolveAmdDramBus(true, amdErr);
+                if (amdRc != 0) {
+                    return emitOpError(out, cmd, amdRc, amdErr, {
+                        {"subcommand", quote(sub)},
+                        {"bus", quote(resolvedBus)},
+                        {"requested_bus", quote(dramRgbBusName(busKind))},
+                        {"offline", boolean(false)},
+                        {"hardware_accessed", boolean(true)}
+                    });
+                }
+            } else {
+                rawBus = bundle.mbSmb.get();
+                resolvedBus = "mbsmb";
+            }
+        } else if (busKind == DramRgbBusKind::Amd || busKind == DramRgbBusKind::AmdFchSmb) {
+            std::string amdErr;
+            const int amdRc = resolveAmdDramBus(busKind == DramRgbBusKind::Amd, amdErr);
+            if (amdRc != 0) {
+                return emitOpError(out, cmd, amdRc, amdErr, {
+                    {"subcommand", quote(sub)},
+                    {"bus", quote(resolvedBus)},
+                    {"requested_bus", quote(dramRgbBusName(busKind))},
+                    {"offline", boolean(false)},
+                    {"hardware_accessed", boolean(true)}
+                });
+            }
+        } else if (busKind == DramRgbBusKind::MbSmb) {
+            rawBus = bundle.mbSmb.get();
+            resolvedBus = "mbsmb";
+        } else if (busKind == DramRgbBusKind::EcSmb) {
+            rawBus = bundle.ecSmbus.get();
+            resolvedBus = "ecsmb";
+        } else {
+            rawBus = bundle.nvlI2c.get();
+            resolvedBus = "nvl-i2c";
+        }
     }
 
     DramRgbSendByteAdapter adapter(rawBus);
@@ -1861,7 +2033,8 @@ int runDramRgb(const std::vector<std::string> &args,
     if (sub == "probe" || probe.error != 0) {
         const Fields data = {
             {"subcommand", quote(sub)},
-            {"bus", quote(dramRgbBusName(busKind))},
+            {"bus", quote(resolvedBus)},
+            {"requested_bus", quote(dramRgbBusName(busKind))},
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(true)},
             {"boundary", quote(probe.boundary)},
@@ -1912,7 +2085,8 @@ int runDramRgb(const std::vector<std::string> &args,
 
     const Fields data = {
         {"subcommand", quote(sub)},
-        {"bus", quote(dramRgbBusName(busKind))},
+        {"bus", quote(resolvedBus)},
+        {"requested_bus", quote(dramRgbBusName(busKind))},
         {"offline", boolean(false)},
         {"hardware_accessed", boolean(true)},
         {"mode", quote(dramRgbModeName(mode))},
@@ -2538,7 +2712,7 @@ const char *r9D01HelpAppendix() {
            "  r9-nvl-mb3-ecsmb <refresh|apply-voltages|apply-tuning|save-vro|load-vro> [--file VRO] [--apply] [--capture FILE]\n"
            "  r9-mount-compass <poll|spec> [--baseboard NAME] [--capture FILE]\n"
            "  r9-force-sensor <poll|spec|led-get|led-set> [--edition linux|linux-r8|windows] [--mode 0..3] [--apply] [--capture FILE]\n"
-           "  r9-dram-rgb <probe|apply|dark> [--bus mbsmb|ecsmb|nvl-i2c|i2c] [--slot N|all] [--r R --g G --b B] [--mode MODE] [--apply] [--capture FILE]\n"
+           "  r9-dram-rgb <probe|apply|dark> [--bus auto|amd|amd-fch-smb|mbsmb|ecsmb|nvl-i2c|i2c] [--slot N|all] [--r R --g G --b B] [--mode MODE] [--apply] [--capture FILE]\n"
            "  r9-am5-tuners <refresh|apply|meta> [--values V0..V10] [--flags F0..F10] [--apply] [--capture FILE]\n"
            "  r9-tr5-vrm0 <init|refresh|apply-rail> [--rail vcore|vsoc] [rail options] [--apply] [--capture FILE]\n"
            "  r9-tr5-vrm1 <init|refresh|apply-rail> [--rail vcore|vsoc] [rail options] [--apply] [--capture FILE]\n";

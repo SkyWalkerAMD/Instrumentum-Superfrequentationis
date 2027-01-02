@@ -193,6 +193,20 @@ static int mmio_map_bounds(u64 phys, int width, u64 *page_base,
 	len = (off + (size_t)width > PAGE_SIZE) ? (2UL * PAGE_SIZE) : PAGE_SIZE;
 	if (base > (~(u64)0) - (u64)(len - 1) || off + (size_t)width > len)
 		return -EINVAL;
+#ifdef CONFIG_X86
+	/*
+	 * Reject physical addresses exceeding the CPU's physical address width
+	 * before calling ioremap()/memremap(), avoiding x86 __ioremap_caller()
+	 * WARN_ON stack traces on out-of-range physical addresses.
+	 */
+	if (boot_cpu_data.x86_phys_bits >= 32 &&
+	    boot_cpu_data.x86_phys_bits < 64) {
+		u64 limit = 1ULL << boot_cpu_data.x86_phys_bits;
+
+		if (base + (u64)(len - 1) >= limit)
+			return -ERANGE;
+	}
+#endif
 	*page_base = base;
 	*page_off = off;
 	*map_len = len;

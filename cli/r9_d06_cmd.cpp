@@ -16,6 +16,9 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#ifdef __linux__
+#include <dirent.h>
+#endif
 #include <fstream>
 #include <map>
 #include <ostream>
@@ -499,7 +502,79 @@ bool readLinuxCpuTopology(const std::string &sysCpuRoot,
         : static_cast<unsigned>(uniqueCores.size());
     return true;
 }
+
+bool hasLinuxPiix4I2cAdapter() {
+    DIR *dir = ::opendir("/sys/bus/i2c/devices");
+    if (!dir) return false;
+    bool found = false;
+    struct dirent *ent = nullptr;
+    while ((ent = ::readdir(dir)) != nullptr) {
+        const std::string name(ent->d_name);
+        if (name.size() <= 4u || name.compare(0u, 4u, "i2c-") != 0) continue;
+        std::ifstream f(("/sys/bus/i2c/devices/" + name + "/name").c_str());
+        std::string line;
+        if (f && std::getline(f, line)) {
+            if (toLowerAscii(line).find("piix4") != std::string::npos) {
+                found = true;
+                break;
+            }
+        }
+    }
+    ::closedir(dir);
+    return found;
+}
 #endif
+
+// Resolves the primary motherboard SMBus transport for cpufunctions:
+// - On AMD hosts: prefers Linux /dev/i2c PIIX4 (`bundle.i2cDev`), then lazily
+//   discovers AMD FCH SMBus via `ensureAmdFchSmb(bundle)` — NEVER touches Intel
+//   PCH SMBus (`0xefa0` / `bundle.mbSmb`) on AMD platforms!
+// - On non-AMD hosts: uses `bundle.mbSmb`.
+int resolveCpuFuncPrimarySmbus(const core::R8AmdPlatformContext &ctx,
+                               core::R9LiveTransportBundle &bundle,
+                               std::uint8_t probeAddr,
+                               core::R8SmbusI2cTransport *&smbusOut,
+                               std::string &resolvedBusOut,
+                               std::string &errOut) {
+    smbusOut = nullptr;
+    resolvedBusOut.clear();
+    errOut.clear();
+
+    if (ctx.isAmd) {
+        if (bundle.i2cDev) {
+#ifdef __linux__
+            const bool i2cCandidate = hasLinuxPiix4I2cAdapter();
+#else
+            const bool i2cCandidate = true;
+#endif
+            if (i2cCandidate) {
+                core::R8BusStatus diag;
+                const core::R8BusProbeStatus st = bundle.i2cDev->probeAddress(probeAddr, &diag);
+                if (st == core::R8BusProbeStatus::Hit || st == core::R8BusProbeStatus::Miss) {
+                    smbusOut = bundle.i2cDev.get();
+                    resolvedBusOut = "i2c-dev";
+                    return 0;
+                }
+            }
+        }
+        int fchErr = 0;
+        if (core::ensureAmdFchSmb(bundle, &fchErr) && bundle.amdFchSmb) {
+            smbusOut = bundle.amdFchSmb.get();
+            resolvedBusOut = "amd-fch-smb";
+            return 0;
+        }
+        errOut = "AM5/AMD SMBus unavailable (i2c-dev PIIX4 and FCH-SMB discovery failed)";
+        return (fchErr != 0) ? fchErr : -ENODEV;
+    }
+
+    if (bundle.mbSmb) {
+        smbusOut = bundle.mbSmb.get();
+        resolvedBusOut = "mb-smb";
+        return 0;
+    }
+    errOut = "Motherboard SMBus transport unavailable";
+    return -ENODEV;
+}
 
 // ---------------------------------------------------------------------------
 // Live AMD SMU Trace Serialization (uses shared core::R8LiveAmdSmuTransport)
@@ -668,6 +743,22 @@ int runDetect(const std::vector<std::string> &args,
             if (src.has("ccx_count")) {
                 ctx.ccxCount = core::capture_json::uint(src.at("ccx_count"), 128u);
             }
+            if (src.has("l3_per_ccd_bytes")) {
+                ctx.l3PerCcdBytes = core::capture_json::uint(src.at("l3_per_ccd_bytes"), 0xffffffffu);
+                static constexpr std::uint64_t kX3dMin = UINT64_C(96) * UINT64_C(1024) * UINT64_C(1024);
+                ctx.l3TotalBytes = ctx.l3PerCcdBytes * static_cast<std::uint64_t>(std::max(1u, ctx.ccxCount));
+                ctx.isX3d = (ctx.l3PerCcdBytes >= kX3dMin);
+                ctx.isDualX3d = (ctx.ccxCount >= 2u && ctx.l3PerCcdBytes >= kX3dMin);
+            }
+            if (src.has("l3_total_bytes")) {
+                ctx.l3TotalBytes = core::capture_json::uint(src.at("l3_total_bytes"), 0xffffffffu);
+            }
+            if (src.has("is_x3d") && src.at("is_x3d").kind == core::capture_json::Json::Boolean) {
+                ctx.isX3d = (src.at("is_x3d").text == "true");
+            }
+            if (src.has("is_dual_x3d") && src.at("is_dual_x3d").kind == core::capture_json::Json::Boolean) {
+                ctx.isDualX3d = (src.at("is_dual_x3d").text == "true");
+            }
         } catch (const std::exception &ex) {
             return r9EmitEnvelope(out, kCmdName, 3, -EINVAL, ex.what(), {
                 {"subcommand", quote("detect")},
@@ -755,8 +846,13 @@ int runDetect(const std::vector<std::string> &args,
         {"logical_cpus", number(static_cast<double>(ctx.logicalCpus))},
         {"physical_cores", number(static_cast<double>(ctx.physicalCores))},
         {"ccx_count", number(static_cast<double>(ctx.ccxCount))},
+        {"l3_per_ccd_bytes", number(static_cast<double>(ctx.l3PerCcdBytes))},
+        {"l3_total_bytes", number(static_cast<double>(ctx.l3TotalBytes))},
+        {"is_x3d", boolean(ctx.isX3d)},
+        {"is_dual_x3d", boolean(ctx.isDualX3d)},
         {"cpu_brand", quote(ctx.cpuBrand)},
         {"known_raphael_sku", boolean(core::isKnownRaphaelBrandSku(ctx.cpuBrand))},
+        {"known_granite_sku", boolean(core::isKnownGraniteBrandSku(ctx.cpuBrand))},
         {"launch_audit", launchJson}
     };
     return r9EmitEnvelope(out, kCmdName, 0, 0, "", data);
@@ -1199,7 +1295,7 @@ int runCpuFunctions(const std::vector<std::string> &args,
     std::uint64_t flushWords = 4096u;
     if (!opts.getUInt64("--logical-cpus", logicalCpus, parseErr, 512u, false, 16u) ||
         logicalCpus == 0u ||
-        !opts.getUInt64("--flush-words", flushWords, parseErr, 32000000u, false, 4096u) ||
+        !opts.getUInt64("--flush-words", flushWords, parseErr, core::kAmdX3dFlushSafeMaxWords, false, 4096u) ||
         flushWords == 0u) {
         if (parseErr.empty()) parseErr = "Invalid --logical-cpus or --flush-words";
         return r9EmitEnvelope(out, kCmdName, 2, -EINVAL, parseErr, {
@@ -1337,7 +1433,7 @@ int runCpuFunctions(const std::vector<std::string> &args,
         if (!opts.getUInt64("--pstate", pstateIdx, parseErr, 7u, false, 0u) ||
             !opts.getUInt64("--fid", fidVal, parseErr, 0xfffu, false, 0x80u) ||
             !opts.getUInt64("--did", didVal, parseErr, 0x3fu, false, 8u) ||
-            !opts.getUInt64("--vid", vidVal, parseErr, 0xffu, false, 0x40u) ||
+            !opts.getUInt64("--vid", vidVal, parseErr, 0x1ffu, false, 0x40u) ||
             (opts.hasValue("--vid-mv") &&
              !opts.getInt64("--vid-mv", vidMv, parseErr, 700, 2400, true, 0)) ||
             (opts.hasValue("--idd") &&
@@ -1416,16 +1512,34 @@ int runCpuFunctions(const std::vector<std::string> &args,
     }
 
     if (op == "smbus-read" || op == "smbus-write") {
-        // D06-R10-08: Guard against null bundle.mbSmb / bundle.ecSmbus before dereference!
-        core::R8SmbusI2cTransport *smb0 = bundle.mbSmb.get();
+        // On AMD hosts port 0 routes through AM5 i2c-dev -> ensureAmdFchSmb (never Intel 0xefa0).
+        core::R8SmbusI2cTransport *smb0 = nullptr;
         core::R8SmbusI2cTransport *smb1 = bundle.ecSmbus.get();
-        if ((portIdx == 0 && !smb0) || (portIdx == 1 && !smb1)) {
-            return r9EmitEnvelope(out, kCmdName, 3, -ENODEV, "SMBus transport unavailable", {
-                {"subcommand", quote("cpufunctions")},
-                {"op", quote(op)},
-                {"offline", boolean(false)},
-                {"hardware_accessed", boolean(false)}
-            });
+        std::string resolvedBus;
+        std::string smbErr;
+        if (portIdx == 0) {
+            const int brc = resolveCpuFuncPrimarySmbus(
+                ctx, bundle, static_cast<std::uint8_t>(addrVal), smb0, resolvedBus, smbErr);
+            if (brc != 0 || !smb0) {
+                const int err = (brc != 0) ? brc : -ENODEV;
+                return r9EmitEnvelope(out, kCmdName, 3, err,
+                                      smbErr.empty() ? "SMBus transport unavailable" : smbErr, {
+                                          {"subcommand", quote("cpufunctions")},
+                                          {"op", quote(op)},
+                                          {"offline", boolean(false)},
+                                          {"hardware_accessed", boolean(false)}
+                                      });
+            }
+        } else {
+            if (!smb1) {
+                return r9EmitEnvelope(out, kCmdName, 3, -ENODEV, "EC-SMBus transport unavailable", {
+                    {"subcommand", quote("cpufunctions")},
+                    {"op", quote(op)},
+                    {"offline", boolean(false)},
+                    {"hardware_accessed", boolean(false)}
+                });
+            }
+            resolvedBus = "ec-smbus";
         }
         if (!smb0) smb0 = smb1;
         if (!smb1) smb1 = smb0;
@@ -1440,6 +1554,7 @@ int runCpuFunctions(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(true)},
             {"port", number(static_cast<double>(portIdx))},
+            {"resolved_bus", quote(resolvedBus)},
             {"addr", quote(r9HexString(addrVal, 1u))},
             {"reg", quote(r9HexString(regVal, 1u))},
             {"value", number(static_cast<double>(byteVal))},
@@ -1487,6 +1602,7 @@ int runCpuFunctions(const std::vector<std::string> &args,
 
     core::CpuFunctionsStatus st;
     bool dynState = opts.hasFlag("--current-state");
+    std::string dramResolvedBus;
     if (op == "tdc-thm") {
         st = core::applyPerCcxOcTdcThm(ctx, opts.hasFlag("--thm"),
                                        static_cast<std::uint32_t>(uValue), smu);
@@ -1542,7 +1658,7 @@ int runCpuFunctions(const std::vector<std::string> &args,
         cfg.enable = !opts.hasFlag("--disable");
         cfg.fid = static_cast<std::uint16_t>(fidVal);
         cfg.did = static_cast<std::uint8_t>(didVal);
-        cfg.vid = static_cast<std::uint8_t>(vidVal);
+        cfg.vid = static_cast<std::uint16_t>(vidVal);
         cfg.cpbEnable = !opts.hasFlag("--cpb-disable");
         cfg.targetFreqMhz = opts.hasValue("--freq-mhz") ? static_cast<std::uint32_t>(freqMhz) : 0u;
         cfg.targetVidMv = opts.hasValue("--vid-mv") ? static_cast<std::uint32_t>(vidMv) : 0u;
@@ -1558,21 +1674,28 @@ int runCpuFunctions(const std::vector<std::string> &args,
                                    static_cast<unsigned>(bitWidth),
                                    *bundle.lowLevel);
     } else if (op == "dram-mv") {
-        // D06-R10-08: Guard against null bundle.mbSmb before dereference!
-        if (!bundle.mbSmb) {
-            return r9EmitEnvelope(out, kCmdName, 3, -ENODEV, "Motherboard SMBus transport unavailable", {
-                {"subcommand", quote("cpufunctions")},
-                {"op", quote(op)},
-                {"offline", boolean(false)},
-                {"hardware_accessed", boolean(false)}
-            });
+        // On AMD hosts route through AM5 i2c-dev -> ensureAmdFchSmb (never Intel 0xefa0).
+        const std::uint8_t probeAddr = (railKind == 1) ? 0x28u : 0x22u;
+        core::R8SmbusI2cTransport *dramSmb = nullptr;
+        std::string smbErr;
+        const int brc = resolveCpuFuncPrimarySmbus(
+            ctx, bundle, probeAddr, dramSmb, dramResolvedBus, smbErr);
+        if (brc != 0 || !dramSmb) {
+            const int err = (brc != 0) ? brc : -ENODEV;
+            return r9EmitEnvelope(out, kCmdName, 3, err,
+                                  smbErr.empty() ? "Motherboard SMBus transport unavailable" : smbErr, {
+                                      {"subcommand", quote("cpufunctions")},
+                                      {"op", quote(op)},
+                                      {"offline", boolean(false)},
+                                      {"hardware_accessed", boolean(false)}
+                                  });
         }
         st = core::applyLegacyAsusDramMv(static_cast<int>(railKind),
                                          static_cast<std::uint32_t>(dramMv),
-                                         *bundle.mbSmb);
+                                         *dramSmb);
     }
 
-    const Fields data = {
+    Fields data = {
         {"subcommand", quote("cpufunctions")},
         {"op", quote(op)},
         {"offline", boolean(false)},
@@ -1587,6 +1710,9 @@ int runCpuFunctions(const std::vector<std::string> &args,
         {"x3d_flush_count", number(static_cast<double>(smu.flushCount()))},
         {"smu_trace", smuTraceJson(smu.trace())}
     };
+    if (!dramResolvedBus.empty()) {
+        data.push_back({"resolved_bus", quote(dramResolvedBus)});
+    }
     if (st.error != 0) {
         const std::string msg = !st.dialogBody.empty() ? st.dialogBody : r9ErrnoMessage(st.error);
         return r9EmitEnvelope(out, kCmdName, 3, st.error, msg, data);
@@ -1802,7 +1928,9 @@ int runClkStretch(const std::vector<std::string> &args,
     R9CliOptions opts;
     std::string parseErr;
     const std::vector<std::string> flags = {"--json"};
-    const std::vector<std::string> keys = {"--capture", "--samples", "--mode", "--restarts", "--cpu"};
+    const std::vector<std::string> keys = {
+        "--capture", "--samples", "--interval-ms", "--mode", "--restarts", "--cpu"
+    };
     if (opts.parse(args, 2u, flags, keys, parseErr) != 0) {
         return r9EmitEnvelope(out, kCmdName, 2, -EINVAL, parseErr, {
             {"subcommand", quote("clkstretch")}
@@ -1824,13 +1952,36 @@ int runClkStretch(const std::vector<std::string> &args,
 
     std::uint64_t restarts = 1u;
     std::uint64_t cpu = 0u;
+    std::uint64_t intervalMs = 15u;
     if (!opts.getUInt64("--restarts", restarts, parseErr, 64u, false, 1u) ||
         restarts == 0u ||
-        !opts.getUInt64("--cpu", cpu, parseErr, 65535u, false, 0u)) {
-        if (parseErr.empty()) parseErr = "Invalid --restarts (must be 1..64)";
+        !opts.getUInt64("--cpu", cpu, parseErr, 65535u, false, 0u) ||
+        !opts.getUInt64("--interval-ms", intervalMs, parseErr, 500u, false, 15u)) {
+        if (parseErr.empty()) parseErr = "Invalid --restarts (1..64) or --interval-ms (0..500)";
         return r9EmitEnvelope(out, kCmdName, 2, -EINVAL, parseErr, {
             {"subcommand", quote("clkstretch")}
         });
+    }
+
+    // Disambiguate `--samples`:
+    // - Contains ',' or ';' -> offline CSV sample triples (c0,set_ghz,eff_ghz;...)
+    // - Plain integer 1..100 -> live delta sampling count (default 20)
+    bool hasOfflineSamples = false;
+    std::uint64_t liveSampleCount = 20u;
+    if (!opts.hasValue("--capture") && opts.hasValue("--samples")) {
+        const std::string samplesArg = trimAscii(opts.getString("--samples"));
+        if (samplesArg.find(',') != std::string::npos ||
+            samplesArg.find(';') != std::string::npos) {
+            hasOfflineSamples = true;
+        } else {
+            if (!R9CliOptions::parseUInt64(samplesArg, liveSampleCount, 100u) ||
+                liveSampleCount == 0u) {
+                return r9EmitEnvelope(out, kCmdName, 2, -EINVAL,
+                                      "Invalid --samples (expected live count 1..100 or offline c0,set_ghz,eff_ghz;... triples)", {
+                                          {"subcommand", quote("clkstretch")}
+                                      });
+            }
+        }
     }
 
     std::vector<core::ClkStretchSample> samples;
@@ -1880,7 +2031,7 @@ int runClkStretch(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(false)}
             });
         }
-    } else if (opts.hasValue("--samples")) {
+    } else if (hasOfflineSamples) {
         offline = true;
         const std::vector<std::string> entries = splitChar(opts.getString("--samples"), ';');
         for (std::size_t i = 0; i < entries.size(); ++i) {
@@ -1906,7 +2057,9 @@ int runClkStretch(const std::vector<std::string> &args,
                 static_cast<float>(c0), static_cast<float>(setG), static_cast<float>(effG)));
         }
     } else {
-        // Live read-only sampling from MSR 0xC0010293 (set freq) & 0x000000E8/E7 (APERF/MPERF)
+        // Live read-only delta APERF/MPERF sampling over `liveSampleCount` windows
+        // spaced by `intervalMs`: MSR 0xC0010293 (set freq), MSR 0xC0010064 (P0 nominal MPERF ref),
+        // and consecutive delta MSR 0x000000E8/0x000000E7 (APERF/MPERF).
         R9CliLazyHardware hw(factory);
         core::R9LiveTransportBundle bundle;
         std::string hwErr;
@@ -1921,20 +2074,33 @@ int runClkStretch(const std::vector<std::string> &args,
                                   });
         }
         hwAccessed = true;
-        std::uint64_t msr293 = 0, mperf = 0, aperf = 0;
-        const int rc293 = bundle.lowLevel->msrRead(static_cast<unsigned>(cpu), 0xc0010293u, msr293);
-        if (rc293 != 0) {
-            return r9EmitEnvelope(out, kCmdName, 3, rc293, r9ErrnoMessage(rc293), {
+        const unsigned ucpu = static_cast<unsigned>(cpu);
+        const bool isZen5 = core::isAmdZen5Bus(*bundle.lowLevel, ucpu);
+
+        // Optional P0 reference frequency (MPERF increments at P0 nominal clock on AMD).
+        bool hasP0 = false;
+        std::uint32_t p0Mhz = 0u;
+        std::uint64_t msrP0 = 0u;
+        if (bundle.lowLevel->msrRead(ucpu, 0xc0010064u, msrP0) == 0 &&
+            core::decodePState0FreqMhz(msrP0, mode, p0Mhz, nullptr, isZen5) == 0 &&
+            p0Mhz > 0u) {
+            hasP0 = true;
+        }
+
+        // Initial baseline read (also validates MSR 0xC0010293 before delaying).
+        std::uint64_t msr293 = 0u;
+        const int rc293Init = bundle.lowLevel->msrRead(ucpu, 0xc0010293u, msr293);
+        if (rc293Init != 0) {
+            return r9EmitEnvelope(out, kCmdName, 3, rc293Init, r9ErrnoMessage(rc293Init), {
                 {"subcommand", quote("clkstretch")},
                 {"offline", boolean(false)},
                 {"hardware_accessed", boolean(true)}
             });
         }
-        const bool isZen5 = core::isAmdZen5Bus(*bundle.lowLevel, static_cast<unsigned>(cpu));
-        core::AmdVfCoreSample vf;
-        const int drc = core::decodeAmdMsrC0010293(msr293, vf, isZen5);
-        if (drc != 0) {
-            return r9EmitEnvelope(out, kCmdName, 3, drc,
+        core::AmdVfCoreSample vfInit;
+        const int drcInit = core::decodeAmdMsrC0010293(msr293, vfInit, isZen5);
+        if (drcInit != 0) {
+            return r9EmitEnvelope(out, kCmdName, 3, drcInit,
                                   isZen5 ? "Invalid MSR 0xC0010293 (fid12==0)"
                                          : "Invalid MSR 0xC0010293 (did==0)", {
                 {"subcommand", quote("clkstretch")},
@@ -1942,17 +2108,70 @@ int runClkStretch(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(true)}
             });
         }
-        const int rcm = bundle.lowLevel->msrRead(static_cast<unsigned>(cpu), 0x000000e7u, mperf);
-        const int rca = bundle.lowLevel->msrRead(static_cast<unsigned>(cpu), 0x000000e8u, aperf);
-        const float setGhz = static_cast<float>(vf.freqMhz) / 1000.0f;
-        float effGhz = setGhz;
-        if (rcm == 0 && rca == 0 && mperf > 0u && aperf > 0u) {
-            const double ratio = static_cast<double>(aperf) / static_cast<double>(mperf);
-            if (std::isfinite(ratio) && ratio > 0.0 && ratio <= 2.0) {
-                effGhz = static_cast<float>(static_cast<double>(setGhz) * ratio);
+
+        std::uint64_t prevMperf = 0u, prevAperf = 0u;
+        int prevRcm = bundle.lowLevel->msrRead(ucpu, 0x000000e7u, prevMperf);
+        int prevRca = bundle.lowLevel->msrRead(ucpu, 0x000000e8u, prevAperf);
+
+        samples.reserve(static_cast<std::size_t>(liveSampleCount));
+        for (std::uint64_t s = 0u; s < liveSampleCount; ++s) {
+            if (intervalMs > 0u) {
+                const int dlyRc = bundle.lowLevel->clock().delayUs(
+                    static_cast<std::uint32_t>(intervalMs * 1000u));
+                if (dlyRc != 0) {
+                    return r9EmitEnvelope(out, kCmdName, 3, dlyRc, r9ErrnoMessage(dlyRc), {
+                        {"subcommand", quote("clkstretch")},
+                        {"offline", boolean(false)},
+                        {"hardware_accessed", boolean(true)}
+                    });
+                }
             }
+            const int rc293 = bundle.lowLevel->msrRead(ucpu, 0xc0010293u, msr293);
+            if (rc293 != 0) {
+                return r9EmitEnvelope(out, kCmdName, 3, rc293, r9ErrnoMessage(rc293), {
+                    {"subcommand", quote("clkstretch")},
+                    {"offline", boolean(false)},
+                    {"hardware_accessed", boolean(true)}
+                });
+            }
+            core::AmdVfCoreSample vf;
+            const int drc = core::decodeAmdMsrC0010293(msr293, vf, isZen5);
+            if (drc != 0) {
+                return r9EmitEnvelope(out, kCmdName, 3, drc,
+                                      isZen5 ? "Invalid MSR 0xC0010293 (fid12==0)"
+                                             : "Invalid MSR 0xC0010293 (did==0)", {
+                    {"subcommand", quote("clkstretch")},
+                    {"offline", boolean(false)},
+                    {"hardware_accessed", boolean(true)}
+                });
+            }
+            std::uint64_t curMperf = 0u, curAperf = 0u;
+            const int rcm = bundle.lowLevel->msrRead(ucpu, 0x000000e7u, curMperf);
+            const int rca = bundle.lowLevel->msrRead(ucpu, 0x000000e8u, curAperf);
+
+            const float setGhz = static_cast<float>(vf.freqMhz) / 1000.0f;
+            float effGhz = setGhz;
+            float c0Pct = 0.0f;
+            if (prevRcm == 0 && prevRca == 0 && rcm == 0 && rca == 0) {
+                const std::uint64_t dMperf = curMperf - prevMperf;
+                const std::uint64_t dAperf = curAperf - prevAperf;
+                if (dMperf > 0u) {
+                    c0Pct = 100.0f;
+                    const double refGhz = hasP0
+                        ? (static_cast<double>(p0Mhz) / 1000.0)
+                        : static_cast<double>(setGhz);
+                    const double ratio = static_cast<double>(dAperf) / static_cast<double>(dMperf);
+                    if (std::isfinite(ratio) && ratio > 0.0 && ratio <= 3.0) {
+                        effGhz = static_cast<float>(refGhz * ratio);
+                    }
+                }
+            }
+            prevMperf = curMperf;
+            prevAperf = curAperf;
+            prevRcm = rcm;
+            prevRca = rca;
+            samples.push_back(core::ClkStretchSample(c0Pct, setGhz, effGhz));
         }
-        samples.push_back(core::ClkStretchSample(100.0f, setGhz, effGhz));
     }
 
     core::ClkStretchDetector det(mode);
@@ -1963,6 +2182,8 @@ int runClkStretch(const std::vector<std::string> &args,
     for (std::size_t i = 0; i < samples.size(); ++i) {
         complete = det.ingest(samples[i]);
     }
+    const double lastSetMhz = samples.empty() ? 0.0 : static_cast<double>(samples.back().setGhz) * 1000.0;
+    const double lastEffMhz = samples.empty() ? 0.0 : static_cast<double>(samples.back().effGhz) * 1000.0;
 
     return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
         {"subcommand", quote("clkstretch")},
@@ -1970,10 +2191,14 @@ int runClkStretch(const std::vector<std::string> &args,
         {"hardware_accessed", boolean(hwAccessed)},
         {"mode", quote(s03ModeName(mode))},
         {"state", quote(clkStretchStateName(det.state()))},
+        {"interval_ms", number(static_cast<double>(offline ? 0u : intervalMs))},
         {"samples_ingested", number(static_cast<double>(samples.size()))},
         {"sample_count", number(static_cast<double>(det.sampleCount()))},
         {"target_samples", number(static_cast<double>(core::ClkStretchDetector::kTargetSamples))},
         {"complete", boolean(complete)},
+        {"stretch_detected", boolean(det.stretchDetected())},
+        {"last_set_mhz", number(lastSetMhz)},
+        {"last_eff_mhz", number(lastEffMhz)},
         {"average_stretch_mhz", number(det.averageStretchMhz())},
         {"active_timer_count", number(static_cast<double>(det.activeTimerCount()))},
         {"leaked_timer_count", number(static_cast<double>(det.leakedTimerCount()))}
@@ -2205,7 +2430,7 @@ int runByCore(const std::vector<std::string> &args,
     const std::vector<std::string> keys = {
         "--capture", "--op", "--core-csv", "--power-csv", "--temp-csv",
         "--core-csv-file", "--core-c0", "--power-w", "--core-temp",
-        "--core-count", "--edits"
+        "--core-count", "--ccx-count", "--edits"
     };
     if (opts.parse(args, 2u, flags, keys, parseErr) != 0) {
         return r9EmitEnvelope(out, kCmdName, 2, -EINVAL, parseErr, {
@@ -2320,11 +2545,14 @@ int runByCore(const std::vector<std::string> &args,
 
     core::ByCoreTelemetry tele;
     std::uint64_t coreCount = 8u;
+    std::uint64_t ccxCountOpt = 0u;
     double powerW = 0.0;
     if (!opts.getUInt64("--core-count", coreCount, parseErr, 16u, false, 8u) ||
         coreCount == 0u ||
+        (opts.hasValue("--ccx-count") &&
+         (!opts.getUInt64("--ccx-count", ccxCountOpt, parseErr, 4u, true, 0u) || ccxCountOpt == 0u)) ||
         !opts.getDouble("--power-w", powerW, parseErr, 0.0, 2000.0, false, 0.0)) {
-        if (parseErr.empty()) parseErr = "Invalid --core-count (1..16)";
+        if (parseErr.empty()) parseErr = "Invalid --core-count (1..16) or --ccx-count (1..4)";
         return r9EmitEnvelope(out, kCmdName, 2, -EINVAL, parseErr, {
             {"subcommand", quote("bycore")},
             {"op", quote(op)}
@@ -2370,6 +2598,30 @@ int runByCore(const std::vector<std::string> &args,
 
     core::R8AmdPlatformContext ctx;
     (void)core::detectAmdPlatformContext(*bundle.lowLevel, ctx);
+#ifdef __linux__
+    unsigned osLogical = 0u;
+    unsigned osPhysical = 0u;
+    if (readLinuxCpuTopology("/sys/devices/system/cpu", osLogical, osPhysical) &&
+        osLogical > 0u) {
+        ctx.logicalCpus = osLogical;
+        ctx.physicalCores = (osPhysical > 0u) ? osPhysical : osLogical;
+        const bool eightCoreCcx = ctx.isGranite || ctx.isRaphael || ctx.isShimada ||
+                                  ctx.isStrixHalo || ctx.isGpt || ctx.isPhoenix ||
+                                  ctx.familyType >= 0x19u;
+        ctx.ccxCount = eightCoreCcx
+            ? std::max(1u, (ctx.physicalCores + 7u) / 8u)
+            : std::max(1u, (ctx.physicalCores + 3u) / 4u);
+    }
+#endif
+    if (!opts.hasValue("--core-count") && ctx.physicalCores > 0u) {
+        tele.coreCount = std::min<unsigned>(16u, ctx.physicalCores);
+    }
+    if (opts.hasValue("--ccx-count")) {
+        tele.ccxCount = static_cast<unsigned>(ccxCountOpt);
+    } else if (ctx.ccxCount > 0u) {
+        tele.ccxCount = std::min<unsigned>(4u, ctx.ccxCount);
+    }
+
     core::R8LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, core::R84S03Mode::SafeHardwareWrite);
 
     std::string logOut;
@@ -2379,6 +2631,8 @@ int runByCore(const std::vector<std::string> &args,
         {"op", quote(op)},
         {"offline", boolean(false)},
         {"hardware_accessed", boolean(true)},
+        {"core_count", number(static_cast<double>(tele.coreCount))},
+        {"ccx_count", number(static_cast<double>(tele.ccxCount))},
         {"core_rule_count", number(static_cast<double>(coreRules.size()))},
         {"power_rule_count", number(static_cast<double>(powerRules.size()))},
         {"temp_rule_count", number(static_cast<double>(tempRules.size()))},
@@ -2562,7 +2816,9 @@ int runAmdVf(const std::vector<std::string> &args,
              const BackendFactory &factory) {
     R9CliOptions opts;
     std::string parseErr;
-    const std::vector<std::string> flags = {"--json", "--apply", "--raphael", "--tr5", "--zen5"};
+    const std::vector<std::string> flags = {
+        "--json", "--apply", "--raphael", "--granite", "--tr5", "--zen5"
+    };
     const std::vector<std::string> keys = {
         "--capture", "--op", "--msr", "--cpu", "--button", "--brand",
         "--elapsed-sec", "--features", "--model", "--scale-a", "--scale-b",
@@ -2613,7 +2869,7 @@ int runAmdVf(const std::vector<std::string> &args,
                 {"op", quote(op)}
             });
         }
-        const bool isZen5 = opts.hasFlag("--zen5");
+        const bool isZen5 = opts.hasFlag("--zen5") || opts.hasFlag("--granite");
         core::AmdVfCoreSample sample;
         const int rc = core::decodeAmdMsrC0010293(rawMsr, sample, isZen5);
         if (rc != 0) {
@@ -2652,6 +2908,7 @@ int runAmdVf(const std::vector<std::string> &args,
         }
         core::R8AmdPlatformContext ctx;
         ctx.isRaphael = opts.hasFlag("--raphael");
+        ctx.isGranite = opts.hasFlag("--granite");
         ctx.isTr5 = opts.hasFlag("--tr5");
         ctx.cpuBrand = opts.getString("--brand");
         const core::AmdVfButtonDispatch disp = core::resolveAmdVfButtonDispatch(ctx, btn);
@@ -2662,11 +2919,13 @@ int runAmdVf(const std::vector<std::string> &args,
             {"hardware_accessed", boolean(false)},
             {"button", quote(btnText)},
             {"label", quote(disp.label)},
+            {"is_granite", boolean(ctx.isGranite)},
             {"uses_raphael_path", boolean(disp.usesRaphaelPath)},
             {"uses_tr5_path", boolean(disp.usesTr5Path)},
             {"requires_live_threads", boolean(disp.requiresLiveThreads)},
             {"helper_name", quote(disp.helperName)},
-            {"known_raphael_sku", boolean(core::isKnownRaphaelBrandSku(ctx.cpuBrand))}
+            {"known_raphael_sku", boolean(core::isKnownRaphaelBrandSku(ctx.cpuBrand))},
+            {"known_granite_sku", boolean(core::isKnownGraniteBrandSku(ctx.cpuBrand))}
         });
     }
 
@@ -2866,7 +3125,7 @@ int runAmdVf(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(true)}
             });
         }
-        const bool isZen5 = opts.hasFlag("--zen5") ||
+        const bool isZen5 = opts.hasFlag("--zen5") || opts.hasFlag("--granite") ||
                             core::isAmdZen5Bus(*bundle.lowLevel, static_cast<unsigned>(cpu));
         core::AmdVfCoreSample sample;
         const int drc = core::decodeAmdMsrC0010293(rawMsr, sample, isZen5);
@@ -2938,7 +3197,7 @@ int runAmdVf(const std::vector<std::string> &args,
         if (rc == 0) rc = smu.setAllCoreFreqMhz(static_cast<int>(freqMhz));
         std::uint64_t rawMsr = 0;
         core::AmdVfCoreSample sample;
-        const bool isZen5 = opts.hasFlag("--zen5") ||
+        const bool isZen5 = opts.hasFlag("--zen5") || opts.hasFlag("--granite") ||
                             core::isAmdZen5Bus(*bundle.lowLevel, static_cast<unsigned>(cpu));
         if (rc == 0) {
             rc = bundle.lowLevel->msrRead(static_cast<unsigned>(cpu), 0xc0010293u, rawMsr);
@@ -3581,11 +3840,11 @@ const char *r9D06HelpAppendix() {
            "  r9-amd-oc strix-pm [--capture FILE | --base HEX] [--cores N] [--layout-version HEX] [--mode safe|replay] [--json]\n"
            "  r9-amd-oc cpufunctions [--capture FILE | --op OP ...] [--apply] [--mode safe|replay] [--json]\n"
            "  r9-amd-oc percore-cppc [--capture FILE | --op read|write|decode-p0 ...] [--cpu N] [--zen5] [--apply] [--mode safe|replay] [--json]\n"
-           "  r9-amd-oc clkstretch [--capture FILE | --samples C0,SET,EFF;... | --cpu N] [--restarts N] [--mode safe|replay] [--json]\n"
+           "  r9-amd-oc clkstretch [--capture FILE | --samples N|C0,SET,EFF;... | --cpu N] [--interval-ms M] [--restarts N] [--mode safe|replay] [--json]\n"
            "  r9-amd-oc slip [--capture FILE | --op step|parse|serialize ...] [--apply] [--mode safe|replay] [--json]\n"
-           "  r9-amd-oc bycore [--capture FILE | --op step|parse|serialize ...] [--apply] [--json]\n"
+           "  r9-amd-oc bycore [--capture FILE | --op step|parse|serialize ...] [--core-count N] [--ccx-count N] [--apply] [--json]\n"
            "  r9-amd-oc xfr-sim [--capture FILE | --op eval|temp-guard|close ...] [--apply] [--mode safe|replay] [--json]\n"
-           "  r9-amd-oc amdvf [--capture FILE | --op decode-msr|live-msr|dispatch|score|model|reader-step|worker-shutdown|export-csv|sweep ...] [--zen5] [--apply] [--json]\n"
+           "  r9-amd-oc amdvf [--capture FILE | --op decode-msr|live-msr|dispatch|score|model|reader-step|worker-shutdown|export-csv|sweep ...] [--granite] [--zen5] [--apply] [--json]\n"
            "  r9-amd-oc granite-audit [--boundaries-only | --capture FILE | --raw-hex HEX --version HEX] [--full-words] [--json]\n"
            "  r9-amd-oc tr5-fallback [--capture FILE | --op mbec-boundaries|loadline-lookup|probe-ecsmb|first|second|bclk|mb2-first|mb2-second|rw-ecram ...] [--apply] [--mode safe|replay] [--json]\n";
 }
