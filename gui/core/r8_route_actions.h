@@ -36,9 +36,12 @@ StrixHaloDetectResult detectStrixHaloAndGpt(bool isAmdHost,
 
 // Mirrors isit_gnr_sp() in New Linux ELF (0x39b1e0):
 // hostBridgeVendor == 0x8086 && (count(8086:3258) > 1 || hostBridgeDevice in [0x09a0, 0x09b0]).
+// When cpuidLeaf1Eax != 0, disambiguates shared 0x09a2 host-bridge CPUs by Intel family/model:
+// returns false for SPR/EMR/ICX (06_8F/CF/6A/6C) and true for GNR-SP/D (06_AD/AE).
 bool detectGnrSpR8(std::uint16_t hostBridgeVendor,
                    std::uint16_t hostBridgeDevice,
-                   const std::vector<PciIdEntry> &pciDevices);
+                   const std::vector<PciIdEntry> &pciDevices,
+                   std::uint32_t cpuidLeaf1Eax = 0u);
 
 // Mirrors legacy isit_gnr_sp() in Old Linux ELF (0x390410): count(8086:3258) > 1 only.
 bool detectGnrSpLegacy(const std::vector<PciIdEntry> &pciDevices);

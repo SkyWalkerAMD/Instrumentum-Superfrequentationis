@@ -37,6 +37,10 @@
 #include <utility>
 #include <vector>
 
+#ifdef __linux__
+#include <unistd.h>
+#endif
+
 namespace octool { namespace gui {
 
 namespace {
@@ -71,6 +75,56 @@ using core::r84_s04a::R8ProfileStore;
 using core::r84_s04a::S04aStatus;
 
 constexpr std::size_t kMaxProfileReadBytes = 4u * 1024u * 1024u;
+
+std::string readGuiCpuidVendor(core::R8LowLevelBus &bus) {
+    const core::CpuIdReply r = bus.cpuid(0u, 0u, 0u);
+    if (r.error != 0) return std::string();
+    const std::uint32_t order[3] = {r.words[1], r.words[3], r.words[2]};
+    std::string out;
+    out.reserve(12u);
+    for (int i = 0; i < 3; ++i) {
+        for (int b = 0; b < 4; ++b) {
+            const char ch = static_cast<char>((order[i] >> (b * 8)) & 0xffu);
+            if (ch != '\0') out.push_back(ch);
+        }
+    }
+    return out;
+}
+
+unsigned detectGuiLiveCoreCount(core::R8LowLevelBus &bus) {
+    const core::CpuIdReply r0 = bus.cpuid(0u, 0u, 0u);
+    if (r0.error == 0) {
+        const std::uint32_t maxLeaf = r0.words[0];
+        const std::uint32_t leaves[2] = {0x1Fu, 0x0Bu};
+        for (int li = 0; li < 2; ++li) {
+            const std::uint32_t leaf = leaves[li];
+            if (maxLeaf < leaf) continue;
+            unsigned smtWidth = 0u;
+            unsigned maxLogical = 0u;
+            for (std::uint32_t sub = 0u; sub < 16u; ++sub) {
+                const core::CpuIdReply r = bus.cpuid(0u, leaf, sub);
+                if (r.error != 0) break;
+                const std::uint32_t levelType = (r.words[2] >> 8) & 0xffu;
+                const std::uint32_t levelCount = r.words[1] & 0xffffu;
+                if (levelType == 0u || levelCount == 0u) break;
+                if (levelType == 1u) smtWidth = levelCount;
+                if (levelCount > maxLogical) maxLogical = levelCount;
+            }
+            if (maxLogical > 0u) {
+                const unsigned div = (smtWidth > 0u) ? smtWidth : 1u;
+                const unsigned phys = maxLogical / div;
+                return (phys > 0u) ? phys : maxLogical;
+            }
+        }
+    }
+#ifdef __linux__
+    const long online = ::sysconf(_SC_NPROCESSORS_ONLN);
+    if (online > 0 && online <= 512) {
+        return static_cast<unsigned>(online);
+    }
+#endif
+    return 0u;
+}
 
 R8CoreTopology makeDefaultTopology() {
     R8CoreTopology topo;
@@ -646,6 +700,8 @@ QWidget *R9D07IntelCtlPanel::buildAuditAndStatusTab() {
 
     auto *runAuditBtn = new QPushButton(QStringLiteral("Run Launch Audit"), auditGroup);
     runAuditBtn->setObjectName(QStringLiteral("d07LaunchAuditBtn"));
+    auto *probeLiveBtn = new QPushButton(QStringLiteral("Probe Live Host"), auditGroup);
+    probeLiveBtn->setObjectName(QStringLiteral("d07ProbeLiveAuditBtn"));
 
     gnrHostDidEdit_ = new QLineEdit(QStringLiteral("0x09a0"), auditGroup);
     gnrHostDidEdit_->setObjectName(QStringLiteral("d07GnrHostDidEdit"));
@@ -661,6 +717,7 @@ QWidget *R9D07IntelCtlPanel::buildAuditAndStatusTab() {
     paramRow->addWidget(new QLabel(QStringLiteral("HEDT ID:"), auditGroup));
     paramRow->addWidget(auditHedtIdSpin_);
     paramRow->addWidget(runAuditBtn);
+    paramRow->addWidget(probeLiveBtn);
     paramRow->addWidget(new QLabel(QStringLiteral("Host DID:"), auditGroup));
     paramRow->addWidget(gnrHostDidEdit_);
     paramRow->addWidget(new QLabel(QStringLiteral("8086:3258 #:"), auditGroup));
@@ -708,6 +765,100 @@ QWidget *R9D07IntelCtlPanel::buildAuditAndStatusTab() {
     layout->addWidget(nvlGroup, 1);
 
     connect(runAuditBtn, &QPushButton::clicked, this, [this]() { runLaunchAudit(); });
+    connect(probeLiveBtn, &QPushButton::clicked, this, [this]() {
+        if (!ctx_.transports.lowLevel) {
+            setBanner(QStringLiteral("Live host probe unavailable: no live low-level bus bound."), true, -ENODEV);
+            return;
+        }
+        const std::string vendor = readGuiCpuidVendor(*ctx_.transports.lowLevel);
+        std::uint32_t vidDid = 0u;
+        const int pciRc = ctx_.transports.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, vidDid);
+        if (pciRc != 0) {
+            setBanner(QStringLiteral("Live host probe failed reading PCI 00:00.0: %1").arg(formatErrno(pciRc)),
+                      true, pciRc);
+            return;
+        }
+        const std::uint16_t hv = static_cast<std::uint16_t>(vidDid & 0xffffu);
+        const std::uint16_t hd = static_cast<std::uint16_t>((vidDid >> 16) & 0xffffu);
+        const bool isAmd = (hv == 0x1022u || vendor == "AuthenticAMD");
+
+        std::uint32_t leaf1Eax = 0u;
+        std::uint32_t cpuFam = 0u;
+        std::uint32_t cpuMod = 0u;
+        std::vector<core::PciIdEntry> devs;
+        devs.push_back(core::PciIdEntry(hv, hd));
+        int count3258 = 0;
+        bool sawHedt3251 = false;
+
+        if (!isAmd) {
+            const core::CpuIdReply r1 = ctx_.transports.lowLevel->cpuid(0u, 1u, 0u);
+            if (r1.error == 0 && r1.words[0] != 0u) {
+                leaf1Eax = r1.words[0];
+                const std::uint32_t baseFam = (leaf1Eax >> 8) & 0x0Fu;
+                const std::uint32_t extFam  = (leaf1Eax >> 20) & 0xFFu;
+                const std::uint32_t baseMod = (leaf1Eax >> 4) & 0x0Fu;
+                const std::uint32_t extMod  = (leaf1Eax >> 16) & 0x0Fu;
+                cpuFam = (baseFam == 0x0Fu) ? (baseFam + extFam) : baseFam;
+                cpuMod = (baseFam == 0x06u || baseFam == 0x0Fu) ? ((extMod << 4) | baseMod) : baseMod;
+            }
+            core::R8SysfsTransport *sysfs =
+                pciSysfsOverride_ ? pciSysfsOverride_.get() : ctx_.transports.pciSysfs.get();
+            if (leaf1Eax != 0u && sysfs) {
+                std::vector<core::MockPciSysfsDevice> sysDevs;
+                if (sysfs->listPciDevices(sysDevs) == 0) {
+                    for (std::size_t i = 0u; i < sysDevs.size(); ++i) {
+                        if (!sysDevs[i].readable) continue;
+                        if (core::r84_s04a::matchPciSysfsIds(sysDevs[i].vendorText, sysDevs[i].deviceText,
+                                                             0x8086u, 0x3251u, R84S04aMode::SafeHardwareWrite)) {
+                            sawHedt3251 = true;
+                        }
+                        if (core::r84_s04a::matchPciSysfsIds(sysDevs[i].vendorText, sysDevs[i].deviceText,
+                                                             0x8086u, 0x3258u, R84S04aMode::SafeHardwareWrite)) {
+                            devs.push_back(core::PciIdEntry(0x8086u, 0x3258u));
+                            ++count3258;
+                        }
+                    }
+                }
+            }
+        }
+
+        const bool isNvl = (!isAmd && hv == 0x8086u && hd >= 0xD700u && hd <= 0xD740u);
+        const bool gnrSpR8 = (!isAmd && core::detectGnrSpR8(hv, hd, devs, leaf1Eax));
+        const bool isArl = (!isAmd && !isNvl && !gnrSpR8 &&
+                            ((hv == 0x8086u && hd >= 0x7D00u && hd <= 0x7FFFu) ||
+                             (cpuFam == 6u && (cpuMod == 0xC5u || cpuMod == 0xC6u || cpuMod == 0xB5u))));
+        const bool isAdl = (!isAmd && !isNvl && !gnrSpR8 && !isArl &&
+                            ((hv == 0x8086u &&
+                              (hd == 0x4648u || hd == 0x4660u || hd == 0x4668u ||
+                               (hd >= 0xA700u && hd <= 0xA780u))) ||
+                             (cpuFam == 6u &&
+                              (cpuMod == 0x97u || cpuMod == 0x9Au || cpuMod == 0xBEu ||
+                               cpuMod == 0xB7u || cpuMod == 0xBAu || cpuMod == 0xBFu))));
+        const int hedtId = (!isAmd && ((cpuFam == 6u && (cpuMod == 0x8Fu || cpuMod == 0xCFu)) || sawHedt3251))
+                               ? 0
+                               : -1;
+
+        if (auditAmdCheck_) auditAmdCheck_->setChecked(isAmd);
+        if (auditNvlCheck_) auditNvlCheck_->setChecked(isNvl);
+        if (auditGnrCheck_) auditGnrCheck_->setChecked(gnrSpR8);
+        if (auditArlCheck_) auditArlCheck_->setChecked(isArl);
+        if (auditAdlCheck_) auditAdlCheck_->setChecked(isAdl);
+        if (auditHedtIdSpin_) auditHedtIdSpin_->setValue(hedtId);
+        if (gnrHostDidEdit_) gnrHostDidEdit_->setText(formatHex64(hd, 4));
+        if (gnr3258CountSpin_) gnr3258CountSpin_->setValue(count3258);
+        if (!isAmd && leaf1Eax != 0u && auditCoreCountSpin_) {
+            const unsigned liveCores = detectGuiLiveCoreCount(*ctx_.transports.lowLevel);
+            if (liveCores > 0u) {
+                auditCoreCountSpin_->setValue(static_cast<int>(liveCores));
+            }
+        }
+        runLaunchAudit();
+        if (auditTable_) {
+            appendRow3(auditTable_, QStringLiteral("detectGnrSpR8"),
+                       gnrSpR8 ? QStringLiteral("true") : QStringLiteral("false"),
+                       QStringLiteral("Live PCI 00:00.0 + CPUID leaf 1 EAX=%1").arg(formatHex64(leaf1Eax, 8)));
+        }
+    });
     connect(detectGnrBtn, &QPushButton::clicked, this, [this]() { runGnrSpDetectAudit(); });
     connect(nvlReadBtn, &QPushButton::clicked, this, [this]() { refreshNvlStatus(); });
     connect(lvrBtn, &QPushButton::clicked, this, [this]() { computeNvlLvrTarget(); });
@@ -737,6 +888,8 @@ QWidget *R9D07IntelCtlPanel::buildVidTableTab() {
     buildBtn->setObjectName(QStringLiteral("d07BuildVidTableBtn"));
     auto *fromTopoBtn = new QPushButton(QStringLiteral("Load From Topology"), inputGroup);
     fromTopoBtn->setObjectName(QStringLiteral("d07LoadTopoVidBtn"));
+    auto *liveVidBtn = new QPushButton(QStringLiteral("Read Live VID Table"), inputGroup);
+    liveVidBtn->setObjectName(QStringLiteral("d07LiveVidTableBtn"));
 
     grid->addWidget(new QLabel(QStringLiteral("Core VIDs (mV):"), inputGroup), 0, 0);
     grid->addWidget(vidCoreVidsEdit_, 0, 1);
@@ -752,6 +905,7 @@ QWidget *R9D07IntelCtlPanel::buildVidTableTab() {
     auto *btnBox = new QHBoxLayout();
     btnBox->addWidget(buildBtn);
     btnBox->addWidget(fromTopoBtn);
+    btnBox->addWidget(liveVidBtn);
     grid->addLayout(btnBox, 2, 2, 1, 2);
     layout->addWidget(inputGroup);
 
@@ -779,6 +933,73 @@ QWidget *R9D07IntelCtlPanel::buildVidTableTab() {
 
     connect(buildBtn, &QPushButton::clicked, this, [this]() { rebuildGnrVidTable(); });
     connect(fromTopoBtn, &QPushButton::clicked, this, [this]() { loadVidTableFromTopology(); });
+    connect(liveVidBtn, &QPushButton::clicked, this, [this]() {
+        if (!requireIntelLiveBus(QStringLiteral("GNR VID table live read"))) {
+            return;
+        }
+        const bool isNvl = (generation_ == Generation::NovaLakeCtl6);
+        const std::uint32_t allowedMask = isNvl
+                                              ? static_cast<std::uint32_t>(core::kIntelGenNvl)
+                                              : static_cast<std::uint32_t>(core::kIntelGenGnr | core::kIntelGenNvl);
+        std::string genDetail;
+        const int genRc = core::r9RequireIntelLiveGen(ctx_.transports, allowedMask, &genDetail);
+        if (genRc != 0) {
+            const QString hostStr = genDetail.empty()
+                                        ? QStringLiteral("unsupported Intel generation")
+                                        : QString::fromUtf8(genDetail.c_str());
+            const QString reqStr = isNvl ? QStringLiteral("Nova Lake")
+                                         : QStringLiteral("Granite Rapids / Nova Lake");
+            setBanner(QStringLiteral("GNR VID table live read refused: requires %1 (host: %2) [%3].")
+                          .arg(reqStr)
+                          .arg(hostStr)
+                          .arg(formatErrno(genRc)),
+                      true, -ENODEV);
+            return;
+        }
+        std::vector<double> coreVids;
+        std::vector<int> coreRatios;
+        const unsigned n = topo_.physicalCores > 0u ? topo_.physicalCores : 1u;
+        for (unsigned i = 0u; i < n; ++i) {
+            std::uint8_t fusedRatio = 0u;
+            int rc = core::r84_s04a::rdFusedPcRatio(*ctx_.transports.lowLevel, topo_, i, isNvl, fusedRatio);
+            if (rc != 0) {
+                setBanner(QStringLiteral("Live VID table failed reading fused ratio for core %1: %2")
+                              .arg(i)
+                              .arg(formatErrno(rc)),
+                          true, rc);
+                return;
+            }
+            double freqMhz = 0.0;
+            int vidMv = 0;
+            rc = core::r84_s04a::rdCorePllRatioVoltageNew(*ctx_.transports.lowLevel, i, freqMhz, vidMv);
+            if (rc != 0) {
+                setBanner(QStringLiteral("Live VID table failed reading MSR 0x196 for core %1: %2")
+                              .arg(i)
+                              .arg(formatErrno(rc)),
+                          true, rc);
+                return;
+            }
+            coreRatios.push_back(static_cast<int>(fusedRatio));
+            coreVids.push_back(static_cast<double>(vidMv));
+        }
+        std::vector<double> ringVids;
+        std::vector<int> ringRatios;
+        std::uint64_t msr620 = 0u;
+        if (ctx_.transports.lowLevel->msrRead(0u, 0x620u, msr620) == 0) {
+            ringRatios.push_back(static_cast<int>(msr620 & 0x7fu));
+            ringVids.push_back(950.0);
+        }
+        const GnrVidTableModel model =
+            core::r84_s04a::buildGnrVidTable(coreVids, coreRatios, ringVids, ringRatios, topo_.favoredIndices);
+        if (model.error != 0) {
+            setBanner(QStringLiteral("Live VID table build failed: %1").arg(formatErrno(model.error)),
+                      true, model.error);
+            return;
+        }
+        populateVidTableUi(model);
+        setBanner(QStringLiteral("Live GNR VID Table refreshed (%1 cores).").arg(static_cast<int>(model.coreRows.size())),
+                  false, 0);
+    });
     return tab;
 }
 
@@ -1728,6 +1949,18 @@ bool R9D07IntelCtlPanel::runGnrSpDetectAudit() {
 
 bool R9D07IntelCtlPanel::refreshNvlStatus() {
     if (!requireIntelLiveBus(QStringLiteral("NVL status read"))) {
+        return false;
+    }
+    std::string genDetail;
+    const int genRc = core::r9RequireIntelLiveGen(ctx_.transports, core::kIntelGenNvl, &genDetail);
+    if (genRc != 0) {
+        const QString hostStr = genDetail.empty()
+                                    ? QStringLiteral("unsupported Intel generation")
+                                    : QString::fromUtf8(genDetail.c_str());
+        setBanner(QStringLiteral("NVL status read refused: requires Nova Lake (host: %1) [%2].")
+                      .arg(hostStr)
+                      .arg(formatErrno(genRc)),
+                  true, -ENODEV);
         return false;
     }
     std::uint64_t cfgMchbar = mchbarBase_;
@@ -3129,14 +3362,21 @@ bool R9D07IntelCtlPanel::refreshW790Live() {
                        QString::fromUtf8(res.labels[i].control.c_str()),
                        QString::fromUtf8(res.labels[i].name.c_str()),
                        QString::fromUtf8(res.labels[i].display.c_str()),
-                       QStringLiteral("W790 live readback"));
+                       res.labels[i].available
+                           ? QStringLiteral("W790 live readback")
+                           : QStringLiteral("Not populated (optional 0xc4 NACK)"));
         }
     }
     if (res.error != 0) {
         setBanner(QStringLiteral("W790 refresh failed: %1").arg(formatErrno(res.error)), true, res.error);
         return false;
     }
-    setBanner(QStringLiteral("W790 refresh completed (%1 labels read).").arg(static_cast<int>(res.labelsUpdated)),
+    const QString mcNote = res.mcVccdPresent
+                               ? QStringLiteral("MC_VCCD present")
+                               : QStringLiteral("MC_VCCD N/A (0xc4 absent)");
+    setBanner(QStringLiteral("W790 refresh completed (%1 labels read; %2).")
+                  .arg(static_cast<int>(res.labelsUpdated))
+                  .arg(mcNote),
               false, 0);
     return true;
 }
@@ -3380,7 +3620,13 @@ bool R9D07IntelCtlPanel::readZ790TimingsLive() {
     const core::Z790TimingsAdlResult res =
         core::executeZ790TimingsAdl(*ctx_.transports.lowLevel, cfg, intelGapsMode());
     if (res.error != 0) {
-        setBanner(QStringLiteral("Z790 timings_adl read failed: %1").arg(formatErrno(res.error)), true, res.error);
+        if (res.error == -ENODEV) {
+            setBanner(QStringLiteral("Z790 timings_adl refused: unsupported Intel generation or host bridge (%1).")
+                          .arg(formatErrno(res.error)),
+                      true, res.error);
+        } else {
+            setBanner(QStringLiteral("Z790 timings_adl read failed: %1").arg(formatErrno(res.error)), true, res.error);
+        }
         return false;
     }
     const auto &specs = core::z790TimingsAdlRows();

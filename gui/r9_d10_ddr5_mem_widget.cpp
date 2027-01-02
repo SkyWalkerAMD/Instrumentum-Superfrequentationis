@@ -372,6 +372,141 @@ bool isIntelHostPlatform(const core::R9LiveTransportBundle &bundle,
     return (idReg != 0xFFFFFFFFu && vendor == 0x8086u);
 }
 
+const char kRcdEcSmbusRefusal[] =
+    "DDR5 RCD is not wired to ASUS EC SMBus Port 1 (0xBC/0xBE are motherboard VRMs)";
+const char kSprServerI3cLockedDiagnostic[] =
+    "No DDR5 SPD/PMIC/RCD devices on PCH SMBus; on Xeon SPR-WS/EMR/GNR "
+    "(W790/Eagle Stream), RDIMM SPD/PMIC/RCD sit on CPU-internal I3C "
+    "controllers which are BIOS SAI-locked to the host OS after POST.";
+
+bool isIntelServerHedtPciGui(std::uint32_t pciId) {
+    if (pciId == 0xFFFFFFFFu) return false;
+    const std::uint16_t vid = static_cast<std::uint16_t>(pciId & 0xFFFFu);
+    const std::uint16_t did = static_cast<std::uint16_t>((pciId >> 16u) & 0xFFFFu);
+    return (vid == 0x8086u && did >= 0x09A0u && did <= 0x09B0u);
+}
+
+bool hasLiveCpuidLeaf1Gui(const core::R9LiveTransportBundle &bundle) {
+    if (!bundle.lowLevel) return false;
+    const core::CpuIdReply r1 = bundle.lowLevel->cpuid(0u, 0x00000001u, 0u);
+    return (r1.error == 0 && r1.words[0] != 0u);
+}
+
+bool isIntelSprEmrHostGui(const core::R9LiveTransportBundle &bundle,
+                          std::string *genDetailOut = nullptr) {
+    if (genDetailOut) genDetailOut->clear();
+    if (!hasLiveCpuidLeaf1Gui(bundle)) return false;
+    return core::r9RequireIntelLiveGen(
+               bundle, core::kIntelGenSpr | core::kIntelGenEmr, genDetailOut) == 0;
+}
+
+bool isIntelSprEmrGnrServerHostGui(const core::R9LiveTransportBundle &bundle) {
+    if (!bundle.lowLevel) return false;
+    if (core::r9RequireIntelLiveHost(bundle) != 0) return false;
+    if (hasLiveCpuidLeaf1Gui(bundle) &&
+        core::r9RequireIntelLiveGen(
+            bundle,
+            core::kIntelGenSpr | core::kIntelGenEmr | core::kIntelGenGnr) == 0) {
+        return true;
+    }
+    std::uint32_t pciId = 0u;
+    std::uint16_t vendor = 0xFFFFu;
+    if (readHostPciVendorGui(bundle, pciId, vendor) == 0 && isIntelServerHedtPciGui(pciId)) {
+        return true;
+    }
+    return false;
+}
+
+int guardDimmFlexLiveHostGui(const core::R9LiveTransportBundle &bundle,
+                             bool isWrite,
+                             QString &detailOut) {
+    detailOut.clear();
+    const QString op = isWrite ? QStringLiteral("write") : QStringLiteral("read");
+    std::string cpuVendor;
+    const int intelRc = core::r9RequireIntelLiveHost(bundle, &cpuVendor);
+    if (intelRc != 0) {
+        detailOut = cpuVendor.empty()
+            ? QStringLiteral("DIMM Flex %1 refused: Intel-only feature on non-Intel host (-ENODEV).").arg(op)
+            : QStringLiteral("DIMM Flex %1 refused: Intel-only feature on non-Intel host (%2, -ENODEV).")
+                  .arg(op, QString::fromStdString(cpuVendor));
+        return intelRc;
+    }
+
+    static const std::uint32_t kAllowedGens =
+        core::kIntelGenAdlRpl | core::kIntelGenArl | core::kIntelGenNvl;
+    std::string genDetail;
+    const int genRc = core::r9RequireIntelLiveGen(bundle, kAllowedGens, &genDetail);
+    if (genRc != 0) {
+        detailOut = genDetail.empty()
+            ? QStringLiteral("DIMM Flex %1 refused: only supported on Intel ADL/RPL, ARL, and NVL client platforms (-ENODEV).").arg(op)
+            : QStringLiteral("DIMM Flex %1 refused: only supported on Intel ADL/RPL, ARL, and NVL client platforms (detected %2, -ENODEV).")
+                  .arg(op, QString::fromStdString(genDetail));
+        return genRc;
+    }
+
+    if (bundle.lowLevel) {
+        std::uint32_t pciId = 0u;
+        std::uint16_t vendor = 0xFFFFu;
+        if (readHostPciVendorGui(bundle, pciId, vendor) == 0 && isIntelServerHedtPciGui(pciId)) {
+            detailOut = QStringLiteral("DIMM Flex %1 refused: unsupported Intel Xeon/HEDT server platform (PCI 00:00.0 %2, -ENODEV).")
+                            .arg(op, fmtHexU32(pciId));
+            return -ENODEV;
+        }
+    }
+    return 0;
+}
+
+void populateSprImcTopologyTable(QTableWidget *table, const core::SprImcTopology &topo) {
+    if (!table) return;
+    table->setRowCount(0);
+    appendKvRow(table, QStringLiteral("Platform"),
+                QStringLiteral("Intel Xeon SPR-WS / EMR (IMC Topology, Read-Only)"),
+                QStringLiteral("UBOX %1:00.1 PCI %2")
+                    .arg(fmtHexByte(topo.uboxBus), fmtHexU32(topo.uboxPciId)));
+    appendKvRow(table, QStringLiteral("Primary Timings Supported"),
+                QStringLiteral("false (not exposed)"),
+                QStringLiteral("SPR primary timing CSRs are NDA-gated; showing public IMC BARs & DIMMMTR/MCMTR"));
+    appendKvRow(table, QStringLiteral("UBOX MMIO_BASE (0xD0)"),
+                fmtHexU64(topo.mmioBase),
+                QStringLiteral("raw=%1").arg(fmtHexU32(topo.mmioBaseReg)));
+    appendKvRow(table, QStringLiteral("ECC Enabled"),
+                topo.eccEnabled ? QStringLiteral("Enabled") : QStringLiteral("Disabled"),
+                QStringLiteral("MCMTR (+0x20EF8) bit 2"));
+    appendKvRow(table, QStringLiteral("Populated DIMMs"),
+                QString::number(static_cast<qulonglong>(topo.populatedDimms.size())),
+                QStringLiteral("DIMMMTR (+0x2080C/+0x20810, Ch1 +0x8000)"));
+    for (std::size_t i = 0; i < 4u; ++i) {
+        const core::SprImcController &c = topo.mcs[i];
+        QString valStr;
+        QString noteStr;
+        if (!c.enabled) {
+            valStr = QStringLiteral("Disabled");
+            noteStr = QStringLiteral("bar_reg=%1").arg(fmtHexU32(c.barRegRaw));
+        } else if (c.clockGated) {
+            valStr = QStringLiteral("%1 (clock-gated)").arg(fmtHexU64(c.memBar));
+            noteStr = QStringLiteral("MCMTR=0xFFFFFFFF (empty/gated MC)");
+        } else {
+            valStr = fmtHexU64(c.memBar);
+            noteStr = QStringLiteral("MCMTR=%1 (close_pg=%2, ecc=%3, normal=%4)")
+                          .arg(fmtHexU32(c.mcmtrRaw))
+                          .arg(c.closePage ? 1 : 0)
+                          .arg(c.eccEnabled ? 1 : 0)
+                          .arg(c.normalMode ? 1 : 0);
+        }
+        appendKvRow(table, QStringLiteral("MEM%1_BAR").arg(static_cast<unsigned>(c.index)), valStr, noteStr);
+    }
+    for (std::size_t i = 0; i < topo.populatedDimms.size(); ++i) {
+        const core::SprImcDimmSlot &d = topo.populatedDimms[i];
+        appendKvRow(table,
+                    QStringLiteral("DIMM MC%1 Ch%2 Slot%3")
+                        .arg(static_cast<unsigned>(d.mc))
+                        .arg(static_cast<unsigned>(d.channel))
+                        .arg(static_cast<unsigned>(d.slot)),
+                    QStringLiteral("%1R (Populated)").arg(static_cast<unsigned>(d.ranks)),
+                    QStringLiteral("DIMMMTR=%1").arg(fmtHexU32(d.dimmmtrRaw)));
+    }
+}
+
 void populateAmdUmcMemtimeTable(QTableWidget *table, const core::AmdUmcMemtimeSnapshot &umc) {
     if (!table) return;
     table->setRowCount(0);
@@ -512,6 +647,47 @@ int probeSpdAddressesGui(core::R9LiveTransportBundle &bundle,
     }
 
     if (useIntelPch) {
+        const bool canRebindMbSmb = (!bundle.mbSmb || bundle.mbSmbConcrete != nullptr);
+        const QString txt = spdBaseText.trimmed();
+        bool useCustomBase = false;
+        std::uint64_t customBaseVal = 0u;
+        if (spdBusMode == 1) {
+            if (!parseHexStrictU64(txt, 0xFFFFFFFFFFFFFFFFULL, customBaseVal) || customBaseVal == 0u) {
+                errorOut = QStringLiteral("Invalid PCH SMBus MMIO base address: %1").arg(txt);
+                return -EINVAL;
+            }
+            useCustomBase = true;
+        } else if (!txt.isEmpty()) {
+            if (!parseHexStrictU64(txt, 0xFFFFULL, customBaseVal)) {
+                errorOut = QStringLiteral("Invalid PCH SMBus I/O base address: %1").arg(txt);
+                return -EINVAL;
+            }
+            if (customBaseVal != static_cast<std::uint64_t>(core::R8MbSmbConfig::DefaultIoBase)) {
+                if (customBaseVal == 0u) {
+                    errorOut = QStringLiteral("PCH SMBus I/O base address must be non-zero");
+                    return -EINVAL;
+                }
+                useCustomBase = true;
+            }
+        }
+
+        if (useCustomBase && canRebindMbSmb && bundle.lowLevel) {
+            core::R8MbSmbConfig smbCfg;
+            if (spdBusMode == 1) {
+                smbCfg.accessMode = core::R8MbSmbAccessMode::Mmio;
+                smbCfg.mmioBase = customBaseVal;
+            } else {
+                smbCfg.accessMode = core::R8MbSmbAccessMode::PortIo;
+                smbCfg.ioBase = static_cast<std::uint16_t>(customBaseVal);
+            }
+            core::R8MbSmbTransport customSmb(*bundle.lowLevel, smbCfg);
+            foundOut = probeEvenAddressRange(customSmb, 0xA0u, 0xAEu);
+            return 0;
+        }
+
+        if (!useCustomBase && canRebindMbSmb && bundle.lowLevel) {
+            (void)core::ensureMbSmb(bundle);
+        }
         if (!bundle.mbSmb) {
             errorOut = QStringLiteral("MB_SMB transport unavailable for SPD discovery");
             return -ENODEV;
@@ -591,6 +767,7 @@ R9D10Ddr5MemPanel::R9D10Ddr5MemPanel(const R9PanelLiveContext &ctx, QWidget *par
       rcdCoord_(),
       lastFlexStatus_(),
       lastGnrTraining_(),
+      lastSprImcTopology_(),
       lastMrcDefines_(),
       lastCaptureResult_(),
       transportCombo_(nullptr),
@@ -891,20 +1068,25 @@ bool R9D10Ddr5MemPanel::confirmColdResetDouble(const QString &details) {
 
 core::R8SmbusI2cTransport *R9D10Ddr5MemPanel::activeSmbusTransport() const {
     const int sel = transportCombo_ ? transportCombo_->currentData().toInt() : 0;
-    if (sel == 1) return ctx_.transports.mbSmb.get();
+    core::R9LiveTransportBundle &mutableBundle =
+        const_cast<core::R9LiveTransportBundle &>(ctx_.transports);
+    const bool canRebindMbSmb = (!ctx_.transports.mbSmb || ctx_.transports.mbSmbConcrete != nullptr);
+
+    if (sel == 1) {
+        if (canRebindMbSmb && ctx_.transports.lowLevel) {
+            (void)core::ensureMbSmb(mutableBundle);
+        }
+        return ctx_.transports.mbSmb.get();
+    }
     if (sel == 2) return ctx_.transports.ecSmbus.get();
     if (sel == 3) return ctx_.transports.nvlI2c.get();
     if (sel == 4) return ctx_.transports.i2cDev.get();
-
-    // Lazy AMD FCH-SMB discovery cache on non-const widget instances (no header change).
-    core::R9LiveTransportBundle &mutableBundle =
-        const_cast<core::R9LiveTransportBundle &>(ctx_.transports);
 
     if (sel == 5) {
         return resolveAmdSmbusTransport(mutableBundle, false, 0x90u);
     }
 
-    // Auto mode: detect AMD host via PCI 0:0:0 before touching Intel 0xefa0 MB_SMB.
+    // Auto mode: detect AMD host via PCI 0:0:0 before touching Intel MB_SMB.
     if (isAmdHostPlatform(ctx_.transports)) {
         std::uint8_t probeAddr = 0x90u;
         if (subTabs_) {
@@ -920,11 +1102,40 @@ core::R8SmbusI2cTransport *R9D10Ddr5MemPanel::activeSmbusTransport() const {
         return resolveAmdSmbusTransport(mutableBundle, true, probeAddr);
     }
 
+    if (canRebindMbSmb && ctx_.transports.lowLevel) {
+        (void)core::ensureMbSmb(mutableBundle);
+    }
     if (ctx_.transports.mbSmb) return ctx_.transports.mbSmb.get();
     if (ctx_.transports.amdFchSmb) return ctx_.transports.amdFchSmb.get();
     if (ctx_.transports.ecSmbus) return ctx_.transports.ecSmbus.get();
     if (ctx_.transports.nvlI2c) return ctx_.transports.nvlI2c.get();
     return ctx_.transports.i2cDev.get();
+}
+
+core::R8SmbusI2cTransport *R9D10Ddr5MemPanel::activeRcdSmbusTransport(QString &refusalOut) const {
+    refusalOut.clear();
+    const int sel = transportCombo_ ? transportCombo_->currentData().toInt() : 0;
+    if (sel == 2) {
+        refusalOut = QString::fromLatin1(kRcdEcSmbusRefusal);
+        return nullptr;
+    }
+    if (sel == 0 && !isAmdHostPlatform(ctx_.transports)) {
+        core::R9LiveTransportBundle &mutableBundle =
+            const_cast<core::R9LiveTransportBundle &>(ctx_.transports);
+        const bool canRebindMbSmb = (!ctx_.transports.mbSmb || ctx_.transports.mbSmbConcrete != nullptr);
+        if (canRebindMbSmb && ctx_.transports.lowLevel) {
+            (void)core::ensureMbSmb(mutableBundle);
+        }
+        if (ctx_.transports.mbSmb) return ctx_.transports.mbSmb.get();
+        if (ctx_.transports.amdFchSmb) return ctx_.transports.amdFchSmb.get();
+        if (ctx_.transports.nvlI2c) return ctx_.transports.nvlI2c.get();
+        if (ctx_.transports.i2cDev) return ctx_.transports.i2cDev.get();
+        if (ctx_.transports.ecSmbus) {
+            refusalOut = QString::fromLatin1(kRcdEcSmbusRefusal);
+        }
+        return nullptr;
+    }
+    return activeSmbusTransport();
 }
 
 core::R8Clock &R9D10Ddr5MemPanel::activeClock() {
@@ -961,7 +1172,7 @@ std::unique_ptr<core::R8Spd5118Transport> R9D10Ddr5MemPanel::createSpdTransport(
         return true;
     };
 
-    // Mode 0: Auto (AMD host -> I2C_DEV / AMD_FCH_SMB; Intel/non-AMD -> Intel PCH Process-Call I/O).
+    // Mode 0: Auto (AMD host -> I2C_DEV / AMD_FCH_SMB; Intel/non-AMD -> Intel PCH Process-Call).
     // Mode 1: Intel PCH Process-Call (MMIO).
     // Mode 6: Intel PCH Process-Call (I/O, forced).
     const bool autoUseAmd = (mode == 0) && isAmdHostPlatform(ctx_.transports);
@@ -970,16 +1181,44 @@ std::unique_ptr<core::R8Spd5118Transport> R9D10Ddr5MemPanel::createSpdTransport(
             errorOut = QStringLiteral("Intel PCH SPD5118 transport requires live LowLevel bus");
             return std::unique_ptr<core::R8Spd5118Transport>();
         }
-        std::uint64_t baseAddr = 0xEFA0u;
-        if (!parseHexStrictU64(spdBaseEdit_->text(),
-                               (mode == 1) ? 0xFFFFFFFFFFFFFFFFULL : 0xFFFFULL,
-                               baseAddr)) {
-            errorOut = QStringLiteral("Invalid PCH SMBus base address: %1").arg(spdBaseEdit_->text());
-            return std::unique_ptr<core::R8Spd5118Transport>();
+        const QString baseTxt = spdBaseEdit_ ? spdBaseEdit_->text().trimmed() : QString();
+        std::uint64_t baseAddr = core::R8MbSmbConfig::DefaultIoBase;
+        bool useDiscoveredBase = false;
+        if (mode == 1) {
+            if (!parseHexStrictU64(baseTxt, 0xFFFFFFFFFFFFFFFFULL, baseAddr) || baseAddr == 0u) {
+                errorOut = QStringLiteral("Invalid PCH SMBus base address: %1").arg(baseTxt);
+                return std::unique_ptr<core::R8Spd5118Transport>();
+            }
+        } else if (baseTxt.isEmpty()) {
+            useDiscoveredBase = true;
+        } else {
+            if (!parseHexStrictU64(baseTxt, 0xFFFFULL, baseAddr)) {
+                errorOut = QStringLiteral("Invalid PCH SMBus base address: %1").arg(baseTxt);
+                return std::unique_ptr<core::R8Spd5118Transport>();
+            }
+            if (baseAddr == static_cast<std::uint64_t>(core::R8MbSmbConfig::DefaultIoBase)) {
+                useDiscoveredBase = true;
+            }
         }
         core::IntelPchSmbusConfig cfg;
         cfg.isMmio = (mode == 1);
         cfg.baseAddress = baseAddr;
+        if (useDiscoveredBase) {
+            const bool canRebindMbSmb = (!ctx_.transports.mbSmb || ctx_.transports.mbSmbConcrete != nullptr);
+            if (canRebindMbSmb && core::ensureMbSmb(ctx_.transports) && ctx_.transports.mbSmbConcrete) {
+                const core::R8MbSmbConfig &smbCfg = ctx_.transports.mbSmbConcrete->config();
+                cfg.isMmio = (smbCfg.accessMode == core::R8MbSmbAccessMode::Mmio);
+                cfg.baseAddress = cfg.isMmio ? smbCfg.mmioBase
+                                             : static_cast<std::uint64_t>(smbCfg.ioBase);
+            } else {
+                core::R8MbSmbConfig discCfg;
+                if (core::R8MbSmbTransport::discover(*ctx_.transports.lowLevel, false, false, discCfg) == 0) {
+                    cfg.isMmio = (discCfg.accessMode == core::R8MbSmbAccessMode::Mmio);
+                    cfg.baseAddress = cfg.isMmio ? discCfg.mmioBase
+                                                 : static_cast<std::uint64_t>(discCfg.ioBase);
+                }
+            }
+        }
         return std::unique_ptr<core::R8Spd5118Transport>(
             new core::IntelPchSpd5118Transport(*ctx_.transports.lowLevel, cfg));
     }
@@ -1006,6 +1245,10 @@ std::unique_ptr<core::R8Spd5118Transport> R9D10Ddr5MemPanel::createSpdTransport(
             const bool allowI2cDev = (mode != 5);
             smb = resolveAmdSmbusTransport(ctx_.transports, allowI2cDev, spdAddr);
             if (!smb && mode == 2 && !isAmdHostPlatform(ctx_.transports)) {
+                const bool canRebindMbSmb = (!ctx_.transports.mbSmb || ctx_.transports.mbSmbConcrete != nullptr);
+                if (canRebindMbSmb && ctx_.transports.lowLevel) {
+                    (void)core::ensureMbSmb(ctx_.transports);
+                }
                 // Preserve non-AMD mock/MB_SMB fallback for the combined AMD/MB_SMB entry.
                 smb = ctx_.transports.mbSmb ? ctx_.transports.mbSmb.get() : activeSmbusTransport();
             }
@@ -1069,7 +1312,11 @@ QWidget *R9D10Ddr5MemPanel::buildSpdTab() {
             return;
         }
         if (found.empty()) {
-            setStatus(QStringLiteral("No DDR5 SPD devices responded on 0xA0..0xAE."), false, 0);
+            const QString msg = isIntelSprEmrGnrServerHostGui(ctx_.transports)
+                ? (QStringLiteral("No DDR5 SPD devices responded on 0xA0..0xAE. ") +
+                   QString::fromLatin1(kSprServerI3cLockedDiagnostic))
+                : QStringLiteral("No DDR5 SPD devices responded on 0xA0..0xAE.");
+            setStatus(msg, false, 0);
             return;
         }
         spdAddrCombo_->clear();
@@ -1220,7 +1467,11 @@ QWidget *R9D10Ddr5MemPanel::buildPmicTab() {
         }
         const std::vector<std::uint8_t> found = probeEvenAddressRange(*smb, 0x90u, 0x9Eu);
         if (found.empty()) {
-            setStatus(QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E."), false, 0);
+            const QString msg = isIntelSprEmrGnrServerHostGui(ctx_.transports)
+                ? (QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E. ") +
+                   QString::fromLatin1(kSprServerI3cLockedDiagnostic))
+                : QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E.");
+            setStatus(msg, false, 0);
             return;
         }
         pmicAddrCombo_->clear();
@@ -1467,7 +1718,11 @@ QWidget *R9D10Ddr5MemPanel::buildPmicRawTab() {
         }
         const std::vector<std::uint8_t> found = probeEvenAddressRange(*smb, 0x90u, 0x9Eu);
         if (found.empty()) {
-            setStatus(QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E."), false, 0);
+            const QString msg = isIntelSprEmrGnrServerHostGui(ctx_.transports)
+                ? (QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E. ") +
+                   QString::fromLatin1(kSprServerI3cLockedDiagnostic))
+                : QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E.");
+            setStatus(msg, false, 0);
             return;
         }
         pmicRawAddrCombo_->clear();
@@ -1771,11 +2026,12 @@ QWidget *R9D10Ddr5MemPanel::buildMemtimeTab() {
     barRow->addWidget(new QLabel(QStringLiteral("Platform:"), tab));
     memtimeGenCombo_ = new QComboBox(tab);
     memtimeGenCombo_->setObjectName(QStringLiteral("d10MemtimeGenCombo"));
-    memtimeGenCombo_->addItem(QStringLiteral("Auto (AMD UMC / Intel NVL)"), QVariant(3));
+    memtimeGenCombo_->addItem(QStringLiteral("Auto (AMD UMC / Intel NVL / SPR IMC)"), QVariant(3));
     memtimeGenCombo_->addItem(QStringLiteral("ARL (Arrow Lake)"), QVariant(1));
     memtimeGenCombo_->addItem(QStringLiteral("GNR-SP (Granite Rapids)"), QVariant(2));
     memtimeGenCombo_->addItem(QStringLiteral("NVL (Nova Lake)"), QVariant(0));
     memtimeGenCombo_->addItem(QStringLiteral("AMD UMC (AM5 / TR5)"), QVariant(4));
+    memtimeGenCombo_->addItem(QStringLiteral("SPR-WS / EMR (IMC Topology, RO)"), QVariant(5));
     barRow->addWidget(memtimeGenCombo_);
 
     barRow->addWidget(new QLabel(QStringLiteral("MCHBAR / MC BAR:"), tab));
@@ -2413,7 +2669,11 @@ bool R9D10Ddr5MemPanel::readSpdLive() {
             return false;
         }
         if (detectedAddrs.empty()) {
-            setStatus(QStringLiteral("No DDR5 SPD devices responded on 0xA0..0xAE."), true, -ENXIO);
+            const QString msg = isIntelSprEmrGnrServerHostGui(ctx_.transports)
+                ? (QStringLiteral("No DDR5 SPD devices responded on 0xA0..0xAE. ") +
+                   QString::fromLatin1(kSprServerI3cLockedDiagnostic))
+                : QStringLiteral("No DDR5 SPD devices responded on 0xA0..0xAE.");
+            setStatus(msg, true, -ENXIO);
             return false;
         }
         addr = detectedAddrs.front();
@@ -2685,7 +2945,11 @@ bool R9D10Ddr5MemPanel::readPmicLive() {
     if (autoAddr) {
         detectedAddrs = probeEvenAddressRange(*smb, 0x90u, 0x9Eu);
         if (detectedAddrs.empty()) {
-            setStatus(QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E."), true, -ENXIO);
+            const QString msg = isIntelSprEmrGnrServerHostGui(ctx_.transports)
+                ? (QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E. ") +
+                   QString::fromLatin1(kSprServerI3cLockedDiagnostic))
+                : QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E.");
+            setStatus(msg, true, -ENXIO);
             return false;
         }
         targetAddrs = detectedAddrs;
@@ -3067,7 +3331,11 @@ bool R9D10Ddr5MemPanel::readPmicRawLive() {
     if (autoAddr) {
         detectedAddrs = probeEvenAddressRange(*smb, 0x90u, 0x9Eu);
         if (detectedAddrs.empty()) {
-            setStatus(QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E."), true, -ENXIO);
+            const QString msg = isIntelSprEmrGnrServerHostGui(ctx_.transports)
+                ? (QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E. ") +
+                   QString::fromLatin1(kSprServerI3cLockedDiagnostic))
+                : QStringLiteral("No DDR5 PMIC devices responded on 0x90..0x9E.");
+            setStatus(msg, true, -ENXIO);
             return false;
         }
         addr = detectedAddrs.front();
@@ -3145,7 +3413,11 @@ bool R9D10Ddr5MemPanel::discoverCkdLive() {
     };
     const std::vector<std::uint8_t> found = core::discoverDdr5CkdAddresses(*smb, spdAddrs);
     if (found.empty()) {
-        setStatus(QStringLiteral("No DDR5 CKD devices responded on 0xB0..0xBE."), false, 0);
+        const QString msg = isIntelSprEmrGnrServerHostGui(ctx_.transports)
+            ? (QStringLiteral("No DDR5 CKD devices responded on 0xB0..0xBE. ") +
+               QString::fromLatin1(kSprServerI3cLockedDiagnostic))
+            : QStringLiteral("No DDR5 CKD devices responded on 0xB0..0xBE.");
+        setStatus(msg, false, 0);
         return true;
     }
     ckdAddrCombo_->clear();
@@ -3228,14 +3500,23 @@ bool R9D10Ddr5MemPanel::writeCkdLive() {
 // ============================================================================
 
 bool R9D10Ddr5MemPanel::discoverRcdLive() {
-    core::R8SmbusI2cTransport *smb = activeSmbusTransport();
+    QString refusal;
+    core::R8SmbusI2cTransport *smb = activeRcdSmbusTransport(refusal);
     if (!smb) {
-        setStatus(QStringLiteral("RCD discovery unavailable: no SMBus/I2C transport bound."), true, -ENODEV);
+        setStatus(refusal.isEmpty()
+                      ? QStringLiteral("RCD discovery unavailable: no SMBus/I2C transport bound.")
+                      : refusal,
+                  true, -ENODEV);
         return false;
     }
-    const std::vector<std::uint8_t> found = core::discoverDdr5RcdAddresses(*smb);
+    const std::vector<std::uint8_t> found =
+        core::discoverDdr5RcdAddresses(*smb, core::S06ExecutionPolicy::SafeHardwareWrite);
     if (found.empty()) {
-        setStatus(QStringLiteral("No DDR5 RCD devices responded on 0xB0..0xBE."), false, 0);
+        const QString msg = isIntelSprEmrGnrServerHostGui(ctx_.transports)
+            ? (QStringLiteral("No DDR5 RCD devices responded on 0xB0..0xBE. ") +
+               QString::fromLatin1(kSprServerI3cLockedDiagnostic))
+            : QStringLiteral("No DDR5 RCD devices responded on 0xB0..0xBE.");
+        setStatus(msg, false, 0);
         return true;
     }
     rcdAddrCombo_->clear();
@@ -3253,9 +3534,13 @@ bool R9D10Ddr5MemPanel::discoverRcdLive() {
 }
 
 bool R9D10Ddr5MemPanel::readRcdLive() {
-    core::R8SmbusI2cTransport *smb = activeSmbusTransport();
+    QString refusal;
+    core::R8SmbusI2cTransport *smb = activeRcdSmbusTransport(refusal);
     if (!smb) {
-        setStatus(QStringLiteral("RCD snapshot read unavailable: no SMBus/I2C transport bound."), true, -ENODEV);
+        setStatus(refusal.isEmpty()
+                      ? QStringLiteral("RCD snapshot read unavailable: no SMBus/I2C transport bound.")
+                      : refusal,
+                  true, -ENODEV);
         return false;
     }
     const std::uint8_t addr = comboAddrByte(rcdAddrCombo_, 0xB0u);
@@ -3274,9 +3559,13 @@ bool R9D10Ddr5MemPanel::readRcdLive() {
 }
 
 bool R9D10Ddr5MemPanel::writeRcdLive() {
-    core::R8SmbusI2cTransport *smb = activeSmbusTransport();
+    QString refusal;
+    core::R8SmbusI2cTransport *smb = activeRcdSmbusTransport(refusal);
     if (!smb) {
-        setStatus(QStringLiteral("RCD snapshot write unavailable: no SMBus/I2C transport bound."), true, -ENODEV);
+        setStatus(refusal.isEmpty()
+                      ? QStringLiteral("RCD snapshot write unavailable: no SMBus/I2C transport bound.")
+                      : refusal,
+                  true, -ENODEV);
         return false;
     }
     const std::uint8_t addr = comboAddrByte(rcdAddrCombo_, 0xB0u);
@@ -3301,9 +3590,13 @@ bool R9D10Ddr5MemPanel::writeRcdLive() {
 }
 
 bool R9D10Ddr5MemPanel::readRcdDwordLive() {
-    core::R8SmbusI2cTransport *smb = activeSmbusTransport();
+    QString refusal;
+    core::R8SmbusI2cTransport *smb = activeRcdSmbusTransport(refusal);
     if (!smb) {
-        setStatus(QStringLiteral("RCD DWORD read unavailable: no SMBus/I2C transport bound."), true, -ENODEV);
+        setStatus(refusal.isEmpty()
+                      ? QStringLiteral("RCD DWORD read unavailable: no SMBus/I2C transport bound.")
+                      : refusal,
+                  true, -ENODEV);
         return false;
     }
     std::uint8_t reg = 0u;
@@ -3337,9 +3630,13 @@ bool R9D10Ddr5MemPanel::readRcdDwordLive() {
 }
 
 bool R9D10Ddr5MemPanel::writeRcdDwordLive() {
-    core::R8SmbusI2cTransport *smb = activeSmbusTransport();
+    QString refusal;
+    core::R8SmbusI2cTransport *smb = activeRcdSmbusTransport(refusal);
     if (!smb) {
-        setStatus(QStringLiteral("RCD DWORD write unavailable: no SMBus/I2C transport bound."), true, -ENODEV);
+        setStatus(refusal.isEmpty()
+                      ? QStringLiteral("RCD DWORD write unavailable: no SMBus/I2C transport bound.")
+                      : refusal,
+                  true, -ENODEV);
         return false;
     }
     std::uint8_t reg = 0u;
@@ -3384,9 +3681,13 @@ bool R9D10Ddr5MemPanel::writeRcdDwordLive() {
 }
 
 bool R9D10Ddr5MemPanel::executeRcdCommandLive() {
-    core::R8SmbusI2cTransport *smb = activeSmbusTransport();
+    QString refusal;
+    core::R8SmbusI2cTransport *smb = activeRcdSmbusTransport(refusal);
     if (!smb) {
-        setStatus(QStringLiteral("RCD RW04 command unavailable: no SMBus/I2C transport bound."), true, -ENODEV);
+        setStatus(refusal.isEmpty()
+                      ? QStringLiteral("RCD RW04 command unavailable: no SMBus/I2C transport bound.")
+                      : refusal,
+                  true, -ENODEV);
         return false;
     }
     std::uint8_t cmd = 0u;
@@ -3414,9 +3715,13 @@ bool R9D10Ddr5MemPanel::executeRcdCommandLive() {
 }
 
 bool R9D10Ddr5MemPanel::pollRcdErrorsLive() {
-    core::R8SmbusI2cTransport *smb = activeSmbusTransport();
+    QString refusal;
+    core::R8SmbusI2cTransport *smb = activeRcdSmbusTransport(refusal);
     if (!smb) {
-        setStatus(QStringLiteral("RCD DFE error poll unavailable: no SMBus/I2C transport bound."), true, -ENODEV);
+        setStatus(refusal.isEmpty()
+                      ? QStringLiteral("RCD DFE error poll unavailable: no SMBus/I2C transport bound.")
+                      : refusal,
+                  true, -ENODEV);
         return false;
     }
     const std::uint8_t addr = comboAddrByte(rcdAddrCombo_, 0xB0u);
@@ -3441,14 +3746,10 @@ bool R9D10Ddr5MemPanel::readDimmFlexLive() {
         setStatus(QStringLiteral("DIMM Flex read unavailable: no EC transport bound."), true, -ENODEV);
         return false;
     }
-    std::string cpuVendor;
-    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
-    if (intelRc != 0) {
-        const QString detail = cpuVendor.empty()
-            ? QStringLiteral("DIMM Flex read refused: Intel-only feature on non-Intel host (-ENODEV).")
-            : QStringLiteral("DIMM Flex read refused: Intel-only feature on non-Intel host (%1, -ENODEV).")
-                  .arg(QString::fromStdString(cpuVendor));
-        setStatus(detail, true, intelRc);
+    QString guardDetail;
+    const int guardRc = guardDimmFlexLiveHostGui(ctx_.transports, false, guardDetail);
+    if (guardRc != 0) {
+        setStatus(guardDetail, true, guardRc);
         return false;
     }
     const int genIdx = flexGenCombo_->currentData().toInt();
@@ -3494,14 +3795,10 @@ bool R9D10Ddr5MemPanel::applyDimmFlexLive() {
         setStatus(QStringLiteral("DIMM Flex write cancelled by user."), false, -ECANCELED);
         return false;
     }
-    std::string cpuVendor;
-    const int intelRc = core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor);
-    if (intelRc != 0) {
-        const QString detail = cpuVendor.empty()
-            ? QStringLiteral("DIMM Flex write refused: Intel-only feature on non-Intel host (-ENODEV).")
-            : QStringLiteral("DIMM Flex write refused: Intel-only feature on non-Intel host (%1, -ENODEV).")
-                  .arg(QString::fromStdString(cpuVendor));
-        setStatus(detail, true, intelRc);
+    QString guardDetail;
+    const int guardRc = guardDimmFlexLiveHostGui(ctx_.transports, true, guardDetail);
+    if (guardRc != 0) {
+        setStatus(guardDetail, true, guardRc);
         return false;
     }
     int rc = core::setDimmFlexEnable(*ctx_.transports.ec, enable);
@@ -3565,8 +3862,14 @@ bool R9D10Ddr5MemPanel::resolveMchbarLive() {
         return false;
     }
     const int sel = memtimeGenCombo_->currentData().toInt();
-    if (sel == 4 || !isIntelHostPlatform(ctx_.transports)) {
+    std::uint32_t pciId = 0u;
+    if (sel == 4 || !isIntelHostPlatform(ctx_.transports, &pciId)) {
         setStatus(QStringLiteral("Intel MCHBAR timing read refused on non-Intel host; use Auto or AMD UMC."),
+                  true, -ENODEV);
+        return false;
+    }
+    if (sel == 5 || isIntelSprEmrHostGui(ctx_.transports) || isIntelServerHedtPciGui(pciId)) {
+        setStatus(QStringLiteral("Client MCHBAR resolve refused on Xeon SPR-WS/EMR; use Auto or SPR-WS/EMR IMC Topology (-ENODEV)."),
                   true, -ENODEV);
         return false;
     }
@@ -3582,6 +3885,46 @@ bool R9D10Ddr5MemPanel::resolveMchbarLive() {
                 isNvl ? QStringLiteral("PCI 0:0:0 0x48+0x4C (64-bit NVL)")
                       : QStringLiteral("PCI 0:0:0 0x48 (32-bit)"));
     setStatus(QStringLiteral("Resolved MCHBAR = %1.").arg(fmtHexU64(bar)), false, 0);
+    return true;
+}
+
+bool R9D10Ddr5MemPanel::readSprImcTopologyLive() {
+    if (!ctx_.transports.lowLevel) {
+        setStatus(QStringLiteral("SPR IMC topology read unavailable: no LowLevel bus bound."), true, -ENODEV);
+        return false;
+    }
+    std::uint32_t pciId = 0u;
+    if (!isIntelHostPlatform(ctx_.transports, &pciId)) {
+        setStatus(QStringLiteral("SPR-WS/EMR IMC topology read refused on non-Intel host (-ENODEV)."),
+                  true, -ENODEV);
+        return false;
+    }
+    if (hasLiveCpuidLeaf1Gui(ctx_.transports) && !isIntelSprEmrHostGui(ctx_.transports)) {
+        setStatus(QStringLiteral("SPR-WS/EMR IMC topology read refused on non-SPR/EMR Intel generation (-ENODEV)."),
+                  true, -ENODEV);
+        return false;
+    }
+    core::SprImcTopology topo;
+    const int rc = core::readSprImcTopology(*ctx_.transports.lowLevel, topo);
+    if (rc != 0) {
+        setStatus(QStringLiteral("SPR IMC topology read failed: %1").arg(errnoHint(rc)), true, rc);
+        return false;
+    }
+    lastSprImcTopology_ = topo;
+    populateSprImcTopologyTable(memtimeTable_, topo);
+    QStringList rankParts;
+    for (std::size_t i = 0; i < topo.populatedDimms.size(); ++i) {
+        const core::SprImcDimmSlot &d = topo.populatedDimms[i];
+        rankParts.push_back(QStringLiteral("MC%1:%2R")
+                                .arg(static_cast<unsigned>(d.mc))
+                                .arg(static_cast<unsigned>(d.ranks)));
+    }
+    setStatus(QStringLiteral("SPR-WS/EMR IMC topology OK (MMIO=%1, %2 populated DIMM(s)%3, ECC=%4; timings unsupported).")
+                  .arg(fmtHexU64(topo.mmioBase))
+                  .arg(static_cast<qulonglong>(topo.populatedDimms.size()))
+                  .arg(rankParts.isEmpty() ? QString() : QStringLiteral(" [") + rankParts.join(QStringLiteral(", ")) + QStringLiteral("]"))
+                  .arg(topo.eccEnabled ? QStringLiteral("Enabled") : QStringLiteral("Disabled")),
+              false, 0);
     return true;
 }
 
@@ -3630,8 +3973,28 @@ bool R9D10Ddr5MemPanel::readMemFreqAndOdtLive() {
     if (useAmdUmc) {
         return readAmdUmcLive();
     }
-    if (!isIntelHostPlatform(ctx_.transports)) {
+    if (sel == 5) {
+        return readSprImcTopologyLive();
+    }
+    std::uint32_t pciId = 0u;
+    if (!isIntelHostPlatform(ctx_.transports, &pciId)) {
         setStatus(QStringLiteral("Intel MCHBAR timing read refused on non-Intel host; use Auto or AMD UMC."),
+                  true, -ENODEV);
+        return false;
+    }
+    const bool hasLeaf1 = hasLiveCpuidLeaf1Gui(ctx_.transports);
+    const bool isSprEmr = isIntelSprEmrHostGui(ctx_.transports);
+    const bool isServerHedt = isIntelServerHedtPciGui(pciId);
+    if (sel == 3 && (isSprEmr || (isServerHedt && !hasLeaf1))) {
+        return readSprImcTopologyLive();
+    }
+    if ((sel == 0 || sel == 1) && (isSprEmr || isServerHedt)) {
+        setStatus(QStringLiteral("Client MCHBAR timing read refused on Xeon SPR-WS/EMR; use Auto or SPR-WS/EMR IMC Topology (-ENODEV)."),
+                  true, -ENODEV);
+        return false;
+    }
+    if (sel == 2 && isSprEmr) {
+        setStatus(QStringLiteral("GNR-SP timing read refused on Xeon SPR-WS/EMR; use Auto or SPR-WS/EMR IMC Topology (-ENODEV)."),
                   true, -ENODEV);
         return false;
     }
@@ -3677,8 +4040,15 @@ bool R9D10Ddr5MemPanel::readSagvPointLive() {
         setStatus(QStringLiteral("SAGV read unavailable: no LowLevel bus bound."), true, -ENODEV);
         return false;
     }
-    if (memtimeGenCombo_->currentData().toInt() == 4 || !isIntelHostPlatform(ctx_.transports)) {
+    const int sel = memtimeGenCombo_->currentData().toInt();
+    std::uint32_t pciId = 0u;
+    if (sel == 4 || !isIntelHostPlatform(ctx_.transports, &pciId)) {
         setStatus(QStringLiteral("Intel MCHBAR timing read refused on non-Intel host; use Auto or AMD UMC."),
+                  true, -ENODEV);
+        return false;
+    }
+    if (sel == 5 || isIntelSprEmrHostGui(ctx_.transports) || isIntelServerHedtPciGui(pciId)) {
+        setStatus(QStringLiteral("Client SAGV read refused on Xeon SPR-WS/EMR (-ENODEV)."),
                   true, -ENODEV);
         return false;
     }
@@ -3716,12 +4086,23 @@ bool R9D10Ddr5MemPanel::writeSagvPointLive() {
                   true, -EOPNOTSUPP);
         return false;
     }
+    if (sel == 5) {
+        setStatus(QStringLiteral("SPR-WS/EMR IMC memory timings are read-only (topology only) (-EOPNOTSUPP)."),
+                  true, -EOPNOTSUPP);
+        return false;
+    }
     if (!ctx_.transports.lowLevel) {
         setStatus(QStringLiteral("SAGV write unavailable: no LowLevel bus bound."), true, -ENODEV);
         return false;
     }
-    if (!isIntelHostPlatform(ctx_.transports)) {
+    std::uint32_t pciId = 0u;
+    if (!isIntelHostPlatform(ctx_.transports, &pciId)) {
         setStatus(QStringLiteral("Intel MCHBAR timing read refused on non-Intel host; use Auto or AMD UMC."),
+                  true, -ENODEV);
+        return false;
+    }
+    if (isIntelSprEmrHostGui(ctx_.transports) || isIntelServerHedtPciGui(pciId)) {
+        setStatus(QStringLiteral("Client SAGV write refused on Xeon SPR-WS/EMR (-ENODEV)."),
                   true, -ENODEV);
         return false;
     }
@@ -3759,8 +4140,15 @@ bool R9D10Ddr5MemPanel::readNvlTimingLive() {
         setStatus(QStringLiteral("Timing mailbox read unavailable: no LowLevel bus bound."), true, -ENODEV);
         return false;
     }
-    if (memtimeGenCombo_->currentData().toInt() == 4 || !isIntelHostPlatform(ctx_.transports)) {
+    const int sel = memtimeGenCombo_->currentData().toInt();
+    std::uint32_t pciId = 0u;
+    if (sel == 4 || !isIntelHostPlatform(ctx_.transports, &pciId)) {
         setStatus(QStringLiteral("Intel MCHBAR timing read refused on non-Intel host; use Auto or AMD UMC."),
+                  true, -ENODEV);
+        return false;
+    }
+    if (sel == 5 || isIntelSprEmrHostGui(ctx_.transports) || isIntelServerHedtPciGui(pciId)) {
+        setStatus(QStringLiteral("Client timing mailbox read refused on Xeon SPR-WS/EMR (-ENODEV)."),
                   true, -ENODEV);
         return false;
     }
@@ -3818,12 +4206,23 @@ bool R9D10Ddr5MemPanel::writeTimingLive() {
                   true, -EOPNOTSUPP);
         return false;
     }
+    if (sel == 5) {
+        setStatus(QStringLiteral("SPR-WS/EMR IMC memory timings are read-only (topology only) (-EOPNOTSUPP)."),
+                  true, -EOPNOTSUPP);
+        return false;
+    }
     if (!ctx_.transports.lowLevel) {
         setStatus(QStringLiteral("Timing mailbox write unavailable: no LowLevel bus bound."), true, -ENODEV);
         return false;
     }
-    if (!isIntelHostPlatform(ctx_.transports)) {
+    std::uint32_t pciId = 0u;
+    if (!isIntelHostPlatform(ctx_.transports, &pciId)) {
         setStatus(QStringLiteral("Intel MCHBAR timing read refused on non-Intel host; use Auto or AMD UMC."),
+                  true, -ENODEV);
+        return false;
+    }
+    if (isIntelSprEmrHostGui(ctx_.transports) || isIntelServerHedtPciGui(pciId)) {
+        setStatus(QStringLiteral("Client timing mailbox write refused on Xeon SPR-WS/EMR (-ENODEV)."),
                   true, -ENODEV);
         return false;
     }
@@ -3881,12 +4280,23 @@ bool R9D10Ddr5MemPanel::writeSplitTrdpdenLive() {
                   true, -EOPNOTSUPP);
         return false;
     }
+    if (sel == 5) {
+        setStatus(QStringLiteral("SPR-WS/EMR IMC memory timings are read-only (topology only) (-EOPNOTSUPP)."),
+                  true, -EOPNOTSUPP);
+        return false;
+    }
     if (!ctx_.transports.lowLevel) {
         setStatus(QStringLiteral("Split tRDPDEN write unavailable: no LowLevel bus bound."), true, -ENODEV);
         return false;
     }
-    if (!isIntelHostPlatform(ctx_.transports)) {
+    std::uint32_t pciId = 0u;
+    if (!isIntelHostPlatform(ctx_.transports, &pciId)) {
         setStatus(QStringLiteral("Intel MCHBAR timing read refused on non-Intel host; use Auto or AMD UMC."),
+                  true, -ENODEV);
+        return false;
+    }
+    if (isIntelSprEmrHostGui(ctx_.transports) || isIntelServerHedtPciGui(pciId)) {
+        setStatus(QStringLiteral("Client split tRDPDEN write refused on Xeon SPR-WS/EMR (-ENODEV)."),
                   true, -ENODEV);
         return false;
     }
@@ -3950,8 +4360,14 @@ bool R9D10Ddr5MemPanel::readGnrTrainingLive() {
         setStatus(QStringLiteral("GNR training read unavailable: no LowLevel bus bound."), true, -ENODEV);
         return false;
     }
-    if (memtimeGenCombo_->currentData().toInt() == 4 || !isIntelHostPlatform(ctx_.transports)) {
+    const int sel = memtimeGenCombo_->currentData().toInt();
+    if (sel == 4 || !isIntelHostPlatform(ctx_.transports)) {
         setStatus(QStringLiteral("Intel MCHBAR timing read refused on non-Intel host; use Auto or AMD UMC."),
+                  true, -ENODEV);
+        return false;
+    }
+    if (sel == 5 || isIntelSprEmrHostGui(ctx_.transports)) {
+        setStatus(QStringLiteral("GNR-SP training read refused on Xeon SPR-WS/EMR (-ENODEV)."),
                   true, -ENODEV);
         return false;
     }

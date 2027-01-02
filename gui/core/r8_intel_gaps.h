@@ -79,12 +79,14 @@ struct W790LabelReading {
     std::string name;
     int value = 0;
     std::string display;
+    bool available = true;
 };
 
 struct W790RefreshResult {
     int error = 0;
     int resumeError = 0;
     bool ecGateLeaked = false;
+    bool mcVccdPresent = true;
     int abortedAtReadIndex = -1; // 0..15 if aborted during Phase 1 reads
     std::size_t hardwareReadsCompleted = 0;
     bool clocksUpdated = false;

@@ -1112,6 +1112,8 @@ int handlePchSmb(const std::vector<std::string> &args,
     std::unique_ptr<LivePchSmbusAdapter> adapter;
     std::string resolvedBus = "pch";
     std::uint16_t resolvedIoBase = static_cast<std::uint16_t>(ioBase);
+    bool resolvedUseMmio = false;
+    std::uint64_t resolvedMmioBase = 0u;
 
     if (busKind == PchSmbBusKind::I2cDev) {
         bundle.clock.reset(new core::R8SystemClock());
@@ -1157,7 +1159,20 @@ int handlePchSmb(const std::vector<std::string> &args,
                 *bundle.amdFchSmb, bundle.amdFchSmbConcrete.get(), resolvedIoBase));
         } else {
             resolvedBus = "pch";
-            resolvedIoBase = static_cast<std::uint16_t>(ioBase);
+            if (!hasExplicitIoBase) {
+                (void)core::ensureMbSmb(bundle);
+            }
+            if (!hasExplicitIoBase && bundle.mbSmbConcrete) {
+                if (bundle.mbSmbConcrete->config().accessMode == core::R8MbSmbAccessMode::Mmio) {
+                    resolvedIoBase = 0u;
+                    resolvedUseMmio = true;
+                    resolvedMmioBase = bundle.mbSmbConcrete->config().mmioBase;
+                } else {
+                    resolvedIoBase = bundle.mbSmbConcrete->config().ioBase;
+                }
+            } else {
+                resolvedIoBase = static_cast<std::uint16_t>(ioBase);
+            }
             adapter.reset(new LivePchSmbusAdapter(
                 *bundle.lowLevel, *bundle.mbSmbConcrete, resolvedIoBase));
         }
@@ -1172,7 +1187,7 @@ int handlePchSmb(const std::vector<std::string> &args,
         std::vector<std::uint8_t> addrs;
         const int rc = ctrl.populateValidAddresses(addrs);
         if (rc != 0) return emitOpError(out, cmd, rc, r9ErrnoMessage(rc));
-        return r9EmitEnvelope(out, cmd, 0, 0, "", {
+        Fields scanFields = {
             {"subcommand", quote("pchsmb")},
             {"op", quote("scan")},
             {"bus", quote(resolvedBus)},
@@ -1181,7 +1196,11 @@ int handlePchSmb(const std::vector<std::string> &args,
             {"count", number(static_cast<double>(addrs.size()))},
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(true)}
-        });
+        };
+        if (resolvedUseMmio) {
+            scanFields.push_back(std::make_pair("mmio_base", quote(r9HexString(resolvedMmioBase, 8u))));
+        }
+        return r9EmitEnvelope(out, cmd, 0, 0, "", scanFields);
     }
 
     const core::R84PchSmbusTransferResult res =
@@ -1192,7 +1211,7 @@ int handlePchSmb(const std::vector<std::string> &args,
             : ctrl.writeTransfer(proto, static_cast<std::uint8_t>(addr), static_cast<std::uint8_t>(regCmd),
                                  static_cast<int>(count), static_cast<std::uint16_t>(value));
     if (res.error != 0) {
-        return emitOpError(out, cmd, res.error, res.statusText, {
+        Fields errFields = {
             {"subcommand", quote("pchsmb")},
             {"op", quote(op)},
             {"bus", quote(resolvedBus)},
@@ -1201,9 +1220,13 @@ int handlePchSmb(const std::vector<std::string> &args,
             {"status_text", quote(res.statusText)},
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(true)}
-        });
+        };
+        if (resolvedUseMmio) {
+            errFields.push_back(std::make_pair("mmio_base", quote(r9HexString(resolvedMmioBase, 8u))));
+        }
+        return emitOpError(out, cmd, res.error, res.statusText, errFields);
     }
-    return r9EmitEnvelope(out, cmd, 0, 0, "", {
+    Fields okFields = {
         {"subcommand", quote("pchsmb")},
         {"op", quote(op)},
         {"bus", quote(resolvedBus)},
@@ -1218,7 +1241,11 @@ int handlePchSmb(const std::vector<std::string> &args,
         {"status_text", quote(res.statusText)},
         {"offline", boolean(false)},
         {"hardware_accessed", boolean(true)}
-    });
+    };
+    if (resolvedUseMmio) {
+        okFields.push_back(std::make_pair("mmio_base", quote(r9HexString(resolvedMmioBase, 8u))));
+    }
+    return r9EmitEnvelope(out, cmd, 0, 0, "", okFields);
 }
 
 int handleNctSio(const std::vector<std::string> &args,
@@ -1668,7 +1695,23 @@ int handlePeci(const std::vector<std::string> &args,
         int tempC = 0;
         unsigned shots = 0u;
         const int rc = ctrl.getTempC(static_cast<std::uint8_t>(addr), tempC, &shots);
-        if (rc != 0) return emitOpError(out, cmd, rc, r9ErrnoMessage(rc));
+        if (rc != 0) {
+            std::uint8_t fcsRaw = 0u;
+            (void)peciTx.readFcsStatus(fcsRaw);
+            const std::string detail =
+                (rc == -ETIMEDOUT) ? "PECI GetTemp timed out waiting for manual command completion"
+                : (rc == -ENODEV) ? "PECI GetTemp failed: no valid PECI temperature response"
+                                  : ("PECI GetTemp failed: " + r9ErrnoMessage(rc));
+            return emitOpError(out, cmd, rc, detail, {
+                {"subcommand", quote("peci")},
+                {"op", quote("get-temp")},
+                {"addr", quote(r9HexString(addr, 1u))},
+                {"fcs_status", quote(r9HexString(fcsRaw, 1u))},
+                {"shots_executed", number(static_cast<double>(shots))},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(true)}
+            });
+        }
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("peci")}, {"op", quote("get-temp")},
             {"addr", quote(r9HexString(addr, 1u))},
@@ -1703,18 +1746,48 @@ int handlePeci(const std::vector<std::string> &args,
                          : ctrl.customWrite(static_cast<std::uint8_t>(addr),
                                             static_cast<std::uint8_t>(peciCmd), wrData,
                                             explicitWrLen, static_cast<std::uint8_t>(rdLen));
-    if (r.error != 0) return emitOpError(out, cmd, r.error, r9ErrnoMessage(r.error));
-    return r9EmitEnvelope(out, cmd, 0, 0, "", {
+    const char *ccText = core::R84PeciController::decodeCompletionCode(r.completionCode);
+    if (r.error != 0) {
+        std::string errMsg;
+        if (r.error == -ETIMEDOUT && r.shotsExecuted == 0u) {
+            errMsg = "PECI command timed out waiting for SIO manual command completion";
+        } else if (core::R84PeciController::hasFcsError(r.fcsStatus)) {
+            errMsg = "PECI command failed: FCS error (" + r9HexString(r.fcsStatus, 1u) +
+                     "), CC=" + r9HexString(r.completionCode, 1u) + " (" + ccText + ")";
+        } else {
+            errMsg = "PECI command failed: CC=" + r9HexString(r.completionCode, 1u) +
+                     " (" + ccText + ")";
+        }
+        return emitOpError(out, cmd, r.error, errMsg, {
+            {"subcommand", quote("peci")}, {"op", quote(op)},
+            {"addr", quote(r9HexString(addr, 1u))},
+            {"completion_code", quote(r9HexString(r.completionCode, 1u))},
+            {"completion_text", quote(ccText)},
+            {"eax", quote(r9HexString(r.eax, 4u))},
+            {"edx", quote(r9HexString(r.edx, 4u))},
+            {"fcs_status", quote(r9HexString(r.fcsStatus, 1u))},
+            {"shots_executed", number(static_cast<double>(r.shotsExecuted))},
+            {"offline", boolean(false)}, {"hardware_accessed", boolean(true)}
+        });
+    }
+    Fields okFields = {
         {"subcommand", quote("peci")}, {"op", quote(op)},
         {"addr", quote(r9HexString(addr, 1u))},
         {"completion_code", quote(r9HexString(r.completionCode, 1u))},
-        {"completion_text", quote(core::R84PeciController::decodeCompletionCode(r.completionCode))},
+        {"completion_text", quote(ccText)},
         {"eax", quote(r9HexString(r.eax, 4u))},
         {"edx", quote(r9HexString(r.edx, 4u))},
         {"fcs_status", quote(r9HexString(r.fcsStatus, 1u))},
         {"shots_executed", number(static_cast<double>(r.shotsExecuted))},
         {"offline", boolean(false)}, {"hardware_accessed", boolean(true)}
-    });
+    };
+    if (op == "get-dib") {
+        const std::uint8_t dibDomains = static_cast<std::uint8_t>(r.eax & 0xFFu);
+        const std::uint8_t dibRevision = static_cast<std::uint8_t>((r.eax >> 8u) & 0xFFu);
+        okFields.push_back(std::make_pair("dib_domains", number(static_cast<double>(dibDomains))));
+        okFields.push_back(std::make_pair("dib_revision", quote(r9HexString(dibRevision, 1u))));
+    }
+    return r9EmitEnvelope(out, cmd, 0, 0, "", okFields);
 }
 
 int handleSbRmi(const std::vector<std::string> &args,
@@ -1812,6 +1885,22 @@ int handleSbRmi(const std::vector<std::string> &args,
     core::R9LiveTransportBundle bundle;
     const int acqRc = hw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, cmd, acqRc, err);
+
+    std::string cpuVendor;
+    const int amdRc = core::r9RequireAmdLiveHost(bundle, &cpuVendor);
+    if (amdRc != 0) {
+        return emitOpError(
+            out, cmd, amdRc,
+            "AMD-only command refused on non-AMD host (" +
+                (cpuVendor.empty() ? std::string("unknown") : cpuVendor) + ")",
+            {
+                {"subcommand", quote("sbrmi")},
+                {"op", quote(op)},
+                {"cpu_vendor", quote(cpuVendor)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            });
+    }
 
     core::R84SioLowLevelTransport sio(*bundle.lowLevel);
     int rc = sio.initialize();
@@ -2130,7 +2219,13 @@ int handleFivr(const std::vector<std::string> &args,
     core::R84FivrVTargetsController ctrl(*bundle.ec);
     if (op == "apply") {
         const int rc = ctrl.applyDomainTarget(domain, targetMv, opts.hasFlag("--reset-reg"));
-        if (rc != 0) return emitOpError(out, cmd, rc, r9ErrnoMessage(rc));
+        if (rc != 0) {
+            const std::string detail =
+                (rc == -ENODEV)
+                    ? "FIVR VTargets EC hardware not populated (all 13 Bank-3 ADC channels read 0xFFFF)"
+                    : r9ErrnoMessage(rc);
+            return emitOpError(out, cmd, rc, detail);
+        }
         const std::uint16_t word = core::R84FivrVTargetsController::encodeVoltageWord(targetMv);
         return r9EmitEnvelope(out, cmd, 0, 0, "", {
             {"subcommand", quote("fivr")}, {"op", quote("apply")},
@@ -2143,7 +2238,13 @@ int handleFivr(const std::vector<std::string> &args,
     }
 
     const core::R84FivrSnapshot snap = ctrl.refresh();
-    if (snap.error != 0) return emitOpError(out, cmd, snap.error, r9ErrnoMessage(snap.error));
+    if (snap.error != 0) {
+        const std::string detail =
+            (snap.error == -ENODEV)
+                ? "FIVR VTargets EC hardware not populated (all 13 Bank-3 ADC channels read 0xFFFF)"
+                : r9ErrnoMessage(snap.error);
+        return emitOpError(out, cmd, snap.error, detail);
+    }
     const auto &doms = core::R84FivrVTargetsController::domainNames();
     const auto &adcs = core::R84FivrVTargetsController::adcChannelSpecs();
     std::vector<std::string> domArr, adcArr;
@@ -2417,6 +2518,7 @@ int handleLegacyVrm(const std::vector<std::string> &args,
         return emitUsageError(out, cmd, err);
     }
 
+    const bool hasExplicitIoBase = opts.hasValue("--io-base");
     std::uint64_t ioBase = core::R8MbSmbConfig::DefaultIoBase;
     std::uint64_t addr = core::R84ZenithSocVrmController::kEcSmbusAddr;
     std::uint64_t page = 0u, index = 0u, val = 0u;
@@ -2440,8 +2542,17 @@ int handleLegacyVrm(const std::vector<std::string> &args,
     if (acqRc != 0) return emitOpError(out, cmd, acqRc, err);
 
     if (mode == "ir3520-pch") {
+        if (!hasExplicitIoBase) {
+            (void)core::ensureMbSmb(bundle);
+        }
+        const std::uint16_t resolvedIoBase =
+            (!hasExplicitIoBase && bundle.mbSmbConcrete)
+                ? (bundle.mbSmbConcrete->config().accessMode == core::R8MbSmbAccessMode::Mmio
+                       ? static_cast<std::uint16_t>(0u)
+                       : bundle.mbSmbConcrete->config().ioBase)
+                : static_cast<std::uint16_t>(ioBase);
         LivePchSmbusAdapter pchAdapter(*bundle.lowLevel, *bundle.mbSmbConcrete,
-                                       static_cast<std::uint16_t>(ioBase));
+                                       resolvedIoBase);
         core::R84Ir3520PchController ctrl(pchAdapter, *bundle.clock);
         if (op == "gate") {
             std::string gateMsg;

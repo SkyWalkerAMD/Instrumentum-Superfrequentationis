@@ -413,6 +413,7 @@ const std::array<const char *, 8> &r8NvlPressureSensorNames();
 const std::array<std::uint8_t, 8> &r8NvlPressureEcOffsets();
 const std::array<R8PressureRefLine, 5> &r8NvlPressureRefLines();
 const std::array<R8PressureGradientStop, 5> &r8NvlPressureGradientStops(R8PanelPolicy policy = R8PanelPolicy::SafeHardwareWrite);
+bool r8NvlPressureIsUnpopulatedSentinel(const std::uint8_t raw[8]);
 
 struct R8NvlPressureFrame {
     std::array<int, 8> barValues{{0, 0, 0, 0, 0, 0, 0, 0}};

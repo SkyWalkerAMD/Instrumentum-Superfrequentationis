@@ -26,6 +26,14 @@
 using namespace octool::core;
 using namespace octool::cli;
 
+namespace octool { namespace cli {
+int runR9D01CommandWithDmiBoard(const std::vector<std::string> &args,
+                                std::ostream &out,
+                                const BackendFactory &factory,
+                                bool overrideDmiBoard,
+                                const std::string &dmiBoardOverride);
+} } // namespace octool::cli
+
 namespace {
 
 // ---------------------------------------------------------------------------
@@ -42,6 +50,11 @@ public:
     bool enablePciMock = false;
     std::uint32_t pciHostId = 0x00000000u;     // PCI 0:0.0
     std::uint32_t pciFchSmbId = 0x00000000u;   // PCI 0:20.0 (0:0x14.0)
+    bool enablePchSmbPciMock = false;
+    std::uint32_t pciPchSmbId = 0x7aa38086u;    // PCI 0:1f.4 +0x00 (W790 8086:7aa3)
+    std::uint32_t pciPchSmbCmd = 0x00000003u;   // PCI 0:1f.4 +0x04
+    std::uint32_t pciPchSmbClass = 0x0c050011u; // PCI 0:1f.4 +0x08 (class 0x0c05)
+    std::uint32_t pciPchSmbBar4 = 0x00000781u;  // PCI 0:1f.4 +0x20 (BAR4 I/O 0x0780)
     bool enableAmdFchSmb = false;
 
     // EC RAM: key = (bank << 8) | offset
@@ -84,9 +97,11 @@ public:
     unsigned ioOps = 0;
     unsigned memOps = 0;
     unsigned pciOps = 0;
+    unsigned pchSmbPciReads = 0;
     unsigned intelMbSmbIoOps = 0;
     unsigned amdFchSmbIoOps = 0;
     bool mockAmdCpu = false;
+    bool mockHygonCpu = false;
     bool mockIntelCpu = false;
     unsigned cpuidOps = 0;
 
@@ -121,6 +136,11 @@ public:
                 r.words[1] = 0x68747541u; // "Auth"
                 r.words[3] = 0x69746e65u; // "enti"
                 r.words[2] = 0x444d4163u; // "cAMD"
+            } else if (mockHygonCpu) {
+                r.words[0] = 0x10u;
+                r.words[1] = 0x6f677948u; // "Hygo"
+                r.words[3] = 0x6e65476eu; // "nGen"
+                r.words[2] = 0x656e6975u; // "uine"
             } else if (mockIntelCpu) {
                 r.words[0] = 0x20u;
                 r.words[1] = 0x756e6547u; // "Genu"
@@ -153,6 +173,16 @@ public:
             }
             if (!req.write && req.bus == 0u && req.device == 0x14u && req.function == 0u && req.address == 0x00u) {
                 rep.value = pciFchSmbId;
+                return rep;
+            }
+            if (!req.write && enablePchSmbPciMock &&
+                req.bus == 0u && req.device == 0x1fu && req.function == 4u) {
+                ++pchSmbPciReads;
+                if (req.address == 0x00u) { rep.value = pciPchSmbId; return rep; }
+                if (req.address == 0x04u) { rep.value = pciPchSmbCmd; return rep; }
+                if (req.address == 0x08u) { rep.value = pciPchSmbClass; return rep; }
+                if (req.address == 0x20u) { rep.value = pciPchSmbBar4; return rep; }
+                rep.value = 0u;
                 return rep;
             }
             rep.value = 0xffffffffULL;
@@ -619,6 +649,31 @@ struct BorrowedBackend final : public HardwareBackend {
     Backend backend(Space s) const override { return inner.backend(s); }
 };
 
+std::string runCmdWithDmi(D01MockHardwareBackend &hw,
+                          const std::vector<std::string> &args,
+                          int expectedExit,
+                          const std::string &dmiBoard,
+                          unsigned *factoryCallsOut = nullptr) {
+    unsigned calls = 0;
+    std::ostringstream out;
+    const int rc = runR9D01CommandWithDmiBoard(
+        args, out,
+        [&]() -> std::unique_ptr<HardwareBackend> {
+            ++calls;
+            return std::unique_ptr<HardwareBackend>(new BorrowedBackend(hw));
+        },
+        true, dmiBoard);
+    if (factoryCallsOut) *factoryCallsOut = calls;
+    if (rc != expectedExit) {
+        std::cerr << "Command failed (dmi='" << dmiBoard << "'): "
+                  << (args.empty() ? "<empty>" : args[0])
+                  << " expected exit=" << expectedExit << " got=" << rc
+                  << "\nOutput: " << out.str() << '\n';
+    }
+    assert(rc == expectedExit);
+    return out.str();
+}
+
 std::string runCmd(D01MockHardwareBackend &hw,
                    const std::vector<std::string> &args,
                    int expectedExit,
@@ -981,12 +1036,12 @@ void testLiveMountCompassAndForceSensor() {
         assert(fsSpec.find("\"menu_visible\":true") != std::string::npos);
     }
 
-    // Live Mount Compass 8-zone EC bank 2 (0x0b..0x12)
+    // Live Mount Compass 8-zone EC bank 2 (0x0b..0x12) with empty DMI (mock isolation on Linux CI)
     for (std::uint8_t i = 0; i < 8u; ++i) {
         hw.ecRam[D01MockHardwareBackend::ecKey(2, static_cast<std::uint8_t>(0x0bu + i))] =
             static_cast<std::uint8_t>(20u + i * 10u);
     }
-    const std::string mcPoll = runCmd(hw, {"r9-mount-compass", "poll"}, 0);
+    const std::string mcPoll = runCmdWithDmi(hw, {"r9-mount-compass", "poll"}, 0, "");
     assert(mcPoll.find("\"Inner_NW\"") != std::string::npos);
     assert(mcPoll.find("\"Outer_SE\"") != std::string::npos);
     assert(mcPoll.find("\"display_percent\":90") != std::string::npos);
@@ -1009,16 +1064,16 @@ void testLiveMountCompassAndForceSensor() {
     }
     hw.ecRam[D01MockHardwareBackend::ecKey(1, 0xa0u)] = 1u; // Blinking
 
-    const std::string fsPoll = runCmd(hw, {"r9-force-sensor", "poll"}, 0);
+    const std::string fsPoll = runCmdWithDmi(hw, {"r9-force-sensor", "poll"}, 0, "");
     assert(fsPoll.find("\"NW\"") != std::string::npos);
     assert(fsPoll.find("\"led_mode\":1") != std::string::npos);
 
-    const std::string ledGet = runCmd(hw, {"r9-force-sensor", "led-get"}, 0);
+    const std::string ledGet = runCmdWithDmi(hw, {"r9-force-sensor", "led-get"}, 0, "");
     assert(ledGet.find("\"led_mode\":1") != std::string::npos);
     assert(ledGet.find("Blinking") != std::string::npos);
 
-    const std::string ledSet = runCmd(
-        hw, {"r9-force-sensor", "led-set", "--mode", "brightness", "--apply"}, 0);
+    const std::string ledSet = runCmdWithDmi(
+        hw, {"r9-force-sensor", "led-set", "--mode", "brightness", "--apply"}, 0, "");
     assert(ledSet.find("\"readback_mode\":2") != std::string::npos);
     assert(hw.ecRam[D01MockHardwareBackend::ecKey(1, 0xa0u)] == 2u);
 
@@ -1486,12 +1541,12 @@ void testIntelOnlyAmdGuards() {
         for (std::uint8_t off = 0x0bu; off <= 0x12u; ++off) {
             hw.ecRam[D01MockHardwareBackend::ecKey(2, off)] = 42u;
         }
-        const std::string mcOut = runCmd(hw, {"r9-mount-compass", "poll"}, 0);
+        const std::string mcOut = runCmdWithDmi(hw, {"r9-mount-compass", "poll"}, 0, "");
         assert(mcOut.find("\"ok\":true") != std::string::npos);
 
         hw.ecRam[D01MockHardwareBackend::ecKey(3, 0x00u)] = 0x03u;
         hw.ecRam[D01MockHardwareBackend::ecKey(3, 0x01u)] = 0x40u;
-        const std::string fsOut = runCmd(hw, {"r9-force-sensor", "poll"}, 0);
+        const std::string fsOut = runCmdWithDmi(hw, {"r9-force-sensor", "poll"}, 0, "");
         assert(fsOut.find("\"ok\":true") != std::string::npos);
 
         hw.ecSmbWords[D01MockHardwareBackend::ecSmbKey(0, 0x42, 0, 0x5f)] = 0x0200u;
@@ -1515,6 +1570,259 @@ void testIntelOnlyAmdGuards() {
     std::remove(vroPath.c_str());
 }
 
+// ---------------------------------------------------------------------------
+// Test 6: Force Sensor & Mount Compass 0xFF Sentinel + DMI Baseboard Gate
+// ---------------------------------------------------------------------------
+void testMountCompassAndForceSensorSentinelsAndDmiGate() {
+    D01MockHardwareBackend hw;
+    for (std::uint8_t i = 0; i < 8u; ++i) {
+        hw.ecRam[D01MockHardwareBackend::ecKey(2, static_cast<std::uint8_t>(0x0bu + i))] =
+            static_cast<std::uint8_t>(15u + i * 15u); // last zone = 120!
+    }
+    const std::uint8_t msbOffsets[4] = {0x00u, 0x02u, 0x0cu, 0x26u};
+    for (std::size_t i = 0; i < 4u; ++i) {
+        const std::uint16_t raw = static_cast<std::uint16_t>(800u + i * 10u);
+        hw.ecRam[D01MockHardwareBackend::ecKey(3, msbOffsets[i])] =
+            static_cast<std::uint8_t>((raw >> 8) & 0xffu);
+        hw.ecRam[D01MockHardwareBackend::ecKey(3, static_cast<std::uint8_t>(msbOffsets[i] + 1u))] =
+            static_cast<std::uint8_t>(raw & 0xffu);
+    }
+    hw.ecRam[D01MockHardwareBackend::ecKey(1, 0xa0u)] = 1u;
+
+    // 1. Unsupported board ("Pro WS W790-ACE"): fail closed -ENODEV with ZERO EC I/O!
+    const std::vector<std::vector<std::string>> dmiGatedCmds = {
+        {"r9-mount-compass", "poll"},
+        {"r9-force-sensor", "poll"},
+        {"r9-force-sensor", "poll", "--edition", "linux-r8"},
+        {"r9-force-sensor", "led-get"},
+        {"r9-force-sensor", "led-set", "--mode", "2", "--apply"}
+    };
+    for (std::size_t i = 0; i < dmiGatedCmds.size(); ++i) {
+        hw.ioOps = 0u;
+        const std::string out = runCmdWithDmi(hw, dmiGatedCmds[i], 3, "Pro WS W790-ACE");
+        assert(out.find("\"ok\":false") != std::string::npos);
+        assert(out.find("\"error\":-19") != std::string::npos);
+        assert(out.find("\"hardware_accessed\":false") != std::string::npos);
+        assert(out.find("\"baseboard_product\":\"Pro WS W790-ACE\"") != std::string::npos);
+        assert(hw.ioOps == 0u); // ZERO EC I/O!
+    }
+    assert(hw.ecRam[D01MockHardwareBackend::ecKey(1, 0xa0u)] == 1u);
+
+    // 2. Supported board for Mount Compass ("ROG MAXIMUS Z990 APEX"):
+    //    mount-compass poll succeeds (value 120 accepted!), legacy force-sensor rejected!
+    {
+        hw.ioOps = 0u;
+        const std::string okMc = runCmdWithDmi(hw, {"r9-mount-compass", "poll"}, 0, "ROG MAXIMUS Z990 APEX");
+        assert(okMc.find("\"display_percent\":120") != std::string::npos);
+        assert(hw.ioOps > 0u);
+
+        hw.ioOps = 0u;
+        const std::string okR8Fs = runCmdWithDmi(
+            hw, {"r9-force-sensor", "poll", "--edition", "linux-r8"}, 0, "ROG MAXIMUS Z990 APEX");
+        assert(okR8Fs.find("\"ok\":true") != std::string::npos);
+        assert(hw.ioOps > 0u);
+
+        hw.ioOps = 0u;
+        const std::string denyLegacy = runCmdWithDmi(
+            hw, {"r9-force-sensor", "poll"}, 3, "ROG MAXIMUS Z990 APEX");
+        assert(denyLegacy.find("\"error\":-19") != std::string::npos);
+        assert(hw.ioOps == 0u);
+    }
+
+    // 3. Supported board for legacy Force Sensor ("ROG EDITION 20"):
+    //    force-sensor poll/led-get/led-set succeed; mount-compass rejected with 0 EC I/O!
+    {
+        hw.ioOps = 0u;
+        const std::string okFs = runCmdWithDmi(hw, {"r9-force-sensor", "poll"}, 0, "ROG EDITION 20");
+        assert(okFs.find("\"ok\":true") != std::string::npos);
+        assert(hw.ioOps > 0u);
+
+        const std::string okGet = runCmdWithDmi(hw, {"r9-force-sensor", "led-get"}, 0, "ROG EDITION 20");
+        assert(okGet.find("\"led_mode\":1") != std::string::npos);
+
+        const std::string okSet = runCmdWithDmi(
+            hw, {"r9-force-sensor", "led-set", "--mode", "2", "--apply"}, 0, "ROG EDITION 20");
+        assert(okSet.find("\"readback_mode\":2") != std::string::npos);
+
+        hw.ioOps = 0u;
+        const std::string denyMc = runCmdWithDmi(hw, {"r9-mount-compass", "poll"}, 3, "ROG EDITION 20");
+        assert(denyMc.find("\"error\":-19") != std::string::npos);
+        assert(hw.ioOps == 0u);
+    }
+
+    // 4. Mount Compass unpopulated Bank-2 all-0xFF sentinel -> -ENODEV even on Z990 APEX / empty DMI!
+    for (std::uint8_t i = 0; i < 8u; ++i) {
+        hw.ecRam[D01MockHardwareBackend::ecKey(2, static_cast<std::uint8_t>(0x0bu + i))] = 0xFFu;
+    }
+    const std::string sentEmpty = runCmdWithDmi(hw, {"r9-mount-compass", "poll"}, 3, "");
+    assert(sentEmpty.find("\"error\":-19") != std::string::npos);
+    assert(sentEmpty.find("\"stale\":true") != std::string::npos);
+    const std::string sentZ990 = runCmdWithDmi(hw, {"r9-mount-compass", "poll"}, 3, "ROG MAXIMUS Z990 APEX");
+    assert(sentZ990.find("\"error\":-19") != std::string::npos);
+
+    // 5. Force Sensor unpopulated Bank-3 all-0xFFFF & Bank-2 all-0xFF sentinels -> -ENODEV!
+    for (std::size_t i = 0; i < 4u; ++i) {
+        hw.ecRam[D01MockHardwareBackend::ecKey(3, msbOffsets[i])] = 0xFFu;
+        hw.ecRam[D01MockHardwareBackend::ecKey(3, static_cast<std::uint8_t>(msbOffsets[i] + 1u))] = 0xFFu;
+    }
+    const std::string fsSent4 = runCmdWithDmi(hw, {"r9-force-sensor", "poll"}, 3, "ROG EDITION 20");
+    assert(fsSent4.find("\"error\":-19") != std::string::npos);
+    const std::string fsSent8 = runCmdWithDmi(
+        hw, {"r9-force-sensor", "poll", "--edition", "linux-r8"}, 3, "ROG MAXIMUS Z990 APEX");
+    assert(fsSent8.find("\"error\":-19") != std::string::npos);
+}
+
+// ---------------------------------------------------------------------------
+// Test 7: Symmetric AMD-Only Live -ENODEV Guards on GenuineIntel (D01)
+// ---------------------------------------------------------------------------
+void testAmdOnlyIntelGuards() {
+    // 1. GenuineIntel host: ALL AMD-only live commands fail -ENODEV (-19) with ZERO HW ops
+    {
+        D01MockHardwareBackend hw;
+        hw.mockIntelCpu = true;
+        hw.enablePciMock = true;
+        hw.pciHostId = 0xa7008086u;
+        hw.mbSmbPresent.insert(0xA0u);
+        hw.mbSmbPresent.insert(0xE0u);
+        seedTr5Vrm(hw, 0x84u);
+        seedTr5Vrm(hw, 0x90u);
+
+        const std::vector<std::vector<std::string>> amdOnlyLiveCmds = {
+            {"r9-gpt-mb", "probe"},
+            {"r9-gpt-mb", "refresh"},
+            {"r9-gpt-mb", "apply-voltages", "--vcore", "1200", "--apply"},
+            {"r9-gpt-mb", "apply-ocp", "--vcore-ocp", "200", "--apply"},
+            {"r9-gpt-mb", "apply-vlimits", "--vmax", "1600", "--apply"},
+            {"r9-am5-tuners", "refresh"},
+            {"r9-am5-tuners", "apply", "--d5-a-test", "10", "--apply"},
+            {"r9-tr5-vrm0", "init"},
+            {"r9-tr5-vrm0", "refresh"},
+            {"r9-tr5-vrm0", "apply-rail", "--rail", "vcore", "--freq-khz", "500", "--apply"},
+            {"r9-tr5-vrm1", "init"},
+            {"r9-tr5-vrm1", "refresh"},
+            {"r9-tr5-vrm1", "apply-rail", "--rail", "vsoc", "--freq-khz", "500", "--apply"},
+            {"r9-dram-rgb", "probe", "--bus", "amd"},
+            {"r9-dram-rgb", "probe", "--bus", "amd-fch-smb"},
+            {"r9-dram-rgb", "apply", "--bus", "amd", "--r", "10", "--g", "20", "--b", "30", "--apply"},
+            {"r9-dram-rgb", "dark", "--bus", "amd-fch-smb", "--apply"}
+        };
+
+        for (std::size_t i = 0; i < amdOnlyLiveCmds.size(); ++i) {
+            hw.ioOps = 0u;
+            hw.memOps = 0u;
+            hw.pciOps = 0u;
+            hw.cpuidOps = 0u;
+            unsigned calls = 0u;
+            const std::string out = runCmd(hw, amdOnlyLiveCmds[i], 3, &calls);
+            assert(calls == 1u);
+            assert(out.find("\"ok\":false") != std::string::npos);
+            assert(out.find("\"error\":-19") != std::string::npos);
+            assert(out.find("\"hardware_accessed\":false") != std::string::npos);
+            assert(out.find("\"cpu_vendor\":\"GenuineIntel\"") != std::string::npos);
+            assert(hw.cpuidOps >= 1u);
+            assert(hw.ioOps == 0u);
+            assert(hw.memOps == 0u);
+            assert(hw.pciOps == 0u);
+        }
+
+        // Offline meta & --capture stay 100% allowed on GenuineIntel (ZERO factory calls!)
+        unsigned calls = 99u;
+        const std::string metaOut = runCmd(hw, {"r9-am5-tuners", "meta"}, 0, &calls);
+        assert(calls == 0u);
+        assert(metaOut.find("\"field_count\":11") != std::string::npos);
+
+        const std::string gptCap = makeTempPath("intel_guard_gpt_cap.json");
+        writeTextFile(
+            gptCap,
+            "{\"schema\":1,\"board\":\"gpt\",\"pci_vendor\":4130,\"action\":\"gpt-mb-refresh\",\"inputs\":{"
+            "\"strix_halo\":true,\"policy\":\"safe\","
+            "\"vrm2825\":{\"p0_5f\":512,\"p0_21\":240},\"ec_0x28\":{\"cmd_01\":133}}}\n");
+        calls = 99u;
+        const std::string capOut = runCmd(hw, {"r9-gpt-mb", "refresh", "--capture", gptCap}, 0, &calls);
+        assert(calls == 0u);
+        assert(capOut.find("\"offline\":true") != std::string::npos);
+        std::remove(gptCap.c_str());
+
+        // Intel DRAM RGB (--bus auto & --bus mbsmb) STILL works 100% on GenuineIntel!
+        const std::string intelAuto = runCmd(hw, {"r9-dram-rgb", "probe"}, 0);
+        assert(intelAuto.find("\"bus\":\"mbsmb\"") != std::string::npos);
+        assert(intelAuto.find("\"rgb_addr\":\"0xe0\"") != std::string::npos);
+        const std::string intelMb = runCmd(hw, {"r9-dram-rgb", "probe", "--bus", "mbsmb"}, 0);
+        assert(intelMb.find("\"bus\":\"mbsmb\"") != std::string::npos);
+    }
+
+    // 2. HygonGenuine host: AMD-only commands are allowed (symmetric with r8RequireAmdCpu)
+    {
+        D01MockHardwareBackend hw;
+        hw.mockHygonCpu = true;
+        hw.ecSmbStrictPresence = true;
+        hw.ecSmbPresent.insert(0x42u);
+        hw.ecSmbPresent.insert(0x84u);
+        seedTr5Vrm(hw, 0x84u);
+        const std::string gptProbe = runCmd(hw, {"r9-gpt-mb", "probe"}, 0);
+        assert(gptProbe.find("\"present\":true") != std::string::npos);
+        const std::string tr5Init = runCmd(hw, {"r9-tr5-vrm0", "init"}, 0);
+        assert(tr5Init.find("\"calibrated\":true") != std::string::npos);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Test 8: DRAM RGB ensureMbSmb() Dynamic BAR4 Discovery + Explicit Override
+// ---------------------------------------------------------------------------
+void testDramRgbEnsureMbSmbDiscoveryAndExplicitOverride() {
+    // 1. W790 PCH SMBus PCI 0:1f.4 = 8086:7aa3 class 0x0c05 BAR4 0x0781 ->
+    //    auto & explicit --bus mbsmb discover 0x0780 via ensureMbSmb()!
+    {
+        D01MockHardwareBackend hw;
+        hw.mockIntelCpu = true;
+        hw.enablePciMock = true;
+        hw.pciHostId = 0x09a28086u; // SPR-WS host bridge
+        hw.enablePchSmbPciMock = true;
+        hw.pciPchSmbId = 0x7aa38086u;
+        hw.pciPchSmbCmd = 0x00000003u;
+        hw.pciPchSmbClass = 0x0c050011u;
+        hw.pciPchSmbBar4 = 0x00000781u;
+        hw.smbusIoBase = 0x0780u;
+        hw.mbSmbPresent.insert(0xA0u);
+        hw.mbSmbPresent.insert(0xE0u);
+
+        const std::string autoOut = runCmd(hw, {"r9-dram-rgb", "probe"}, 0);
+        assert(autoOut.find("\"bus\":\"mbsmb\"") != std::string::npos);
+        assert(autoOut.find("\"slot_count\":1") != std::string::npos);
+        assert(autoOut.find("\"rgb_addr\":\"0xe0\"") != std::string::npos);
+        assert(hw.pchSmbPciReads >= 1u);
+        assert(hw.intelMbSmbIoOps > 0u);
+
+        hw.pchSmbPciReads = 0u;
+        hw.intelMbSmbIoOps = 0u;
+        const std::string mbOut = runCmd(hw, {"r9-dram-rgb", "probe", "--bus", "mbsmb"}, 0);
+        assert(mbOut.find("\"bus\":\"mbsmb\"") != std::string::npos);
+        assert(mbOut.find("\"slot_count\":1") != std::string::npos);
+        assert(hw.pchSmbPciReads >= 1u);
+        assert(hw.intelMbSmbIoOps > 0u);
+    }
+
+    // 2. Explicit --smbus-io-base 0x0880 MUST override PCI BAR4 (0x0780) and skip ensureMbSmb()!
+    {
+        D01MockHardwareBackend hw;
+        hw.mockIntelCpu = true;
+        hw.enablePciMock = true;
+        hw.pciHostId = 0x09a28086u;
+        hw.enablePchSmbPciMock = true;
+        hw.pciPchSmbBar4 = 0x00000781u;
+        hw.smbusIoBase = 0x0880u;
+        hw.mbSmbPresent.insert(0xA2u);
+        hw.mbSmbPresent.insert(0xE2u);
+
+        const std::string ovrOut = runCmd(
+            hw, {"r9-dram-rgb", "probe", "--bus", "mbsmb", "--smbus-io-base", "0x0880"}, 0);
+        assert(ovrOut.find("\"bus\":\"mbsmb\"") != std::string::npos);
+        assert(ovrOut.find("\"rgb_addr\":\"0xe2\"") != std::string::npos);
+        assert(hw.pchSmbPciReads == 0u); // ensureMbSmb skipped when explicit base given!
+        assert(hw.intelMbSmbIoOps > 0u);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1530,6 +1838,9 @@ int main() {
     testLiveTr5Vrm0AndVrm1();
     testOfflineCapturesZeroFactory();
     testIntelOnlyAmdGuards();
+    testMountCompassAndForceSensorSentinelsAndDmiGate();
+    testAmdOnlyIntelGuards();
+    testDramRgbEnsureMbSmbDiscoveryAndExplicitOverride();
     // SA-09 regression: r9ErrnoMessage(INT_MIN) must not invoke signed negation UB.
     assert(!r9ErrnoMessage(std::numeric_limits<int>::min()).empty());
     assert(!r9ErrnoMessage(-EINVAL).empty());

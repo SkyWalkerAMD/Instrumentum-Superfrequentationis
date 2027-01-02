@@ -28,6 +28,12 @@ namespace octool { namespace cli {
 namespace {
 
 const char kCmdName[] = "r9-ddr5-mem";
+const char kRcdEcSmbusRefusal[] =
+    "DDR5 RCD is not wired to ASUS EC SMBus Port 1 (0xBC/0xBE are motherboard VRMs)";
+const char kSprServerI3cLockedDiagnostic[] =
+    "No DDR5 SPD/PMIC/RCD devices on PCH SMBus; on Xeon SPR-WS/EMR/GNR "
+    "(W790/Eagle Stream), RDIMM SPD/PMIC/RCD sit on CPU-internal I3C "
+    "controllers which are BIOS SAI-locked to the host OS after POST.";
 
 std::string trimAscii(const std::string &s) {
     const std::size_t b = s.find_first_not_of(" \t\r\n");
@@ -270,6 +276,44 @@ bool isAmdHostPlatform(const core::R9LiveTransportBundle &bundle) {
     return (idReg != 0xFFFFFFFFu && (vendor == 0x1022u || vendor == 0x1002u));
 }
 
+bool isIntelServerHedtPciId(std::uint32_t pciId) {
+    if (pciId == 0xFFFFFFFFu) return false;
+    const std::uint16_t vid = static_cast<std::uint16_t>(pciId & 0xFFFFu);
+    const std::uint16_t did = static_cast<std::uint16_t>((pciId >> 16u) & 0xFFFFu);
+    return (vid == 0x8086u && did >= 0x09A0u && did <= 0x09B0u);
+}
+
+bool hasLiveCpuidLeaf1(const core::R9LiveTransportBundle &bundle) {
+    if (!bundle.lowLevel) return false;
+    const core::CpuIdReply r1 = bundle.lowLevel->cpuid(0u, 0x00000001u, 0u);
+    return (r1.error == 0 && r1.words[0] != 0u);
+}
+
+bool isIntelSprEmrHost(const core::R9LiveTransportBundle &bundle,
+                       std::string *genDetailOut = nullptr) {
+    if (genDetailOut) genDetailOut->clear();
+    if (!hasLiveCpuidLeaf1(bundle)) return false;
+    return core::r9RequireIntelLiveGen(
+               bundle, core::kIntelGenSpr | core::kIntelGenEmr, genDetailOut) == 0;
+}
+
+bool isIntelSprEmrGnrServerHost(const core::R9LiveTransportBundle &bundle) {
+    if (!bundle.lowLevel) return false;
+    if (core::r9RequireIntelLiveHost(bundle) != 0) return false;
+    if (hasLiveCpuidLeaf1(bundle) &&
+        core::r9RequireIntelLiveGen(
+            bundle,
+            core::kIntelGenSpr | core::kIntelGenEmr | core::kIntelGenGnr) == 0) {
+        return true;
+    }
+    std::uint32_t idReg = 0u;
+    std::uint16_t vendor = 0xFFFFu;
+    if (readHostPciIdentity(bundle, idReg, vendor) == 0 && isIntelServerHedtPciId(idReg)) {
+        return true;
+    }
+    return false;
+}
+
 std::string serializeAmdUmcBankTimings(const core::AmdUmcBankTimings &b) {
     return object({
         {"bank", number(static_cast<double>(b.bank))},
@@ -456,6 +500,9 @@ int selectSmbusTransport(core::R9LiveTransportBundle &bundle,
             return selectAmdSmbusTransport(
                 bundle, true, explicitSmbusBase, probeAddr, smbusOut, resolvedBusOut, errOut);
         }
+        if (!explicitSmbusBase && !isMmio) {
+            (void)core::ensureMbSmb(bundle);
+        }
         smbusOut = bundle.mbSmb.get();
         resolvedBusOut = "mb-smb";
     } else if (busName == "amd") {
@@ -473,6 +520,9 @@ int selectSmbusTransport(core::R9LiveTransportBundle &bundle,
         return selectAmdSmbusTransport(
             bundle, false, explicitSmbusBase, probeAddr, smbusOut, resolvedBusOut, errOut);
     } else if (busName == "intel" || busName == "mb-smb") {
+        if (!explicitSmbusBase && !isMmio) {
+            (void)core::ensureMbSmb(bundle);
+        }
         smbusOut = bundle.mbSmb.get();
         resolvedBusOut = busName;
     } else if (busName == "ec-smbus") {
@@ -832,6 +882,10 @@ int handleSpdRead(const std::vector<std::string> &args,
         }
     }
 
+    if (useIntelPchSpd && !opts.hasValue("--smbus-base") && !opts.hasFlag("--mmio")) {
+        (void)core::ensureMbSmb(bundle);
+    }
+
     bool ecMuxReleasedEarly = false;
     std::vector<std::uint8_t> detectedAddrs;
     if (autoAddr) {
@@ -862,19 +916,35 @@ int handleSpdRead(const std::vector<std::string> &args,
         };
         detectedAddrs = probeCandidateAddresses(*probeBus, kSpdCandidates, 8u);
         if (detectedAddrs.empty()) {
-            return emitSubError(out, sub, 3, -ENXIO,
-                                "No DDR5 SPD devices responded on 0xA0..0xAE", {
+            const bool sprI3c = isIntelSprEmrGnrServerHost(bundle);
+            const std::string detail =
+                sprI3c
+                    ? (std::string("No DDR5 SPD devices responded on 0xA0..0xAE. ") +
+                       kSprServerI3cLockedDiagnostic)
+                    : std::string("No DDR5 SPD devices responded on 0xA0..0xAE");
+            Fields extra = {
                 {"bus", quote(resolvedBus)},
                 {"detected_addrs", array(std::vector<std::string>())}
-            });
+            };
+            if (sprI3c) {
+                extra.push_back(std::make_pair(std::string("diagnostic"), quote(kSprServerI3cLockedDiagnostic)));
+            }
+            return emitSubError(out, sub, 3, -ENXIO, detail, extra);
         }
         addr = detectedAddrs.front();
     }
 
     if (useIntelPchSpd) {
         core::IntelPchSmbusConfig pchCfg;
-        pchCfg.isMmio = opts.hasFlag("--mmio");
-        pchCfg.baseAddress = smbusBase;
+        if (!opts.hasValue("--smbus-base") && !opts.hasFlag("--mmio") && bundle.mbSmbConcrete) {
+            const core::R8MbSmbConfig &smbCfg = bundle.mbSmbConcrete->config();
+            pchCfg.isMmio = (smbCfg.accessMode == core::R8MbSmbAccessMode::Mmio);
+            pchCfg.baseAddress = pchCfg.isMmio ? smbCfg.mmioBase
+                                               : static_cast<std::uint64_t>(smbCfg.ioBase);
+        } else {
+            pchCfg.isMmio = opts.hasFlag("--mmio");
+            pchCfg.baseAddress = smbusBase;
+        }
         core::IntelPchSpd5118Transport spdBus(*bundle.lowLevel, pchCfg);
         rc = session.readFromTarget(spdBus, addr, &readRep);
         if (rc == 0 && opts.hasFlag("--check-wp")) {
@@ -1084,8 +1154,18 @@ int handleSpdWrite(const std::vector<std::string> &args,
     core::SpdWriteReport rep;
     if (useIntelPchSpd) {
         core::IntelPchSmbusConfig pchCfg;
-        pchCfg.isMmio = opts.hasFlag("--mmio");
-        pchCfg.baseAddress = smbusBase;
+        if (!opts.hasValue("--smbus-base") && !opts.hasFlag("--mmio")) {
+            (void)core::ensureMbSmb(bundle);
+        }
+        if (!opts.hasValue("--smbus-base") && !opts.hasFlag("--mmio") && bundle.mbSmbConcrete) {
+            const core::R8MbSmbConfig &smbCfg = bundle.mbSmbConcrete->config();
+            pchCfg.isMmio = (smbCfg.accessMode == core::R8MbSmbAccessMode::Mmio);
+            pchCfg.baseAddress = pchCfg.isMmio ? smbCfg.mmioBase
+                                               : static_cast<std::uint64_t>(smbCfg.ioBase);
+        } else {
+            pchCfg.isMmio = opts.hasFlag("--mmio");
+            pchCfg.baseAddress = smbusBase;
+        }
         core::IntelPchSpd5118Transport spdBus(*bundle.lowLevel, pchCfg);
         rep = session.writeToTarget(spdBus, addr, writeOpts);
     } else {
@@ -1329,11 +1409,20 @@ int handlePmicRead(const std::vector<std::string> &args,
         };
         targetAddrs = probeCandidateAddresses(*smbus, kPmicCandidates, 8u);
         if (targetAddrs.empty()) {
-            return emitSubError(out, sub, 3, -ENXIO,
-                                "No DDR5 PMIC devices responded on 0x90..0x9E", {
+            const bool sprI3c = isIntelSprEmrGnrServerHost(bundle);
+            const std::string detail =
+                sprI3c
+                    ? (std::string("No DDR5 PMIC devices responded on 0x90..0x9E. ") +
+                       kSprServerI3cLockedDiagnostic)
+                    : std::string("No DDR5 PMIC devices responded on 0x90..0x9E");
+            Fields extra = {
                 {"bus", quote(resolvedBus)},
                 {"detected_addrs", array(std::vector<std::string>())}
-            });
+            };
+            if (sprI3c) {
+                extra.push_back(std::make_pair(std::string("diagnostic"), quote(kSprServerI3cLockedDiagnostic)));
+            }
+            return emitSubError(out, sub, 3, -ENXIO, detail, extra);
         }
     }
 
@@ -1887,11 +1976,20 @@ int handlePmicRaw(const std::vector<std::string> &args,
         };
         detectedAddrs = probeCandidateAddresses(*smbus, kPmicCandidates, 8u);
         if (detectedAddrs.empty()) {
-            return emitSubError(out, sub, 3, -ENXIO,
-                                "No DDR5 PMIC devices responded on 0x90..0x9E", {
+            const bool sprI3c = isIntelSprEmrGnrServerHost(bundle);
+            const std::string detail =
+                sprI3c
+                    ? (std::string("No DDR5 PMIC devices responded on 0x90..0x9E. ") +
+                       kSprServerI3cLockedDiagnostic)
+                    : std::string("No DDR5 PMIC devices responded on 0x90..0x9E");
+            Fields extra = {
                 {"bus", quote(resolvedBus)},
                 {"detected_addrs", array(std::vector<std::string>())}
-            });
+            };
+            if (sprI3c) {
+                extra.push_back(std::make_pair(std::string("diagnostic"), quote(kSprServerI3cLockedDiagnostic)));
+            }
+            return emitSubError(out, sub, 3, -ENXIO, detail, extra);
         }
         addr = detectedAddrs.front();
     }
@@ -2062,14 +2160,18 @@ int handleCkdRead(const std::vector<std::string> &args,
                 {"registers", serializeCkdRegs(regs)}
             }));
         }
-        return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
+        Fields data = {
             {"subcommand", quote(sub)},
             {"mode", quote("discover")},
             {"hardware_accessed", boolean(true)},
             {"bus", quote(resolvedBus)},
             {"discovered_addrs", array(addrHex)},
             {"devices", array(devices)}
-        });
+        };
+        if (found.empty() && isIntelSprEmrGnrServerHost(bundle)) {
+            data.push_back(std::make_pair(std::string("diagnostic"), quote(kSprServerI3cLockedDiagnostic)));
+        }
+        return r9EmitEnvelope(out, kCmdName, 0, 0, "", data);
     }
 
     const std::uint8_t addr = static_cast<std::uint8_t>(addrVal);
@@ -2321,6 +2423,13 @@ int handleRcdRead(const std::vector<std::string> &args,
         return emitSubError(out, sub, 2, -EINVAL, err);
     }
 
+    if (busName == "ec-smbus") {
+        return emitSubError(out, sub, 3, -ENODEV, kRcdEcSmbusRefusal, {
+            {"bus", quote("ec-smbus")},
+            {"hardware_accessed", boolean(false)}
+        });
+    }
+
     R9CliLazyHardware hw(factory, cfg);
     core::R9LiveTransportBundle bundle;
     const int acqRc = hw.acquire(bundle, &err);
@@ -2339,7 +2448,8 @@ int handleRcdRead(const std::vector<std::string> &args,
     }
 
     if (opts.hasFlag("--discover")) {
-        const std::vector<std::uint8_t> found = core::discoverDdr5RcdAddresses(*smbus);
+        const std::vector<std::uint8_t> found =
+            core::discoverDdr5RcdAddresses(*smbus, core::S06ExecutionPolicy::SafeHardwareWrite);
         std::vector<std::string> addrHex;
         addrHex.reserve(found.size());
         for (std::size_t i = 0; i < found.size(); ++i) {
@@ -2352,6 +2462,9 @@ int handleRcdRead(const std::vector<std::string> &args,
             {"bus", quote(resolvedBus)},
             {"discovered_addrs", array(addrHex)}
         };
+        if (found.empty() && isIntelSprEmrGnrServerHost(bundle)) {
+            data.push_back(std::make_pair(std::string("diagnostic"), quote(kSprServerI3cLockedDiagnostic)));
+        }
         if (opts.hasFlag("--dump-text") && !found.empty()) {
             core::RcdPanelCoordinator coord;
             std::string dumpText;
@@ -2561,6 +2674,13 @@ int handleRcdWrite(const std::vector<std::string> &args,
         }
     }
 
+    if (busName == "ec-smbus") {
+        return emitSubError(out, sub, 3, -ENODEV, kRcdEcSmbusRefusal, {
+            {"bus", quote("ec-smbus")},
+            {"hardware_accessed", boolean(false)}
+        });
+    }
+
     R9CliLazyHardware hw(factory, cfg);
     core::R9LiveTransportBundle bundle;
     const int acqRc = hw.acquire(bundle, &err);
@@ -2686,6 +2806,13 @@ int handleRcdErrors(const std::vector<std::string> &args,
     std::uint64_t smbusBase = 0u;
     if (!parseTransportConfig(opts, busName, cfg, smbusBase, err)) {
         return emitSubError(out, sub, 2, -EINVAL, err);
+    }
+
+    if (busName == "ec-smbus") {
+        return emitSubError(out, sub, 3, -ENODEV, kRcdEcSmbusRefusal, {
+            {"bus", quote("ec-smbus")},
+            {"hardware_accessed", boolean(false)}
+        });
     }
 
     R9CliLazyHardware hw(factory, cfg);
@@ -2815,12 +2942,11 @@ int handleDimmFlex(const std::vector<std::string> &args,
         });
     }
 
-    const std::string genStr = opts.getString("--gen", "nvl");
-    core::DimmFlexGen gen = core::DimmFlexGen::NvlFlex3;
-    if (genStr == "adl") gen = core::DimmFlexGen::AdlFlex1;
-    else if (genStr == "arl") gen = core::DimmFlexGen::ArlFlex2;
-    else if (genStr == "nvl") gen = core::DimmFlexGen::NvlFlex3;
-    else return emitSubError(out, sub, 2, -EINVAL, "Invalid --gen (expected adl, arl, or nvl)");
+    const std::string genStr = opts.getString("--gen", "auto");
+    if (genStr != "auto" && genStr != "adl" && genStr != "arl" && genStr != "nvl") {
+        return emitSubError(out, sub, 2, -EINVAL,
+                            "Invalid --gen (expected auto, adl, arl, or nvl)");
+    }
 
     const std::string boardProduct = opts.getString("--board-product");
     bool enableVal = false;
@@ -2863,6 +2989,79 @@ int handleDimmFlex(const std::vector<std::string> &args,
         });
     }
 
+    static const std::uint32_t kDimmFlexAllowedGens =
+        core::kIntelGenAdlRpl | core::kIntelGenArl | core::kIntelGenNvl;
+    std::string genDetail;
+    const int genRc = core::r9RequireIntelLiveGen(bundle, kDimmFlexAllowedGens, &genDetail);
+    if (genRc != 0) {
+        const std::string detail = genDetail.empty()
+            ? std::string("DIMM Flex is only supported on Intel ADL/RPL, ARL, and NVL client platforms")
+            : ("DIMM Flex is only supported on Intel ADL/RPL, ARL, and NVL client platforms (detected " + genDetail + ")");
+        return emitSubError(out, sub, 3, genRc, detail, {
+            {"hardware_accessed", boolean(false)}
+        });
+    }
+
+    // Defense-in-depth PCI 00:00.0 guard: Intel Xeon / HEDT VT-d root devices (0x09A0..0x09B0)
+    // never support client DIMM Flex even if CPUID leaf 1 is unavailable.
+    if (bundle.lowLevel) {
+        std::uint32_t hostPciId = 0u;
+        std::uint16_t hostVendor = 0xFFFFu;
+        if (readHostPciIdentity(bundle, hostPciId, hostVendor) == 0 &&
+            isIntelServerHedtPciId(hostPciId)) {
+            return emitSubError(
+                out, sub, 3, -ENODEV,
+                "DIMM Flex is not supported on Intel Xeon/HEDT server platforms (PCI 00:00.0 " +
+                    r9HexString(hostPciId, 4u) + ")", {
+                    {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                    {"hardware_accessed", boolean(false)}
+                });
+        }
+    }
+
+    std::string resolvedGenStr = genStr;
+    core::DimmFlexGen gen = core::DimmFlexGen::NvlFlex3;
+    if (genStr == "auto") {
+        if (hasLiveCpuidLeaf1(bundle)) {
+            if (core::r9RequireIntelLiveGen(bundle, core::kIntelGenAdlRpl) == 0) {
+                resolvedGenStr = "adl";
+                gen = core::DimmFlexGen::AdlFlex1;
+            } else if (core::r9RequireIntelLiveGen(bundle, core::kIntelGenArl) == 0) {
+                resolvedGenStr = "arl";
+                gen = core::DimmFlexGen::ArlFlex2;
+            } else {
+                resolvedGenStr = "nvl";
+                gen = core::DimmFlexGen::NvlFlex3;
+            }
+        } else {
+            resolvedGenStr = "nvl";
+            gen = core::DimmFlexGen::NvlFlex3;
+        }
+    } else {
+        std::uint32_t wantMask = core::kIntelGenNvl;
+        if (genStr == "adl") {
+            gen = core::DimmFlexGen::AdlFlex1;
+            wantMask = core::kIntelGenAdlRpl;
+        } else if (genStr == "arl") {
+            gen = core::DimmFlexGen::ArlFlex2;
+            wantMask = core::kIntelGenArl;
+        } else {
+            gen = core::DimmFlexGen::NvlFlex3;
+            wantMask = core::kIntelGenNvl;
+        }
+        std::string perGenDetail;
+        const int perGenRc = core::r9RequireIntelLiveGen(bundle, wantMask, &perGenDetail);
+        if (perGenRc != 0) {
+            const std::string detail = perGenDetail.empty()
+                ? ("DIMM Flex --gen " + genStr + " does not match host Intel generation")
+                : ("DIMM Flex --gen " + genStr + " refused on host " + perGenDetail);
+            return emitSubError(out, sub, 3, perGenRc, detail, {
+                {"gen", quote(genStr)},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
+    }
+
     if (isWrite) {
         core::DimmFlexStatus cur;
         if (opts.hasValue("--l1") != opts.hasValue("--l2")) {
@@ -2893,7 +3092,7 @@ int handleDimmFlex(const std::vector<std::string> &args,
         {"subcommand", quote(sub)},
         {"mode", quote(isWrite ? "write" : "read")},
         {"hardware_accessed", boolean(true)},
-        {"gen", quote(genStr)},
+        {"gen", quote(resolvedGenStr)},
         {"temp_ec_reg", quote(r9HexString(tempReg, 1u))},
         {"enabled", boolean(st.enabled)},
         {"active_level", number(static_cast<double>(st.activeLevel))},
@@ -2938,9 +3137,10 @@ int handleMemtime(const std::vector<std::string> &args,
 
     const std::string platform = opts.getString("--platform", "auto");
     if (platform != "auto" && platform != "amd" &&
-        platform != "nvl" && platform != "arl" && platform != "gnr") {
-        return emitSubError(out, sub, 2, -EINVAL,
-                            "Invalid --platform (expected auto, amd, nvl, arl, or gnr): " + platform);
+        platform != "nvl" && platform != "arl" && platform != "gnr" && platform != "spr") {
+        return emitSubError(
+            out, sub, 2, -EINVAL,
+            "Invalid --platform (expected auto, amd, nvl, arl, gnr, or spr): " + platform);
     }
 
     const bool isWrite = opts.hasFlag("--write") || opts.hasValue("--sagv-set") ||
@@ -2983,6 +3183,12 @@ int handleMemtime(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        if (platform == "spr") {
+            return emitSubError(out, sub, 2, -EOPNOTSUPP,
+                                "SPR-WS/EMR IMC memory timings are read-only (topology only)", {
+                {"hardware_accessed", boolean(false)}
+            });
+        }
         if (platform == "amd") {
             return emitSubError(out, sub, 2, -EOPNOTSUPP,
                                 "AMD UMC memory timings are read-only", {
@@ -2996,7 +3202,7 @@ int handleMemtime(const std::vector<std::string> &args,
     std::uint64_t bankVal = 0u;
     std::uint64_t refreshSlotVal = 0u;
     if (hasExplicitBank || hasExplicitRefreshSlot) {
-        if (platform == "nvl" || platform == "arl" || platform == "gnr") {
+        if (platform == "nvl" || platform == "arl" || platform == "gnr" || platform == "spr") {
             return emitSubError(out, sub, 2, -EINVAL,
                                 "--bank and --refresh-slot are only valid for AMD UMC (--platform amd or auto)");
         }
@@ -3052,7 +3258,7 @@ int handleMemtime(const std::vector<std::string> &args,
                 return emitSubError(out, sub, 2, -EINVAL, err);
             }
         }
-    } else if (platform == "gnr" || opts.hasValue("--mc-bar")) {
+    } else if (opts.hasValue("--mc-bar")) {
         if (!opts.getUInt64("--mc-bar", mcBar, err, ~static_cast<std::uint64_t>(0), true) ||
             mcBar == 0u) {
             return emitSubError(out, sub, 2, -EINVAL,
@@ -3075,8 +3281,8 @@ int handleMemtime(const std::vector<std::string> &args,
         return emitSubError(out, sub, 3, acqRc, err.empty() ? r9ErrnoMessage(acqRc) : err);
     }
 
-    // P0 CRITICAL: Always inspect PCI 0:0.0 vendor ID BEFORE reading Intel
-    // MCHBAR (0x48/0x4C) or issuing ANY MMIO/SAGV access.
+    // P0 CRITICAL: Always inspect PCI 0:0.0 vendor ID & CPUID leaf 1 BEFORE reading
+    // Intel MCHBAR (0x48/0x4C) or issuing ANY MMIO/SAGV access.
     std::uint32_t hostPciId = 0u;
     std::uint16_t hostVendor = 0xFFFFu;
     const int pciRc = readHostPciIdentity(bundle, hostPciId, hostVendor);
@@ -3085,6 +3291,10 @@ int handleMemtime(const std::vector<std::string> &args,
     }
     const bool isAmdHost = (hostPciId != 0xFFFFFFFFu && hostVendor == 0x1022u);
     const bool isIntelHost = (hostPciId != 0xFFFFFFFFu && hostVendor == 0x8086u);
+    const bool hasLeaf1 = hasLiveCpuidLeaf1(bundle);
+    std::string sprGenDetail;
+    const bool isSprEmrHost = isIntelHost && isIntelSprEmrHost(bundle, &sprGenDetail);
+    const bool isServerHedtPci = isIntelHost && isIntelServerHedtPciId(hostPciId);
     const bool wantsIntelOnlyOpt =
         opts.hasFlag("--sagv-read") || opts.hasValue("--sagv-set") ||
         opts.hasValue("--trdpden") || opts.hasValue("--mchbar") ||
@@ -3092,9 +3302,11 @@ int handleMemtime(const std::vector<std::string> &args,
 
     const char *const kNonIntelRefusal =
         "Intel MCHBAR timing read refused on non-Intel host; use --platform amd or auto";
+    const char *const kSprClientRefusal =
+        "Client MCHBAR/SAGV/GNR memtime is not supported on Xeon SPR-WS/EMR; use --platform spr or auto for IMC topology";
 
     std::string resolvedPlatform = platform;
-    if (platform == "nvl" || platform == "arl" || platform == "gnr") {
+    if (platform == "nvl" || platform == "arl") {
         if (!isIntelHost) {
             return emitSubError(out, sub, 3, -ENODEV, kNonIntelRefusal, {
                 {"platform", quote(platform)},
@@ -3103,6 +3315,59 @@ int handleMemtime(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(true)}
             });
         }
+        if (isSprEmrHost || isServerHedtPci) {
+            return emitSubError(out, sub, 3, -ENODEV, kSprClientRefusal, {
+                {"platform", quote(platform)},
+                {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
+    } else if (platform == "gnr") {
+        if (!isIntelHost) {
+            return emitSubError(out, sub, 3, -ENODEV, kNonIntelRefusal, {
+                {"platform", quote(platform)},
+                {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                {"pci_vendor", quote(r9HexString(hostVendor, 2u))},
+                {"hardware_accessed", boolean(true)}
+            });
+        }
+        if (isSprEmrHost) {
+            return emitSubError(out, sub, 3, -ENODEV, kSprClientRefusal, {
+                {"platform", quote(platform)},
+                {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
+        if (!opts.hasValue("--mc-bar") || mcBar == 0u) {
+            return emitSubError(out, sub, 2, -EINVAL, "--mc-bar must be non-zero", {
+                {"hardware_accessed", boolean(false)}
+            });
+        }
+    } else if (platform == "spr") {
+        if (!isIntelHost) {
+            return emitSubError(out, sub, 3, -ENODEV,
+                                "SPR-WS/EMR IMC topology refused on non-Intel host", {
+                {"platform", quote("spr")},
+                {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
+        if (hasLeaf1 && !isSprEmrHost) {
+            return emitSubError(out, sub, 3, -ENODEV,
+                                "SPR-WS/EMR IMC topology refused on non-SPR/EMR Intel generation", {
+                {"platform", quote("spr")},
+                {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
+        if (wantsIntelOnlyOpt) {
+            return emitSubError(out, sub, 3, -ENODEV, kSprClientRefusal, {
+                {"platform", quote("spr")},
+                {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                {"hardware_accessed", boolean(false)}
+            });
+        }
+        resolvedPlatform = "spr";
     } else if (platform == "auto") {
         if (isAmdHost) {
             if (wantsIntelOnlyOpt) {
@@ -3126,7 +3391,25 @@ int handleMemtime(const std::vector<std::string> &args,
                 return emitSubError(out, sub, 2, -EINVAL,
                                     "--bank and --refresh-slot are only valid on AMD UMC hosts");
             }
-            resolvedPlatform = opts.hasValue("--mc-bar") ? "gnr" : "nvl";
+            if (isSprEmrHost || (isServerHedtPci && !hasLeaf1 && !opts.hasValue("--mc-bar"))) {
+                if (wantsIntelOnlyOpt) {
+                    return emitSubError(out, sub, 3, -ENODEV, kSprClientRefusal, {
+                        {"platform", quote("spr")},
+                        {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                        {"hardware_accessed", boolean(false)}
+                    });
+                }
+                if (isWrite) {
+                    return emitSubError(out, sub, 3, -EOPNOTSUPP,
+                                        "SPR-WS/EMR IMC memory timings are read-only (topology only)", {
+                        {"platform", quote("spr")},
+                        {"hardware_accessed", boolean(false)}
+                    });
+                }
+                resolvedPlatform = "spr";
+            } else {
+                resolvedPlatform = opts.hasValue("--mc-bar") ? "gnr" : "nvl";
+            }
         } else {
             return emitSubError(out, sub, 3, -ENODEV, kNonIntelRefusal, {
                 {"platform", quote("auto")},
@@ -3212,6 +3495,64 @@ int handleMemtime(const std::vector<std::string> &args,
             {"cmd2t", boolean(umc.cmd2t)},
             {"unmapped_registers_skipped", number(static_cast<double>(umc.unmappedRegistersSkipped))},
             {"banks", array(bankObjs)}
+        });
+    }
+
+    if (resolvedPlatform == "spr") {
+        core::SprImcTopology topo;
+        const int rc = core::readSprImcTopology(*bundle.lowLevel, topo);
+        if (rc != 0) {
+            return emitSubError(out, sub, 3, rc, r9ErrnoMessage(rc), {
+                {"platform", quote("spr")},
+                {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+                {"hardware_accessed", boolean(true)}
+            });
+        }
+        std::vector<std::string> memBarObjs;
+        memBarObjs.reserve(4u);
+        for (std::size_t i = 0; i < 4u; ++i) {
+            const core::SprImcController &c = topo.mcs[i];
+            memBarObjs.push_back(object({
+                {"mc", number(static_cast<double>(c.index))},
+                {"enabled", boolean(c.enabled)},
+                {"clock_gated", boolean(c.clockGated)},
+                {"bar_reg", quote(r9HexString(c.barRegRaw, 4u))},
+                {"mem_bar", quote(r9HexString(c.memBar, 8u))},
+                {"mcmtr", quote(r9HexString(c.mcmtrRaw, 4u))},
+                {"close_page", boolean(c.closePage)},
+                {"ecc_enabled", boolean(c.eccEnabled)},
+                {"normal_mode", boolean(c.normalMode)}
+            }));
+        }
+        std::vector<std::string> dimmObjs;
+        dimmObjs.reserve(topo.populatedDimms.size());
+        for (std::size_t i = 0; i < topo.populatedDimms.size(); ++i) {
+            const core::SprImcDimmSlot &d = topo.populatedDimms[i];
+            dimmObjs.push_back(object({
+                {"mc", number(static_cast<double>(d.mc))},
+                {"channel", number(static_cast<double>(d.channel))},
+                {"slot", number(static_cast<double>(d.slot))},
+                {"ranks", number(static_cast<double>(d.ranks))},
+                {"rank_label", quote(std::to_string(static_cast<unsigned>(d.ranks)) + "R")},
+                {"dimmmtr", quote(r9HexString(d.dimmmtrRaw, 4u))}
+            }));
+        }
+        return r9EmitEnvelope(out, kCmdName, 0, 0, "", {
+            {"subcommand", quote(sub)},
+            {"mode", quote("live-spr-imc-topology")},
+            {"hardware_accessed", boolean(true)},
+            {"platform", quote("spr")},
+            {"timings_supported", boolean(false)},
+            {"note", quote("SPR-WS/EMR primary DRAM timing CSRs are not exposed via public uncore MMIO; reporting live UBOX 8086:3251 IMC BAR topology and DIMMMTR/MCMTR status only.")},
+            {"pci_identity", quote(r9HexString(hostPciId, 4u))},
+            {"ubox_bus", quote(r9HexString(topo.uboxBus, 1u))},
+            {"ubox_pci_id", quote(r9HexString(topo.uboxPciId, 4u))},
+            {"mmio_base_reg", quote(r9HexString(topo.mmioBaseReg, 4u))},
+            {"mmio_base", quote(r9HexString(topo.mmioBase, 8u))},
+            {"ecc_enabled", boolean(topo.eccEnabled)},
+            {"mem_bars", array(memBarObjs)},
+            {"populated_dimm_count", number(static_cast<double>(topo.populatedDimms.size()))},
+            {"populated_dimms", array(dimmObjs)}
         });
     }
 
@@ -3660,8 +4001,8 @@ const char *r9D10HelpAppendix() {
            "  r9-ddr5-mem rcd-read    [--addr 0xB0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--discover] [--channel C --page P --reg R] [--dump-text]\n"
            "  r9-ddr5-mem rcd-write   --apply [--addr 0xB0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] (--cmd C | --bytes B0..B3 | --field-val V | --file FILE)\n"
            "  r9-ddr5-mem rcd-errors  [--addr 0xB0] [--bus auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev] [--capture FILE]\n"
-           "  r9-ddr5-mem dimm-flex   [--gen nvl|arl|adl] [--enable BOOL --l1 N --l2 N --apply] [--file|--csv CSV]\n"
-           "  r9-ddr5-mem memtime     [--platform auto|amd|nvl|arl|gnr] [--bank N] [--refresh-slot S] [--sagv-read] [--sagv-set P --apply] [--capture FILE]\n"
+           "  r9-ddr5-mem dimm-flex   [--gen auto|nvl|arl|adl] [--enable BOOL --l1 N --l2 N --apply] [--file|--csv CSV]\n"
+           "  r9-ddr5-mem memtime     [--platform auto|amd|nvl|arl|gnr|spr] [--bank N] [--refresh-slot S] [--sagv-read] [--sagv-set P --apply] [--capture FILE]\n"
            "  r9-ddr5-mem dram-tuners [--meta] [--path P] [--file FILE] [--offset OFF --mchbar H [--value V --apply]]\n";
 }
 

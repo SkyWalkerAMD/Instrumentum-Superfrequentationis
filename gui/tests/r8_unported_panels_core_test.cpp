@@ -221,6 +221,8 @@ class MockWheaSource final : public R8WheaLogSource {
 public:
     std::vector<std::string> xmlLines;
     std::vector<std::string> mceLines;
+    R8LinuxRasSummary rasSummary;
+    bool enableRasSummary = false;
     std::map<std::uint32_t, int> apicMap;
     std::map<std::uint32_t, std::string> pidMap;
 
@@ -243,6 +245,14 @@ public:
     int fetchLinuxMceFallback(std::vector<std::string> &mceLinesOut) override {
         if (mceLines.empty()) return -ENOENT;
         mceLinesOut = mceLines;
+        return 0;
+    }
+    int fetchLinuxRasSummary(R8LinuxRasSummary &summaryOut) override {
+        if (!enableRasSummary) {
+            summaryOut = R8LinuxRasSummary();
+            return -ENOENT;
+        }
+        summaryOut = rasSummary;
         return 0;
     }
 };
@@ -1036,6 +1046,204 @@ void testBody5WheaMonitor() {
         assert(edgeRep.recentBoot[0].pid == 0u && edgeRep.recentBoot[0].processName == "Unknown");
         assert(edgeRep.previousBoot.size() == 1u && edgeRep.previousBoot[0].timestamp.timeStr == "10:00:00.000");
     }
+
+    // R16 Linux RAS / EDAC / APEI / /dev/kmsg parser: EL8 skx_edac "0 CE" + APEI {N} correlation
+    {
+        R8LinuxRasSummary ras;
+        ras.kmsgAccessible = true;
+        R8LinuxKmsgParseState st;
+
+        // Real EL8 /dev/kmsg & dmesg samples:
+        // - Partial ring-head APEI block {128} (event severity scrolled off, error_type infers corrected)
+        // - Full APEI block {129} (fru_text + physical_address + error_type + DIMM location)
+        // - Verbose 6-line skx_edac sub-lines (must NOT multiply 1 error 7x or count as MCE)
+        // - "EDAC MC0: 0 CE memory read error ..." (must count max(1, 0) == 1!)
+        // - Dictionary continuation lines starting with ' ' (must be skipped)
+        // - 5-field /dev/kmsg CSV prefix with caller=T123
+        const std::vector<std::string> kmsgLines = {
+            "[ 3070.797574] {128}[Hardware Error]:   node: 0 card: 0 module: 0 rank: 0 bank: 2 device: 5 row: 9496 column: 1040 ",
+            "[ 3070.797575] {128}[Hardware Error]:   error_type: 13, scrub corrected error",
+            "[ 3070.797576] {128}[Hardware Error]:   DIMM location: NODE 0 CPU0_DIMM_A1 ",
+            "[ 3070.797582] core: [Hardware Error]: Machine check events logged",
+            "7,46360,643060638,-;EDAC skx MC0: HANDLING MCE MEMORY ERROR",
+            " SUBSYSTEM=edac",
+            " DEVICE=+edac:mc0",
+            "7,46361,643060638,-;EDAC skx MC0: CPU 0: Machine Check Event: 0x0 Bank 255: 0x940000000000009f",
+            "7,46362,643060639,-;EDAC skx MC0: TSC 0x0 ",
+            "7,46363,643060639,-;EDAC skx MC0: ADDR 0x349fe9a80 ",
+            "7,46364,643060639,-;EDAC skx MC0: MISC 0x0 ",
+            "7,46365,643060640,-;EDAC skx MC0: PROCESSOR 0:0x806f8 TIME 1798868177 SOCKET 0 APIC 0x0",
+            "4,46366,643060641,-;EDAC MC0: 0 CE memory read error on CPU_SrcID#0_MC#0_Chan#0_DIMM#0 (channel:0 slot:0 page:0x349fe9 offset:0xa80 grain:32 syndrome:0x0 -  err_code:0x0000:0x009f  SystemAddress:0x349fe9a80 ProcessorSocketId:0x0 MemoryControllerId:0x0)",
+            "6,46370,643098000,-,caller=T42;{129}[Hardware Error]: Hardware error from APEI Generic Hardware Error Source: 0",
+            "6,46371,643098001,-,caller=T42;{129}[Hardware Error]: It has been corrected by h/w and requires no further action",
+            "6,46372,643098002,-,caller=T42;{129}[Hardware Error]: event severity: corrected",
+            "6,46373,643098003,-,caller=T42;{129}[Hardware Error]:  Error 0, type: corrected",
+            "6,46374,643098004,-,caller=T42;{129}[Hardware Error]:  fru_text: Card01, ChnA, DIMM0",
+            "6,46375,643098005,-,caller=T42;{129}[Hardware Error]:   section_type: memory error",
+            "6,46376,643098006,-,caller=T42;{129}[Hardware Error]:   physical_address: 0x0000000300d1cf80",
+            "6,46377,643098007,-,caller=T42;{129}[Hardware Error]:   error_type: 13, scrub corrected error",
+            "6,46378,643098008,-,caller=T42;{129}[Hardware Error]:   DIMM location: NODE 0 CPU0_DIMM_A1 ",
+            "4,46379,643098010,-;core: [Hardware Error]: Machine check events logged",
+            "4,46380,643098100,-;EDAC MC0: 0 CE memory read error on CPU_SrcID#0_MC#0_Chan#0_DIMM#0 (channel:0 slot:0 page:0x300d1c offset:0xf80 grain:32 syndrome:0x0 -  err_code:0x0000:0x009f  SystemAddress:0x300d1cf80)"
+        };
+        for (std::size_t i = 0; i < kmsgLines.size(); ++i) {
+            r8ParseLinuxKmsgLine(kmsgLines[i], ras, st);
+        }
+        r8FinalizeLinuxRasSummary(ras, st);
+
+        assert(ras.populated);
+        assert(ras.kmsgRecordsScanned == 22u); // 24 lines minus 2 continuation lines starting with ' '
+        assert(ras.kmsgApeiCorrectedCount == 2u);
+        assert(ras.kmsgApeiUncorrectedCount == 0u);
+        assert(ras.kmsgEdacCeEvents == 2u);
+        assert(ras.kmsgEdacCeCountSum == 2u);
+        assert(ras.kmsgEdacUeEvents == 0u);
+        assert(ras.kmsgMceEvents == 2u);
+        // No double-counting across APEI, EDAC, and MCE!
+        assert(ras.totalCeErrors == 2u);
+        assert(ras.totalUeErrors == 0u);
+        assert(ras.dimmLabelsWithErrors.size() == 2u);
+        assert(ras.dimmLabelsWithErrors[0] == "CPU_SrcID#0_MC#0_Chan#0_DIMM#0" ||
+               ras.dimmLabelsWithErrors[1] == "CPU_SrcID#0_MC#0_Chan#0_DIMM#0");
+        assert(ras.dimmLabelsWithErrors[0] == "NODE 0 CPU0_DIMM_A1" ||
+               ras.dimmLabelsWithErrors[1] == "NODE 0 CPU0_DIMM_A1");
+        assert(ras.recentEvents.size() == 6u);
+        assert(ras.recentEvents[0].source == "edac");
+        assert(ras.recentEvents[0].kmsgSeq == 46380u);
+        assert(ras.recentEvents[0].physAddr == "0x300d1cf80");
+        assert(ras.recentEvents[0].dimmLabel == "CPU_SrcID#0_MC#0_Chan#0_DIMM#0");
+        assert(ras.recentEvents[0].errorCount == 1u);
+
+        // Verify R8WheaMonitorController::poll() keeps backward-compatible status & prepends RAS summary
+        MockWheaSource src;
+        src.enableRasSummary = true;
+        src.rasSummary = ras;
+        src.mceLines = {"edac/mc0 name=Intel_10nm Socket#0 IMC#0 ce_count=0 ue_count=0"};
+        R8WheaMonitorController ctrl(&src);
+        const R8WheaReport rep = ctrl.poll();
+        assert(rep.error == 0);
+        assert(rep.linuxMceFallbackUsed);
+        assert(rep.status == "linux_mce_fallback");
+        assert(rep.totalRecentBootErrors == 2u);
+        assert(rep.linuxRas.populated);
+        assert(rep.linuxRas.totalCeErrors == 2u);
+        assert(rep.formattedText.find("Linux RAS / EDAC / kmsg Summary:") != std::string::npos);
+        assert(rep.formattedText.find("NODE 0 CPU0_DIMM_A1") != std::string::npos);
+        assert(rep.formattedText.find("Linux MCE Fallback (1 entries):") != std::string::npos);
+        assert(rep.formattedText.find("edac/mc0") != std::string::npos);
+    }
+
+    // R16 No double-counting across sysfs + kmsg + UE/Fatal + MCE CPU/Bank + recentEvents 32-cap
+    {
+        R8LinuxRasSummary ras;
+        ras.kmsgAccessible = true;
+        R8LinuxEdacMcInfo mc0;
+        mc0.id = "mc0";
+        mc0.mcName = "amd64_edac";
+        mc0.ceCount = 5u;
+        mc0.ueCount = 1u;
+        R8LinuxEdacDimmInfo d0;
+        d0.id = "dimm0";
+        d0.label = "DIMM_B2";
+        d0.ceCount = 5u;
+        d0.ueCount = 1u;
+        mc0.dimms.push_back(d0);
+        ras.memoryControllers.push_back(mc0);
+
+        R8LinuxKmsgParseState st;
+        r8ParseLinuxKmsgLine(
+            "3,100,1000000,-;EDAC MC0: 3 CE memory read error on DIMM_B2 (page:0x100 offset:0x40 grain:64)",
+            ras, st);
+        r8ParseLinuxKmsgLine(
+            "2,101,1000010,-;EDAC MC1: 3 UE memory read error on DIMM_C1 (page:0x200 offset:0x80 grain:64)",
+            ras, st);
+        r8ParseLinuxKmsgLine(
+            "2,102,1000020,-;{7}[Hardware Error]: Hardware error from APEI Generic Hardware Error Source: 1",
+            ras, st);
+        r8ParseLinuxKmsgLine(
+            "2,103,1000021,-;{7}[Hardware Error]: event severity: fatal",
+            ras, st);
+        r8ParseLinuxKmsgLine(
+            "2,104,1000022,-;{7}[Hardware Error]:  fru_text: Card02, ChnC, DIMM1",
+            ras, st);
+        r8ParseLinuxKmsgLine(
+            "2,105,1000030,-;mce: [Hardware Error]: CPU 4: Machine Check Exception: 4 Bank 2: 0xba000000",
+            ras, st);
+        r8ParseLinuxKmsgLine(
+            "2,106,1000031,-;mce: [Hardware Error]: TSC 0x123456",
+            ras, st);
+        r8FinalizeLinuxRasSummary(ras, st);
+
+        // Sysfs CE=5 vs kmsg EDAC CE=3 vs APEI CE=0 -> max == 5
+        assert(ras.edacSysfsCeTotal == 5u);
+        assert(ras.totalCeErrors == 5u);
+        // Sysfs UE=1 vs kmsg EDAC UE=3 vs APEI Fatal=1 -> max == 3
+        assert(ras.edacSysfsUeTotal == 1u);
+        assert(ras.kmsgApeiUncorrectedCount == 1u);
+        assert(ras.totalUeErrors == 3u);
+        // MCE CPU/Bank counted once (TSC sub-line skipped)
+        assert(ras.kmsgMceEvents == 1u);
+        assert(ras.recentEvents[0].source == "mce" && ras.recentEvents[0].cpu == 4 &&
+               ras.recentEvents[0].severity == "uncorrected");
+
+        // Verify page+offset physAddr synthesis when SystemAddress absent
+        bool sawPageAddr = false;
+        bool sawFruFallback = false;
+        for (std::size_t i = 0; i < ras.recentEvents.size(); ++i) {
+            if (ras.recentEvents[i].source == "edac" && ras.recentEvents[i].mcId == 1) {
+                assert(ras.recentEvents[i].physAddr == "0x200080");
+                sawPageAddr = true;
+            }
+            if (ras.recentEvents[i].source == "apei_ghes") {
+                assert(ras.recentEvents[i].dimmLabel == "Card02, ChnC, DIMM1");
+                assert(ras.recentEvents[i].severity == "fatal");
+                sawFruFallback = true;
+            }
+        }
+        assert(sawPageAddr && sawFruFallback);
+
+        MockWheaSource src;
+        src.enableRasSummary = true;
+        src.rasSummary = ras;
+        R8WheaMonitorController ctrl(&src);
+        const R8WheaReport rep = ctrl.poll();
+        assert(rep.totalRecentBootErrors == 8u); // max(5 + 3, 1) == 8
+    }
+
+    // R16 Clean host (0 errors) & recentEvents 32-event newest-first cap & pure MCE fallback
+    {
+        R8LinuxRasSummary clean;
+        clean.kmsgAccessible = true;
+        R8LinuxKmsgParseState st;
+        r8ParseLinuxKmsgLine("6,1,100,-;Linux version 6.8.0", clean, st);
+        r8ParseLinuxKmsgLine("6,2,200,-;EDAC MC: Ver: 3.0.0", clean, st);
+        r8FinalizeLinuxRasSummary(clean, st);
+        assert(clean.populated && clean.totalCeErrors == 0u && clean.totalUeErrors == 0u);
+        assert(clean.kmsgMceEvents == 0u && clean.dimmLabelsWithErrors.empty());
+        assert(clean.recentEvents.empty());
+
+        R8LinuxRasSummary burst;
+        burst.kmsgAccessible = true;
+        R8LinuxKmsgParseState bst;
+        for (unsigned i = 1u; i <= 45u; ++i) {
+            r8ParseLinuxKmsgLine(
+                "4," + std::to_string(i) + "," + std::to_string(i * 1000u) +
+                ",-;core: [Hardware Error]: Machine check events logged",
+                burst, bst);
+        }
+        r8FinalizeLinuxRasSummary(burst, bst);
+        assert(burst.kmsgMceEvents == 45u);
+        assert(burst.recentEvents.size() == 32u);
+        assert(burst.recentEvents[0].kmsgSeq == 45u);
+        assert(burst.recentEvents[31].kmsgSeq == 14u);
+
+        MockWheaSource mceOnlySrc;
+        mceOnlySrc.enableRasSummary = true;
+        mceOnlySrc.rasSummary = burst;
+        R8WheaMonitorController ctrl(&mceOnlySrc);
+        const R8WheaReport rep = ctrl.poll();
+        assert(rep.totalRecentBootErrors == 45u); // max(0 + 0, 45) == 45
+    }
 }
 
 void testBody6ForceSensorCompat() {
@@ -1104,6 +1312,47 @@ void testBody6ForceSensorCompat() {
 
         ec.forceReadErr = -ETIMEDOUT;
         assert(nvl.poll().error == -ETIMEDOUT);
+    }
+
+    // R16 Force Sensor unpopulated 0xFFFF / 0xFF EC sentinel tests (Layer 1)
+    {
+        // Legacy 4-zone: all 4 Bank-3 pairs == 0xFFFF -> -ENODEV, empty zones, ledMode == -1
+        MockEcTransport ec;
+        ec.pages[3][0x00] = 0xFFu; ec.pages[3][0x01] = 0xFFu;
+        ec.pages[3][0x02] = 0xFFu; ec.pages[3][0x03] = 0xFFu;
+        ec.pages[3][0x0C] = 0xFFu; ec.pages[3][0x0D] = 0xFFu;
+        ec.pages[3][0x26] = 0xFFu; ec.pages[3][0x27] = 0xFFu;
+        ec.pages[1][0xA0] = 0x02u;
+
+        R8ForceSensorCompatController leg(&ec, R8ForceSensorEdition::LegacyLinuxElf);
+        const auto floatingLeg = leg.poll();
+        assert(floatingLeg.error == -ENODEV);
+        assert(floatingLeg.zones.empty());
+        assert(floatingLeg.ledMode == -1);
+
+        // One valid zone among 0xFFFF -> NOT all floating, succeeds cleanly
+        ec.pages[3][0x02] = 0x03u; ec.pages[3][0x03] = 0x64u;
+        const auto partialLeg = leg.poll();
+        assert(partialLeg.error == 0 && partialLeg.zones.size() == 4u && partialLeg.ledMode == 2);
+
+        // Pure converter r8ForceSensorLegacyConvert(65535u) remains completely untouched!
+        int mvCheck = 0, pctCheck = 0;
+        std::int64_t gfCheck = 0;
+        r8ForceSensorLegacyConvert(65535u, mvCheck, pctCheck, gfCheck);
+        assert(mvCheck == 3200 && pctCheck == 0 && gfCheck == 10584LL);
+
+        // NVL 8-zone: all 8 Bank-2 bytes == 0xFF -> -ENODEV, empty zones
+        for (std::uint8_t i = 0; i < 8u; ++i) ec.pages[2][0x0Bu + i] = 0xFFu;
+        R8ForceSensorCompatController nvl(&ec, R8ForceSensorEdition::LinuxElfR8);
+        const auto floatingNvl = nvl.poll();
+        assert(floatingNvl.error == -ENODEV);
+        assert(floatingNvl.zones.empty());
+        assert(floatingNvl.ledMode == -1);
+
+        // One non-0xFF zone (e.g. 120) -> NOT all floating, succeeds cleanly
+        ec.pages[2][0x0Bu] = 120u;
+        const auto partialNvl = nvl.poll();
+        assert(partialNvl.error == 0 && partialNvl.zones.size() == 8u && partialNvl.zones[0].percent == 120);
     }
 }
 

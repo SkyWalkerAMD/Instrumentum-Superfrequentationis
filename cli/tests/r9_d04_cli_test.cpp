@@ -79,8 +79,12 @@ public:
           ecIoOpCount(0),
           ecSmbMailboxCount(0),
           ecSmbAddr40Count(0),
+          ecSmbAddrC4Count(0),
           msrOpCount(0),
           mmioOpCount(0),
+          altSmbIoBase_(0u),
+          altSmbIoCount(0),
+          cpuidLeaf1Eax_(0u),
           ecBank_(0u),
           ecCmd_(0u),
           ecState_(EcIdle),
@@ -168,12 +172,16 @@ public:
     }
     void clearEcBank4Rails() { ecBank4Rails_.clear(); }
     void setCpuidVendor(const std::string &vendor) { cpuidVendor_ = vendor; }
+    void setCpuidLeaf1Eax(std::uint32_t eax) { cpuidLeaf1Eax_ = eax; }
+    void setAltSmbIoBase(std::uint16_t base) { altSmbIoBase_ = base; }
     void resetOpCounters() {
         intelSmbIoCount = 0;
+        altSmbIoCount = 0;
         fchSmbIoCount = 0;
         ecIoOpCount = 0;
         ecSmbMailboxCount = 0;
         ecSmbAddr40Count = 0;
+        ecSmbAddrC4Count = 0;
         msrOpCount = 0;
         mmioOpCount = 0;
     }
@@ -298,6 +306,8 @@ public:
             r.words[1] = pack4(0u);
             r.words[3] = pack4(4u);
             r.words[2] = pack4(8u);
+        } else if (leaf == 1u) {
+            r.words[0] = cpuidLeaf1Eax_;
         }
         return r;
     }
@@ -318,8 +328,12 @@ public:
     int ecIoOpCount;
     int ecSmbMailboxCount;
     int ecSmbAddr40Count;
+    int ecSmbAddrC4Count;
     int msrOpCount;
     int mmioOpCount;
+    std::uint16_t altSmbIoBase_;
+    int altSmbIoCount;
+    std::uint32_t cpuidLeaf1Eax_;
     std::uint32_t fchPciId = 0x80861234u;
     std::vector<std::uint32_t> svidBlocks;
     std::vector<std::pair<std::uint16_t, std::uint8_t> > ioWriteLog;
@@ -365,6 +379,7 @@ private:
         const std::uint8_t len  = getEcByte(0u, 0x24u);
         ++ecSmbMailboxCount;
         if (addr == 0x40u) ++ecSmbAddr40Count;
+        if (addr == 0xc4u) ++ecSmbAddrC4Count;
         if (ecSmbPresent_.count(addr) == 0u) {
             ecRam_[ecKey(0u, 0x01u)] = 0x81u; // Complete + NACK/err bit
             return;
@@ -404,6 +419,20 @@ private:
                 svidBlocks.push_back(d);
             } else if (reg == 0xceu && len == 4u) {
                 mfrDwords_[mfrKey(addr, ecSmbMfrSub_[addr])] = d;
+            } else if (reg == 0xcdu && len == 4u) {
+                const std::uint8_t b0 = getEcByte(0u, 0x04u);
+                if (b0 == 0x01u) {
+                    std::vector<std::uint8_t> reply(4u, 0u);
+                    reply[2] = getEcByte(0u, 0x06u);
+                    reply[3] = getEcByte(0u, 0x07u);
+                    ecSmbBlocks_[devKey(addr, page, reg)] = reply;
+                }
+            } else if (len > 0u && len <= 32u) {
+                std::vector<std::uint8_t> blk(len, 0u);
+                for (std::size_t i = 0; i < static_cast<std::size_t>(len); ++i) {
+                    blk[i] = getEcByte(0u, static_cast<std::uint8_t>(0x04u + i));
+                }
+                ecSmbBlocks_[devKey(addr, page, reg)] = blk;
             }
             ecRam_[ecKey(0u, 0x01u)] = 0x80u;
         } else if (opcode == 0x0bu || opcode == 0x31u) { // RdSmbBlock / RdI2c
@@ -551,6 +580,18 @@ private:
         } else if (port == 0x0296u) {
             if (hwmIdx_ == 0x4eu) hwmBank_ = val;
             else hwmRegs_[hwmKey(hwmBank_, hwmIdx_)] = val;
+        } else if (altSmbIoBase_ != 0u && port >= altSmbIoBase_ &&
+                   port <= static_cast<std::uint16_t>(altSmbIoBase_ + 0x0du)) {
+            ++altSmbIoCount;
+            const std::uint8_t off = static_cast<std::uint8_t>(port - altSmbIoBase_);
+            if (off == 0x00u) smbSts_ = static_cast<std::uint8_t>(smbSts_ & ~val);
+            else if (off == 0x02u) {
+                smbCnt_ = val;
+                if ((val & 0x40u) != 0u) handleMbSmbStart(static_cast<std::uint8_t>(val & 0x1cu));
+            } else if (off == 0x03u) smbCmd_ = val;
+            else if (off == 0x04u) smbAddr_ = val;
+            else if (off == 0x05u) smbD0_ = val;
+            else if (off == 0x06u) smbD1_ = val;
         } else if (port >= 0xefa0u && port <= 0xefadu) {
             ++intelSmbIoCount;
             const std::uint8_t off = static_cast<std::uint8_t>(port - 0xefa0u);
@@ -592,6 +633,17 @@ private:
             if (hwmIdx_ == 0x4eu) return hwmBank_;
             hwmReadLog.push_back(std::make_pair(hwmBank_, hwmIdx_));
             return getHwmReg(hwmBank_, hwmIdx_);
+        }
+        if (altSmbIoBase_ != 0u && port >= altSmbIoBase_ &&
+            port <= static_cast<std::uint16_t>(altSmbIoBase_ + 0x0du)) {
+            ++altSmbIoCount;
+            const std::uint8_t off = static_cast<std::uint8_t>(port - altSmbIoBase_);
+            if (off == 0x00u) return smbSts_;
+            if (off == 0x02u) return smbCnt_;
+            if (off == 0x03u) return smbCmd_;
+            if (off == 0x04u) return smbAddr_;
+            if (off == 0x05u) return smbD0_;
+            if (off == 0x06u) return smbD1_;
         }
         if (port >= 0xefa0u && port <= 0xefadu) {
             ++intelSmbIoCount;
@@ -1982,6 +2034,243 @@ void testAmdAm5Asp2206AndFchSmb() {
     ++gSuitesPassed;
 }
 
+// ---------------------------------------------------------------------------
+// Suite 7: R16 W790 XDPE152C4/XDPE15284 (0x0f/0x10), W790 EC-RAM 8-bit Wrap,
+//          Dynamic PCH SMBus BAR4 (0x0780), Symmetric AMD Guards & Intel-Gen Guards
+// ---------------------------------------------------------------------------
+void testW790Vrm152cEcramWrapAndR16Guards() {
+    MockD04HardwareBackend hw;
+    unsigned calls = 0u;
+
+    // Seed SPR-WS / Pro WS W790-ACE host: GenuineIntel 06_8F (0x000806F8),
+    // PCI 00:00.0 = 8086:09a2, PCI 00:1f.4 = 8086:7aa3 class 0x0c05 BAR4 0x0781 (I/O 0x0780).
+    hw.setCpuidVendor("GenuineIntel");
+    hw.setCpuidLeaf1Eax(0x000806f8u); // SPR-WS 06_8F
+    hw.setPciReg(0u, 0u, 0u, 0x00u, 0x09a28086u);
+    hw.setPciReg(0u, 0x1fu, 4u, 0x00u, 0x7aa38086u);
+    hw.setPciReg(0u, 0x1fu, 4u, 0x04u, 0x00000003u);
+    hw.setPciReg(0u, 0x1fu, 4u, 0x08u, 0x0c050011u);
+    hw.setPciReg(0u, 0x1fu, 4u, 0x20u, 0x00000781u);
+
+    // Seed live Pro WS W790-ACE EC-SMBus VRMs:
+    //   0xbe (XDPE152C4 / vrm152c): IC_DEVICE_ID 0xad = [0x03, 0x8c] (count-prefixed!)
+    //   0xbc (XDPE15284 / vrm1528): IC_DEVICE_ID 0xad = [0x03, 0x8a]
+    //   0xc4 (vrm1310) is PHYSICALLY ABSENT!
+    hw.setEcSmbBlock(0xbeu, 0u, 0xadu, {0x03u, 0x8cu});
+    hw.setEcSmbByte(0xbeu, 0u, 0x20u, 0x17u);
+    hw.setEcSmbWord(0xbeu, 0u, 0x8bu, 0x0446u); // 2136.71875 mV
+    hw.setEcSmbWord(0xbeu, 0u, 0x8cu, 0xfa05u); // 258.5 A
+    hw.setEcSmbWord(0xbeu, 0u, 0x96u, 0x0229u); // 553 W
+    hw.setEcSmbWord(0xbeu, 0u, 0x8du, 0x0033u); // 51 C
+    hw.setEcSmbWord(0xbeu, 0u, 0x88u, 0xd306u); // 12.09375 V -> 12093.75 mV (Safe) vs 12.09375 (Replay)
+    hw.setEcSmbWord(0xbeu, 0u, 0x89u, 0xe2fcu); // 47.75 A
+    hw.setEcSmbWord(0xbeu, 0u, 0x97u, 0x023bu); // 571 W
+    hw.setEcSmbBlock(0xbeu, 0u, 0xcdu, {0x00u, 0x00u, 131u, 0x20u}); // VCore target 1800 mV
+    hw.setEcSmbBlock(0xbeu, 0u, 0xf2u, std::vector<std::uint8_t>(20u, 0x11u));
+    // Page 1 FIVRA on 0xbe
+    hw.setEcSmbWord(0xbeu, 1u, 0x8bu, 0x039au); // 1800.78125 mV
+    hw.setEcSmbWord(0xbeu, 1u, 0x8cu, 0x000au); // 10 A
+    hw.setEcSmbWord(0xbeu, 1u, 0x96u, 0x0012u); // 18 W
+    hw.setEcSmbWord(0xbeu, 1u, 0x8du, 0x002bu); // 43 C
+    hw.setEcSmbWord(0xbeu, 1u, 0x88u, 0xd306u);
+    hw.setEcSmbWord(0xbeu, 1u, 0x89u, 0x0002u);
+    hw.setEcSmbWord(0xbeu, 1u, 0x97u, 0x0014u);
+
+    // 0xbc (vrm1528) Page 0 FAON & Page 1 EHV
+    hw.setEcSmbBlock(0xbcu, 0u, 0xadu, {0x03u, 0x8au});
+    hw.setEcSmbByte(0xbcu, 0u, 0x20u, 0x17u);
+    hw.setEcSmbWord(0xbcu, 0u, 0x8bu, 0x0200u); // 1000 mV
+    hw.setEcSmbWord(0xbcu, 0u, 0x8cu, 0x0005u); // 5 A
+    hw.setEcSmbWord(0xbcu, 0u, 0x96u, 0x0005u); // 5 W
+    hw.setEcSmbWord(0xbcu, 0u, 0x8du, 0x0023u); // 35 C
+    hw.setEcSmbWord(0xbcu, 0u, 0x88u, 0xd30au);
+    hw.setEcSmbWord(0xbcu, 0u, 0x89u, 0xa200u);
+    hw.setEcSmbWord(0xbcu, 0u, 0x97u, 0xb380u);
+    hw.setEcSmbBlock(0xbcu, 0u, 0xcdu, {0x00u, 0x00u, 151u, 0x20u}); // FAON 1000 mV
+    hw.setEcSmbWord(0xbcu, 1u, 0x8bu, 0x039au); // 1800.78125 mV
+    hw.setEcSmbWord(0xbcu, 1u, 0x8cu, 0xba00u); // 1.0 A
+    hw.setEcSmbWord(0xbcu, 1u, 0x96u, 0xbb80u); // 1.75 W
+    hw.setEcSmbWord(0xbcu, 1u, 0x8du, 0x0024u); // 36 C
+    hw.setEcSmbWord(0xbcu, 1u, 0x88u, 0xd30au); // 12156.25 mV
+    hw.setEcSmbWord(0xbcu, 1u, 0x89u, 0xa200u); // 0.125 A
+    hw.setEcSmbWord(0xbcu, 1u, 0x97u, 0xb380u); // 0.875 W
+
+    // 1. W790 vrmread auto-probe (0x0f / R8Vrm152c) Safe vs Replay
+    {
+        const std::string out = runCmd(hw, {"r9-vrm-monitor", "vrmread", "--json"}, 0, calls);
+        assertHas(out, "\"ok\":true");
+        assertHas(out, "\"vrm_code\":\"0x0f\"");
+        assertHas(out, "\"vout_mv\":2136.71875");
+        assertHas(out, "\"iout_a\":258.5");
+        assertHas(out, "\"pout_w\":553");
+        assertHas(out, "\"temp_c\":51");
+        assertHas(out, "\"vin_mv\":12093.75");
+        assertHas(out, "\"iin_a\":47.75");
+        assertHas(out, "\"pin_w\":571");
+        assert(hw.stopEcCount == hw.startEcCount);
+
+        const std::string outRep = runCmd(hw, {"r9-vrm-monitor", "vrmread", "--mode", "replay", "--json"}, 0, calls);
+        assertHas(outRep, "\"execution_mode\":\"replay\"");
+        assertHas(outRep, "\"vin_mv\":12.09375");
+    }
+
+    // 2. W790 vrmread-free 4-rail auto-layout (0xbe + 0xbc -> 4 rails, ZERO 0xc4 touches!)
+    //    AND 2-rail fallback when 0xbc is absent!
+    {
+        hw.resetOpCounters();
+        const std::string out4 = runCmd(hw, {"r9-vrm-monitor", "vrmread-free", "--json"}, 0, calls);
+        assert(hw.ecSmbAddrC4Count == 0); // NEVER touches absent 0xc4!
+        assert(hw.stopEcCount == hw.startEcCount);
+        assertHas(out4, "\"ok\":true");
+        assertHas(out4, "\"vrm_code\":\"0x0f\"");
+        assertHas(out4, "\"channel_count\":4");
+        assertHas(out4, "\"models\":[\"0x05f0\",\"0x05f0\",\"0x05f8\",\"0x05f8\"]");
+        assertHas(out4, "\"name\":\"VCore_1.8V\"");
+        assertHas(out4, "\"name\":\"FIVRA_1.8V\"");
+        assertHas(out4, "\"name\":\"FAON_1.0v\"");
+        assertHas(out4, "\"name\":\"EHV_1.8v\"");
+        assertHas(out4, "\"vout_mv\":2136.71875");
+        assertHas(out4, "\"vout_mv\":1800.78125");
+        assertHas(out4, "\"pout_w\":1.75");
+
+        // Remove 0xbc -> cleanly falls back to 2-rail {0x05f0, 0x05f0}!
+        hw.removeEcSmbDevice(0xbcu);
+        hw.resetOpCounters();
+        const std::string out2 = runCmd(hw, {"r9-vrm-monitor", "vrmread-free", "--json"}, 0, calls);
+        assert(hw.ecSmbAddrC4Count == 0);
+        assertHas(out2, "\"channel_count\":2");
+        assertHas(out2, "\"models\":[\"0x05f0\",\"0x05f0\"]");
+        assertHas(out2, "\"name\":\"VCore_1.8V\"");
+        assertHas(out2, "\"name\":\"FIVRA_1.8V\"");
+        hw.addEcSmbDevice(0xbcu);
+    }
+
+    // 3. W790 asusvrm (auto-detect 0x0f + explicit vrm152c/xdpe152c4/vrm1528/xdpe15284)
+    {
+        const std::string rdAuto = runCmd(hw, {"r9-board-vrm", "asusvrm", "--json"}, 0, calls);
+        assertHas(rdAuto, "\"vrm_code\":\"0x0f\"");
+        assertHas(rdAuto, "\"vcore_mv\":1800");
+
+        const std::string rd1528 = runCmd(hw, {"r9-board-vrm", "asusvrm", "--vrm-type", "xdpe15284", "--json"}, 0, calls);
+        assertHas(rd1528, "\"vrm_code\":\"0x10\"");
+        assertHas(rd1528, "\"vcore_mv\":1000");
+
+        const std::string wr = runCmd(hw, {
+            "r9-board-vrm", "asusvrm", "--vrm-type", "vrm152c",
+            "--vcore-mv", "1850", "--loadline", "4", "--disable-ocp", "--apply", "--json"
+        }, 0, calls);
+        assertHas(wr, "\"applied\":true");
+        assert(hw.getEcSmbWord(0xbeu, 0u, 0x28u) == 0xc84du);
+        assert(hw.getEcSmbWord(0xbeu, 0u, 0x46u) == 0x0bffu);
+        assert(hw.getEcSmbByte(0xbeu, 0u, 0x47u) == 0x3fu);
+
+        const std::string rdBack = runCmd(hw, {"r9-board-vrm", "asusvrm", "--vrm-type", "xdpe152c4", "--json"}, 0, calls);
+        assertHas(rdBack, "\"vcore_mv\":1850");
+    }
+
+    // 4. W790 vrmread-ecram Bank 4 8-bit unwrap (Safe 260 A / 554 W vs Replay 4 A / 42 W)
+    {
+        hw.setEcBank4Rail(0u, 51u, 4u, 2136u, 42u);
+        hw.setEcBank4Rail(1u, 36u, 1u, 1800u, 2u);
+        const std::string outSafe = runCmd(hw, {
+            "r9-vrm-monitor", "vrmread-ecram", "--rails", "0,1", "--names", "Rail0,Rail1", "--json"
+        }, 0, calls);
+        assertHas(outSafe, "\"ok\":true");
+        assertHas(outSafe, "\"w790_ecram_pmbus_unwrap\":true");
+        assertHas(outSafe, "\"W790-ECRAM-8BIT-WRAP\"");
+        assertHas(outSafe, "\"iout_a\":260");
+        assertHas(outSafe, "\"pout_w\":554");
+
+        const std::string outRep = runCmd(hw, {
+            "r9-vrm-monitor", "vrmread-ecram", "--rails", "0,1", "--names", "Rail0,Rail1",
+            "--mode", "replay", "--json"
+        }, 0, calls);
+        assertHas(outRep, "\"execution_mode\":\"replay\"");
+        assertHas(outRep, "\"w790_ecram_pmbus_unwrap\":false");
+        assertHas(outRep, "\"W790-ECRAM-8BIT-WRAP\"");
+        assertHas(outRep, "\"iout_a\":4");
+        assertHas(outRep, "\"pout_w\":42");
+        hw.clearEcBank4Rails();
+    }
+
+    // 5. D04 AMD-only guards on GenuineIntel SPR-WS (06_8F) -> exit 3, -ENODEV, ZERO HW ops!
+    {
+        const std::vector<std::vector<std::string> > intelRefusedAmd = {
+            {"r9-vrm-monitor", "vrmread-am5", "--json"},
+            {"r9-vrm-monitor", "vrmzenith", "--json"},
+            {"r9-vrm-monitor", "vrmread", "--strix-halo", "--json"},
+            {"r9-vrm-monitor", "vrmread-free", "--strix-halo", "--json"},
+            {"r9-board-vrm", "dyn-edc", "--json"},
+            {"r9-board-vrm", "dyn-edc", "--slot", "0", "--enable", "true", "--apply", "--json"}
+        };
+        for (std::size_t i = 0; i < intelRefusedAmd.size(); ++i) {
+            hw.resetOpCounters();
+            const std::string out = runCmd(hw, intelRefusedAmd[i], 3, calls);
+            assertHas(out, "\"ok\":false");
+            assertHas(out, "\"error\":-19");
+            assertHas(out, "\"hardware_accessed\":false");
+            assertHas(out, "\"cpu_vendor\":\"GenuineIntel\"");
+            assert(hw.ecIoOpCount == 0);
+            assert(hw.ecSmbMailboxCount == 0);
+            assert(hw.intelSmbIoCount == 0);
+            assert(hw.altSmbIoCount == 0);
+            assert(hw.fchSmbIoCount == 0);
+            assert(hw.msrOpCount == 0);
+            assert(hw.mmioOpCount == 0);
+        }
+
+        // HygonGenuine is accepted by AMD-only commands!
+        hw.setCpuidVendor("HygonGenuine");
+        const std::string okHygon = runCmd(hw, {"r9-board-vrm", "dyn-edc", "--slot", "0", "--json"}, 0, calls);
+        assertHas(okHygon, "\"ok\":true");
+        hw.setCpuidVendor("GenuineIntel");
+    }
+
+    // 6. D04 Intel-gen guards on SPR-WS (GenuineIntel 06_8F): adl-mb, arl-mb, nvl-mb (all 4 modes)
+    //    -> exit 3, -ENODEV, hardware_accessed:false, ZERO HW ops!
+    {
+        const std::vector<std::vector<std::string> > sprRefused = {
+            {"r9-board-vrm", "adl-mb", "--json"},
+            {"r9-board-vrm", "adl-mb", "--vcore-mv", "1300", "--apply", "--json"},
+            {"r9-board-vrm", "arl-mb", "--json"},
+            {"r9-board-vrm", "arl-mb", "--1v8-soc-mv", "1900", "--apply", "--json"},
+            {"r9-board-vrm", "nvl-mb", "--json"},
+            {"r9-board-vrm", "nvl-mb", "--tuners", "--json"},
+            {"r9-board-vrm", "nvl-mb", "--vrm-module", "--json"},
+            {"r9-board-vrm", "nvl-mb", "--vzedc", "--json"},
+            {"r9-board-vrm", "nvl-mb", "--vcore-mv", "1300", "--apply", "--json"}
+        };
+        for (std::size_t i = 0; i < sprRefused.size(); ++i) {
+            hw.resetOpCounters();
+            const std::string out = runCmd(hw, sprRefused[i], 3, calls);
+            assertHas(out, "\"ok\":false");
+            assertHas(out, "\"error\":-19");
+            assertHas(out, "\"hardware_accessed\":false");
+            assertHas(out, "\"cpu_generation\":\"Intel 06_8Fh (SPR)\"");
+            assert(hw.ecIoOpCount == 0);
+            assert(hw.ecSmbMailboxCount == 0);
+            assert(hw.intelSmbIoCount == 0);
+            assert(hw.altSmbIoCount == 0);
+            assert(hw.msrOpCount == 0);
+            assert(hw.mmioOpCount == 0);
+        }
+
+        // Matching NVL/future generation (06_D0) + dynamic PCH SMBus BAR4 0x0780 via ensureMbSmb!
+        hw.setCpuidLeaf1Eax(0x000d0601u); // NVL/future
+        hw.setAltSmbIoBase(0x0780u);
+        hw.setMbSmbByte(0x20u, 0u, 0x03u, 0x0au); // 1900 mV
+        hw.setMbSmbByte(0x22u, 0u, 0x02u, 0x00u); // +0 mV
+        hw.resetOpCounters();
+        const std::string okVzedc = runCmd(hw, {"r9-board-vrm", "nvl-mb", "--vzedc", "--json"}, 0, calls);
+        assertHas(okVzedc, "\"ok\":true");
+        assertHas(okVzedc, "\"rail_1v8_soc_mv\":1900");
+        assert(hw.altSmbIoCount > 0);    // Used discovered BAR4 0x0780!
+        assert(hw.intelSmbIoCount == 0); // NEVER touched hardcoded 0xefa0!
+    }
+
+    ++gSuitesPassed;
+}
+
 } // namespace
 
 int main() {
@@ -1991,9 +2280,10 @@ int main() {
     testBoardVrmFanControl();
     testBoardVrmIntelMb();
     testAmdAm5Asp2206AndFchSmb();
+    testW790Vrm152cEcramWrapAndR16Guards();
 
     std::cout << "r9_d04_cli_test: ALL " << gSuitesPassed
-              << " TEST SUITES PASSED (r9-vrm-monitor[5] + r9-board-vrm[12] + AM5 ASP2206/FCH-SMB + offline + --apply gates)"
+              << " TEST SUITES PASSED (r9-vrm-monitor[5] + r9-board-vrm[12] + AM5/W790 VRM + R16 guards + offline + --apply gates)"
               << std::endl;
     return 0;
 }

@@ -625,6 +625,93 @@ struct R8WheaEventRecord {
     std::string processName;
 };
 
+struct R8LinuxEdacDimmInfo {
+    std::string id;       // e.g. "dimm0", "rank0", "csrow0"
+    std::string label;    // e.g. "CPU_SrcID#0_MC#0_Chan#0_DIMM#0"
+    std::string location; // e.g. "channel 0 slot 0"
+    std::string memType;  // e.g. "Unbuffered-DDR5"
+    std::string edacMode; // e.g. "SECDED"
+    std::uint64_t sizeMb = 0;
+    std::uint64_t ceCount = 0;
+    std::uint64_t ueCount = 0;
+};
+
+struct R8LinuxEdacMcInfo {
+    std::string id;       // e.g. "mc0"
+    std::string mcName;   // e.g. "Intel_10nm Socket#0 IMC#0"
+    std::uint64_t sizeMb = 0;
+    std::uint64_t secondsSinceReset = 0;
+    std::uint64_t ceCount = 0;
+    std::uint64_t ueCount = 0;
+    std::uint64_t ceNoinfoCount = 0;
+    std::uint64_t ueNoinfoCount = 0;
+    std::vector<R8LinuxEdacDimmInfo> dimms;
+};
+
+struct R8LinuxHwErrorEvent {
+    std::string source;     // "apei_ghes", "edac", "mce"
+    std::string severity;   // "corrected", "uncorrected", "fatal", "recoverable", "info", "unknown"
+    std::uint64_t kmsgSeq = 0;
+    std::uint64_t timestampUs = 0;
+    std::uint64_t errorCount = 1;
+    int cpu = -1;
+    int mcId = -1;
+    std::string dimmLabel;
+    std::string errorType;
+    std::string physAddr;
+    std::string rawLine;
+};
+
+struct R8LinuxRasSummary {
+    bool populated = false;
+    bool kmsgAccessible = false;
+    int kmsgError = 0;
+    bool kmsgTruncated = false;
+    std::size_t kmsgRecordsScanned = 0;
+    std::uint64_t edacSysfsCeTotal = 0;
+    std::uint64_t edacSysfsUeTotal = 0;
+    std::uint64_t kmsgApeiCorrectedCount = 0;
+    std::uint64_t kmsgApeiUncorrectedCount = 0;
+    std::uint64_t kmsgEdacCeEvents = 0;
+    std::uint64_t kmsgEdacCeCountSum = 0;
+    std::uint64_t kmsgEdacUeEvents = 0;
+    std::uint64_t kmsgEdacUeCountSum = 0;
+    std::uint64_t kmsgMceEvents = 0;
+    std::uint64_t totalCeErrors = 0;
+    std::uint64_t totalUeErrors = 0;
+    std::vector<R8LinuxEdacMcInfo> memoryControllers;
+    std::vector<R8LinuxHwErrorEvent> recentEvents; // max 32, newest-first
+    std::vector<std::string> dimmLabelsWithErrors;
+};
+
+struct R8LinuxKmsgParseState {
+    struct PendingApeiBlock {
+        std::uint64_t tag = 0;
+        std::uint64_t order = 0;
+        R8LinuxHwErrorEvent event;
+        bool hasHeader = false;
+        bool hasSeverity = false;
+        bool hasDimmLocation = false;
+        std::string fruText;
+        std::string sectionType;
+    };
+    struct OrderedEvent {
+        std::uint64_t order = 0;
+        R8LinuxHwErrorEvent event;
+    };
+    std::uint64_t nextOrder = 0;
+    std::vector<PendingApeiBlock> openApeiBlocks;
+    std::vector<OrderedEvent> recentRing;
+};
+
+// Portable Linux /dev/kmsg and dmesg hardware-error parser (APEI/GHES, EDAC, MCE).
+void r8ParseLinuxKmsgLine(const std::string &line,
+                          R8LinuxRasSummary &summary,
+                          R8LinuxKmsgParseState &state);
+void r8FinalizeLinuxRasSummary(R8LinuxRasSummary &summary,
+                               R8LinuxKmsgParseState &state);
+void r8FinalizeLinuxRasSummary(R8LinuxRasSummary &summary);
+
 struct R8WheaReport {
     int error = 0;
     bool hasBootEvent = false;
@@ -636,6 +723,7 @@ struct R8WheaReport {
     std::vector<R8WheaEventRecord> previousBoot; // max 3, deduped by timestamp
     std::string status;                          // "ok", "no_boot_event", "linux_mce_fallback"
     std::string formattedText;
+    R8LinuxRasSummary linuxRas;
 };
 
 class R8WheaLogSource {
@@ -649,6 +737,11 @@ public:
     // Optional Linux MCE / RAS fallback lines when EVTX is unavailable.
     virtual int fetchLinuxMceFallback(std::vector<std::string> &mceLinesOut) {
         mceLinesOut.clear();
+        return -ENOENT;
+    }
+    // Optional structured Linux EDAC sysfs + /dev/kmsg APEI/GHES/EDAC/MCE summary.
+    virtual int fetchLinuxRasSummary(R8LinuxRasSummary &summaryOut) {
+        summaryOut = R8LinuxRasSummary();
         return -ENOENT;
     }
 };

@@ -17,6 +17,11 @@ struct Test {
         const int error = service.transaction([&](HardwareSession &s) { out = readIntelTurbo(s, 130, kind); return out.error; });
         assert(error == out.error); return out;
     }
+    IntelTurboSnapshot readReadOnly(IntelTurboKind kind = IntelTurboKind::Primary) {
+        IntelTurboSnapshot out;
+        const int error = service.transaction([&](HardwareSession &s) { out = readIntelTurboReadOnly(s, 130, kind); return out.error; });
+        assert(error == out.error); return out;
+    }
     IntelTurboUpdate apply(const IntelTurboSnapshot &old, unsigned group = 3, unsigned ratio = 56) {
         IntelTurboUpdate out;
         const int error = service.transaction([&](HardwareSession &s) { out = applyIntelTurboRatio(s, old, group, ratio); return out.error; });
@@ -177,10 +182,32 @@ void reads() {
     }
     Test t; t.device->regs[0x1ae] = 0; const auto out = t.read();
     assert(!out.error && out.valid && !out.layoutValid); // Raw read remains inspectable.
+    // Read-only query helper accepts 06_B7 and non-hybrid SPR-WS 06_8F (Primary only); writes remain 06_B7-only.
+    for (const auto kind : {IntelTurboKind::Primary, IntelTurboKind::Secondary}) {
+        Test b7; const auto ro = b7.readReadOnly(kind);
+        assert(!ro.error && ro.valid && ro.layoutValid && hasIntelTurboReadProfile(ro.identity) && hasIntelTurboProfile(ro.identity));
+        assert(!b7.device->writes && b7.device->requests.size() == 4);
+    }
+    Test spr; spr.device->model = 0x8f; spr.device->hybrid = false;
+    spr.device->regs[0xce] = UINT64_C(0x5082cf4811c00);
+    spr.device->regs[0x194] = 0xe0000;
+    spr.device->regs[0x1ad] = 0x30;
+    spr.device->regs[0x1ae] = 0xff;
+    const auto sprOut = spr.readReadOnly(IntelTurboKind::Primary);
+    assert(!sprOut.error && sprOut.valid && sprOut.layoutValid && sprOut.programmable && !sprOut.locked && !sprOut.hybrid);
+    assert(hasIntelTurboReadProfile(sprOut.identity) && !hasIntelTurboProfile(sprOut.identity));
+    assert(intelTurboByte(sprOut.ratios, 0) == 48u && intelTurboByte(sprOut.coreCounts, 0) == 255u);
+    assert(!spr.device->writes && !spr.device->wrongCpu && spr.device->requests.size() == 4);
+    const auto sprReads = spr.device->reads, sprCpuCalls = spr.device->cpuCalls;
+    assert(spr.apply(sprOut, 0, 45).error == -EINVAL && !spr.device->writes && spr.device->reads == sprReads && spr.device->cpuCalls == sprCpuCalls);
+    assert(spr.threshold(sprOut, 0, 128).error == -EINVAL && !spr.device->writes && spr.device->reads == sprReads && spr.device->cpuCalls == sprCpuCalls);
 }
 void gates() {
     for (unsigned model : {0x97u, 0xbau, 0xadu, 0x8fu, 0xcfu, 0u}) {
         Test t; t.device->model = model; assert(t.read().error == -ENOTSUP && t.device->requests.empty());
+    }
+    for (unsigned model : {0x97u, 0xbau, 0xadu, 0xcfu, 0u}) {
+        Test t; t.device->model = model; assert(t.readReadOnly().error == -ENOTSUP && t.device->requests.empty());
     }
     for (unsigned mode = 0; mode < 4; ++mode) {
         Test t;
@@ -189,10 +216,24 @@ void gates() {
         if (mode == 2) t.device->hasMsr = false;
         if (mode == 3) t.device->hybrid = false;
         assert(t.read(IntelTurboKind::Secondary).error == -ENOTSUP && t.device->requests.empty());
+        assert(t.readReadOnly(IntelTurboKind::Secondary).error == -ENOTSUP && t.device->requests.empty());
+    }
+    for (unsigned model : {0xb7u, 0x8fu}) {
+        Test hv; hv.device->model = model; hv.device->virtualized = true;
+        assert(hv.readReadOnly().error == -ENOTSUP && hv.device->requests.empty());
+    }
+    {
+        Test sprSec; sprSec.device->model = 0x8f; sprSec.device->hybrid = false;
+        assert(sprSec.readReadOnly(IntelTurboKind::Secondary).error == -ENOTSUP && sprSec.device->requests.empty());
+        Test sprNoMsr; sprNoMsr.device->model = 0x8f; sprNoMsr.device->hasMsr = false;
+        assert(sprNoMsr.readReadOnly().error == -ENOTSUP && sprNoMsr.device->requests.empty());
+        Test sprLeaf; sprLeaf.device->model = 0x8f; sprLeaf.device->maximumLeaf = 6;
+        assert(sprLeaf.readReadOnly().error == -ENOTSUP && sprLeaf.device->requests.empty());
     }
     Test t; t.device->hybrid = false; assert(t.read().valid);
     const auto calls = t.device->cpuCalls;
     assert(t.read(IntelTurboKind(9)).error == -EINVAL && t.device->cpuCalls == calls);
+    assert(t.readReadOnly(IntelTurboKind(9)).error == -EINVAL && t.device->cpuCalls == calls);
     for (unsigned mode = 0; mode < 2; ++mode) {
         Test x;
         if (mode) x.device->regs[0x194] |= UINT64_C(1) << 20;

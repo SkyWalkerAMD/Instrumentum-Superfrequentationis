@@ -13,6 +13,8 @@
 
 namespace octool { namespace core {
 
+class R8SysfsTransport;
+
 // ============================================================================
 // R8.4-S01: Low-Level RW_* Debug Tools Core (Zero-Qt, Strict C++11)
 //
@@ -559,12 +561,13 @@ private:
 };
 
 // ============================================================================
-// 8. rw_biosmb (Intel BIOS / PCODE Mailbox -- GNR-SP PCI & MSR 0x607/0x608)
+// 8. rw_biosmb (Intel BIOS / PCODE Mailbox -- MSR 0x607/608, GNR-SP & SPR PCI)
 // ============================================================================
 
 enum class R84BiosMbTransport {
     Msr607_608,     // Non-GNR-SP (MSR 0x607 interface, 0x608 data)
-    GnrSpPunitPcie  // GNR-SP Punit PCIe (reg 0x194 interface, 0x190 data)
+    GnrSpPunitPcie, // GNR-SP Punit PCIe (reg 0x194 interface, 0x190 data)
+    SprPcuCr1Pci    // SPR PCU CR1 PCI 8086:3259 (reg 0x90 interface, 0x8C data)
 };
 
 struct R84RwBiosMbConfig {
@@ -622,7 +625,17 @@ public:
     static const std::uint32_t kMsrBiosMbData = 0x608u;
     static const std::uint16_t kPunitRegData = 0x190u;
     static const std::uint16_t kPunitRegInterface = 0x194u;
+    static const std::uint16_t kSprPcuCr1Vendor = 0x8086u;
+    static const std::uint16_t kSprPcuCr1Device = 0x3259u;
+    static const std::uint16_t kSprBiosMbData = 0x8Cu;
+    static const std::uint16_t kSprBiosMbInterface = 0x90u;
     static const std::uint32_t kRunBusyBit = 0x80000000u;
+
+    static int discoverSprPcuCr1(R8LowLevelBus &bus,
+                                 R8SysfsTransport *pciSysfs,
+                                 unsigned &busOut,
+                                 unsigned &devOut,
+                                 unsigned &fnOut);
 
     explicit R84RwBiosMbController(R8LowLevelBus &bus,
                                    const R84RwBiosMbConfig &config = R84RwBiosMbConfig());
@@ -640,9 +653,13 @@ public:
                             const std::string &dataHex);
 
 private:
-    R84RwBiosMbResult transactGnrSp(bool isWrite,
-                                    std::uint32_t iface,
-                                    std::uint32_t dataIn);
+    R84RwBiosMbResult transactPciMailbox(R84BiosMbTransport tr,
+                                         std::uint16_t regData,
+                                         std::uint16_t regIface,
+                                         const char *label,
+                                         bool isWrite,
+                                         std::uint32_t iface,
+                                         std::uint32_t dataIn);
     R84RwBiosMbResult transactMsr(bool isWrite,
                                   std::uint32_t iface,
                                   std::uint32_t dataIn);

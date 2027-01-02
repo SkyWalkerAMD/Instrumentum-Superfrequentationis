@@ -10,7 +10,9 @@
 #include <cstdlib>
 #include <cstring>
 #ifndef __linux__
+#include "../core/r8_unported_panels.h"
 #include <fstream>
+#include <sstream>
 #endif
 #include <memory>
 #include <string>
@@ -20,8 +22,10 @@
 namespace octool { namespace platform {
 
 // Pure Linux POSIX / sysfs lazy OS-device adapters for OCTool R9.
-// INVARIANT: Constructing any factory object or calling attachLinuxR9Devices()
-// performs ZERO open(), ioctl(), or dlopen() syscalls until a method is invoked.
+// INVARIANT: Constructing any factory object performs ZERO open(), ioctl(), or
+// dlopen() syscalls until a method is invoked. attachLinuxR9Devices() only reads
+// read-only DMI board_name from sysfs while keeping all hardware-bus/device
+// adapters strictly lazy.
 
 // ---------------------------------------------------------------------------
 // Portable pure-C++11 helpers (usable and unit-tested on Linux, macOS, Windows)
@@ -187,8 +191,264 @@ inline void sortLinuxMachinecheckNames(std::vector<std::string> &names) {
 
 std::shared_ptr<core::R8SerialTransport> makeLinuxPosixSerialTransport();
 std::shared_ptr<core::R8CryoTransport> makeLinuxPosixCryoTransport();
+#ifdef __linux__
 std::shared_ptr<core::R8WheaLogSource> makeLinuxSysfsWheaSource(
-    std::shared_ptr<core::R8LowLevelBus> bus = std::shared_ptr<core::R8LowLevelBus>());
+    std::shared_ptr<core::R8LowLevelBus> bus = std::shared_ptr<core::R8LowLevelBus>(),
+    const std::string &sysRoot = "/sys",
+    const std::string &kmsgPath = "/dev/kmsg");
+#else
+inline std::shared_ptr<core::R8WheaLogSource> makeLinuxSysfsWheaSource(
+    std::shared_ptr<core::R8LowLevelBus> bus = std::shared_ptr<core::R8LowLevelBus>(),
+    const std::string &sysRoot = "/sys",
+    const std::string &kmsgPath = "/dev/kmsg") {
+    class PortableSysfsWheaSource final : public core::R8WheaLogSource {
+    public:
+        PortableSysfsWheaSource(std::shared_ptr<core::R8LowLevelBus> b,
+                                std::string sr,
+                                std::string kp)
+            : bus_(std::move(b)),
+              sysRoot_(std::move(sr)),
+              kmsgPath_(std::move(kp)) {}
+
+        int fetchEventXmlLines(std::vector<std::string> &linesOut) override {
+            linesOut.clear();
+            return 0;
+        }
+
+        int resolveApicToThread(std::uint32_t, int &threadIdOut) override {
+            threadIdOut = -1;
+            return -ENOENT;
+        }
+
+        int resolvePidToName(std::uint32_t, std::string &nameOut) override {
+            nameOut.clear();
+            return -ENOENT;
+        }
+
+        int fetchLinuxMceFallback(std::vector<std::string> &mceLinesOut) override {
+            mceLinesOut.clear();
+            const std::string root = normalizeCustomRoot(sysRoot_);
+            if (!root.empty()) {
+                for (int i = 0; i < 32; ++i) {
+                    const std::string name = "machinecheck" + std::to_string(i);
+                    const std::string base = root + "/devices/system/machinecheck/" + name;
+                    std::string checkInterval, tolerant, bank0;
+                    const bool okInt = readTrimmed(base + "/check_interval", checkInterval);
+                    const bool okTol = readTrimmed(base + "/tolerant", tolerant);
+                    const bool okB0 = readTrimmed(base + "/bank0", bank0);
+                    if (okInt || okTol || okB0) {
+                        std::ostringstream oss;
+                        oss << name;
+                        if (okInt) oss << " check_interval=" << checkInterval;
+                        if (okTol) oss << " tolerant=" << tolerant;
+                        if (okB0) oss << " bank0=" << bank0;
+                        mceLinesOut.push_back(oss.str());
+                    }
+                }
+                std::vector<core::R8LinuxEdacMcInfo> mcs;
+                scanEdacSysfs(root, mcs);
+                for (std::size_t i = 0; i < mcs.size(); ++i) {
+                    const core::R8LinuxEdacMcInfo &mc = mcs[i];
+                    std::ostringstream oss;
+                    oss << "edac/" << mc.id;
+                    if (!mc.mcName.empty()) oss << " name=" << mc.mcName;
+                    oss << " ce_count=" << mc.ceCount
+                        << " ue_count=" << mc.ueCount;
+                    if (mc.ceNoinfoCount > 0u) oss << " ce_noinfo=" << mc.ceNoinfoCount;
+                    if (mc.ueNoinfoCount > 0u) oss << " ue_noinfo=" << mc.ueNoinfoCount;
+                    if (mc.sizeMb > 0u) oss << " size_mb=" << mc.sizeMb;
+                    if (mc.secondsSinceReset > 0u) oss << " seconds_since_reset=" << mc.secondsSinceReset;
+                    mceLinesOut.push_back(oss.str());
+                    for (std::size_t d = 0; d < mc.dimms.size(); ++d) {
+                        const core::R8LinuxEdacDimmInfo &dimm = mc.dimms[d];
+                        std::ostringstream doss;
+                        doss << "edac/" << mc.id << "/" << dimm.id;
+                        if (!dimm.label.empty()) doss << " label=" << dimm.label;
+                        doss << " size_mb=" << dimm.sizeMb
+                             << " ce=" << dimm.ceCount
+                             << " ue=" << dimm.ueCount;
+                        if (!dimm.memType.empty()) doss << " type=" << dimm.memType;
+                        if (!dimm.edacMode.empty()) doss << " edac=" << dimm.edacMode;
+                        mceLinesOut.push_back(doss.str());
+                    }
+                }
+            }
+            if (bus_ && mceLinesOut.empty()) {
+                std::uint64_t mcgCap = 0;
+                if (bus_->msrRead(0u, 0x179u, mcgCap) == 0 && (mcgCap & 0xffu) != 0u) {
+                    std::ostringstream oss;
+                    oss << "msr_mcg_cap banks=" << (mcgCap & 0xffu)
+                        << " raw=0x" << std::hex << mcgCap;
+                    mceLinesOut.push_back(oss.str());
+                }
+            }
+            return mceLinesOut.empty() ? -ENOENT : 0;
+        }
+
+        int fetchLinuxRasSummary(core::R8LinuxRasSummary &out) override {
+            out = core::R8LinuxRasSummary();
+            core::R8LinuxKmsgParseState state;
+
+            const std::string root = normalizeCustomRoot(sysRoot_);
+            if (!root.empty()) {
+                scanEdacSysfs(root, out.memoryControllers);
+            }
+
+            if (!kmsgPath_.empty() && kmsgPath_ != "/dev/kmsg" &&
+                kmsgPath_.find('\0') == std::string::npos) {
+                std::ifstream ifs(kmsgPath_.c_str(), std::ios::binary);
+                if (!ifs) {
+                    out.kmsgAccessible = false;
+                    out.kmsgError = (errno != 0) ? -errno : -ENOENT;
+                } else {
+                    out.kmsgAccessible = true;
+                    out.kmsgError = 0;
+                    static const std::size_t kMaxRecords = 65536u;
+                    static const std::size_t kMaxBytes = 8u * 1024u * 1024u;
+                    std::size_t totalBytes = 0u;
+                    std::string line;
+                    while (std::getline(ifs, line)) {
+                        totalBytes += line.size() + 1u;
+                        if (totalBytes > kMaxBytes || out.kmsgRecordsScanned >= kMaxRecords) {
+                            out.kmsgTruncated = true;
+                            break;
+                        }
+                        core::r8ParseLinuxKmsgLine(line, out, state);
+                    }
+                }
+            } else {
+                out.kmsgAccessible = false;
+                out.kmsgError = -ENOENT;
+            }
+
+            core::r8FinalizeLinuxRasSummary(out, state);
+            if (out.populated) return 0;
+            return (out.kmsgError != 0) ? out.kmsgError : -ENOENT;
+        }
+
+    private:
+        static std::string normalizeCustomRoot(const std::string &sr) {
+            if (sr.empty() || sr == "/sys" || sr.find('\0') != std::string::npos) {
+                return std::string();
+            }
+            std::string root = sr;
+            while (root.size() > 1u && (root.back() == '/' || root.back() == '\\')) {
+                root.pop_back();
+            }
+            return root;
+        }
+
+        static bool readTrimmed(const std::string &path, std::string &out) {
+            out.clear();
+            std::ifstream ifs(path.c_str(), std::ios::binary);
+            if (!ifs) return false;
+            char buf[257];
+            ifs.read(buf, static_cast<std::streamsize>(sizeof(buf)));
+            const std::streamsize got = ifs.gcount();
+            if (got <= 0 || got > 256) return false;
+            std::string raw(buf, static_cast<std::size_t>(got));
+            const std::size_t nulPos = raw.find('\0');
+            if (nulPos != std::string::npos) raw.resize(nulPos);
+            const std::size_t b = raw.find_first_not_of(" \t\r\n");
+            if (b == std::string::npos) return false;
+            const std::size_t e = raw.find_last_not_of(" \t\r\n");
+            out = raw.substr(b, e - b + 1u);
+            return true;
+        }
+
+        static bool readU64(const std::string &path, std::uint64_t &out) {
+            out = 0u;
+            std::string s;
+            if (!readTrimmed(path, s) || s.empty()) return false;
+            for (std::size_t i = 0; i < s.size(); ++i) {
+                if (!std::isdigit(static_cast<unsigned char>(s[i]))) return false;
+            }
+            char *end = nullptr;
+            errno = 0;
+            const unsigned long long v = std::strtoull(s.c_str(), &end, 10);
+            if (errno != 0 || end != s.c_str() + s.size()) return false;
+            out = static_cast<std::uint64_t>(v);
+            return true;
+        }
+
+        static void scanEdacSysfs(const std::string &root,
+                                  std::vector<core::R8LinuxEdacMcInfo> &outMcs) {
+            for (int m = 0; m < 32; ++m) {
+                const std::string mcId = "mc" + std::to_string(m);
+                const std::string base = root + "/devices/system/edac/mc/" + mcId;
+                std::string mcName;
+                std::uint64_t ce = 0u, ue = 0u, ceNi = 0u, ueNi = 0u, secReset = 0u, szMb = 0u;
+                const bool okName = readTrimmed(base + "/mc_name", mcName);
+                const bool okCe = readU64(base + "/ce_count", ce);
+                const bool okUe = readU64(base + "/ue_count", ue);
+                const bool okCeNi = readU64(base + "/ce_noinfo_count", ceNi);
+                const bool okUeNi = readU64(base + "/ue_noinfo_count", ueNi);
+                const bool okReset = readU64(base + "/seconds_since_reset", secReset);
+                const bool okSize = readU64(base + "/size_mb", szMb);
+                if (!okName && !okCe && !okUe && !okCeNi && !okUeNi && !okReset && !okSize) {
+                    continue;
+                }
+                core::R8LinuxEdacMcInfo info;
+                info.id = mcId;
+                info.mcName = mcName;
+                info.sizeMb = szMb;
+                info.secondsSinceReset = secReset;
+                info.ceCount = ce;
+                info.ueCount = ue;
+                info.ceNoinfoCount = ceNi;
+                info.ueNoinfoCount = ueNi;
+
+                auto scanDimms = [&](const char *prefix) {
+                    for (int d = 0; d < 32; ++d) {
+                        const std::string dId = std::string(prefix) + std::to_string(d);
+                        const std::string dBase = base + "/" + dId;
+                        core::R8LinuxEdacDimmInfo di;
+                        di.id = dId;
+                        const bool hasLbl = readTrimmed(dBase + "/dimm_label", di.label);
+                        const bool hasLoc = readTrimmed(dBase + "/dimm_location", di.location);
+                        const bool hasMt = readTrimmed(dBase + "/dimm_mem_type", di.memType);
+                        const bool hasEm = readTrimmed(dBase + "/dimm_edac_mode", di.edacMode);
+                        const bool hasSz = readU64(dBase + "/size", di.sizeMb);
+                        const bool hasCe = readU64(dBase + "/dimm_ce_count", di.ceCount);
+                        const bool hasUe = readU64(dBase + "/dimm_ue_count", di.ueCount);
+                        if (hasLbl || hasLoc || hasMt || hasEm || hasSz || hasCe || hasUe) {
+                            info.dimms.push_back(di);
+                        }
+                    }
+                };
+                scanDimms("dimm");
+                if (info.dimms.empty()) scanDimms("rank");
+                if (info.dimms.empty()) {
+                    for (int c = 0; c < 32; ++c) {
+                        const std::string cId = "csrow" + std::to_string(c);
+                        const std::string cBase = base + "/" + cId;
+                        core::R8LinuxEdacDimmInfo di;
+                        di.id = cId;
+                        bool hasLbl = readTrimmed(cBase + "/ch0_dimm_label", di.label);
+                        if (!hasLbl) hasLbl = readTrimmed(cBase + "/ch1_dimm_label", di.label);
+                        const bool hasMt = readTrimmed(cBase + "/mem_type", di.memType);
+                        const bool hasEm = readTrimmed(cBase + "/edac_mode", di.edacMode);
+                        const bool hasSz = readU64(cBase + "/size_mb", di.sizeMb);
+                        const bool hasCe = readU64(cBase + "/ce_count", di.ceCount);
+                        const bool hasUe = readU64(cBase + "/ue_count", di.ueCount);
+                        if (hasLbl || hasMt || hasEm || hasSz || hasCe || hasUe) {
+                            info.dimms.push_back(di);
+                        }
+                    }
+                }
+                outMcs.push_back(info);
+            }
+        }
+
+        std::shared_ptr<core::R8LowLevelBus> bus_;
+        std::string sysRoot_;
+        std::string kmsgPath_;
+    };
+
+    return std::shared_ptr<core::R8WheaLogSource>(
+        new PortableSysfsWheaSource(std::move(bus), sysRoot, kmsgPath));
+}
+#endif
 std::shared_ptr<core::R8IgclBackend> makeLinuxDlopenIgclBackend();
 std::shared_ptr<core::R8SmbusI2cTransport> makeLinuxI2cDevTransport(int busNum);
 // Scans /sys/bus/i2c/devices/i2c-*/name and returns the preferred SMBus bus index

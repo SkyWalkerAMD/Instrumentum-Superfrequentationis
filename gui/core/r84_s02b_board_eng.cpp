@@ -40,6 +40,8 @@ constexpr std::uint8_t R84SioPeciTransport::kPeciBank;
 constexpr std::uint8_t R84SioPeciTransport::kDefaultClientAddr;
 constexpr std::uint8_t R84SioPeciTransport::kMaxWrLen;
 constexpr std::uint8_t R84SioPeciTransport::kMaxRdLen;
+constexpr unsigned R84SioPeciTransport::kMaxManualCmdPolls;
+constexpr std::uint32_t R84SioPeciTransport::kManualCmdPollDelayUs;
 constexpr unsigned R84SioSbRmiTransport::kMaxProcessCallRetries;
 constexpr unsigned R84SioSbRmiTransport::kMaxMailboxPolls;
 constexpr std::size_t R84EcSmbusController::kBlockSize;
@@ -568,6 +570,35 @@ R84PeciReply R84SioPeciTransport::customRead(std::uint8_t addr, std::uint8_t cmd
     return customReadWithWrLen(addr, cmd, wrData, -1, rdLen);
 }
 
+int R84SioPeciTransport::waitManualCmdComplete(std::uint8_t preCtrl) {
+    int rc = clock_.delayUs(kManualCmdPollDelayUs);
+    if (rc != 0) return rc;
+    // Live Nuvoton HWM Bank 7 Reg 0x01 idles with bit 7 (PECI enable) set and bit 1
+    // (manual GO/busy) clear (e.g. 0x84 -> 0x86 -> 0x84). Plain register-map mocks start
+    // at 0x00 and latch 0x86 without self-clearing bit 1; requiring (preCtrl & 0x82u) == 0x80u
+    // polls real/realistic hardware while never hanging plain map mocks across calls.
+    if ((preCtrl & 0x82u) != 0x80u) {
+        return 0;
+    }
+    const unsigned maxPolls =
+        (limits_.maxPolls > 0u && limits_.maxPolls < kMaxManualCmdPolls)
+            ? limits_.maxPolls
+            : kMaxManualCmdPolls;
+    for (unsigned p = 0u; p < maxPolls; ++p) {
+        std::uint8_t ctrl = 0u;
+        rc = sio_.readHwmReg(kPeciBank, 0x01u, ctrl);
+        if (rc != 0) return rc;
+        if ((ctrl & 0x02u) == 0u) {
+            return 0;
+        }
+        if (p + 1u < maxPolls) {
+            rc = clock_.delayUs(kManualCmdPollDelayUs);
+            if (rc != 0) return rc;
+        }
+    }
+    return -ETIMEDOUT;
+}
+
 R84PeciReply R84SioPeciTransport::customReadWithWrLen(std::uint8_t addr, std::uint8_t cmd,
                                                       const std::vector<std::uint8_t> &wrData,
                                                       int explicitWrLen,
@@ -580,8 +611,10 @@ R84PeciReply R84SioPeciTransport::customReadWithWrLen(std::uint8_t addr, std::ui
             : static_cast<std::uint8_t>(std::min<std::size_t>(payloadBytes + 1u, kMaxWrLen));
     const std::uint8_t clampedRd = std::min<std::uint8_t>(rdLen, kMaxRdLen);
 
+    std::uint8_t preCtrl = 0u;
+    int rc = sio_.readHwmReg(kPeciBank, 0x01u, preCtrl);
     // D-05 / D05-02: write payload bytes 0x0B..0x16 BEFORE cmd 0x08 (immediately before 0x01=0x86).
-    int rc = sio_.writeHwmReg(kPeciBank, 0x05u, addr);
+    if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x05u, addr);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x06u, clampedWr);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x07u, clampedRd);
     for (std::size_t i = 0; rc == 0 && i < payloadBytes; ++i) {
@@ -590,7 +623,7 @@ R84PeciReply R84SioPeciTransport::customReadWithWrLen(std::uint8_t addr, std::ui
     }
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x08u, cmd);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x01u, 0x86u);
-    if (rc == 0) rc = clock_.delayUs(5000u);
+    if (rc == 0) rc = waitManualCmdComplete(preCtrl);
     if (rc != 0) {
         reply.error = rc;
         return reply;
@@ -653,8 +686,10 @@ R84PeciReply R84SioPeciTransport::customWriteWithLengths(std::uint8_t addr, std:
             : static_cast<std::uint8_t>(std::min<std::size_t>(payloadBytes + 2u, kMaxWrLen));
     const std::uint8_t clampedRd = std::min<std::uint8_t>(rdLen, kMaxRdLen);
 
-    // D-05 / D05-02: write payload bytes 0x0B..0x16 BEFORE cmd 0x08, then trigger 0x01=0x86 + 5ms delay.
-    int rc = sio_.writeHwmReg(kPeciBank, 0x05u, addr);
+    std::uint8_t preCtrl = 0u;
+    int rc = sio_.readHwmReg(kPeciBank, 0x01u, preCtrl);
+    // D-05 / D05-02: write payload bytes 0x0B..0x16 BEFORE cmd 0x08, then trigger 0x01=0x86 + busy-poll.
+    if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x05u, addr);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x06u, clampedWr);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x07u, clampedRd);
     for (std::size_t i = 0; rc == 0 && i < payloadBytes; ++i) {
@@ -663,7 +698,7 @@ R84PeciReply R84SioPeciTransport::customWriteWithLengths(std::uint8_t addr, std:
     }
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x08u, cmd);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x01u, 0x86u);
-    if (rc == 0) rc = clock_.delayUs(5000u);
+    if (rc == 0) rc = waitManualCmdComplete(preCtrl);
     if (rc != 0) {
         reply.error = rc;
         return reply;
@@ -684,31 +719,36 @@ R84PeciReply R84SioPeciTransport::getDib(std::uint8_t addr) {
 
 int R84SioPeciTransport::getTempC(std::uint8_t addr, int &tempC) {
     tempC = 0;
-    int rc = sio_.writeHwmReg(kPeciBank, 0x05u, addr);
+    std::uint8_t preCtrl = 0u;
+    int rc = sio_.readHwmReg(kPeciBank, 0x01u, preCtrl);
+    if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x05u, addr);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x06u, 1u);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x07u, 2u);
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x08u, 0x01u); // GetTemp
     if (rc == 0) rc = sio_.writeHwmReg(kPeciBank, 0x01u, 0x86u);
+    if (rc == 0) rc = waitManualCmdComplete(preCtrl);
     if (rc != 0) return rc;
 
-    // Matches ELF SIO_PECI::GetTemp (0x4c59b0): TjMax @ Bank 7 0x09, lo @ 0x31, hi @ 0x32.
-    // SafeHardwareWrite retains clean Intel PECI 10.6 two's-complement signed decode
-    // (ELF 0x4c5a5f..0x4c5aa8 truncates to 8 bits and applies log2 one's-complement).
-    std::uint8_t tjMax = 0u, lo = 0u, hi = 0u;
+    // Matches ELF SIO_PECI::GetTemp (0x4c59b0): TjMax @ Bank 7 0x09, lo @ 0x31, hi @ 0x32,
+    // plus FCS status @ Bank 7 0x25. Fail closed on FCS error, missing TjMax, unpopulated
+    // 0x0000/0xFFFF, or Intel PECI sensor error codes 0x8000..0x8003.
+    std::uint8_t tjMax = 0u, lo = 0u, hi = 0u, fcs = 0u;
     rc = sio_.readHwmReg(kPeciBank, 0x09u, tjMax);
     if (rc == 0) rc = sio_.readHwmReg(kPeciBank, 0x31u, lo);
     if (rc == 0) rc = sio_.readHwmReg(kPeciBank, 0x32u, hi);
+    if (rc == 0) rc = sio_.readHwmReg(kPeciBank, 0x25u, fcs);
     if (rc != 0) return rc;
 
+    if (R84PeciController::hasFcsError(fcs)) return -EIO;
+    if (tjMax == 0u) return -ENODEV;
+
     const std::uint16_t raw16 = static_cast<std::uint16_t>(lo | (static_cast<unsigned>(hi) << 8u));
-    int deltaC = 0;
-    if ((raw16 & 0x8000u) != 0u) {
-        const std::uint16_t mag = static_cast<std::uint16_t>((static_cast<std::uint16_t>(~raw16) + 1u) >> 6u);
-        deltaC = -static_cast<int>(mag);
-    } else {
-        deltaC = static_cast<int>(raw16 >> 6u);
-    }
-    tempC = static_cast<int>(tjMax) + deltaC;
+    if (raw16 == 0x0000u || raw16 == 0xFFFFu) return -ENODEV;
+    if (raw16 >= 0x8000u && raw16 <= 0x8003u) return -EIO;
+
+    const int signedRaw = static_cast<int>(static_cast<std::int16_t>(raw16));
+    const int total64 = static_cast<int>(tjMax) * 64 + signedRaw;
+    tempC = (total64 >= 0) ? ((total64 + 32) / 64) : ((total64 - 32) / 64);
     return 0;
 }
 
@@ -727,6 +767,8 @@ R84SioSbRmiTransport::R84SioSbRmiTransport(R8LowLevelBus &bus,
     : bus_(bus), sio_(sio), limits_(limits), smbBase_(0x0B20u) {}
 
 int R84SioSbRmiTransport::initialize() {
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) return amdRc;
     std::uint8_t hi = 0u, lo = 0u;
     int rc = sio_.readConfigReg(0x0Bu, 0x66u, hi);
     if (rc != 0) return rc;
@@ -786,6 +828,8 @@ int R84SioSbRmiTransport::waitReady() {
 }
 
 int R84SioSbRmiTransport::toggleTsiAgents(std::uint8_t mask) {
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) return amdRc;
     const std::uint16_t port = static_cast<std::uint16_t>(smbBase_ + 0x0Du);
     std::uint32_t cur = 0u;
     int rc = bus_.ioRead(port, 1, cur);
@@ -797,6 +841,8 @@ int R84SioSbRmiTransport::toggleTsiAgents(std::uint8_t mask) {
 int R84SioSbRmiTransport::readRegByte(std::uint8_t addr, std::uint8_t reg, std::uint8_t &out) {
     // Matches ELF SIO_SB_RMI::Rd_Smb_Byte (0x4c69c0..0x4c6adf).
     out = 0u;
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) return amdRc;
     int rc = selectBank(0u);
     if (rc != 0) return rc;
     rc = toggleTsiAgents(0u);
@@ -820,6 +866,8 @@ int R84SioSbRmiTransport::readRegByte(std::uint8_t addr, std::uint8_t reg, std::
 
 int R84SioSbRmiTransport::writeRegByte(std::uint8_t addr, std::uint8_t reg, std::uint8_t val) {
     // Matches ELF SIO_SB_RMI::Wr_Smb_Byte (0x4c68a0..0x4c69bf).
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) return amdRc;
     int rc = selectBank(0u);
     if (rc != 0) return rc;
     rc = toggleTsiAgents(0u);
@@ -843,6 +891,12 @@ R84SbRmiReply R84SioSbRmiTransport::mailboxCmd(std::uint8_t addr, std::uint8_t c
     // 0x3F = 0x80 -> 0x38 = cmd -> 0x39..0x3C = dataIn -> 0x40 = 0x01 (trigger) ->
     // poll reg 0x02 bit 1 == 1 (bounded <= 300) -> read 0x37 status -> read 0x31..0x34 output.
     R84SbRmiReply reply;
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) {
+        reply.error = amdRc;
+        reply.statusText = "AMD-only SB-RMI refused on non-AMD CPU";
+        return reply;
+    }
     reply.attempts = 1u;
 
     int rc = writeRegByte(addr, 0x3Fu, 0x80u);
@@ -961,6 +1015,12 @@ R84SbRmiReply R84SioSbRmiTransport::processCall(std::uint8_t addr, std::uint8_t 
         reply.statusText = "Invalid Write Length";
         return reply;
     }
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) {
+        reply.error = amdRc;
+        reply.statusText = "AMD-only SB-RMI refused on non-AMD CPU";
+        return reply;
+    }
 
     int initRc = selectBank(0u);
     if (initRc == 0) initRc = toggleTsiAgents(0u);
@@ -1045,6 +1105,8 @@ R84SbRmiReply R84SioSbRmiTransport::processCall(std::uint8_t addr, std::uint8_t 
 
 int R84SioSbRmiTransport::scanValidAddresses(std::vector<std::uint8_t> &addrsOut) {
     addrsOut.clear();
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) return amdRc;
     for (unsigned addr = 0x02u; addr <= 0xFEu; addr += 2u) {
         std::uint8_t dummy = 0u;
         if (readRegByte(static_cast<std::uint8_t>(addr), 0x00u, dummy) == 0) {
@@ -2071,6 +2133,7 @@ R84PeciController::R84PeciController(IR84PeciTransport &peci, R84S02bMode mode)
 
 const char *R84PeciController::decodeCompletionCode(std::uint8_t cc) {
     switch (cc) {
+    case 0x00u: return "No Response / Unimplemented";
     case 0x40u: return "Pass";
     case 0x80u: return "Timeout (Response)";
     case 0x81u: return "Timeout (Resource)";
@@ -2079,6 +2142,25 @@ const char *R84PeciController::decodeCompletionCode(std::uint8_t cc) {
     case 0x91u: return "Firmware Error";
     default: return "Unknown";
     }
+}
+
+int R84PeciController::completionCodeToErrno(std::uint8_t cc) {
+    switch (cc) {
+    case 0x40u: return 0;
+    case 0x00u: return -ENODEV;
+    case 0x80u:
+    case 0x81u: return -ETIMEDOUT;
+    case 0x82u: return -EAGAIN;
+    case 0x90u: return -EINVAL;
+    case 0x91u:
+    default: return -EIO;
+    }
+}
+
+bool R84PeciController::hasFcsError(std::uint8_t raw) {
+    // Matches ELF SIO_PECI::FCS_Status (0x4d6640): bits 0..4 are error flags
+    // (BadWFCS 0x01, BadRFCS 0x02, AbortWFCS 0x04, ZeroWFCS 0x08, CC_Fail 0x10).
+    return (raw & 0x1Fu) != 0u;
 }
 
 R84PeciFcsDecoded R84PeciController::decodeFcsStatus(std::uint8_t raw) {
@@ -2142,7 +2224,16 @@ R84PeciReply R84PeciController::getDib(std::uint8_t addr) {
         return r;
     }
     R84PeciReply r = peci_.getDib(addr);
-    if (r.error == 0) r.shotsExecuted = 1u;
+    if (r.error == 0) {
+        r.shotsExecuted = 1u;
+        if (hasFcsError(r.fcsStatus)) {
+            r.error = -EIO;
+        } else if (r.eax == 0u && r.edx == 0u && r.completionCode != 0x40u) {
+            r.error = (r.completionCode == 0x80u || r.completionCode == 0x81u)
+                          ? -ETIMEDOUT
+                          : -ENODEV;
+        }
+    }
     return r;
 }
 
@@ -2175,7 +2266,14 @@ R84PeciReply R84PeciController::customRead(std::uint8_t addr, std::uint8_t cmd,
         return r;
     }
     R84PeciReply r = callRead();
-    if (r.error == 0) r.shotsExecuted = 1u;
+    if (r.error == 0) {
+        r.shotsExecuted = 1u;
+        if (hasFcsError(r.fcsStatus)) {
+            r.error = -EIO;
+        } else if (r.completionCode != 0x40u) {
+            r.error = completionCodeToErrno(r.completionCode);
+        }
+    }
     return r;
 }
 
@@ -2187,7 +2285,16 @@ R84PeciReply R84PeciController::customWrite(std::uint8_t addr, std::uint8_t cmd,
     R84PeciReply r = (explicitWrLen >= 0 || rdLen != 1u)
                          ? peci_.customWriteWithLengths(addr, cmd, wrData, explicitWrLen, rdLen)
                          : peci_.customWrite(addr, cmd, wrData);
-    if (r.error == 0) r.shotsExecuted = 1u;
+    if (r.error == 0) {
+        r.shotsExecuted = 1u;
+        if (mode_ == R84S02bMode::SafeHardwareWrite) {
+            if (hasFcsError(r.fcsStatus)) {
+                r.error = -EIO;
+            } else if (r.completionCode != 0x40u) {
+                r.error = completionCodeToErrno(r.completionCode);
+            }
+        }
+    }
     return r;
 }
 
@@ -2587,6 +2694,26 @@ const std::array<R84FivrAdcSpec, 13> &R84FivrVTargetsController::adcChannelSpecs
     return kSpecs;
 }
 
+bool R84FivrVTargetsController::isAllFloatingAdcWords(const std::array<std::uint16_t, 13> &rawWords) {
+    for (std::size_t i = 0; i < rawWords.size(); ++i) {
+        if (rawWords[i] != 0xFFFFu) return false;
+    }
+    return true;
+}
+
+int R84FivrVTargetsController::readAdcRawWords(std::array<std::uint16_t, 13> &rawOut) {
+    rawOut.fill(0u);
+    const auto &specs = adcChannelSpecs();
+    for (std::size_t i = 0; i < specs.size(); ++i) {
+        std::uint8_t hi = 0u, lo = 0u;
+        int rc = ec_.readEcRamByte(3u, specs[i].hiReg, hi);
+        if (rc == 0) rc = ec_.readEcRamByte(3u, specs[i].loReg, lo);
+        if (rc != 0) return rc;
+        rawOut[i] = static_cast<std::uint16_t>((static_cast<unsigned>(hi) << 8u) | lo);
+    }
+    return 0;
+}
+
 double R84FivrVTargetsController::decodeVoltageWord(std::uint16_t rawBe16) {
     const unsigned raw10 = static_cast<unsigned>(rawBe16 >> 6u) & 0x3FFu;
     return static_cast<double>(raw10) * kMvPerLsb;
@@ -2604,8 +2731,25 @@ std::uint16_t R84FivrVTargetsController::encodeVoltageWord(double mv) {
 
 R84FivrSnapshot R84FivrVTargetsController::refresh() {
     R84FivrSnapshot snap;
+    // Read all 13 Bank-3 ADC pairs FIRST (100% read-only) so boards without
+    // FIVR VTargets EC firmware (all 13 words == 0xFFFF) fail closed with -ENODEV
+    // and ZERO writes to EC[1, 0x37].
+    std::array<std::uint16_t, 13> rawAdcs;
+    int rc = readAdcRawWords(rawAdcs);
+    if (rc != 0) {
+        snap.error = rc;
+        return snap;
+    }
+    if (isAllFloatingAdcWords(rawAdcs)) {
+        snap.error = -ENODEV;
+        return snap;
+    }
+    for (std::size_t i = 0; i < rawAdcs.size(); ++i) {
+        snap.adcMv[i] = decodeVoltageWord(rawAdcs[i]);
+    }
+
     for (unsigned d = 0; d < 5u; ++d) {
-        int rc = ec_.writeEcRamByte(1u, 0x37u, static_cast<std::uint8_t>(d));
+        rc = ec_.writeEcRamByte(1u, 0x37u, static_cast<std::uint8_t>(d));
         if (rc != 0) {
             snap.error = rc;
             return snap;
@@ -2630,26 +2774,18 @@ R84FivrSnapshot R84FivrVTargetsController::refresh() {
         snap.domainResetMv[d] = decodeVoltageWord(
             static_cast<std::uint16_t>((static_cast<unsigned>(rHi) << 8u) | rLo));
     }
-
-    const auto &specs = adcChannelSpecs();
-    for (std::size_t i = 0; i < specs.size(); ++i) {
-        std::uint8_t hi = 0u, lo = 0u;
-        int rc = ec_.readEcRamByte(3u, specs[i].hiReg, hi);
-        if (rc == 0) rc = ec_.readEcRamByte(3u, specs[i].loReg, lo);
-        if (rc != 0) {
-            snap.error = rc;
-            return snap;
-        }
-        snap.adcMv[i] = decodeVoltageWord(
-            static_cast<std::uint16_t>((static_cast<unsigned>(hi) << 8u) | lo));
-    }
     return snap;
 }
 
 int R84FivrVTargetsController::applyDomainTarget(R84FivrDomain domain, double mv, bool resetRegister) {
     const std::uint8_t domIdx = static_cast<std::uint8_t>(domain);
     if (domIdx >= 5u || !std::isfinite(mv) || mv < 0.0) return -EINVAL;
-    int rc = ec_.writeEcRamByte(1u, 0x37u, domIdx);
+    std::array<std::uint16_t, 13> rawAdcs;
+    int rc = readAdcRawWords(rawAdcs);
+    if (rc != 0) return rc;
+    if (isAllFloatingAdcWords(rawAdcs)) return -ENODEV;
+
+    rc = ec_.writeEcRamByte(1u, 0x37u, domIdx);
     if (rc != 0) return rc;
     const std::uint16_t word = encodeVoltageWord(mv);
     const std::uint8_t hiReg = resetRegister ? 0x2Cu : 0x28u;

@@ -147,8 +147,11 @@ class MockWheaSource final : public R8WheaLogSource {
 public:
     std::vector<std::string> xmlLines;
     std::vector<std::string> mceLines;
+    R8LinuxRasSummary rasSummary;
+    bool enableRasSummary = false;
     unsigned fetchXmlCalls = 0u;
     unsigned fetchMceCalls = 0u;
+    unsigned fetchRasCalls = 0u;
 
     int fetchEventXmlLines(std::vector<std::string> &linesOut) override {
         ++fetchXmlCalls;
@@ -167,6 +170,15 @@ public:
         ++fetchMceCalls;
         mceLinesOut = mceLines;
         return mceLines.empty() ? -ENOENT : 0;
+    }
+    int fetchLinuxRasSummary(R8LinuxRasSummary &summaryOut) override {
+        ++fetchRasCalls;
+        if (!enableRasSummary) {
+            summaryOut = R8LinuxRasSummary();
+            return -ENOENT;
+        }
+        summaryOut = rasSummary;
+        return 0;
     }
 };
 
@@ -691,14 +703,65 @@ void R9D02GuiTest::testWheaMonitorHostLiveMceFallbackOfflineParseAndExport() {
     QCOMPARE(host.objectName(), QStringLiteral("r9D02WheaMonitorPanel"));
     QCOMPARE(whea->fetchXmlCalls, 0u);
     QCOMPARE(whea->fetchMceCalls, 0u);
+    QCOMPARE(whea->fetchRasCalls, 0u);
     QVERIFY(!host.innerWidget()->pollTimer()->isActive());
     host.show();
 
-    // 1. Live poll with Linux MCE/EDAC fallback
+    // 1. Live poll with Linux MCE/EDAC fallback (unpopulated RAS preserves legacy banner)
     const R8WheaReport mceRep = host.pollLive();
     QVERIFY(mceRep.linuxMceFallbackUsed);
     QCOMPARE(QString::fromStdString(mceRep.status), QStringLiteral("linux_mce_fallback"));
+    QVERIFY(host.statusBanner()->text().contains(QStringLiteral("Linux MCE/EDAC fallback active")));
     QVERIFY(host.innerWidget()->textBrowser()->toPlainText().contains(QStringLiteral("edac/mc0")));
+
+    // 1b. Live poll with structured Linux RAS / EDAC / APEI / kmsg summary
+    R8LinuxRasSummary ras;
+    ras.kmsgAccessible = true;
+    R8LinuxEdacMcInfo mc0;
+    mc0.id = "mc0";
+    mc0.mcName = "Intel_10nm Socket#0 IMC#0";
+    mc0.sizeMb = 32768u;
+    mc0.secondsSinceReset = 11400u;
+    R8LinuxEdacDimmInfo d0;
+    d0.id = "dimm0";
+    d0.label = "CPU_SrcID#0_MC#0_Chan#0_DIMM#0";
+    d0.memType = "Unbuffered-DDR5";
+    d0.edacMode = "SECDED";
+    d0.sizeMb = 32768u;
+    mc0.dimms.push_back(d0);
+    ras.memoryControllers.push_back(mc0);
+    R8LinuxKmsgParseState rasState;
+    r8ParseLinuxKmsgLine(
+        "4,46366,643060641,-;EDAC MC0: 0 CE memory read error on CPU_SrcID#0_MC#0_Chan#0_DIMM#0 (SystemAddress:0x349fe9a80)",
+        ras, rasState);
+    r8ParseLinuxKmsgLine(
+        "6,46370,643098000,-;{129}[Hardware Error]: event severity: corrected",
+        ras, rasState);
+    r8ParseLinuxKmsgLine(
+        "6,46371,643098001,-;{129}[Hardware Error]:   DIMM location: NODE 0 CPU0_DIMM_A1",
+        ras, rasState);
+    r8ParseLinuxKmsgLine(
+        "4,46372,643098010,-;core: [Hardware Error]: Machine check events logged",
+        ras, rasState);
+    r8FinalizeLinuxRasSummary(ras, rasState);
+
+    whea->enableRasSummary = true;
+    whea->rasSummary = ras;
+    const R8WheaReport rasRep = host.pollLive();
+    QVERIFY(rasRep.linuxMceFallbackUsed);
+    QCOMPARE(QString::fromStdString(rasRep.status), QStringLiteral("linux_mce_fallback"));
+    QCOMPARE(rasRep.totalRecentBootErrors, static_cast<std::size_t>(1u));
+    QVERIFY(rasRep.linuxRas.populated);
+    QVERIFY(host.statusBanner()->text().contains(QStringLiteral("CE: 1")));
+    QVERIFY(host.statusBanner()->text().contains(QStringLiteral("UE: 0")));
+    QVERIFY(host.statusBanner()->text().contains(QStringLiteral("MCE: 1")));
+    QVERIFY(host.statusBanner()->text().contains(QStringLiteral("MCs: 1")));
+    QVERIFY(host.statusBanner()->text().contains(QStringLiteral("CPU_SrcID#0_MC#0_Chan#0_DIMM#0")));
+    QVERIFY(host.statusBanner()->text().contains(QStringLiteral("NODE 0 CPU0_DIMM_A1")));
+    QVERIFY(host.innerWidget()->textBrowser()->toPlainText().contains(
+        QStringLiteral("Linux RAS / EDAC / kmsg Summary:")));
+    QVERIFY(host.innerWidget()->textBrowser()->toPlainText().contains(QStringLiteral("edac/mc0")));
+    whea->enableRasSummary = false;
 
     // 2. Live poll with populated EVTX XML + resolver
     whea->xmlLines = {
@@ -756,6 +819,7 @@ void R9D02GuiTest::testWheaMonitorHostLiveMceFallbackOfflineParseAndExport() {
 
     QCOMPARE(untouchedWhea->fetchXmlCalls, 0u);
     QCOMPARE(untouchedWhea->fetchMceCalls, 0u);
+    QCOMPARE(untouchedWhea->fetchRasCalls, 0u);
 }
 
 QTEST_MAIN(R9D02GuiTest)

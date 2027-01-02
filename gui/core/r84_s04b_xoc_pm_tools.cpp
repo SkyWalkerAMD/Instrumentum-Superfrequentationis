@@ -461,8 +461,8 @@ int writeNvlOcTurboRatioLimitsOcmb(R8LowLevelBus &bus, bool isECore, unsigned cc
                                    const std::vector<std::uint8_t> &ratios,
                                    ExecutionMode mode, unsigned maxPolls) {
     if (ratios.empty()) return -EINVAL;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) return vendorRc;
+    const int genRc = r8RequireIntelGen(bus, kIntelGenNvl);
+    if (genRc != 0) return genRc;
     OcmbMailbox mb(bus, maxPolls);
     const std::uint32_t ecoreBit = isECore ? (1u << 26) : 0u;
     const std::uint32_t cuField = (ccd & 1u) << 21;
@@ -486,8 +486,8 @@ int rdCorePllRatioVoltageNew(R8LowLevelBus &bus, unsigned cpu,
                              double &freqMhzOut, int &vidMvOut) {
     freqMhzOut = 0.0;
     vidMvOut = 0;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) return vendorRc;
+    const int genRc = r8RequireIntelGen(bus, kIntelGenGnr | kIntelGenNvl);
+    if (genRc != 0) return genRc;
     std::uint64_t msr = 0;
     const int rc = bus.msrRead(cpu, kMsrCorePllRatioVolt, msr);
     if (rc != 0) return rc;
@@ -706,9 +706,9 @@ ActionStatus AdlXocController::patchitIn(R8LowLevelBus &bus, R8VrmController &vr
     ActionStatus st;
     patchActive_ = false;
     savedPatchVcoreMv_ = 0;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) {
-        st.error = vendorRc;
+    const int genRc = r8RequireIntelGen(bus, kIntelGenAdlRpl);
+    if (genRc != 0) {
+        st.error = genRc;
         return st;
     }
     if (!xocRiskyChecked_ || core0TempC != 0) return st;
@@ -740,9 +740,9 @@ ActionStatus AdlXocController::patchitIn(R8LowLevelBus &bus, R8VrmController &vr
 
 ActionStatus AdlXocController::patchitOut(R8LowLevelBus &bus, R8VrmController &vrm6926) {
     ActionStatus st;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) {
-        st.error = vendorRc;
+    const int genRc = r8RequireIntelGen(bus, kIntelGenAdlRpl);
+    if (genRc != 0) {
+        st.error = genRc;
         return st;
     }
     if (!patchActive_) return st;
@@ -764,9 +764,9 @@ ActionStatus AdlXocController::stepBigCoreRatio(R8LowLevelBus &bus, R8VrmControl
         st.error = -ERANGE;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) {
-        st.error = vendorRc;
+    const int genRc = r8RequireIntelGen(bus, kIntelGenAdlRpl);
+    if (genRc != 0) {
+        st.error = genRc;
         return st;
     }
     const ActionStatus pin = patchitIn(bus, vrm6926, core0TempC);
@@ -820,9 +820,9 @@ ActionStatus AdlXocController::stepSmallCoreRatio(R8LowLevelBus &bus, int delta)
         st.error = -ERANGE;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) {
-        st.error = vendorRc;
+    const int genRc = r8RequireIntelGen(bus, kIntelGenAdlRpl);
+    if (genRc != 0) {
+        st.error = genRc;
         return st;
     }
     const int rc = bus.msrWrite(0u, kMsrAtomTurboLimit,
@@ -843,9 +843,9 @@ ActionStatus AdlXocController::stepRingRatio(R8LowLevelBus &bus, int delta, Exec
         st.error = -ERANGE;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) {
-        st.error = vendorRc;
+    const int genRc = r8RequireIntelGen(bus, kIntelGenAdlRpl);
+    if (genRc != 0) {
+        st.error = genRc;
         return st;
     }
     OcmbMailbox mb(bus);
@@ -887,9 +887,9 @@ ActionStatus AdlXocController::applyVoltages(R8LowLevelBus &bus, R8VrmController
             return st;
         }
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) {
-        st.error = vendorRc;
+    const int genRc = r8RequireIntelGen(bus, kIntelGenAdlRpl);
+    if (genRc != 0) {
+        st.error = genRc;
         return st;
     }
     if (v.applyVcore) {
@@ -999,9 +999,9 @@ ActionStatus AdlXocController::loadProfile(ProfileStore &store, const std::strin
         }
     }
     if (bus && vrm6926 && vrm2940) {
-        const int vendorRc = r8RequireIntelCpu(*bus);
-        if (vendorRc != 0) {
-            st.error = vendorRc;
+        const int genRc = r8RequireIntelGen(*bus, kIntelGenAdlRpl);
+        if (genRc != 0) {
+            st.error = genRc;
             return st;
         }
     }
@@ -1132,8 +1132,8 @@ ActionStatus AdlXocController::loadProfile(ProfileStore &store, const std::strin
 ActionStatus ArlXocController::init(R8LowLevelBus &bus, R8VrmController &vrmParent,
                                     ExecutionMode mode) {
     ActionStatus st;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenArl);
+    if (genRc != 0) { st.error = genRc; return st; }
     int rc = bus.msrWrite(0u, kMsrHwpEnable, 1ULL);
     if (rc != 0) { st.error = rc; return st; }
 
@@ -1173,8 +1173,8 @@ ActionStatus ArlXocController::stepBigCoreRatio(R8LowLevelBus &bus,
         st.error = -ERANGE;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenArl);
+    if (genRc != 0) { st.error = genRc; return st; }
     const int ceilInt = static_cast<int>(std::ceil(nextRatio));
     const double minusMhz = std::max(0.0, (static_cast<double>(ceilInt) - nextRatio) * 100.0);
 
@@ -1202,8 +1202,8 @@ ActionStatus ArlXocController::stepSmallCoreRatio(R8LowLevelBus &bus, int delta)
         st.error = -ERANGE;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenArl);
+    if (genRc != 0) { st.error = genRc; return st; }
     const int rc = bus.msrWrite(0u, kMsrAtomTurboLimit,
                                 fillEightBytes(static_cast<std::uint8_t>(static_cast<int>(nextRatio) & 0xff)));
     if (rc != 0) { st.error = rc; return st; }
@@ -1219,8 +1219,8 @@ ActionStatus ArlXocController::stepRingRatio(R8LowLevelBus &bus, int delta, Exec
         st.error = -ERANGE;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenArl);
+    if (genRc != 0) { st.error = genRc; return st; }
     OcmbMailbox mb(bus);
     const OcmbResult getRes = mb.transact(0u, 0x80000210u, 0u, true, false, mode, true);
     if (getRes.unboundedSpinWitnessed) st.addQuirk("Q11");
@@ -1244,8 +1244,8 @@ ActionStatus ArlXocController::applyVoltages(R8LowLevelBus &bus, R8VrmController
                                              const ArlXocVoltageInputs &in,
                                              ExecutionMode mode) {
     ActionStatus st;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenArl);
+    if (genRc != 0) { st.error = genRc; return st; }
     OcmbMailbox mb(bus);
 
     if (!trimWhitespace(in.vcoreIn).empty()) {
@@ -1399,8 +1399,8 @@ ActionStatus ArlXocController::loadProfile(ProfileStore &store, const std::strin
                                            const std::vector<CoreDescriptor> &cores,
                                            ExecutionMode mode) {
     ActionStatus st;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenArl);
+    if (genRc != 0) { st.error = genRc; return st; }
     std::vector<std::uint8_t> bytes;
     const int rc = store.readBytes(path, bytes);
     if (rc != 0) { st.error = rc; return st; }
@@ -1543,8 +1543,8 @@ ActionStatus ArlXocController::loadProfile(ProfileStore &store, const std::strin
 ActionStatus GnrXocController::init(R8LowLevelBus &bus, R8VrmController &vrmParent,
                                     ExecutionMode mode) {
     ActionStatus st;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenGnr);
+    if (genRc != 0) { st.error = genRc; return st; }
     config_ = GnrXocR23Config();
     int rc = bus.msrWrite(0u, kMsrHwpEnable, 1ULL);
     if (rc != 0) { st.error = rc; return st; }
@@ -1570,8 +1570,8 @@ ActionStatus GnrXocController::stepCoreRatio(R8LowLevelBus &bus,
         st.error = -ERANGE;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenGnr);
+    if (genRc != 0) { st.error = genRc; return st; }
     OcmbMailbox mb(bus);
     for (std::size_t i = 0; i < cores.size(); ++i) {
         const OcmbResult getRes = mb.transact(cores[i].cpuIndex, 0x80000010u, 0u, true, false, mode, true);
@@ -1596,8 +1596,8 @@ ActionStatus GnrXocController::stepRingRatio(R8LowLevelBus &bus, PlatformMemCfgS
         st.error = -ERANGE;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenGnr);
+    if (genRc != 0) { st.error = genRc; return st; }
     OcmbMailbox mb(bus);
     const OcmbResult getRes = mb.transact(0u, 0x80000210u, 0u, true, false, mode, true);
     if (getRes.error != 0) { st.error = getRes.error; return st; }
@@ -1635,8 +1635,8 @@ ActionStatus GnrXocController::applyManualVoltages(R8LowLevelBus &bus, R8VrmCont
             return st;
         }
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenGnr);
+    if (genRc != 0) { st.error = genRc; return st; }
     if (v.applyVcore) {
         const int clamped = std::min(v.vcoreMv, kMaxVcoreMv);
         const R8VrmTransferResult wr =
@@ -1739,9 +1739,9 @@ GnrXocR23Result GnrXocController::applyMinus110CR23Config(R8LowLevelBus &bus,
             return res;
         }
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) {
-        res.status.error = vendorRc;
+    const int genRc = r8RequireIntelGen(bus, kIntelGenGnr);
+    if (genRc != 0) {
+        res.status.error = genRc;
         return res;
     }
 
@@ -1886,8 +1886,8 @@ ActionStatus NvlXocController::init(R8LowLevelBus &bus, R8VrmController &vrmPare
                                     PlatformMemCfgSeam &memCfg, int checkVrmCode,
                                     ExecutionMode mode) {
     ActionStatus st;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenNvl);
+    if (genRc != 0) { st.error = genRc; return st; }
     selectedVrmId_ = selectVrmParentId(checkVrmCode);
 
     int rc = bus.msrWrite(0u, kMsrHwpEnable, 1ULL);
@@ -1945,8 +1945,8 @@ ActionStatus NvlXocController::refresh(R8LowLevelBus &bus, R8VrmController &vrmP
                                        const std::vector<CoreDescriptor> &cores,
                                        unsigned ccdCount, ExecutionMode mode) {
     ActionStatus st;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenNvl);
+    if (genRc != 0) { st.error = genRc; return st; }
     int vcoreMv = 0;
     st = refresh(vrmParent, vcoreMv);
     if (st.error != 0) return st;
@@ -2042,8 +2042,8 @@ ActionStatus NvlXocController::stepPCoreRatio(R8LowLevelBus &bus, PlatformMemCfg
         st.error = -ERANGE;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenNvl);
+    if (genRc != 0) { st.error = genRc; return st; }
     const int ceilInt = static_cast<int>(std::ceil(nextRatio));
     const double minusMhz = std::max(0.0, (static_cast<double>(ceilInt) - nextRatio) * 100.0);
     const std::uint8_t rByte = static_cast<std::uint8_t>(ceilInt & 0xff);
@@ -2087,8 +2087,8 @@ ActionStatus NvlXocController::stepECoreRatio(R8LowLevelBus &bus, PlatformMemCfg
         st.error = -ERANGE;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenNvl);
+    if (genRc != 0) { st.error = genRc; return st; }
     const int ceilInt = static_cast<int>(std::ceil(nextRatio));
     const double minusMhz = std::max(0.0, (static_cast<double>(ceilInt) - nextRatio) * 100.0);
     const std::uint8_t rByte = static_cast<std::uint8_t>(ceilInt & 0xff);
@@ -2129,8 +2129,8 @@ ActionStatus NvlXocController::stepRingRatio(R8LowLevelBus &bus, PlatformMemCfgS
         st.error = -ERANGE;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenNvl);
+    if (genRc != 0) { st.error = genRc; return st; }
     OcmbMailbox mb(bus);
     const unsigned loops = std::max(1u, std::min(ccdCount, 2u));
     const std::uint8_t rByte = static_cast<std::uint8_t>(nextRatio & 0xff);
@@ -2175,8 +2175,8 @@ ActionStatus NvlXocController::applyVoltages(R8LowLevelBus &bus, R8VrmController
                                              unsigned ccdCount, ExecutionMode mode) {
     ActionStatus st;
     lastStepdownRetries_ = 0;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenNvl);
+    if (genRc != 0) { st.error = genRc; return st; }
     OcmbMailbox mb(bus);
 
     // 1. VCore clamped <= 2400 mV (0x960) via unified VRM_PARENT (no vrm2971).
@@ -2366,8 +2366,8 @@ ActionStatus NvlXocController::loadProfile(ProfileStore &store, const std::strin
                                            const std::vector<CoreDescriptor> &cores,
                                            unsigned ccdCount, ExecutionMode mode) {
     ActionStatus st;
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) { st.error = vendorRc; return st; }
+    const int genRc = r8RequireIntelGen(bus, kIntelGenNvl);
+    if (genRc != 0) { st.error = genRc; return st; }
     std::vector<std::uint8_t> bytes;
     const int rc = store.readBytes(path, bytes);
     if (rc != 0) { st.error = rc; return st; }
@@ -2522,6 +2522,10 @@ ActionStatus IntelPm0Monitor::init(R8LowLevelBus &bus, bool isArl,
     ActionStatus st;
     snapshot_ = IntelPm0StaticSnapshot();
     snapshot_.isArl = isArl;
+    prevEnergyRaw_ = 0;
+    hasPrevEnergy_ = false;
+    prevTimestampUs_ = 0;
+    hasPrevTimestamp_ = false;
     timerActive_ = false;
     snapshotOut = snapshot_;
     const int vendorRc = r8RequireIntelCpu(bus);
@@ -2540,10 +2544,21 @@ ActionStatus IntelPm0Monitor::init(R8LowLevelBus &bus, bool isArl,
     if (bus.msrRead(0u, kMsrAtomTurboLimit, val) == 0) {
         snapshot_.fused650 = val;
     }
+    std::uint64_t raw606 = 0ULL;
+    if (bus.msrRead(0u, kMsrRaplPowerUnit, raw606) == 0 && raw606 != 0ULL) {
+        const std::uint8_t esu = static_cast<std::uint8_t>((raw606 >> 8) & 0x1fu);
+        if (esu != 0u) {
+            snapshot_.raplEnergyStatusUnits = esu;
+            snapshot_.raplEnergyUnitJoules = std::ldexp(1.0, -static_cast<int>(esu));
+            snapshot_.hasRaplEnergyUnit = true;
+        }
+    }
     if (bus.msrRead(0u, kMsrPkgEnergyStatus, val) == 0) {
         snapshot_.initialEnergyRaw = val & 0xffffffffULL;
         prevEnergyRaw_ = snapshot_.initialEnergyRaw;
         hasPrevEnergy_ = true;
+        prevTimestampUs_ = bus.clock().nowUs();
+        hasPrevTimestamp_ = true;
     }
     timerActive_ = true;
     snapshotOut = snapshot_;
@@ -2567,15 +2582,30 @@ IntelPm0TickOutput IntelPm0Monitor::tick(R8LowLevelBus &bus,
         return out;
     }
 
+    const double effUnit =
+        (energyUnitJoules > 0.0 && std::isfinite(energyUnitJoules))
+            ? energyUnitJoules
+            : (snapshot_.hasRaplEnergyUnit ? snapshot_.raplEnergyUnitJoules
+                                           : (1.0 / 16384.0));
+    out.energyUnitUsedJoules = effUnit;
+
     std::uint64_t curEnergy = 0;
     if (bus.msrRead(0u, kMsrPkgEnergyStatus, curEnergy) == 0) {
+        const std::uint64_t nowUs = bus.clock().nowUs();
         const std::uint32_t raw32 = static_cast<std::uint32_t>(curEnergy & 0xffffffffULL);
         if (hasPrevEnergy_) {
+            const double dtSec = (hasPrevTimestamp_ && nowUs > prevTimestampUs_)
+                ? (static_cast<double>(nowUs - prevTimestampUs_) / 1e6)
+                : 1.0;
             const std::uint32_t delta = raw32 - static_cast<std::uint32_t>(prevEnergyRaw_);
-            out.packagePowerW = static_cast<double>(delta) * energyUnitJoules; // 1.0 s interval
+            out.measuredDtSec = dtSec;
+            out.energyDeltaRaw = delta;
+            out.packagePowerW = (static_cast<double>(delta) * effUnit) / dtSec;
         }
         prevEnergyRaw_ = raw32;
         hasPrevEnergy_ = true;
+        prevTimestampUs_ = nowUs;
+        hasPrevTimestamp_ = true;
     }
 
     std::ostringstream oss;
@@ -3222,9 +3252,9 @@ ActionStatus GnrSpPerfBiasTool::apply(R8LowLevelBus &bus, const std::vector<unsi
         st.error = -EINVAL;
         return st;
     }
-    const int vendorRc = r8RequireIntelCpu(bus);
-    if (vendorRc != 0) {
-        st.error = vendorRc;
+    const int genRc = r8RequireIntelGen(bus, kIntelGenGnr);
+    if (genRc != 0) {
+        st.error = genRc;
         return st;
     }
     if (preset == GnrSpPerfBiasPreset::SevenZip ||

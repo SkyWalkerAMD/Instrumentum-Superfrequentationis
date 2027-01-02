@@ -199,7 +199,18 @@ void testPlatformDetectors() {
         }
         assert(!detectGnrSpR8(0x8086, 0x09b1, empty));
         assert(!detectGnrSpR8(0x8086, 0x099f, one3258));
-        assertionsChecked += 6;
+
+        // 4-arg CPUID leaf 1 disambiguation for shared 0x09a2 host bridge (SPR/EMR/ICX vs GNR-SP/D)
+        assert(!detectGnrSpR8(0x8086, 0x09a2, one3258, 0x000806F8u)); // SPR-WS 06_8F -> false!
+        assert(!detectGnrSpR8(0x8086, 0x09a2, two3258, 0x000806F8u)); // Dual-socket SPR 06_8F -> false!
+        assert(!detectGnrSpR8(0x8086, 0x09a2, one3258, 0x000C06F2u)); // EMR 06_CF -> false!
+        assert(!detectGnrSpR8(0x8086, 0x09a2, empty,   0x000606A6u)); // ICX 06_6A -> false!
+        assert(!detectGnrSpR8(0x8086, 0x09a2, empty,   0x000606C1u)); // ICX-D 06_6C -> false!
+        assert(detectGnrSpR8(0x8086,  0x09a2, empty,   0x000A06D0u)); // GNR-SP 06_AD -> true!
+        assert(detectGnrSpR8(0x8086,  0x4660, empty,   0x000A06E0u)); // GNR-D 06_AE -> true!
+        assert(!detectGnrSpR8(0x1022, 0x09a2, two3258, 0x000A06D0u)); // Non-Intel vendor -> always false!
+        assert(detectGnrSpR8(0x8086,  0x09a2, empty,   0u));          // 0u -> exact R8 ELF PCI fallback
+        assertionsChecked += 15;
     }
 
     // 3. checkvrm() R8 gates (MANGO/VZEDC exclusion, Strix Halo 0x18 & NVL reg 0x99 -> 0x16/0x17/0x15)

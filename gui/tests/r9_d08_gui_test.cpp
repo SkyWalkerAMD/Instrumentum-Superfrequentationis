@@ -88,6 +88,7 @@ public:
         ++totalOps;
         ++nonCpuidOps;
         ++msrReads;
+        msrReadRegs.push_back(reg);
         out = 0;
         if (reg == kMsrOcMailbox) {
             ++ocmbReads;
@@ -148,6 +149,7 @@ public:
     CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
         ++totalOps;
         if (leaf == 0u) return cpuidLeaf0;
+        if (leaf == 1u) return cpuidLeaf1;
         return CpuIdReply();
     }
 
@@ -155,6 +157,7 @@ public:
 
     void setAmdCpuid() {
         cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf1 = CpuIdReply();
         cpuidLeaf0.error = 0;
         cpuidLeaf0.words[0] = 0x10u;
         cpuidLeaf0.words[1] = 0x68747541u; // "Auth"
@@ -164,11 +167,18 @@ public:
 
     void setIntelCpuid() {
         cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf1 = CpuIdReply();
         cpuidLeaf0.error = 0;
         cpuidLeaf0.words[0] = 0x20u;
         cpuidLeaf0.words[1] = 0x756e6547u; // "Genu"
         cpuidLeaf0.words[3] = 0x49656e69u; // "ineI"
         cpuidLeaf0.words[2] = 0x6c65746eu; // "ntel"
+    }
+
+    void setIntelCpuidLeaf1(std::uint32_t leaf1Eax) {
+        setIntelCpuid();
+        cpuidLeaf1.error = 0;
+        cpuidLeaf1.words[0] = leaf1Eax;
     }
 
     void setMsr(unsigned cpu, std::uint32_t reg, std::uint64_t val) {
@@ -186,6 +196,7 @@ public:
         msrReads = 0u;
         msrWrites = 0u;
         ocmbReads = 0u;
+        msrReadRegs.clear();
         writes.clear();
         ocmbWrites.clear();
         clk.delays.clear();
@@ -193,7 +204,9 @@ public:
 
     GuiTestClock clk;
     CpuIdReply cpuidLeaf0;
+    CpuIdReply cpuidLeaf1;
     std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs;
+    std::vector<std::uint32_t> msrReadRegs;
     std::vector<TestMsrWrite> writes;
     std::vector<TestMsrWrite> ocmbWrites;
     std::deque<TestOcmbReply> ocmbQueue;
@@ -487,6 +500,7 @@ private slots:
     void liveFallbackMemCfgSeamTrlAndAdcParity();
     void dialogSuppressionEnvVarAndSetLiveContext();
     void amdHostIntelOnlyGuardsAndArcExempt();
+    void r16Pm0LiveRaplAndIntelGenGuards();
 };
 
 void R9D08GuiTest::parityCatalogAndZeroIoConstructor() {
@@ -1604,6 +1618,181 @@ void R9D08GuiTest::amdHostIntelOnlyGuardsAndArcExempt() {
     QCOMPARE(panel.lastError(), 0);
     panel.onPerfBiasReadIntel();
     QCOMPARE(panel.lastError(), 0);
+}
+
+void R9D08GuiTest::r16Pm0LiveRaplAndIntelGenGuards() {
+    // 1. PM0 spinbox range/decimals/default (0.00006104, NOT 0.0625), MSR 0x606 auto-populate,
+    //    real dtSec power readout, and auto-init on onPm0TogglePoll(true) with ZERO ctor I/O!
+    {
+        auto sprBus = std::make_shared<GuiMockBus>();
+        sprBus->setIntelCpuidLeaf1(0x000806F8u); // SPR-WS 06_8F
+        sprBus->setMsr(0u, kMsrUcodeRev, 0x000002B0ULL << 32);
+        sprBus->setMsr(0u, kMsrRaplPowerUnit, 0x00000000000a0e03ULL); // ESU=14 -> 2^-14 J
+        sprBus->setMsr(0u, kMsrPkgEnergyStatus, 0x00000000e59730dbULL);
+        sprBus->setMsr(0u, kMsrPerfStatus, (10240ULL << 32) | (48ULL << 8));
+        sprBus->setMsr(0u, kMsrThermStatus, 35ULL << 16);
+
+        R9D08XocPmToolsPanel panel(makeMockContext(sprBus));
+        QCOMPARE(sprBus->totalOps, 0u); // ZERO constructor I/O!
+
+        QDoubleSpinBox *unitSpin = panel.findChild<QDoubleSpinBox *>("pm0EnergyUnitSpin");
+        QVERIFY(unitSpin != nullptr);
+        QCOMPARE(unitSpin->decimals(), 8);
+        QVERIFY(unitSpin->minimum() <= 0.00000001 + 1e-12);
+        QVERIFY(std::fabs(unitSpin->value() - 0.00006104) < 1e-8);
+
+        // Manually scramble spinbox to 0.5, then verify onPm0Init() auto-populates from MSR 0x606!
+        unitSpin->setValue(0.5);
+        panel.onPm0Init();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(std::fabs(unitSpin->value() - 0.00006104) < 1e-8);
+        QLabel *pm0Summary = panel.findChild<QLabel *>("pm0SummaryLabel");
+        QVERIFY(pm0Summary != nullptr);
+        QVERIFY(pm0Summary->text().contains(QStringLiteral("ESU=14")));
+        QVERIFY(pm0Summary->text().contains(QStringLiteral("61.04 uJ")));
+
+        // Advance GuiTestClock 271.773 ms and tick -> ~474.8 W!
+        sprBus->clk.delayUs(271773u);
+        sprBus->setMsr(0u, kMsrPkgEnergyStatus, 0x00000000e5b772cfULL);
+        panel.onPm0SampleTick();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(pm0Summary->text().contains(QStringLiteral("PkgPower=474.")));
+
+        // Fresh panel: onPm0TogglePoll(true) auto-initializes PM0 (MSR 0x606 + baseline timestamp)
+        R9D08XocPmToolsPanel pollPanel(makeMockContext(sprBus));
+        QCOMPARE(pollPanel.pm0Monitor().timerActive(), false);
+        pollPanel.findChild<QDoubleSpinBox *>("pm0EnergyUnitSpin")->setValue(0.25);
+        pollPanel.onPm0TogglePoll(true);
+        QCOMPARE(pollPanel.lastError(), 0);
+        QVERIFY(pollPanel.pm0Monitor().timerActive());
+        QVERIFY(pollPanel.pm0Timer()->isActive());
+        QVERIFY(std::fabs(pollPanel.findChild<QDoubleSpinBox *>("pm0EnergyUnitSpin")->value() - 0.00006104) < 1e-8);
+        pollPanel.onPm0TogglePoll(false);
+    }
+
+    // 2. D08 GUI Intel-gen guards on SPR-WS (06_8F = 0x000806F8) -> -ENODEV & 0 HW ops!
+    {
+        auto sprBus = std::make_shared<GuiMockBus>();
+        sprBus->setIntelCpuidLeaf1(0x000806F8u);
+        sprBus->setMsr(0u, kMsrSpecCtrl, 0x05ULL);
+        sprBus->setMsr(0u, kMsrCorePllRatioVolt, (500ULL << 16) | 330ULL); // Canary: MUST NOT be read!
+        sprBus->setMsr(0u, kMsrPerfStatus, (10240ULL << 32) | (52ULL << 8));
+        sprBus->setMsr(0u, kMsrThermStatus, 35ULL << 16);
+
+        auto ec = std::make_shared<GuiMockEc>();
+        auto smbus = std::make_shared<GuiMockSmbus>();
+        auto vrm = std::make_shared<GuiMockVrm>();
+        auto memCfg = std::make_shared<GuiMockMemCfg>();
+        auto writableIgcl = std::make_shared<GuiMockWritableIgcl>();
+
+        R9PanelLiveContext sprCtx = makeMockContext(sprBus, smbus);
+        sprCtx.transports.ec = ec;
+
+        R9D08XocPmToolsPanel panel(sprCtx);
+        panel.setCoreDescriptors(makeHybridCores());
+        panel.setVrmOverrides(vrm, vrm);
+        panel.setMemCfgSeamOverride(memCfg);
+        panel.setIgclAdapterOverride(writableIgcl);
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+        QCOMPARE(sprBus->totalOps, 0u);
+
+        QTemporaryDir tmpDir;
+        QVERIFY(tmpDir.isValid());
+        const QString adlPath = tmpDir.filePath(QStringLiteral("spr_adl.sav"));
+        const QString arlPath = tmpDir.filePath(QStringLiteral("spr_arl.sav"));
+        const QString nvlPath = tmpDir.filePath(QStringLiteral("spr_nvl.sav"));
+        QVERIFY(panel.saveAdlProfileFile(adlPath));
+        QVERIFY(panel.saveArlProfileFile(arlPath));
+        QVERIFY(panel.saveNvlProfileFile(nvlPath));
+        // Offline loads stay exempt!
+        QVERIFY(panel.loadAdlProfileFile(adlPath, false));
+        QVERIFY(panel.loadArlProfileFile(arlPath, false));
+        // Offline previews stay exempt!
+        panel.onGnrPreviewR23Curve();
+        QCOMPARE(panel.lastError(), 0);
+        panel.onPerfBiasPreviewGnr();
+        QCOMPARE(panel.lastError(), 0);
+
+        panel.findChild<QLineEdit *>("arlVcoreEdit")->setText(QStringLiteral("1300"));
+        panel.findChild<QLineEdit *>("nvlVcoreEdit")->setText(QStringLiteral("1350"));
+
+        const auto assertSprRefused = [&panel](const char *label) {
+            QVERIFY2(panel.lastError() == -ENODEV, label);
+            QVERIFY2(panel.statusText().contains(QStringLiteral("SPR")), label);
+        };
+
+        panel.onAdlStepPPlus();          assertSprRefused("onAdlStepPPlus");
+        panel.onAdlStepEPlus();          assertSprRefused("onAdlStepEPlus");
+        panel.onAdlStepRingPlus();       assertSprRefused("onAdlStepRingPlus");
+        panel.onAdlApplyVoltages();      assertSprRefused("onAdlApplyVoltages");
+        QVERIFY(!panel.loadAdlProfileFile(adlPath, true));
+        assertSprRefused("loadAdlProfileFile(apply=true)");
+
+        panel.onArlInit();               assertSprRefused("onArlInit");
+        panel.onArlStepPPlus();          assertSprRefused("onArlStepPPlus");
+        panel.onArlStepEPlus();          assertSprRefused("onArlStepEPlus");
+        panel.onArlStepRingPlus();       assertSprRefused("onArlStepRingPlus");
+        panel.onArlApplyVoltages();      assertSprRefused("onArlApplyVoltages");
+        QVERIFY(!panel.loadArlProfileFile(arlPath, true));
+        assertSprRefused("loadArlProfileFile(apply=true)");
+
+        panel.onGnrInit();               assertSprRefused("onGnrInit");
+        panel.onGnrStepCorePlus();       assertSprRefused("onGnrStepCorePlus");
+        panel.onGnrStepRingPlus();       assertSprRefused("onGnrStepRingPlus");
+        panel.onGnrApplyManualVoltages(); assertSprRefused("onGnrApplyManualVoltages");
+        panel.onGnrApplyR23Config();     assertSprRefused("onGnrApplyR23Config");
+
+        panel.onNvlInit();               assertSprRefused("onNvlInit");
+        panel.onNvlRefreshVcore();       assertSprRefused("onNvlRefreshVcore");
+        panel.onNvlStepPPlus();          assertSprRefused("onNvlStepPPlus");
+        panel.onNvlStepEPlus();          assertSprRefused("onNvlStepEPlus");
+        panel.onNvlStepRingPlus();       assertSprRefused("onNvlStepRingPlus");
+        panel.onNvlApplyVoltages();      assertSprRefused("onNvlApplyVoltages");
+        QVERIFY(!panel.loadNvlProfileFile(nvlPath));
+        assertSprRefused("loadNvlProfileFile");
+
+        panel.onPerfBiasApplyGnr();      assertSprRefused("onPerfBiasApplyGnr");
+
+        // Strict ZERO hardware ops across ALL SPR-WS refusals!
+        QCOMPARE(sprBus->nonCpuidOps, 0u);
+        QCOMPARE(vrm->readCount, 0u);
+        QCOMPARE(vrm->writeHistory.size(), static_cast<std::size_t>(0u));
+        QCOMPARE(ec->stopCalls, 0u);
+        QCOMPARE(smbus->readCount, 0u);
+        QCOMPARE(memCfg->maxOutCalls, 0u);
+
+        // Exempt Intel/ARL PerfBias, PM3 (MSR 0x198 fallback), and Arc OC all SUCCEED on SPR-WS!
+        panel.onPerfBiasReadIntel();     QCOMPARE(panel.lastError(), 0);
+        panel.onPerfBiasApplyIntel();    QCOMPARE(panel.lastError(), 0);
+        panel.onPerfBiasApplyArl();      QCOMPARE(panel.lastError(), 0);
+
+        sprBus->clearCounters();
+        panel.onPm3Init();
+        QCOMPARE(panel.lastError(), 0);
+        QVERIFY(!panel.pm3Monitor().usesMsr196FastPath());
+        panel.onPm3SampleTick();
+        QCOMPARE(panel.lastError(), 0);
+        for (std::size_t i = 0; i < sprBus->msrReadRegs.size(); ++i) {
+            QVERIFY(sprBus->msrReadRegs[i] != kMsrCorePllRatioVolt);
+        }
+
+        panel.onArcOcInit();             QCOMPARE(panel.lastError(), 0);
+        panel.onArcOcApply();            QCOMPARE(panel.lastError(), 0);
+        panel.onArcOcClose();
+
+        // Positive matching gens: ADL allows ADL XOC, GNR allows GNR-SP PerfBias
+        auto adlBus = std::make_shared<GuiMockBus>();
+        adlBus->setIntelCpuidLeaf1(0x000B0671u);
+        panel.setLiveContext(makeMockContext(adlBus, smbus));
+        panel.onAdlStepEPlus();          QCOMPARE(panel.lastError(), 0);
+        panel.onArlInit();               QCOMPARE(panel.lastError(), -ENODEV);
+
+        auto gnrBus = std::make_shared<GuiMockBus>();
+        gnrBus->setIntelCpuidLeaf1(0x000A06D1u);
+        panel.setLiveContext(makeMockContext(gnrBus, smbus));
+        panel.onPerfBiasApplyGnr();      QCOMPARE(panel.lastError(), 0);
+        panel.onNvlInit();               QCOMPARE(panel.lastError(), -ENODEV);
+    }
 }
 
 QTEST_MAIN(R9D08GuiTest)

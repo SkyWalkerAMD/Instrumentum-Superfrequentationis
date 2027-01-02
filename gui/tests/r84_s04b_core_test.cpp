@@ -87,6 +87,7 @@ public:
 
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
         ++msrReads;
+        msrReadRegs.push_back(reg);
         out = 0;
         if (reg == kMsrOcMailbox) {
             ++ocmbReads;
@@ -146,12 +147,14 @@ public:
 
     CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
         if (leaf == 0u) return cpuidLeaf0;
+        if (leaf == 1u) return cpuidLeaf1;
         return CpuIdReply();
     }
     R8Clock &clock() override { return clk; }
 
     void setAmdCpuid() {
         cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf1 = CpuIdReply();
         cpuidLeaf0.error = 0;
         cpuidLeaf0.words[0] = 0x10u;
         cpuidLeaf0.words[1] = 0x68747541u; // "Auth"
@@ -161,11 +164,18 @@ public:
 
     void setIntelCpuid() {
         cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf1 = CpuIdReply();
         cpuidLeaf0.error = 0;
         cpuidLeaf0.words[0] = 0x20u;
         cpuidLeaf0.words[1] = 0x756e6547u; // "Genu"
         cpuidLeaf0.words[3] = 0x49656e69u; // "ineI"
         cpuidLeaf0.words[2] = 0x6c65746eu; // "ntel"
+    }
+
+    void setIntelCpuidLeaf1(std::uint32_t leaf1Eax) {
+        setIntelCpuid();
+        cpuidLeaf1.error = 0;
+        cpuidLeaf1.words[0] = leaf1Eax;
     }
 
     void setMsr(unsigned cpu, std::uint32_t reg, std::uint64_t val) {
@@ -184,6 +194,7 @@ public:
     void resetTraces() {
         writes.clear();
         ocmbWrites.clear();
+        msrReadRegs.clear();
         msrReads = 0u;
         ocmbReads = 0u;
         ioOps = 0u;
@@ -195,7 +206,9 @@ public:
 
     MockClock clk;
     CpuIdReply cpuidLeaf0;
+    CpuIdReply cpuidLeaf1;
     std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs;
+    std::vector<std::uint32_t> msrReadRegs;
     std::vector<MsrWriteRecord> writes;
     std::vector<MsrWriteRecord> ocmbWrites;
     unsigned msrReads = 0u;
@@ -2316,6 +2329,253 @@ void testR10Wave2Regressions() {
     }
 }
 
+void testR16Pm0LiveRaplAndIntelGenGuards() {
+    // 1. Live RAPL MSR 0x606 + measured dtSec + 32-bit rollover + mock safety
+    {
+        MockBus bus;
+        bus.setIntelCpuidLeaf1(0x000806F8u); // SPR-WS 06_8F: PM0 works on all Intel gens!
+        bus.setMsr(0u, kMsrUcodeRev, 0x000002B0ULL << 32);
+        bus.setMsr(0u, kMsrRaplPowerUnit, 0x00000000000a0e03ULL); // ESU = 14 -> 2^-14 J
+        bus.setMsr(0u, kMsrPkgEnergyStatus, 0x00000000e59730dbULL);
+        bus.setMsr(0u, kMsrPerfStatus, (10240ULL << 32) | (48ULL << 8));
+        bus.setMsr(0u, kMsrThermStatus, 35ULL << 16);
+
+        std::vector<CoreDescriptor> cores(1);
+        cores[0].cpuIndex = 0u;
+        cores[0].fusedRatio = 48u;
+
+        IntelPm0Monitor pm0;
+        IntelPm0StaticSnapshot snap;
+        assert(pm0.init(bus, false, snap).error == 0);
+        assert(snap.hasRaplEnergyUnit);
+        assert(snap.raplEnergyStatusUnits == 14u);
+        assert(approxEq(snap.raplEnergyUnitJoules, 1.0 / 16384.0, 1e-12));
+
+        // Exact live Xeon w7-2595X golden vector: 271.773 ms -> 474.77 W
+        assert(bus.clk.delayUs(271773u) == 0);
+        bus.setMsr(0u, kMsrPkgEnergyStatus, 0x00000000e5b772cfULL);
+        const IntelPm0TickOutput t1 = pm0.tick(bus, cores, 100.0, 100, 0.0, 0, 0);
+        assert(t1.error == 0);
+        assert(t1.energyDeltaRaw == 2114036u);
+        assert(approxEq(t1.measuredDtSec, 0.271773, 1e-6));
+        assert(approxEq(t1.energyUnitUsedJoules, 1.0 / 16384.0, 1e-12));
+        assert(approxEq(t1.packagePowerW, 474.7731, 0.1));
+
+        // 32-bit wrap-around: 0xfffff000 -> 0x00001000 (delta = 0x2000 = 8192) over 100 ms -> 5.0 W
+        bus.setMsr(0u, kMsrPkgEnergyStatus, 0x00000000fffff000ULL);
+        assert(pm0.init(bus, false, snap).error == 0);
+        assert(bus.clk.delayUs(100000u) == 0);
+        bus.setMsr(0u, kMsrPkgEnergyStatus, 0x0000000000001000ULL);
+        const IntelPm0TickOutput tWrap = pm0.tick(bus, cores, 100.0, 100, 0.0, 0, 0);
+        assert(tWrap.error == 0);
+        assert(tWrap.energyDeltaRaw == 8192u);
+        assert(approxEq(tWrap.measuredDtSec, 0.1, 1e-6));
+        assert(approxEq(tWrap.packagePowerW, 5.0, 1e-4));
+
+        // Explicit positive energyUnitJoules overrides MSR 0x606
+        assert(bus.clk.delayUs(500000u) == 0);
+        bus.setMsr(0u, kMsrPkgEnergyStatus, 0x00000000000013e8ULL); // +1000 counts over 0.5 s
+        const IntelPm0TickOutput tOverride = pm0.tick(bus, cores, 100.0, 100, 0.001, 0, 0);
+        assert(tOverride.error == 0);
+        assert(tOverride.energyDeltaRaw == 1000u);
+        assert(approxEq(tOverride.energyUnitUsedJoules, 0.001, 1e-12));
+        assert(approxEq(tOverride.packagePowerW, 2.0, 1e-4));
+
+        // Mock safety: MSR 0x606 == 0 or ESU == 0 -> hasRaplEnergyUnit == false, fallback 2^-14 & dtSec == 1.0
+        MockBus mockZero;
+        mockZero.setMsr(0u, kMsrRaplPowerUnit, 0x00000000000a0003ULL); // ESU bits [12:8] == 0
+        mockZero.setMsr(0u, kMsrPkgEnergyStatus, 1000ULL);
+        mockZero.setMsr(0u, kMsrPerfStatus, (10240ULL << 32) | (48ULL << 8));
+        mockZero.setMsr(0u, kMsrThermStatus, 35ULL << 16);
+        IntelPm0Monitor pm0Mock;
+        IntelPm0StaticSnapshot snapZero;
+        assert(pm0Mock.init(mockZero, false, snapZero).error == 0);
+        assert(!snapZero.hasRaplEnergyUnit && snapZero.raplEnergyStatusUnits == 0u);
+        mockZero.setMsr(0u, kMsrPkgEnergyStatus, 2600ULL); // static MockClock (dtUs == 0 -> dtSec == 1.0)
+        const IntelPm0TickOutput tMock = pm0Mock.tick(mockZero, cores, 100.0, 100, 0.0625, 0, 0);
+        assert(tMock.error == 0);
+        assert(approxEq(tMock.measuredDtSec, 1.0, 1e-9));
+        assert(approxEq(tMock.packagePowerW, 100.0, 1e-4));
+    }
+
+    // 2. D08 Intel Generation Guards on SPR-WS (06_8F = 0x000806F8) -> -ENODEV with 0 HW ops!
+    {
+        MockBus sprBus;
+        sprBus.setIntelCpuidLeaf1(0x000806F8u);
+        sprBus.setMsr(0u, kMsrCorePllRatioVolt, (500ULL << 16) | 330ULL); // Canary: MUST NOT be read!
+        sprBus.setMsr(0u, kMsrPerfStatus, (10240ULL << 32) | (52ULL << 8));
+        sprBus.setMsr(0u, kMsrThermStatus, 35ULL << 16);
+        sprBus.setMsr(0u, kMsrSpecCtrl, 0x05ULL);
+
+        MockVrm vrm1, vrm2;
+        MockSmbus smbus;
+        MockMemCfg memCfg;
+        MockProfileStore store;
+        store.files["adl.sav"] = {'1','3','0','0','\n','1','1','0','0','\n','1','1','5','0','\n',
+                                  '1','1','8','0','\n','5','2','\n','4','2','\n','4','4','\n'};
+        store.files["arl.sav"] = {'1','3','0','0','\n','1','2','5','0','\n','1','1','0','0','\n',
+                                  '1','1','5','0','\n','1','8','0','0','\n','5','5','\n','4','4','\n','4','0','\n'};
+        std::vector<CoreDescriptor> cores(2);
+        cores[0].cpuIndex = 0u; cores[0].physId = 1u; cores[0].isPCore = true;  cores[0].fusedRatio = 50u;
+        cores[1].cpuIndex = 1u; cores[1].physId = 2u; cores[1].isPCore = false; cores[1].fusedRatio = 40u;
+
+        // rdCorePllRatioVoltageNew refused on SPR-WS with 0 MSR ops
+        double pllF = 0.0;
+        int pllV = 0;
+        assert(rdCorePllRatioVoltageNew(sprBus, 0u, pllF, pllV) == -ENODEV);
+        assert(sprBus.totalNonCpuidOps() == 0u);
+
+        // GnrSpPerfBiasTool refused on SPR-WS with 0 MSR writes
+        assert(GnrSpPerfBiasTool::apply(sprBus, {0u, 1u}, GnrSpPerfBiasPreset::GbBias).error == -ENODEV);
+        assert(sprBus.totalNonCpuidOps() == 0u);
+
+        // AdlXocController refused on SPR-WS with 0 HW ops (offline save/load stay exempt!)
+        {
+            AdlXocController adl;
+            AdlXocProfile p; p.pRatio = 50; p.eRatio = 40; p.ringRatio = 42;
+            adl.setState(p);
+            adl.setXocRiskyChecked(true);
+            AdlXocVoltages av; av.vcoreMv = 1350; av.applyVcore = true;
+            assert(adl.patchitIn(sprBus, vrm1, 0).error == -ENODEV);
+            assert(adl.patchitOut(sprBus, vrm1).error == -ENODEV);
+            assert(adl.stepBigCoreRatio(sprBus, vrm1, 1, 25).error == -ENODEV);
+            assert(adl.stepSmallCoreRatio(sprBus, 1).error == -ENODEV);
+            assert(adl.stepRingRatio(sprBus, 1).error == -ENODEV);
+            assert(adl.applyVoltages(sprBus, vrm1, vrm2, av).error == -ENODEV);
+            assert(adl.loadProfile(store, "adl.sav", &sprBus, &vrm1, &vrm2).error == -ENODEV);
+            assert(adl.saveProfile(store, "adl_out.sav").error == 0);
+            assert(adl.loadProfile(store, "adl.sav", nullptr, nullptr, nullptr).error == 0);
+        }
+
+        // ArlXocController refused on SPR-WS with 0 HW ops (offline save/load stay exempt!)
+        {
+            ArlXocController arl;
+            ArlXocProfile p; p.pRatio = 55.0; p.eRatio = 44.0; p.ringRatio = 40;
+            arl.setState(p);
+            ArlXocVoltageInputs vin; vin.vcoreIn = "1300";
+            assert(arl.init(sprBus, vrm1).error == -ENODEV);
+            assert(arl.stepBigCoreRatio(sprBus, cores, 1).error == -ENODEV);
+            assert(arl.stepSmallCoreRatio(sprBus, 1).error == -ENODEV);
+            assert(arl.stepRingRatio(sprBus, 1).error == -ENODEV);
+            assert(arl.applyVoltages(sprBus, vrm1, smbus, cores, vin).error == -ENODEV);
+            assert(arl.loadProfile(store, "arl.sav", sprBus, vrm1, smbus, cores).error == -ENODEV);
+            assert(arl.saveProfile(store, "arl_out.sav").error == 0);
+            assert(arl.loadProfile(store, "arl.sav").error == 0);
+        }
+
+        // GnrXocController refused on SPR-WS with 0 HW ops (offline predictMinus110CR23Voltage stays exempt!)
+        {
+            GnrXocController gnr;
+            GnrXocManualVoltages gv; gv.vcoreMv = 1300; gv.applyVcore = true;
+            GnrXocR23Config r23;
+            assert(gnr.init(sprBus, vrm1).error == -ENODEV);
+            assert(gnr.stepCoreRatio(sprBus, cores, 1).error == -ENODEV);
+            assert(gnr.stepRingRatio(sprBus, memCfg, 1, 1u).error == -ENODEV);
+            assert(gnr.applyManualVoltages(sprBus, vrm1, cores, gv).error == -ENODEV);
+            assert(gnr.applyMinus110CR23Config(sprBus, cores, r23).status.error == -ENODEV);
+            int br = 0, perr = 0; bool q08 = false;
+            const double mv = GnrXocController::predictMinus110CR23Voltage(
+                5500.0, 48.0, 1050.0, 100.0, 5500.0, 5800.0, ExecutionMode::SafeHardwareWrite, br, perr, q08);
+            assert(perr == 0 && mv > 0.0);
+        }
+
+        // NvlXocController + writeNvlOcTurboRatioLimitsOcmb refused on SPR-WS with 0 HW ops
+        {
+            NvlXocController nvl;
+            NvlXocProfile p; p.pRatio = 55.0; p.eRatio = 44.0; p.ringRatio = 40;
+            nvl.setState(p);
+            NvlXocVoltageInputs vin; vin.vcoreIn = "1350";
+            assert(nvl.init(sprBus, vrm1, memCfg, 0).error == -ENODEV);
+            assert(nvl.refresh(sprBus, vrm1, smbus, cores, 2u).error == -ENODEV);
+            assert(nvl.stepPCoreRatio(sprBus, memCfg, cores, 1, 2u).error == -ENODEV);
+            assert(nvl.stepECoreRatio(sprBus, memCfg, cores, 1, 2u).error == -ENODEV);
+            assert(nvl.stepRingRatio(sprBus, memCfg, 1, 2u, ExecutionMode::SafeHardwareWrite, &cores).error == -ENODEV);
+            assert(nvl.applyVoltages(sprBus, vrm1, smbus, cores, vin, 2u).error == -ENODEV);
+            assert(nvl.loadProfile(store, "arl.sav", sprBus, vrm1, smbus, memCfg, cores, 2u).error == -ENODEV);
+            assert(writeNvlOcTurboRatioLimitsOcmb(sprBus, false, 0u, {50u}) == -ENODEV);
+            assert(nvl.saveProfile(store, "nvl_out.sav").error == 0);
+        }
+
+        // ZERO HW ops across ALL SPR-WS refusals!
+        assert(sprBus.totalNonCpuidOps() == 0u);
+        assert(vrm1.readCount == 0u && vrm1.writeHistory.empty());
+        assert(vrm2.readCount == 0u && vrm2.writeHistory.empty());
+        assert(smbus.readCount == 0u && smbus.byteWrites.empty());
+        assert(memCfg.maxOutCalls == 0u && memCfg.ufsCalls.empty() && memCfg.trlCalls.empty());
+
+        // pm3 gracefully falls back to MSR 0x198 on SPR-WS WITHOUT ever touching MSR 0x196!
+        {
+            MockPlatformEnv env;
+            IntelPm3Monitor pm3;
+            const Pm3InitResult p3Init = pm3.init(sprBus, cores, env, false);
+            assert(p3Init.status.error == 0);
+            assert(p3Init.pllFastPathFlag == 0u && !pm3.usesMsr196FastPath());
+            IntelPm3Worker2 pm3w2;
+            const PmCoreSampleBatch b3 = pm3w2.runOnce(sprBus, {cores[0]}, 100.0, 100, nullptr, false);
+            assert(b3.error == 0 && b3.cores.size() == 1u);
+            assert(!b3.cores[0].usedMsr196);
+            assert(b3.cores[0].freqMhz == 5200);
+            for (std::size_t i = 0; i < sprBus.msrReadRegs.size(); ++i) {
+                assert(sprBus.msrReadRegs[i] != kMsrCorePllRatioVolt);
+            }
+        }
+
+        // Intel & ARL PerfBias remain EXEMPT on SPR-WS!
+        assert(IntelPerfBiasTool::apply(sprBus, {0u}, true).error == 0);
+        assert(ArlPerfBiasTool::apply(sprBus, cores, ArlPerfBiasPreset::Default).error == 0);
+    }
+
+    // 3. Positive matching generation matrix (ADL / ARL / GNR / NVL)
+    {
+        MockVrm vrm;
+        MockMemCfg memCfg;
+        std::vector<CoreDescriptor> cores(1);
+        cores[0].cpuIndex = 0u; cores[0].isPCore = true;
+
+        // ADL/RPL (06_B7)
+        MockBus adlBus;
+        adlBus.setIntelCpuidLeaf1(0x000B0671u);
+        AdlXocController adl;
+        AdlXocProfile ap; ap.eRatio = 40; adl.setState(ap);
+        assert(adl.stepSmallCoreRatio(adlBus, 1).error == 0);
+        ArlXocController arl;
+        assert(arl.init(adlBus, vrm).error == -ENODEV);
+        assert(GnrSpPerfBiasTool::apply(adlBus, {0u}, GnrSpPerfBiasPreset::Default).error == -ENODEV);
+        double f = 0.0; int v = 0;
+        assert(rdCorePllRatioVoltageNew(adlBus, 0u, f, v) == -ENODEV);
+
+        // ARL (06_C6)
+        MockBus arlBus;
+        arlBus.setIntelCpuidLeaf1(0x000C0662u);
+        ArlXocProfile arlp; arlp.eRatio = 40.0; arl.setState(arlp);
+        assert(arl.stepSmallCoreRatio(arlBus, 1).error == 0);
+        assert(adl.stepSmallCoreRatio(arlBus, 1).error == -ENODEV);
+        assert(rdCorePllRatioVoltageNew(arlBus, 0u, f, v) == -ENODEV);
+
+        // GNR (06_AD)
+        MockBus gnrBus;
+        gnrBus.setIntelCpuidLeaf1(0x000A06D1u);
+        gnrBus.setMsr(0u, kMsrCorePllRatioVolt, (480ULL << 16) | 300ULL);
+        GnrXocController gnr;
+        assert(gnr.init(gnrBus, vrm).error == 0);
+        assert(GnrSpPerfBiasTool::apply(gnrBus, {0u}, GnrSpPerfBiasPreset::Default).error == 0);
+        assert(rdCorePllRatioVoltageNew(gnrBus, 0u, f, v) == 0 && f > 4900.0 && v == 1200);
+        assert(adl.stepSmallCoreRatio(gnrBus, 1).error == -ENODEV);
+        NvlXocController nvl;
+        assert(nvl.init(gnrBus, vrm, memCfg, 0).error == -ENODEV);
+
+        // NVL (future Fam 6 Model 0xD7)
+        MockBus nvlBus;
+        nvlBus.setIntelCpuidLeaf1(0x000D0670u);
+        nvlBus.setMsr(0u, kMsrCorePllRatioVolt, (500ULL << 16) | 330ULL);
+        assert(nvl.init(nvlBus, vrm, memCfg, 0).error == 0);
+        assert(writeNvlOcTurboRatioLimitsOcmb(nvlBus, false, 0u, {50u}) == 0);
+        assert(rdCorePllRatioVoltageNew(nvlBus, 0u, f, v) == 0 && f > 5400.0 && v == 1250);
+        assert(gnr.init(nvlBus, vrm).error == -ENODEV);
+        assert(GnrSpPerfBiasTool::apply(nvlBus, {0u}, GnrSpPerfBiasPreset::Default).error == -ENODEV);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -2332,7 +2592,8 @@ int main() {
     testExtendedStepAndBoundaryPaths();
     testDeepReaD08Regressions();
     testR10Wave2Regressions();
+    testR16Pm0LiveRaplAndIntelGenGuards();
 
-    std::cout << "r84_s04b_core_test: 13 scenario groups passed (20 classes, 16 actions, Q01/Q02/Q04/Q08/Q09/Q11 + D08-BUG-1..3 + R10-Wave2 verified)\n";
+    std::cout << "r84_s04b_core_test: 14 scenario groups passed (20 classes, 16 actions, Q01/Q02/Q04/Q08/Q09/Q11 + D08-BUG-1..3 + R10-Wave2 + R16 RAPL/GenGuards verified)\n";
     return 0;
 }

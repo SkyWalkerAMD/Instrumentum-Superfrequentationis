@@ -1247,7 +1247,7 @@ int handleOcmb(const std::vector<std::string> &args,
 }
 
 // ---------------------------------------------------------------------------
-// 7. biosmb-read / biosmb-write (R84RwBiosMbController: MSR 0x607/608 & GNR)
+// 7. biosmb-read / biosmb-write (R84RwBiosMbController: MSR 0x607/608, GNR & SPR)
 // ---------------------------------------------------------------------------
 int handleBiosMb(const std::vector<std::string> &args,
                  std::ostream &out,
@@ -1260,6 +1260,7 @@ int handleBiosMb(const std::vector<std::string> &args,
     std::vector<std::string> flags;
     flags.push_back("--json");
     flags.push_back("--gnr");
+    flags.push_back("--spr");
     flags.push_back("--nvl");
     if (isWrite) flags.push_back("--apply");
 
@@ -1291,7 +1292,14 @@ int handleBiosMb(const std::vector<std::string> &args,
 
     const bool hasCapture = opts.hasValue("--capture");
     const bool isGnr = opts.hasFlag("--gnr");
+    const bool isSpr = opts.hasFlag("--spr");
     const bool isNvl = opts.hasFlag("--nvl");
+    if (isGnr && isSpr) {
+        return failUsage(out, kCmdName, subcmd, "Specify either --gnr or --spr, not both");
+    }
+
+    const bool hasExplicitBdf =
+        opts.hasValue("--bus") || opts.hasValue("--device") || opts.hasValue("--function");
 
     std::uint64_t cpu64 = 0;
     std::uint64_t bus64 = 0, dev64 = 30u, fn64 = 1u;
@@ -1342,7 +1350,8 @@ int handleBiosMb(const std::vector<std::string> &args,
         return failOp(out, kCmdName, subcmd, acqRc != 0 ? acqRc : -ENODEV, acqErr);
     }
 
-    const char *reqTransportName = isGnr ? "gnr_sp_punit_pcie" : "msr_607_608";
+    const char *reqTransportName = isGnr ? "gnr_sp_punit_pcie"
+                                 : (isSpr ? "spr_pcu_cr1_pci" : "msr_607_608");
     std::string cpuVendor;
     if (core::r9RequireIntelLiveHost(bundle, &cpuVendor) != 0) {
         return failOp(out, kCmdName, subcmd, -ENODEV,
@@ -1354,9 +1363,32 @@ int handleBiosMb(const std::vector<std::string> &args,
         });
     }
 
+    bool autoDiscovered = false;
+    if (isSpr && !hasExplicitBdf) {
+        unsigned discBus = 0u, discDev = 0u, discFn = 0u;
+        const int discRc = core::R84RwBiosMbController::discoverSprPcuCr1(
+            *bundle.lowLevel, bundle.pciSysfs.get(), discBus, discDev, discFn);
+        if (discRc != 0) {
+            return failOp(out, kCmdName, subcmd, -ENODEV,
+                          "No SPR PCU CR1 (8086:3259) PCI device found", {
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(true)},
+                {"controller", quote("rw_biosmb")},
+                {"transport", quote("spr_pcu_cr1_pci")},
+                {"spr", boolean(true)},
+                {"auto_discovered", boolean(false)}
+            });
+        }
+        bus64 = discBus;
+        dev64 = discDev;
+        fn64 = discFn;
+        autoDiscovered = true;
+    }
+
     core::R84RwBiosMbConfig cfg;
     cfg.transport = isGnr ? core::R84BiosMbTransport::GnrSpPunitPcie
-                          : core::R84BiosMbTransport::Msr607_608;
+                  : (isSpr ? core::R84BiosMbTransport::SprPcuCr1Pci
+                           : core::R84BiosMbTransport::Msr607_608);
     cfg.mode = core::R84S01Mode::SafeHardwareWrite;
     cfg.isNvl = isNvl;
     cfg.msrCpu = static_cast<unsigned>(cpu64);
@@ -1373,14 +1405,20 @@ int handleBiosMb(const std::vector<std::string> &args,
         ? ctl.write(cmdHex, p1Hex, p2Hex, hexUnprefixed(data64, 8u))
         : ctl.read(cmdHex, p1Hex, p2Hex);
 
-    const char *transportName = (res.transport == core::R84BiosMbTransport::GnrSpPunitPcie)
-        ? "gnr_sp_punit_pcie"
-        : "msr_607_608";
+    const char *transportName =
+        (res.transport == core::R84BiosMbTransport::GnrSpPunitPcie) ? "gnr_sp_punit_pcie"
+        : (res.transport == core::R84BiosMbTransport::SprPcuCr1Pci) ? "spr_pcu_cr1_pci"
+                                                                    : "msr_607_608";
 
     if (res.status.error != 0) {
         return failOp(out, kCmdName, subcmd, res.status.error, res.status.detail, {
             {"controller", quote("rw_biosmb")},
             {"transport", quote(transportName)},
+            {"spr", boolean(isSpr)},
+            {"auto_discovered", boolean(autoDiscovered)},
+            {"bus", number(static_cast<double>(cfg.punitBus))},
+            {"device", number(static_cast<double>(cfg.punitDevice))},
+            {"function", number(static_cast<double>(cfg.punitFunction))},
             {"encoded_interface", quote(r9HexString(res.encodedInterface, 4u))},
             {"busy_polls", number(static_cast<double>(res.busyPolls))},
             {"completion_code", number(static_cast<double>(res.displayedCompletionCode))},
@@ -1395,7 +1433,9 @@ int handleBiosMb(const std::vector<std::string> &args,
         {"controller", quote("rw_biosmb")},
         {"transport", quote(transportName)},
         {"gnr", boolean(isGnr)},
+        {"spr", boolean(isSpr)},
         {"nvl", boolean(isNvl)},
+        {"auto_discovered", boolean(autoDiscovered)},
         {"cpu", number(static_cast<double>(cfg.msrCpu))},
         {"bus", number(static_cast<double>(cfg.punitBus))},
         {"device", number(static_cast<double>(cfg.punitDevice))},
@@ -1471,8 +1511,8 @@ const char *r9D03HelpAppendix() {
            "  r9-rw-debug ecram-write [--bank N] --offset HEX --value HEX --apply [--capture FILE]\n"
            "  r9-rw-debug ocmb-read   [--cpu N] --cmd HEX [--param|--param1 HEX] [--param2 HEX] [--gnr|--spr|--nvl] [--capture FILE]\n"
            "  r9-rw-debug ocmb-write  [--cpu N] --cmd HEX [--param|--param1 HEX] [--param2 HEX] (--data|--value HEX) --apply [--gnr|--spr|--nvl] [--capture FILE]\n"
-           "  r9-rw-debug biosmb-read [--cpu N] [--gnr [--bus N --device N --function N]] [--nvl] --cmd HEX [--param|--param1 HEX] [--param2 HEX] [--capture FILE]\n"
-           "  r9-rw-debug biosmb-write [--cpu N] [--gnr [--bus N --device N --function N]] [--nvl] --cmd HEX [--param|--param1 HEX] [--param2 HEX] (--data|--value HEX) --apply [--capture FILE]\n";
+           "  r9-rw-debug biosmb-read [--cpu N] [--gnr|--spr] [--bus N --device N --function N] [--nvl] --cmd HEX [--param|--param1 HEX] [--param2 HEX] [--capture FILE]\n"
+           "  r9-rw-debug biosmb-write [--cpu N] [--gnr|--spr] [--bus N --device N --function N] [--nvl] --cmd HEX [--param|--param1 HEX] [--param2 HEX] (--data|--value HEX) --apply [--capture FILE]\n";
 }
 
 } } // namespace octool::cli

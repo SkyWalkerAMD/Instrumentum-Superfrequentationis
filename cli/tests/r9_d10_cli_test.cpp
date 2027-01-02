@@ -159,11 +159,72 @@ public:
     };
     bool amdAm5Mode = false;
     bool amdCpuid = false;
+    bool intelCpuid = false;
+    std::uint32_t cpuidLeaf1Eax = 0u;
     std::uint32_t pci000Id = 0xA7008086u; // Intel host bridge default; enableAmdAm5Host() switches to 0x14d81022
     std::uint32_t pci020Id = 0xFFFFFFFFu;
+    std::map<std::uint64_t, std::uint32_t> extraPci;
     std::map<std::uint16_t, FchSmbState> fchState;
     std::map<std::uint16_t, unsigned> fchSmbOps;
     unsigned intelEfa0Touches = 0u;
+    unsigned customSmbTouches = 0u;
+    unsigned rcdWriteByteCount = 0u;
+
+    static std::uint64_t pciKey(unsigned bus, unsigned dev, unsigned fn, std::uint16_t off) {
+        return (static_cast<std::uint64_t>(bus) << 24u) |
+               (static_cast<std::uint64_t>(dev) << 19u) |
+               (static_cast<std::uint64_t>(fn) << 16u) | off;
+    }
+
+    void enableSprW790Host(bool populateImc = true, bool discoverPch0780 = true) {
+        amdAm5Mode = false;
+        amdCpuid = false;
+        intelCpuid = true;
+        cpuidLeaf1Eax = 0x000806F8u; // Family 6, Model 0x8F (SPR-WS)
+        pci000Id = 0x09A28086u;      // W790 / SPR VT-d root device
+        mchbar = 0u;                 // W790 00:00.0 + 0x48/0x4C == 0
+        ecRam[0x01C1u] = 0x00u;
+        ecRam[0x01C5u] = 0x00u;
+        ecRam[0x01C6u] = 0x00u;
+        ecRam[0x01C7u] = 0x00u;
+        ecRam[0x010Du] = 0x93u;      // W790 unpopulated thermal sentinel (147 C!)
+        if (discoverPch0780) {
+            smbBase = 0x0780u;
+            extraPci[pciKey(0u, 0x1Fu, 4u, 0x00u)] = 0x7AA38086u;
+            extraPci[pciKey(0u, 0x1Fu, 4u, 0x04u)] = 0x00000003u;
+            extraPci[pciKey(0u, 0x1Fu, 4u, 0x08u)] = 0x0C050011u;
+            extraPci[pciKey(0u, 0x1Fu, 4u, 0x20u)] = 0x00000781u;
+        }
+        if (populateImc) {
+            extraPci[pciKey(0xFEu, 0u, 1u, 0x00u)] = 0x32518086u;
+            extraPci[pciKey(0xFEu, 0u, 1u, 0xD0u)] = 0x000001BFu; // 0xDF800000
+            extraPci[pciKey(0xFEu, 0u, 1u, 0xD8u)] = 0x805FE280u; // MC0: 0xDFA80000
+            extraPci[pciKey(0xFEu, 0u, 1u, 0xDCu)] = 0x806FE300u; // MC1: 0xDFB00000
+            extraPci[pciKey(0xFEu, 0u, 1u, 0xE0u)] = 0x807FE380u; // MC2: 0xDFB80000
+            extraPci[pciKey(0xFEu, 0u, 1u, 0xE4u)] = 0x808FE400u; // MC3: 0xDFC00000
+            mmio[0xDFA80000ULL + 0x2080Cu] = 0x00028091u; // MC0 Ch0 Slot0: 1R
+            mmio[0xDFA80000ULL + 0x20810u] = 0x00030000u;
+            mmio[0xDFA80000ULL + 0x2880Cu] = 0x0003000Cu;
+            mmio[0xDFA80000ULL + 0x20EF8u] = 0x00300F0Du; // close_pg=1, ecc=1, normal=1
+            mmio[0xDFB00000ULL + 0x2080Cu] = 0xFFFFFFFFu;
+            mmio[0xDFB00000ULL + 0x20EF8u] = 0xFFFFFFFFu; // MC1 clock-gated
+            mmio[0xDFB80000ULL + 0x2080Cu] = 0x00009190u; // MC2 Ch0 Slot0: 2R
+            mmio[0xDFB80000ULL + 0x20810u] = 0x00030000u;
+            mmio[0xDFB80000ULL + 0x2880Cu] = 0x0003000Cu;
+            mmio[0xDFB80000ULL + 0x20EF8u] = 0x00300F0Du;
+            mmio[0xDFC00000ULL + 0x2080Cu] = 0xFFFFFFFFu;
+            mmio[0xDFC00000ULL + 0x20EF8u] = 0xFFFFFFFFu; // MC3 clock-gated
+        }
+        intelEfa0Touches = 0u;
+        customSmbTouches = 0u;
+        pci48Reads = 0u;
+        mmioReadCount = 0u;
+        mmioWriteCount = 0u;
+        ecReadCount = 0u;
+        ecWriteCount = 0u;
+        msrReadCount = 0u;
+        msrWriteCount = 0u;
+    }
 
     // AMD UMC SMN (0xe0/0xe4) simulation + Intel MCHBAR/MMIO/EC/MSR audit counters
     std::uint32_t smnIndex = 0u;
@@ -365,6 +426,13 @@ public:
             r.words[1] = 0x68747541u; // "Auth"
             r.words[3] = 0x69746e65u; // "enti"
             r.words[2] = 0x444d4163u; // "cAMD"
+        } else if (intelCpuid && leaf == 0x00000000u) {
+            r.words[0] = 0x00000020u;
+            r.words[1] = 0x756e6547u; // "Genu"
+            r.words[3] = 0x49656e69u; // "ineI"
+            r.words[2] = 0x6c65746eu; // "ntel"
+        } else if (leaf == 0x00000001u && cpuidLeaf1Eax != 0u) {
+            r.words[0] = cpuidLeaf1Eax;
         }
         return r;
     }
@@ -530,6 +598,7 @@ private:
         }
         if (devAddr == rcdAddr) {
             acked = true;
+            ++rcdWriteByteCount;
             handleRcdWriteByte(reg, val);
             return;
         }
@@ -667,9 +736,15 @@ private:
             return;
         }
 
-        // PCH SMBus at smbBase .. smbBase + 0x0F
+        // PCH SMBus at smbBase .. smbBase + 0x0F (track unmapped 0xEFA0 touches when relocated)
+        if (smbBase != 0xEFA0u && port >= 0xEFA0u && port < 0xEFB0u) {
+            ++intelEfa0Touches;
+            if (!req.write) r.value = 0xFFu;
+            return;
+        }
         if (port >= smbBase && port < static_cast<std::uint16_t>(smbBase + 0x10u)) {
             if (smbBase == 0xEFA0u) ++intelEfa0Touches;
+            else ++customSmbTouches;
             const std::uint8_t off = static_cast<std::uint8_t>(port - smbBase);
             if (!req.write) {
                 if (off == 0x00u) r.value = smbSts;
@@ -754,6 +829,14 @@ private:
             req.address == 0x00u) {
             r.value = pci020Id;
             return;
+        }
+        if (!req.write) {
+            const auto it = extraPci.find(
+                pciKey(req.bus, req.device, req.function, static_cast<std::uint16_t>(req.address)));
+            if (it != extraPci.end()) {
+                r.value = it->second;
+                return;
+            }
         }
         r.value = 0xFFFFFFFFu;
     }
@@ -857,7 +940,7 @@ void testApiAndCatalogParity() {
     CHECK(helpStr.find("[--addr 0xA0|auto]") != std::string::npos);
     CHECK(helpStr.find("[--addr 0x90|auto") != std::string::npos);
     CHECK(helpStr.find("pmic-raw    [--addr 0x90|auto]") != std::string::npos);
-    CHECK(helpStr.find("[--platform auto|amd|nvl|arl|gnr]") != std::string::npos);
+    CHECK(helpStr.find("[--platform auto|amd|nvl|arl|gnr|spr]") != std::string::npos);
     CHECK(helpStr.find("auto|amd|amd-fch-smb|intel|mb-smb|ec-smbus|nvl-i2c|i2c-dev") != std::string::npos);
 
     const R9ParityEntry *entry = findR9ParityByCliCommand("r9-ddr5-mem");
@@ -2129,6 +2212,229 @@ void testIntelOnlyLiveGuardsOnAmd() {
     CHECK(r.json.find("\"normalized_path\":\"mrcreg/adl/reg1.txt\"") != std::string::npos);
 }
 
+void testR16SprW790SafetyAndTopology() {
+    const std::string enodevErr = "\"error\":" + std::to_string(-ENODEV);
+    const std::string eopnotsuppErr = "\"error\":" + std::to_string(-EOPNOTSUPP);
+    const std::string enxioErr = "\"error\":" + std::to_string(-ENXIO);
+
+    // 1. P0 RCD Safety: discover emits ZERO SMBus writes + --bus ec-smbus refused on rcd-{read,write,errors}
+    {
+        MockDdr5Backend dev;
+        dev.rcdWriteByteCount = 0u;
+        RunResult r = runCmd(dev, {"r9-ddr5-mem", "rcd-read", "--discover", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"0xb2\"") != std::string::npos);
+        CHECK(dev.rcdWriteByteCount == 0u);
+
+        const std::vector<std::vector<std::string>> ecRcdCalls = {
+            {"r9-ddr5-mem", "rcd-read", "--discover", "--bus", "ec-smbus", "--json"},
+            {"r9-ddr5-mem", "rcd-read", "--addr", "0xBE", "--bus", "ec-smbus", "--json"},
+            {"r9-ddr5-mem", "rcd-write", "--addr", "0xBE", "--cmd", "0x01", "--bus", "ec-smbus", "--apply", "--json"},
+            {"r9-ddr5-mem", "rcd-errors", "--addr", "0xBE", "--bus", "ec-smbus", "--json"}
+        };
+        for (std::size_t i = 0; i < ecRcdCalls.size(); ++i) {
+            dev.ecReadCount = 0u;
+            dev.ecWriteCount = 0u;
+            r = runCmd(dev, ecRcdCalls[i]);
+            CHECK(r.code == 3 && r.opened == 0u);
+            CHECK(r.json.find("\"ok\":false") != std::string::npos);
+            CHECK(r.json.find(enodevErr) != std::string::npos);
+            CHECK(r.json.find("\"hardware_accessed\":false") != std::string::npos);
+            CHECK(r.json.find("DDR5 RCD is not wired to ASUS EC SMBus Port 1 (0xBC/0xBE are motherboard VRMs)") != std::string::npos);
+            CHECK(dev.ecReadCount == 0u && dev.ecWriteCount == 0u);
+        }
+    }
+
+    // 2. SPR-WS (06_8F) IMC Topology on memtime --platform auto|spr + refusal of client/GNR/SAGV ops
+    {
+        MockDdr5Backend sprDev;
+        sprDev.enableSprW790Host(true, true);
+
+        for (const char *plat : {"auto", "spr"}) {
+            sprDev.pci48Reads = 0u;
+            sprDev.mmioWriteCount = 0u;
+            RunResult r = runCmd(sprDev, {"r9-ddr5-mem", "memtime", "--platform", plat, "--json"});
+            CHECK(r.code == 0 && r.opened == 1u);
+            CHECK(r.json.find("\"mode\":\"live-spr-imc-topology\"") != std::string::npos);
+            CHECK(r.json.find("\"platform\":\"spr\"") != std::string::npos);
+            CHECK(r.json.find("\"timings_supported\":false") != std::string::npos);
+            CHECK(r.json.find("\"ubox_bus\":\"0xfe\"") != std::string::npos);
+            CHECK(r.json.find("\"mmio_base\":\"0x00000000df800000\"") != std::string::npos);
+            CHECK(r.json.find("\"ecc_enabled\":true") != std::string::npos);
+            CHECK(r.json.find("\"populated_dimm_count\":2") != std::string::npos);
+            CHECK(r.json.find("\"rank_label\":\"1R\"") != std::string::npos);
+            CHECK(r.json.find("\"rank_label\":\"2R\"") != std::string::npos);
+            CHECK(r.json.find("\"clock_gated\":true") != std::string::npos);
+            CHECK(sprDev.pci48Reads == 0u && sprDev.mmioWriteCount == 0u);
+        }
+
+        // Explicit --platform spr write refused with -EOPNOTSUPP before opening hardware
+        RunResult rw = runCmd(sprDev, {
+            "r9-ddr5-mem", "memtime", "--platform", "spr", "--reg", "0x02", "--value", "16", "--apply", "--json"
+        });
+        CHECK(rw.code == 2 && rw.opened == 0u);
+        CHECK(rw.json.find(eopnotsuppErr) != std::string::npos);
+        CHECK(rw.json.find("\"hardware_accessed\":false") != std::string::npos);
+
+        // Explicit --platform nvl|arl|gnr & --sagv-read/--sagv-set/--trdpden refused with -ENODEV, hardware_accessed:false, 0 MCHBAR/MMIO reads
+        const std::vector<std::vector<std::string>> sprRefused = {
+            {"r9-ddr5-mem", "memtime", "--platform", "nvl", "--json"},
+            {"r9-ddr5-mem", "memtime", "--platform", "arl", "--json"},
+            {"r9-ddr5-mem", "memtime", "--platform", "gnr", "--json"},
+            {"r9-ddr5-mem", "memtime", "--platform", "gnr", "--mc-bar", "0x200000000", "--json"},
+            {"r9-ddr5-mem", "memtime", "--sagv-read", "--json"},
+            {"r9-ddr5-mem", "memtime", "--sagv-set", "2", "--apply", "--json"},
+            {"r9-ddr5-mem", "memtime", "--trdpden", "0x5A", "--apply", "--json"}
+        };
+        for (std::size_t i = 0; i < sprRefused.size(); ++i) {
+            sprDev.pci48Reads = 0u;
+            sprDev.mmioReadCount = 0u;
+            sprDev.mmioWriteCount = 0u;
+            sprDev.msrWriteCount = 0u;
+            RunResult r = runCmd(sprDev, sprRefused[i]);
+            CHECK(r.code == 3 && r.opened == 1u);
+            CHECK(r.json.find(enodevErr) != std::string::npos);
+            CHECK(r.json.find("\"hardware_accessed\":false") != std::string::npos);
+            CHECK(sprDev.pci48Reads == 0u && sprDev.mmioReadCount == 0u &&
+                  sprDev.mmioWriteCount == 0u && sprDev.msrWriteCount == 0u);
+        }
+    }
+
+    // 3. dimm-flex SPR-WS + PCI 00:00.0 0x09A0..0x09B0 guard (kills bogus 147 C!) + --gen auto|adl|arl|nvl
+    {
+        MockDdr5Backend sprDev;
+        sprDev.enableSprW790Host(true, true);
+
+        const std::vector<std::vector<std::string>> flexRefused = {
+            {"r9-ddr5-mem", "dimm-flex", "--json"},
+            {"r9-ddr5-mem", "dimm-flex", "--gen", "auto", "--json"},
+            {"r9-ddr5-mem", "dimm-flex", "--gen", "nvl", "--json"},
+            {"r9-ddr5-mem", "dimm-flex", "--gen", "arl", "--json"},
+            {"r9-ddr5-mem", "dimm-flex", "--gen", "adl", "--json"},
+            {"r9-ddr5-mem", "dimm-flex", "--enable", "true", "--l1", "45", "--l2", "55", "--apply", "--json"}
+        };
+        for (std::size_t i = 0; i < flexRefused.size(); ++i) {
+            sprDev.ecReadCount = 0u;
+            sprDev.ecWriteCount = 0u;
+            RunResult r = runCmd(sprDev, flexRefused[i]);
+            CHECK(r.code == 3 && r.opened == 1u);
+            CHECK(r.json.find(enodevErr) != std::string::npos);
+            CHECK(r.json.find("\"hardware_accessed\":false") != std::string::npos);
+            CHECK(r.json.find("147") == std::string::npos);
+            CHECK(sprDev.ecReadCount == 0u && sprDev.ecWriteCount == 0u);
+        }
+
+        // Defense-in-depth Layer A (CPUID leaf 1 guard independent of PCI 00:00.0 0x09A0..0x09B0):
+        // e.g. SPR (06_8F) or RKL (06_A7) with non-server PCI ID MUST still refuse with 0 EC ops!
+        {
+            MockDdr5Backend cpuidOnlySpr;
+            cpuidOnlySpr.intelCpuid = true;
+            cpuidOnlySpr.cpuidLeaf1Eax = 0x000806F8u; // SPR 06_8F
+            cpuidOnlySpr.pci000Id = 0x4C438086u;      // Non-0x09A0..0x09B0 PCI ID
+            cpuidOnlySpr.ecRam[0x010Du] = 0x93u;
+            cpuidOnlySpr.ecReadCount = 0u;
+            cpuidOnlySpr.ecWriteCount = 0u;
+            RunResult rc1 = runCmd(cpuidOnlySpr, {"r9-ddr5-mem", "dimm-flex", "--json"});
+            CHECK(rc1.code == 3 && rc1.opened == 1u);
+            CHECK(rc1.json.find(enodevErr) != std::string::npos);
+            CHECK(rc1.json.find("\"hardware_accessed\":false") != std::string::npos);
+            CHECK(cpuidOnlySpr.ecReadCount == 0u && cpuidOnlySpr.ecWriteCount == 0u);
+        }
+
+        // Defense-in-depth Layer B (PCI 00:00.0 0x09A0..0x09B0 guard even when CPUID leaf 1 == 0!)
+        sprDev.cpuidLeaf1Eax = 0u;
+        sprDev.ecReadCount = 0u;
+        sprDev.ecWriteCount = 0u;
+        RunResult rp = runCmd(sprDev, {"r9-ddr5-mem", "dimm-flex", "--json"});
+        CHECK(rp.code == 3 && rp.opened == 1u);
+        CHECK(rp.json.find(enodevErr) != std::string::npos);
+        CHECK(rp.json.find("\"hardware_accessed\":false") != std::string::npos);
+        CHECK(sprDev.ecReadCount == 0u && sprDev.ecWriteCount == 0u);
+
+        // Offline CSV remains 100% ungated on SPR-WS
+        RunResult rcsv = runCmd(sprDev, {"r9-ddr5-mem", "dimm-flex", "--csv", "30,36,36,76", "--json"});
+        CHECK(rcsv.code == 0 && rcsv.opened == 0u);
+
+        // Auto-gen & per-gen enforcement on ARL (06_C6)
+        MockDdr5Backend arlDev;
+        arlDev.intelCpuid = true;
+        arlDev.cpuidLeaf1Eax = 0x000C0660u; // Family 6, Model 0xC6 (ARL)
+        arlDev.pci000Id = 0x7D008086u;
+        RunResult rArlAuto = runCmd(arlDev, {"r9-ddr5-mem", "dimm-flex", "--board-product", "ROG STRIX Z890", "--json"});
+        CHECK(rArlAuto.code == 0 && rArlAuto.opened == 1u);
+        CHECK(rArlAuto.json.find("\"gen\":\"arl\"") != std::string::npos);
+        CHECK(rArlAuto.json.find("\"temp_ec_reg\":\"0x05\"") != std::string::npos);
+
+        arlDev.ecReadCount = 0u;
+        RunResult rArlWrongGen = runCmd(arlDev, {"r9-ddr5-mem", "dimm-flex", "--gen", "adl", "--json"});
+        CHECK(rArlWrongGen.code == 3 && rArlWrongGen.opened == 1u);
+        CHECK(rArlWrongGen.json.find(enodevErr) != std::string::npos);
+        CHECK(rArlWrongGen.json.find("\"hardware_accessed\":false") != std::string::npos);
+        CHECK(arlDev.ecReadCount == 0u);
+    }
+
+    // 4. ensureMbSmb (W790 PCI 00:1f.4 8086:7aa3 class 0x0c05 BAR4 0x0781 -> 0x0780) + SPR-WS I3C diagnostic
+    {
+        MockDdr5Backend pch0780Dev;
+        pch0780Dev.enableSprW790Host(true, true);
+
+        // Auto-discovers 0x0780 on pmic-read, rcd-errors, and spd-read with 0 touches to 0xEFA0!
+        RunResult r = runCmd(pch0780Dev, {"r9-ddr5-mem", "pmic-read", "--addr", "0x90", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(pch0780Dev.customSmbTouches > 0u && pch0780Dev.intelEfa0Touches == 0u);
+
+        pch0780Dev.customSmbTouches = 0u;
+        r = runCmd(pch0780Dev, {"r9-ddr5-mem", "rcd-errors", "--addr", "0xB2", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(pch0780Dev.customSmbTouches > 0u && pch0780Dev.intelEfa0Touches == 0u);
+
+        pch0780Dev.customSmbTouches = 0u;
+        r = runCmd(pch0780Dev, {"r9-ddr5-mem", "spd-read", "--addr", "0xA0", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(pch0780Dev.customSmbTouches > 0u && pch0780Dev.intelEfa0Touches == 0u);
+
+        // Explicit --smbus-base override honored without overwriting
+        pch0780Dev.customSmbTouches = 0u;
+        r = runCmd(pch0780Dev, {"r9-ddr5-mem", "pmic-read", "--smbus-base", "0x0780", "--addr", "0x90", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(pch0780Dev.customSmbTouches > 0u && pch0780Dev.intelEfa0Touches == 0u);
+
+        // SPR-WS with 0 DDR5 devices on PCH SMBus -> clear CPU-internal I3C BIOS SAI-locked diagnostic
+        pch0780Dev.useSpdAddrList = true;
+        pch0780Dev.spdAddrs.clear();
+        pch0780Dev.pmicRegs.clear();
+        pch0780Dev.pmicAdcByMux.clear();
+        pch0780Dev.ckdAddr = 0x00u;
+        pch0780Dev.rcdAddr = 0x00u;
+
+        r = runCmd(pch0780Dev, {"r9-ddr5-mem", "spd-read", "--addr", "auto", "--json"});
+        CHECK(r.code == 3 && r.opened == 1u);
+        CHECK(r.json.find(enxioErr) != std::string::npos);
+        CHECK(r.json.find("BIOS SAI-locked") != std::string::npos);
+        CHECK(pch0780Dev.intelEfa0Touches == 0u);
+
+        r = runCmd(pch0780Dev, {"r9-ddr5-mem", "pmic-read", "--addr", "auto", "--json"});
+        CHECK(r.code == 3 && r.opened == 1u);
+        CHECK(r.json.find(enxioErr) != std::string::npos);
+        CHECK(r.json.find("BIOS SAI-locked") != std::string::npos);
+
+        r = runCmd(pch0780Dev, {"r9-ddr5-mem", "pmic-raw", "--addr", "auto", "--json"});
+        CHECK(r.code == 3 && r.opened == 1u);
+        CHECK(r.json.find(enxioErr) != std::string::npos);
+        CHECK(r.json.find("BIOS SAI-locked") != std::string::npos);
+
+        r = runCmd(pch0780Dev, {"r9-ddr5-mem", "ckd-read", "--discover", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"discovered_addrs\":[]") != std::string::npos);
+        CHECK(r.json.find("BIOS SAI-locked") != std::string::npos);
+
+        r = runCmd(pch0780Dev, {"r9-ddr5-mem", "rcd-read", "--discover", "--json"});
+        CHECK(r.code == 0 && r.opened == 1u);
+        CHECK(r.json.find("\"discovered_addrs\":[]") != std::string::npos);
+        CHECK(r.json.find("BIOS SAI-locked") != std::string::npos);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -2142,6 +2448,7 @@ int main() {
     testMemtimeAmdUmcAndMchbarRefusal();
     testExpo11PerProfileParity();
     testIntelOnlyLiveGuardsOnAmd();
+    testR16SprW790SafetyAndTopology();
     std::cout << "r9_d10_cli_test: ALL PASS (" << gChecks << " checks)\n";
     return 0;
 }

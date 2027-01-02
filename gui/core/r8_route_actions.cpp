@@ -665,8 +665,25 @@ StrixHaloDetectResult detectStrixHaloAndGpt(bool isAmdHost,
 
 bool detectGnrSpR8(std::uint16_t hostBridgeVendor,
                    std::uint16_t hostBridgeDevice,
-                   const std::vector<PciIdEntry> &pciDevices) {
+                   const std::vector<PciIdEntry> &pciDevices,
+                   std::uint32_t cpuidLeaf1Eax) {
     if (hostBridgeVendor != 0x8086u) return false;
+    if (cpuidLeaf1Eax != 0u) {
+        const std::uint32_t baseFam = (cpuidLeaf1Eax >> 8) & 0x0Fu;
+        const std::uint32_t extFam  = (cpuidLeaf1Eax >> 20) & 0xFFu;
+        const std::uint32_t baseMod = (cpuidLeaf1Eax >> 4) & 0x0Fu;
+        const std::uint32_t extMod  = (cpuidLeaf1Eax >> 16) & 0x0Fu;
+        const std::uint32_t fam     = (baseFam == 0x0Fu) ? (baseFam + extFam) : baseFam;
+        const std::uint32_t model   = (baseFam == 0x06u || baseFam == 0x0Fu) ? ((extMod << 4) | baseMod) : baseMod;
+        if (fam == 0x06u) {
+            if (model == 0x8Fu || model == 0xCFu || model == 0x6Au || model == 0x6Cu) {
+                return false;
+            }
+            if (model == 0xADu || model == 0xAEu) {
+                return true;
+            }
+        }
+    }
     unsigned matches = 0;
     for (std::size_t i = 0; i < pciDevices.size(); ++i) {
         if (pciDevices[i].vendor == 0x8086u && pciDevices[i].device == 0x3258u) ++matches;

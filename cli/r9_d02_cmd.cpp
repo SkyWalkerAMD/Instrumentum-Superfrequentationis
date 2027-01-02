@@ -1611,6 +1611,100 @@ std::string serializeWheaEvents(const std::vector<core::R8WheaEventRecord> &even
     return array(items);
 }
 
+std::string serializeLinuxRasDimms(const std::vector<core::R8LinuxEdacDimmInfo> &dimms) {
+    std::vector<std::string> items;
+    items.reserve(dimms.size());
+    for (std::size_t i = 0; i < dimms.size(); ++i) {
+        const core::R8LinuxEdacDimmInfo &d = dimms[i];
+        items.push_back(object({
+            {"id", quote(d.id)},
+            {"label", quote(d.label)},
+            {"location", quote(d.location)},
+            {"mem_type", quote(d.memType)},
+            {"edac_mode", quote(d.edacMode)},
+            {"size_mb", uintJson(d.sizeMb)},
+            {"ce_count", uintJson(d.ceCount)},
+            {"ue_count", uintJson(d.ueCount)}
+        }));
+    }
+    return array(items);
+}
+
+std::string serializeLinuxRasMcs(const std::vector<core::R8LinuxEdacMcInfo> &mcs) {
+    std::vector<std::string> items;
+    items.reserve(mcs.size());
+    for (std::size_t i = 0; i < mcs.size(); ++i) {
+        const core::R8LinuxEdacMcInfo &mc = mcs[i];
+        items.push_back(object({
+            {"id", quote(mc.id)},
+            {"mc_name", quote(mc.mcName)},
+            {"size_mb", uintJson(mc.sizeMb)},
+            {"seconds_since_reset", uintJson(mc.secondsSinceReset)},
+            {"ce_count", uintJson(mc.ceCount)},
+            {"ue_count", uintJson(mc.ueCount)},
+            {"ce_noinfo_count", uintJson(mc.ceNoinfoCount)},
+            {"ue_noinfo_count", uintJson(mc.ueNoinfoCount)},
+            {"dimm_count", uintJson(mc.dimms.size())},
+            {"dimms", serializeLinuxRasDimms(mc.dimms)}
+        }));
+    }
+    return array(items);
+}
+
+std::string serializeLinuxRasEvents(const std::vector<core::R8LinuxHwErrorEvent> &events) {
+    std::vector<std::string> items;
+    items.reserve(events.size());
+    for (std::size_t i = 0; i < events.size(); ++i) {
+        const core::R8LinuxHwErrorEvent &ev = events[i];
+        items.push_back(object({
+            {"source", quote(ev.source)},
+            {"severity", quote(ev.severity)},
+            {"kmsg_seq", uintJson(ev.kmsgSeq)},
+            {"timestamp_us", uintJson(ev.timestampUs)},
+            {"error_count", uintJson(ev.errorCount)},
+            {"cpu", intJson(ev.cpu)},
+            {"mc_id", intJson(ev.mcId)},
+            {"dimm_label", quote(ev.dimmLabel)},
+            {"error_type", quote(ev.errorType)},
+            {"phys_addr", quote(ev.physAddr)},
+            {"raw_line", quote(ev.rawLine)}
+        }));
+    }
+    return array(items);
+}
+
+std::string serializeLinuxRasSummary(const core::R8LinuxRasSummary &ras) {
+    if (!ras.populated) return "null";
+    std::vector<std::string> dimmLabels;
+    dimmLabels.reserve(ras.dimmLabelsWithErrors.size());
+    for (std::size_t i = 0; i < ras.dimmLabelsWithErrors.size(); ++i) {
+        dimmLabels.push_back(quote(ras.dimmLabelsWithErrors[i]));
+    }
+    return object({
+        {"populated", boolean(ras.populated)},
+        {"kmsg_accessible", boolean(ras.kmsgAccessible)},
+        {"kmsg_error", intJson(ras.kmsgError)},
+        {"kmsg_truncated", boolean(ras.kmsgTruncated)},
+        {"kmsg_records_scanned", uintJson(ras.kmsgRecordsScanned)},
+        {"edac_sysfs_ce_total", uintJson(ras.edacSysfsCeTotal)},
+        {"edac_sysfs_ue_total", uintJson(ras.edacSysfsUeTotal)},
+        {"kmsg_apei_corrected_count", uintJson(ras.kmsgApeiCorrectedCount)},
+        {"kmsg_apei_uncorrected_count", uintJson(ras.kmsgApeiUncorrectedCount)},
+        {"kmsg_edac_ce_events", uintJson(ras.kmsgEdacCeEvents)},
+        {"kmsg_edac_ce_count_sum", uintJson(ras.kmsgEdacCeCountSum)},
+        {"kmsg_edac_ue_events", uintJson(ras.kmsgEdacUeEvents)},
+        {"kmsg_edac_ue_count_sum", uintJson(ras.kmsgEdacUeCountSum)},
+        {"kmsg_mce_events", uintJson(ras.kmsgMceEvents)},
+        {"total_ce_errors", uintJson(ras.totalCeErrors)},
+        {"total_ue_errors", uintJson(ras.totalUeErrors)},
+        {"memory_controller_count", uintJson(ras.memoryControllers.size())},
+        {"memory_controllers", serializeLinuxRasMcs(ras.memoryControllers)},
+        {"dimm_labels_with_errors", array(dimmLabels)},
+        {"recent_event_count", uintJson(ras.recentEvents.size())},
+        {"recent_events", serializeLinuxRasEvents(ras.recentEvents)}
+    });
+}
+
 int emitWheaReport(std::ostream &out,
                    const std::string &cmd,
                    const std::string &sub,
@@ -1631,6 +1725,7 @@ int emitWheaReport(std::ostream &out,
         {"recent_boot", serializeWheaEvents(rep.recentBoot)},
         {"previous_boot_count", uintJson(rep.previousBoot.size())},
         {"previous_boot", serializeWheaEvents(rep.previousBoot)},
+        {"linux_ras", serializeLinuxRasSummary(rep.linuxRas)},
         {"formatted_text", quote(rep.formattedText)}
     };
     if (!sourceFile.empty()) {

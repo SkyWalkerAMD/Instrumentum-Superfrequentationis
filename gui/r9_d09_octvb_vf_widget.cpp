@@ -85,6 +85,7 @@ QString genToString(core::S05IntelGen gen) {
     case core::S05IntelGen::AdlRplRkl: return QStringLiteral("adl");
     case core::S05IntelGen::ArrowLake: return QStringLiteral("arl");
     case core::S05IntelGen::NovaLake: return QStringLiteral("nvl");
+    case core::S05IntelGen::SprHedt: return QStringLiteral("spr");
     }
     return QStringLiteral("adl");
 }
@@ -106,6 +107,11 @@ bool stringToGen(const QString &text, core::S05IntelGen &out) {
     }
     if (lower == QStringLiteral("nvl")) {
         out = core::S05IntelGen::NovaLake;
+        return true;
+    }
+    if (lower == QStringLiteral("spr") || lower == QStringLiteral("spr-ws") ||
+        lower == QStringLiteral("hedt")) {
+        out = core::S05IntelGen::SprHedt;
         return true;
     }
     return false;
@@ -400,6 +406,8 @@ void R9D09OctvbVfPanel::buildUi() {
                        static_cast<int>(core::S05IntelGen::ArrowLake));
     genCombo_->addItem(QStringLiteral("Nova Lake (octvb5 / vf_points_nvl)"),
                        static_cast<int>(core::S05IntelGen::NovaLake));
+    genCombo_->addItem(QStringLiteral("SPR-WS / Xeon HEDT (OCMB 0x01 / Domain 0x10)"),
+                       static_cast<int>(core::S05IntelGen::SprHedt));
     genCombo_->setCurrentIndex(1); // ADL/RPL/RKL default
     topGrid->addWidget(genCombo_, 0, 1);
 
@@ -1430,22 +1438,54 @@ bool R9D09OctvbVfPanel::readVfPoints() {
         return false;
     }
 
-    const core::S05IntelGen gen = currentGen();
+    core::R8LowLevelBus &bus = *ctx_.transports.lowLevel;
+    core::S05HostInfo host;
+    (void)core::s05DetectIntelHost(bus, host);
+
+    const core::S05IntelGen selectedGen = currentGen();
+    const core::S05IntelGen gen =
+        (host.detected && host.isServerHedt && selectedGen == core::S05IntelGen::AdlRplRkl)
+            ? host.detectedGen
+            : selectedGen;
     const core::S05ExecutionMode mode = currentMode();
     const int domain = vfDomainCombo_->currentData().toInt();
     const int coreOrTile = vfCoreOrTileSpin_->value();
     const bool perCore = vfPerCoreCheck_->isChecked();
 
     std::vector<core::VfPointEntry> pts;
-    const int rc = core::s05ReadVfPoints(*ctx_.transports.lowLevel, gen, domain, coreOrTile,
-                                         perCore, coreIds, pts, mode);
+    core::VfPointsReadDiag diag;
+    const int rc = core::s05ReadVfPoints(bus, gen, domain, coreOrTile,
+                                         perCore, coreIds, pts, mode,
+                                         core::OcmbLimits(), &diag);
     if (rc != 0) {
-        setStatus(QStringLiteral("vf-read failed: %1").arg(errnoSummary(rc)), true);
+        setStatus(QStringLiteral("vf-read failed: %1").arg(errnoSummary(rc)), true, rc);
         return false;
     }
 
     vfPoints_ = pts;
     populateVfTable(vfPoints_);
+
+    if (!diag.vfCurveSupported) {
+        const QString stHex = QStringLiteral("0x") +
+                              QString::number(static_cast<unsigned>(diag.stopOcmbStatus), 16)
+                                  .rightJustified(2, QLatin1Char('0'));
+        const QString stName = QString::fromLatin1(core::s05OcmbStatusName(diag.stopOcmbStatus));
+        QString msg = QStringLiteral("vf-read unsupported on %1 (OCMB %2 %3, -ENOTSUP)")
+                          .arg(host.detected ? QString::fromStdString(host.platformTag)
+                                             : genToString(gen))
+                          .arg(stHex, stName);
+        if (diag.hasDomainTargetFallback) {
+            msg += QStringLiteral(" | domain_target (OCMB 0x10): %1x @ %2 mV (%3, raw=%4)")
+                       .arg(diag.domainTargetRatio)
+                       .arg(diag.domainTargetVoltMv)
+                       .arg(diag.domainTargetOverrideMode ? QStringLiteral("Override")
+                                                          : QStringLiteral("Adaptive"))
+                       .arg(formatHex32(diag.domainTargetRawLo32));
+        }
+        setStatus(msg, true, -ENOTSUP);
+        return false;
+    }
+
     setStatus(QStringLiteral("vf-read succeeded (%1 point(s), gen=%2, domain=%3, %4=%5).")
                   .arg(static_cast<int>(pts.size()))
                   .arg(genToString(gen))
@@ -1842,16 +1882,13 @@ bool R9D09OctvbVfPanel::readOcGate() {
     }
 
     core::R8LowLevelBus &bus = *ctx_.transports.lowLevel;
+    core::S05HostInfo host;
+    (void)core::s05DetectIntelHost(bus, host);
+
+    const core::S05ExecutionMode mode = currentMode();
+    const bool hasExplicitCapid = !readCapidPciCheck_->isChecked();
     std::uint32_t capid0B = 0u;
-    if (readCapidPciCheck_->isChecked()) {
-        const int prc = bus.pciRead(0u, 0u, 0u, 0xe8u, 4, capid0B);
-        if (prc != 0) {
-            setStatus(QStringLiteral("oc-gate PCI 0:0.0+0xE8 read failed: %1").arg(errnoSummary(prc)),
-                      true);
-            return false;
-        }
-        capidEdit_->setText(formatHex32(capid0B));
-    } else {
+    if (hasExplicitCapid) {
         if (!parseUInt32Token(capidEdit_->text(), capid0B)) {
             setStatus(QStringLiteral("oc-gate invalid manual CAPID0_B value: '%1'")
                           .arg(capidEdit_->text()),
@@ -1860,20 +1897,48 @@ bool R9D09OctvbVfPanel::readOcGate() {
         }
     }
 
-    const core::S05ExecutionMode mode = currentMode();
-    lastOcGate_ = core::s05ReadOcGate(bus, capid0B, mode);
+    int pciErr = 0;
+    lastOcGate_ = core::s05ReadOcGateAuto(bus, hasExplicitCapid, capid0B, mode,
+                                          core::OcmbLimits(), &capid0B, &pciErr);
+    if (pciErr != 0) {
+        setStatus(QStringLiteral("oc-gate PCI 0:0.0+0xE8 read failed: %1").arg(errnoSummary(pciErr)),
+                  true, pciErr);
+        return false;
+    }
+    if (!hasExplicitCapid && lastOcGate_.capid0bValid) {
+        capidEdit_->setText(formatHex32(capid0B));
+    }
 
     bool octvbSupported = false;
     const bool haveOctvbSupport = (core::s05ReadOctvbSupport(bus, octvbSupported) == 0);
-    populateOcGateUi(lastOcGate_, haveOctvbSupport, octvbSupported, capid0B, true);
+    populateOcGateUi(lastOcGate_, haveOctvbSupport, octvbSupported, capid0B,
+                     lastOcGate_.capid0bValid);
 
-    setStatus(lastOcGate_.ok
-                  ? QStringLiteral("oc-gate OK (CAPID0_B=%1, OC Lock=false, OC Enable=true, OptIn=%2).")
-                        .arg(formatHex32(capid0B))
-                        .arg(lastOcGate_.ocOptIn ? QStringLiteral("true") : QStringLiteral("false"))
-                  : QStringLiteral("oc-gate BLOCKED: %1")
-                        .arg(QString::fromStdString(lastOcGate_.warningText).trimmed()),
-              !lastOcGate_.ok);
+    if (lastOcGate_.ok) {
+        if (lastOcGate_.ocEnableSource == "ocmb_0x01") {
+            setStatus(QStringLiteral("oc-gate OK (platform=%1, source=OCMB 0x01 (%2), OC_BINS=%3, OC Lock=false, OC Enable=true, OptIn=%4).")
+                          .arg(QString::fromStdString(host.platformTag))
+                          .arg(formatHex32(lastOcGate_.ocmbCapsRaw))
+                          .arg(static_cast<int>(lastOcGate_.ocBins))
+                          .arg(lastOcGate_.ocOptIn ? QStringLiteral("true") : QStringLiteral("false")),
+                      false);
+        } else if (lastOcGate_.ocEnableSource == "msr_194_bins") {
+            setStatus(QStringLiteral("oc-gate OK (platform=%1, source=MSR 0x194 OC_BINS=%2, OC Lock=false, OC Enable=true, OptIn=%3).")
+                          .arg(QString::fromStdString(host.platformTag))
+                          .arg(static_cast<int>(lastOcGate_.ocBins))
+                          .arg(lastOcGate_.ocOptIn ? QStringLiteral("true") : QStringLiteral("false")),
+                      false);
+        } else {
+            setStatus(QStringLiteral("oc-gate OK (CAPID0_B=%1, OC Lock=false, OC Enable=true, OptIn=%2).")
+                          .arg(formatHex32(capid0B))
+                          .arg(lastOcGate_.ocOptIn ? QStringLiteral("true") : QStringLiteral("false")),
+                      false);
+        }
+    } else {
+        setStatus(QStringLiteral("oc-gate BLOCKED: %1")
+                      .arg(QString::fromStdString(lastOcGate_.warningText).trimmed()),
+                  true);
+    }
     return true;
 }
 
@@ -2058,17 +2123,34 @@ void R9D09OctvbVfPanel::populateOcGateUi(const core::OcGateStatus &gate,
     };
     QVector<MetricRow> rows;
     rows.push_back(MetricRow{QStringLiteral("CAPID0_B"),
-                             haveCapid ? formatHex32(capid0B) : QStringLiteral("--"),
-                             QStringLiteral("PCI 0:0.0+0xE8 bit 29 = OC Enable")});
+                             (haveCapid && gate.capid0bValid) ? formatHex32(capid0B)
+                                                              : QStringLiteral("N/A (non-client host)"),
+                             gate.capid0bValid
+                                 ? QStringLiteral("PCI 0:0.0+0xE8 bit 29 = OC Enable")
+                                 : QStringLiteral("Skipped on server/HEDT host without client host bridge")});
     rows.push_back(MetricRow{QStringLiteral("OC Gate OK"),
                              gate.ok ? QStringLiteral("true") : QStringLiteral("false"),
                              QString::fromStdString(gate.warningText).trimmed()});
     rows.push_back(MetricRow{QStringLiteral("OC Lock (MSR 0x194[20])"),
                              gate.ocLock ? QStringLiteral("true") : QStringLiteral("false"),
-                             QStringLiteral("Must be false for live OC writes")});
-    rows.push_back(MetricRow{QStringLiteral("OC Enable (CAPID0_B[29])"),
+                             QStringLiteral("Must be false for live OC writes (OC_BINS=%1)")
+                                 .arg(static_cast<int>(gate.ocBins))});
+    const QString enableDetail =
+        (gate.ocEnableSource == "ocmb_0x01")
+            ? QStringLiteral("source=OCMB 0x01 (%1), OC_BINS=%2")
+                  .arg(formatHex32(gate.ocmbCapsRaw))
+                  .arg(static_cast<int>(gate.ocBins))
+            : ((gate.ocEnableSource == "msr_194_bins")
+                   ? QStringLiteral("source=MSR 0x194 OC_BINS=%1").arg(static_cast<int>(gate.ocBins))
+                   : QStringLiteral("source=CAPID0_B[29], OC_BINS=%1").arg(static_cast<int>(gate.ocBins)));
+    rows.push_back(MetricRow{QStringLiteral("OC Enable"),
                              gate.ocEnable ? QStringLiteral("true") : QStringLiteral("false"),
-                             QStringLiteral("CPU overclocking fuse")});
+                             enableDetail});
+    rows.push_back(MetricRow{QStringLiteral("OCMB 0x01 Caps"),
+                             formatHex32(gate.ocmbCapsRaw),
+                             QStringLiteral("source=%1, OC_BINS=%2")
+                                 .arg(QString::fromStdString(gate.ocEnableSource))
+                                 .arg(static_cast<int>(gate.ocBins))});
     rows.push_back(MetricRow{QStringLiteral("OC OptIn (MSR 0x195)"),
                              gate.ocOptIn ? QStringLiteral("true") : QStringLiteral("false"),
                              mode == core::S05ExecutionMode::SafeHardwareWrite
@@ -2507,6 +2589,14 @@ bool R9D09OctvbVfPanel::loadWorkbenchSnapshotObject(const QJsonObject &root) {
         lastOcGate_.ocOptIn = g.value(QStringLiteral("oc_optin")).toBool(false);
         lastOcGate_.ok = g.value(QStringLiteral("ok")).toBool(false);
         lastOcGate_.warningText = g.value(QStringLiteral("warning")).toString().toStdString();
+        lastOcGate_.ocEnableSource =
+            g.value(QStringLiteral("oc_enable_source")).toString(QStringLiteral("capid0b")).toStdString();
+        lastOcGate_.ocBins = static_cast<std::uint8_t>(g.value(QStringLiteral("oc_bins")).toInt(0) & 0x7);
+        lastOcGate_.capid0bValid = g.value(QStringLiteral("capid0b_valid")).toBool(true);
+        std::uint32_t capsWord = 0u;
+        if (parseUInt32Token(g.value(QStringLiteral("ocmb_caps")).toString(), capsWord)) {
+            lastOcGate_.ocmbCapsRaw = capsWord;
+        }
         populateOcGateUi(lastOcGate_, false, false, 0u, false);
     }
 
@@ -2615,6 +2705,10 @@ QString R9D09OctvbVfPanel::exportWorkbenchJson() const {
     QJsonObject gateObj;
     gateObj.insert(QStringLiteral("oc_lock"), lastOcGate_.ocLock);
     gateObj.insert(QStringLiteral("oc_enable"), lastOcGate_.ocEnable);
+    gateObj.insert(QStringLiteral("oc_enable_source"), QString::fromStdString(lastOcGate_.ocEnableSource));
+    gateObj.insert(QStringLiteral("oc_bins"), static_cast<int>(lastOcGate_.ocBins));
+    gateObj.insert(QStringLiteral("ocmb_caps"), formatHex32(lastOcGate_.ocmbCapsRaw));
+    gateObj.insert(QStringLiteral("capid0b_valid"), lastOcGate_.capid0bValid);
     gateObj.insert(QStringLiteral("oc_optin"), lastOcGate_.ocOptIn);
     gateObj.insert(QStringLiteral("ok"), lastOcGate_.ok);
     gateObj.insert(QStringLiteral("warning"), QString::fromStdString(lastOcGate_.warningText));

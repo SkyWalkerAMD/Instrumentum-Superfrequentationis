@@ -1265,6 +1265,31 @@ R8LowLevelBus *R9D08XocPmToolsPanel::liveLowLevelBus() const {
     return ctx_.transports.lowLevel.get();
 }
 
+namespace {
+
+bool checkIntelLiveGen(const R9LiveTransportBundle &transports,
+                       std::uint32_t allowedMask,
+                       const QString &opLabel,
+                       const QString &genLabel,
+                       QString &errMsgOut,
+                       int &errCodeOut) {
+    std::string detail;
+    const int rc = r9RequireIntelLiveGen(transports, allowedMask, &detail);
+    if (rc != 0) {
+        errCodeOut = rc;
+        errMsgOut = detail.empty()
+            ? QStringLiteral("%1 refused: %2-only live operation on unsupported Intel generation (-ENODEV).")
+                  .arg(opLabel, genLabel)
+            : QStringLiteral("%1 refused: %2-only live operation on unsupported Intel generation (%3) (-ENODEV).")
+                  .arg(opLabel, genLabel, QString::fromStdString(detail));
+        return false;
+    }
+    errCodeOut = 0;
+    return true;
+}
+
+} // namespace
+
 bool R9D08XocPmToolsPanel::requireIntelLiveHost(const QString &opLabel) {
     std::string vendor;
     const int rc = r9RequireIntelLiveHost(ctx_.transports, &vendor);
@@ -2035,9 +2060,10 @@ QWidget *R9D08XocPmToolsPanel::buildPm0Tab() {
     ctrl->addWidget(new QLabel(QStringLiteral("Energy Unit (J):"), w));
     pm0EnergyUnitSpin_ = new QDoubleSpinBox(w);
     pm0EnergyUnitSpin_->setObjectName(QStringLiteral("pm0EnergyUnitSpin"));
-    pm0EnergyUnitSpin_->setRange(0.000001, 1.0);
-    pm0EnergyUnitSpin_->setDecimals(6);
-    pm0EnergyUnitSpin_->setValue(0.0625);
+    pm0EnergyUnitSpin_->setRange(0.00000001, 1.0);
+    pm0EnergyUnitSpin_->setDecimals(8);
+    pm0EnergyUnitSpin_->setSingleStep(0.00001);
+    pm0EnergyUnitSpin_->setValue(0.00006104);
     ctrl->addWidget(pm0EnergyUnitSpin_);
 
     auto *initBtn = new QPushButton(QStringLiteral("Init PM0"), w);
@@ -2872,6 +2898,16 @@ void R9D08XocPmToolsPanel::doAdlStepP(int delta) {
     if (!confirmWrite(QStringLiteral("ADL XOC Step P-Core Ratio"), details)) return;
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ADL XOC P-core step"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenAdlRpl,
+                               QStringLiteral("ADL XOC P-core step"),
+                               QStringLiteral("ADL/RPL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
 
     AdlXocProfile cur = adlCtl_.state();
     cur.pRatio = adlPRatioSpin_->value();
@@ -2902,6 +2938,16 @@ void R9D08XocPmToolsPanel::doAdlStepE(int delta) {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ADL XOC E-core step"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenAdlRpl,
+                               QStringLiteral("ADL XOC E-core step"),
+                               QStringLiteral("ADL/RPL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     AdlXocProfile cur = adlCtl_.state();
     cur.eRatio = adlERatioSpin_->value();
     adlCtl_.setState(cur);
@@ -2926,6 +2972,16 @@ void R9D08XocPmToolsPanel::doAdlStepRing(int delta) {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ADL XOC Ring step"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenAdlRpl,
+                               QStringLiteral("ADL XOC Ring step"),
+                               QStringLiteral("ADL/RPL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     AdlXocProfile cur = adlCtl_.state();
     cur.ringRatio = adlRingRatioSpin_->value();
     adlCtl_.setState(cur);
@@ -2972,6 +3028,16 @@ void R9D08XocPmToolsPanel::onAdlApplyVoltages() {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ADL XOC Apply Voltages"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenAdlRpl,
+                               QStringLiteral("ADL XOC Apply Voltages"),
+                               QStringLiteral("ADL/RPL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     std::shared_ptr<R8VrmController> vrm6926 = resolvePrimaryVrm(R8VrmFactory::TypeVrm1356);
     std::shared_ptr<R8VrmController> vrm2940 = resolveAuxVrm();
     const ActionStatus st = adlCtl_.applyVoltages(*bus, *vrm6926, *vrm2940, v, executionMode());
@@ -3018,6 +3084,16 @@ bool R9D08XocPmToolsPanel::loadAdlProfileFile(const QString &filePath, bool appl
         }
         bus = requireIntelLiveBus(QStringLiteral("ADL profile load+apply"));
         if (!bus) return false;
+        {
+            QString genErr;
+            int genRc = 0;
+            if (!checkIntelLiveGen(ctx_.transports, kIntelGenAdlRpl,
+                                   QStringLiteral("ADL profile load+apply"),
+                                   QStringLiteral("ADL/RPL"), genErr, genRc)) {
+                setStatus(genErr, true, genRc);
+                return false;
+            }
+        }
         vrm6926 = resolvePrimaryVrm(R8VrmFactory::TypeVrm1356);
         vrm2940 = resolveAuxVrm();
     }
@@ -3077,6 +3153,16 @@ void R9D08XocPmToolsPanel::onArlInit() {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL XOC Init"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenArl,
+                               QStringLiteral("ARL XOC Init"),
+                               QStringLiteral("ARL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(ArlXocController::kArlVrmId);
     const ActionStatus st = arlCtl_.init(*bus, *vrm, executionMode());
     arlGranularStepLabel_->setText(
@@ -3105,6 +3191,16 @@ void R9D08XocPmToolsPanel::doArlStepP(int sign) {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL XOC P-core step"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenArl,
+                               QStringLiteral("ARL XOC P-core step"),
+                               QStringLiteral("ARL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     ArlXocProfile cur = arlCtl_.state();
     cur.pRatio = arlPRatioSpin_->value();
     arlCtl_.setState(cur);
@@ -3130,6 +3226,16 @@ void R9D08XocPmToolsPanel::doArlStepE(int delta) {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL XOC E-core step"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenArl,
+                               QStringLiteral("ARL XOC E-core step"),
+                               QStringLiteral("ARL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     ArlXocProfile cur = arlCtl_.state();
     cur.eRatio = arlERatioSpin_->value();
     arlCtl_.setState(cur);
@@ -3154,6 +3260,16 @@ void R9D08XocPmToolsPanel::doArlStepRing(int delta) {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL XOC Ring step"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenArl,
+                               QStringLiteral("ARL XOC Ring step"),
+                               QStringLiteral("ARL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     ArlXocProfile cur = arlCtl_.state();
     cur.ringRatio = arlRingRatioSpin_->value();
     arlCtl_.setState(cur);
@@ -3202,6 +3318,16 @@ void R9D08XocPmToolsPanel::onArlApplyVoltages() {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL XOC Apply Voltages"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenArl,
+                               QStringLiteral("ARL XOC Apply Voltages"),
+                               QStringLiteral("ARL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(ArlXocController::kArlVrmId);
     std::shared_ptr<R8SmbusI2cTransport> ecSmb = resolveEcSmbus();
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
@@ -3246,6 +3372,16 @@ bool R9D08XocPmToolsPanel::loadArlProfileFile(const QString &filePath, bool appl
         }
         R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("ARL profile load+apply"));
         if (!bus) return false;
+        {
+            QString genErr;
+            int genRc = 0;
+            if (!checkIntelLiveGen(ctx_.transports, kIntelGenArl,
+                                   QStringLiteral("ARL profile load+apply"),
+                                   QStringLiteral("ARL"), genErr, genRc)) {
+                setStatus(genErr, true, genRc);
+                return false;
+            }
+        }
         std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(ArlXocController::kArlVrmId);
         std::shared_ptr<R8SmbusI2cTransport> ecSmb = resolveEcSmbus();
         const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
@@ -3306,6 +3442,16 @@ void R9D08XocPmToolsPanel::onGnrInit() {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR XOC Init"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenGnr,
+                               QStringLiteral("GNR XOC Init"),
+                               QStringLiteral("GNR"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(GnrXocController::kGnrVrmId);
     const ActionStatus st = gnrCtl_.init(*bus, *vrm, executionMode());
     appendOpsLogRows(gnrTable_, QStringLiteral("gnr-xoc init"), st);
@@ -3326,6 +3472,16 @@ void R9D08XocPmToolsPanel::doGnrStepCore(int delta) {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR XOC core step"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenGnr,
+                               QStringLiteral("GNR XOC core step"),
+                               QStringLiteral("GNR"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
     const ActionStatus st = gnrCtl_.stepCoreRatio(*bus, cores, delta, executionMode());
     appendOpsLogRows(gnrTable_, QStringLiteral("gnr-xoc stepCoreRatio"), st);
@@ -3347,6 +3503,16 @@ void R9D08XocPmToolsPanel::doGnrStepRing(int delta) {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR XOC ring step"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenGnr,
+                               QStringLiteral("GNR XOC ring step"),
+                               QStringLiteral("GNR"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     std::shared_ptr<PlatformMemCfgSeam> seam = resolveMemCfgSeam();
     const ActionStatus st = gnrCtl_.stepRingRatio(
         *bus, *seam, delta, static_cast<unsigned>(gnrCcdCountSpin_->value()), executionMode());
@@ -3385,6 +3551,16 @@ void R9D08XocPmToolsPanel::onGnrApplyManualVoltages() {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR XOC manual voltages"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenGnr,
+                               QStringLiteral("GNR XOC manual voltages"),
+                               QStringLiteral("GNR"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(GnrXocController::kGnrVrmId);
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
     const ActionStatus st = gnrCtl_.applyManualVoltages(*bus, *vrm, cores, mv, executionMode());
@@ -3465,6 +3641,16 @@ void R9D08XocPmToolsPanel::onGnrApplyR23Config() {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR -110C R23 Apply"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenGnr,
+                               QStringLiteral("GNR -110C R23 Apply"),
+                               QStringLiteral("GNR"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
 
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
     const GnrXocR23Result res = gnrCtl_.applyMinus110CR23Config(*bus, cores, cfg, executionMode());
@@ -3515,6 +3701,16 @@ void R9D08XocPmToolsPanel::onNvlInit() {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL XOC Init"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenNvl,
+                               QStringLiteral("NVL XOC Init"),
+                               QStringLiteral("NVL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(expectedVrm);
     std::shared_ptr<PlatformMemCfgSeam> seam = resolveMemCfgSeam();
     const ActionStatus st = nvlCtl_.init(*bus, *vrm, *seam, checkCode, executionMode());
@@ -3533,6 +3729,16 @@ void R9D08XocPmToolsPanel::onNvlInit() {
 
 void R9D08XocPmToolsPanel::onNvlRefreshVcore() {
     if (!requireIntelLiveHost(QStringLiteral("NVL VCore refresh"))) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenNvl,
+                               QStringLiteral("NVL VCore refresh"),
+                               QStringLiteral("NVL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(nvlCtl_.selectedVrmId());
     int mv = 0;
     const ActionStatus st = nvlCtl_.refresh(*vrm, mv);
@@ -3563,6 +3769,16 @@ void R9D08XocPmToolsPanel::doNvlStepP(int sign) {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL XOC P-core step"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenNvl,
+                               QStringLiteral("NVL XOC P-core step"),
+                               QStringLiteral("NVL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     NvlXocProfile cur = nvlCtl_.state();
     cur.pRatio = nvlPRatioSpin_->value();
     nvlCtl_.setState(cur);
@@ -3592,6 +3808,16 @@ void R9D08XocPmToolsPanel::doNvlStepE(int sign) {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL XOC E-core step"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenNvl,
+                               QStringLiteral("NVL XOC E-core step"),
+                               QStringLiteral("NVL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     NvlXocProfile cur = nvlCtl_.state();
     cur.eRatio = nvlERatioSpin_->value();
     nvlCtl_.setState(cur);
@@ -3620,6 +3846,16 @@ void R9D08XocPmToolsPanel::doNvlStepRing(int delta) {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL XOC Ring step"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenNvl,
+                               QStringLiteral("NVL XOC Ring step"),
+                               QStringLiteral("NVL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     NvlXocProfile cur = nvlCtl_.state();
     cur.ringRatio = nvlRingRatioSpin_->value();
     nvlCtl_.setState(cur);
@@ -3675,6 +3911,16 @@ void R9D08XocPmToolsPanel::onNvlApplyVoltages() {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL XOC Apply Voltages"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenNvl,
+                               QStringLiteral("NVL XOC Apply Voltages"),
+                               QStringLiteral("NVL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(nvlCtl_.selectedVrmId());
     std::shared_ptr<R8SmbusI2cTransport> ecSmb = resolveEcSmbus();
     const std::vector<CoreDescriptor> cores = currentCoreDescriptors();
@@ -3720,6 +3966,16 @@ bool R9D08XocPmToolsPanel::loadNvlProfileFile(const QString &filePath) {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("NVL profile load & apply"));
     if (!bus) return false;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenNvl,
+                               QStringLiteral("NVL profile load & apply"),
+                               QStringLiteral("NVL"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return false;
+        }
+    }
     std::shared_ptr<ProfileStore> store = resolveProfileStore();
     std::shared_ptr<R8VrmController> vrm = resolvePrimaryVrm(nvlCtl_.selectedVrmId());
     std::shared_ptr<R8SmbusI2cTransport> ecSmb = resolveEcSmbus();
@@ -3775,14 +4031,24 @@ void R9D08XocPmToolsPanel::onPm0Init() {
     if (!bus) return;
     IntelPm0StaticSnapshot snap;
     const ActionStatus st = pm0Mon_.init(*bus, pm0IsArlCheck_->isChecked(), snap);
+    if (st.error == 0 && snap.hasRaplEnergyUnit && pm0EnergyUnitSpin_) {
+        pm0EnergyUnitSpin_->setValue(snap.raplEnergyUnitJoules);
+    }
+    const QString raplText = snap.hasRaplEnergyUnit
+        ? QStringLiteral("ESU=%1 (%2 uJ)")
+              .arg(static_cast<unsigned>(snap.raplEnergyStatusUnits))
+              .arg(snap.raplEnergyUnitJoules * 1e6, 0, 'f', 2)
+        : QStringLiteral("ESU=default");
     pm0SummaryLabel_->setText(
-        QStringLiteral("uCode=%1 | 1AD=%2 | 650=%3 | ARL=%4")
+        QStringLiteral("uCode=%1 | 1AD=%2 | 650=%3 | ARL=%4 | %5")
             .arg(formatHex32Q(snap.ucodeRev),
                  formatHex64Q(snap.fused1ad),
                  formatHex64Q(snap.fused650),
-                 snap.isArl ? QStringLiteral("true") : QStringLiteral("false")));
+                 snap.isArl ? QStringLiteral("true") : QStringLiteral("false"),
+                 raplText));
     setStatus(st.error == 0
-                  ? QStringLiteral("PM0 initialized (uCode %1).").arg(formatHex32Q(snap.ucodeRev))
+                  ? QStringLiteral("PM0 initialized (uCode %1, %2).")
+                        .arg(formatHex32Q(snap.ucodeRev), raplText)
                   : QStringLiteral("PM0 init failed (err=%1).").arg(st.error),
               st.error != 0, st.error);
 }
@@ -3820,9 +4086,10 @@ void R9D08XocPmToolsPanel::onPm0SampleTick() {
     if (pm0Table_->horizontalScrollBar()) pm0Table_->horizontalScrollBar()->setValue(out.preservedScrollH);
 
     pm0SummaryLabel_->setText(
-        QStringLiteral("BCLK=%1 MHz | PkgPower=%2 W | ThermLog=%3 | CoreLim=%4 | RingLim=%5")
+        QStringLiteral("BCLK=%1 MHz | PkgPower=%2 W | dt=%3 ms | ThermLog=%4 | CoreLim=%5 | RingLim=%6")
             .arg(out.effectiveBclkMhz, 0, 'f', 2)
             .arg(out.packagePowerW, 0, 'f', 2)
+            .arg(out.measuredDtSec * 1000.0, 0, 'f', 1)
             .arg(formatHex32Q(out.clipping.thermStatusLog),
                  formatHex32Q(out.clipping.corePerfLimitReasons),
                  formatHex32Q(out.clipping.ringPerfLimitReasons)));
@@ -3840,6 +4107,14 @@ void R9D08XocPmToolsPanel::onPm0TogglePoll(bool checked) {
             const QSignalBlocker b(pm0PollBtn_);
             pm0PollBtn_->setChecked(false);
             return;
+        }
+        if (!pm0Mon_.timerActive()) {
+            onPm0Init();
+            if (lastError_ != 0) {
+                const QSignalBlocker b(pm0PollBtn_);
+                pm0PollBtn_->setChecked(false);
+                return;
+            }
         }
         pm0PollBtn_->setText(QStringLiteral("Stop Poll"));
         pm0Timer_->start();
@@ -4140,6 +4415,16 @@ void R9D08XocPmToolsPanel::onPerfBiasApplyGnr() {
     }
     R8LowLevelBus *bus = requireIntelLiveBus(QStringLiteral("GNR-SP PerfBias apply"));
     if (!bus) return;
+    {
+        QString genErr;
+        int genRc = 0;
+        if (!checkIntelLiveGen(ctx_.transports, kIntelGenGnr,
+                               QStringLiteral("GNR-SP PerfBias apply"),
+                               QStringLiteral("GNR-SP"), genErr, genRc)) {
+            setStatus(genErr, true, genRc);
+            return;
+        }
+    }
     const ActionStatus st = GnrSpPerfBiasTool::apply(
         *bus, cpus, preset, std::function<int()>(), executionMode());
     appendOpsLogRows(pbTable_, QStringLiteral("perfbias gnr_sp_perf_bias (%1)").arg(label), st);

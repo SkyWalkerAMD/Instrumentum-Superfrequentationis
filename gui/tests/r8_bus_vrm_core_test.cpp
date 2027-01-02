@@ -122,6 +122,7 @@ public:
     std::map<std::uint16_t, std::uint8_t> ecRam; // (bank << 8) | reg
     std::vector<std::uint8_t> ecMailboxStatusScript;
     std::size_t ecMailboxStatusIdx = 0;
+    std::vector<std::uint8_t> ecSmbBlockReadResponse;
     std::vector<std::pair<std::uint16_t, std::uint8_t>> ecRamWrites; // (bank<<8|reg, val)
     int failEcBank4Val2 = 0;
 
@@ -218,6 +219,12 @@ public:
                     }
                     ecRam[ecKey(ecBank, ecReg)] = b;
                     ecRamWrites.push_back(std::make_pair(ecKey(ecBank, ecReg), b));
+                    if (ecBank == 0 && ecReg == 0x00 && b == 0x0bu && !ecSmbBlockReadResponse.empty()) {
+                        for (std::size_t i = 0; i < ecSmbBlockReadResponse.size(); ++i) {
+                            ecRam[ecKey(0u, static_cast<std::uint8_t>(0x04u + i))] =
+                                ecSmbBlockReadResponse[i];
+                        }
+                    }
                 }
                 ecPhase = 0;
                 return 0;
@@ -341,6 +348,7 @@ public:
     std::map<std::uint32_t, std::uint8_t> regs8;      // (addr<<16)|(page<<8)|reg
     std::map<std::uint32_t, std::uint16_t> regs16;
     std::map<std::uint32_t, std::uint32_t> regs32;
+    std::map<std::uint32_t, std::vector<std::uint8_t>> blocks;
     std::map<std::uint8_t, int> failReadWordByCmd;
     std::map<std::uint16_t, std::uint8_t> ecRam;      // (bank<<8)|offset
     std::vector<SmbTraceEntry> trace;
@@ -499,10 +507,19 @@ public:
     int readBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
                   std::uint8_t *out, std::size_t outLen, R8BusStatus *diag = nullptr) override {
         (void)diag;
-        if (!cmd || cmdLen != 1 || !out || outLen == 0 || outLen > 4) return -EINVAL;
+        if (!cmd || cmdLen != 1 || !out || outLen == 0 || outLen > 32) return -EINVAL;
         const int rc = nextOpCheck();
         if (rc != 0) return rc;
         const std::uint8_t pg = currentPage[address];
+        const auto bit = blocks.find(key(address, pg, cmd[0]));
+        if (bit != blocks.end()) {
+            for (std::size_t i = 0; i < outLen; ++i) {
+                out[i] = (i < bit->second.size()) ? bit->second[i] : 0u;
+            }
+            trace.push_back(SmbTraceEntry{"rdblk", address, cmd[0], pg, 0u, {out, out + outLen}});
+            return 0;
+        }
+        if (outLen > 4) return -EINVAL;
         const std::uint32_t v = getReg32(address, pg, cmd[0]);
         for (std::size_t i = 0; i < outLen; ++i) {
             out[i] = static_cast<std::uint8_t>((v >> (i * 8u)) & 0xffu);
@@ -514,15 +531,33 @@ public:
     int writeBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
                    const std::uint8_t *data, std::size_t dataLen, R8BusStatus *diag = nullptr) override {
         (void)diag;
-        if (!cmd || cmdLen != 1 || !data || dataLen != 4) return -EINVAL;
+        if (!cmd || cmdLen != 1 || !data || dataLen == 0 || dataLen > 32) return -EINVAL;
         const int rc = nextOpCheck();
         if (rc != 0) return rc;
         const std::uint8_t pg = currentPage[address];
+        if (dataLen != 4) {
+            blocks[key(address, pg, cmd[0])].assign(data, data + dataLen);
+            trace.push_back(SmbTraceEntry{"wrblk", address, cmd[0], pg, 0u, {data, data + dataLen}});
+            return 0;
+        }
         const std::uint32_t v =
             static_cast<std::uint32_t>(data[0]) |
             (static_cast<std::uint32_t>(data[1]) << 8) |
             (static_cast<std::uint32_t>(data[2]) << 16) |
             (static_cast<std::uint32_t>(data[3]) << 24);
+        // Emulate Infineon MFR 0xcd query ({0,0,0,0x20}) without overwriting stored reply!
+        if (cmd[0] == 0xcdu && data[0] == 0x00u && data[1] == 0x00u && data[2] == 0x00u && data[3] == 0x20u) {
+            trace.push_back(SmbTraceEntry{"wrblk", address, cmd[0], pg, v, {data, data + 4}});
+            return 0;
+        }
+        if (cmd[0] == 0xcdu && data[0] == 0x01u) {
+            const std::uint32_t stored =
+                (static_cast<std::uint32_t>(data[2]) << 16) |
+                (static_cast<std::uint32_t>(data[3]) << 24);
+            regs32[key(address, pg, cmd[0])] = stored;
+            trace.push_back(SmbTraceEntry{"wrblk", address, cmd[0], pg, v, {data, data + 4}});
+            return 0;
+        }
         regs32[key(address, pg, cmd[0])] = v;
         trace.push_back(SmbTraceEntry{"wrblk", address, cmd[0], pg, v, {data, data + 4}});
         return 0;
@@ -1005,6 +1040,69 @@ void testMbSmbTransport() {
         bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x10)] = 0xfe004004u;
         bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x14)] = 0xffffffffu;
         assert(R8MbSmbTransport::discover(bus, true, false, cfg) == -ENODEV);
+
+        // R16: Dynamic BAR4/BAR0 discovery on !isNvl && !isArl (requires class 0x0c05 at +0x08!).
+        MockLowLevelBus w790Bus;
+        w790Bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x00)] = 0x7aa38086u;
+        w790Bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x04)] = 0x00000003u; // ioEn | memEn
+        w790Bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x08)] = 0x0c050011u; // class 0x0c05
+        w790Bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x10)] = 0x00403004u;
+        w790Bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x14)] = 0x00002000u;
+        w790Bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x20)] = 0x00000781u; // BAR4 I/O = 0x0780
+        assert(R8MbSmbTransport::discover(w790Bus, false, false, cfg) == 0);
+        assert(cfg.accessMode == R8MbSmbAccessMode::PortIo);
+        assert(cfg.ioBase == 0x0780u && cfg.pciDeviceId == 0x7aa3u);
+
+        // BAR4 disabled via PCI CMD (ioEn=0, memEn=1) -> falls back to 64-bit BAR0 MMIO!
+        w790Bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x04)] = 0x00000002u;
+        assert(R8MbSmbTransport::discover(w790Bus, false, false, cfg) == 0);
+        assert(cfg.accessMode == R8MbSmbAccessMode::Mmio);
+        assert(cfg.mmioBase == 0x0000200000403000ULL && cfg.pciDeviceId == 0x7aa3u);
+
+        // Generic 8086:7f23/6e23 with class 0x0c05 prefers 64-bit BAR0 MMIO even when BAR4 is valid!
+        w790Bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x00)] = 0x7f238086u;
+        w790Bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x04)] = 0x00000003u;
+        assert(R8MbSmbTransport::discover(w790Bus, false, false, cfg) == 0);
+        assert(cfg.accessMode == R8MbSmbAccessMode::Mmio);
+        assert(cfg.mmioBase == 0x0000200000403000ULL && cfg.pciDeviceId == 0x7f23u);
+
+        // Non-0x0c05 PCI class -> strictly preserves Port I/O 0xefa0 fallback!
+        w790Bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x00)] = 0x7aa38086u;
+        w790Bus.pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x08)] = 0x06000011u;
+        assert(R8MbSmbTransport::discover(w790Bus, false, false, cfg) == 0);
+        assert(cfg.accessMode == R8MbSmbAccessMode::PortIo);
+        assert(cfg.ioBase == 0xefa0u && cfg.pciDeviceId == 0u);
+
+        // ensureMbSmb(): zero ctor I/O, lazy BAR4 0x0780 discovery, config preservation, idempotency.
+        auto sharedBus = std::make_shared<MockLowLevelBus>();
+        sharedBus->pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x00)] = 0x7aa38086u;
+        sharedBus->pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x04)] = 0x00000003u;
+        sharedBus->pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x08)] = 0x0c050011u;
+        sharedBus->pci[MockLowLevelBus::pciKey(0, 0x1f, 4, 0x20)] = 0x00000781u;
+        R9LiveTransportConfig liveCfg;
+        liveCfg.mbSmbConfig.maxBusyPolls = 13u;
+        liveCfg.mbSmbConfig.busyPollDelayUs = 77u;
+        liveCfg.mbSmbConfig.maxTransferPolls = 42u;
+        liveCfg.mbSmbConfig.transferPollDelayUs = 19u;
+        liveCfg.mbSmbConfig.maxRetries = 3u;
+        liveCfg.mbSmbConfig.mode = R8ExecutionMode::FaithfulElfReplay;
+        R9LiveTransportBundle lazySmb = makeR9LiveTransportBundleFromBus(sharedBus, liveCfg);
+        assert(sharedBus->pciLog.empty() && !lazySmb.mbSmbDiscovered);
+        assert(lazySmb.mbSmbConcrete->config().ioBase == 0xefa0u);
+        int smbErr = 0;
+        assert(ensureMbSmb(lazySmb, &smbErr) && smbErr == 0 && lazySmb.mbSmbDiscovered);
+        assert(lazySmb.mbSmbConcrete->config().accessMode == R8MbSmbAccessMode::PortIo);
+        assert(lazySmb.mbSmbConcrete->config().ioBase == 0x0780u);
+        assert(lazySmb.mbSmbConcrete->config().maxBusyPolls == 13u);
+        assert(lazySmb.mbSmbConcrete->config().busyPollDelayUs == 77u);
+        assert(lazySmb.mbSmbConcrete->config().maxTransferPolls == 42u);
+        assert(lazySmb.mbSmbConcrete->config().transferPollDelayUs == 19u);
+        assert(lazySmb.mbSmbConcrete->config().maxRetries == 3u);
+        assert(lazySmb.mbSmbConcrete->config().mode == R8ExecutionMode::FaithfulElfReplay);
+        const std::size_t pciCountAfterFirst = sharedBus->pciLog.size();
+        assert(pciCountAfterFirst > 0u);
+        assert(ensureMbSmb(lazySmb, &smbErr) && smbErr == 0);
+        assert(sharedBus->pciLog.size() == pciCountAfterFirst); // idempotent!
     }
 
     // 4b. 3-state probeAddress (Hit / Miss / BusError) -- never conflates timeout with Hit!
@@ -1225,9 +1323,52 @@ void testCheckVrmAndFactory() {
         R8VrmProbeContext w790Ctx;
         w790Ctx.motherboardProduct = "Pro WS W790E-SAGE SE";
         envW790.probeMap[0xbe] = R8BusProbeStatus::Hit;
-        envW790.setReg32(0xbe, 0, 0xad, 0x0000008cu); // adBuf[0] == 0x8c -> 0x0f
+        envW790.setReg32(0xbe, 0, 0xad, 0x0000008cu); // legacy mock adBuf[0] == 0x8c -> 0x0f
         r = checkVrm(envW790, envW790, w790Ctx);
-        assert(r.error == 0 && r.vrmCode == 0x0fu && envW790.stopDepth == 0);
+        assert(r.error == 0 && r.vrmCode == 0x0fu &&
+               r.typeId == R8VrmFactory::TypeVrm152c &&
+               r.family == R8VrmFamily::Vrm152c &&
+               envW790.stopDepth == 0);
+
+        // R16: Live W790 SMBus Block count-prefixed [0x03, 0x8c] via opcode 0x0b (NOT 0x31!),
+        // plus negative rejection of invalid count prefix [0xff, 0x8c].
+        {
+            MockLowLevelBus ecBus;
+            ecBus.ecMode = true;
+            // Mailbox status script: probe 0x40 -> NACK (0x81), probe 0xbe -> Hit (0x80),
+            // writeByte 0x00=0 -> OK (0x80), readSmbusBlock 0xad (opcode 0x0b) -> OK (0x80).
+            ecBus.ecMailboxStatusScript = {0x81u, 0x80u, 0x80u, 0x80u};
+            // Populated by EC firmware upon opcode 0x0b (Rd_ECSMB_Block) launch so preceding
+            // writeByte(0xbe, 0x00, 0x00) writing 0x00 to EC[0,0x04] does not clobber it.
+            ecBus.ecSmbBlockReadResponse = {0x03u, 0x8cu};
+            R8EcPortTransport ecPort(ecBus);
+            R8EcSmbusTransport ecSmb(ecPort);
+            R8VrmProbeContext liveW790;
+            liveW790.isNvl = false;
+            liveW790.motherboardProduct = "Pro WS W790-ACE";
+            const R8VrmCheckResult w790Live = checkVrm(ecPort, ecSmb, liveW790);
+            assert(w790Live.error == 0 && w790Live.vrmCode == 0x0fu &&
+                   w790Live.typeId == R8VrmFactory::TypeVrm152c &&
+                   w790Live.family == R8VrmFamily::Vrm152c &&
+                   ecPort.stopDepth() == 0u);
+            // Verify opcode 0x0b (Rd_ECSMB_Block) was issued and opcode 0x31 was NOT!
+            bool saw0b = false;
+            bool saw31 = false;
+            for (const auto &w : ecBus.ecRamWrites) {
+                if (w.first == MockLowLevelBus::ecKey(0u, 0x00u)) {
+                    if (w.second == 0x0bu) saw0b = true;
+                    if (w.second == 0x31u) saw31 = true;
+                }
+            }
+            assert(saw0b && !saw31);
+
+            // Negative case: invalid count prefix [0xff, 0x8c] MUST NOT match 0x0f!
+            MockVrmEnv envBadW790;
+            envBadW790.probeMap[0xbe] = R8BusProbeStatus::Hit;
+            envBadW790.setReg32(0xbe, 0, 0xad, 0x00008cffu);
+            const R8VrmCheckResult badRes = checkVrm(envBadW790, envBadW790, w790Ctx);
+            assert(badRes.error == 0 && badRes.vrmCode == 0u && badRes.typeId == 0u);
+        }
 
         MockVrmEnv envLeg;
         R8VrmProbeContext legCtx;
@@ -1357,6 +1498,14 @@ void testCheckVrmAndFactory() {
     assert(c2206 && c2206->family() == R8VrmFamily::Vrm2206 && c2206->address() == 0x86);
     auto c2206ByCode = R8VrmFactory::createByVrmCode(0x0eu, deps);
     assert(c2206ByCode && c2206ByCode->family() == R8VrmFamily::Vrm2206 && c2206ByCode->address() == 0x86);
+    auto c152c = R8VrmFactory::createByTypeId(R8VrmFactory::TypeVrm152c, deps);
+    assert(c152c && c152c->family() == R8VrmFamily::Vrm152c && c152c->address() == 0xbe);
+    auto c152cByCode = R8VrmFactory::createByVrmCode(0x0fu, deps);
+    assert(c152cByCode && c152cByCode->family() == R8VrmFamily::Vrm152c && c152cByCode->address() == 0xbe);
+    auto c1528 = R8VrmFactory::createByTypeId(R8VrmFactory::TypeVrm1528, deps);
+    assert(c1528 && c1528->family() == R8VrmFamily::Vrm1528 && c1528->address() == 0xbc);
+    auto c1528ByCode = R8VrmFactory::createByVrmCode(0x10u, deps);
+    assert(c1528ByCode && c1528ByCode->family() == R8VrmFamily::Vrm1528 && c1528ByCode->address() == 0xbc);
     assert(!R8VrmFactory::createByTypeId(0x9999u, deps));
 }
 
@@ -2420,6 +2569,149 @@ void testAmdFchSmbTransport() {
     }
 }
 
+// ===========================================================================
+// Group 12: Infineon XDPE152C4 (R8Vrm152c @ 0xbe) & XDPE15284 (R8Vrm1528 @ 0xbc)
+// ===========================================================================
+void testVrm152cAndVrm1528() {
+    // 12a. Live W790 golden telemetry vectors (SafeHardwareWrite vs FaithfulElfReplay)
+    {
+        MockVrmEnv env;
+        env.setReg8(0xbeu, 0u, 0x20u, 0x17u); // Linear16 exp = -9 (1.953125 mV/LSB)
+        env.setReg16(0xbeu, 0u, 0x8bu, 0x0446u); // 1094 -> 2136.71875 mV (bit 10 set: verifies NO & 0x3ff!)
+        env.setReg16(0xbeu, 0u, 0x8cu, 0xfa05u); // 258.5 A
+        env.setReg16(0xbeu, 0u, 0x96u, 0x0229u); // 553.0 W
+        env.setReg16(0xbeu, 0u, 0x8du, 0x0033u); // 51.0 C
+        env.setReg16(0xbeu, 0u, 0x88u, 0xd306u); // 12.09375 V -> 12093.75 mV (Safe) vs 12.09375 (Replay)
+        env.setReg16(0xbeu, 0u, 0x89u, 0xe2fcu); // 47.75 A
+        env.setReg16(0xbeu, 0u, 0x97u, 0x023bu); // 571.0 W
+
+        env.setReg8(0xbcu, 0u, 0x20u, 0x21u); // Non-Linear16 VID mode -> safely defaults to exp=-9!
+        env.setReg16(0xbcu, 1u, 0x8bu, 0x039au); // 922 -> 1800.78125 mV
+        env.setReg16(0xbcu, 1u, 0x8cu, 0xba00u); // 1.0 A
+        env.setReg16(0xbcu, 1u, 0x96u, 0xbb80u); // 1.75 W
+        env.setReg16(0xbcu, 1u, 0x8du, 0x0024u); // 36.0 C
+        env.setReg16(0xbcu, 1u, 0x88u, 0xd30au); // 12.15625 V -> 12156.25 mV (Safe) vs 12.15625 (Replay)
+        env.setReg16(0xbcu, 1u, 0x89u, 0xa200u); // 0.125 A
+        env.setReg16(0xbcu, 1u, 0x97u, 0xb380u); // 0.875 W
+
+        R8Vrm152c v152c(&env, &env);
+        assert(v152c.family() == R8VrmFamily::Vrm152c && v152c.address() == 0xbeu);
+        assert(approxEqual(v152c.getVout(1u).scaledValue, 2136.71875));
+        assert(v152c.voutExponent() == -9 && v152c.isVoutModeCalibrated());
+        assert(approxEqual(v152c.getIout(1u).scaledValue, 258.5));
+        assert(approxEqual(v152c.getPout(1u).scaledValue, 553.0));
+        assert(approxEqual(v152c.getTemp(1u).scaledValue, 51.0));
+        assert(approxEqual(v152c.getVin(1u).scaledValue, 12093.75));
+        assert(approxEqual(v152c.getIin(1u).scaledValue, 47.75));
+        assert(approxEqual(v152c.getPin(1u).scaledValue, 571.0));
+
+        R8Vrm152c v152cRep(&env, &env, R8Vrm152c::DefaultAddress, R8ExecutionMode::FaithfulElfReplay);
+        assert(approxEqual(v152cRep.getVin(1u).scaledValue, 12.09375));
+
+        R8Vrm1528 v1528(&env, &env);
+        assert(v1528.family() == R8VrmFamily::Vrm1528 && v1528.address() == 0xbcu);
+        assert(approxEqual(v1528.getVout(2u).scaledValue, 1800.78125));
+        assert(v1528.voutExponent() == -9);
+        assert(approxEqual(v1528.getIout(2u).scaledValue, 1.0));
+        assert(approxEqual(v1528.getPout(2u).scaledValue, 1.75));
+        assert(approxEqual(v1528.getTemp(2u).scaledValue, 36.0));
+        assert(approxEqual(v1528.getVin(2u).scaledValue, 12156.25));
+        assert(approxEqual(v1528.getIin(2u).scaledValue, 0.125));
+        assert(approxEqual(v1528.getPin(2u).scaledValue, 0.875));
+
+        R8Vrm1528 v1528Rep(&env, &env, R8Vrm1528::DefaultAddress, R8ExecutionMode::FaithfulElfReplay);
+        assert(approxEqual(v1528Rep.getVin(2u).scaledValue, 12.15625));
+
+        for (bool stopped : env.ecStoppedAtOp) assert(stopped);
+        assert(env.stopDepth == 0u && env.stopWrites == env.startWrites);
+    }
+
+    // 12b. Control methods (asusvrm parity): rd_vcore/wr_vcore (0xcd), offset (0x23),
+    //      loadline (0x28 + 0xf2 20B patch), ocp (0x46 clamp <= 3071), dis_ocp1, vmin/vmax.
+    {
+        MockVrmEnv env;
+        env.setReg8(0xbeu, 0u, 0x20u, 0x17u);
+        env.setReg8(0xbcu, 0u, 0x20u, 0x17u);
+        env.blocks[MockVrmEnv::key(0xbeu, 0u, 0xf2u)] = std::vector<std::uint8_t>(20u, 0x11u);
+        env.blocks[MockVrmEnv::key(0xbeu, 1u, 0xf2u)] = std::vector<std::uint8_t>(20u, 0x22u);
+        env.blocks[MockVrmEnv::key(0xbcu, 0u, 0xf2u)] = std::vector<std::uint8_t>(20u, 0x33u);
+
+        R8Vrm152c v152c(&env, &env);
+        R8Vrm1528 v1528(&env, &env);
+
+        // VCore 0xcd MFR write/read round-trip: 1800 mV -> code 131; 0 -> disable override
+        assert(v152c.writeVcore(1u, 1800).error == 0);
+        auto vc1 = v152c.readVcore(1u);
+        assert(vc1.error == 0 && vc1.rawValue == 131u && approxEqual(vc1.scaledValue, 1800.0));
+        assert(v152c.writeVcore(1u, 0).error == 0);
+        vc1 = v152c.readVcore(1u);
+        assert(vc1.error == 0 && vc1.rawValue == 0u && approxEqual(vc1.scaledValue, 0.0));
+        assert(v152c.writeVcore(1u, 450).error == -ERANGE);
+
+        // vrm1528 FAON (rail 1: base 250, step 5) & EHV (rail 2: base 500, step 10)
+        assert(v1528.writeVcore(1u, 1000).error == 0);
+        auto vcFaon = v1528.readVcore(1u);
+        assert(vcFaon.error == 0 && vcFaon.rawValue == 151u && approxEqual(vcFaon.scaledValue, 1000.0));
+        assert(v1528.writeVcore(2u, 1800).error == 0);
+        auto vcEhv = v1528.readVcore(2u);
+        assert(vcEhv.error == 0 && vcEhv.rawValue == 131u && approxEqual(vcEhv.scaledValue, 1800.0));
+
+        // Offset (0x23 signed Linear16)
+        assert(v152c.writeOffset(1u, 50).error == 0);
+        auto offPos = v152c.readOffset(1u);
+        assert(offPos.error == 0 && std::fabs(offPos.scaledValue - 50.0) <= 1.0);
+        assert(v152c.writeOffset(1u, -50).error == 0);
+        auto offNeg = v152c.readOffset(1u);
+        assert(offNeg.error == 0 && std::fabs(offNeg.scaledValue + 50.0) <= 1.0);
+
+        // Loadline (0x28 CSWTCH.1581 table + 0xf2[10..13] patch!)
+        static const std::uint16_t kExpectedVcoreLl[8] = {
+            0xc88cu, 0xc86cu, 0xc85eu, 0xc84du, 0xc840u, 0xc82au, 0xc815u, 0xc800u
+        };
+        for (int lvl = 1; lvl <= 8; ++lvl) {
+            assert(v152c.writeLoadline(1u, lvl).error == 0);
+            assert(env.getReg16(0xbeu, 0u, 0x28u) == kExpectedVcoreLl[lvl - 1]);
+            auto llRd = v152c.readLoadline(1u);
+            assert(llRd.error == 0 && approxEqual(llRd.scaledValue, static_cast<double>(lvl)));
+        }
+        const auto &f2Vcore = env.blocks[MockVrmEnv::key(0xbeu, 0u, 0xf2u)];
+        assert(f2Vcore[10] == 0x96u && f2Vcore[11] == 0xbdu && f2Vcore[12] == 0x5fu && f2Vcore[13] == 0x77u);
+        assert(v152c.writeLoadline(1u, 9).error == -ERANGE);
+
+        assert(v1528.writeLoadline(1u, 4).error == 0);
+        assert(env.getReg16(0xbcu, 0u, 0x28u) == 0xc8f6u);
+        const auto &f2Faon = env.blocks[MockVrmEnv::key(0xbcu, 0u, 0xf2u)];
+        assert(f2Faon[10] == 0x60u && f2Faon[11] == 0x70u && f2Faon[12] == 0x60u && f2Faon[13] == 0xaau);
+        assert(approxEqual(v1528.readLoadline(1u).scaledValue, 4.0));
+
+        // OCP (0x46 clamp <= 3071) & dis_ocp1 (vrm152c 6 regs vs vrm1528 0x46 only)
+        assert(v152c.writeOcp(1u, 4000.0).error == 0);
+        assert(env.getReg16(0xbeu, 0u, 0x46u) == 3071u);
+        assert(approxEqual(v152c.readOcp(1u).scaledValue, 3071.0));
+
+        assert(v152c.disableOcp(0u).error == 0);
+        assert(env.getReg16(0xbeu, 0u, 0x46u) == 0x0bffu);
+        assert(env.getReg16(0xbeu, 0u, 0x4au) == 0x0bffu);
+        assert(env.getReg8(0xbeu, 0u, 0x47u) == 0x3fu);
+        assert(env.getReg16(0xbeu, 0u, 0x5bu) == 0x0bffu);
+        assert(env.getReg16(0xbeu, 0u, 0x5du) == 0x0bffu);
+        assert(env.getReg8(0xbeu, 0u, 0x5cu) == 0x3fu);
+
+        assert(v1528.disableOcp(0u).error == 0);
+        assert(env.getReg16(0xbcu, 0u, 0x46u) == 0x0bffu);
+        assert(env.getReg16(0xbcu, 0u, 0x4au) == 0u); // vrm1528 only writes 0x46!
+
+        // VMin (0x2b) / VMax (0x24) Linear16
+        assert(v152c.writeVmin(1u, 500).error == 0);
+        assert(v152c.writeVmax(1u, 2500).error == 0);
+        assert(std::fabs(v152c.readVmin(1u).scaledValue - 500.0) <= 1.0);
+        assert(std::fabs(v152c.readVmax(1u).scaledValue - 2500.0) <= 1.0);
+
+        for (bool stopped : env.ecStoppedAtOp) assert(stopped);
+        assert(env.stopDepth == 0u && env.stopWrites == env.startWrites);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -2434,6 +2726,7 @@ int main() {
     testBusVrmPanelActions();
     testVrm2206();
     testAmdFchSmbTransport();
-    std::cout << "r8_bus_vrm core: 11 scenario groups passed\n";
+    testVrm152cAndVrm1528();
+    std::cout << "r8_bus_vrm core: 12 scenario groups passed\n";
     return 0;
 }

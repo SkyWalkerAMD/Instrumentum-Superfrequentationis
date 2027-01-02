@@ -15,6 +15,9 @@ std::uint64_t fieldMask(IntelEnergyField field) {
 bool hasIntelEnergyProfile(const CpuIdentity &id) {
     return !id.error && id.intel && id.family == 6 && id.model == 0xb7;
 }
+bool hasIntelEnergyReadProfile(const CpuIdentity &id) {
+    return !id.error && id.intel && id.family == 6 && (id.model == 0xb7 || id.model == 0x8f);
+}
 bool intelEnergyEditable(const IntelEnergySnapshot &s) {
     return !s.error && s.valid && hasIntelEnergyProfile(s.identity);
 }
@@ -28,10 +31,14 @@ int encodeIntelEnergy(IntelEnergyField field, unsigned enabled,
     encoded = enabled ? previous & ~mask : previous | mask;
     return 0;
 }
-IntelEnergySnapshot readIntelEnergy(HardwareSession &s, unsigned cpu) {
+namespace {
+IntelEnergySnapshot readIntelEnergyImpl(HardwareSession &s, unsigned cpu, bool allowReadOnlyProfile) {
     IntelEnergySnapshot out; out.cpu = cpu; out.identity = identifyCpu(s, cpu);
     if ((out.error = out.identity.error)) return out;
-    if (!hasIntelEnergyProfile(out.identity)) { out.error = -ENOTSUP; return out; }
+    const bool supported = allowReadOnlyProfile
+        ? hasIntelEnergyReadProfile(out.identity)
+        : hasIntelEnergyProfile(out.identity);
+    if (!supported) { out.error = -ENOTSUP; return out; }
     const auto features = s.cpuid(cpu, 1);
     if ((out.error = features.error)) return out;
     if (features.words[0] != out.identity.signature) { out.error = -ENODEV; return out; }
@@ -42,6 +49,13 @@ IntelEnergySnapshot readIntelEnergy(HardwareSession &s, unsigned cpu) {
     if ((out.error = value.error)) return out;
     if ((out.error = s.checkpoint())) return out;
     out.raw = value.value; out.valid = true; return out;
+}
+}
+IntelEnergySnapshot readIntelEnergy(HardwareSession &s, unsigned cpu) {
+    return readIntelEnergyImpl(s, cpu, false);
+}
+IntelEnergySnapshot readIntelEnergyReadOnly(HardwareSession &s, unsigned cpu) {
+    return readIntelEnergyImpl(s, cpu, true);
 }
 IntelEnergyUpdate applyIntelEnergy(HardwareSession &s, const IntelEnergySnapshot &old,
                                    IntelEnergyField field, unsigned enabled) {

@@ -179,10 +179,20 @@ public:
     int readBlockCount = 0;
     int failWriteAtCall = -1;
     int writeCallCount = 0;
+    std::map<std::uint8_t, R8BusProbeStatus> probeOverrides;
+    int probeErrorOverride = 0;
+    unsigned probeCount = 0;
 
     R8BusProbeStatus probeAddress(std::uint8_t address, R8BusStatus *diag) override {
-        (void)address;
+        ++probeCount;
         if (diag) *diag = R8BusStatus{};
+        const auto it = probeOverrides.find(address);
+        if (it != probeOverrides.end()) {
+            if (it->second == R8BusProbeStatus::BusError && diag) {
+                diag->error = probeErrorOverride;
+            }
+            return it->second;
+        }
         return R8BusProbeStatus::Hit;
     }
     int readByte(std::uint8_t address, std::uint8_t command, std::uint8_t &out, R8BusStatus *diag) override {
@@ -278,6 +288,8 @@ public:
     std::size_t msrReadCount = 0;
     std::size_t ioEcCount = 0;
     std::string cpuidVendor;
+    std::uint32_t cpuidLeaf1Eax = 0u;
+    std::uint32_t forceOcmbReadHi = 0u;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> ocmbWriteHistory; // (eax, edx)
     std::vector<std::pair<std::uint32_t, std::uint64_t>> msrWriteHistory;  // (reg, val)
     std::vector<std::pair<std::uint64_t, std::uint64_t>> memWriteHistory;
@@ -347,7 +359,7 @@ public:
             if ((cmd & 1u) == 0u) {
                 // OCMB READ (0x10, 0x14, 0x16, 0x18, 0x1e, 0x22, 0x05 handled below)
                 lastOcmbReplyLo = ocmbRegs[slotKey];
-                lastOcmbReplyHi = 0u;
+                lastOcmbReplyHi = forceOcmbReadHi;
             } else if (cmd == 0x05u) {
                 // OCMB BCLK probe (0x80000005)
                 lastOcmbReplyLo = ocmbRegs[0x05u];
@@ -378,6 +390,8 @@ public:
             r.words[1] = v[0]; // EBX
             r.words[3] = v[1]; // EDX
             r.words[2] = v[2]; // ECX
+        } else if (leaf == 1u && cpuidLeaf1Eax != 0u) {
+            r.words[0] = cpuidLeaf1Eax;
         }
         return r;
     }
@@ -621,6 +635,49 @@ void testW790FirstApplyAndRefresh() {
         smbFailResume.failReadBlockAfter = 0;
         const auto rRes = executeW790Refresh(ecFailResume, smbFailResume, R8IntelExecutionMode::SafeHardwareWrite);
         assert(rRes.error == -EIO && rRes.resumeError == -ETIMEDOUT);
+    }
+
+    // 5. Optional 0xc4 (MC_VCCD) graceful handling in SafeHardwareWrite (Miss -> N/A, BusError -> -EIO, Replay untouched).
+    {
+        auto b8 = [](unsigned v) -> std::uint8_t { return static_cast<std::uint8_t>(v); };
+        MockEc ecMiss; MockSmbus smbMiss;
+        smbMiss.probeOverrides[0xc4u] = R8BusProbeStatus::Miss;
+        ecMiss.i2cRegs[{b8(0xd2u), b8(0xf0u)}] = {100u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        ecMiss.i2cRegs[{b8(0xd2u), b8(0xe0u)}] = {100u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        smbMiss.pagedWords[std::make_tuple(b8(0xbeu), b8(0x00u), b8(0x28u))] = 111u;
+        smbMiss.bytes[{b8(0x22u), b8(0x01u)}] = 0x0au; // 820 + 100 = 920
+
+        const auto rMiss = executeW790Refresh(ecMiss, smbMiss, R8IntelExecutionMode::SafeHardwareWrite);
+        assert(rMiss.error == 0 && rMiss.resumeError == 0 && !rMiss.ecGateLeaked);
+        assert(!rMiss.mcVccdPresent);
+        assert(rMiss.clocksUpdated && rMiss.labelsUpdated == 16u && rMiss.labels.size() == 16u);
+        assert(rMiss.labels[4].control == "label_12" && rMiss.labels[4].name == "MC_VCCD");
+        assert(!rMiss.labels[4].available && rMiss.labels[4].value == 0 && rMiss.labels[4].display == "N/A");
+        // All other 15 labels stay available at their exact Phase 3 indices!
+        for (std::size_t i = 0u; i < rMiss.labels.size(); ++i) {
+            if (i != 4u) assert(rMiss.labels[i].available);
+        }
+        assert(rMiss.labels[5].control == "label_24" && rMiss.labels[5].value == 111);
+        assert(rMiss.labels[13].control == "label_13" && rMiss.labels[13].value == 920);
+        // Zero writes or reads sent to unpopulated 0xc4!
+        assert(smbMiss.touchedAddresses.count(0xc4u) == 0u);
+        assert(!ecMiss.stopped && ecMiss.stopCount == ecMiss.startCount);
+
+        // BusError on 0xc4 probe MUST fail closed with -EIO and 0 labels updated!
+        MockEc ecBusErr; MockSmbus smbBusErr;
+        smbBusErr.probeOverrides[0xc4u] = R8BusProbeStatus::BusError;
+        const auto rBusErr = executeW790Refresh(ecBusErr, smbBusErr, R8IntelExecutionMode::SafeHardwareWrite);
+        assert(rBusErr.error == -EIO && rBusErr.abortedAtReadIndex == 7);
+        assert(rBusErr.labelsUpdated == 0u && !rBusErr.clocksUpdated);
+        assert(smbBusErr.touchedAddresses.count(0xc4u) == 0u);
+
+        // FaithfulElfReplay stays completely untouched (ignores probeAddress, touches 0xc4 normally).
+        MockEc ecRep; MockSmbus smbRep;
+        smbRep.probeOverrides[0xc4u] = R8BusProbeStatus::Miss;
+        const auto rRep = executeW790Refresh(ecRep, smbRep, R8IntelExecutionMode::FaithfulElfReplay);
+        assert(rRep.error == 0 && rRep.mcVccdPresent && rRep.labelsUpdated == 16u);
+        assert(rRep.labels[4].available && rRep.labels[4].display != "N/A");
+        assert(smbRep.probeCount == 0u && smbRep.touchedAddresses.count(0xc4u) == 1u);
     }
 
     markVerified("w790_mb/pushButton");
@@ -1563,6 +1620,98 @@ void testR10Wave2GapsFixes() {
         intelBus.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x48u))] = 0xfed10001u;
         const auto okRes = executeZ790TimingsAdl(intelBus, cfg, R8IntelExecutionMode::SafeHardwareWrite);
         assert(okRes.error == 0 && intelBus.pciReadCount > 0u);
+    }
+
+    // -----------------------------------------------------------------------
+    // R16: W790 / SPR-WS guards on z790-timings-adl & z790-adl-report/edit/csv
+    // -----------------------------------------------------------------------
+    {
+        // 1. SPR-WS (06_8F) rejected upfront by r8RequireIntelGen with 0 PCI/MMIO/OCMB ops!
+        MockLowLevelBus sprBus;
+        sprBus.cpuidVendor = "GenuineIntel";
+        sprBus.cpuidLeaf1Eax = 0x000806F8u; // SPR-WS 06_8F
+        sprBus.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x00u))] = 0x09a28086u;
+
+        Z790TimingsAdlConfig cfgAdl;
+        cfgAdl.isAdl = true; cfgAdl.isArl = false;
+        const auto rSprAdl = executeZ790TimingsAdl(sprBus, cfgAdl, R8IntelExecutionMode::SafeHardwareWrite);
+        assert(rSprAdl.error == -ENODEV && rSprAdl.totalMmioReads == 0u);
+
+        Z790TimingsAdlConfig cfgArl;
+        cfgArl.isAdl = false; cfgArl.isArl = true;
+        const auto rSprArl = executeZ790TimingsAdl(sprBus, cfgArl, R8IntelExecutionMode::SafeHardwareWrite);
+        assert(rSprArl.error == -ENODEV && rSprArl.totalMmioReads == 0u);
+
+        int repErr = 0;
+        const std::string repStr = formatZ790AdlTimingsReport(sprBus, 1u, 100u, &repErr);
+        assert(repErr == -ENODEV && repStr.empty());
+
+        const std::array<bool, 4> ch{{true, false, false, false}};
+        const std::string savStr = saveZ790AdlMemProfileCsv(sprBus, ch, 100u, &repErr);
+        assert(repErr == -ENODEV && savStr.empty());
+
+        Z790AdlTimingsEditRequest editReq;
+        editReq.ordinalText = "0"; editReq.valueText = "32";
+        const auto rEditSpr = executeZ790AdlTimingsEdit(sprBus, editReq, R8IntelExecutionMode::SafeHardwareWrite);
+        assert(rEditSpr.error == -ENODEV);
+
+        std::string dummyCsv = "1,0,0,0,\n";
+        for (int i = 0; i < 44; ++i) dummyCsv += "10,";
+        dummyCsv += "\n";
+        std::size_t loadWrites = 99u;
+        assert(loadZ790AdlMemProfileCsv(sprBus, dummyCsv, 1u, R8IntelExecutionMode::SafeHardwareWrite, 100u, &loadWrites) == -ENODEV);
+        assert(loadWrites == 0u);
+        assert(sprBus.pciReadCount == 0u && sprBus.memReadCount == 0u &&
+               sprBus.ocmb150Writes == 0u && sprBus.ocmb150Reads == 0u);
+
+        // 2. Host-bridge DID guard (even when leaf 1 == 0): blocks 0x09a2, 0x09a0, 0xD700, non-Intel VID with 0 MMIO reads!
+        const std::uint32_t badVidDids[] = {0x09a28086u, 0x09a08086u, 0x09b08086u, 0xD7008086u, 0xD7408086u, 0x14d81022u, 0xffffffffu};
+        for (std::uint32_t vd : badVidDids) {
+            MockLowLevelBus b;
+            b.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x00u))] = vd;
+            b.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x48u))] = 0xfed10001u;
+            const auto r = executeZ790TimingsAdl(b, cfgAdl, R8IntelExecutionMode::SafeHardwareWrite);
+            assert(r.error == -ENODEV && r.totalMmioReads == 0u && b.memReadCount == 0u);
+        }
+
+        // ARL config rejects ADL DID (0x4660) and accepts ARL DID (0x7D00) + ARL CPUID (06_C6)
+        {
+            MockLowLevelBus bArlBad;
+            bArlBad.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x00u))] = 0x46608086u;
+            bArlBad.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x48u))] = 0xfed10001u;
+            assert(executeZ790TimingsAdl(bArlBad, cfgArl, R8IntelExecutionMode::SafeHardwareWrite).error == -ENODEV);
+            assert(bArlBad.memReadCount == 0u);
+
+            MockLowLevelBus bArlOk;
+            bArlOk.cpuidVendor = "GenuineIntel";
+            bArlOk.cpuidLeaf1Eax = 0x000C0660u; // ARL 06_C6
+            bArlOk.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x00u))] = 0x7D008086u;
+            bArlOk.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x48u))] = 0xfed10001u;
+            const auto rArlOk = executeZ790TimingsAdl(bArlOk, cfgArl, R8IntelExecutionMode::SafeHardwareWrite);
+            assert(rArlOk.error == 0 && rArlOk.totalMmioReads > 0u);
+        }
+
+        // 3. SafeHardwareWrite reg48 == 0 or 0xffffffff on populated host bridge -> -ENODEV (0 MMIO reads)
+        for (std::uint32_t bad48 : {0u, 0xffffffffu}) {
+            MockLowLevelBus b48;
+            b48.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x00u))] = 0x46608086u;
+            b48.pci[std::make_tuple(0u, 0u, 0u, std::uint16_t(0x48u))] = bad48;
+            const auto r48 = executeZ790TimingsAdl(b48, cfgAdl, R8IntelExecutionMode::SafeHardwareWrite);
+            assert(r48.error == -ENODEV && r48.totalMmioReads == 0u && b48.memReadCount == 0u);
+        }
+
+        // 4. Non-zero OCMB completion code rejected with -ENODEV on ADL (06_B7)
+        {
+            MockLowLevelBus bCc;
+            bCc.cpuidVendor = "GenuineIntel";
+            bCc.cpuidLeaf1Eax = 0x000B0671u; // RPL 06_B7
+            bCc.forceOcmbReadHi = 0x01u;     // non-zero OCMB completion code
+            int ccErr = 0;
+            const std::string ccRep = formatZ790AdlTimingsReport(bCc, 1u, 100u, &ccErr);
+            assert(ccErr == -ENODEV && ccRep.empty());
+            const auto ccEdit = executeZ790AdlTimingsEdit(bCc, editReq, R8IntelExecutionMode::SafeHardwareWrite);
+            assert(ccEdit.error == -ENODEV);
+        }
     }
 }
 

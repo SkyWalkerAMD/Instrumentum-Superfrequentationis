@@ -248,14 +248,88 @@ bool detectAsp2206ForEcram(const R9LiveTransportBundle &bundle,
     return detected;
 }
 
+// Read-only probe for W790 Infineon XDPE152C4 (@ EC-SMBus 0xbe, IC_DEVICE_ID 0xad = [0x03,0x8c]
+// or [0x8c]) on Intel hosts so vrmread-ecram can disambiguate Bank 4 8-bit wrapping on BOTH
+// iout_a and pout_w using direct PMBus Page 0 READ_IOUT (0x8c) & READ_POUT (0x96).
+// Never masks EC arbitration resumeError; cleanly returns false on Miss/BusError.
+bool detectW790Vrm152cForEcram(const R9LiveTransportBundle &bundle,
+                               W790EcramWrapHint &hintOut,
+                               int *resumeErrorOut = nullptr) {
+    hintOut = W790EcramWrapHint();
+    if (resumeErrorOut) *resumeErrorOut = 0;
+    if (!bundle.ec || !bundle.ecSmbus || isAmdPciHost(bundle.lowLevel.get()) ||
+        r9RequireIntelLiveHost(bundle) != 0) {
+        return false;
+    }
+    int resumeErr = 0;
+    R8EcArbitrationGuard guard(bundle.ec.get(), &resumeErr);
+    if (guard.acquireError() != 0) {
+        return false;
+    }
+    if (bundle.ecSmbus->probeAddress(0xbeu) == R8BusProbeStatus::Hit) {
+        std::uint8_t adBuf[2] = {0u, 0u};
+        const std::uint8_t cmdAd = 0xadu;
+        int rc = bundle.ecSmbus->writeByte(0xbeu, 0x00u, 0x00u);
+        if (rc == 0) {
+            rc = bundle.ecSmbusConcrete
+                     ? bundle.ecSmbusConcrete->readSmbusBlock(0xbeu, cmdAd, adBuf, 2u)
+                     : bundle.ecSmbus->readBlock(0xbeu, &cmdAd, 1u, adBuf, 2u);
+        }
+        if (rc == 0 &&
+            (adBuf[0] == 0x8cu ||
+             (adBuf[0] >= 0x01u && adBuf[0] <= 0x04u && adBuf[1] == 0x8cu))) {
+            std::uint16_t rawIout = 0u;
+            std::uint16_t rawPout = 0u;
+            if (bundle.ecSmbus->readWord(0xbeu, 0x8cu, rawIout) == 0 &&
+                bundle.ecSmbus->readWord(0xbeu, 0x96u, rawPout) == 0) {
+                hintOut.active = true;
+                hintOut.pmbusIoutA = r8DecodeLinear11(
+                    rawIout, R8ExecutionMode::SafeHardwareWrite);
+                hintOut.pmbusPoutW = r8DecodeLinear11(
+                    rawPout, R8ExecutionMode::SafeHardwareWrite);
+            }
+        }
+    }
+    const int relRc = guard.release();
+    if (resumeErr == 0 && relRc != 0) resumeErr = relRc;
+    if (resumeErrorOut) *resumeErrorOut = resumeErr;
+    return hintOut.active;
+}
+
 std::uint16_t resolveComboTypeIdForProbe(std::uint16_t typeId, std::uint8_t vrmCode) {
     if (typeId == R8VrmFactory::TypeVrm2902 || (typeId == 0u && vrmCode == 0x16u)) {
         return R8VrmFactory::TypeVrm2901;
+    }
+    if (typeId == 0u && vrmCode == 0x0fu) {
+        return R8VrmFactory::TypeVrm152c;
+    }
+    if (typeId == 0u && vrmCode == 0x10u) {
+        return R8VrmFactory::TypeVrm1528;
     }
     if (typeId == 0u && vrmCode != 0u) {
         return R8VrmFactory::TypeVrm2308;
     }
     return typeId;
+}
+
+std::uint16_t resolveAsusVrmFallbackType(int vrmCode) {
+    if (vrmCode == 0x904) return R8VrmFactory::TypeVrm2308;
+    if (vrmCode == 0x0e || vrmCode == static_cast<int>(R8VrmFactory::TypeVrm2206)) {
+        return R8VrmFactory::TypeVrm2206;
+    }
+    if (vrmCode == 0x0f || vrmCode == static_cast<int>(R8VrmFactory::TypeVrm152c)) {
+        return R8VrmFactory::TypeVrm152c;
+    }
+    if (vrmCode == 0x10 || vrmCode == static_cast<int>(R8VrmFactory::TypeVrm1528)) {
+        return R8VrmFactory::TypeVrm1528;
+    }
+    if (vrmCode == 0x17 || vrmCode == static_cast<int>(R8VrmFactory::TypeVrm3701Ec)) {
+        return R8VrmFactory::TypeVrm3701Ec;
+    }
+    if (vrmCode == 0x18 || vrmCode == static_cast<int>(R8VrmFactory::TypeVrm2825)) {
+        return R8VrmFactory::TypeVrm2825;
+    }
+    return R8VrmFactory::TypeVrm1356;
 }
 
 // Selects the AM5 FCH-SMB transport for optional VDDIO 0x60 without ever
@@ -457,6 +531,56 @@ public:
             // Delegate PMBus telemetry & raw words directly to R8Vrm2206 (it
             // already performs EC arbitration and exact PMBus scaling).
             return inner_->readWord(reg);
+        } else if (fam == R8VrmFamily::Vrm152c || fam == R8VrmFamily::Vrm1528) {
+            auto *v = static_cast<R8Vrm152c *>(inner_.get());
+            if (rail >= 1u && rail <= 2u) {
+                switch (reg) {
+                case VrmReg::kTargetVcore: {
+                    res = v->readVcore(rail);
+                    if (res.error == 0) {
+                        res.rawValue = static_cast<std::uint32_t>(
+                            res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                    }
+                    return res;
+                }
+                case VrmReg::kVOffset: return v->readOffset(rail);
+                case VrmReg::kLoadline: {
+                    res = v->readLoadline(rail);
+                    if (res.error == 0) {
+                        res.rawValue = static_cast<std::uint32_t>(
+                            res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                    }
+                    return res;
+                }
+                case VrmReg::kOcpLimit: {
+                    res = v->readOcp(rail);
+                    if (res.error == 0) {
+                        res.rawValue = static_cast<std::uint32_t>(
+                            res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                    }
+                    return res;
+                }
+                case VrmReg::kVMin: {
+                    res = v->readVmin(rail);
+                    if (res.error == 0) {
+                        res.rawValue = static_cast<std::uint32_t>(
+                            res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                    }
+                    return res;
+                }
+                case VrmReg::kVMax: {
+                    res = v->readVmax(rail);
+                    if (res.error == 0) {
+                        res.rawValue = static_cast<std::uint32_t>(
+                            res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                    }
+                    return res;
+                }
+                default:
+                    break;
+                }
+            }
+            return inner_->readWord(reg);
         }
 
         R8EcArbitrationGuard guard(usesEcArb_ ? ec_ : nullptr, &res.resumeError);
@@ -506,6 +630,20 @@ public:
                 return v->writeVcore(rail, static_cast<int>(value));
             }
         } else if (fam == R8VrmFamily::Vrm2206) {
+            return inner_->writeWord(reg, value);
+        } else if (fam == R8VrmFamily::Vrm152c || fam == R8VrmFamily::Vrm1528) {
+            auto *v = static_cast<R8Vrm152c *>(inner_.get());
+            if (rail >= 1u && rail <= 2u) {
+                switch (reg) {
+                case VrmReg::kTargetVcore: return v->writeVcore(rail, static_cast<int>(value));
+                case VrmReg::kVOffset:     return v->writeOffset(rail, static_cast<int>(static_cast<std::int16_t>(value)));
+                case VrmReg::kLoadline:    return v->writeLoadline(rail, static_cast<int>(value));
+                case VrmReg::kOcpLimit:    return v->writeOcp(rail, static_cast<double>(value));
+                case VrmReg::kVMin:        return v->writeVmin(rail, static_cast<int>(value));
+                case VrmReg::kVMax:        return v->writeVmax(rail, static_cast<int>(value));
+                default: break;
+                }
+            }
             return inner_->writeWord(reg, value);
         }
 
@@ -678,6 +816,10 @@ std::shared_ptr<R8VrmController> createLiveVrmBridge(
             case R8VrmFamily::Vrm1356:
                 static_cast<R8Vrm1356Svid *>(raw.get())->setAddress(addrOverride);
                 break;
+            case R8VrmFamily::Vrm152c:
+            case R8VrmFamily::Vrm1528:
+                static_cast<R8Vrm152c *>(raw.get())->setAddress(addrOverride);
+                break;
             case R8VrmFamily::Vrm2206:
                 static_cast<R8Vrm2206 *>(raw.get())->setAddress(addrOverride);
                 break;
@@ -791,6 +933,8 @@ R9D04VrmMonitorPanel::R9D04VrmMonitorPanel(const R9PanelLiveContext &ctx, QWidge
     vrmTypeCombo_->addItem(QStringLiteral("Vrm2901 (0x0B55)"), static_cast<int>(R8VrmFactory::TypeVrm2901));
     vrmTypeCombo_->addItem(QStringLiteral("Vrm2308 (0x0904)"), static_cast<int>(R8VrmFactory::TypeVrm2308));
     vrmTypeCombo_->addItem(QStringLiteral("Vrm2206 / ASP2206 (0x089E)"), static_cast<int>(R8VrmFactory::TypeVrm2206));
+    vrmTypeCombo_->addItem(QStringLiteral("Vrm152c / XDPE152C4 (0x05F0)"), static_cast<int>(R8VrmFactory::TypeVrm152c));
+    vrmTypeCombo_->addItem(QStringLiteral("Vrm1528 / XDPE15284 (0x05F8)"), static_cast<int>(R8VrmFactory::TypeVrm1528));
 
     freeChannelCountSpin_ = new QSpinBox(ctrlBox);
     freeChannelCountSpin_->setObjectName(QStringLiteral("vrmFreeChannelCountSpin"));
@@ -915,8 +1059,12 @@ R9D04VrmMonitorPanel::R9D04VrmMonitorPanel(const R9PanelLiveContext &ctx, QWidge
     // Auto-probe state (dynamic QObject properties; zero hardware I/O in ctor).
     setProperty("vrmUserSelectedOrProbed", false);
     setProperty("vrmAutoProbedMode", -1);
+    setProperty("vrmFreeUserCountOverridden", false);
+    setProperty("vrmW790Has1528", false);
     setProperty("vrmEcramAsp2206Probed", false);
     setProperty("vrmEcramAsp2206Present", false);
+    setProperty("vrmEcramW790Probed", false);
+    setProperty("vrmEcramW790Present", false);
 
     connect(modeCombo_, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &R9D04VrmMonitorPanel::onModeChanged);
@@ -927,6 +1075,10 @@ R9D04VrmMonitorPanel::R9D04VrmMonitorPanel(const R9PanelLiveContext &ctx, QWidge
     connect(vrmTypeCombo_, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, [this](int) {
         setProperty("vrmUserSelectedOrProbed", true);
+    });
+    connect(freeChannelCountSpin_, QOverload<int>::of(&QSpinBox::valueChanged),
+            this, [this](int) {
+        setProperty("vrmFreeUserCountOverridden", true);
     });
     connect(probeStrixHaloCheck_, &QCheckBox::toggled, this, [this](bool) {
         if (!property("vrmUserSelectedOrProbed").toBool()) {
@@ -1032,6 +1184,22 @@ bool R9D04VrmMonitorPanel::requireIntelLiveHostForVrm3701(std::uint16_t typeId) 
     return true;
 }
 
+bool R9D04VrmMonitorPanel::requireAmdLiveHost(const QString &actionLabel) {
+    std::string vendor;
+    if (r9RequireAmdLiveHost(ctx_.transports, &vendor) != 0) {
+        stopPolling();
+        const QString v = vendor.empty() ? QStringLiteral("unknown")
+                                         : QString::fromStdString(vendor);
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("AMD-only %1 refused on non-AMD host (%2, -ENODEV).")
+                .arg(actionLabel, v),
+            true);
+        return false;
+    }
+    return true;
+}
+
 std::shared_ptr<R8VrmController> R9D04VrmMonitorPanel::resolveController(
     int slotIndex,
     std::uint16_t fallbackTypeId,
@@ -1054,6 +1222,16 @@ std::shared_ptr<R8VrmController> R9D04VrmMonitorPanel::resolveController(
 }
 
 bool R9D04VrmMonitorPanel::probeVrmCode() {
+    const Mode mode = currentMode();
+    if (mode == ModeVrmReadAm5) {
+        if (!requireAmdLiveHost(QStringLiteral("vrmread-am5 probe"))) return false;
+    } else if (mode == ModeVrmZenith) {
+        if (!requireAmdLiveHost(QStringLiteral("vrmzenith probe"))) return false;
+    }
+    const bool strixHalo = probeStrixHaloCheck_ && probeStrixHaloCheck_->isChecked();
+    if (strixHalo) {
+        if (!requireAmdLiveHost(QStringLiteral("Strix Halo probe"))) return false;
+    }
     if (!ctx_.transports.ec || !ctx_.transports.ecSmbus) {
         r9SetStatusBanner(statusBanner_,
                           QStringLiteral("Probe VRM failed: no live EC / EC-SMBus transport bound (-ENODEV)."),
@@ -1061,9 +1239,8 @@ bool R9D04VrmMonitorPanel::probeVrmCode() {
         return false;
     }
     R8VrmProbeContext probeCtx;
-    const bool strixHalo = probeStrixHaloCheck_ && probeStrixHaloCheck_->isChecked();
     const bool amdHost = isAmdPciHost(ctx_.transports.lowLevel.get());
-    const bool isAm5Mode = (currentMode() == ModeVrmReadAm5);
+    const bool isAm5Mode = (mode == ModeVrmReadAm5);
     probeCtx.isStrixHalo = strixHalo;
     probeCtx.isAmd = strixHalo || amdHost || isAm5Mode;
     probeCtx.isNvl = !probeCtx.isAmd;
@@ -1119,6 +1296,16 @@ bool R9D04VrmMonitorPanel::probeVrmCode() {
 bool R9D04VrmMonitorPanel::pollOnce() {
     const Mode mode = currentMode();
 
+    // Symmetric AMD-only live host guards BEFORE auto-probe or any EC/SMBus I/O.
+    if (mode == ModeVrmReadAm5) {
+        if (!requireAmdLiveHost(QStringLiteral("vrmread-am5"))) return false;
+    } else if (mode == ModeVrmZenith) {
+        if (!requireAmdLiveHost(QStringLiteral("vrmzenith"))) return false;
+    } else if ((mode == ModeVrmRead || mode == ModeVrmReadFree) &&
+               probeStrixHaloCheck_ && probeStrixHaloCheck_->isChecked()) {
+        if (!requireAmdLiveHost(QStringLiteral("Strix Halo monitor"))) return false;
+    }
+
     // Auto-probe live VRM on first poll when not yet probed or manually selected
     // (matches CLI vrmread / vrmread-am5 parity while keeping ctor zero-I/O).
     const bool needsVrmController =
@@ -1164,6 +1351,39 @@ bool R9D04VrmMonitorPanel::pollOnce() {
                 const bool prevTypeBlock = vrmTypeCombo_->blockSignals(true);
                 vrmTypeCombo_->setCurrentIndex(typeIdx);
                 vrmTypeCombo_->blockSignals(prevTypeBlock);
+            }
+            if (chk.vrmCode == 0x0fu) {
+                int bcResumeErr = 0;
+                R8EcArbitrationGuard bcGuard(ctx_.transports.ec.get(), &bcResumeErr);
+                if (bcGuard.acquireError() != 0) {
+                    r9SetStatusBanner(
+                        statusBanner_,
+                        QStringLiteral("Auto-probe W790 secondary VRM 0xbc failed (err=%1).")
+                            .arg(bcGuard.acquireError()),
+                        true);
+                    return false;
+                }
+                R8BusStatus bcDiag;
+                const R8BusProbeStatus bcSt =
+                    ctx_.transports.ecSmbus->probeAddress(0xbcu, &bcDiag);
+                const int bcRelRc = bcGuard.release();
+                if (bcResumeErr == 0 && bcRelRc != 0) bcResumeErr = bcRelRc;
+                if (bcSt == R8BusProbeStatus::BusError || bcResumeErr != 0) {
+                    r9SetStatusBanner(
+                        statusBanner_,
+                        QStringLiteral("Auto-probe W790 secondary VRM 0xbc failed (err=%1, resumeErr=%2).")
+                            .arg(bcDiag.error != 0 ? bcDiag.error : -EIO)
+                            .arg(bcResumeErr),
+                        true);
+                    return false;
+                }
+                const bool has1528 = (bcSt == R8BusProbeStatus::Hit);
+                setProperty("vrmW790Has1528", has1528);
+                if (mode == ModeVrmReadFree && !property("vrmFreeUserCountOverridden").toBool()) {
+                    const bool prevCntBlock = freeChannelCountSpin_->blockSignals(true);
+                    freeChannelCountSpin_->setValue(has1528 ? 4 : 2);
+                    freeChannelCountSpin_->blockSignals(prevCntBlock);
+                }
             }
             setProperty("vrmUserSelectedOrProbed", true);
             setProperty("vrmAutoProbedMode", static_cast<int>(mode));
@@ -1279,7 +1499,13 @@ bool R9D04VrmMonitorPanel::pollOnce() {
     if (mode == ModeVrmReadFree) {
         const int count = freeChannelCountSpin_->value();
         const bool use4Loop = free4LoopCheck_->isChecked();
+        const bool autoW790 =
+            (selectedType == R8VrmFactory::TypeVrm152c &&
+             !overrideVrms_[0] &&
+             !property("vrmFreeUserCountOverridden").toBool() &&
+             !use4Loop);
         static const char *const kDefaultNames[4] = {"VCore", "VSOC", "VCCSA", "AuxRail"};
+        static const char *const kW790Names[4] = {"VCore_1.8V", "FIVRA_1.8V", "FAON_1.0v", "EHV_1.8v"};
         std::vector<std::uint16_t> models;
         std::vector<std::string> names;
         std::vector<bool> isLoop2;
@@ -1288,17 +1514,25 @@ bool R9D04VrmMonitorPanel::pollOnce() {
         std::vector<std::shared_ptr<R8VrmController> > holders;
         std::vector<R8VrmController *> rawPtrs;
 
-        for (int i = 0; i < count; ++i) {
-            models.push_back(selectedType);
-            names.push_back(kDefaultNames[i]);
+        const int effectiveCount = autoW790
+            ? (property("vrmW790Has1528").toBool() ? 4 : 2)
+            : count;
+        for (int i = 0; i < effectiveCount; ++i) {
+            const std::uint16_t chModel =
+                (autoW790 && i >= 2) ? R8VrmFactory::TypeVrm1528 : selectedType;
+            const std::uint8_t chCode =
+                (autoW790 && i >= 2) ? static_cast<std::uint8_t>(0x10u)
+                                     : static_cast<std::uint8_t>(vrmCode);
+            models.push_back(chModel);
+            names.push_back(autoW790 ? kW790Names[i] : kDefaultNames[i]);
             isLoop2.push_back((i % 2) != 0);
             loopIndices.push_back(static_cast<std::uint8_t>(use4Loop ? i : (i % 2)));
             std::array<double, 7> unitRatio = {{1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0}};
             ratios.push_back(unitRatio);
             std::shared_ptr<R8VrmController> ctrl =
-                resolveController(i, selectedType, static_cast<std::uint8_t>(vrmCode));
+                resolveController(i, chModel, chCode);
             if (!ctrl) {
-                ctrl = resolveController(0, selectedType, static_cast<std::uint8_t>(vrmCode));
+                ctrl = resolveController(0, chModel, chCode);
             }
             holders.push_back(ctrl);
             rawPtrs.push_back(ctrl.get());
@@ -1316,7 +1550,7 @@ bool R9D04VrmMonitorPanel::pollOnce() {
         applySamples(samples,
                      QStringLiteral("vrmread-free"),
                      QStringLiteral("Polled vrmread-free (%1 channel(s), %2, read-only).")
-                         .arg(count)
+                         .arg(effectiveCount)
                          .arg(use4Loop ? QStringLiteral("4-loop") : QStringLiteral("2-loop")));
         return true;
     }
@@ -1364,22 +1598,49 @@ bool R9D04VrmMonitorPanel::pollOnce() {
             setProperty("vrmEcramAsp2206Probed", true);
             setProperty("vrmEcramAsp2206Present", asp2206Present);
         }
+        W790EcramWrapHint w790Hint;
+        if (!asp2206Present) {
+            const bool w790Probed = property("vrmEcramW790Probed").toBool();
+            const bool w790Present = property("vrmEcramW790Present").toBool();
+            if (!w790Probed || w790Present) {
+                int w790ResumeErr = 0;
+                const bool detected = detectW790Vrm152cForEcram(
+                    ctx_.transports, w790Hint, &w790ResumeErr);
+                if (w790ResumeErr != 0) {
+                    r9SetStatusBanner(
+                        statusBanner_,
+                        QStringLiteral("vrmread-ecram failed: EC arbitration resume error (%1).")
+                            .arg(w790ResumeErr),
+                        true);
+                    return false;
+                }
+                if (!w790Probed) {
+                    setProperty("vrmEcramW790Probed", true);
+                    setProperty("vrmEcramW790Present", detected);
+                }
+            }
+        }
         const S02aExecMode s02aMode = selectedS02aExecMode();
         VrmReadFreeEcramView view(rails, names);
         std::vector<VrmTelemetrySample> samples;
-        const S02aStatus st = view.poll(*ctx_.transports.ec, samples, s02aMode, asp2206Present);
+        const S02aStatus st = view.poll(
+            *ctx_.transports.ec, samples, s02aMode, asp2206Present, w790Hint);
         if (st.error != 0) {
             r9SetStatusBanner(statusBanner_, formatS02aError(QStringLiteral("vrmread-ecram poll failed"), st), true);
             return false;
         }
-        const bool unwrapActive = asp2206Present && (s02aMode == S02aExecMode::SafeHardwareWrite);
+        const bool aspUnwrapActive = asp2206Present && (s02aMode == S02aExecMode::SafeHardwareWrite);
+        const bool w790UnwrapActive = w790Hint.active && (s02aMode == S02aExecMode::SafeHardwareWrite);
         applySamples(samples,
                      QStringLiteral("vrmread-ecram"),
-                     unwrapActive
+                     aspUnwrapActive
                          ? QStringLiteral("Polled vrmread-ecram (%1 rail(s), ASP2206 pout unwrap active, read-only).")
                                .arg(static_cast<int>(samples.size()))
-                         : QStringLiteral("Polled vrmread-ecram (%1 rail(s), 4 metrics each, read-only).")
-                               .arg(static_cast<int>(samples.size())));
+                         : (w790UnwrapActive
+                                ? QStringLiteral("Polled vrmread-ecram (%1 rail(s), W790 PMBus unwrap active, read-only).")
+                                      .arg(static_cast<int>(samples.size()))
+                                : QStringLiteral("Polled vrmread-ecram (%1 rail(s), 4 metrics each, read-only).")
+                                      .arg(static_cast<int>(samples.size()))));
         return true;
     }
 
@@ -2112,6 +2373,34 @@ bool R9D04BoardVrmTuningPanel::requireIntelLiveHost(const QString &actionLabel) 
         const QString v = vendor.empty() ? QStringLiteral("unknown")
                                          : QString::fromStdString(vendor);
         setStatus(QStringLiteral("Intel-only %1 refused on non-Intel host (%2, -ENODEV).")
+                      .arg(actionLabel, v),
+                  true);
+        return false;
+    }
+    return true;
+}
+
+bool R9D04BoardVrmTuningPanel::requireIntelLiveGen(std::uint32_t allowedMask,
+                                                   const QString &actionLabel) {
+    if (!requireIntelLiveHost(actionLabel)) return false;
+    std::string detail;
+    if (r9RequireIntelLiveGen(ctx_.transports, allowedMask, &detail) != 0) {
+        const QString d = detail.empty() ? QStringLiteral("unsupported Intel generation")
+                                         : QString::fromStdString(detail);
+        setStatus(QStringLiteral("Generation-specific %1 refused on %2 (-ENODEV).")
+                      .arg(actionLabel, d),
+                  true);
+        return false;
+    }
+    return true;
+}
+
+bool R9D04BoardVrmTuningPanel::requireAmdLiveHost(const QString &actionLabel) {
+    std::string vendor;
+    if (r9RequireAmdLiveHost(ctx_.transports, &vendor) != 0) {
+        const QString v = vendor.empty() ? QStringLiteral("unknown")
+                                         : QString::fromStdString(vendor);
+        setStatus(QStringLiteral("AMD-only %1 refused on non-AMD host (%2, -ENODEV).")
                       .arg(actionLabel, v),
                   true);
         return false;
@@ -3341,11 +3630,7 @@ bool R9D04BoardVrmTuningPanel::initAndReadAsusVrm() {
 
     std::shared_ptr<R8VrmController> vrm = resolveController(
         0,
-        istate.vrmCode == 0x904
-            ? R8VrmFactory::TypeVrm2308
-            : ((istate.vrmCode == 0x0e || istate.vrmCode == static_cast<int>(R8VrmFactory::TypeVrm2206))
-                   ? R8VrmFactory::TypeVrm2206
-                   : R8VrmFactory::TypeVrm1356),
+        resolveAsusVrmFallbackType(istate.vrmCode),
         (istate.vrmCode > 0 && istate.vrmCode <= 0xff)
             ? static_cast<std::uint8_t>(istate.vrmCode)
             : 0u);
@@ -3394,11 +3679,7 @@ bool R9D04BoardVrmTuningPanel::applyAsusVrmVcore() {
     const AsusVrmInitState &istate = asusVrmCtrl_.state();
     std::shared_ptr<R8VrmController> vrm = resolveController(
         0,
-        istate.vrmCode == 0x904
-            ? R8VrmFactory::TypeVrm2308
-            : ((istate.vrmCode == 0x0e || istate.vrmCode == static_cast<int>(R8VrmFactory::TypeVrm2206))
-                   ? R8VrmFactory::TypeVrm2206
-                   : R8VrmFactory::TypeVrm1356),
+        resolveAsusVrmFallbackType(istate.vrmCode),
         (istate.vrmCode > 0 && istate.vrmCode <= 0xff)
             ? static_cast<std::uint8_t>(istate.vrmCode)
             : 0u);
@@ -3442,11 +3723,7 @@ bool R9D04BoardVrmTuningPanel::applyAsusVrmLoadline() {
         : asusVrmCodeSpin_->value();
     std::shared_ptr<R8VrmController> vrm = resolveController(
         0,
-        activeCode == 0x904
-            ? R8VrmFactory::TypeVrm2308
-            : ((activeCode == 0x0e || activeCode == static_cast<int>(R8VrmFactory::TypeVrm2206))
-                   ? R8VrmFactory::TypeVrm2206
-                   : R8VrmFactory::TypeVrm1356),
+        resolveAsusVrmFallbackType(activeCode),
         (activeCode > 0 && activeCode <= 0xff)
             ? static_cast<std::uint8_t>(activeCode)
             : 0u);
@@ -3476,11 +3753,7 @@ bool R9D04BoardVrmTuningPanel::disableAsusVrmOcp() {
         : asusVrmCodeSpin_->value();
     std::shared_ptr<R8VrmController> vrm = resolveController(
         0,
-        activeCode == 0x904
-            ? R8VrmFactory::TypeVrm2308
-            : ((activeCode == 0x0e || activeCode == static_cast<int>(R8VrmFactory::TypeVrm2206))
-                   ? R8VrmFactory::TypeVrm2206
-                   : R8VrmFactory::TypeVrm1356),
+        resolveAsusVrmFallbackType(activeCode),
         (activeCode > 0 && activeCode <= 0xff)
             ? static_cast<std::uint8_t>(activeCode)
             : 0u);
@@ -4114,6 +4387,7 @@ bool R9D04BoardVrmTuningPanel::applyRingDosAction() {
 }
 
 bool R9D04BoardVrmTuningPanel::readDynEdcAction() {
+    if (!requireAmdLiveHost(QStringLiteral("dyn-edc read"))) return false;
     if (!ctx_.transports.ec) {
         setStatus(QStringLiteral("Read Dyn EDC failed: no live EC transport bound (-ENODEV)."), true);
         return false;
@@ -4174,6 +4448,7 @@ bool R9D04BoardVrmTuningPanel::applyDynEdcAction() {
                           .arg(static_cast<unsigned int>(cfg.action)))) {
         return false;
     }
+    if (!requireAmdLiveHost(QStringLiteral("dyn-edc write"))) return false;
     const S02aStatus st = applyDynEdcSlot(*ctx_.transports.ec, cfg);
     if (st.error != 0) {
         setStatus(formatS02aError(QStringLiteral("applyDynEdcSlot failed"), st), true);
@@ -4572,7 +4847,7 @@ void R9D04BoardVrmTuningPanel::onAdlBoardKindChanged(int) {
 }
 
 bool R9D04BoardVrmTuningPanel::readAdlMbAction() {
-    if (!requireIntelLiveHost(QStringLiteral("adl-mb read"))) return false;
+    if (!requireIntelLiveGen(kIntelGenAdlRpl, QStringLiteral("adl-mb read"))) return false;
     std::shared_ptr<R8VrmController> vrm = resolveController(0, R8VrmFactory::TypeVrm2308, 0u);
     if (!ctx_.transports.ec || !ctx_.transports.ecSmbus || !vrm) {
         setStatus(QStringLiteral("adl-mb read failed: missing EC, EC-SMBus, or VRM controller (-ENODEV)."), true);
@@ -4635,7 +4910,7 @@ bool R9D04BoardVrmTuningPanel::applyAdlMbVoltagesAction() {
                           .arg(adlBoardKindCombo_->currentText()))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("adl-mb voltage write"))) return false;
+    if (!requireIntelLiveGen(kIntelGenAdlRpl, QStringLiteral("adl-mb voltage write"))) return false;
     const AdlBoardKind kind = static_cast<AdlBoardKind>(adlBoardKindCombo_->currentData().toInt());
     const S02aStatus st = applyAdlMbVoltages(
         kind, *ctx_.transports.ec, *ctx_.transports.ecSmbus, *vrm, edits, S02aExecMode::SafeHardwareWrite);
@@ -4670,7 +4945,7 @@ bool R9D04BoardVrmTuningPanel::applyAdlMbTuningAction() {
                       QStringLiteral("Apply edited Loadline/OCP tuning to ADL MB?"))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("adl-mb tuning write"))) return false;
+    if (!requireIntelLiveGen(kIntelGenAdlRpl, QStringLiteral("adl-mb tuning write"))) return false;
     const S02aStatus st = applyAdlMbTuning(*ctx_.transports.ecSmbus, *vrm, edits);
     if (st.error != 0) {
         setStatus(formatS02aError(QStringLiteral("applyAdlMbTuning failed"), st), true);
@@ -4685,7 +4960,7 @@ bool R9D04BoardVrmTuningPanel::applyAdlMbTuningAction() {
 // ---------------------------------------------------------------------------
 
 bool R9D04BoardVrmTuningPanel::readArlMbAction() {
-    if (!requireIntelLiveHost(QStringLiteral("arl-mb read"))) return false;
+    if (!requireIntelLiveGen(kIntelGenArl, QStringLiteral("arl-mb read"))) return false;
     std::shared_ptr<R8VrmController> vrm78a = resolveController(0, R8VrmFactory::TypeVrm2308, 0u);
     std::shared_ptr<R8VrmController> vrm78b = resolveController(1, R8VrmFactory::TypeVrm2308, 0u);
     std::shared_ptr<R8VrmController> vrmB7d = resolveController(2, R8VrmFactory::TypeVrm2901, 0u);
@@ -4752,7 +5027,7 @@ bool R9D04BoardVrmTuningPanel::applyArlMbVoltagesAction() {
                       QStringLiteral("Apply edited ARL MB voltage rails (Safe mode: 1.8V_SOC writes 0x20:3)?"))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("arl-mb voltage write"))) return false;
+    if (!requireIntelLiveGen(kIntelGenArl, QStringLiteral("arl-mb voltage write"))) return false;
     const S02aStatus st = applyArlMbVoltages(
         *ctx_.transports.ecSmbus, *vrm78a, *vrm78b, *vrmB7d, edits, S02aExecMode::SafeHardwareWrite);
     if (st.error != 0) {
@@ -4787,7 +5062,7 @@ bool R9D04BoardVrmTuningPanel::applyArlMbTuningAction() {
                       QStringLiteral("Apply edited Loadline/OCP tuning to ARL MB?"))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("arl-mb tuning write"))) return false;
+    if (!requireIntelLiveGen(kIntelGenArl, QStringLiteral("arl-mb tuning write"))) return false;
     const S02aStatus st = applyArlMbTuning(*vrm78a, *vrm78b, edits);
     if (st.error != 0) {
         setStatus(formatS02aError(QStringLiteral("applyArlMbTuning failed"), st), true);
@@ -4812,7 +5087,7 @@ void R9D04BoardVrmTuningPanel::applyNvlQuietVisibility(bool hideQuiet) {
 }
 
 bool R9D04BoardVrmTuningPanel::probeNvlMbAction() {
-    if (!requireIntelLiveHost(QStringLiteral("nvl-mb probe"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-mb probe"))) return false;
     if (!ctx_.transports.ec || !ctx_.transports.ecSmbus) {
         setStatus(QStringLiteral("nvl-mb probe failed: missing EC or EC-SMBus transport (-ENODEV)."), true);
         return false;
@@ -4857,8 +5132,11 @@ void R9D04BoardVrmTuningPanel::onNvlVzedcModeToggled() {
 }
 
 bool R9D04BoardVrmTuningPanel::readNvlCascaded1v8SocAction() {
-    if (!requireIntelLiveHost(QStringLiteral("nvl-mb 1.8V_SOC read"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-mb 1.8V_SOC read"))) return false;
     const bool vzedc = nvlVzedcModeCheck_ && nvlVzedcModeCheck_->isChecked();
+    if (vzedc && ctx_.transports.mbSmbConcrete) {
+        (void)ensureMbSmb(ctx_.transports);
+    }
     R8SmbusI2cTransport *bus = vzedc ? ctx_.transports.mbSmb.get() : ctx_.transports.ecSmbus.get();
     if (!bus) {
         setStatus(vzedc
@@ -4922,7 +5200,7 @@ bool R9D04BoardVrmTuningPanel::applyNvlMbVoltagesAction() {
                       QStringLiteral("Apply edited NVL MB voltage rails to VRM & EC-SMBus?"))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("nvl-mb voltage write"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-mb voltage write"))) return false;
     const bool is0xb56 = lastNvlProbe_.isVrm0xb56 || (nvlCheckVrmSpin_->value() == 0x16);
     const S02aStatus st = applyNvlMbVoltages(
         *ctx_.transports.ecSmbus,
@@ -4969,7 +5247,7 @@ bool R9D04BoardVrmTuningPanel::applyNvlMbTuningAction() {
                       QStringLiteral("Apply edited NVL MB Offset/Loadline/OCP tuning?"))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("nvl-mb tuning write"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-mb tuning write"))) return false;
     const S02aStatus st = applyNvlMbTuning(*primaryVrm, edits);
     if (st.error != 0) {
         setStatus(formatS02aError(QStringLiteral("applyNvlMbTuning failed"), st), true);
@@ -5001,7 +5279,7 @@ bool R9D04BoardVrmTuningPanel::applyNvlMbVLimitsAction() {
                       QStringLiteral("Apply VMax/VMin limits to primary NVL VRM?"))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("nvl-mb VLimits write"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-mb VLimits write"))) return false;
     const S02aStatus st = applyNvlMbVLimits(*primaryVrm, edits);
     if (st.error != 0) {
         setStatus(formatS02aError(QStringLiteral("applyNvlMbVLimits failed"), st), true);
@@ -5035,7 +5313,7 @@ bool R9D04BoardVrmTuningPanel::loadAndApplyNvlVroCsv(const QString &csvText) {
                           .arg(QString::fromStdString(boardQtNumber(profile.rail1v8SocMv))))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("nvl-mb .vro apply"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-mb .vro apply"))) return false;
     const bool is0xb56 = lastNvlProbe_.isVrm0xb56 || (nvlCheckVrmSpin_->value() == 0x16);
     st = applyNvlMbVroProfile(
         *ctx_.transports.ecSmbus,
@@ -5083,7 +5361,14 @@ bool R9D04BoardVrmTuningPanel::applyNvlMb2VoltagesAction() {
                       QStringLiteral("Apply edited VZEDC (nvl_mb2) voltage rails to VRM & MB_SMB?"))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("nvl-mb2 voltage write"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-mb2 voltage write"))) return false;
+    if (ctx_.transports.mbSmbConcrete) {
+        (void)ensureMbSmb(ctx_.transports);
+        if (useMbSmbVrm) {
+            vrmE74 = resolveController(
+                0, R8VrmFactory::TypeVrm3701Ec, 0x17u, false, 0u, true);
+        }
+    }
     const S02aStatus st = applyNvlMb2Voltages(
         *ctx_.transports.mbSmb, *vrmE74, edits, S02aExecMode::SafeHardwareWrite);
     if (st.error != 0) {
@@ -5119,7 +5404,14 @@ bool R9D04BoardVrmTuningPanel::applyNvlMb2TuningAction() {
                       QStringLiteral("Apply edited VZEDC (nvl_mb2) Loadline/OCP tuning?"))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("nvl-mb2 tuning write"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-mb2 tuning write"))) return false;
+    if (ctx_.transports.mbSmbConcrete) {
+        (void)ensureMbSmb(ctx_.transports);
+        if (useMbSmbVrm) {
+            vrmE74 = resolveController(
+                0, R8VrmFactory::TypeVrm3701Ec, 0x17u, false, 0u, true);
+        }
+    }
     const S02aStatus st = applyNvlMb2Tuning(*vrmE74, edits);
     if (st.error != 0) {
         setStatus(formatS02aError(QStringLiteral("applyNvlMb2Tuning failed"), st), true);
@@ -5150,7 +5442,14 @@ bool R9D04BoardVrmTuningPanel::loadAndApplyNvlMb2VroCsv(const QString &csvText) 
                           .arg(QString::fromStdString(boardQtNumber(profile.rail1v8SocMv))))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("nvl-mb2 .vro apply"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-mb2 .vro apply"))) return false;
+    if (ctx_.transports.mbSmbConcrete) {
+        (void)ensureMbSmb(ctx_.transports);
+        if (useMbSmbVrm) {
+            vrmE74 = resolveController(
+                0, R8VrmFactory::TypeVrm3701Ec, 0x17u, false, 0u, true);
+        }
+    }
     st = applyNvlMb2VroProfile(
         *ctx_.transports.mbSmb, *vrmE74, profile, S02aExecMode::SafeHardwareWrite);
     if (st.error != 0) {
@@ -5210,7 +5509,7 @@ void R9D04BoardVrmTuningPanel::onLoadNvlVroClicked() { (void)loadNvlVroFile(QStr
 void R9D04BoardVrmTuningPanel::onSaveNvlVroClicked() { (void)saveNvlVroFile(QString()); }
 
 bool R9D04BoardVrmTuningPanel::readNvlTunersAction() {
-    if (!requireIntelLiveHost(QStringLiteral("nvl-tuners read"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-tuners read"))) return false;
     if (!ctx_.transports.ec || !ctx_.transports.ecSmbus) {
         setStatus(QStringLiteral("Read NVL Tuners failed: missing EC or EC-SMBus (-ENODEV)."), true);
         return false;
@@ -5250,7 +5549,7 @@ bool R9D04BoardVrmTuningPanel::applyNvlTunersAction() {
                       QStringLiteral("Write NVL Tuners enable bits and VBoost DAC values?"))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("nvl-tuners write"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-tuners write"))) return false;
     const S02aStatus st = applyNvlTuners(
         *ctx_.transports.ec, *ctx_.transports.ecSmbus, cfg, S02aExecMode::SafeHardwareWrite);
     if (st.error != 0) {
@@ -5262,7 +5561,7 @@ bool R9D04BoardVrmTuningPanel::applyNvlTunersAction() {
 }
 
 bool R9D04BoardVrmTuningPanel::readNvlVrmModuleAction() {
-    if (!requireIntelLiveHost(QStringLiteral("nvl-vrm-module read"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-vrm-module read"))) return false;
     std::shared_ptr<R8VrmController> vrm = resolveController(0, R8VrmFactory::TypeVrm1356, 0x15u);
     if (!vrm) {
         setStatus(QStringLiteral("Read NVL VRM Module failed: missing VRM1356 controller (-ENODEV)."), true);
@@ -5304,7 +5603,7 @@ bool R9D04BoardVrmTuningPanel::applyNvlVrmModuleAction() {
                       QStringLiteral("Write VMin/VMax/GamerLL/Scale/Slew to NVL VRM1356?"))) {
         return false;
     }
-    if (!requireIntelLiveHost(QStringLiteral("nvl-vrm-module write"))) return false;
+    if (!requireIntelLiveGen(kIntelGenNvl, QStringLiteral("nvl-vrm-module write"))) return false;
     const S02aStatus st = applyNvlVrmModule(*vrm, cfg);
     if (st.error != 0) {
         setStatus(formatS02aError(QStringLiteral("applyNvlVrmModule failed"), st), true);

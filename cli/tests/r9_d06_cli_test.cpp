@@ -93,6 +93,7 @@ public:
     std::uint64_t mperfStep = 0;
     std::uint64_t aperfStep = 0;
 
+    unsigned totalOps = 0;
     unsigned totalWrites = 0;
     unsigned msrWrites = 0;
     unsigned mmioWrites = 0;
@@ -101,6 +102,8 @@ public:
     unsigned smbWrites = 0;
     unsigned fchSmbWrites = 0;
     unsigned intelSmbIoOps = 0;
+    unsigned bar4SmbIoOps = 0;
+    std::uint16_t intelSmbIoBase = 0xefa0u;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> smuLog;
 
     MockAmdHardware() {
@@ -130,6 +133,7 @@ public:
 
     Reply execute(const Request &r) override {
         Reply rep;
+        ++totalOps;
         if (r.write) ++totalWrites;
 
         if (r.space == Space::Msr) {
@@ -358,10 +362,18 @@ private:
             return rep;
         }
 
-        // Intel PCH SMBus Port I/O 0xefa0..0xefaf
-        if (port >= 0xefa0u && port <= 0xefafu) {
+        // Unmapped legacy 0xefa0 floats high (0xff -> immediate -EBUSY) when BAR4 is relocated
+        if (intelSmbIoBase != 0xefa0u && port >= 0xefa0u && port <= 0xefafu) {
             ++intelSmbIoOps;
-            const std::uint8_t off = static_cast<std::uint8_t>(port - 0xefa0u);
+            if (!r.write) rep.value = 0xffu;
+            return rep;
+        }
+
+        // Intel PCH SMBus Port I/O (default 0xefa0..0xefaf or discovered BAR4 e.g. 0x0780..0x078f)
+        if (port >= intelSmbIoBase && port <= static_cast<std::uint16_t>(intelSmbIoBase + 0x0fu)) {
+            if (intelSmbIoBase == 0xefa0u) ++intelSmbIoOps;
+            else ++bar4SmbIoOps;
+            const std::uint8_t off = static_cast<std::uint8_t>(port - intelSmbIoBase);
             if (!r.write) {
                 if (off == 0x00u) rep.value = smbSts_;
                 else if (off == 0x05u) rep.value = smbDat0_;
@@ -1890,6 +1902,210 @@ void testR15Tr5FchSmbCliRegressions() {
     assert(hw.intelSmbIoOps > 0u);
 }
 
+CpuIdReply makeCliVendorLeaf0(const char vendor[12]) {
+    CpuIdReply r;
+    r.words[0] = 0x16u;
+    auto pack4 = [](const char *p) -> std::uint32_t {
+        return static_cast<std::uint32_t>(static_cast<unsigned char>(p[0])) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(p[1])) << 8) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(p[2])) << 16) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(p[3])) << 24);
+    };
+    r.words[1] = pack4(vendor + 0);
+    r.words[3] = pack4(vendor + 4);
+    r.words[2] = pack4(vendor + 8);
+    return r;
+}
+
+void testR16AmdOnlyEnodevGuardsAndIntelCcxZero() {
+    MockAmdHardware hw;
+    unsigned calls = 0;
+
+    // Configure GenuineIntel host (e.g. 26C Intel SPR-WS / W790)
+    hw.hostPciId = 0x34518086u;
+    hw.cpuidLeaves[0x00000000u] = makeCliVendorLeaf0("GenuineIntel");
+    hw.cpuidLeaves[0x00000001u].words[0] = 0x000806f8u; // SPR 06_8F
+
+    // 1. EXEMPT: detect live + detect --action + detect --capture (26C Intel => ccx_count == 0, NOT 7!)
+    {
+        const std::string jDetLive = invokeD06(hw, {"r9-amd-oc", "detect", "--json"}, 0, &calls);
+        assert(calls == 1u);
+        assert(jDetLive.find("\"is_amd\":false") != std::string::npos);
+        assert(jDetLive.find("\"ccx_count\":0") != std::string::npos);
+
+        const std::string jDetAct = invokeD06(
+            hw, {"r9-amd-oc", "detect", "--action", "AMDcpu", "--json"}, 0, &calls);
+        assert(calls == 1u);
+        assert(jDetAct.find("\"is_amd\":false") != std::string::npos);
+        assert(jDetAct.find("\"ccx_count\":0") != std::string::npos);
+        assert(jDetAct.find("\"launched\":false") != std::string::npos);
+
+        TempFileGuard capIntel26(
+            "r16_intel26_detect.json",
+            "{\"pci_id\":\"0x34518086\",\"physical_cores\":26,\"logical_cpus\":52}");
+        const std::string jDetCap = invokeD06(
+            hw, {"r9-amd-oc", "detect", "--capture", capIntel26.path, "--json"}, 0, &calls);
+        assert(calls == 0u);
+        assert(jDetCap.find("\"is_amd\":false") != std::string::npos);
+        assert(jDetCap.find("\"physical_cores\":26") != std::string::npos);
+        assert(jDetCap.find("\"logical_cpus\":52") != std::string::npos);
+        assert(jDetCap.find("\"ccx_count\":0") != std::string::npos);
+    }
+
+    // 2. EXEMPT: granite-audit & all pure offline subcommands still succeed with 0 hardware calls
+    {
+        hw.totalOps = 0u;
+        invokeD06(hw, {"r9-amd-oc", "granite-audit", "--boundaries-only"}, 0, &calls);
+        assert(calls == 0u && hw.totalOps == 0u);
+        invokeD06(hw, {"r9-amd-oc", "cpufunctions", "--op", "smn-list"}, 0, &calls);
+        assert(calls == 0u && hw.totalOps == 0u);
+        invokeD06(hw, {"r9-amd-oc", "percore-cppc", "--op", "decode-p0", "--msr-p0", "0x00000890"}, 0, &calls);
+        assert(calls == 0u && hw.totalOps == 0u);
+        invokeD06(hw, {"r9-amd-oc", "clkstretch", "--samples", "99.0,5.4,5.1"}, 0, &calls);
+        assert(calls == 0u && hw.totalOps == 0u);
+        invokeD06(hw, {"r9-amd-oc", "xfr-sim", "--op", "eval", "--features", "1,1,1,1"}, 0, &calls);
+        assert(calls == 0u && hw.totalOps == 0u);
+        invokeD06(hw, {"r9-amd-oc", "amdvf", "--op", "decode-msr", "--msr", "0x001908b0"}, 0, &calls);
+        assert(calls == 0u && hw.totalOps == 0u);
+        invokeD06(hw, {"r9-amd-oc", "tr5-fallback", "--op", "mbec-boundaries"}, 0, &calls);
+        assert(calls == 0u && hw.totalOps == 0u);
+    }
+
+    // 3. --apply gate still runs BEFORE hw.acquire() on GenuineIntel (exit 2, 0 factory calls)
+    {
+        hw.totalOps = 0u;
+        invokeD06(hw, {"r9-amd-oc", "cpufunctions", "--op", "limits", "--ppt", "200"}, 2, &calls);
+        assert(calls == 0u && hw.totalOps == 0u);
+        invokeD06(hw, {"r9-amd-oc", "percore-cppc", "--op", "write", "--epp", "1"}, 2, &calls);
+        assert(calls == 0u && hw.totalOps == 0u);
+        invokeD06(hw, {"r9-amd-oc", "tr5-fallback", "--op", "first", "--edits", "lineEdit=1200"}, 2, &calls);
+        assert(calls == 0u && hw.totalOps == 0u);
+    }
+
+    // 4. ALL live AMD subcommands & ops refused on GenuineIntel -> exit 3, -19 (-ENODEV),
+    //    hardware_accessed:false, cpu_vendor:"GenuineIntel", and literally 0 MSR/PCI/MMIO/IO/EC/SMBus ops!
+    {
+        const std::vector<std::vector<std::string>> liveCmds = {
+            {"r9-amd-oc", "strix-pm", "--base", "0x100000", "--cores", "8"},
+            // cpufunctions: all 20 live ops
+            {"r9-amd-oc", "cpufunctions", "--op", "bclk-read", "--backend", "0"},
+            {"r9-amd-oc", "cpufunctions", "--op", "bclk-write", "--backend", "0", "--target-mhz", "101.0", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "smbus-read", "--port", "0", "--addr", "0x30", "--reg", "0x01"},
+            {"r9-amd-oc", "cpufunctions", "--op", "smbus-write", "--port", "0", "--addr", "0x30", "--reg", "0x01", "--value", "1", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "imax-warn", "--vrm-type", "0x781", "--addr", "0x88"},
+            {"r9-amd-oc", "cpufunctions", "--op", "tdc-thm", "--value", "120", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "limits", "--ppt", "200", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "oc-enable3", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "curve-opt", "--value", "-10", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "fmax", "--offset-mhz", "100", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "dynamic-mem", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "one-core", "--freq-mhz", "5200", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "mailbox", "--subpanel", "0", "--cmd-hex", "0x24", "--arg", "1", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "hotkey", "--hotkey", "alt-a", "--freq-mhz", "5000", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "perfbias", "--preset", "Defaults", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "skew", "--quadrants", "5000,5000,5000,5000", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "ccx-profile", "--ccx-mhz", "5000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "pstate", "--pstate", "0", "--fid", "160", "--did", "8", "--vid", "64", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "smuio", "--reg", "0x10", "--value", "1", "--apply"},
+            {"r9-amd-oc", "cpufunctions", "--op", "dram-mv", "--dram-mv", "1350", "--apply"},
+            // percore-cppc live read & write
+            {"r9-amd-oc", "percore-cppc", "--op", "read", "--cpu", "0"},
+            {"r9-amd-oc", "percore-cppc", "--op", "write", "--cpu", "0", "--epp", "1", "--apply"},
+            // clkstretch live
+            {"r9-amd-oc", "clkstretch", "--cpu", "0", "--samples", "2", "--interval-ms", "0"},
+            // slip live step
+            {"r9-amd-oc", "slip", "--op", "step", "--ccx-mhz", "5000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+             "--voltage-mv", "1250", "--load-threshold", "50", "--temp-threshold", "85", "--cpu-load", "80", "--temp-c", "60", "--apply"},
+            // bycore live step
+            {"r9-amd-oc", "bycore", "--op", "step", "--core-csv", "2,5200,5100,0,0,1250",
+             "--core-c0", "90,90", "--apply"},
+            // xfr-sim live temp-guard & close
+            {"r9-amd-oc", "xfr-sim", "--op", "temp-guard", "--temp-c", "95", "--apply"},
+            {"r9-amd-oc", "xfr-sim", "--op", "close", "--oc-enabled", "--apply"},
+            // amdvf live live-msr & sweep
+            {"r9-amd-oc", "amdvf", "--op", "live-msr", "--cpu", "0"},
+            {"r9-amd-oc", "amdvf", "--op", "sweep", "--cpu", "0", "--freq-mhz", "5000", "--vid-mv", "1250", "--apply"},
+            // tr5-fallback: all 7 live ops
+            {"r9-amd-oc", "tr5-fallback", "--op", "probe-ecsmb", "--addr", "0x88"},
+            {"r9-amd-oc", "tr5-fallback", "--op", "rw-ecram", "--offset", "0x21", "--value", "0x3c", "--bank", "0x02", "--apply"},
+            {"r9-amd-oc", "tr5-fallback", "--op", "mb2-first", "--edits", "lineEdit=1200", "--apply"},
+            {"r9-amd-oc", "tr5-fallback", "--op", "mb2-second", "--vcore0-ll", "4", "--apply"},
+            {"r9-amd-oc", "tr5-fallback", "--op", "first", "--edits", "lineEdit_7=1200", "--apply"},
+            {"r9-amd-oc", "tr5-fallback", "--op", "second", "--edits", "lineEdit_8=4", "--apply"},
+            {"r9-amd-oc", "tr5-fallback", "--op", "bclk", "--d1-5", "101.0", "--apply"}
+        };
+
+        for (std::size_t i = 0; i < liveCmds.size(); ++i) {
+            hw.totalOps = 0u;
+            hw.totalWrites = 0u;
+            hw.smuMessages = 0u;
+            hw.intelSmbIoOps = 0u;
+            const std::string json = invokeD06(hw, liveCmds[i], 3, &calls);
+            assert(calls == 1u);
+            assert(json.find("\"error\":-19") != std::string::npos);
+            assert(json.find("\"hardware_accessed\":false") != std::string::npos);
+            assert(json.find("\"cpu_vendor\":\"GenuineIntel\"") != std::string::npos);
+            if (liveCmds[i][1] == "strix-pm") {
+                assert(json.find("\"same_boot_verified\":false") != std::string::npos);
+                assert(json.find("\"physical_unit_verified\":false") != std::string::npos);
+            }
+            assert(hw.totalOps == 0u);
+            assert(hw.totalWrites == 0u);
+            assert(hw.smuMessages == 0u);
+            assert(hw.intelSmbIoOps == 0u);
+        }
+    }
+
+    // 5. HygonGenuine host is ALLOWED across live subcommands
+    {
+        hw.hostPciId = 0x14d81022u;
+        hw.cpuidLeaves[0x00000000u] = makeCliVendorLeaf0("HygonGenuine");
+        hw.cpuidLeaves[0x00000001u].words[0] = 0x00900f00u; // Family 0x18 (Hygon Dhyana)
+        hw.mmio[UINT64_C(0xfed80e10)] = (4u << 4);
+        hw.msrs[MockAmdHardware::msrKey(0u, 0xc0010064u)] = (8u << 8) | 0xa0u; // 4000 MHz
+        hw.msrs[MockAmdHardware::msrKey(0u, 0xc00102b3u)] = (166u << 8) | 166u;
+        hw.msrs[MockAmdHardware::msrKey(0u, 0xc0010293u)] = (0x40u << 14) | (8u << 8) | 0xa0u;
+        hw.mperfStep = 10000u;
+        hw.aperfStep = 9500u;
+
+        invokeD06(hw, {"r9-amd-oc", "strix-pm", "--base", "0x100000", "--cores", "1"}, 0, &calls);
+        invokeD06(hw, {"r9-amd-oc", "cpufunctions", "--op", "bclk-read", "--backend", "0"}, 0, &calls);
+        invokeD06(hw, {"r9-amd-oc", "percore-cppc", "--op", "read", "--cpu", "0"}, 0, &calls);
+        invokeD06(hw, {"r9-amd-oc", "clkstretch", "--cpu", "0", "--samples", "2", "--interval-ms", "0"}, 0, &calls);
+        invokeD06(hw, {"r9-amd-oc", "amdvf", "--op", "live-msr", "--cpu", "0"}, 0, &calls);
+        invokeD06(hw, {"r9-amd-oc", "tr5-fallback", "--op", "probe-ecsmb", "--addr", "0x88"}, 0, &calls);
+    }
+
+    // 6. Non-AMD fallback ensureMbSmb (cli/r9_d06_cmd.cpp:570 & 3734) discovers BAR4 0x0780 (0 hits to 0xefa0)
+    {
+        MockAmdHardware smbHw;
+        smbHw.hostPciId = 0x34518086u; // non-AMD PCI host with unpopulated mock CPUID
+        smbHw.enableAmdFchSmb = false;
+        smbHw.pci[MockAmdHardware::pciKey(0u, 0x1fu, 4u, 0x00u)] = 0x7aa38086u;
+        smbHw.pci[MockAmdHardware::pciKey(0u, 0x1fu, 4u, 0x04u)] = 0x00000003u;
+        smbHw.pci[MockAmdHardware::pciKey(0u, 0x1fu, 4u, 0x08u)] = 0x0c050011u;
+        smbHw.pci[MockAmdHardware::pciKey(0u, 0x1fu, 4u, 0x20u)] = 0x00000781u; // BAR4 -> 0x0780
+        smbHw.intelSmbIoBase = 0x0780u;
+        smbHw.smbRegs[0x3001u] = 0x6bu;
+
+        const std::string jSmbBar4 = invokeD06(
+            smbHw, {"r9-amd-oc", "cpufunctions", "--op", "smbus-read", "--port", "0",
+                    "--addr", "0x30", "--reg", "0x01"}, 0, &calls);
+        assert(calls == 1u);
+        assert(jSmbBar4.find("\"resolved_bus\":\"mb-smb\"") != std::string::npos);
+        assert(jSmbBar4.find("\"value_hex\":\"0x6b\"") != std::string::npos);
+        assert(smbHw.bar4SmbIoOps > 0u && smbHw.intelSmbIoOps == 0u);
+
+        const unsigned bar4BeforeTr5 = smbHw.bar4SmbIoOps;
+        const std::string jTr5Bar4 = invokeD06(
+            smbHw, {"r9-amd-oc", "tr5-fallback", "--op", "first",
+                    "--edits", "lineEdit_7=1200", "--apply"}, 0, &calls);
+        assert(calls == 1u);
+        assert(jTr5Bar4.find("\"resolved_fch_bus\":\"mb-smb\"") != std::string::npos);
+        assert(smbHw.bar4SmbIoOps > bar4BeforeTr5 && smbHw.intelSmbIoOps == 0u);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1909,6 +2125,7 @@ int main() {
     testR11Zen5CliRegressions();
     testR13CliRegressions();
     testR15Tr5FchSmbCliRegressions();
-    std::cout << "r9_d06_cli_test: ALL 11 SUBCOMMANDS + APPLY GATES + HONESTY INVARIANTS + R10/R11/R13/R15 REGRESSIONS PASSED\n";
+    testR16AmdOnlyEnodevGuardsAndIntelCcxZero();
+    std::cout << "r9_d06_cli_test: ALL 11 SUBCOMMANDS + APPLY GATES + HONESTY INVARIANTS + R10/R11/R13/R15/R16 REGRESSIONS PASSED\n";
     return 0;
 }

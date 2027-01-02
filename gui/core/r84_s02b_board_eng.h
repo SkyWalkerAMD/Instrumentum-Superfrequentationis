@@ -309,6 +309,8 @@ public:
     static constexpr std::uint8_t kDefaultClientAddr = 0x30u;
     static constexpr std::uint8_t kMaxWrLen = 14u;
     static constexpr std::uint8_t kMaxRdLen = 9u;
+    static constexpr unsigned kMaxManualCmdPolls = 60u;
+    static constexpr std::uint32_t kManualCmdPollDelayUs = 5000u;
 
     R84SioPeciTransport(IR84SioTransport &sio,
                         R8EcTransport *ec,
@@ -337,6 +339,8 @@ public:
     int readFcsStatus(std::uint8_t &fcsOut) override;
 
 private:
+    int waitManualCmdComplete(std::uint8_t preCtrl);
+
     IR84SioTransport &sio_;
     R8EcTransport *ec_;
     R8Clock &clock_;
@@ -677,6 +681,8 @@ public:
                                R84S02bMode mode = R84S02bMode::SafeHardwareWrite);
 
     static const char *decodeCompletionCode(std::uint8_t cc);
+    static int completionCodeToErrno(std::uint8_t cc);
+    static bool hasFcsError(std::uint8_t raw);
     static R84PeciFcsDecoded decodeFcsStatus(std::uint8_t raw);
     static R84PeciPresetParams presetParams(R84PeciPresetGroup group, bool isWrite);
     static int extractDwordField(std::uint32_t dword, unsigned startBit, unsigned endBit,
@@ -838,6 +844,7 @@ public:
 
     static const std::array<const char *, 5> &domainNames();
     static const std::array<R84FivrAdcSpec, 13> &adcChannelSpecs();
+    static bool isAllFloatingAdcWords(const std::array<std::uint16_t, 13> &rawWords);
     static double decodeVoltageWord(std::uint16_t rawBe16);
     static std::uint16_t encodeVoltageWord(double mv);
 
@@ -845,6 +852,8 @@ public:
     int applyDomainTarget(R84FivrDomain domain, double mv, bool resetRegister);
 
 private:
+    int readAdcRawWords(std::array<std::uint16_t, 13> &rawOut);
+
     R8EcTransport &ec_;
 };
 

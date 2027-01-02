@@ -18,6 +18,9 @@ struct IntelTurboUpdate : UpdateResult {
     IntelTurboSnapshot after;
 };
 bool hasIntelTurboProfile(const CpuIdentity &identity);
+// Read-only turbo ratio/count profile: Raptor Lake-S (06_B7) and Sapphire Rapids-WS (06_8F).
+// All write/apply paths strictly require hasIntelTurboProfile().
+bool hasIntelTurboReadProfile(const CpuIdentity &identity);
 std::uint32_t intelTurboRatioMsr(IntelTurboKind kind);
 std::uint32_t intelTurboCountMsr(IntelTurboKind kind);
 unsigned intelTurboByte(std::uint64_t word, unsigned group);
@@ -35,6 +38,10 @@ int encodeIntelTurboThreshold(const IntelTurboSnapshot &snapshot, unsigned group
 // Raptor Lake-S B7 only. E-core table also requires CPUID's hybrid feature.
 // Package tables are not per-physical-core overrides or measured frequency.
 IntelTurboSnapshot readIntelTurbo(HardwareSession &session, unsigned cpu, IntelTurboKind kind);
+// Read-only query variant accepting hasIntelTurboReadProfile() (06_B7 || 06_8F) on bare metal.
+// Secondary (E-core) table still requires CPUID's hybrid feature; all applyIntelTurbo*()
+// writers strictly require hasIntelTurboProfile() (06_B7 only).
+IntelTurboSnapshot readIntelTurboReadOnly(HardwareSession &session, unsigned cpu, IntelTurboKind kind);
 IntelTurboUpdate applyIntelTurboRatio(HardwareSession &session, const IntelTurboSnapshot &snapshot,
                                      unsigned group, unsigned ratio);
 IntelTurboUpdate applyIntelTurboThreshold(HardwareSession &session, const IntelTurboSnapshot &snapshot,

@@ -3408,6 +3408,146 @@ void granite9887AndSmuProbeCommands() {
         assert(root.at("data").at("pm").at("granite_live_calibrated").items.empty());
     }
 }
+void legacySprReadOnlyIntelCommands() {
+    // Non-emitted R16 tests (preserves exact 1780 --emit count):
+    // SPR-WS (06_8F) read-only unlock for intel-oc-read, intel-turbo-read, intel-energy-read;
+    // all *-set commands and gated legacy Intel reads strictly remain -ENOTSUP with 0 writes.
+    // 1. intel-oc-read (06_8F unlocked -> valid, editable:false; 06_B7 unlocked -> editable:true; locked -> editable:false)
+    for (const std::string domain : {"core", "cache"}) {
+        IntelOcFixture spr; spr.model = 0x8f; spr.locked = false; spr.flexExtra = 0xe0000;
+        spr.settings[0] = 0x00149730u; spr.settings[2] = 0x00149e20u;
+        const auto text = runSilent(spr, {"intel-oc-read", "--cpu", "130", "--domain", domain}, 0);
+        assert(text.find("\"ok\":true") != std::string::npos);
+        assert(text.find("\"valid\":true") != std::string::npos);
+        assert(text.find("\"editable\":false") != std::string::npos);
+        assert(text.find("\"locked\":false") != std::string::npos);
+        assert(text.find(domain == "core" ? "\"max_ratio\":48" : "\"max_ratio\":32") != std::string::npos);
+        assert(text.find("\"target_mode\":\"override\"") != std::string::npos);
+        assert(!spr.mutationCount && !spr.wrongCpu && spr.commands == std::vector<unsigned>{0x10});
+    }
+    {
+        IntelOcFixture b7; b7.locked = false;
+        const auto unlocked = runSilent(b7, {"intel-oc-read", "--cpu", "130", "--domain", "core"}, 0);
+        assert(unlocked.find("\"editable\":true") != std::string::npos);
+        b7.locked = true;
+        const auto locked = runSilent(b7, {"intel-oc-read", "--cpu", "130", "--domain", "core"}, 0);
+        assert(locked.find("\"editable\":false") != std::string::npos);
+    }
+    {
+        struct HvIntelOcFixture final : IntelOcFixture {
+            CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) override {
+                auto r = IntelOcFixture::cpuid(cpu, leaf, subleaf);
+                if (!r.error && leaf == 1) r.words[2] |= 1u << 31;
+                return r;
+            }
+        };
+        HvIntelOcFixture hv; hv.model = 0x8f;
+        const auto hvText = runSilent(hv, {"intel-oc-read", "--cpu", "130", "--domain", "core"}, 3);
+        assert(hvText.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && hv.requests.empty());
+        IntelOcFixture ad; ad.model = 0xad;
+        const auto adText = runSilent(ad, {"intel-oc-read", "--cpu", "130", "--domain", "core"}, 3);
+        assert(adText.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && ad.requests.empty());
+    }
+    for (const auto &args : std::vector<std::vector<std::string>>{
+        {"intel-oc-set", "--cpu", "130", "--domain", "core", "--field", "offset-mv", "--value", "-25", "--apply"},
+        {"intel-oc-set", "--cpu", "130", "--domain", "cache", "--field", "max-ratio", "--value", "30", "--apply"},
+        {"intel-oc-set", "--cpu", "130", "--domain", "core", "--field", "target-mv", "--value", "1100", "--mode", "override", "--apply"},
+    }) {
+        IntelOcFixture spr; spr.model = 0x8f; spr.locked = false;
+        const auto text = runSilent(spr, args, 3);
+        assert(text.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos);
+        assert(text.find("\"verified\":false") != std::string::npos);
+        assert(text.find("\"write_attempted\":false") != std::string::npos);
+        assert(spr.requests.empty() && !spr.mutationCount);
+    }
+    // 2. intel-turbo-read (06_8F non-hybrid p-core -> valid, all 8 groups editable:false & threshold_editable:false; e-core -> -ENOTSUP)
+    for (unsigned layoutMode = 0; layoutMode < 2; ++layoutMode) {
+        IntelTurboFixture spr; spr.model = 0x8f; spr.hybrid = false;
+        spr.regs[0xce] = UINT64_C(0x5082cf4811c00);
+        spr.regs[0x194] = 0xe0000;
+        if (layoutMode == 0) {
+            spr.regs[0x1ad] = 0x30;
+            spr.regs[0x1ae] = 0xff;
+        }
+        const auto text = runSilent(spr, {"intel-turbo-read", "--cpu", "130", "--core-type", "p"}, 0);
+        assert(text.find("\"ok\":true") != std::string::npos);
+        assert(text.find("\"valid\":true") != std::string::npos);
+        assert(text.find("\"hybrid\":false") != std::string::npos);
+        assert(text.find("\"programmable\":true") != std::string::npos);
+        assert(text.find("\"locked\":false") != std::string::npos);
+        assert(text.find("\"layout_valid\":true") != std::string::npos);
+        assert(text.find("\"editable\":true") == std::string::npos);
+        assert(text.find("\"threshold_editable\":true") == std::string::npos);
+        assert(text.find("\"editable\":false") != std::string::npos);
+        assert(text.find("\"threshold_editable\":false") != std::string::npos);
+        assert(!spr.writes && !spr.wrongCpu);
+    }
+    {
+        IntelTurboFixture sprE; sprE.model = 0x8f; sprE.hybrid = false;
+        const auto eText = runSilent(sprE, {"intel-turbo-read", "--cpu", "130", "--core-type", "e"}, 3);
+        assert(eText.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && sprE.requests.empty());
+        IntelTurboFixture sprHv; sprHv.model = 0x8f; sprHv.hybrid = false; sprHv.virtualized = true;
+        const auto hvText = runSilent(sprHv, {"intel-turbo-read", "--cpu", "130", "--core-type", "p"}, 3);
+        assert(hvText.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && sprHv.requests.empty());
+        IntelTurboFixture ad; ad.model = 0xad; ad.hybrid = false;
+        const auto adText = runSilent(ad, {"intel-turbo-read", "--cpu", "130", "--core-type", "p"}, 3);
+        assert(adText.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && ad.requests.empty());
+    }
+    for (const auto &args : std::vector<std::vector<std::string>>{
+        {"intel-turbo-set", "--cpu", "130", "--core-type", "p", "--group", "3", "--value", "48", "--apply"},
+        {"intel-turbo-set", "--cpu", "130", "--core-type", "p", "--group", "3", "--field", "active-cores", "--value", "5", "--apply"},
+    }) {
+        IntelTurboFixture spr; spr.model = 0x8f; spr.hybrid = false;
+        const auto text = runSilent(spr, args, 3);
+        assert(text.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos);
+        assert(text.find("\"verified\":false") != std::string::npos);
+        assert(text.find("\"write_attempted\":false") != std::string::npos);
+        assert(spr.requests.empty() && !spr.writes);
+    }
+    // 3. intel-energy-read (06_8F bare metal -> valid, editable:false; hypervisor/06_AD/set -> -ENOTSUP)
+    {
+        IntelEnergyFixture spr; spr.model = 0x8f; spr.regs[0x1fc] = UINT64_C(0x0000001700ac0059);
+        const auto text = runSilent(spr, {"intel-energy-read", "--cpu", "130"}, 0);
+        assert(text.find("\"ok\":true") != std::string::npos);
+        assert(text.find("\"valid\":true") != std::string::npos);
+        assert(text.find("\"editable\":false") != std::string::npos);
+        assert(text.find("\"raw\":\"0x0000001700ac0059\"") != std::string::npos);
+        assert(text.find("\"efficient_turbo_enabled\":false") != std::string::npos);
+        assert(text.find("\"race_to_halt_enabled\":true") != std::string::npos);
+        assert(!spr.writes && spr.reads == 1 && !spr.wrongCpu);
+        IntelEnergyFixture sprHv; sprHv.model = 0x8f; sprHv.hypervisor = true;
+        const auto hvText = runSilent(sprHv, {"intel-energy-read", "--cpu", "130"}, 3);
+        assert(hvText.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && sprHv.requests.empty());
+        IntelEnergyFixture ad; ad.model = 0xad;
+        const auto adText = runSilent(ad, {"intel-energy-read", "--cpu", "130"}, 3);
+        assert(adText.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && ad.requests.empty());
+    }
+    for (const char *field : {"efficient-turbo", "race-to-halt"}) {
+        IntelEnergyFixture spr; spr.model = 0x8f;
+        const auto text = runSilent(spr, {"intel-energy-set", "--cpu", "130", "--field", field, "--value", "1", "--apply"}, 3);
+        assert(text.find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos);
+        assert(text.find("\"verified\":false") != std::string::npos);
+        assert(text.find("\"write_attempted\":false") != std::string::npos);
+        assert(spr.requests.empty() && !spr.writes);
+    }
+    // 4. Guardrail: all other legacy 06_B7/06_97 Intel read commands stay strictly gated (-ENOTSUP) on 06_8F.
+    {
+        IntelLimitsFixture lim; lim.model = 0x8f;
+        assert(runSilent(lim, {"intel-limits-read", "--cpu", "130"}, 3).find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && lim.requests.empty());
+        IntelAvxFixture avx; avx.model = 0x8f;
+        assert(runSilent(avx, {"intel-avx-read", "--cpu", "130"}, 3).find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && avx.requests.empty());
+        IntelBclkVoltageFixture bclk; bclk.model = 0x8f;
+        assert(runSilent(bclk, {"intel-bclk-voltage-read", "--cpu", "130"}, 3).find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && bclk.requests.empty());
+        IntelOcFixture vf; vf.model = 0x8f;
+        assert(runSilent(vf, {"intel-vf-read", "--cpu", "130", "--domain", "core"}, 3).find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && vf.requests.empty());
+        IntelIccMaxFixture icc; icc.model = 0x8f;
+        assert(runSilent(icc, {"intel-iccmax-read", "--cpu", "130"}, 3).find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && icc.requests.empty());
+        IntelTvbFixture tvb; tvb.model = 0x8f;
+        assert(runSilent(tvb, {"intel-tvb-read", "--cpu", "130"}, 3).find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && tvb.requests.empty());
+        IntelTvbTableFixture tvbTab; tvbTab.model = 0x8f;
+        assert(runSilent(tvbTab, {"intel-tvb-table", "--cpu", "130"}, 3).find("\"error\":" + std::to_string(-ENOTSUP)) != std::string::npos && tvbTab.requests.empty());
+    }
+}
 void pboOfflineCommands() {
     unsigned opened = 0;
     const auto factory = [&] { ++opened; return std::unique_ptr<HardwareBackend>(new AmdPboFixture); };
@@ -3486,5 +3626,6 @@ int main(int argc, char **argv) {
     published9950x3dTopologyCommands();
     apobComparisonCommands(); apobComparisonInvalidBeforeOpen();
     offlineCoreStatusDoesNotCreateBackend(); coreStatusInvalidBeforeOpen(); offlineShaperPreviewDoesNotCreateBackend();
+    if (!emit) legacySprReadOnlyIntelCommands();
     if (!emit) std::cout << "98 CLI scenario groups passed (invalid inputs and real core with simulated devices)\n";
 }

@@ -1387,12 +1387,19 @@ void testGroup4CkdAndRcd() {
         CHECK(unpackDdr5CkdConfig(packed, unpacked) == -EINVAL);
     }
 
-    // DDR5 RCD JESD82-511 framing, H14, 576B snapshot, RW04 guard, DFE errors
+    // DDR5 RCD JESD82-511 framing, P0 zero-write discovery, H14, 576B snapshot, RW04 guard, DFE errors
     MockRcdSmbus rcdBus;
     rcdBus.presentRcds.insert(0xB0u);
     rcdBus.presentRcds.insert(0xB2u);
+    rcdBus.ops.clear();
     const auto foundRcd = discoverDdr5RcdAddresses(rcdBus);
     CHECK(foundRcd.size() == 2u && foundRcd[0] == 0xB0u && foundRcd[1] == 0xB2u);
+    // P0 VRM safety: SafeHardwareWrite MUST emit ZERO SMBus writes during discovery!
+    CHECK(rcdBus.ops.empty());
+    // FaithfulElfReplay preserves legacy 0x80=0x00 write probe for offline audit
+    const auto foundRcdReplay = discoverDdr5RcdAddresses(rcdBus, S06ExecutionPolicy::FaithfulElfReplay);
+    CHECK(foundRcdReplay.size() == 2u && rcdBus.ops.size() == 8u);
+    rcdBus.ops.clear();
 
     // Exact 8W write framing + H14 guard
     const std::uint8_t dwIn[4] = {0x11u, 0x22u, 0x33u, 0x44u};
@@ -1856,6 +1863,75 @@ void testGroup6MemTimeAndTuners() {
         CHECK(tr.rtl[3] == 0x13u && tr.iol[2] == 0x22u && tr.iocomp[1] == 0x31u);
     }
 
+    // SPR-WS (06_8F) read-only IMC topology via uncore UBOX 8086:3251 ({fe,7e,3e,1e}:00.1)
+    {
+        auto pciKey = [](unsigned bus, unsigned dev, unsigned fn, std::uint16_t off) -> std::uint64_t {
+            return (static_cast<std::uint64_t>(bus) << 24u) |
+                   (static_cast<std::uint64_t>(dev) << 19u) |
+                   (static_cast<std::uint64_t>(fn) << 16u) | off;
+        };
+
+        MockLowLevelBus sprBus;
+        sprBus.pci[pciKey(0xFEu, 0u, 1u, 0x00u)] = 0x32518086u;
+        sprBus.pci[pciKey(0xFEu, 0u, 1u, 0xD0u)] = 0x000001BFu; // -> 0xDF800000
+        sprBus.pci[pciKey(0xFEu, 0u, 1u, 0xD8u)] = 0x805FE280u; // MC0: 0xDFA80000
+        sprBus.pci[pciKey(0xFEu, 0u, 1u, 0xDCu)] = 0x806FE300u; // MC1: 0xDFB00000 (empty/gated)
+        sprBus.pci[pciKey(0xFEu, 0u, 1u, 0xE0u)] = 0x807FE380u; // MC2: 0xDFB80000
+        sprBus.pci[pciKey(0xFEu, 0u, 1u, 0xE4u)] = 0x808FE400u; // MC3: 0xDFC00000 (empty/gated)
+
+        // Live golden W790/SPR-WS vectors: MC0 1R, MC1 gated, MC2 2R, MC3 gated
+        sprBus.mem[0xDFA80000ULL + 0x2080Cu] = 0x00028091u; // Ch0 Dimm0: pop=1, 1R
+        sprBus.mem[0xDFA80000ULL + 0x20810u] = 0x00030000u; // Ch0 Dimm1: empty
+        sprBus.mem[0xDFA80000ULL + 0x2880Cu] = 0x0003000Cu; // Ch1 Dimm0: empty
+        sprBus.mem[0xDFA80000ULL + 0x20EF8u] = 0x00300F0Du; // MCMTR: close_pg=1, ecc=1, normal=1
+        sprBus.mem[0xDFB00000ULL + 0x2080Cu] = 0xFFFFFFFFu;
+        sprBus.mem[0xDFB00000ULL + 0x20EF8u] = 0xFFFFFFFFu; // Clock-gated
+        sprBus.mem[0xDFB80000ULL + 0x2080Cu] = 0x00009190u; // Ch0 Dimm0: pop=1, 2R
+        sprBus.mem[0xDFB80000ULL + 0x20810u] = 0x00030000u;
+        sprBus.mem[0xDFB80000ULL + 0x2880Cu] = 0x0003000Cu;
+        sprBus.mem[0xDFB80000ULL + 0x20EF8u] = 0x00300F0Du;
+        sprBus.mem[0xDFC00000ULL + 0x2080Cu] = 0xFFFFFFFFu;
+        sprBus.mem[0xDFC00000ULL + 0x20EF8u] = 0xFFFFFFFFu; // Clock-gated
+
+        SprImcTopology topo;
+        CHECK(readSprImcTopology(sprBus, topo) == 0);
+        CHECK(sprBus.memWrites.empty()); // Strictly read-only
+        CHECK(topo.uboxBus == 0xFEu && topo.uboxPciId == 0x32518086u);
+        CHECK(topo.mmioBase == 0xDF800000ULL);
+        CHECK(topo.eccEnabled);
+        CHECK(topo.mcs[0].enabled && !topo.mcs[0].clockGated && topo.mcs[0].memBar == 0xDFA80000ULL);
+        CHECK(topo.mcs[0].closePage && topo.mcs[0].eccEnabled && topo.mcs[0].normalMode);
+        CHECK(topo.mcs[1].enabled && topo.mcs[1].clockGated && topo.mcs[1].memBar == 0xDFB00000ULL);
+        CHECK(topo.mcs[2].enabled && !topo.mcs[2].clockGated && topo.mcs[2].memBar == 0xDFB80000ULL);
+        CHECK(topo.mcs[3].enabled && topo.mcs[3].clockGated && topo.mcs[3].memBar == 0xDFC00000ULL);
+        CHECK(topo.populatedDimms.size() == 2u);
+        CHECK(topo.populatedDimms[0].mc == 0u && topo.populatedDimms[0].channel == 0u &&
+              topo.populatedDimms[0].slot == 0u && topo.populatedDimms[0].ranks == 1u &&
+              topo.populatedDimms[0].dimmmtrRaw == 0x00028091u);
+        CHECK(topo.populatedDimms[1].mc == 2u && topo.populatedDimms[1].channel == 0u &&
+              topo.populatedDimms[1].slot == 0u && topo.populatedDimms[1].ranks == 2u &&
+              topo.populatedDimms[1].dimmmtrRaw == 0x00009190u);
+
+        // Alternate uncore bus 0x7E + disabled MEM3_BAR + Ch1 populated slot
+        MockLowLevelBus sprBus7e;
+        sprBus7e.pci[pciKey(0x7Eu, 0u, 1u, 0x00u)] = 0x32518086u;
+        sprBus7e.pci[pciKey(0x7Eu, 0u, 1u, 0xD0u)] = 0x000001BFu;
+        sprBus7e.pci[pciKey(0x7Eu, 0u, 1u, 0xD8u)] = 0x805FE280u;
+        sprBus7e.pci[pciKey(0x7Eu, 0u, 1u, 0xE4u)] = 0x008FE400u; // bit 31 = 0 -> disabled
+        sprBus7e.mem[0xDFA80000ULL + 0x20EF8u] = 0x00300F09u;     // ecc_en=0
+        sprBus7e.mem[0xDFA80000ULL + 0x28810u] = 0x0000A190u;     // Ch1 Slot1: pop=1, [13:12]=2 -> 3R
+        SprImcTopology topo7e;
+        CHECK(readSprImcTopology(sprBus7e, topo7e) == 0);
+        CHECK(topo7e.uboxBus == 0x7Eu && !topo7e.eccEnabled && !topo7e.mcs[3].enabled);
+        CHECK(topo7e.populatedDimms.size() == 1u && topo7e.populatedDimms[0].channel == 1u &&
+              topo7e.populatedDimms[0].slot == 1u && topo7e.populatedDimms[0].ranks == 3u);
+
+        // Missing UBOX 8086:3251 -> -ENODEV
+        MockLowLevelBus emptyBus;
+        SprImcTopology emptyTopo;
+        CHECK(readSprImcTopology(emptyBus, emptyTopo) == -ENODEV);
+    }
+
     // R8 Delta #6 & H17: Hidden DRAM Tuners
     {
         CHECK(normalizeDramTunerPath("mrcreg\\adl\\reg1.txt", S06ExecutionPolicy::SafeHardwareWrite) == "mrcreg/adl/reg1.txt");
@@ -2204,6 +2280,18 @@ void testGroup8MutationVerification() {
     };
     CHECK(!checkH16Guard(S06ExecutionPolicy::FaithfulElfReplay));
     CHECK(checkH16Guard(S06ExecutionPolicy::SafeHardwareWrite));
+
+    // M15 (P0 VRM Safety): discoverDdr5RcdAddresses MUST emit 0 SMBus writes under SafeHardwareWrite.
+    auto checkRcdDiscoverZeroWrite = [](S06ExecutionPolicy pol) -> bool {
+        MockRcdSmbus rcd;
+        rcd.presentRcds.insert(0xBCu);
+        rcd.presentRcds.insert(0xBEu);
+        rcd.ops.clear();
+        const auto found = discoverDdr5RcdAddresses(rcd, pol);
+        return found.size() == 2u && rcd.ops.empty();
+    };
+    CHECK(!checkRcdDiscoverZeroWrite(S06ExecutionPolicy::FaithfulElfReplay));
+    CHECK(checkRcdDiscoverZeroWrite(S06ExecutionPolicy::SafeHardwareWrite));
 }
 
 } // namespace

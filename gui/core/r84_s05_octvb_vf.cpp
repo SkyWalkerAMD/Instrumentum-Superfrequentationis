@@ -228,6 +228,7 @@ S05IntelGen parseGenStr(const std::string &s) {
     if (s == "z790" || s == "adl" || s == "rpl" || s == "rkl") return S05IntelGen::AdlRplRkl;
     if (s == "arl") return S05IntelGen::ArrowLake;
     if (s == "nvl") return S05IntelGen::NovaLake;
+    if (s == "spr" || s == "spr-ws" || s == "hedt") return S05IntelGen::SprHedt;
     check(false, "Unknown S05 Intel generation");
     return S05IntelGen::AdlRplRkl;
 }
@@ -989,6 +990,157 @@ void decodeS05VfTracePoll(const Json &inputs, BoardPanelResult &result,
 } // namespace
 
 // ===========================================================================
+// 0. Read-Only Intel Host / Generation Detection (CPUID leaf 1 first)
+// ===========================================================================
+
+int s05DetectIntelHost(R8LowLevelBus &bus, S05HostInfo &out) {
+    out = S05HostInfo();
+    const int intelRc = r8RequireIntelCpu(bus);
+    if (intelRc != 0) return intelRc;
+
+    const CpuIdReply r1 = bus.cpuid(0u, 0x00000001u, 0u);
+    if (r1.error != 0 || r1.words[0] == 0u) {
+        // Unpopulated / legacy offline mock leaf 1: 0 PCI ops, preserve client default.
+        out.detected = false;
+        out.hasClientHostBridgeCapid0b = true;
+        out.platformTag = "unknown";
+        return 0;
+    }
+
+    const std::uint32_t eax = r1.words[0];
+    const std::uint32_t baseFam = (eax >> 8) & 0x0Fu;
+    const std::uint32_t extFam  = (eax >> 20) & 0xFFu;
+    const std::uint32_t baseMod = (eax >> 4) & 0x0Fu;
+    const std::uint32_t extMod  = (eax >> 16) & 0x0Fu;
+    const std::uint32_t family  = (baseFam == 0x0Fu) ? (baseFam + extFam) : baseFam;
+    const std::uint32_t model   = (baseFam == 0x06u || baseFam == 0x0Fu) ? ((extMod << 4) | baseMod) : baseMod;
+
+    out.cpuidLeaf1Eax = eax;
+    out.cpuFamily = static_cast<std::uint8_t>(family & 0xFFu);
+    out.cpuModel = static_cast<std::uint8_t>(model & 0xFFu);
+    out.cpuStepping = static_cast<std::uint8_t>(eax & 0x0Fu);
+
+    if (family == 0x06u) {
+        switch (model) {
+        case 0x8Fu:
+            out.detected = true;
+            out.detectedGen = S05IntelGen::SprHedt;
+            out.isServerHedt = true;
+            out.hasClientHostBridgeCapid0b = false;
+            out.platformTag = "spr-ws";
+            return 0;
+        case 0xCFu:
+            out.detected = true;
+            out.detectedGen = S05IntelGen::SprHedt;
+            out.isServerHedt = true;
+            out.hasClientHostBridgeCapid0b = false;
+            out.platformTag = "emr";
+            return 0;
+        case 0xADu:
+        case 0xAEu:
+            out.detected = true;
+            out.detectedGen = S05IntelGen::SprHedt;
+            out.isServerHedt = true;
+            out.hasClientHostBridgeCapid0b = false;
+            out.platformTag = "gnr-sp";
+            return 0;
+        case 0xD7u:
+            out.detected = true;
+            out.detectedGen = S05IntelGen::NovaLake;
+            out.isServerHedt = false;
+            out.hasClientHostBridgeCapid0b = true;
+            out.platformTag = "nvl";
+            return 0;
+        case 0xC5u:
+        case 0xC6u:
+        case 0xB5u:
+            out.detected = true;
+            out.detectedGen = S05IntelGen::ArrowLake;
+            out.isServerHedt = false;
+            out.hasClientHostBridgeCapid0b = true;
+            out.platformTag = "arl";
+            return 0;
+        case 0x97u:
+        case 0x9Au:
+        case 0xBEu:
+            out.detected = true;
+            out.detectedGen = S05IntelGen::AdlRplRkl;
+            out.isServerHedt = false;
+            out.hasClientHostBridgeCapid0b = true;
+            out.platformTag = "adl";
+            return 0;
+        case 0xB7u:
+        case 0xBAu:
+        case 0xBFu:
+            out.detected = true;
+            out.detectedGen = S05IntelGen::AdlRplRkl;
+            out.isServerHedt = false;
+            out.hasClientHostBridgeCapid0b = true;
+            out.platformTag = "rpl";
+            return 0;
+        case 0xA7u:
+            out.detected = true;
+            out.detectedGen = S05IntelGen::AdlRplRkl;
+            out.isServerHedt = false;
+            out.hasClientHostBridgeCapid0b = true;
+            out.platformTag = "rkl";
+            return 0;
+        case 0xA5u:
+        case 0x9Eu:
+            out.detected = true;
+            out.detectedGen = S05IntelGen::LegacyCml;
+            out.isServerHedt = false;
+            out.hasClientHostBridgeCapid0b = true;
+            out.platformTag = "cml";
+            return 0;
+        default:
+            break;
+        }
+    }
+
+    // Fallback ONLY on unrecognized CPUID model: single PCI 00:00.0+0x00 VID/DID check.
+    std::uint32_t vidDid = 0u;
+    if (bus.pciRead(0u, 0u, 0u, 0x00u, 4, vidDid) == 0 && (vidDid & 0xffffu) == 0x8086u) {
+        const std::uint16_t did = static_cast<std::uint16_t>((vidDid >> 16) & 0xffffu);
+        out.hostBridgeDid = did;
+        if (did >= 0x09a0u && did <= 0x09b0u) {
+            out.detected = true;
+            out.detectedGen = S05IntelGen::SprHedt;
+            out.isServerHedt = true;
+            out.hasClientHostBridgeCapid0b = false;
+            out.platformTag = "spr-hedt";
+            return 0;
+        }
+        if (did >= 0xD700u && did <= 0xD740u) {
+            out.detected = true;
+            out.detectedGen = S05IntelGen::NovaLake;
+            out.isServerHedt = false;
+            out.hasClientHostBridgeCapid0b = true;
+            out.platformTag = "nvl";
+            return 0;
+        }
+        if (did >= 0x7D00u && did <= 0x7FFFu) {
+            out.detected = true;
+            out.detectedGen = S05IntelGen::ArrowLake;
+            out.isServerHedt = false;
+            out.hasClientHostBridgeCapid0b = true;
+            out.platformTag = "arl";
+            return 0;
+        }
+    }
+
+    // Future / NVL silicon not matching known pre-NVL Family 6 models:
+    if (family > 0x06u || (family == 0x06u && model > 0xCFu && model != 0xDDu)) {
+        out.detected = true;
+        out.detectedGen = S05IntelGen::NovaLake;
+        out.isServerHedt = false;
+        out.hasClientHostBridgeCapid0b = true;
+        out.platformTag = "nvl";
+    }
+    return 0;
+}
+
+// ===========================================================================
 // 1. Bounded OC Mailbox (MSR 0x150), PCode Mailbox (0x607/0x608) & Telemetry
 // ===========================================================================
 
@@ -1440,6 +1592,9 @@ S05LaunchDecision s05EvaluateOctvbLaunch(S05IntelGen gen, bool octvbSupported, b
     case S05IntelGen::LegacyCml:
         d.primaryWindow = "octvb";
         break;
+    case S05IntelGen::SprHedt:
+        d.primaryWindow = "octvb3";
+        break;
     }
     return d;
 }
@@ -1564,7 +1719,7 @@ OctvbBoostPlan s05ComputeOctvbBoost(S05IntelGen gen,
                                     const std::vector<double> &granularMinusCents,
                                     const OctvbBoostRequest &req) {
     OctvbBoostPlan plan;
-    if (gen == S05IntelGen::LegacyCml) {
+    if (gen == S05IntelGen::LegacyCml || gen == S05IntelGen::SprHedt) {
         plan.error = -ENOTSUP;
         plan.dialogTitle = "Error";
         plan.dialogMessage = "OCTVB Boost Not Supported!";
@@ -2001,6 +2156,10 @@ int s05ReadOctvb(R8LowLevelBus &bus, S05IntelGen gen, int selectorIdx, int compu
         return 0;
     }
 
+    if (gen == S05IntelGen::SprHedt) {
+        return -ENOTSUP;
+    }
+
     // NovaLake (OCTVB_NVL)
     if (computeUnit < 0 || computeUnit > 1) return -EINVAL;
     if (selectorIdx == 0) {
@@ -2200,6 +2359,10 @@ int s05WriteOctvb(R8LowLevelBus &bus, S05IntelGen gen, int selectorIdx, int comp
         return 0;
     }
 
+    if (gen == S05IntelGen::SprHedt) {
+        return -ENOTSUP;
+    }
+
     // -----------------------------------------------------------------------
     // NovaLake (OCTVB_NVL::set_trl / set_percore)
     // -----------------------------------------------------------------------
@@ -2300,6 +2463,31 @@ int s05WriteOctvbArlGlobal2(R8LowLevelBus &bus, bool isTrl,
 // 5. VF Points, Target DieSense & Proposed VF Points Engine
 // ===========================================================================
 
+const char *s05OcmbStatusName(std::uint8_t status) {
+    switch (status) {
+    case 0x00u: return "SUCCESS";
+    case 0x01u: return "OC_LOCKED";
+    case 0x02u: return "INVALID_DOMAIN";
+    case 0x03u: return "MAX_RATIO_EXCEEDED";
+    case 0x04u: return "MAX_VOLTAGE_EXCEEDED";
+    case 0x05u: return "OC_NOT_SUPPORTED";
+    case 0x06u: return "ILLEGAL_VR_ADDRESS";
+    case 0x07u: return "INVALID_ICCMAX";
+    case 0x08u: return "OCVOLT_OVRD_DIS";
+    case 0x09u: return "INVALID_AVX_LEVEL";
+    case 0x0Au: return "RUNTIME_DDR_OC_DIS";
+    case 0x0Bu: return "INVALID_MC_REG_ID";
+    case 0x0Fu: return "SAGV_BUSY";
+    case 0x10u: return "INVALID_PARAMETER/SAGV_PT_IN_USE";
+    case 0x11u: return "VF_PT_INDEX_NOT_SUPPORT";
+    case 0x12u: return "EXCEED_MAX_VOLTAGE";
+    case 0x13u: return "BELOW_UVP";
+    case 0x14u: return "BELOW_MIN_VOLTAGE";
+    case 0x1Fu: return "UNRECOGNIZED_CMD";
+    default:    return "UNKNOWN";
+    }
+}
+
 OcGateStatus s05ReadOcGate(R8LowLevelBus &bus, std::uint32_t capid0B, S05ExecutionMode mode) {
     OcGateStatus st;
     std::string vendor;
@@ -2309,6 +2497,8 @@ OcGateStatus s05ReadOcGate(R8LowLevelBus &bus, std::uint32_t capid0B, S05Executi
         st.ocEnable = false;
         st.ocOptIn = false;
         st.ok = false;
+        st.capid0bValid = false;
+        st.ocEnableSource = "none";
         st.warningText = vendor.empty()
                              ? "Non-Intel host (-ENODEV) "
                              : ("Non-Intel host (" + vendor + ") (-ENODEV) ");
@@ -2326,7 +2516,11 @@ OcGateStatus s05ReadOcGate(R8LowLevelBus &bus, std::uint32_t capid0B, S05Executi
     }
 
     st.ocLock = (((raw194 >> 20) & 1u) != 0u);
+    st.ocBins = static_cast<std::uint8_t>((raw194 >> 17) & 7u);
     st.ocEnable = (((capid0B >> 29) & 1u) != 0u);
+    st.ocEnableSource = "capid0b";
+    st.capid0bValid = true;
+    st.ocmbCapsRaw = 0u;
 
     std::uint64_t raw195 = 0;
     (void)bus.msrRead(0u, kMsrOcOptIn, raw195);
@@ -2349,11 +2543,113 @@ OcGateStatus s05ReadOcGate(R8LowLevelBus &bus, std::uint32_t capid0B, S05Executi
     return st;
 }
 
+OcGateStatus s05ReadOcGateAuto(R8LowLevelBus &bus,
+                               bool hasExplicitCapid0B,
+                               std::uint32_t explicitCapid0B,
+                               S05ExecutionMode mode,
+                               const OcmbLimits &limits,
+                               std::uint32_t *capid0BUsedOut,
+                               int *pciReadErrorOut) {
+    if (capid0BUsedOut) *capid0BUsedOut = explicitCapid0B;
+    if (pciReadErrorOut) *pciReadErrorOut = 0;
+
+    std::string vendor;
+    const int intelRc = r8RequireIntelCpu(bus, &vendor);
+    if (intelRc != 0) {
+        OcGateStatus st;
+        st.ocLock = true;
+        st.ocEnable = false;
+        st.ocOptIn = false;
+        st.ok = false;
+        st.capid0bValid = false;
+        st.ocEnableSource = "none";
+        st.warningText = vendor.empty()
+                             ? "Non-Intel host (-ENODEV) "
+                             : ("Non-Intel host (" + vendor + ") (-ENODEV) ");
+        return st;
+    }
+
+    S05HostInfo host;
+    (void)s05DetectIntelHost(bus, host);
+
+    if (mode == S05ExecutionMode::SafeHardwareWrite &&
+        !hasExplicitCapid0B &&
+        !host.hasClientHostBridgeCapid0b) {
+        OcGateStatus st;
+        st.capid0bValid = false;
+        if (capid0BUsedOut) *capid0BUsedOut = 0u;
+
+        std::uint64_t raw194 = 0u;
+        const int rc194 = bus.msrRead(0u, kMsrFlexRatio, raw194);
+        if (rc194 != 0) {
+            st.ocLock = true;
+            st.ocEnable = false;
+            st.ocOptIn = false;
+            st.ok = false;
+            st.ocEnableSource = "none";
+            st.warningText = "OC Lock! OC Dis! OC OptIn Dis! ";
+            return st;
+        }
+
+        st.ocLock = (((raw194 >> 20) & 1u) != 0u);
+        st.ocBins = static_cast<std::uint8_t>((raw194 >> 17) & 7u);
+
+        // Server / HEDT (SPR-WS / EMR / GNR-SP): query OCMB 0x80000001 GET_OC_CAPABILITIES
+        // (bit 8 = Ratio OC enabled), falling back to MSR 0x194 OC_BINS > 0 only if OCMB fails.
+        const OcmbReply capRep = s05OcmbTransfer(bus, 0u, 0x80000001u, 0u, true, limits);
+        if (capRep.error == 0 && capRep.status == 0u) {
+            st.ocmbCapsRaw = capRep.dataLo;
+            st.ocEnable = (((capRep.dataLo >> 8) & 1u) != 0u);
+            st.ocEnableSource = "ocmb_0x01";
+        } else {
+            st.ocmbCapsRaw = 0u;
+            st.ocEnable = (st.ocBins > 0u);
+            st.ocEnableSource = "msr_194_bins";
+        }
+
+        std::uint64_t raw195 = 0u;
+        (void)bus.msrRead(0u, kMsrOcOptIn, raw195);
+        const bool optInSupported = (((raw195 >> 3) & 1u) != 0u);
+        const bool optInEnabled = (((raw195 >> 4) & 1u) != 0u);
+        st.ocOptIn = !optInSupported || optInEnabled;
+
+        st.ok = !st.ocLock && st.ocEnable && st.ocOptIn;
+        if (st.ocLock) st.warningText += "OC Lock! ";
+        if (!st.ocEnable) st.warningText += "OC Dis! ";
+        if (!st.ocOptIn) st.warningText += "OC OptIn Dis! ";
+        return st;
+    }
+
+    std::uint32_t capid0B = explicitCapid0B;
+    if (!hasExplicitCapid0B) {
+        const int prc = bus.pciRead(0u, 0u, 0u, 0xe8u, 4, capid0B);
+        if (pciReadErrorOut) *pciReadErrorOut = prc;
+        if (prc != 0) {
+            OcGateStatus st;
+            st.ocLock = true;
+            st.ocEnable = false;
+            st.ocOptIn = false;
+            st.ok = false;
+            st.capid0bValid = false;
+            st.ocEnableSource = "capid0b";
+            st.warningText = "OC Lock! OC Dis! OC OptIn Dis! ";
+            return st;
+        }
+    }
+    if (capid0BUsedOut) *capid0BUsedOut = capid0B;
+
+    OcGateStatus st = s05ReadOcGate(bus, capid0B, mode);
+    st.capid0bValid = hasExplicitCapid0B || host.hasClientHostBridgeCapid0b;
+    return st;
+}
+
 int s05ReadVfPoints(R8LowLevelBus &bus, S05IntelGen gen, int domain, int coreOrTile,
                     bool perCore, const std::vector<std::uint32_t> &nvlCoreIds,
                     std::vector<VfPointEntry> &out,
-                    S05ExecutionMode mode, const OcmbLimits &limits) {
+                    S05ExecutionMode mode, const OcmbLimits &limits,
+                    VfPointsReadDiag *diag) {
     out.clear();
+    if (diag) *diag = VfPointsReadDiag();
     if (domain < 0 || domain > 31) return -EINVAL;
     const int intelRc = r8RequireIntelCpu(bus);
     if (intelRc != 0) return intelRc;
@@ -2391,7 +2687,14 @@ int s05ReadVfPoints(R8LowLevelBus &bus, S05IntelGen gen, int domain, int coreOrT
                                         (cid << 13) | (domField << 8);
             const OcmbReply rep = s05OcmbTransfer(bus, 0u, cmdHi, 0u, true, limits);
             if (rep.error != 0) return rep.error;
-            if (rep.status != 0u) break;
+            if (rep.status != 0u) {
+                if (diag) {
+                    diag->stopOcmbStatus = rep.status;
+                    diag->stopPointIndex = pt;
+                    diag->vfCurveSupported = !out.empty();
+                }
+                break;
+            }
             VfPointEntry e;
             e.pointIndex = pt;
             e.ratio = static_cast<int>(rep.dataLo & 0xffu);
@@ -2402,7 +2705,7 @@ int s05ReadVfPoints(R8LowLevelBus &bus, S05IntelGen gen, int domain, int coreOrT
         return 0;
     }
 
-    // LegacyCml / AdlRplRkl / ArrowLake (1-based pt = 1..15)
+    // LegacyCml / AdlRplRkl / ArrowLake / SprHedt (1-based pt = 1..15)
     unsigned cpu = 0u;
     if (perCore) {
         if (coreOrTile < 0) return -EINVAL;
@@ -2417,7 +2720,28 @@ int s05ReadVfPoints(R8LowLevelBus &bus, S05IntelGen gen, int domain, int coreOrT
                                     ((static_cast<std::uint32_t>(domain) & 0xffu) << 8);
         const OcmbReply rep = s05OcmbTransfer(bus, cpu, cmdHi, 0u, true, limits);
         if (rep.error != 0) return rep.error;
-        if (rep.status != 0u) break;
+        if (rep.status != 0u) {
+            if (diag) {
+                diag->stopOcmbStatus = rep.status;
+                diag->stopPointIndex = pt;
+                diag->vfCurveSupported = !out.empty();
+                if (out.empty() && (rep.status == 0x05u || rep.status == 0x1fu)) {
+                    const std::uint32_t domCmd = 0x80000010u |
+                                                 ((static_cast<std::uint32_t>(domain) & 0xffu) << 8);
+                    const OcmbReply domRep = s05OcmbTransfer(bus, cpu, domCmd, 0u, true, limits);
+                    if (domRep.error == 0 && domRep.status == 0u) {
+                        diag->hasDomainTargetFallback = true;
+                        diag->domainTargetRawLo32 = domRep.dataLo;
+                        diag->domainTargetRatio = static_cast<int>(domRep.dataLo & 0xffu);
+                        diag->domainTargetOverrideMode = (((domRep.dataLo >> 20) & 1u) != 0u);
+                        const std::uint32_t vid12 = (domRep.dataLo >> 8) & 0xfffu;
+                        diag->domainTargetVoltMv = static_cast<int>(
+                            std::llround(static_cast<double>(vid12) * 0.9766129));
+                    }
+                }
+            }
+            break;
+        }
         VfPointEntry e;
         e.pointIndex = pt;
         e.ratio = static_cast<int>(rep.dataLo & 0xffu);

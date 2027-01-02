@@ -564,6 +564,22 @@ bool isZen5PlatformContext(const core::R8AmdPlatformContext &ctx) {
     return ctx.familyType == 0x1Au;
 }
 
+bool requireAmdLiveHost(const core::R9LiveTransportBundle &transports,
+                        const QString &opLabel,
+                        QString &errorMsgOut) {
+    errorMsgOut.clear();
+    std::string cpuVendor;
+    const int rc = core::r9RequireAmdLiveHost(transports, &cpuVendor);
+    if (rc != 0) {
+        const QString vendorText =
+            QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor);
+        errorMsgOut = QStringLiteral("AMD-only %1 refused (-ENODEV) on non-AMD host (%2).")
+                          .arg(opLabel, vendorText);
+        return false;
+    }
+    return true;
+}
+
 } // namespace
 
 // ============================================================================
@@ -830,7 +846,7 @@ QWidget *R9D06AmdOcPanel::buildDetectTab() {
 
     detectCcxCountSpin_ = new QSpinBox(ctxBox);
     detectCcxCountSpin_->setObjectName(QStringLiteral("r9D06DetectCcxCountSpin"));
-    detectCcxCountSpin_->setRange(1, 16);
+    detectCcxCountSpin_->setRange(0, 16);
     detectCcxCountSpin_->setValue(2);
 
     detectBrandEdit_ = new QLineEdit(ctxBox);
@@ -938,12 +954,16 @@ bool R9D06AmdOcPanel::probePlatformLive() {
         if (readLinuxCpuTopology(sysCpuRoot, osLogical, osPhysical) && osLogical > 0u) {
             detected.logicalCpus = osLogical;
             detected.physicalCores = (osPhysical > 0u) ? osPhysical : osLogical;
-            const bool eightCoreCcx = detected.isGranite || detected.isRaphael || detected.isShimada ||
-                                      detected.isStrixHalo || detected.isGpt || detected.isPhoenix ||
-                                      detected.familyType >= 0x19u;
-            detected.ccxCount = eightCoreCcx
-                ? std::max(1u, (detected.physicalCores + 7u) / 8u)
-                : std::max(1u, (detected.physicalCores + 3u) / 4u);
+            if (detected.isAmd) {
+                const bool eightCoreCcx = detected.isGranite || detected.isRaphael || detected.isShimada ||
+                                          detected.isStrixHalo || detected.isGpt || detected.isPhoenix ||
+                                          detected.familyType >= 0x19u;
+                detected.ccxCount = eightCoreCcx
+                    ? std::max(1u, (detected.physicalCores + 7u) / 8u)
+                    : std::max(1u, (detected.physicalCores + 3u) / 4u);
+            } else {
+                detected.ccxCount = 0u;
+            }
         }
     }
     // Preserve CPUID-detected logicalCpus/physicalCores/ccxCount/cpuBrand/isGranite/isShimada/isDualX3d;
@@ -1140,6 +1160,11 @@ QWidget *R9D06AmdOcPanel::buildStrixPmTab() {
 bool R9D06AmdOcPanel::readStrixHaloPmLive() {
     if (!ctx_.transports.hasLowLevel()) {
         setStatus(QStringLiteral("Live Strix Halo PM read unavailable: no low-level bus attached."), -ENODEV);
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("Strix Halo PM live read"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     std::uint64_t physBase = 0;
@@ -1678,6 +1703,11 @@ bool R9D06AmdOcPanel::applyCpuFuncLimits() {
                       QStringLiteral("Write selected PPT/TDC/EDC/THM/Fmax/Scalar limits via AMD SMU?"))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("Per-CCX OC limits"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     const core::CpuFunctionsStatus st = core::applyPerCcxOcLimits(platformCtx_, req, activeSmu());
     if (st.error != 0) {
         setStatus(QStringLiteral("OC limits write failed (errno=%1) %2").arg(st.error).arg(QString::fromStdString(st.dialogBody)), st.error);
@@ -1695,6 +1725,11 @@ bool R9D06AmdOcPanel::applyCpuFuncOcEnable3() {
     syncPlatformContextFromUi();
     if (!confirmWrite(QStringLiteral("Apply OC Enable3 (Disable/Exit OC)"),
                       QStringLiteral("Dispatch platform OC Enable3 mailbox command via AMD SMU?"))) {
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("OC Enable3"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     const core::CpuFunctionsStatus st = core::applyPerCcxOcEnable3(platformCtx_, activeSmu());
@@ -1722,6 +1757,11 @@ bool R9D06AmdOcPanel::readCpuFuncImaxWarn() {
     if (!parseHexU64Strict(cfImaxVrmTypeEdit_->text(), vrmType, 0xffffu) ||
         !parseHexU64Strict(cfImaxAddrEdit_->text(), addr, 0xffu)) {
         setStatus(QStringLiteral("Invalid hex VRM type or address for IMax warn read."), -EINVAL);
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("VRM IMax warn read"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     lastImaxWarn_ = core::readPerCcxOcImaxRailWarn(
@@ -1790,6 +1830,11 @@ bool R9D06AmdOcPanel::applyCpuFuncTdcThm() {
                       QStringLiteral("Write %1 limit = %2 via AMD SMU?").arg(isThm ? QStringLiteral("THM") : QStringLiteral("TDC")).arg(val))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("AMD TDC/THM write"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     const core::CpuFunctionsStatus st = core::applyPerCcxOcTdcThm(platformCtx_, isThm, val, activeSmu());
     if (st.error != 0) {
         setStatus(QStringLiteral("TDC/THM write failed (errno=%1) %2").arg(st.error).arg(QString::fromStdString(st.dialogBody)), st.error);
@@ -1815,6 +1860,11 @@ bool R9D06AmdOcPanel::applyCpuFuncCurveOpt() {
                           .arg(val).arg(ccd).arg(coreIdx))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("Curve Optimizer"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     const core::CpuFunctionsStatus st =
         core::applyPerCcxOcCurveOpt(platformCtx_, perCore, ccd, coreIdx, val, activeSmu());
     if (st.error != 0) {
@@ -1832,6 +1882,11 @@ bool R9D06AmdOcPanel::applyCpuFuncFmax() {
                       QStringLiteral("Apply PBO Fmax offset +%1 MHz via SMU?").arg(offset))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("PBO Fmax offset"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     const core::CpuFunctionsStatus st = core::applyPerCcxOcFmax(platformCtx_, offset, activeSmu());
     if (st.error != 0) {
         setStatus(QStringLiteral("PBO Fmax write failed (errno=%1).").arg(st.error), st.error);
@@ -1845,6 +1900,11 @@ bool R9D06AmdOcPanel::toggleCpuFuncDynamicMem() {
     if (!confirmWrite(QStringLiteral("Toggle Dynamic Memory"),
                       QStringLiteral("Toggle AMD dynamic memory state to %1?")
                           .arg(dynamicMemState_ ? QStringLiteral("OFF") : QStringLiteral("ON")))) {
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("Dynamic Memory toggle"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     const core::CpuFunctionsStatus st = core::toggleCpuFunctionsDynamicMem(dynamicMemState_, activeSmu());
@@ -1870,6 +1930,11 @@ bool R9D06AmdOcPanel::applyCpuFuncOneCoreValid() {
                           .arg(setVid ? QStringLiteral("yes") : QStringLiteral("no")).arg(vidMv))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("One Core Valid"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     const core::CpuFunctionsStatus st =
         core::applyOneCoreValid(ccd, ccx, coreIdx, freqMhz, setVid, vidMv, activeSmu());
     if (st.error != 0) {
@@ -1892,6 +1957,11 @@ bool R9D06AmdOcPanel::sendCpuFuncSmnMailbox() {
     if (!confirmWrite(QStringLiteral("Send SMN Mailbox Command"),
                       QStringLiteral("Issue SMN mailbox subpanel=%1 idx=%2 cmd='%3' arg=%4?")
                           .arg(subpanel).arg(comboIdx).arg(customCmd, formatHex(argVal, 8)))) {
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("SMN mailbox"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     const core::CpuFunctionsStatus st = core::applySmnMailbox(
@@ -1924,6 +1994,11 @@ bool R9D06AmdOcPanel::triggerCpuFuncHotkey() {
     const int mhz = cfHotkeyMhzSpin_->value();
     if (!confirmWrite(QStringLiteral("Trigger Frequency Hotkey"),
                       QStringLiteral("Apply hotkey %1 target frequency %2 MHz?").arg(cfHotkeyCombo_->currentText()).arg(mhz))) {
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("frequency hotkey"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     const core::CpuFunctionsStatus st = core::triggerAmdHotkey(hk, mhz, activeSmu(), executionMode());
@@ -1970,6 +2045,11 @@ bool R9D06AmdOcPanel::applyCpuFuncPerfBias() {
                       QStringLiteral("Write MSR sequence for Perf Bias '%1' across %2 logical CPUs?")
                           .arg(QString::fromLatin1(kPerfBiasChoices[idx].label))
                           .arg(platformCtx_.logicalCpus))) {
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("Perf Bias preset"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     const core::CpuFunctionsStatus st = core::applyPerfBiasPreset(
@@ -2033,6 +2113,11 @@ bool R9D06AmdOcPanel::applyCpuFuncSkewRatios() {
                           .arg(platformCtx_.ccxCount))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("quadrant skew ratios"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     const core::CpuFunctionsStatus st =
         core::applyQuadrantSkewRatios(quads, platformCtx_.ccxCount, activeSmu());
     if (st.error != 0) {
@@ -2060,6 +2145,11 @@ bool R9D06AmdOcPanel::applyCpuFuncCcxProfile() {
                       QStringLiteral("Write non-zero per-CCX frequencies via SMU?"))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("16-CCX profile"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     const core::CpuFunctionsStatus st = core::applyCcxProfile(ccxMhz, activeSmu(), executionMode());
     if (st.error != 0) {
         setStatus(QStringLiteral("CCX profile apply failed (errno=%1).").arg(st.error), st.error);
@@ -2076,6 +2166,11 @@ bool R9D06AmdOcPanel::readCpuFuncFchBclk() {
     syncPlatformContextFromUi();
     if (!ctx_.transports.hasLowLevel()) {
         setStatus(QStringLiteral("Cannot read FCH BCLK: no low-level bus attached."), -ENODEV);
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("FCH BCLK read"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     const int backend = cfBclkBackendCombo_->currentIndex();
@@ -2104,6 +2199,11 @@ bool R9D06AmdOcPanel::applyCpuFuncFchBclk() {
     if (!confirmWrite(QStringLiteral("Apply FCH BCLK"),
                       QStringLiteral("Program FCH BCLK backend %1 from %2 MHz to %3 MHz?")
                           .arg(backend).arg(current, 0, 'f', 2).arg(target, 0, 'f', 2))) {
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("FCH BCLK write"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     const core::CpuFunctionsStatus st = core::applyFchBclk(
@@ -2148,6 +2248,11 @@ bool R9D06AmdOcPanel::applyCpuFuncPState() {
                           .arg(platformCtx_.logicalCpus))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("AMD P-State MSR write"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     const core::CpuFunctionsStatus st = core::applyAmdPState(platformCtx_, cfg, *ctx_.transports.lowLevel);
     if (st.error != 0) {
         setStatus(QStringLiteral("P-State MSR write failed (errno=%1).").arg(st.error), st.error);
@@ -2177,6 +2282,11 @@ bool R9D06AmdOcPanel::applyCpuFuncSmuio() {
                       QStringLiteral("RMW PCI %1:%2.%3 offset %4 bits [%5..%6] = %7?")
                           .arg(b).arg(d).arg(f).arg(formatHex(regOff, 3))
                           .arg(bitPos).arg(bitPos + bitWidth - 1u).arg(valText))) {
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("SMUIO PCI bitfield write"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     const core::CpuFunctionsStatus st = core::applySmuioField(
@@ -2211,6 +2321,11 @@ bool R9D06AmdOcPanel::runCpuFuncSmbusOp() {
                               .arg(formatHex(addr, 2), formatHex(reg, 2), formatHex(val, 2)))) {
             return false;
         }
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("CPU SMBus op"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
     }
     core::R8SmbusI2cTransport *smb0 = nullptr;
     if (platformCtx_.isAmd) {
@@ -2257,6 +2372,11 @@ bool R9D06AmdOcPanel::applyCpuFuncAsusDram() {
     if (!confirmWrite(QStringLiteral("Apply Legacy ASUS DRAM Voltage"),
                       QStringLiteral("Write %1 mV (encoded %2) to rail %3?")
                           .arg(mv).arg(formatHex(encoded, 2), cfAsusDramRailCombo_->currentText()))) {
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("ASUS AMD DRAM voltage write"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     core::R8SmbusI2cTransport *smb0 = nullptr;
@@ -2397,6 +2517,11 @@ bool R9D06AmdOcPanel::readPercoreCppcLive() {
         setStatus(QStringLiteral("Live CPPC read unavailable: no low-level MSR bus attached."), -ENODEV);
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("per-core CPPC read"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     const unsigned cpu = static_cast<unsigned>(cppcCpuSpin_->value());
     core::PercoreCppcState st;
     const int rc = core::readPercoreCppc(cpu, *ctx_.transports.lowLevel, executionMode(), st);
@@ -2512,6 +2637,11 @@ bool R9D06AmdOcPanel::writePercoreCppcLive() {
     if (!confirmWrite(QStringLiteral("Write Per-Core CPPC MSR"),
                       QStringLiteral("Write MSR 0xC00102B3 on CPU %1 (%2)?")
                           .arg(cpu).arg(selectedFields.join(QStringLiteral(", "))))) {
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("per-core CPPC write"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     const int rc = core::writePercoreCppc(cpu, req, *ctx_.transports.lowLevel, executionMode());
@@ -2662,6 +2792,15 @@ bool R9D06AmdOcPanel::sampleClkStretchLive() {
         ? static_cast<unsigned>(stretchLiveIntervalSpin_->value()) : 15u;
     if (sampleCount == 0u || sampleCount > 100u || intervalMs > 500u) {
         setStatus(QStringLiteral("Invalid live clkstretch parameters (samples 1..100, interval_ms 0..500)."), -EINVAL);
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("live clock stretch sampling"), amdErr)) {
+        if (stretchDetector_.state() == core::ClkStretchDetector::State::Sampling) {
+            stretchDetector_.stop();
+            updateClkStretchUi();
+        }
+        setStatus(amdErr, -ENODEV);
         return false;
     }
 
@@ -2969,6 +3108,11 @@ bool R9D06AmdOcPanel::stepSlipGovernorLive() {
                           .arg(static_cast<double>(tempC), 0, 'f', 1))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("Slip governor step"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     bool linuxStub = false;
     const int rc = core::stepSlipGovernor(
         lastSlipProfile_, loadPct, tempC, activeSmu(), executionMode(), slipOcActive_, &linuxStub);
@@ -3120,6 +3264,11 @@ bool R9D06AmdOcPanel::evaluateByCoreLive() {
                           .arg(static_cast<double>(tele.packagePowerW), 0, 'f', 1).arg(tele.coreCount))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("By-Core governor step"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
 
     std::string logOut;
     const int rc = core::evaluateByCoreStep(coreRules, powerRules, tempRules, tele, byCoreState_, activeSmu(), logOut);
@@ -3196,6 +3345,11 @@ bool R9D06AmdOcPanel::stepXfrTempGuardLive() {
                           .arg(static_cast<double>(tempC), 0, 'f', 1))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("XFR temp guard"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     xfrState_.xfrLoopConnected = true;
     xfrState_.xfrLoop2Connected = true;
     const int rc = core::stepXfrTempGuard(tempC, xfrState_, activeSmu());
@@ -3248,6 +3402,11 @@ bool R9D06AmdOcPanel::closeXfrSimAction() {
     if (xfrState_.ocEnabled) {
         if (!confirmWrite(QStringLiteral("Close XFR Simulator"),
                           QStringLiteral("Disable OC mode via SMU and disconnect XFR loops?"))) {
+            return false;
+        }
+        QString amdErr;
+        if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("XFR Simulator OC disable"), amdErr)) {
+            setStatus(amdErr, -ENODEV);
             return false;
         }
         smuPtr = &activeSmu();
@@ -3405,6 +3564,11 @@ void R9D06AmdOcPanel::rebuildAmdVfCurvePlot() {
 bool R9D06AmdOcPanel::sampleAmdVfMsrLive() {
     if (!ctx_.transports.hasLowLevel()) {
         setStatus(QStringLiteral("Live MSR 0xC0010293 read unavailable: no low-level bus attached."), -ENODEV);
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("AMD V/F MSR read"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     syncPlatformContextFromUi();
@@ -3972,6 +4136,11 @@ bool R9D06AmdOcPanel::applyTr5FirstLive() {
                                useMb2 ? QStringLiteral("tr5_mb2") : QStringLiteral("tr5_mb")))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("TR5 First Apply"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
 
     if (useMb2) {
         core::R8Clock *clk = ctx_.transports.clock
@@ -4047,6 +4216,11 @@ bool R9D06AmdOcPanel::applyTr5SecondLive() {
                           .arg(useMb2 ? QStringLiteral("tr5_mb2") : QStringLiteral("tr5_mb")))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("TR5 Second Apply"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
 
     if (useMb2) {
         core::R8Clock *clk = ctx_.transports.clock
@@ -4116,6 +4290,11 @@ bool R9D06AmdOcPanel::applyTr5BclkLive() {
                           .arg(clk1, clk0, tr5ProbeD2Check_->isChecked() ? QStringLiteral("external 0xd2") : QStringLiteral("internal FCH")))) {
         return false;
     }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("TR5 BCLK"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
+        return false;
+    }
     syncPlatformContextFromUi();
     int fchErr = 0;
     core::R8SmbusI2cTransport *fchSmb = resolveTr5FchSmb(ctx_.transports, platformCtx_.isAmd, &fchErr);
@@ -4167,6 +4346,11 @@ bool R9D06AmdOcPanel::applyRwEcramWriteLive() {
     if (!confirmWrite(QStringLiteral("WRX90E Raw EC RAM Write"),
                       QStringLiteral("Write EC RAM bank=%1 offset=%2 value=%3?")
                           .arg(bankText, offText, valText))) {
+        return false;
+    }
+    QString amdErr;
+    if (!requireAmdLiveHost(ctx_.transports, QStringLiteral("WRX90E rw_ecram write"), amdErr)) {
+        setStatus(amdErr, -ENODEV);
         return false;
     }
     core::R8RwEcramController ctrl(*ctx_.transports.ec, gapsExecMode());

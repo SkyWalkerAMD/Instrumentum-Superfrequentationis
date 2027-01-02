@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "r9_d03_rw_debug_widget.h"
 
+#include "core/r8_route_actions.h"
+
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFile>
@@ -63,9 +65,14 @@ public:
     std::uint32_t lastOcmbEaxWritten = 0u;
     std::uint32_t lastBiosIfaceWritten = 0u;
     std::uint32_t lastBiosDataWritten = 0u;
+    unsigned lastBiosBus = 0u;
+    unsigned lastBiosDev = 0u;
+    unsigned lastBiosFn = 0u;
+    bool sprBiosMbKeepBusy = false;
 
     unsigned totalCalls = 0u;
     unsigned ioReadCalls = 0u;
+    unsigned pciReadCalls = 0u;
     unsigned msrReadCalls = 0u;
     unsigned cpuidCalls = 0u;
     unsigned hwCalls = 0u;
@@ -158,6 +165,7 @@ public:
                 std::uint16_t off, int width, std::uint32_t &out) override {
         ++totalCalls;
         ++hwCalls;
+        ++pciReadCalls;
         const auto it = pciRegs.find(pciKey(bus, dev, fn, off));
         out = (it != pciRegs.end()) ? it->second : 0u;
         if (width == 1) out &= 0xFFu;
@@ -180,12 +188,30 @@ public:
         writes.push_back(rec);
 
         // Emulate GNR-SP Punit PCIe BIOS Mailbox (0x190 data, 0x194 interface)
-        if (off == 0x190u) {
+        // and SPR PCU CR1 PCI BIOS Mailbox (0x8C data, 0x90 interface).
+        if (off == 0x190u || off == 0x8Cu) {
             lastBiosDataWritten = value;
+            lastBiosBus = bus;
+            lastBiosDev = dev;
+            lastBiosFn = fn;
         } else if (off == 0x194u) {
             lastBiosIfaceWritten = value;
+            lastBiosBus = bus;
+            lastBiosDev = dev;
+            lastBiosFn = fn;
             pciRegs[pciKey(bus, dev, fn, 0x194u)] = biosMbCompletion; // Clear RUN_BUSY
             pciRegs[pciKey(bus, dev, fn, 0x190u)] = biosMbRespData;
+        } else if (off == 0x90u) {
+            lastBiosIfaceWritten = value;
+            lastBiosBus = bus;
+            lastBiosDev = dev;
+            lastBiosFn = fn;
+            if (sprBiosMbKeepBusy) {
+                pciRegs[pciKey(bus, dev, fn, 0x90u)] = 0x80000000u | biosMbCompletion;
+            } else {
+                pciRegs[pciKey(bus, dev, fn, 0x90u)] = biosMbCompletion;
+                pciRegs[pciKey(bus, dev, fn, 0x8Cu)] = biosMbRespData;
+            }
         }
         return 0;
     }
@@ -298,8 +324,28 @@ public:
     int writeEcI2c(std::uint8_t, std::uint8_t, const std::uint8_t *, std::size_t) override { return -ENOSYS; }
 };
 
+class MockPciSysfsTransport final : public R8SysfsTransport {
+public:
+    std::vector<MockPciSysfsDevice> devices;
+    int listErr = 0;
+    unsigned listCalls = 0u;
+
+    int listPciDevices(std::vector<MockPciSysfsDevice> &out) override {
+        ++listCalls;
+        out.clear();
+        if (listErr != 0) return listErr;
+        out = devices;
+        return 0;
+    }
+
+    int writeSysfs(const std::string &, const std::string &) override {
+        return -EPERM;
+    }
+};
+
 R9PanelLiveContext makeMockContext(const std::shared_ptr<MockLowLevelBus> &bus,
-                                   const std::shared_ptr<MockEcTransport> &ec = std::shared_ptr<MockEcTransport>()) {
+                                   const std::shared_ptr<MockEcTransport> &ec = std::shared_ptr<MockEcTransport>(),
+                                   const std::shared_ptr<MockPciSysfsTransport> &pciSysfs = std::shared_ptr<MockPciSysfsTransport>()) {
     R9PanelLiveContext ctx;
     ctx.suppressDialogs = true;
     ctx.initialCpu = 0u;
@@ -308,6 +354,9 @@ R9PanelLiveContext makeMockContext(const std::shared_ptr<MockLowLevelBus> &bus,
     }
     if (ec) {
         ctx.transports.ec = ec;
+    }
+    if (pciSysfs) {
+        ctx.transports.pciSysfs = pciSysfs;
     }
     return ctx;
 }
@@ -733,6 +782,119 @@ private slots:
         QVERIFY(compLabel->text().contains("SUCCESS"));
     }
 
+    void biosMbSprPcuCr1DiscoveryReadWriteAndTimeout() {
+        // 1. Auto-discovery via pciSysfs (non-hardcoded bus 0x7F, ZERO ctor or combo-switch I/O!)
+        auto bus = std::make_shared<MockLowLevelBus>();
+        bus->mockIntelCpu = true;
+        bus->biosMbRespData = 0x13579BDFu;
+        bus->biosMbCompletion = 0x00u;
+
+        auto sysfs = std::make_shared<MockPciSysfsTransport>();
+        sysfs->devices.push_back(MockPciSysfsDevice("0000:7f:1e.1", "0x8086", "0x3259"));
+
+        R9D03RwDebugPanel panel(makeMockContext(bus, std::shared_ptr<MockEcTransport>(), sysfs));
+        QCOMPARE(bus->totalCalls, 0u);
+        QCOMPARE(sysfs->listCalls, 0u);
+
+        auto *trCombo = panel.findChild<QComboBox *>("r9D03BiosMbTransportCombo");
+        auto *cpuSpin = panel.findChild<QSpinBox *>("r9D03BiosMbCpuSpin");
+        auto *busEdit = panel.findChild<QLineEdit *>("r9D03BiosMbPunitBusEdit");
+        auto *devEdit = panel.findChild<QLineEdit *>("r9D03BiosMbPunitDevEdit");
+        auto *fnEdit = panel.findChild<QLineEdit *>("r9D03BiosMbPunitFnEdit");
+        auto *cmdEdit = panel.findChild<QLineEdit *>("r9D03BiosMbCmdEdit");
+        auto *p1Edit = panel.findChild<QLineEdit *>("r9D03BiosMbParam1Edit");
+        auto *p2Edit = panel.findChild<QLineEdit *>("r9D03BiosMbParam2Edit");
+        auto *dataEdit = panel.findChild<QLineEdit *>("r9D03BiosMbDataEdit");
+        auto *compLabel = panel.findChild<QLabel *>("r9D03BiosMbCompletionLabel");
+        auto *outEdit = panel.findChild<QPlainTextEdit *>("r9D03BiosMbOutput");
+        auto *readBtn = panel.findChild<QPushButton *>("r9D03BiosMbReadBtn");
+        auto *writeBtn = panel.findChild<QPushButton *>("r9D03BiosMbWriteBtn");
+
+        const int sprIdx = trCombo->findData(static_cast<int>(R84BiosMbTransport::SprPcuCr1Pci));
+        QVERIFY(sprIdx >= 0);
+        QCOMPARE(trCombo->itemText(sprIdx), QStringLiteral("SPR PCU CR1 PCI (0x90 / 0x8C)"));
+        trCombo->setCurrentIndex(sprIdx);
+
+        // Zero HW/sysfs I/O on combo selection; B:D:F edits enabled and Bus switched to "auto"
+        QCOMPARE(bus->totalCalls, 0u);
+        QCOMPARE(sysfs->listCalls, 0u);
+        QVERIFY(!cpuSpin->isEnabled());
+        QVERIFY(busEdit->isEnabled() && devEdit->isEnabled() && fnEdit->isEnabled());
+        QCOMPARE(busEdit->text(), QStringLiteral("auto"));
+
+        cmdEdit->setText("01");
+        p1Edit->setText("00");
+        p2Edit->setText("00");
+        readBtn->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(sysfs->listCalls, 1u);
+        QCOMPARE(bus->lastBiosBus, 0x7Fu);
+        QCOMPARE(bus->lastBiosDev, 30u);
+        QCOMPARE(bus->lastBiosFn, 1u);
+        QCOMPARE(busEdit->text(), QStringLiteral("7F"));
+        QCOMPARE(devEdit->text(), QStringLiteral("1E"));
+        QCOMPARE(fnEdit->text(), QStringLiteral("1"));
+        QCOMPARE(dataEdit->text(), QStringLiteral("13579BDF"));
+        QVERIFY(compLabel->text().contains("SUCCESS"));
+        QVERIFY(outEdit->toPlainText().contains("SPR PCU CR1 PCI 0x90/0x8C"));
+
+        // Explicit B:D:F override via writeBtn->click() (zero extra sysfs discovery calls!)
+        busEdit->setText("3F");
+        devEdit->setText("1E");
+        fnEdit->setText("1");
+        dataEdit->setText("00112233");
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+        writeBtn->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(sysfs->listCalls, 1u);
+        QCOMPARE(bus->lastBiosBus, 0x3Fu);
+        QCOMPARE(bus->lastBiosDataWritten, static_cast<std::uint32_t>(0x00112233u));
+
+        // 2. Fallback PCI scan (bus 0xFF when pciSysfs absent) + write confirm gate + timeout
+        auto fallbackBus = std::make_shared<MockLowLevelBus>();
+        fallbackBus->mockIntelCpu = true;
+        fallbackBus->biosMbCompletion = 0x06u; // LOCKED
+        fallbackBus->pciRegs[MockLowLevelBus::pciKey(0xFFu, 30u, 1u, 0x00u)] = 0x32598086u;
+
+        R9D03RwDebugPanel fbPanel(makeMockContext(fallbackBus));
+        auto *fbCombo = fbPanel.findChild<QComboBox *>("r9D03BiosMbTransportCombo");
+        auto *fbBusEdit = fbPanel.findChild<QLineEdit *>("r9D03BiosMbPunitBusEdit");
+        auto *fbCmdEdit = fbPanel.findChild<QLineEdit *>("r9D03BiosMbCmdEdit");
+        auto *fbDataEdit = fbPanel.findChild<QLineEdit *>("r9D03BiosMbDataEdit");
+        auto *fbCompLabel = fbPanel.findChild<QLabel *>("r9D03BiosMbCompletionLabel");
+        fbCombo->setCurrentIndex(fbCombo->findData(static_cast<int>(R84BiosMbTransport::SprPcuCr1Pci)));
+        fbBusEdit->setText(""); // empty triggers auto-discovery too!
+        fbCmdEdit->setText("37");
+        fbDataEdit->setText("A5A50001");
+
+        // Confirm cancel -> ZERO cpuid or PCI discovery I/O
+        fbPanel.setConfirmHook([](const QString &, const QString &) { return false; });
+        QCOMPARE(fbPanel.executeBiosMbWrite(), -ECANCELED);
+        QCOMPARE(fallbackBus->totalCalls, 0u);
+
+        // Confirm accept -> auto-discovers 0xFF:1E.1 and writes 0x8C/0x90
+        fbPanel.setConfirmHook([](const QString &, const QString &) { return true; });
+        QCOMPARE(fbPanel.executeBiosMbWrite(), 0);
+        QCOMPARE(fallbackBus->lastBiosBus, 0xFFu);
+        QCOMPARE(fallbackBus->lastBiosDataWritten, static_cast<std::uint32_t>(0xA5A50001u));
+        QCOMPARE(fbBusEdit->text(), QStringLiteral("FF"));
+        QVERIFY(fbCompLabel->text().contains("LOCKED"));
+
+        // Timeout on stuck RUN_BUSY -> -ETIMEDOUT
+        fallbackBus->sprBiosMbKeepBusy = true;
+        QCOMPARE(fbPanel.executeBiosMbRead(false), -ETIMEDOUT);
+
+        // 3. Absent 8086:3259 -> -ENODEV on both read and write
+        auto emptyBus = std::make_shared<MockLowLevelBus>();
+        emptyBus->mockIntelCpu = true;
+        R9D03RwDebugPanel absentPanel(makeMockContext(emptyBus));
+        auto *abCombo = absentPanel.findChild<QComboBox *>("r9D03BiosMbTransportCombo");
+        abCombo->setCurrentIndex(abCombo->findData(static_cast<int>(R84BiosMbTransport::SprPcuCr1Pci)));
+        QCOMPARE(absentPanel.executeBiosMbRead(false), -ENODEV);
+        absentPanel.setConfirmHook([](const QString &, const QString &) { return true; });
+        QCOMPARE(absentPanel.executeBiosMbWrite(), -ENODEV);
+    }
+
     void offlineCaptureDecodeAllEightToolsAndErrors() {
         // Strictly detached panel (no live bus or EC!)
         R9PanelLiveContext detachedCtx;
@@ -774,6 +936,21 @@ private slots:
             const int rc = panel.loadOfflineCaptureJson(QString::fromUtf8(kCaptures[i]), &err);
             QVERIFY2(rc == 0, qPrintable(err));
             QVERIFY(panel.captureResultTable()->rowCount() >= 1);
+        }
+
+        // SPR PCU CR1 offline capture (is_spr: true -> PCI 0x8C/0x90)
+        {
+            QString err;
+            const int rc = panel.loadOfflineCaptureJson(
+                QStringLiteral("{\"schema\":1,\"board\":\"global\",\"action\":\"r84-s01-rw-biosmb\","
+                               "\"inputs\":{\"is_spr\":true,\"cmd_hex\":\"01\",\"param1_hex\":\"0\","
+                               "\"param2_hex\":\"0\",\"completion_code\":0,\"response_data_hex\":\"13572468\"}}"),
+                &err);
+            QVERIFY2(rc == 0, qPrintable(err));
+            QVERIFY(panel.captureResultTable()->rowCount() >= 3);
+            QCOMPARE(panel.captureResultTable()->item(0, 2)->text(), QStringLiteral("Completion Code 0x0: SUCCESS"));
+            QCOMPARE(panel.captureResultTable()->item(1, 2)->text(), QStringLiteral("13572468"));
+            QCOMPARE(panel.captureResultTable()->item(2, 2)->text(), QStringLiteral("false"));
         }
 
         // File-backed load via QTemporaryDir
@@ -889,10 +1066,13 @@ private slots:
         biosP2Edit->setText("00");
         biosDataEdit->setText("CAFEBABE");
 
-        for (int tr = 0; tr < 2; ++tr) {
-            const R84BiosMbTransport mode = (tr == 0)
-                ? R84BiosMbTransport::Msr607_608
-                : R84BiosMbTransport::GnrSpPunitPcie;
+        const R84BiosMbTransport kAllTransports[3] = {
+            R84BiosMbTransport::Msr607_608,
+            R84BiosMbTransport::GnrSpPunitPcie,
+            R84BiosMbTransport::SprPcuCr1Pci
+        };
+        for (int tr = 0; tr < 3; ++tr) {
+            const R84BiosMbTransport mode = kAllTransports[tr];
             trCombo->setCurrentIndex(trCombo->findData(static_cast<int>(mode)));
             QCOMPARE(panel.executeBiosMbRead(false), -ENODEV);
             QVERIFY(biosCompLabel->text().contains("ENODEV"));

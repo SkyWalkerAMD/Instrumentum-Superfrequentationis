@@ -82,7 +82,8 @@ public:
     }
     int msrRead(unsigned, std::uint32_t, std::uint64_t &out) override { out = 0u; return -ENOTSUP; }
     int msrWrite(unsigned, std::uint32_t, std::uint64_t) override { return -ENOTSUP; }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) override {
+        if (onCpuid) return onCpuid(cpu, leaf, subleaf);
         CpuIdReply r; r.error = -ENOTSUP; return r;
     }
     R8Clock &clock() override { return clock_; }
@@ -94,6 +95,7 @@ public:
     std::vector<std::uint16_t> ioReadLog;
     std::vector<std::pair<std::uint16_t, std::uint32_t>> ioWriteLog;
     std::function<void(std::uint16_t, std::uint32_t)> onIoWrite;
+    std::function<CpuIdReply(unsigned, std::uint32_t, std::uint32_t)> onCpuid;
 };
 
 class MockEcTransport final : public R8EcTransport {
@@ -363,6 +365,7 @@ public:
     int readHwmReg(std::uint8_t bank, std::uint8_t reg, std::uint8_t &out) override {
         const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(bank) << 8u) | reg);
         hwmReadLog.push_back(k);
+        if (onHwmRead) onHwmRead(bank, reg);
         out = hwm[k];
         return 0;
     }
@@ -370,6 +373,7 @@ public:
         const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(bank) << 8u) | reg);
         hwmWriteLog.push_back(std::make_pair(k, val));
         hwm[k] = val;
+        if (onHwmWrite) onHwmWrite(bank, reg, val);
         return 0;
     }
     std::uint16_t smbBase() const override { return smbBaseVal; }
@@ -419,6 +423,8 @@ public:
     std::map<std::uint16_t, std::uint8_t> hwm;
     std::vector<std::uint16_t> hwmReadLog;
     std::vector<std::pair<std::uint16_t, std::uint8_t>> hwmWriteLog;
+    std::function<void(std::uint8_t, std::uint8_t)> onHwmRead;
+    std::function<void(std::uint8_t, std::uint8_t, std::uint8_t)> onHwmWrite;
     std::map<std::uint8_t, std::uint8_t> smbCfg;
     std::map<std::uint8_t, std::uint8_t> smbBytes;
     std::map<std::uint8_t, std::uint16_t> smbWords;
@@ -1600,10 +1606,12 @@ void testGroupANctSioPeciSbRmi() {
         assert(lowPeci.enableVirtualTemp() == 0 && (sio.hwm[0x0704u] & 0x80u) != 0u);
         int tempC = 0;
         assert(lowPeci.getTempC(0x30u, tempC) == 0 && tempC == 92);
+        assert(clk.now_ == 5000u); // R16: mandatory 5 ms settling delay on getTempC!
         // Verify Unicorn ELF vector Bank 7 0x31=0xC0, 0x32=0xF3 -> 0xF3C0 (-49 C) -> 51 C (clean PECI 10.6).
         sio.hwm[0x0731u] = 0xC0u;
         sio.hwm[0x0732u] = 0xF3u;
         assert(lowPeci.getTempC(0x30u, tempC) == 0 && tempC == 51);
+        assert(clk.now_ == 10000u);
         std::uint8_t fcsByte = 0u;
         assert(lowPeci.readFcsStatus(fcsByte) == 0 && fcsByte == 0x80u);
 
@@ -1618,7 +1626,7 @@ void testGroupANctSioPeciSbRmi() {
         assert(sio.hwm[0x0707u] == 9u);   // RD_LEN clamped <= 9
         assert(sio.hwm[0x070Bu] == 0x09u); // WrData[0] = ((0x10 >> 1) & 0x7e) | 1
         assert(sio.hwm[0x0701u] == 0x86u); // trigger
-        assert(clk.now_ == 86000u);        // 5 ms + 9 * 9 ms virtual delay
+        assert(clk.now_ == 96000u);        // 2x 5 ms getTempC + 5 ms + 9 * 9 ms customRead virtual delay
         // D-05: Bank 7 0x08 (cmd) written AFTER payload 0x0B..0x0D and immediately BEFORE 0x01=0x86!
         assert(sio.hwmWriteLog.size() == 8u);
         assert(sio.hwmWriteLog[5].first == 0x070Du); // last payload byte
@@ -1628,7 +1636,7 @@ void testGroupANctSioPeciSbRmi() {
         sio.hwmWriteLog.clear();
         const R84PeciReply lowWr = lowPeci.customWrite(0x30u, 0xA5u, std::vector<std::uint8_t>(16u, 0x20u));
         assert(lowWr.error == 0 && lowWr.fcsStatus == 0x80u && sio.hwm[0x0706u] == 14u); // WR_LEN clamped <= 14
-        assert(clk.now_ == 91000u); // D05-02: mandatory 5000 us delay before 0x2A read!
+        assert(clk.now_ == 101000u); // D05-02: mandatory 5000 us delay before 0x2A read!
         assert(sio.hwmWriteLog.size() == 17u);
         assert(sio.hwmWriteLog[14].first == 0x0716u); // 12th payload byte
         assert(sio.hwmWriteLog[15].first == 0x0708u && sio.hwmWriteLog[15].second == 0xA5u);
@@ -1638,9 +1646,126 @@ void testGroupANctSioPeciSbRmi() {
         const R84PeciReply expWr = lowPeci.customWriteWithLengths(0x30u, 0xA5u, {0x00u, 0x11u, 0x22u}, 4, 2u);
         assert(expWr.error == 0 && expWr.shotsExecuted == 1u);
         assert(sio.hwm[0x0706u] == 4u && sio.hwm[0x0707u] == 2u);
-        assert(clk.now_ == 96000u);
+        assert(clk.now_ == 106000u);
         const R84PeciReply expRd = lowPeci.customReadWithWrLen(0x30u, 0xA1u, {0x00u, 0x11u}, 6, 5u);
         assert(expRd.error == 0 && sio.hwm[0x0706u] == 6u && sio.hwm[0x0707u] == 5u);
+
+        // R16 PECI busy-poll, getTempC sentinels, getDib & CC/FCS validation:
+        {
+            assert(std::string(R84PeciController::decodeCompletionCode(0x00u)) == "No Response / Unimplemented");
+            assert(R84PeciController::completionCodeToErrno(0x40u) == 0);
+            assert(R84PeciController::completionCodeToErrno(0x00u) == -ENODEV);
+            assert(R84PeciController::completionCodeToErrno(0x80u) == -ETIMEDOUT);
+            assert(R84PeciController::completionCodeToErrno(0x81u) == -ETIMEDOUT);
+            assert(R84PeciController::completionCodeToErrno(0x82u) == -EAGAIN);
+            assert(R84PeciController::completionCodeToErrno(0x90u) == -EINVAL);
+            assert(R84PeciController::completionCodeToErrno(0x91u) == -EIO);
+            assert(!R84PeciController::hasFcsError(0x00u));
+            assert(!R84PeciController::hasFcsError(0x80u));
+            assert(R84PeciController::hasFcsError(0x01u));
+            assert(R84PeciController::hasFcsError(0x02u));
+            assert(R84PeciController::hasFcsError(0x10u));
+
+            MockSioTransport liveSio;
+            MockEcTransport liveEc;
+            MockClock liveClk;
+            unsigned busyPollsLeft = 0u;
+            bool allowSelfClear = true;
+            liveSio.hwm[0x0701u] = 0x84u; // Real Nuvoton idle: PECI enabled (0x80), GO clear (0x02=0)
+            liveSio.hwm[0x0709u] = 100u;  // TjMax = 100 C
+            liveSio.hwm[0x0725u] = 0x00u; // Zero FCS errors
+            liveSio.onHwmWrite = [&](std::uint8_t bank, std::uint8_t reg, std::uint8_t val) {
+                if (bank == 7u && reg == 0x01u && val == 0x86u) {
+                    busyPollsLeft = 2u; // Simulate 2 busy reads before GO bit self-clears 0x86 -> 0x84
+                }
+            };
+            liveSio.onHwmRead = [&](std::uint8_t bank, std::uint8_t reg) {
+                if (bank == 7u && reg == 0x01u && allowSelfClear && (liveSio.hwm[0x0701u] & 0x02u) != 0u) {
+                    if (busyPollsLeft > 0u) {
+                        --busyPollsLeft;
+                    } else {
+                        liveSio.hwm[0x0701u] = 0x84u;
+                    }
+                }
+            };
+
+            R84SioPeciTransport livePeci(liveSio, &liveEc, liveClk);
+            R84PeciController liveCtrl(livePeci, R84S02bMode::SafeHardwareWrite);
+
+            // Live W790 golden vector: 0x31=0x92, 0x32=0xF5 (0xF592 = -41.72 C -> 58 C), busy-poll succeeds!
+            liveSio.hwm[0x0731u] = 0x92u;
+            liveSio.hwm[0x0732u] = 0xF5u;
+            int liveTemp = 0;
+            assert(liveCtrl.getTempC(0x30u, liveTemp) == 0 && liveTemp == 58);
+            assert(liveClk.now_ >= 15000u); // 5ms initial + 2 busy polls * 5ms!
+
+            // getTempC fail-closed sentinels: 0x0000 -> -ENODEV (NEVER bogus 100 C!), 0xFFFF -> -ENODEV,
+            // 0x8000..0x8003 -> -EIO, tjMax==0 -> -ENODEV, FCS error -> -EIO.
+            liveSio.hwm[0x0731u] = 0x00u; liveSio.hwm[0x0732u] = 0x00u;
+            assert(liveCtrl.getTempC(0x30u, liveTemp) == -ENODEV);
+            liveSio.hwm[0x0731u] = 0xFFu; liveSio.hwm[0x0732u] = 0xFFu;
+            assert(liveCtrl.getTempC(0x30u, liveTemp) == -ENODEV);
+            for (std::uint8_t errLo = 0u; errLo <= 3u; ++errLo) {
+                liveSio.hwm[0x0731u] = errLo; liveSio.hwm[0x0732u] = 0x80u;
+                assert(liveCtrl.getTempC(0x30u, liveTemp) == -EIO);
+            }
+            liveSio.hwm[0x0731u] = 0x92u; liveSio.hwm[0x0732u] = 0xF5u;
+            liveSio.hwm[0x0709u] = 0u; // tjMax == 0
+            assert(liveCtrl.getTempC(0x30u, liveTemp) == -ENODEV);
+            liveSio.hwm[0x0709u] = 100u;
+            liveSio.hwm[0x0725u] = 0x02u; // BadRFCS
+            assert(liveCtrl.getTempC(0x30u, liveTemp) == -EIO);
+            liveSio.hwm[0x0725u] = 0x00u;
+
+            // getDib: SPR Rev 4.1 (CC=0x00, B7[0x2B]=0x00, B7[0x2C]=0x41 -> eax=0x00004100) -> rc=0!
+            liveSio.hwm[0x072Au] = 0x00u;
+            for (std::uint8_t r = 0x2Bu; r <= 0x32u; ++r) liveSio.hwm[0x0700u | r] = 0x00u;
+            liveSio.hwm[0x072Cu] = 0x41u;
+            const R84PeciReply sprDib = liveCtrl.getDib(0x30u);
+            assert(sprDib.error == 0 && sprDib.eax == 0x00004100u && sprDib.completionCode == 0x00u);
+
+            // getDib all-zero with CC=0x00 -> -ENODEV; with CC=0x80 -> -ETIMEDOUT; FCS error -> -EIO!
+            liveSio.hwm[0x072Cu] = 0x00u;
+            const R84PeciReply zeroDib = liveCtrl.getDib(0x30u);
+            assert(zeroDib.error == -ENODEV && zeroDib.eax == 0u && zeroDib.edx == 0u && zeroDib.completionCode == 0x00u);
+            liveSio.hwm[0x072Au] = 0x80u;
+            assert(liveCtrl.getDib(0x30u).error == -ETIMEDOUT);
+            liveSio.hwm[0x072Au] = 0x00u;
+            liveSio.hwm[0x072Cu] = 0x41u;
+            liveSio.hwm[0x0725u] = 0x02u; // BadRFCS
+            assert(liveCtrl.getDib(0x30u).error == -EIO);
+            liveSio.hwm[0x0725u] = 0x00u;
+
+            // customRead / customWrite CC error mapping (retains completionCode/eax/edx/fcsStatus!).
+            liveSio.hwm[0x072Bu] = 0x11u; liveSio.hwm[0x072Cu] = 0x22u;
+            const std::pair<std::uint8_t, int> ccCases[] = {
+                {0x00u, -ENODEV}, {0x80u, -ETIMEDOUT}, {0x81u, -ETIMEDOUT},
+                {0x82u, -EAGAIN}, {0x90u, -EINVAL}, {0x91u, -EIO}
+            };
+            for (std::size_t i = 0; i < sizeof(ccCases) / sizeof(ccCases[0]); ++i) {
+                liveSio.hwm[0x072Au] = ccCases[i].first;
+                const R84PeciReply rdFail = liveCtrl.customRead(0x30u, 0xA1u, {0x00u, 0x01u}, 5u);
+                assert(rdFail.error == ccCases[i].second && rdFail.completionCode == ccCases[i].first &&
+                       rdFail.eax == 0x00002211u && rdFail.shotsExecuted == 1u);
+                const R84PeciReply wrFail = liveCtrl.customWrite(0x30u, 0xA5u, {0x00u, 0x01u});
+                assert(wrFail.error == ccCases[i].second && wrFail.completionCode == ccCases[i].first &&
+                       wrFail.shotsExecuted == 1u);
+            }
+            liveSio.hwm[0x072Au] = 0x40u;
+            liveSio.hwm[0x0725u] = 0x01u; // BadWFCS
+            assert(liveCtrl.customRead(0x30u, 0xA1u, {0x00u, 0x01u}, 5u).error == -EIO);
+            assert(liveCtrl.customWrite(0x30u, 0xA5u, {0x00u, 0x01u}).error == -EIO);
+            liveSio.hwm[0x0725u] = 0x00u;
+
+            // Stuck busy bit (0x84 -> 0x86 never clears) -> -ETIMEDOUT!
+            allowSelfClear = false;
+            liveSio.hwm[0x0701u] = 0x84u;
+            liveSio.hwm[0x0731u] = 0x92u; liveSio.hwm[0x0732u] = 0xF5u;
+            assert(liveCtrl.getTempC(0x30u, liveTemp) == -ETIMEDOUT);
+            liveSio.hwm[0x0701u] = 0x84u;
+            const R84PeciReply rdTo = liveCtrl.customRead(0x30u, 0xA1u, {0x00u}, 5u);
+            assert(rdTo.error == -ETIMEDOUT && rdTo.shotsExecuted == 0u);
+        }
 
         CountingPeciTransport cnt;
         R84PeciController safePeci(cnt, R84S02bMode::SafeHardwareWrite);
@@ -1840,6 +1965,49 @@ void testGroupANctSioPeciSbRmi() {
         assert(sbCtrl.scanCpuid(0x78u, {{1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u}}, hits) == 0 && hits.size() == 1u);
         assert(sbCtrl.scanLoadReg(0x78u, {{1u, 2u, 3u, 4u, 5u, 6u}}, hits) == 0 && hits.size() == 1u);
         assert(sbCtrl.scanWriteReg2Step(0x78u, {{{1u, 2u, 3u}, {1u, 2u, 3u, 4u, 5u, 6u}}}, hits) == 0 && hits.size() == 1u);
+
+        // R16 AMD-only guard on R84SioSbRmiTransport: GenuineIntel -> -ENODEV with 0 IO ops;
+        // AuthenticAMD & HygonGenuine allowed!
+        {
+            MockLowLevelBus intelBus;
+            intelBus.onCpuid = [](unsigned, std::uint32_t leaf, std::uint32_t) -> CpuIdReply {
+                CpuIdReply r;
+                if (leaf == 0u) {
+                    r.words[0] = 1u;
+                    r.words[1] = 0x756E6547u; // "Genu"
+                    r.words[2] = 0x6C65746Eu; // "ntel"
+                    r.words[3] = 0x49656E69u; // "ineI"
+                }
+                return r;
+            };
+            MockSioTransport guardSio;
+            guardSio.cfg[0x0B66u] = 0x0Bu;
+            guardSio.cfg[0x0B67u] = 0x20u;
+            R84SioSbRmiTransport intelSb(intelBus, guardSio, lim);
+            std::uint8_t dummyB = 0u;
+            std::vector<std::uint8_t> dummyAddrs;
+            assert(intelSb.initialize() == -ENODEV);
+            assert(intelSb.toggleTsiAgents(3u) == -ENODEV);
+            assert(intelSb.readRegByte(0x78u, 0x01u, dummyB) == -ENODEV);
+            assert(intelSb.writeRegByte(0x78u, 0x01u, 0x55u) == -ENODEV);
+            assert(intelSb.mailboxCmd(0x78u, 0x31u, pay, R84S02bMode::SafeHardwareWrite).error == -ENODEV);
+            assert(intelSb.processCall(0x78u, 0x73u, {0x86u, 0u, 0u, 0u, 0u, 0u, 0u}).error == -ENODEV);
+            assert(intelSb.scanValidAddresses(dummyAddrs) == -ENODEV);
+            assert(intelBus.ioReadLog.empty() && intelBus.ioWriteLog.empty());
+
+            // HygonGenuine allowed
+            intelBus.onCpuid = [](unsigned, std::uint32_t leaf, std::uint32_t) -> CpuIdReply {
+                CpuIdReply r;
+                if (leaf == 0u) {
+                    r.words[0] = 1u;
+                    r.words[1] = 0x6F677948u; // "Hygo"
+                    r.words[2] = 0x656E6975u; // "uine"
+                    r.words[3] = 0x6E65476Eu; // "nGen"
+                }
+                return r;
+            };
+            assert(intelSb.initialize() == 0 && intelSb.smbBase() == 0x0B20u);
+        }
     }
 
     ++gTestsPassed;
@@ -1897,6 +2065,31 @@ void testGroupBClkGenAndFivr() {
     assert(nearEq(fsnap.domainNormalMv[0], 900.0) && nearEq(fsnap.domainNormalMv[4], 1100.0));
     assert(nearEq(fsnap.domainResetMv[0], 800.0) && nearEq(fsnap.domainResetMv[4], 900.0));
     assert(nearEq(fsnap.adcMv[0], 750.0) && nearEq(fsnap.adcMv[12], 750.0 + 12.0 * 31.25));
+
+    // R16 FIVR Bank-3 0xFFFF sentinel: all 13 ADC pairs == 0xFFFF -> -ENODEV with ZERO writes to EC[1,0x37]!
+    {
+        MockEcTransport floatEc;
+        floatEc.ram[(1u << 8u) | 0x37u] = 0x00u;
+        for (std::size_t i = 0; i < adcs.size(); ++i) {
+            floatEc.ram[static_cast<std::uint16_t>((3u << 8u) | adcs[i].hiReg)] = 0xFFu;
+            floatEc.ram[static_cast<std::uint16_t>((3u << 8u) | adcs[i].loReg)] = 0xFFu;
+        }
+        floatEc.writeLog.clear();
+        R84FivrVTargetsController floatFivr(floatEc);
+        const R84FivrSnapshot unpopSnap = floatFivr.refresh();
+        assert(unpopSnap.error == -ENODEV);
+        assert(floatEc.writeLog.empty()); // STRICT: ZERO writes to EC[1, 0x37]!
+        assert(floatEc.ram[(1u << 8u) | 0x37u] == 0x00u);
+
+        assert(floatFivr.applyDomainTarget(R84FivrDomain::Core, 1000.0, false) == -ENODEV);
+        assert(floatEc.writeLog.empty()); // STRICT: ZERO EC writes on applyDomainTarget too!
+
+        // Partial 0xFFFF (12 floating, 1 populated) -> still succeeds!
+        floatEc.ram[static_cast<std::uint16_t>((3u << 8u) | adcs[0].hiReg)] = 0x50u;
+        floatEc.ram[static_cast<std::uint16_t>((3u << 8u) | adcs[0].loReg)] = 0x00u;
+        assert(floatFivr.refresh().error == 0);
+        assert(floatFivr.applyDomainTarget(R84FivrDomain::Core, 1000.0, false) == 0);
+    }
 
     // Defect #1 regression: huge finite / NaN / +Inf inputs MUST NOT trigger float-cast-overflow UB.
     assert(R84FivrVTargetsController::encodeVoltageWord(1e30) == static_cast<std::uint16_t>(0x3FFu << 6u));

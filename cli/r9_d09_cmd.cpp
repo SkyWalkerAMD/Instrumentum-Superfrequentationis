@@ -76,6 +76,7 @@ const char *genName(S05IntelGen gen) {
     case S05IntelGen::AdlRplRkl: return "adl";
     case S05IntelGen::ArrowLake: return "arl";
     case S05IntelGen::NovaLake: return "nvl";
+    case S05IntelGen::SprHedt: return "spr";
     }
     return "adl";
 }
@@ -116,7 +117,11 @@ bool parseGenOption(const R9CliOptions &opts,
         out = S05IntelGen::NovaLake;
         return true;
     }
-    errorOut = "Invalid --gen value (expected cml, adl, rpl, rkl, z790, arl, or nvl): " + g;
+    if (g == "spr" || g == "spr-ws" || g == "hedt") {
+        out = S05IntelGen::SprHedt;
+        return true;
+    }
+    errorOut = "Invalid --gen value (expected cml, adl, rpl, rkl, z790, arl, nvl, spr, spr-ws, or hedt): " + g;
     return false;
 }
 
@@ -479,6 +484,10 @@ std::string serializeOcGateStatus(const OcGateStatus &g) {
     return object({
         {"oc_lock", boolean(g.ocLock)},
         {"oc_enable", boolean(g.ocEnable)},
+        {"oc_enable_source", quote(g.ocEnableSource)},
+        {"oc_bins", number(static_cast<double>(g.ocBins))},
+        {"ocmb_caps", quote(r9HexString(g.ocmbCapsRaw, 4u))},
+        {"capid0b_valid", boolean(g.capid0bValid)},
         {"oc_optin", boolean(g.ocOptIn)},
         {"ok", boolean(g.ok)},
         {"warning_text", quote(g.warningText)}
@@ -1439,10 +1448,38 @@ int handleVfRead(const std::vector<std::string> &args,
     }
 
     R8LowLevelBus &bus = *bundle.lowLevel;
+    core::S05HostInfo host;
+    (void)core::s05DetectIntelHost(bus, host);
+    bool genAutoDetected = false;
+    if (!opts.hasValue("--gen") && host.detected) {
+        gen = host.detectedGen;
+        genAutoDetected = true;
+        if (gen == S05IntelGen::NovaLake) {
+            if (perCore) {
+                if (coreOrTile < 0 || static_cast<std::size_t>(coreOrTile) >= nvlCoreIds.size()) {
+                    return r9EmitEnvelope(out, cmd, 2, -EINVAL,
+                                          "Nova Lake per-core vf-read requires --nvl-core-ids covering --core-or-tile",
+                                          {{"subcommand", quote(sub)}});
+                }
+            } else {
+                if (coreOrTile < 0 || coreOrTile > 1) {
+                    return r9EmitEnvelope(out, cmd, 2, -EINVAL,
+                                          "Nova Lake tile vf-read requires --core-or-tile / --tile in 0..1",
+                                          {{"subcommand", quote(sub)}});
+                }
+                if (nvlCoreIds.empty()) {
+                    nvlCoreIds.push_back(0u);
+                    nvlCoreIds.push_back(1u);
+                }
+            }
+        }
+    }
+
     std::vector<VfPointEntry> points;
+    core::VfPointsReadDiag diag;
     const int rc = core::s05ReadVfPoints(
         bus, gen, static_cast<int>(domain), static_cast<int>(coreOrTile),
-        perCore, nvlCoreIds, points, mode, limits);
+        perCore, nvlCoreIds, points, mode, limits, &diag);
     if (rc != 0) {
         return r9EmitEnvelope(out, cmd, 3, rc, r9ErrnoMessage(rc), {
             {"subcommand", quote(sub)},
@@ -1451,17 +1488,45 @@ int handleVfRead(const std::vector<std::string> &args,
         });
     }
 
+    const std::string stopStatusHex = r9HexString(diag.stopOcmbStatus, 1u);
+    const std::string stopStatusName = core::s05OcmbStatusName(diag.stopOcmbStatus);
+
     Fields data = {
         {"subcommand", quote(sub)},
         {"offline", boolean(false)},
         {"hardware_accessed", boolean(true)},
         {"gen", quote(genName(gen))},
+        {"gen_auto_detected", boolean(genAutoDetected)},
+        {"platform", quote(host.platformTag)},
         {"mode", quote(modeName(mode))},
         {"domain", number(static_cast<double>(domain))},
         {"core_or_tile", number(static_cast<double>(coreOrTile))},
         {"per_core", boolean(perCore)},
+        {"vf_points_supported", boolean(diag.vfCurveSupported)},
+        {"stop_ocmb_status", quote(stopStatusHex)},
+        {"stop_ocmb_status_name", quote(stopStatusName)},
         {"points", serializeVfPoints(points)}
     };
+
+    if (diag.hasDomainTargetFallback) {
+        data.push_back(std::make_pair(std::string("domain_target"), object({
+            {"ratio", number(static_cast<double>(diag.domainTargetRatio))},
+            {"override_mode", boolean(diag.domainTargetOverrideMode)},
+            {"volt_mv", number(static_cast<double>(diag.domainTargetVoltMv))},
+            {"raw_lo32", quote(r9HexString(diag.domainTargetRawLo32, 4u))}
+        })));
+    }
+
+    if (!diag.vfCurveSupported) {
+        std::string note = "Per-point V/F curve table is unsupported by this CPU/firmware (OCMB 0x10 param2=1 returned " +
+                           stopStatusHex + " " + stopStatusName + ")";
+        if (diag.hasDomainTargetFallback) {
+            note += "; domain-level OCMB 0x10 target (param2=0) is reported in domain_target.";
+        } else {
+            note += ".";
+        }
+        data.push_back(std::make_pair(std::string("note"), quote(note)));
+    }
 
     if (opts.hasFlag("--read-telemetry")) {
         double freqMhz = 0.0;
@@ -1478,6 +1543,12 @@ int handleVfRead(const std::vector<std::string> &args,
             {"volt_mv", number(static_cast<double>(voltMv))},
             {"used_msr196", boolean(usedMsr196)}
         })));
+    }
+
+    if (!diag.vfCurveSupported) {
+        const std::string detail = "Per-point V/F curve unsupported on this platform (OCMB " +
+                                   stopStatusHex + " " + stopStatusName + ")";
+        return r9EmitEnvelope(out, cmd, 3, -ENOTSUP, detail, data);
     }
 
     return r9EmitEnvelope(out, cmd, 0, 0, "", data);
@@ -2338,10 +2409,16 @@ int handleOcGate(const std::vector<std::string> &args,
                 {"offline", boolean(true)},
                 {"hardware_accessed", boolean(false)},
                 {"gen", quote(genName(gen))},
+                {"gen_auto_detected", boolean(false)},
+                {"platform", quote("offline")},
                 {"mode", quote(modeName(mode))},
                 {"capid0b", quote(r9HexString(cap32, 4u))},
+                {"capid0b_valid", boolean(gate.capid0bValid)},
                 {"oc_lock", boolean(gate.ocLock)},
                 {"oc_enable", boolean(gate.ocEnable)},
+                {"oc_enable_source", quote(gate.ocEnableSource)},
+                {"oc_bins", number(static_cast<double>(gate.ocBins))},
+                {"ocmb_caps", quote(r9HexString(gate.ocmbCapsRaw, 4u))},
                 {"oc_optin", boolean(gate.ocOptIn)},
                 {"ok", boolean(gate.ok)},
                 {"warning_text", quote(gate.warningText)},
@@ -2381,19 +2458,27 @@ int handleOcGate(const std::vector<std::string> &args,
     }
 
     R8LowLevelBus &bus = *bundle.lowLevel;
-    std::uint32_t capid0B = static_cast<std::uint32_t>(capid0BOpt);
-    if (!opts.hasValue("--capid0b")) {
-        const int prc = bus.pciRead(0u, 0u, 0u, 0xe8u, 4, capid0B);
-        if (prc != 0) {
-            return r9EmitEnvelope(out, cmd, 3, prc, r9ErrnoMessage(prc), {
-                {"subcommand", quote(sub)},
-                {"offline", boolean(false)},
-                {"hardware_accessed", boolean(true)}
-            });
-        }
+    core::S05HostInfo host;
+    (void)core::s05DetectIntelHost(bus, host);
+    bool genAutoDetected = false;
+    if (!opts.hasValue("--gen") && host.detected) {
+        gen = host.detectedGen;
+        genAutoDetected = true;
     }
 
-    const OcGateStatus gate = core::s05ReadOcGate(bus, capid0B, mode);
+    const bool hasExplicitCapid = opts.hasValue("--capid0b");
+    std::uint32_t capid0B = static_cast<std::uint32_t>(capid0BOpt);
+    int pciErr = 0;
+    const OcGateStatus gate = core::s05ReadOcGateAuto(
+        bus, hasExplicitCapid, capid0B, mode, limits, &capid0B, &pciErr);
+    if (pciErr != 0) {
+        return r9EmitEnvelope(out, cmd, 3, pciErr, r9ErrnoMessage(pciErr), {
+            {"subcommand", quote(sub)},
+            {"offline", boolean(false)},
+            {"hardware_accessed", boolean(true)}
+        });
+    }
+
     bool octvbSupported = true;
     if (opts.hasFlag("--read-octvb-support")) {
         const int supRc = core::s05ReadOctvbSupport(bus, octvbSupported, limits);
@@ -2419,10 +2504,16 @@ int handleOcGate(const std::vector<std::string> &args,
         {"offline", boolean(false)},
         {"hardware_accessed", boolean(true)},
         {"gen", quote(genName(gen))},
+        {"gen_auto_detected", boolean(genAutoDetected)},
+        {"platform", quote(host.platformTag)},
         {"mode", quote(modeName(mode))},
         {"capid0b", quote(r9HexString(capid0B, 4u))},
+        {"capid0b_valid", boolean(gate.capid0bValid)},
         {"oc_lock", boolean(gate.ocLock)},
         {"oc_enable", boolean(gate.ocEnable)},
+        {"oc_enable_source", quote(gate.ocEnableSource)},
+        {"oc_bins", number(static_cast<double>(gate.ocBins))},
+        {"ocmb_caps", quote(r9HexString(gate.ocmbCapsRaw, 4u))},
         {"oc_optin", boolean(gate.ocOptIn)},
         {"ok", boolean(gate.ok)},
         {"warning_text", quote(gate.warningText)},
@@ -2506,14 +2597,14 @@ int runR9D09Command(const std::vector<std::string> &args,
 
 const char *r9D09HelpAppendix() {
     return "\nR9 D09 Intel OCTVB, V/F Points, DieSense & VF Curve commands:\n"
-           "  r9-octvb-vf octvb-read [--gen cml|adl|arl|nvl] [--selector N] [--cu 0|1] [--nvl-core-ids ID,...] [--check-support] [--read-bclk] [--capture FILE] [--json]\n"
+           "  r9-octvb-vf octvb-read [--gen cml|adl|arl|nvl|spr] [--selector N] [--cu 0|1] [--nvl-core-ids ID,...] [--check-support] [--read-bclk] [--capture FILE] [--json]\n"
            "  r9-octvb-vf octvb-write --apply [--gen ...] --rows TA:BA:TB[:BB][;...] | --arl-global2 ... [--tvb-clip-enable|--tvb-clip-disable] [--capture FILE] [--json]\n"
            "  r9-octvb-vf octvb-boost --apply [--gen adl|arl|nvl] [--kind plus1|plus2|until_mhz] [--target-mhz M] [--bclk-mhz M] [--cu 0|1] [--is-rpl] [--capture FILE] [--json]\n"
-           "  r9-octvb-vf vf-read [--gen cml|adl|arl|nvl] [--domain D] [--core-or-tile N] [--per-core] [--nvl-core-ids ID,...] [--read-telemetry] [--capture FILE] [--json]\n"
+           "  r9-octvb-vf vf-read [--gen cml|adl|arl|nvl|spr] [--domain D] [--core-or-tile N] [--per-core] [--nvl-core-ids ID,...] [--read-telemetry] [--capture FILE] [--json]\n"
            "  r9-octvb-vf vf-write --apply [--gen ...] [--domain D] [--core-or-tile N] [--per-core] [--legacy-ring-writer] --row R --offset-mv MV [--capture FILE] [--json]\n"
            "  r9-octvb-vf diesense-propose --llc-level 1..8 --row R --target-mv MV [--vf-points R:OFF;... --ac-ll-mohm A --dc-ll-mohm D] [--capture FILE] [--json]\n"
            "  r9-octvb-vf vf-curve --apply [--gen ...] --ratios R,... [--per-core --core-ids C,...] [--no-ring] [--include-atom] | --launch-check | --capture FILE [--json]\n"
-           "  r9-octvb-vf vf-trace [--gen cml|adl|arl|nvl] [--cpu N] [--bclk-mhz M] [--samples N] [--not-ready] [--capture FILE] [--json]\n"
+           "  r9-octvb-vf vf-trace [--gen cml|adl|arl|nvl|spr] [--cpu N] [--bclk-mhz M] [--samples N] [--not-ready] [--capture FILE] [--json]\n"
            "  r9-octvb-vf oc-gate [--gen ...] [--capid0b HEX] [--read-octvb-support] [--read-bclk] [--read-acdc-ll] [--capture FILE] [--json]\n";
 }
 

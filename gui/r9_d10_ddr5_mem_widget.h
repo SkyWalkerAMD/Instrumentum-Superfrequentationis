@@ -77,6 +77,7 @@ public:
     const core::RcdPanelCoordinator &rcdCoordinator() const { return rcdCoord_; }
     const core::DimmFlexStatus &lastDimmFlexStatus() const { return lastFlexStatus_; }
     const core::GnrChannelTrainingRegs &lastGnrTraining() const { return lastGnrTraining_; }
+    const core::SprImcTopology &lastSprImcTopology() const { return lastSprImcTopology_; }
     const std::vector<core::MrcRegDefineEntry> &lastMrcDefines() const { return lastMrcDefines_; }
     const core::BoardPanelResult &lastCaptureResult() const { return lastCaptureResult_; }
 
@@ -124,6 +125,7 @@ public:
     // Memory Timings (`memtime`)
     bool resolveMchbarLive();
     bool readAmdUmcLive();
+    bool readSprImcTopologyLive();
     bool readMemFreqAndOdtLive();
     bool readSagvPointLive();
     bool writeSagvPointLive();
@@ -222,6 +224,7 @@ private:
     bool confirmColdResetDouble(const QString &details);
 
     core::R8SmbusI2cTransport *activeSmbusTransport() const;
+    core::R8SmbusI2cTransport *activeRcdSmbusTransport(QString &refusalOut) const;
     core::R8Clock &activeClock();
     std::unique_ptr<core::R8Spd5118Transport> createSpdTransport(QString &errorOut);
     QTableWidget *activeExportTable() const;
@@ -260,6 +263,7 @@ private:
     core::RcdPanelCoordinator rcdCoord_;
     core::DimmFlexStatus lastFlexStatus_;
     core::GnrChannelTrainingRegs lastGnrTraining_;
+    core::SprImcTopology lastSprImcTopology_;
     std::vector<core::MrcRegDefineEntry> lastMrcDefines_;
     core::BoardPanelResult lastCaptureResult_;
 

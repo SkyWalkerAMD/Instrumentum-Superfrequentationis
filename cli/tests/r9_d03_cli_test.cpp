@@ -67,6 +67,18 @@ struct MockHardwareBackend final : public HardwareBackend {
     std::uint32_t lastBiosMbInterface = 0u;
     std::uint32_t lastBiosMbDataIn = 0u;
 
+    // Optional SPR PCU CR1 PCI (0x8C / 0x90) mailbox emulation
+    bool emulateSprBiosMb = false;
+    bool sprBiosMbKeepBusy = false;
+    unsigned sprBiosMbBusyRemaining = 0u;
+    std::uint32_t sprBiosMbCompletion = 0u;
+    std::uint32_t sprBiosMbRespData = 0xDEADC0DEu;
+    std::uint32_t lastSprBiosMbInterface = 0u;
+    std::uint32_t lastSprBiosMbDataIn = 0u;
+    unsigned lastSprBiosMbBus = 0u;
+    unsigned lastSprBiosMbDev = 0u;
+    unsigned lastSprBiosMbFn = 0u;
+
     // Error injection
     int forceMsrReadErr = 0;
     int forceMsrWriteErr = 0;
@@ -222,12 +234,37 @@ struct MockHardwareBackend final : public HardwareBackend {
                 cur = (cur & ~(mask << shift)) |
                       ((static_cast<std::uint32_t>(r.value) & mask) << shift);
                 pciDwords[key] = cur;
+                if (emulateSprBiosMb && r.width == 4) {
+                    if (aligned == 0x8Cu) {
+                        lastSprBiosMbDataIn = static_cast<std::uint32_t>(r.value);
+                    } else if (aligned == 0x90u) {
+                        lastSprBiosMbInterface = static_cast<std::uint32_t>(r.value);
+                        lastSprBiosMbBus = r.bus;
+                        lastSprBiosMbDev = r.device;
+                        lastSprBiosMbFn = r.function;
+                        if (sprBiosMbKeepBusy || sprBiosMbBusyRemaining > 0u) {
+                            pciDwords[key] = 0x80000000u | sprBiosMbCompletion;
+                        } else {
+                            pciDwords[key] = sprBiosMbCompletion;
+                            pciDwords[pciKey(r.bus, r.device, r.function, 0x8Cu)] = sprBiosMbRespData;
+                        }
+                    }
+                }
                 rep.value = r.value;
                 return rep;
             }
             if (forcePciReadErr != 0) {
                 rep.error = forcePciReadErr;
                 return rep;
+            }
+            if (emulateSprBiosMb && r.width == 4 && aligned == 0x90u && !sprBiosMbKeepBusy) {
+                if (sprBiosMbBusyRemaining > 0u) {
+                    --sprBiosMbBusyRemaining;
+                    rep.value = 0x80000000u | sprBiosMbCompletion;
+                    return rep;
+                }
+                pciDwords[key] = sprBiosMbCompletion;
+                pciDwords[pciKey(r.bus, r.device, r.function, 0x8Cu)] = sprBiosMbRespData;
             }
             const std::uint32_t cur = pciDwords.count(key) ? pciDwords[key] : 0u;
             const std::uint32_t mask = (r.width == 4) ? 0xFFFFFFFFu
@@ -447,7 +484,9 @@ void testValidationAndApplyGate() {
         // BIOSMB validation errors
         {"r9-rw-debug", "biosmb-read"},
         {"r9-rw-debug", "biosmb-read", "--cmd", "0x100"},
+        {"r9-rw-debug", "biosmb-read", "--gnr", "--spr", "--cmd", "0x37"},
         {"r9-rw-debug", "biosmb-read", "--cmd", "0x37", "--param", "0x0", "--param1", "0x1"},
+        {"r9-rw-debug", "biosmb-write", "--gnr", "--spr", "--cmd", "0x37", "--data", "0x1", "--apply"},
         {"r9-rw-debug", "biosmb-write", "--cmd", "0x37", "--data", "0x1", "--value", "0x2", "--apply"},
         {"r9-rw-debug", "biosmb-write", "--cmd", "0x37", "--apply"},
         // Extra positional / unknown option
@@ -795,6 +834,93 @@ void testBiosMbLive() {
     assert(gnrLive.json.at("error").text == std::to_string(-EINVAL));
     assert(gnrLive.json.at("data").at("transport").text == "gnr_sp_punit_pcie");
 
+    // Live --spr when 8086:3259 is absent -> -ENODEV
+    {
+        MockHardwareBackend sprAbsent;
+        sprAbsent.mockIntelCpu = true;
+        const RunOutcome noSpr = invoke(sprAbsent, {
+            "r9-rw-debug", "biosmb-read", "--spr", "--cmd", "0x01"
+        });
+        assert(noSpr.code == 3 && noSpr.factoryCalls == 1u);
+        assert(noSpr.json.at("error").text == std::to_string(-ENODEV));
+        assert(noSpr.json.at("data").at("transport").text == "spr_pcu_cr1_pci");
+        assert(noSpr.json.at("data").at("spr").text == "true");
+        assert(noSpr.json.at("data").at("auto_discovered").text == "false");
+        assert(noSpr.rawOut.find("8086:3259") != std::string::npos);
+    }
+
+    // Live --spr auto-discovered on non-hardcoded bus 0x7F (multi-poll RUN_BUSY clear)
+    {
+        MockHardwareBackend sprMock;
+        sprMock.mockIntelCpu = true;
+        sprMock.emulateSprBiosMb = true;
+        sprMock.sprBiosMbBusyRemaining = 2u;
+        sprMock.sprBiosMbCompletion = 0x00u;
+        sprMock.sprBiosMbRespData = 0xDEADC0DEu;
+        sprMock.pciDwords[MockHardwareBackend::pciKey(0x7Fu, 30u, 1u, 0x00u)] = 0x32598086u;
+
+        const RunOutcome sprRd = invoke(sprMock, {
+            "r9-rw-debug", "biosmb-read", "--spr", "--cmd", "0x01", "--param", "0x02", "--param2", "0x03"
+        });
+        assert(sprRd.code == 0 && sprRd.factoryCalls == 1u);
+        assert(sprRd.json.at("data").at("transport").text == "spr_pcu_cr1_pci");
+        assert(sprRd.json.at("data").at("spr").text == "true");
+        assert(sprRd.json.at("data").at("gnr").text == "false");
+        assert(sprRd.json.at("data").at("auto_discovered").text == "true");
+        assert(sprRd.json.at("data").at("bus").text == "127");
+        assert(sprRd.json.at("data").at("device").text == "30");
+        assert(sprRd.json.at("data").at("function").text == "1");
+        assert(sprRd.json.at("data").at("encoded_interface").text == "0x80030201");
+        assert(sprRd.json.at("data").at("response_data").text == "0xdeadc0de");
+        assert(sprRd.json.at("data").at("completion_name").text == "SUCCESS");
+        assert(sprRd.json.at("data").at("busy_polls").text == "3");
+        assert(sprMock.lastSprBiosMbBus == 0x7Fu && sprMock.lastSprBiosMbDev == 30u && sprMock.lastSprBiosMbFn == 1u);
+        assert(sprMock.lastSprBiosMbInterface == 0x80030201u);
+
+        // Live --spr write auto-discovered on bus 0xFF
+        sprMock.pciDwords.clear();
+        sprMock.pciDwords[MockHardwareBackend::pciKey(0xFFu, 30u, 1u, 0x00u)] = 0x32598086u;
+        sprMock.sprBiosMbBusyRemaining = 0u;
+        sprMock.sprBiosMbCompletion = 0x06u; // LOCKED
+        const RunOutcome sprWr = invoke(sprMock, {
+            "r9-rw-debug", "biosmb-write", "--spr", "--cmd", "0x37", "--param", "0x01",
+            "--data", "0xCAFE5678", "--apply"
+        });
+        assert(sprWr.code == 0 && sprWr.factoryCalls == 1u);
+        assert(sprWr.json.at("data").at("transport").text == "spr_pcu_cr1_pci");
+        assert(sprWr.json.at("data").at("spr").text == "true");
+        assert(sprWr.json.at("data").at("auto_discovered").text == "true");
+        assert(sprWr.json.at("data").at("bus").text == "255");
+        assert(sprWr.json.at("data").at("applied").text == "true");
+        assert(sprWr.json.at("data").at("completion_name").text == "LOCKED");
+        assert(sprMock.lastSprBiosMbDataIn == 0xCAFE5678u);
+        assert(sprMock.lastSprBiosMbInterface == 0x80000137u);
+        assert(sprMock.lastSprBiosMbBus == 0xFFu);
+
+        // Explicit --bus override bypasses discovery (auto_discovered: false)
+        sprMock.pciDwords.clear();
+        sprMock.sprBiosMbCompletion = 0x00u;
+        sprMock.sprBiosMbRespData = 0x11223344u;
+        const RunOutcome sprExplicit = invoke(sprMock, {
+            "r9-rw-debug", "biosmb-read", "--spr", "--bus", "63", "--device", "30", "--function", "1",
+            "--cmd", "0x01"
+        });
+        assert(sprExplicit.code == 0 && sprExplicit.factoryCalls == 1u);
+        assert(sprExplicit.json.at("data").at("auto_discovered").text == "false");
+        assert(sprExplicit.json.at("data").at("bus").text == "63");
+        assert(sprExplicit.json.at("data").at("response_data").text == "0x11223344");
+        assert(sprMock.lastSprBiosMbBus == 63u);
+
+        // Stuck RUN_BUSY -> -ETIMEDOUT
+        sprMock.sprBiosMbKeepBusy = true;
+        const RunOutcome sprTo = invoke(sprMock, {
+            "r9-rw-debug", "biosmb-read", "--spr", "--bus", "63", "--cmd", "0x01"
+        });
+        assert(sprTo.code == 3 && sprTo.factoryCalls == 1u);
+        assert(sprTo.json.at("error").text == std::to_string(-ETIMEDOUT));
+        assert(sprTo.json.at("data").at("transport").text == "spr_pcu_cr1_pci");
+    }
+
     // Null backend propagation
     std::ostringstream nullOut;
     const int nullRc = runR9D03Command(
@@ -847,6 +973,18 @@ void testOfflineCaptureReplay() {
     assert(cBios.code == 0 && cBios.factoryCalls == 0u);
     assert(cBios.rawOut.find("Completion Code 0x0: SUCCESS") != std::string::npos);
 
+    // 3b. Offline SPR PCU CR1 BIOS MB capture replay (--spr, is_spr: true)
+    const std::string pSprBios = writeTempCapture(
+        "r9_d03_test_spr_biosmb.json",
+        "{\"schema\":1,\"board\":\"global\",\"action\":\"r84-s01-rw-biosmb\",\"pci_vendor\":32902,"
+        "\"inputs\":{\"is_spr\":true,\"cmd_hex\":\"01\",\"param1_hex\":\"0\",\"param2_hex\":\"0\","
+        "\"completion_code\":0,\"response_data_hex\":\"13572468\"}}");
+    const RunOutcome cSprBios = invoke(mock, {"r9-rw-debug", "biosmb-read", "--spr", "--capture", pSprBios});
+    std::remove(pSprBios.c_str());
+    assert(cSprBios.code == 0 && cSprBios.factoryCalls == 0u);
+    assert(cSprBios.rawOut.find("Completion Code 0x0: SUCCESS") != std::string::npos);
+    assert(cSprBios.rawOut.find("13572468") != std::string::npos);
+
     // 4. Mismatched action rejected cleanly with ZERO factory calls
     const RunOutcome cMismatch = invoke(mock, {"r9-rw-debug", "ecram-read", "--capture", pBios});
     std::remove(pBios.c_str());
@@ -892,8 +1030,10 @@ void testIntelOnlyAmdGuards() {
             {"r9-rw-debug", "ocmb-write", "--cmd", "0x11", "--param", "0x00", "--data", "0x1234", "--apply"},
             {"r9-rw-debug", "biosmb-read", "--cmd", "0x37", "--param", "0x00"},
             {"r9-rw-debug", "biosmb-read", "--gnr", "--cmd", "0x37", "--param", "0x00"},
+            {"r9-rw-debug", "biosmb-read", "--spr", "--cmd", "0x01", "--param", "0x00"},
             {"r9-rw-debug", "biosmb-write", "--cmd", "0x37", "--param", "0x05", "--data", "0xCAFE", "--apply"},
-            {"r9-rw-debug", "biosmb-write", "--gnr", "--cmd", "0x37", "--param", "0x05", "--data", "0xCAFE", "--apply"}
+            {"r9-rw-debug", "biosmb-write", "--gnr", "--cmd", "0x37", "--param", "0x05", "--data", "0xCAFE", "--apply"},
+            {"r9-rw-debug", "biosmb-write", "--spr", "--cmd", "0x01", "--param", "0x00", "--data", "0xCAFE", "--apply"}
         };
 
         for (std::size_t i = 0; i < intelOnlyCases.size(); ++i) {

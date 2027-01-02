@@ -85,6 +85,7 @@ constexpr std::uint32_t kMsrFixedCtrCtrl      = 0x0000038du;
 constexpr std::uint32_t kMsrPerfGlobalCtrl    = 0x0000038fu;
 constexpr std::uint32_t kMsrPebsEnable        = 0x000003f1u;
 constexpr std::uint32_t kMsrPebsDataCfg       = 0x000003f2u;
+constexpr std::uint32_t kMsrRaplPowerUnit     = 0x00000606u;
 constexpr std::uint32_t kMsrPkgPowerLimit     = 0x00000610u;
 constexpr std::uint32_t kMsrPkgEnergyStatus   = 0x00000611u;
 constexpr std::uint32_t kMsrUncoreRatioLimit  = 0x00000620u;
@@ -646,6 +647,9 @@ struct IntelPm0StaticSnapshot {
     std::uint64_t fused1ad = 0;
     std::uint64_t fused650 = 0;
     std::uint64_t initialEnergyRaw = 0;
+    std::uint8_t raplEnergyStatusUnits = 0u;
+    double raplEnergyUnitJoules = 0.0;
+    bool hasRaplEnergyUnit = false;
     bool isArl = false;
     int memssGear = 0;
     int memssQclkRatio = 0;
@@ -656,6 +660,9 @@ struct IntelPm0TickOutput {
     int error = 0;
     double effectiveBclkMhz = 100.0;
     double packagePowerW = 0.0;
+    double measuredDtSec = 0.0;
+    double energyUnitUsedJoules = 0.0;
+    std::uint32_t energyDeltaRaw = 0u;
     std::vector<CoreMonitorSample> cores;
     ClippingSummary clipping;
     std::string formattedTable;
@@ -681,6 +688,8 @@ private:
     IntelPm0StaticSnapshot snapshot_;
     std::uint64_t prevEnergyRaw_ = 0;
     bool hasPrevEnergy_ = false;
+    std::uint64_t prevTimestampUs_ = 0;
+    bool hasPrevTimestamp_ = false;
     bool timerActive_ = false;
 };
 

@@ -738,7 +738,49 @@ void testPressureChartCore() {
     assert(engine.pollOnce(ec, clk) == 0);
     assert(!engine.frame().stale && engine.frame().displayValues[7] == 120);
 
-    // 5. EC fault during sweep immediately clears stale values & propagates error!
+    // 5. Unpopulated 0xFF sentinel in R8NvlPressureEngine::pollOnce & helper (NEVER rejects 120!)
+    {
+        const std::uint8_t allFf[8] = {0xFFu, 0xFFu, 0xFFu, 0xFFu, 0xFFu, 0xFFu, 0xFFu, 0xFFu};
+        const std::uint8_t sevenFfAnd120[8] = {0xFFu, 0xFFu, 0xFFu, 0xFFu, 0xFFu, 0xFFu, 0xFFu, 120u};
+        const std::uint8_t allZero[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+        assert(r8NvlPressureIsUnpopulatedSentinel(allFf));
+        assert(!r8NvlPressureIsUnpopulatedSentinel(sevenFfAnd120));
+        assert(!r8NvlPressureIsUnpopulatedSentinel(allZero));
+        assert(!r8NvlPressureIsUnpopulatedSentinel(nullptr));
+
+        for (std::size_t i = 0; i < 8; ++i) {
+            ec.ram[MockEcTransport::k(2, static_cast<std::uint8_t>(0x0b + i))] = 0xFFu;
+        }
+        const std::uint64_t flushBefore = engine.frame().flushCount;
+        std::vector<std::pair<int, int>> sentinelEmitted;
+        const int sentRc = engine.pollOnce(ec, clk, nullptr, [&](int idx, int val) {
+            sentinelEmitted.push_back(std::make_pair(idx, val));
+        });
+        assert(sentRc == -ENODEV);
+        assert(sentinelEmitted.empty());
+        assert(engine.frame().stale && engine.frame().lastError == -ENODEV);
+        assert(engine.frame().flushCount == flushBefore);
+        assert(engine.consecutiveErrors() == 1);
+        for (std::size_t i = 0; i < 8; ++i) {
+            assert(!engine.frame().valid[i]);
+            assert(engine.frame().barValues[i] == 0);
+            assert(engine.frame().displayValues[i] == 0);
+        }
+
+        // 7x 0xFF + 1x 120 MUST pass (never reject value 120!)
+        ec.ram[MockEcTransport::k(2, static_cast<std::uint8_t>(0x0b + 7))] = 120u;
+        assert(engine.pollOnce(ec, clk) == 0);
+        assert(!engine.frame().stale && engine.frame().lastError == 0);
+        assert(engine.frame().valid[7] && engine.frame().displayValues[7] == 120);
+        assert(engine.consecutiveErrors() == 0);
+
+        // Restore sampleBytes for subsequent checks
+        for (std::size_t i = 0; i < 8; ++i) {
+            ec.ram[MockEcTransport::k(2, static_cast<std::uint8_t>(0x0b + i))] = sampleBytes[i];
+        }
+    }
+
+    // 6. EC fault during sweep immediately clears stale values & propagates error!
     ec.failReadAtCall = ec.readCalls + 5; // Fail on sensor 4
     const int errRc = engine.pollOnce(ec, clk);
     assert(errRc == -ETIMEDOUT);
@@ -747,7 +789,7 @@ void testPressureChartCore() {
     assert(engine.consecutiveErrors() == 1);
     ec.failReadAtCall = -1;
 
-    // 6. Cooperative cancellation returns -ECANCELED immediately!
+    // 7. Cooperative cancellation returns -ECANCELED immediately!
     std::atomic<bool> cancel{true};
     assert(engine.pollOnce(ec, clk, &cancel) == -ECANCELED);
     assert(engine.waitPollInterval(clk, &cancel, 100000, 10000) == -ECANCELED);
@@ -756,7 +798,7 @@ void testPressureChartCore() {
     assert(engine.waitPollInterval(clk, &cancel, 100000, 10000) == 0);
     assert(clk.delayCalls == beforeDelay + 10);
 
-    // 7. Old 4-corner EC_FORCE_SENSOR bank 3 polynomial (5097855930341LL) + LED mode 0xa0
+    // 8. Old 4-corner EC_FORCE_SENSOR bank 3 polynomial (5097855930341LL) + LED mode 0xa0
     const auto lowV = r8OldForceDecodeRaw16(0, 700, R8PanelPolicy::FaithfulElfReplay); // 700*3225=2257500 -> clamped 2400000
     assert(lowV.microvolts == 2400000 && lowV.millivolts == 2400 && lowV.barPercent == 100);
     assert(lowV.rawGfPerCm2 == 489630);
@@ -782,6 +824,37 @@ void testPressureChartCore() {
     const auto oldReplay = r8OldForceReadSnapshot(ec, R8PanelPolicy::FaithfulElfReplay);
     assert(oldReplay.error == 0 && oldReplay.ledMode == R8OldForceLedMode::Brightness); // Replay clamps <= 2!
     assert(oldReplay.corners[2].gfPerCm2 < 0);
+
+    // 9. Bank-3 all-0xFFFF floating sentinel in r8OldForceReadSnapshot:
+    //    SafeHardwareWrite -> -ENODEV; FaithfulElfReplay -> verbatim replay; partial 0xFFFF -> passes!
+    {
+        MockEcTransport floatEc;
+        static const std::uint8_t kHiOffs[4] = {0x00, 0x02, 0x0c, 0x26};
+        for (int i = 0; i < 4; ++i) {
+            floatEc.ram[MockEcTransport::k(3, kHiOffs[i])] = 0xFFu;
+            floatEc.ram[MockEcTransport::k(3, static_cast<std::uint8_t>(kHiOffs[i] + 1u))] = 0xFFu;
+        }
+        floatEc.ram[MockEcTransport::k(1, 0xa0)] = 2u;
+
+        const auto floatSafe = r8OldForceReadSnapshot(floatEc, R8PanelPolicy::SafeHardwareWrite);
+        assert(floatSafe.error == -ENODEV);
+
+        const auto floatReplay = r8OldForceReadSnapshot(floatEc, R8PanelPolicy::FaithfulElfReplay);
+        assert(floatReplay.error == 0);
+        assert(floatReplay.ledMode == R8OldForceLedMode::Brightness);
+        for (int i = 0; i < 4; ++i) {
+            assert(floatReplay.corners[static_cast<std::size_t>(i)].raw16 == 0xFFFFu);
+            assert(floatReplay.corners[static_cast<std::size_t>(i)].millivolts == 3200);
+            assert(floatReplay.corners[static_cast<std::size_t>(i)].gfPerCm2 == 10584);
+        }
+
+        // Changing even 1 corner away from 0xFFFF must succeed in SafeHardwareWrite!
+        floatEc.ram[MockEcTransport::k(3, 0x26)] = 0x03u;
+        floatEc.ram[MockEcTransport::k(3, 0x27)] = 0x48u; // 840
+        const auto partialSafe = r8OldForceReadSnapshot(floatEc, R8PanelPolicy::SafeHardwareWrite);
+        assert(partialSafe.error == 0);
+        assert(partialSafe.corners[3].raw16 == 840u);
+    }
 }
 
 void testOfflineCaptureRegistry() {

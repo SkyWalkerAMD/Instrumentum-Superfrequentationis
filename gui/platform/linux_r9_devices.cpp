@@ -40,6 +40,9 @@ constexpr std::size_t kMaxSysfsReadBytes = 64u * 1024u;
 constexpr std::size_t kMaxSerialCaptureBytes = 4u * 1024u * 1024u;
 constexpr std::size_t kMaxI2cBlockBytes = 512u;
 constexpr std::uint32_t kCtlResultErrorLoad = 0x40000026u;
+constexpr std::size_t kMaxWheaKmsgRecords = 65536u;
+constexpr std::size_t kMaxWheaKmsgBytes = 8u * 1024u * 1024u;
+constexpr unsigned kMaxWheaEpipeRetries = 8u;
 
 std::string trimAscii(const std::string &s) {
     const std::size_t b = s.find_first_not_of(" \t\r\n");
@@ -110,6 +113,21 @@ bool parseLongLongDecimal(const std::string &text, long long &out) {
     const long long val = std::strtoll(t.c_str(), &end, 10);
     if (errno != 0 || end == t.c_str() || *end != '\0') return false;
     out = val;
+    return true;
+}
+
+bool parseUint64Decimal(const std::string &text, std::uint64_t &out) {
+    out = 0u;
+    const std::string t = trimAscii(text);
+    if (t.empty()) return false;
+    for (std::size_t i = 0; i < t.size(); ++i) {
+        if (!std::isdigit(static_cast<unsigned char>(t[i]))) return false;
+    }
+    char *end = nullptr;
+    errno = 0;
+    const unsigned long long val = std::strtoull(t.c_str(), &end, 10);
+    if (errno != 0 || end != t.c_str() + t.size()) return false;
+    out = static_cast<std::uint64_t>(val);
     return true;
 }
 
@@ -474,16 +492,21 @@ private:
 };
 
 // ---------------------------------------------------------------------------
-// 3. Linux Sysfs WHEA / MCE / EDAC Source (R8WheaLogSource)
+// 3. Linux Sysfs WHEA / MCE / EDAC + /dev/kmsg Source (R8WheaLogSource)
+//    INVARIANT: Constructor performs ZERO open()/readdir()/ioctl() syscalls.
 // ---------------------------------------------------------------------------
 class LinuxSysfsWheaSource final : public core::R8WheaLogSource {
 public:
-    explicit LinuxSysfsWheaSource(std::shared_ptr<core::R8LowLevelBus> bus)
-        : bus_(std::move(bus)) {}
+    explicit LinuxSysfsWheaSource(std::shared_ptr<core::R8LowLevelBus> bus,
+                                  std::string sysRoot = "/sys",
+                                  std::string kmsgPath = "/dev/kmsg")
+        : bus_(std::move(bus)),
+          sysRoot_(std::move(sysRoot)),
+          kmsgPath_(std::move(kmsgPath)) {}
 
     int fetchEventXmlLines(std::vector<std::string> &linesOut) override {
         linesOut.clear();
-        // Linux uses /sys MCE & EDAC fallback rather than Windows EVTX XML.
+        // Linux uses /sys MCE & EDAC + /dev/kmsg RAS fallback rather than Windows EVTX XML.
         return 0;
     }
 
@@ -522,69 +545,66 @@ public:
 
     int fetchLinuxMceFallback(std::vector<std::string> &mceLinesOut) override {
         mceLinesOut.clear();
-
-        // 1. Read /sys/devices/system/machinecheck/machinecheck*
-        DIR *mcDir = ::opendir("/sys/devices/system/machinecheck");
-        if (mcDir) {
-            std::vector<std::string> cpus;
-            struct dirent *ent = nullptr;
-            while ((ent = ::readdir(mcDir)) != nullptr) {
-                const std::string name(ent->d_name);
-                if (startsWith(name, "machinecheck")) cpus.push_back(name);
-            }
-            ::closedir(mcDir);
-            sortLinuxMachinecheckNames(cpus);
-            for (std::size_t i = 0; i < cpus.size(); ++i) {
-                const std::string base = "/sys/devices/system/machinecheck/" + cpus[i];
-                std::string checkInterval;
-                std::string tolerant;
-                std::string bank0;
-                const int rcInt = readSmallFile(base + "/check_interval", checkInterval, 128u);
-                const int rcTol = readSmallFile(base + "/tolerant", tolerant, 128u);
-                const int rcB0 = readSmallFile(base + "/bank0", bank0, 128u);
-                if (rcInt == 0 || rcTol == 0 || rcB0 == 0) {
-                    std::ostringstream oss;
-                    oss << cpus[i];
-                    if (rcInt == 0) oss << " check_interval=" << trimAscii(checkInterval);
-                    if (rcTol == 0) oss << " tolerant=" << trimAscii(tolerant);
-                    if (rcB0 == 0) oss << " bank0=" << trimAscii(bank0);
-                    mceLinesOut.push_back(oss.str());
+        const std::string root = normalizedSysRoot();
+        if (!root.empty()) {
+            // 1. Read <sysRoot>/devices/system/machinecheck/machinecheck*
+            const std::string mcRoot = root + "/devices/system/machinecheck";
+            DIR *mcDir = ::opendir(mcRoot.c_str());
+            if (mcDir) {
+                std::vector<std::string> cpus;
+                struct dirent *ent = nullptr;
+                while ((ent = ::readdir(mcDir)) != nullptr) {
+                    const std::string name(ent->d_name);
+                    if (startsWith(name, "machinecheck")) cpus.push_back(name);
+                }
+                ::closedir(mcDir);
+                sortLinuxMachinecheckNames(cpus);
+                for (std::size_t i = 0; i < cpus.size(); ++i) {
+                    const std::string base = mcRoot + "/" + cpus[i];
+                    std::string checkInterval;
+                    std::string tolerant;
+                    std::string bank0;
+                    const int rcInt = readSmallFile(base + "/check_interval", checkInterval, 128u);
+                    const int rcTol = readSmallFile(base + "/tolerant", tolerant, 128u);
+                    const int rcB0 = readSmallFile(base + "/bank0", bank0, 128u);
+                    if (rcInt == 0 || rcTol == 0 || rcB0 == 0) {
+                        std::ostringstream oss;
+                        oss << cpus[i];
+                        if (rcInt == 0) oss << " check_interval=" << trimAscii(checkInterval);
+                        if (rcTol == 0) oss << " tolerant=" << trimAscii(tolerant);
+                        if (rcB0 == 0) oss << " bank0=" << trimAscii(bank0);
+                        mceLinesOut.push_back(oss.str());
+                    }
                 }
             }
-        }
 
-        // 2. Read /sys/devices/system/edac/mc/mc*
-        DIR *edacDir = ::opendir("/sys/devices/system/edac/mc");
-        if (edacDir) {
-            std::vector<std::string> mcs;
-            struct dirent *ent = nullptr;
-            while ((ent = ::readdir(edacDir)) != nullptr) {
-                const std::string name(ent->d_name);
-                if (startsWith(name, "mc") && name.size() > 2u &&
-                    std::isdigit(static_cast<unsigned char>(name[2]))) {
-                    mcs.push_back(name);
-                }
-            }
-            ::closedir(edacDir);
-            std::sort(mcs.begin(), mcs.end(),
-                      [](const std::string &a, const std::string &b) {
-                          return comparePrefixedNumericEntryNames(a, b, "mc");
-                      });
+            // 2. Read <sysRoot>/devices/system/edac/mc/mc* (and per-DIMM topology lines)
+            std::vector<core::R8LinuxEdacMcInfo> mcs;
+            scanEdacSysfs(root, mcs);
             for (std::size_t i = 0; i < mcs.size(); ++i) {
-                const std::string base = "/sys/devices/system/edac/mc/" + mcs[i];
-                std::string mcName;
-                std::string ceCount;
-                std::string ueCount;
-                const int rcName = readSmallFile(base + "/mc_name", mcName, 256u);
-                const int rcCe = readSmallFile(base + "/ce_count", ceCount, 128u);
-                const int rcUe = readSmallFile(base + "/ue_count", ueCount, 128u);
-                if (rcName == 0 || rcCe == 0 || rcUe == 0) {
-                    std::ostringstream oss;
-                    oss << "edac/" << mcs[i];
-                    if (rcName == 0) oss << " name=" << trimAscii(mcName);
-                    if (rcCe == 0) oss << " ce_count=" << trimAscii(ceCount);
-                    if (rcUe == 0) oss << " ue_count=" << trimAscii(ueCount);
-                    mceLinesOut.push_back(oss.str());
+                const core::R8LinuxEdacMcInfo &mc = mcs[i];
+                std::ostringstream oss;
+                oss << "edac/" << mc.id;
+                if (!mc.mcName.empty()) oss << " name=" << mc.mcName;
+                oss << " ce_count=" << mc.ceCount
+                    << " ue_count=" << mc.ueCount;
+                if (mc.ceNoinfoCount > 0u) oss << " ce_noinfo=" << mc.ceNoinfoCount;
+                if (mc.ueNoinfoCount > 0u) oss << " ue_noinfo=" << mc.ueNoinfoCount;
+                if (mc.sizeMb > 0u) oss << " size_mb=" << mc.sizeMb;
+                if (mc.secondsSinceReset > 0u) oss << " seconds_since_reset=" << mc.secondsSinceReset;
+                mceLinesOut.push_back(oss.str());
+
+                for (std::size_t d = 0; d < mc.dimms.size(); ++d) {
+                    const core::R8LinuxEdacDimmInfo &dimm = mc.dimms[d];
+                    std::ostringstream doss;
+                    doss << "edac/" << mc.id << "/" << dimm.id;
+                    if (!dimm.label.empty()) doss << " label=" << dimm.label;
+                    doss << " size_mb=" << dimm.sizeMb
+                         << " ce=" << dimm.ceCount
+                         << " ue=" << dimm.ueCount;
+                    if (!dimm.memType.empty()) doss << " type=" << dimm.memType;
+                    if (!dimm.edacMode.empty()) doss << " edac=" << dimm.edacMode;
+                    mceLinesOut.push_back(doss.str());
                 }
             }
         }
@@ -603,8 +623,291 @@ public:
         return mceLinesOut.empty() ? -ENOENT : 0;
     }
 
+    int fetchLinuxRasSummary(core::R8LinuxRasSummary &out) override {
+        out = core::R8LinuxRasSummary();
+        core::R8LinuxKmsgParseState state;
+
+        // 1. Walk <sysRoot>/devices/system/edac/mc/mc*
+        const std::string root = normalizedSysRoot();
+        if (!root.empty()) {
+            scanEdacSysfs(root, out.memoryControllers);
+        }
+
+        // 2. Bounded non-blocking /dev/kmsg read (strictly S_ISCHR or S_ISREG only)
+        readBoundedKmsg(out, state);
+
+        // 3. Finalize totals and deduped DIMM labels (never double-counts sysfs vs kmsg)
+        core::r8FinalizeLinuxRasSummary(out, state);
+        if (out.populated) return 0;
+        return (out.kmsgError != 0) ? out.kmsgError : -ENOENT;
+    }
+
 private:
+    std::string normalizedSysRoot() const {
+        if (sysRoot_.empty() || sysRoot_.find('\0') != std::string::npos) {
+            return std::string();
+        }
+        std::string root = sysRoot_;
+        while (root.size() > 1u && (root.back() == '/' || root.back() == '\\')) {
+            root.pop_back();
+        }
+        return root;
+    }
+
+    static bool readSysfsTrimmed(const std::string &path, std::string &out, std::size_t maxBytes = 256u) {
+        out.clear();
+        std::string raw;
+        if (readSmallFile(path, raw, maxBytes) != 0) return false;
+        const std::size_t nulPos = raw.find('\0');
+        if (nulPos != std::string::npos) raw.resize(nulPos);
+        out = trimAscii(raw);
+        return !out.empty();
+    }
+
+    static bool readSysfsU64(const std::string &path, std::uint64_t &out) {
+        out = 0u;
+        std::string text;
+        if (!readSysfsTrimmed(path, text, 64u)) return false;
+        return parseUint64Decimal(text, out);
+    }
+
+    static void scanEdacSysfs(const std::string &root,
+                              std::vector<core::R8LinuxEdacMcInfo> &outMcs) {
+        const std::string edacRoot = root + "/devices/system/edac/mc";
+        DIR *edacDir = ::opendir(edacRoot.c_str());
+        if (!edacDir) return;
+
+        std::vector<std::string> mcNames;
+        struct dirent *ent = nullptr;
+        while ((ent = ::readdir(edacDir)) != nullptr) {
+            const std::string name(ent->d_name);
+            if (startsWith(name, "mc") && name.size() > 2u &&
+                std::isdigit(static_cast<unsigned char>(name[2]))) {
+                mcNames.push_back(name);
+            }
+        }
+        ::closedir(edacDir);
+
+        std::sort(mcNames.begin(), mcNames.end(),
+                  [](const std::string &a, const std::string &b) {
+                      return comparePrefixedNumericEntryNames(a, b, "mc");
+                  });
+
+        for (std::size_t i = 0; i < mcNames.size(); ++i) {
+            const std::string base = edacRoot + "/" + mcNames[i];
+            core::R8LinuxEdacMcInfo mc;
+            mc.id = mcNames[i];
+            const bool hasName = readSysfsTrimmed(base + "/mc_name", mc.mcName, 256u);
+            const bool hasCe = readSysfsU64(base + "/ce_count", mc.ceCount);
+            const bool hasUe = readSysfsU64(base + "/ue_count", mc.ueCount);
+            const bool hasCeNi = readSysfsU64(base + "/ce_noinfo_count", mc.ceNoinfoCount);
+            const bool hasUeNi = readSysfsU64(base + "/ue_noinfo_count", mc.ueNoinfoCount);
+            const bool hasReset = readSysfsU64(base + "/seconds_since_reset", mc.secondsSinceReset);
+            const bool hasSize = readSysfsU64(base + "/size_mb", mc.sizeMb);
+            if (!hasName && !hasCe && !hasUe && !hasCeNi && !hasUeNi && !hasReset && !hasSize) {
+                continue;
+            }
+
+            DIR *mcDir = ::opendir(base.c_str());
+            if (mcDir) {
+                std::vector<std::string> dimmNames;
+                std::vector<std::string> rankNames;
+                std::vector<std::string> csrowNames;
+                while ((ent = ::readdir(mcDir)) != nullptr) {
+                    const std::string sub(ent->d_name);
+                    if (startsWith(sub, "dimm") && sub.size() > 4u &&
+                        std::isdigit(static_cast<unsigned char>(sub[4]))) {
+                        dimmNames.push_back(sub);
+                    } else if (startsWith(sub, "rank") && sub.size() > 4u &&
+                               std::isdigit(static_cast<unsigned char>(sub[4]))) {
+                        rankNames.push_back(sub);
+                    } else if (startsWith(sub, "csrow") && sub.size() > 5u &&
+                               std::isdigit(static_cast<unsigned char>(sub[5]))) {
+                        csrowNames.push_back(sub);
+                    }
+                }
+                ::closedir(mcDir);
+
+                auto populateDimmOrRank = [&](std::vector<std::string> &entries, const char *prefix) {
+                    std::sort(entries.begin(), entries.end(),
+                              [prefix](const std::string &a, const std::string &b) {
+                                  return comparePrefixedNumericEntryNames(a, b, prefix);
+                              });
+                    for (std::size_t d = 0; d < entries.size(); ++d) {
+                        const std::string dBase = base + "/" + entries[d];
+                        core::R8LinuxEdacDimmInfo di;
+                        di.id = entries[d];
+                        const bool okLbl = readSysfsTrimmed(dBase + "/dimm_label", di.label, 256u);
+                        const bool okLoc = readSysfsTrimmed(dBase + "/dimm_location", di.location, 256u);
+                        const bool okMt = readSysfsTrimmed(dBase + "/dimm_mem_type", di.memType, 128u);
+                        const bool okEm = readSysfsTrimmed(dBase + "/dimm_edac_mode", di.edacMode, 128u);
+                        const bool okSz = readSysfsU64(dBase + "/size", di.sizeMb);
+                        const bool okCe = readSysfsU64(dBase + "/dimm_ce_count", di.ceCount);
+                        const bool okUe = readSysfsU64(dBase + "/dimm_ue_count", di.ueCount);
+                        if (okLbl || okLoc || okMt || okEm || okSz || okCe || okUe) {
+                            mc.dimms.push_back(di);
+                        }
+                    }
+                };
+
+                if (!dimmNames.empty()) {
+                    populateDimmOrRank(dimmNames, "dimm");
+                } else if (!rankNames.empty()) {
+                    populateDimmOrRank(rankNames, "rank");
+                } else if (!csrowNames.empty()) {
+                    std::sort(csrowNames.begin(), csrowNames.end(),
+                              [](const std::string &a, const std::string &b) {
+                                  return comparePrefixedNumericEntryNames(a, b, "csrow");
+                              });
+                    for (std::size_t c = 0; c < csrowNames.size(); ++c) {
+                        const std::string cBase = base + "/" + csrowNames[c];
+                        core::R8LinuxEdacDimmInfo di;
+                        di.id = csrowNames[c];
+                        bool okLbl = readSysfsTrimmed(cBase + "/ch0_dimm_label", di.label, 256u);
+                        if (!okLbl) okLbl = readSysfsTrimmed(cBase + "/ch1_dimm_label", di.label, 256u);
+                        const bool okMt = readSysfsTrimmed(cBase + "/mem_type", di.memType, 128u);
+                        const bool okEm = readSysfsTrimmed(cBase + "/edac_mode", di.edacMode, 128u);
+                        const bool okSz = readSysfsU64(cBase + "/size_mb", di.sizeMb);
+                        const bool okCe = readSysfsU64(cBase + "/ce_count", di.ceCount);
+                        const bool okUe = readSysfsU64(cBase + "/ue_count", di.ueCount);
+                        if (okLbl || okMt || okEm || okSz || okCe || okUe) {
+                            mc.dimms.push_back(di);
+                        }
+                    }
+                }
+            }
+
+            outMcs.push_back(mc);
+        }
+    }
+
+    void readBoundedKmsg(core::R8LinuxRasSummary &out,
+                         core::R8LinuxKmsgParseState &state) const {
+        if (kmsgPath_.empty() || kmsgPath_.find('\0') != std::string::npos) {
+            out.kmsgAccessible = false;
+            out.kmsgError = -EINVAL;
+            return;
+        }
+        const int fd = ::open(kmsgPath_.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+        if (fd < 0) {
+            out.kmsgAccessible = false;
+            out.kmsgError = -errno;
+            return;
+        }
+
+        struct stat st;
+        if (::fstat(fd, &st) != 0) {
+            out.kmsgAccessible = false;
+            out.kmsgError = -errno;
+            ::close(fd);
+            return;
+        }
+        // Strictly accept character device (/dev/kmsg) or regular file (test fixture).
+        // Reject FIFOs, sockets, and directories cleanly with -EINVAL to guarantee zero blocking.
+        const bool isChr = S_ISCHR(st.st_mode);
+        const bool isReg = S_ISREG(st.st_mode);
+        if (!isChr && !isReg) {
+            out.kmsgAccessible = false;
+            out.kmsgError = -EINVAL;
+            ::close(fd);
+            return;
+        }
+
+        out.kmsgAccessible = true;
+        out.kmsgError = 0;
+
+        char buf[8192];
+        std::size_t bytesRead = 0u;
+        if (isChr) {
+            std::size_t recordsRead = 0u;
+            unsigned epipeRetries = 0u;
+            for (;;) {
+                if (recordsRead >= kMaxWheaKmsgRecords || bytesRead >= kMaxWheaKmsgBytes) {
+                    out.kmsgTruncated = true;
+                    break;
+                }
+                const ssize_t n = ::read(fd, buf, sizeof(buf));
+                if (n < 0) {
+                    if (errno == EINTR) continue;
+                    if (errno == EPIPE) {
+                        // Kernel ring buffer wrapped past current read cursor; continue safely.
+                        if (++epipeRetries > kMaxWheaEpipeRetries) {
+                            out.kmsgTruncated = true;
+                            break;
+                        }
+                        continue;
+                    }
+                    if (errno == EAGAIN || errno == EWOULDBLOCK) {
+                        break;
+                    }
+                    out.kmsgError = -errno;
+                    break;
+                }
+                if (n == 0) break;
+
+                bytesRead += static_cast<std::size_t>(n);
+                ++recordsRead;
+
+                const std::string rec(buf, static_cast<std::size_t>(n));
+                std::size_t start = 0u;
+                while (start < rec.size()) {
+                    std::size_t nl = rec.find('\n', start);
+                    if (nl == std::string::npos) nl = rec.size();
+                    core::r8ParseLinuxKmsgLine(rec.substr(start, nl - start), out, state);
+                    start = (nl < rec.size()) ? (nl + 1u) : rec.size();
+                }
+            }
+        } else {
+            std::string pending;
+            for (;;) {
+                if (bytesRead >= kMaxWheaKmsgBytes || out.kmsgRecordsScanned >= kMaxWheaKmsgRecords) {
+                    out.kmsgTruncated = true;
+                    break;
+                }
+                const std::size_t remaining = kMaxWheaKmsgBytes - bytesRead;
+                const std::size_t want = std::min<std::size_t>(sizeof(buf), remaining);
+                const ssize_t n = ::read(fd, buf, want);
+                if (n < 0) {
+                    if (errno == EINTR) continue;
+                    if (errno == EAGAIN || errno == EWOULDBLOCK) break;
+                    out.kmsgError = -errno;
+                    break;
+                }
+                if (n == 0) break;
+
+                bytesRead += static_cast<std::size_t>(n);
+                pending.append(buf, static_cast<std::size_t>(n));
+
+                std::size_t start = 0u;
+                for (;;) {
+                    const std::size_t nl = pending.find('\n', start);
+                    if (nl == std::string::npos) break;
+                    if (out.kmsgRecordsScanned >= kMaxWheaKmsgRecords) {
+                        out.kmsgTruncated = true;
+                        break;
+                    }
+                    core::r8ParseLinuxKmsgLine(pending.substr(start, nl - start), out, state);
+                    start = nl + 1u;
+                }
+                pending.erase(0u, start);
+                if (pending.size() > 65536u) {
+                    // Guard against malformed single giant line without newlines.
+                    pending.resize(65536u);
+                    out.kmsgTruncated = true;
+                }
+                if (out.kmsgTruncated) break;
+            }
+            if (!pending.empty() && !out.kmsgTruncated &&
+                out.kmsgRecordsScanned < kMaxWheaKmsgRecords) {
+                core::r8ParseLinuxKmsgLine(pending, out, state);
+            }
+        }
+        ::close(fd);
+    }
+
     std::shared_ptr<core::R8LowLevelBus> bus_;
+    std::string sysRoot_;
+    std::string kmsgPath_;
 };
 
 // ---------------------------------------------------------------------------
@@ -1892,8 +2195,11 @@ std::shared_ptr<core::R8CryoTransport> makeLinuxPosixCryoTransport() {
 }
 
 std::shared_ptr<core::R8WheaLogSource> makeLinuxSysfsWheaSource(
-    std::shared_ptr<core::R8LowLevelBus> bus) {
-    return std::shared_ptr<core::R8WheaLogSource>(new LinuxSysfsWheaSource(std::move(bus)));
+    std::shared_ptr<core::R8LowLevelBus> bus,
+    const std::string &sysRoot,
+    const std::string &kmsgPath) {
+    return std::shared_ptr<core::R8WheaLogSource>(
+        new LinuxSysfsWheaSource(std::move(bus), sysRoot, kmsgPath));
 }
 
 std::shared_ptr<core::R8IgclBackend> makeLinuxDlopenIgclBackend() {
@@ -2186,6 +2492,7 @@ int readLinuxK10TempC(double &avgCOut, double &maxCOut, const std::string &sysRo
 }
 
 void attachLinuxR9Devices(core::R9LiveTransportBundle &bundle, int defaultI2cBus) {
+    bundle.dmiBoardName = readLinuxDmiBoardName("/sys");
     bundle.serial = makeLinuxPosixSerialTransport();
     bundle.cryo = makeLinuxPosixCryoTransport();
     bundle.whea = makeLinuxSysfsWheaSource(bundle.lowLevel);

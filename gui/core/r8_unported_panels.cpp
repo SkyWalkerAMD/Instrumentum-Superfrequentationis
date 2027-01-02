@@ -2180,7 +2180,683 @@ std::string formatWheaReportText(const R8WheaReport &rep) {
     return oss.str();
 }
 
+constexpr std::size_t kMaxRasRecentEvents = 32u;
+constexpr std::size_t kMaxRasOpenApeiBlocks = 8u;
+constexpr std::size_t kMaxRasDimmLabels = 64u;
+constexpr std::size_t kMaxRasRawLineLen = 320u;
+
+std::string rasTrimAscii(const std::string &s) {
+    const std::size_t b = s.find_first_not_of(" \t\r\n");
+    if (b == std::string::npos) return std::string();
+    const std::size_t e = s.find_last_not_of(" \t\r\n");
+    return s.substr(b, e - b + 1u);
+}
+
+std::string rasToLowerAscii(const std::string &s) {
+    std::string out;
+    out.reserve(s.size());
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        out.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(s[i]))));
+    }
+    return out;
+}
+
+bool rasStartsWithIgnoreCase(const std::string &s, const char *prefix) {
+    const std::size_t n = std::strlen(prefix);
+    if (s.size() < n) return false;
+    for (std::size_t i = 0; i < n; ++i) {
+        if (std::tolower(static_cast<unsigned char>(s[i])) !=
+            std::tolower(static_cast<unsigned char>(prefix[i]))) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool rasParseStrictUint64(const std::string &s, std::uint64_t &out) {
+    out = 0u;
+    if (s.empty()) return false;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (!std::isdigit(static_cast<unsigned char>(s[i]))) return false;
+    }
+    char *ep = nullptr;
+    errno = 0;
+    const unsigned long long v = std::strtoull(s.c_str(), &ep, 10);
+    if (errno != 0 || ep != s.c_str() + s.size()) return false;
+    out = static_cast<std::uint64_t>(v);
+    return true;
+}
+
+bool rasParseHexUint64(const std::string &s, std::uint64_t &out) {
+    out = 0u;
+    std::size_t pos = 0u;
+    if (s.size() >= 2u && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) pos = 2u;
+    if (pos >= s.size()) return false;
+    for (std::size_t i = pos; i < s.size(); ++i) {
+        if (!std::isxdigit(static_cast<unsigned char>(s[i]))) return false;
+    }
+    char *ep = nullptr;
+    errno = 0;
+    const unsigned long long v = std::strtoull(s.c_str() + pos, &ep, 16);
+    if (errno != 0 || ep != s.c_str() + s.size()) return false;
+    out = static_cast<std::uint64_t>(v);
+    return true;
+}
+
+std::uint64_t rasSatAdd(std::uint64_t a, std::uint64_t b) {
+    const std::uint64_t mx = std::numeric_limits<std::uint64_t>::max();
+    return (a > mx - b) ? mx : (a + b);
+}
+
+std::string rasCapRawLine(const std::string &s) {
+    std::string out;
+    const std::size_t limit = std::min<std::size_t>(s.size(), kMaxRasRawLineLen);
+    out.reserve(limit);
+    for (std::size_t i = 0; i < limit; ++i) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        if (c == '\r' || c == '\n') break;
+        if (c == '\t') {
+            out.push_back(' ');
+        } else if (c >= 0x20u && c != 0x7Fu) {
+            out.push_back(static_cast<char>(c));
+        }
+    }
+    return rasTrimAscii(out);
+}
+
+void rasRecordDimmLabel(R8LinuxRasSummary &summary, const std::string &label) {
+    const std::string clean = rasTrimAscii(label);
+    if (clean.empty()) return;
+    for (std::size_t i = 0; i < summary.dimmLabelsWithErrors.size(); ++i) {
+        if (summary.dimmLabelsWithErrors[i] == clean) return;
+    }
+    if (summary.dimmLabelsWithErrors.size() < kMaxRasDimmLabels) {
+        summary.dimmLabelsWithErrors.push_back(clean);
+    }
+}
+
+void rasPushRecentEvent(R8LinuxKmsgParseState &state,
+                        std::uint64_t order,
+                        const R8LinuxHwErrorEvent &ev) {
+    R8LinuxKmsgParseState::OrderedEvent entry;
+    entry.order = order;
+    entry.event = ev;
+    if (state.recentRing.size() < kMaxRasRecentEvents) {
+        state.recentRing.push_back(entry);
+        return;
+    }
+    std::size_t minIdx = 0u;
+    for (std::size_t i = 1u; i < state.recentRing.size(); ++i) {
+        if (state.recentRing[i].order < state.recentRing[minIdx].order) {
+            minIdx = i;
+        }
+    }
+    if (order > state.recentRing[minIdx].order) {
+        state.recentRing[minIdx] = entry;
+    }
+}
+
+std::string rasNormalizeSeverity(const std::string &raw) {
+    const std::string lower = rasToLowerAscii(rasTrimAscii(raw));
+    if (lower.empty()) return std::string();
+    if (lower.find("fatal") != std::string::npos) return "fatal";
+    if (lower.find("uncorrected") != std::string::npos) return "uncorrected";
+    if (lower.find("recoverable") != std::string::npos) return "recoverable";
+    if (lower.find("corrected") != std::string::npos) return "corrected";
+    if (lower.find("informational") != std::string::npos || lower == "info") return "info";
+    return lower;
+}
+
+void rasFlushApeiBlock(R8LinuxKmsgParseState::PendingApeiBlock &block,
+                       R8LinuxRasSummary &summary,
+                       R8LinuxKmsgParseState &state) {
+    if (!block.hasDimmLocation && !block.fruText.empty()) {
+        block.event.dimmLabel = block.fruText;
+    }
+    if (block.event.errorType.empty() && !block.sectionType.empty()) {
+        block.event.errorType = block.sectionType;
+    }
+    if (!block.hasSeverity) {
+        const std::string inferred = rasNormalizeSeverity(block.event.errorType);
+        if (!inferred.empty() &&
+            (inferred == "corrected" || inferred == "uncorrected" ||
+             inferred == "fatal" || inferred == "recoverable" || inferred == "info")) {
+            block.event.severity = inferred;
+        } else {
+            block.event.severity = "unknown";
+        }
+    }
+
+    if (block.event.severity == "corrected") {
+        summary.kmsgApeiCorrectedCount = rasSatAdd(summary.kmsgApeiCorrectedCount, 1u);
+    } else if (block.event.severity == "uncorrected" ||
+               block.event.severity == "fatal" ||
+               block.event.severity == "recoverable") {
+        summary.kmsgApeiUncorrectedCount = rasSatAdd(summary.kmsgApeiUncorrectedCount, 1u);
+    }
+
+    rasRecordDimmLabel(summary, block.event.dimmLabel);
+    rasPushRecentEvent(state, block.order, block.event);
+}
+
+bool rasStripKmsgCsvPrefix(const std::string &line,
+                           std::uint64_t &seqOut,
+                           std::uint64_t &tsUsOut,
+                           std::string &msgOut) {
+    const std::size_t scanLimit = std::min<std::size_t>(line.size(), 96u);
+    const std::size_t semi = line.find(';', 0u);
+    if (semi == std::string::npos || semi >= scanLimit) return false;
+
+    const std::string hdr = line.substr(0u, semi);
+    std::vector<std::string> fields;
+    std::size_t start = 0u;
+    while (start <= hdr.size()) {
+        const std::size_t comma = hdr.find(',', start);
+        if (comma == std::string::npos) {
+            fields.push_back(hdr.substr(start));
+            break;
+        }
+        fields.push_back(hdr.substr(start, comma - start));
+        start = comma + 1u;
+        if (fields.size() > 8u) return false;
+    }
+    if (fields.size() < 4u) return false;
+
+    std::uint64_t prio = 0u;
+    std::uint64_t seq = 0u;
+    std::uint64_t tsUs = 0u;
+    if (!rasParseStrictUint64(fields[0], prio) ||
+        !rasParseStrictUint64(fields[1], seq) ||
+        !rasParseStrictUint64(fields[2], tsUs)) {
+        return false;
+    }
+    seqOut = seq;
+    tsUsOut = tsUs;
+    msgOut = line.substr(semi + 1u);
+    return true;
+}
+
+bool rasStripDmesgBracketPrefix(const std::string &line,
+                                std::uint64_t &tsUsOut,
+                                std::string &msgOut) {
+    if (line.empty() || line[0] != '[') return false;
+    const std::size_t scanLimit = std::min<std::size_t>(line.size(), 32u);
+    const std::size_t close = line.find(']', 1u);
+    if (close == std::string::npos || close >= scanLimit) return false;
+
+    const std::string inner = rasTrimAscii(line.substr(1u, close - 1u));
+    if (inner.empty()) return false;
+    const std::size_t dot = inner.find('.');
+    std::uint64_t sec = 0u;
+    std::uint64_t usec = 0u;
+    if (dot == std::string::npos) {
+        if (!rasParseStrictUint64(inner, sec)) return false;
+    } else {
+        const std::string secPart = inner.substr(0u, dot);
+        std::string fracPart = inner.substr(dot + 1u);
+        if (!rasParseStrictUint64(secPart, sec) || fracPart.empty()) return false;
+        for (std::size_t i = 0; i < fracPart.size(); ++i) {
+            if (!std::isdigit(static_cast<unsigned char>(fracPart[i]))) return false;
+        }
+        if (fracPart.size() > 6u) fracPart.resize(6u);
+        while (fracPart.size() < 6u) fracPart.push_back('0');
+        if (!rasParseStrictUint64(fracPart, usec)) return false;
+    }
+    tsUsOut = rasSatAdd(sec * 1000000ULL, usec);
+    std::size_t pos = close + 1u;
+    while (pos < line.size() && (line[pos] == ' ' || line[pos] == '\t')) ++pos;
+    msgOut = line.substr(pos);
+    return true;
+}
+
+std::string rasExtractHexTokenAfterKey(const std::string &text, const char *key) {
+    const std::size_t keyLen = std::strlen(key);
+    const std::size_t pos = text.find(key);
+    if (pos == std::string::npos) return std::string();
+    std::size_t start = pos + keyLen;
+    while (start < text.size() && (text[start] == ' ' || text[start] == '\t')) ++start;
+    std::size_t end = start;
+    while (end < text.size()) {
+        const char ch = text[end];
+        if (std::isxdigit(static_cast<unsigned char>(ch)) || ch == 'x' || ch == 'X') {
+            ++end;
+        } else {
+            break;
+        }
+    }
+    if (end <= start) return std::string();
+    const std::string tok = text.substr(start, end - start);
+    std::uint64_t parsed = 0u;
+    if (!rasParseHexUint64(tok, parsed)) return std::string();
+    return tok;
+}
+
+std::string formatLinuxRasSummaryText(const R8WheaReport &rep) {
+    const R8LinuxRasSummary &ras = rep.linuxRas;
+    std::ostringstream oss;
+    oss << "Linux RAS / EDAC / kmsg Summary:\n";
+    oss << "  Total Errors: " << rep.totalRecentBootErrors
+        << " (CE: " << ras.totalCeErrors
+        << ", UE: " << ras.totalUeErrors
+        << ", MCE: " << ras.kmsgMceEvents << ")\n";
+    oss << "  EDAC Sysfs: " << ras.memoryControllers.size()
+        << " MCs (CE: " << ras.edacSysfsCeTotal
+        << ", UE: " << ras.edacSysfsUeTotal << ")\n";
+    oss << "  kmsg: " << (ras.kmsgAccessible ? "accessible" : "inaccessible");
+    if (!ras.kmsgAccessible && ras.kmsgError != 0) {
+        oss << " (err=" << ras.kmsgError << ")";
+    }
+    oss << ", records_scanned=" << ras.kmsgRecordsScanned;
+    if (ras.kmsgTruncated) oss << " (truncated)";
+    oss << ", APEI(CE=" << ras.kmsgApeiCorrectedCount
+        << ", UE=" << ras.kmsgApeiUncorrectedCount
+        << "), EDAC(CE=" << ras.kmsgEdacCeEvents << "/" << ras.kmsgEdacCeCountSum
+        << ", UE=" << ras.kmsgEdacUeEvents << "/" << ras.kmsgEdacUeCountSum
+        << "), MCE=" << ras.kmsgMceEvents << "\n";
+
+    if (!ras.dimmLabelsWithErrors.empty()) {
+        oss << "  Affected DIMMs: ";
+        for (std::size_t i = 0; i < ras.dimmLabelsWithErrors.size(); ++i) {
+            if (i > 0u) oss << ", ";
+            oss << ras.dimmLabelsWithErrors[i];
+        }
+        oss << "\n";
+    }
+
+    if (!ras.memoryControllers.empty()) {
+        oss << "  Memory Controllers:\n";
+        for (std::size_t i = 0; i < ras.memoryControllers.size(); ++i) {
+            const R8LinuxEdacMcInfo &mc = ras.memoryControllers[i];
+            oss << "    " << mc.id;
+            if (!mc.mcName.empty()) oss << " (" << mc.mcName << ")";
+            oss << " size_mb=" << mc.sizeMb
+                << " ce=" << mc.ceCount
+                << " ue=" << mc.ueCount;
+            if (mc.ceNoinfoCount > 0u || mc.ueNoinfoCount > 0u) {
+                oss << " ce_noinfo=" << mc.ceNoinfoCount
+                    << " ue_noinfo=" << mc.ueNoinfoCount;
+            }
+            oss << " reset_s=" << mc.secondsSinceReset << "\n";
+            for (std::size_t d = 0; d < mc.dimms.size(); ++d) {
+                const R8LinuxEdacDimmInfo &dimm = mc.dimms[d];
+                oss << "      " << dimm.id << ": "
+                    << (dimm.label.empty() ? std::string("(unlabeled)") : dimm.label)
+                    << " size_mb=" << dimm.sizeMb
+                    << " ce=" << dimm.ceCount
+                    << " ue=" << dimm.ueCount;
+                if (!dimm.memType.empty()) oss << " type=" << dimm.memType;
+                if (!dimm.edacMode.empty()) oss << " edac=" << dimm.edacMode;
+                oss << "\n";
+            }
+        }
+    }
+
+    if (!ras.recentEvents.empty()) {
+        oss << "  Recent Hardware Error Events (" << ras.recentEvents.size() << " newest-first):\n";
+        for (std::size_t i = 0; i < ras.recentEvents.size(); ++i) {
+            const R8LinuxHwErrorEvent &ev = ras.recentEvents[i];
+            oss << "    [" << ev.source << "/" << ev.severity << "]";
+            if (ev.kmsgSeq > 0u) oss << " seq=" << ev.kmsgSeq;
+            if (ev.timestampUs > 0u) oss << " ts_us=" << ev.timestampUs;
+            if (ev.errorCount > 1u) oss << " count=" << ev.errorCount;
+            if (ev.mcId >= 0) oss << " mc=" << ev.mcId;
+            if (ev.cpu >= 0) oss << " cpu=" << ev.cpu;
+            if (!ev.dimmLabel.empty()) oss << " dimm=" << ev.dimmLabel;
+            if (!ev.errorType.empty()) oss << " type=" << ev.errorType;
+            if (!ev.physAddr.empty()) oss << " addr=" << ev.physAddr;
+            oss << "\n";
+        }
+    }
+    return oss.str();
+}
+
 } // namespace
+
+void r8ParseLinuxKmsgLine(const std::string &line,
+                          R8LinuxRasSummary &summary,
+                          R8LinuxKmsgParseState &state) {
+    if (line.empty()) return;
+    // Strip embedded NUL if any.
+    std::string cleanLine = line;
+    const std::size_t nulPos = cleanLine.find('\0');
+    if (nulPos != std::string::npos) cleanLine.resize(nulPos);
+    while (!cleanLine.empty() && (cleanLine.back() == '\r' || cleanLine.back() == '\n')) {
+        cleanLine.pop_back();
+    }
+    if (cleanLine.empty()) return;
+
+    // Skip /dev/kmsg continuation dictionary lines (leading ASCII space per dev-kmsg ABI).
+    if (cleanLine[0] == ' ') return;
+
+    std::uint64_t seq = 0u;
+    std::uint64_t tsUs = 0u;
+    std::string msg;
+    if (!rasStripKmsgCsvPrefix(cleanLine, seq, tsUs, msg)) {
+        if (!rasStripDmesgBracketPrefix(cleanLine, tsUs, msg)) {
+            msg = cleanLine;
+        }
+    }
+    summary.kmsgRecordsScanned += 1u;
+
+    const std::string trimmedMsg = rasTrimAscii(msg);
+    if (trimmedMsg.empty()) return;
+
+    // 1. APEI/GHES correlated multi-line blocks: "{N}[Hardware Error]: ..."
+    if (trimmedMsg[0] == '{') {
+        const std::size_t closeBrace = trimmedMsg.find('}', 1u);
+        static const char kHwErrTag[] = "[Hardware Error]:";
+        const std::size_t kHwErrTagLen = sizeof(kHwErrTag) - 1u;
+        if (closeBrace != std::string::npos &&
+            closeBrace > 1u &&
+            trimmedMsg.compare(closeBrace + 1u, kHwErrTagLen, kHwErrTag) == 0) {
+            std::uint64_t tag = 0u;
+            if (rasParseStrictUint64(trimmedMsg.substr(1u, closeBrace - 1u), tag)) {
+                const std::string body = rasTrimAscii(trimmedMsg.substr(closeBrace + 1u + kHwErrTagLen));
+                const bool isNewHeader = rasStartsWithIgnoreCase(body, "Hardware error from APEI");
+
+                std::size_t foundIdx = state.openApeiBlocks.size();
+                for (std::size_t i = 0; i < state.openApeiBlocks.size(); ++i) {
+                    if (state.openApeiBlocks[i].tag == tag) {
+                        foundIdx = i;
+                        break;
+                    }
+                }
+                if (foundIdx < state.openApeiBlocks.size() && isNewHeader &&
+                    state.openApeiBlocks[foundIdx].hasHeader) {
+                    rasFlushApeiBlock(state.openApeiBlocks[foundIdx], summary, state);
+                    state.openApeiBlocks.erase(state.openApeiBlocks.begin() +
+                                               static_cast<std::ptrdiff_t>(foundIdx));
+                    foundIdx = state.openApeiBlocks.size();
+                }
+                if (foundIdx == state.openApeiBlocks.size()) {
+                    if (state.openApeiBlocks.size() >= kMaxRasOpenApeiBlocks) {
+                        rasFlushApeiBlock(state.openApeiBlocks.front(), summary, state);
+                        state.openApeiBlocks.erase(state.openApeiBlocks.begin());
+                    }
+                    R8LinuxKmsgParseState::PendingApeiBlock blk;
+                    blk.tag = tag;
+                    blk.order = ++state.nextOrder;
+                    blk.event.source = "apei_ghes";
+                    blk.event.kmsgSeq = seq;
+                    blk.event.timestampUs = tsUs;
+                    blk.event.errorCount = 1u;
+                    blk.event.rawLine = rasCapRawLine(trimmedMsg);
+                    state.openApeiBlocks.push_back(blk);
+                    foundIdx = state.openApeiBlocks.size() - 1u;
+                }
+
+                R8LinuxKmsgParseState::PendingApeiBlock &blk = state.openApeiBlocks[foundIdx];
+                blk.order = ++state.nextOrder;
+                if (isNewHeader) {
+                    blk.hasHeader = true;
+                    blk.event.rawLine = rasCapRawLine(trimmedMsg);
+                } else if (rasStartsWithIgnoreCase(body, "It has been corrected by h/w")) {
+                    if (!blk.hasSeverity) {
+                        blk.event.severity = "corrected";
+                        blk.hasSeverity = true;
+                    }
+                } else if (rasStartsWithIgnoreCase(body, "event severity:")) {
+                    const std::string val = rasNormalizeSeverity(body.substr(15u));
+                    if (!val.empty()) {
+                        blk.event.severity = val;
+                        blk.hasSeverity = true;
+                    }
+                } else if (rasStartsWithIgnoreCase(body, "Error ")) {
+                    const std::size_t typePos = rasToLowerAscii(body).find("type:");
+                    if (typePos != std::string::npos && !blk.hasSeverity) {
+                        const std::string val = rasNormalizeSeverity(body.substr(typePos + 5u));
+                        if (!val.empty()) {
+                            blk.event.severity = val;
+                            blk.hasSeverity = true;
+                        }
+                    }
+                } else if (rasStartsWithIgnoreCase(body, "fru_text:")) {
+                    const std::string val = rasTrimAscii(body.substr(9u));
+                    if (!val.empty() && val != "-") blk.fruText = val;
+                } else if (rasStartsWithIgnoreCase(body, "section_type:")) {
+                    const std::string val = rasTrimAscii(body.substr(13u));
+                    if (!val.empty()) blk.sectionType = val;
+                } else if (rasStartsWithIgnoreCase(body, "physical_address:")) {
+                    const std::string addr = rasExtractHexTokenAfterKey(body, ":");
+                    if (!addr.empty()) blk.event.physAddr = addr;
+                } else if (rasStartsWithIgnoreCase(body, "error_type:")) {
+                    std::string val = rasTrimAscii(body.substr(11u));
+                    const std::size_t comma = val.find(',');
+                    if (comma != std::string::npos) {
+                        std::uint64_t codeNum = 0u;
+                        if (rasParseStrictUint64(rasTrimAscii(val.substr(0u, comma)), codeNum)) {
+                            const std::string desc = rasTrimAscii(val.substr(comma + 1u));
+                            if (!desc.empty()) val = desc;
+                        }
+                    }
+                    if (!val.empty()) blk.event.errorType = val;
+                } else if (rasStartsWithIgnoreCase(body, "DIMM location:")) {
+                    const std::string val = rasTrimAscii(body.substr(14u));
+                    if (!val.empty()) {
+                        blk.event.dimmLabel = val;
+                        blk.hasDimmLocation = true;
+                    }
+                }
+                return;
+            }
+        }
+    }
+
+    // 2. EDAC lines: parse "EDAC MC<idx>: <K> <CE|UE> ..." and skip verbose sub-lines
+    //    (e.g., "EDAC skx MC0: HANDLING MCE MEMORY ERROR / CPU 0: Machine Check Event / TSC / ADDR / MISC / PROCESSOR").
+    if (trimmedMsg.compare(0u, 5u, "EDAC ") == 0) {
+        if (trimmedMsg.compare(0u, 7u, "EDAC MC") != 0) {
+            return;
+        }
+        std::size_t p = 7u;
+        const std::size_t mcStart = p;
+        while (p < trimmedMsg.size() && std::isdigit(static_cast<unsigned char>(trimmedMsg[p]))) ++p;
+        if (p == mcStart || p >= trimmedMsg.size() || trimmedMsg[p] != ':') return;
+        int mcId = -1;
+        if (!parseStrictInt(trimmedMsg.substr(mcStart, p - mcStart), mcId) || mcId < 0) return;
+
+        ++p; // skip ':'
+        while (p < trimmedMsg.size() && (trimmedMsg[p] == ' ' || trimmedMsg[p] == '\t')) ++p;
+        const std::size_t cntStart = p;
+        while (p < trimmedMsg.size() && std::isdigit(static_cast<unsigned char>(trimmedMsg[p]))) ++p;
+        if (p == cntStart) return;
+        std::uint64_t rawCount = 0u;
+        if (!rasParseStrictUint64(trimmedMsg.substr(cntStart, p - cntStart), rawCount)) return;
+
+        if (p >= trimmedMsg.size() || (trimmedMsg[p] != ' ' && trimmedMsg[p] != '\t')) return;
+        while (p < trimmedMsg.size() && (trimmedMsg[p] == ' ' || trimmedMsg[p] == '\t')) ++p;
+
+        bool isCe = false;
+        if (trimmedMsg.compare(p, 2u, "CE") == 0 &&
+            (p + 2u == trimmedMsg.size() || trimmedMsg[p + 2u] == ' ' || trimmedMsg[p + 2u] == '\t')) {
+            isCe = true;
+        } else if (trimmedMsg.compare(p, 2u, "UE") == 0 &&
+                   (p + 2u == trimmedMsg.size() || trimmedMsg[p + 2u] == ' ' || trimmedMsg[p + 2u] == '\t')) {
+            isCe = false;
+        } else {
+            return;
+        }
+        p += 2u;
+
+        // EL8 skx_edac logs synthetic APEI scrub CEs with "0 CE"; count max(1, K).
+        const std::uint64_t effectiveCount = (rawCount > 0u) ? rawCount : 1u;
+        if (isCe) {
+            summary.kmsgEdacCeEvents = rasSatAdd(summary.kmsgEdacCeEvents, 1u);
+            summary.kmsgEdacCeCountSum = rasSatAdd(summary.kmsgEdacCeCountSum, effectiveCount);
+        } else {
+            summary.kmsgEdacUeEvents = rasSatAdd(summary.kmsgEdacUeEvents, 1u);
+            summary.kmsgEdacUeCountSum = rasSatAdd(summary.kmsgEdacUeCountSum, effectiveCount);
+        }
+
+        R8LinuxHwErrorEvent ev;
+        ev.source = "edac";
+        ev.severity = isCe ? "corrected" : "uncorrected";
+        ev.kmsgSeq = seq;
+        ev.timestampUs = tsUs;
+        ev.errorCount = effectiveCount;
+        ev.mcId = mcId;
+        ev.rawLine = rasCapRawLine(trimmedMsg);
+
+        const std::string rest = rasTrimAscii(trimmedMsg.substr(p));
+        const std::size_t parenOpen = rest.find('(');
+        const std::string head = rasTrimAscii(
+            parenOpen == std::string::npos ? rest : rest.substr(0u, parenOpen));
+        const std::string paren =
+            (parenOpen == std::string::npos) ? std::string() : rest.substr(parenOpen + 1u);
+
+        const std::size_t onPos = head.find(" on ");
+        if (onPos != std::string::npos) {
+            ev.errorType = rasTrimAscii(head.substr(0u, onPos));
+            ev.dimmLabel = rasTrimAscii(head.substr(onPos + 4u));
+        } else {
+            ev.errorType = head;
+        }
+
+        if (!paren.empty()) {
+            std::string sysAddr = rasExtractHexTokenAfterKey(paren, "SystemAddress:");
+            if (!sysAddr.empty()) {
+                ev.physAddr = sysAddr;
+            } else {
+                const std::string pageTok = rasExtractHexTokenAfterKey(paren, "page:");
+                std::uint64_t pageVal = 0u;
+                if (!pageTok.empty() && rasParseHexUint64(pageTok, pageVal) && pageVal > 0u) {
+                    std::uint64_t offVal = 0u;
+                    const std::string offTok = rasExtractHexTokenAfterKey(paren, "offset:");
+                    if (!offTok.empty()) (void)rasParseHexUint64(offTok, offVal);
+                    const std::uint64_t phys = (pageVal << 12u) | (offVal & 0xFFFu);
+                    std::ostringstream aoss;
+                    aoss << "0x" << std::hex << std::nouppercase << phys;
+                    ev.physAddr = aoss.str();
+                }
+            }
+        }
+
+        rasRecordDimmLabel(summary, ev.dimmLabel);
+        rasPushRecentEvent(state, ++state.nextOrder, ev);
+        return;
+    }
+
+    // 3. MCE lines: "Machine check events logged" or "mce: [Hardware Error]: CPU <N>: ... Bank <B>: ..."
+    const bool isMceLogged = (trimmedMsg.find("Machine check events logged") != std::string::npos);
+    const bool isMceCpuBank =
+        (trimmedMsg.find("[Hardware Error]:") != std::string::npos &&
+         trimmedMsg.find("CPU ") != std::string::npos &&
+         trimmedMsg.find("Bank ") != std::string::npos);
+    if (isMceLogged || isMceCpuBank) {
+        summary.kmsgMceEvents = rasSatAdd(summary.kmsgMceEvents, 1u);
+
+        R8LinuxHwErrorEvent ev;
+        ev.source = "mce";
+        ev.kmsgSeq = seq;
+        ev.timestampUs = tsUs;
+        ev.errorCount = 1u;
+        ev.rawLine = rasCapRawLine(trimmedMsg);
+
+        const std::string lowerMsg = rasToLowerAscii(trimmedMsg);
+        if (lowerMsg.find("fatal") != std::string::npos) {
+            ev.severity = "fatal";
+        } else if (lowerMsg.find("exception") != std::string::npos ||
+                   lowerMsg.find("uncorrected") != std::string::npos) {
+            ev.severity = "uncorrected";
+        } else if (lowerMsg.find("corrected") != std::string::npos) {
+            ev.severity = "corrected";
+        } else {
+            ev.severity = "unknown";
+        }
+
+        if (isMceCpuBank) {
+            const std::size_t cpuPos = trimmedMsg.find("CPU ");
+            if (cpuPos != std::string::npos) {
+                std::size_t p = cpuPos + 4u;
+                const std::size_t s = p;
+                while (p < trimmedMsg.size() && std::isdigit(static_cast<unsigned char>(trimmedMsg[p]))) ++p;
+                int cpuNum = -1;
+                if (p > s && parseStrictInt(trimmedMsg.substr(s, p - s), cpuNum) && cpuNum >= 0) {
+                    ev.cpu = cpuNum;
+                }
+            }
+            ev.errorType = "Machine check error";
+        } else {
+            ev.errorType = "Machine check events logged";
+        }
+
+        rasPushRecentEvent(state, ++state.nextOrder, ev);
+    }
+}
+
+void r8FinalizeLinuxRasSummary(R8LinuxRasSummary &summary) {
+    std::uint64_t computedSysfsCe = 0u;
+    std::uint64_t computedSysfsUe = 0u;
+
+    for (std::size_t i = 0; i < summary.memoryControllers.size(); ++i) {
+        const R8LinuxEdacMcInfo &mc = summary.memoryControllers[i];
+        std::uint64_t dimmCeSum = 0u;
+        std::uint64_t dimmUeSum = 0u;
+        for (std::size_t d = 0; d < mc.dimms.size(); ++d) {
+            const R8LinuxEdacDimmInfo &dimm = mc.dimms[d];
+            dimmCeSum = rasSatAdd(dimmCeSum, dimm.ceCount);
+            dimmUeSum = rasSatAdd(dimmUeSum, dimm.ueCount);
+            if (dimm.ceCount > 0u || dimm.ueCount > 0u) {
+                rasRecordDimmLabel(summary, dimm.label);
+            }
+        }
+        const std::uint64_t mcCe = std::max(mc.ceCount, rasSatAdd(mc.ceNoinfoCount, dimmCeSum));
+        const std::uint64_t mcUe = std::max(mc.ueCount, rasSatAdd(mc.ueNoinfoCount, dimmUeSum));
+        computedSysfsCe = rasSatAdd(computedSysfsCe, mcCe);
+        computedSysfsUe = rasSatAdd(computedSysfsUe, mcUe);
+    }
+
+    summary.edacSysfsCeTotal = std::max(summary.edacSysfsCeTotal, computedSysfsCe);
+    summary.edacSysfsUeTotal = std::max(summary.edacSysfsUeTotal, computedSysfsUe);
+
+    for (std::size_t i = 0; i < summary.recentEvents.size(); ++i) {
+        rasRecordDimmLabel(summary, summary.recentEvents[i].dimmLabel);
+    }
+    if (summary.recentEvents.size() > kMaxRasRecentEvents) {
+        summary.recentEvents.resize(kMaxRasRecentEvents);
+    }
+
+    // No double-counting across EDAC sysfs, kmsg EDAC lines, and kmsg APEI blocks.
+    summary.totalCeErrors = std::max(
+        summary.edacSysfsCeTotal,
+        std::max(summary.kmsgEdacCeCountSum, summary.kmsgApeiCorrectedCount));
+    summary.totalUeErrors = std::max(
+        summary.edacSysfsUeTotal,
+        std::max(summary.kmsgEdacUeCountSum, summary.kmsgApeiUncorrectedCount));
+
+    summary.populated = summary.populated ||
+                        !summary.memoryControllers.empty() ||
+                        summary.kmsgAccessible ||
+                        summary.kmsgRecordsScanned > 0u ||
+                        summary.totalCeErrors > 0u ||
+                        summary.totalUeErrors > 0u ||
+                        summary.kmsgMceEvents > 0u ||
+                        !summary.recentEvents.empty();
+}
+
+void r8FinalizeLinuxRasSummary(R8LinuxRasSummary &summary,
+                               R8LinuxKmsgParseState &state) {
+    for (std::size_t i = 0; i < state.openApeiBlocks.size(); ++i) {
+        rasFlushApeiBlock(state.openApeiBlocks[i], summary, state);
+    }
+    state.openApeiBlocks.clear();
+
+    if (!state.recentRing.empty()) {
+        std::sort(state.recentRing.begin(), state.recentRing.end(),
+                  [](const R8LinuxKmsgParseState::OrderedEvent &a,
+                     const R8LinuxKmsgParseState::OrderedEvent &b) {
+                      return a.order > b.order;
+                  });
+        summary.recentEvents.clear();
+        const std::size_t n = std::min<std::size_t>(state.recentRing.size(), kMaxRasRecentEvents);
+        summary.recentEvents.reserve(n);
+        for (std::size_t i = 0; i < n; ++i) {
+            summary.recentEvents.push_back(state.recentRing[i].event);
+        }
+    }
+
+    r8FinalizeLinuxRasSummary(summary);
+}
 
 R8WheaMonitorController::R8WheaMonitorController(R8WheaLogSource *source)
     : source_(source) {}
@@ -2295,13 +2971,37 @@ R8WheaReport R8WheaMonitorController::poll() {
         return rep;
     }
     if (lines.empty()) {
+        R8LinuxRasSummary ras;
+        const int rasRc = source_->fetchLinuxRasSummary(ras);
+        const bool hasRas = (rasRc == 0 && ras.populated);
+
         std::vector<std::string> mce;
-        if (source_->fetchLinuxMceFallback(mce) == 0 && !mce.empty()) {
+        const int mceRc = source_->fetchLinuxMceFallback(mce);
+        const bool hasMce = (mceRc == 0 && !mce.empty());
+
+        if (hasRas || hasMce) {
             rep.linuxMceFallbackUsed = true;
             rep.status = "linux_mce_fallback";
+            if (hasRas) {
+                r8FinalizeLinuxRasSummary(ras);
+                rep.linuxRas = ras;
+                const std::uint64_t ceUeSum = rasSatAdd(ras.totalCeErrors, ras.totalUeErrors);
+                const std::uint64_t totalErr = std::max(ceUeSum, ras.kmsgMceEvents);
+                const std::uint64_t maxSizeT =
+                    static_cast<std::uint64_t>(std::numeric_limits<std::size_t>::max());
+                rep.totalRecentBootErrors =
+                    static_cast<std::size_t>(std::min(totalErr, maxSizeT));
+            }
+
             std::ostringstream oss;
-            oss << "Linux MCE Fallback (" << mce.size() << " entries):\n";
-            for (std::size_t i = 0; i < mce.size(); ++i) oss << mce[i] << "\n";
+            if (hasRas) {
+                oss << formatLinuxRasSummaryText(rep);
+                if (hasMce) oss << "\n";
+            }
+            if (hasMce) {
+                oss << "Linux MCE Fallback (" << mce.size() << " entries):\n";
+                for (std::size_t i = 0; i < mce.size(); ++i) oss << mce[i] << "\n";
+            }
             rep.formattedText = oss.str();
             return rep;
         }
@@ -2519,6 +3219,7 @@ R8ForceSensorPollResult R8ForceSensorCompatController::poll() {
     if (spec_.protocol == R8ForceSensorProtocol::Legacy4ZoneEcPage3) {
         static const std::uint8_t kMsbOffsets[4] = {0x00u, 0x02u, 0x0Cu, 0x26u};
         res.zones.reserve(4);
+        bool allFloating = true;
         for (std::size_t i = 0; i < 4; ++i) {
             std::uint8_t msb = 0, lsb = 0;
             int rc = ec_->readEcRamByte(3, kMsbOffsets[i], msb);
@@ -2535,11 +3236,18 @@ R8ForceSensorPollResult R8ForceSensorCompatController::poll() {
             }
             const std::uint16_t raw16 = static_cast<std::uint16_t>(
                 (static_cast<unsigned>(msb) << 8) | static_cast<unsigned>(lsb));
+            if (raw16 != 0xFFFFu) allFloating = false;
             R8ForceSensorZoneSample zs;
             zs.name = spec_.zoneNames[i];
             r8ForceSensorLegacyConvert(raw16, zs.millivolts, zs.percent, zs.gfPerCm2);
             zs.color = r8ForceSensorWarmthColor(spec_.protocol, zs.percent);
             res.zones.push_back(zs);
+        }
+        if (allFloating) {
+            res.error = -ENODEV;
+            res.zones.clear();
+            res.ledMode = -1;
+            return res;
         }
         int mode = 0;
         const int mrc = readLedMode(mode);
@@ -2553,6 +3261,7 @@ R8ForceSensorPollResult R8ForceSensorCompatController::poll() {
     }
 
     res.zones.reserve(8);
+    bool allFloating = true;
     for (std::size_t i = 0; i < 8; ++i) {
         std::uint8_t pctByte = 0;
         const int rc = ec_->readEcRamByte(2, static_cast<std::uint8_t>(0x0Bu + i), pctByte);
@@ -2561,11 +3270,18 @@ R8ForceSensorPollResult R8ForceSensorCompatController::poll() {
             res.zones.clear();
             return res;
         }
+        if (pctByte != 0xFFu) allFloating = false;
         R8ForceSensorZoneSample zs;
         zs.name = spec_.zoneNames[i];
         zs.percent = static_cast<int>(pctByte);
         zs.color = r8ForceSensorWarmthColor(spec_.protocol, zs.percent);
         res.zones.push_back(zs);
+    }
+    if (allFloating) {
+        res.error = -ENODEV;
+        res.zones.clear();
+        res.ledMode = -1;
+        return res;
     }
     res.ledMode = -1;
     return res;

@@ -2168,7 +2168,7 @@ int runPfMonitor(const std::vector<std::string> &args,
     R9CliOptions opts;
     std::string parseErr;
     const std::vector<std::string> allowedFlags = {
-        "--json", "--use-sio-vcore-23b", "--use-sio-vcore-23c", "--live-msr"
+        "--json", "--use-sio-vcore-23b", "--use-sio-vcore-23c", "--live-msr", "--probe-vrm"
     };
     const std::vector<std::string> allowedKeys = {
         "--vrm-code", "--vrm-voltage", "--vrm-voltage-mv", "--vrm-power", "--vrm-temp",
@@ -2182,6 +2182,10 @@ int runPfMonitor(const std::vector<std::string> &args,
     if (!opts.positionals().empty()) {
         return r9EmitEnvelope(out, args[0], 2, -EINVAL,
                               "Unexpected positional argument: " + opts.positionals().front(), {});
+    }
+    if (opts.hasValue("--capture") && opts.hasFlag("--probe-vrm")) {
+        return r9EmitEnvelope(out, args[0], 2, -EINVAL,
+                              "--probe-vrm cannot be combined with --capture", {});
     }
 
     core::R84S07Mode mode = core::R84S07Mode::SafeHardwareMode;
@@ -2336,8 +2340,23 @@ int runPfMonitor(const std::vector<std::string> &args,
         }
     }
 
+    const bool probeVrm = opts.hasFlag("--probe-vrm");
+    const bool hasExplicitVrmCode = opts.hasValue("--vrm-code");
+    const bool hasExplicitVrmVoltage =
+        opts.hasValue("--vrm-voltage") || opts.hasValue("--vrm-voltage-mv");
+    const bool hasExplicitVrmPower = opts.hasValue("--vrm-power");
+    const bool hasExplicitVrmTemp = opts.hasValue("--vrm-temp");
+    const bool hasExplicitSioVcore =
+        opts.hasValue("--sio-vcore") || opts.hasValue("--sio-vcore-mv");
+    const bool hasExplicitVrmReading =
+        hasExplicitVrmVoltage || hasExplicitVrmPower ||
+        hasExplicitVrmTemp || hasExplicitSioVcore;
+
     bool hardwareAccessed = false;
     bool offline = true;
+    bool useCpuOnlyModel = false;
+    bool hasEvaluatedVrm = false;
+    core::R84PfVrmReading vrm;
     std::vector<unsigned> queriedCpus;
     core::R84PfCpuVendor liveVendor = core::R84PfCpuVendor::Intel;
     std::string liveFreqSource;
@@ -2345,7 +2364,11 @@ int runPfMonitor(const std::vector<std::string> &args,
     bool liveTempAvailable = false;
     bool liveIsZen5 = false;
 
-    if (!opts.hasValue("--capture") && (opts.hasFlag("--live-msr") || opts.hasValue("--cpus")) && ctorMode == 1) {
+    const bool liveMode = !opts.hasValue("--capture") &&
+                          (opts.hasFlag("--live-msr") || opts.hasValue("--cpus") || probeVrm) &&
+                          ctorMode == 1;
+
+    if (liveMode) {
         R9CliLazyHardware hw(factory);
         core::R9LiveTransportBundle bundle;
         std::string hwErr;
@@ -2400,10 +2423,72 @@ int runPfMonitor(const std::vector<std::string> &args,
         liveIsZen5 = liveRes.isZen5;
         hardwareAccessed = true;
         offline = false;
+
+        // Live VRM policy: NEVER fabricate hardcoded 1250 mV / 150 W / 50 C placeholders!
+        if (probeVrm) {
+            const core::R8ExecutionMode r8ExecMode =
+                (mode == core::R84S07Mode::FaithfulElfReplay)
+                    ? core::R8ExecutionMode::FaithfulElfReplay
+                    : core::R8ExecutionMode::SafeHardwareWrite;
+            const core::R8VrmProbeContext probeCtx =
+                core::buildPfVrmProbeContext(bundle.lowLevel.get(), liveVendor, bundle.dmiBoardName);
+            const core::R84PfLiveVrmProbeResult probeRes =
+                core::probePfLiveVrm(bundle.makeVrmFactoryDeps(false, r8ExecMode), probeCtx, mode);
+            if (probeRes.available) {
+                vrmIn = core::R84PfVrmInputs();
+                vrmIn.vrmCode = probeRes.vrmCode;
+                vrmIn.vrmVoltageMv = probeRes.reading.voltageMv;
+                vrmIn.vrmPowerW = probeRes.reading.powerW;
+                vrmIn.vrmTempC = probeRes.reading.tempC;
+                vrm = probeRes.reading;
+                useCpuOnlyModel = false;
+            } else {
+                vrmIn = core::R84PfVrmInputs();
+                vrm = core::makeUnavailablePfVrmReading("probe_unavailable");
+                useCpuOnlyModel = true;
+            }
+            hasEvaluatedVrm = true;
+        } else if (!hasExplicitVrmCode && !hasExplicitVrmReading) {
+            // Bare --live-msr / --cpus: zero out VRM fields and report real live CPU MSR telemetry.
+            vrmIn = core::R84PfVrmInputs();
+            vrm = core::makeUnavailablePfVrmReading("unavailable");
+            useCpuOnlyModel = true;
+            hasEvaluatedVrm = true;
+        } else if (hasExplicitVrmCode && !hasExplicitVrmReading) {
+            // Explicit --vrm-code without readings: preserve driver_tag/flags and --vrm-code 0 -> -ENODEV,
+            // while zeroing unprovided voltage/power/temp (no fake 1250/150/50!).
+            vrmIn.vrmCode = static_cast<std::uint32_t>(vrmCode64);
+            vrmIn.vrmVoltageMv = 0.0;
+            vrmIn.vrmPowerW = 0.0;
+            vrmIn.vrmTempC = 0.0;
+            vrmIn.sioVcoreMv = 0.0;
+            vrm = core::evaluatePfVrmReading(vrmIn, mode);
+            if (vrm.error == 0) {
+                vrm.vrmAvailable = false;
+                vrm.vrmSource = "code_only_no_reading";
+            }
+            useCpuOnlyModel = false;
+            hasEvaluatedVrm = true;
+        } else {
+            // Explicit caller VRM readings in live mode: honor explicit values, zero unprovided ones.
+            vrmIn.vrmCode = static_cast<std::uint32_t>(vrmCode64);
+            vrmIn.vrmVoltageMv = hasExplicitVrmVoltage ? vrmVoltageMv : 0.0;
+            vrmIn.vrmPowerW = hasExplicitVrmPower ? vrmPower : 0.0;
+            vrmIn.vrmTempC = hasExplicitVrmTemp ? vrmTemp : 0.0;
+            vrmIn.sioVcoreMv = hasExplicitSioVcore ? sioVcoreMv : 0.0;
+            vrm = core::evaluatePfVrmReading(vrmIn, mode);
+            if (vrm.error == 0) {
+                vrm.vrmAvailable = true;
+                vrm.vrmSource = "cli_override";
+            }
+            useCpuOnlyModel = false;
+            hasEvaluatedVrm = true;
+        }
     }
 
-    core::R84MainWindow2Model mw = core::R84MainWindow2Model::createMode1(
-        static_cast<int>(ctorMode), vrmIn.vrmCode, mode);
+    core::R84MainWindow2Model mw = useCpuOnlyModel
+        ? core::R84MainWindow2Model::createMode1CpuOnly(mode)
+        : core::R84MainWindow2Model::createMode1(static_cast<int>(ctorMode), vrmIn.vrmCode, mode);
 
     if (ctorMode != 1) {
         return r9EmitEnvelope(out, args[0], 0, 0, "", {
@@ -2420,7 +2505,13 @@ int runPfMonitor(const std::vector<std::string> &args,
         });
     }
 
-    const core::R84PfVrmReading vrm = core::evaluatePfVrmReading(vrmIn, mode);
+    if (!hasEvaluatedVrm) {
+        vrm = core::evaluatePfVrmReading(vrmIn, mode);
+        if (vrm.error == 0) {
+            vrm.vrmAvailable = true;
+            vrm.vrmSource = opts.hasValue("--capture") ? "capture" : "offline_input";
+        }
+    }
     if (mw.initError() != 0 || vrm.error != 0) {
         const int err = (mw.initError() != 0) ? mw.initError() : vrm.error;
         return r9EmitEnvelope(out, args[0], 3, err,
@@ -2432,6 +2523,8 @@ int runPfMonitor(const std::vector<std::string> &args,
             {"hardware_accessed", boolean(hardwareAccessed)},
             {"mode", quote(modeName(mode))},
             {"vrm_code", number(static_cast<double>(vrmIn.vrmCode))},
+            {"vrm_available", boolean(false)},
+            {"vrm_source", quote(vrm.vrmSource)},
             {"driver_tag", quote(vrm.driverTag)},
             {"polling_enabled", boolean(mw.pollingEnabled())},
             {"would_exit_process", boolean(mw.wouldExitProcess() || vrm.wouldExitProcess)},
@@ -2440,10 +2533,11 @@ int runPfMonitor(const std::vector<std::string> &args,
         });
     }
 
-    const int tickRc = mw.tickPfMonitor(
-        vrmIn, avgFreq, slowestFreq, fastestFreq, avgTemp, hottestTemp, mode);
-    const std::string tooltip = mw.hoverPoint(
-        core::R84TooltipKind::Voltage, mw.chart().xCursor(), vrm.voltageMv, true);
+    const int tickRc = mw.tickPfMonitorWithReading(
+        vrm, avgFreq, slowestFreq, fastestFreq, avgTemp, hottestTemp);
+    const std::string tooltip = vrm.vrmAvailable
+        ? mw.hoverPoint(core::R84TooltipKind::Voltage, mw.chart().xCursor(), vrm.voltageMv, true)
+        : ("Voltage: N/A (" + vrm.vrmSource + ")");
 
     Fields pfData = {
         {"subcommand", quote("pf-monitor")},
@@ -2459,6 +2553,8 @@ int runPfMonitor(const std::vector<std::string> &args,
         {"polling_enabled", boolean(mw.pollingEnabled())},
         {"would_exit_process", boolean(mw.wouldExitProcess())},
         {"vrm_code", number(static_cast<double>(vrmIn.vrmCode))},
+        {"vrm_available", boolean(vrm.vrmAvailable)},
+        {"vrm_source", quote(vrm.vrmSource)},
         {"driver_tag", quote(vrm.driverTag)},
         {"stop_br_called", boolean(vrm.stopBrCalled)},
         {"stop_ec_called", boolean(vrm.stopEcCalled)},
@@ -2997,7 +3093,7 @@ const char *r9D11HelpAppendix() {
            "  r9-ui-util pf-monitor [--vrm-code CODE] [--vrm-voltage V] [--vrm-power W] [--vrm-temp C]\n"
            "                        [--sio-vcore V] [--use-sio-vcore-23b] [--use-sio-vcore-23c]\n"
            "                        [--avg-freq MHZ] [--slowest-freq MHZ] [--fastest-freq MHZ]\n"
-           "                        [--avg-temp C] [--hottest-temp C] [--live-msr] [--cpus LIST]\n"
+           "                        [--avg-temp C] [--hottest-temp C] [--live-msr] [--probe-vrm] [--cpus LIST]\n"
            "                        [--tjmax C] [--bclk-mhz MHZ] [--ctor-mode N] [--mode safe|replay]\n"
            "                        [--capture FILE] [--json]\n"
            "  r9-ui-util vclamp-monitor [--amd | --intel] [--board PRODUCT] [--temp-c C]\n"

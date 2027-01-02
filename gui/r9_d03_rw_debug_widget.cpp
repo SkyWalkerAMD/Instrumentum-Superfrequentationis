@@ -705,6 +705,8 @@ QWidget *R9D03RwDebugPanel::buildBiosMbTab() {
                                    static_cast<int>(core::R84BiosMbTransport::Msr607_608));
     biosMbTransportCombo_->addItem(QStringLiteral("GNR-SP Punit PCIe (0x194 / 0x190)"),
                                    static_cast<int>(core::R84BiosMbTransport::GnrSpPunitPcie));
+    biosMbTransportCombo_->addItem(QStringLiteral("SPR PCU CR1 PCI (0x90 / 0x8C)"),
+                                   static_cast<int>(core::R84BiosMbTransport::SprPcuCr1Pci));
     biosMbNvlCheck_ = new QCheckBox(QStringLiteral("NVL Param2 Domain Presets"), page);
     biosMbNvlCheck_->setObjectName(QStringLiteral("r9D03BiosMbNvlCheck"));
     biosMbNvlCheck_->setChecked(false);
@@ -1007,11 +1009,33 @@ void R9D03RwDebugPanel::rebuildBiosMbParam2Presets() {
 }
 
 void R9D03RwDebugPanel::updateBiosMbTransportFields() {
-    const bool isGnr = (selectedBiosMbTransport() == core::R84BiosMbTransport::GnrSpPunitPcie);
-    if (biosMbCpuSpin_) biosMbCpuSpin_->setEnabled(!isGnr);
-    if (biosMbPunitBusEdit_) biosMbPunitBusEdit_->setEnabled(isGnr);
-    if (biosMbPunitDevEdit_) biosMbPunitDevEdit_->setEnabled(isGnr);
-    if (biosMbPunitFnEdit_) biosMbPunitFnEdit_->setEnabled(isGnr);
+    const core::R84BiosMbTransport tr = selectedBiosMbTransport();
+    const bool isSpr = (tr == core::R84BiosMbTransport::SprPcuCr1Pci);
+    const bool isPci = (tr == core::R84BiosMbTransport::GnrSpPunitPcie || isSpr);
+    if (biosMbCpuSpin_) biosMbCpuSpin_->setEnabled(!isPci);
+    if (biosMbPunitBusEdit_) {
+        biosMbPunitBusEdit_->setEnabled(isPci);
+        biosMbPunitBusEdit_->setPlaceholderText(
+            isSpr ? QStringLiteral("Bus hex or auto") : QStringLiteral("Bus hex"));
+        const QString curBus = biosMbPunitBusEdit_->text().trimmed();
+        if (isSpr && (curBus.isEmpty() || curBus == QStringLiteral("00"))) {
+            biosMbPunitBusEdit_->setText(QStringLiteral("auto"));
+        } else if (!isSpr && curBus.compare(QStringLiteral("auto"), Qt::CaseInsensitive) == 0) {
+            biosMbPunitBusEdit_->setText(QStringLiteral("00"));
+        }
+    }
+    if (biosMbPunitDevEdit_) {
+        biosMbPunitDevEdit_->setEnabled(isPci);
+        if (isSpr && biosMbPunitDevEdit_->text().trimmed().isEmpty()) {
+            biosMbPunitDevEdit_->setText(QStringLiteral("1E"));
+        }
+    }
+    if (biosMbPunitFnEdit_) {
+        biosMbPunitFnEdit_->setEnabled(isPci);
+        if (isSpr && biosMbPunitFnEdit_->text().trimmed().isEmpty()) {
+            biosMbPunitFnEdit_->setText(QStringLiteral("1"));
+        }
+    }
 }
 
 bool R9D03RwDebugPanel::parseCoreCpuList(std::vector<unsigned> &out, QString &errorOut) const {
@@ -2332,6 +2356,56 @@ int R9D03RwDebugPanel::executeBiosMbRead(bool fromPoll) {
         cfg.punitBus = static_cast<unsigned>(bus);
         cfg.punitDevice = static_cast<unsigned>(dev);
         cfg.punitFunction = static_cast<unsigned>(fn);
+    } else if (cfg.transport == core::R84BiosMbTransport::SprPcuCr1Pci) {
+        const QString busText = biosMbPunitBusEdit_ ? biosMbPunitBusEdit_->text().trimmed() : QString();
+        const bool wantAuto = busText.isEmpty() ||
+                              busText.compare(QStringLiteral("auto"), Qt::CaseInsensitive) == 0;
+        if (wantAuto) {
+            unsigned discBus = 0u, discDev = 0u, discFn = 0u;
+            const int discRc = core::R84RwBiosMbController::discoverSprPcuCr1(
+                *ctx_.transports.lowLevel, ctx_.transports.pciSysfs.get(),
+                discBus, discDev, discFn);
+            if (discRc != 0) {
+                const QString msg = QStringLiteral(
+                    "biosmb-read failed (-19 / -ENODEV): No SPR PCU CR1 (8086:3259) PCI device found");
+                if (biosMbCompletionLabel_) biosMbCompletionLabel_->setText(msg);
+                if (biosMbOutput_) biosMbOutput_->setPlainText(msg);
+                setStatus(msg, -ENODEV);
+                appendHistory(QStringLiteral("biosmb-read"), QStringLiteral("SPR PCU CR1 PCI 0x90/0x8C"),
+                              QStringLiteral("discover"), msg, -ENODEV);
+                return -ENODEV;
+            }
+            cfg.punitBus = discBus;
+            cfg.punitDevice = discDev;
+            cfg.punitFunction = discFn;
+            if (!fromPoll) {
+                if (biosMbPunitBusEdit_) {
+                    biosMbPunitBusEdit_->setText(QString::fromStdString(core::r84FormatHexUpper(discBus, 2u)));
+                }
+                if (biosMbPunitDevEdit_) {
+                    biosMbPunitDevEdit_->setText(QString::fromStdString(core::r84FormatHexUpper(discDev, 2u)));
+                }
+                if (biosMbPunitFnEdit_) {
+                    biosMbPunitFnEdit_->setText(QString::fromStdString(core::r84FormatHexUpper(discFn, 1u)));
+                }
+            }
+        } else {
+            std::uint64_t bus = 0, dev = 0, fn = 0;
+            if (core::r84ParseHexStrict(busText.toStdString(), bus, 0xFFu) != 0 ||
+                core::r84ParseHexStrict(biosMbPunitDevEdit_ ? biosMbPunitDevEdit_->text().toStdString() : std::string("1E"),
+                                        dev, 0x1Fu) != 0 ||
+                core::r84ParseHexStrict(biosMbPunitFnEdit_ ? biosMbPunitFnEdit_->text().toStdString() : std::string("1"),
+                                        fn, 0x07u) != 0) {
+                const QString msg = QStringLiteral("biosmb-read rejected: invalid SPR PCU CR1 B:D:F hex address");
+                setStatus(msg, -EINVAL);
+                appendHistory(QStringLiteral("biosmb-read"), QStringLiteral("SPR PCU CR1 PCI 0x90/0x8C"),
+                              QString(), msg, -EINVAL);
+                return -EINVAL;
+            }
+            cfg.punitBus = static_cast<unsigned>(bus);
+            cfg.punitDevice = static_cast<unsigned>(dev);
+            cfg.punitFunction = static_cast<unsigned>(fn);
+        }
     }
 
     const std::string cmdHex = biosMbCmdEdit_ ? biosMbCmdEdit_->text().trimmed().toStdString() : std::string();
@@ -2343,7 +2417,9 @@ int R9D03RwDebugPanel::executeBiosMbRead(bool fromPoll) {
 
     const QString transportName = (cfg.transport == core::R84BiosMbTransport::GnrSpPunitPcie)
         ? QStringLiteral("GNR-SP PCIe 0x194/0x190")
-        : QStringLiteral("MSR 0x607/0x608");
+        : ((cfg.transport == core::R84BiosMbTransport::SprPcuCr1Pci)
+            ? QStringLiteral("SPR PCU CR1 PCI 0x90/0x8C")
+            : QStringLiteral("MSR 0x607/0x608"));
     const QString target = QStringLiteral("%1 cmd=0x%2 p1=0x%3 p2=0x%4")
         .arg(transportName,
              QString::fromStdString(cmdHex),
@@ -2397,6 +2473,7 @@ int R9D03RwDebugPanel::executeBiosMbWrite() {
     cfg.isNvl = biosMbNvlCheck_ && biosMbNvlCheck_->isChecked();
     cfg.msrCpu = biosMbCpuSpin_ ? static_cast<unsigned>(biosMbCpuSpin_->value()) : ctx_.initialCpu;
 
+    bool sprWantAutoDiscover = false;
     if (cfg.transport == core::R84BiosMbTransport::GnrSpPunitPcie) {
         std::uint64_t bus = 0, dev = 0, fn = 0;
         if (core::r84ParseHexStrict(biosMbPunitBusEdit_ ? biosMbPunitBusEdit_->text().toStdString() : std::string("0"),
@@ -2413,6 +2490,27 @@ int R9D03RwDebugPanel::executeBiosMbWrite() {
         cfg.punitBus = static_cast<unsigned>(bus);
         cfg.punitDevice = static_cast<unsigned>(dev);
         cfg.punitFunction = static_cast<unsigned>(fn);
+    } else if (cfg.transport == core::R84BiosMbTransport::SprPcuCr1Pci) {
+        const QString busText = biosMbPunitBusEdit_ ? biosMbPunitBusEdit_->text().trimmed() : QString();
+        sprWantAutoDiscover = busText.isEmpty() ||
+                              busText.compare(QStringLiteral("auto"), Qt::CaseInsensitive) == 0;
+        if (!sprWantAutoDiscover) {
+            std::uint64_t bus = 0, dev = 0, fn = 0;
+            if (core::r84ParseHexStrict(busText.toStdString(), bus, 0xFFu) != 0 ||
+                core::r84ParseHexStrict(biosMbPunitDevEdit_ ? biosMbPunitDevEdit_->text().toStdString() : std::string("1E"),
+                                        dev, 0x1Fu) != 0 ||
+                core::r84ParseHexStrict(biosMbPunitFnEdit_ ? biosMbPunitFnEdit_->text().toStdString() : std::string("1"),
+                                        fn, 0x07u) != 0) {
+                const QString msg = QStringLiteral("biosmb-write rejected: invalid SPR PCU CR1 B:D:F hex address");
+                setStatus(msg, -EINVAL);
+                appendHistory(QStringLiteral("biosmb-write"), QStringLiteral("SPR PCU CR1 PCI 0x90/0x8C"),
+                              QString(), msg, -EINVAL);
+                return -EINVAL;
+            }
+            cfg.punitBus = static_cast<unsigned>(bus);
+            cfg.punitDevice = static_cast<unsigned>(dev);
+            cfg.punitFunction = static_cast<unsigned>(fn);
+        }
     }
 
     const std::string cmdHex = biosMbCmdEdit_ ? biosMbCmdEdit_->text().trimmed().toStdString() : std::string();
@@ -2442,7 +2540,9 @@ int R9D03RwDebugPanel::executeBiosMbWrite() {
         static_cast<std::uint8_t>(p2Val));
     const QString transportName = (cfg.transport == core::R84BiosMbTransport::GnrSpPunitPcie)
         ? QStringLiteral("GNR-SP PCIe 0x194/0x190")
-        : QStringLiteral("MSR 0x607/0x608");
+        : ((cfg.transport == core::R84BiosMbTransport::SprPcuCr1Pci)
+            ? QStringLiteral("SPR PCU CR1 PCI 0x90/0x8C")
+            : QStringLiteral("MSR 0x607/0x608"));
     const QString target = QStringLiteral("%1 iface=%2").arg(transportName, qHexUpper(iface, 8u));
     const QString reqText = QStringLiteral("data=%1").arg(qHexUpper(dataVal, 8u));
 
@@ -2466,6 +2566,34 @@ int R9D03RwDebugPanel::executeBiosMbWrite() {
         setStatus(msg, -ENODEV);
         appendHistory(QStringLiteral("biosmb-write"), target, reqText, msg, -ENODEV);
         return -ENODEV;
+    }
+
+    if (cfg.transport == core::R84BiosMbTransport::SprPcuCr1Pci && sprWantAutoDiscover) {
+        unsigned discBus = 0u, discDev = 0u, discFn = 0u;
+        const int discRc = core::R84RwBiosMbController::discoverSprPcuCr1(
+            *ctx_.transports.lowLevel, ctx_.transports.pciSysfs.get(),
+            discBus, discDev, discFn);
+        if (discRc != 0) {
+            const QString msg = QStringLiteral(
+                "biosmb-write failed (-19 / -ENODEV): No SPR PCU CR1 (8086:3259) PCI device found");
+            if (biosMbCompletionLabel_) biosMbCompletionLabel_->setText(msg);
+            if (biosMbOutput_) biosMbOutput_->setPlainText(msg);
+            setStatus(msg, -ENODEV);
+            appendHistory(QStringLiteral("biosmb-write"), target, reqText, msg, -ENODEV);
+            return -ENODEV;
+        }
+        cfg.punitBus = discBus;
+        cfg.punitDevice = discDev;
+        cfg.punitFunction = discFn;
+        if (biosMbPunitBusEdit_) {
+            biosMbPunitBusEdit_->setText(QString::fromStdString(core::r84FormatHexUpper(discBus, 2u)));
+        }
+        if (biosMbPunitDevEdit_) {
+            biosMbPunitDevEdit_->setText(QString::fromStdString(core::r84FormatHexUpper(discDev, 2u)));
+        }
+        if (biosMbPunitFnEdit_) {
+            biosMbPunitFnEdit_->setText(QString::fromStdString(core::r84FormatHexUpper(discFn, 1u)));
+        }
     }
 
     core::R84RwBiosMbController ctl(*ctx_.transports.lowLevel, cfg);

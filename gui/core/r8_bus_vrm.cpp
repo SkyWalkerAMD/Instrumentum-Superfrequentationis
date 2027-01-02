@@ -165,6 +165,8 @@ const char *probeStatusText(R8BusProbeStatus st) {
 const char *vrmFamilyText(R8VrmFamily f) {
     switch (f) {
     case R8VrmFamily::Vrm1356: return "vrm1356";
+    case R8VrmFamily::Vrm1528: return "vrm1528";
+    case R8VrmFamily::Vrm152c: return "vrm152c";
     case R8VrmFamily::Vrm1928: return "vrm1928";
     case R8VrmFamily::Vrm1929: return "vrm1929";
     case R8VrmFamily::Vrm192c: return "vrm192c";
@@ -1322,6 +1324,72 @@ int R8MbSmbTransport::discover(R8LowLevelBus &bus, bool isNvl, bool isArl,
             outConfig.mmioBase = mmioBase;
             outConfig.pciDeviceId = did;
             return 0;
+        }
+    } else {
+        // Generic Intel PCH SMBus discovery (W790/ADL/RPL 8086:7aa3, 7a23, 51a3, NVL/ARL, etc.).
+        // Strictly requires Intel VID 0x8086 AND PCI class/subclass 0x0c05 (SMBus) at +0x08 so
+        // mocks with unpopulated class/rev preserve the legacy Port I/O 0xefa0 fallback.
+        std::uint32_t vidDid = 0;
+        if (bus.pciRead(pciBus, pciDev, pciFn, 0x00, 4, vidDid) == 0) {
+            const std::uint16_t vid = static_cast<std::uint16_t>(vidDid & 0xffffu);
+            const std::uint16_t did = static_cast<std::uint16_t>((vidDid >> 16) & 0xffffu);
+            std::uint32_t classRev = 0;
+            if (vid == R8MbSmbConfig::IntelVendorId && did != 0xffffu &&
+                bus.pciRead(pciBus, pciDev, pciFn, 0x08, 4, classRev) == 0 &&
+                ((classRev >> 16) & 0xffffu) == 0x0c05u) {
+                bool ioEn = true;
+                bool memEn = true;
+                std::uint32_t pciCmd = 0;
+                if (bus.pciRead(pciBus, pciDev, pciFn, 0x04, 4, pciCmd) == 0 &&
+                    pciCmd != 0u && pciCmd != 0xffffffffu) {
+                    ioEn = (pciCmd & 0x01u) != 0u;
+                    memEn = (pciCmd & 0x02u) != 0u;
+                }
+
+                auto tryBar0Mmio = [&]() -> bool {
+                    if (!memEn) return false;
+                    std::uint32_t barLo = 0;
+                    std::uint32_t barHi = 0;
+                    if (bus.pciRead(pciBus, pciDev, pciFn, 0x10, 4, barLo) != 0 ||
+                        bus.pciRead(pciBus, pciDev, pciFn, 0x14, 4, barHi) != 0) {
+                        return false;
+                    }
+                    if ((barLo & 1u) != 0u || barLo == 0xffffffffu || barHi == 0xffffffffu) {
+                        return false;
+                    }
+                    const std::uint64_t mmioBase =
+                        (static_cast<std::uint64_t>(barLo) & ~0xffULL) |
+                        (static_cast<std::uint64_t>(barHi) << 32);
+                    if (mmioBase == 0ULL) return false;
+                    outConfig.accessMode = R8MbSmbAccessMode::Mmio;
+                    outConfig.mmioBase = mmioBase;
+                    outConfig.pciDeviceId = did;
+                    return true;
+                };
+
+                auto tryBar4Io = [&]() -> bool {
+                    if (!ioEn) return false;
+                    std::uint32_t bar4 = 0;
+                    if (bus.pciRead(pciBus, pciDev, pciFn, 0x20, 4, bar4) != 0) {
+                        return false;
+                    }
+                    if (bar4 == 0xffffffffu || (bar4 & 0x0001u) == 0u) {
+                        return false;
+                    }
+                    const std::uint16_t ioBase = static_cast<std::uint16_t>(bar4 & 0xffe0u);
+                    if (ioBase == 0u || ioBase > 0xff00u) return false;
+                    outConfig.accessMode = R8MbSmbAccessMode::PortIo;
+                    outConfig.ioBase = ioBase;
+                    outConfig.pciDeviceId = did;
+                    return true;
+                };
+
+                if (did == R8MbSmbConfig::NvlDeviceId || did == R8MbSmbConfig::ArlDeviceId) {
+                    if (tryBar0Mmio() || tryBar4Io()) return 0;
+                } else {
+                    if (tryBar4Io() || tryBar0Mmio()) return 0;
+                }
+            }
         }
     }
 
@@ -4021,6 +4089,700 @@ R8VrmTransferResult R8Vrm2206::readOcp(unsigned rail) {
     return res;
 }
 
+// --- R8Vrm152c (Infineon XDPE152C4, 0x05f0, default 0xbe) & R8Vrm1528 (XDPE15284, 0x05f8, default 0xbc) ---
+
+R8Vrm152c::R8Vrm152c(R8SmbusI2cTransport *bus, R8EcTransport *ec,
+                     std::uint8_t addr, R8ExecutionMode mode,
+                     R8EcSmbusTransport *ecSmbus)
+    : bus_(bus),
+      ec_(ec),
+      ecSmbus_(ecSmbus ? ecSmbus : dynamic_cast<R8EcSmbusTransport *>(bus)),
+      addr_(addr),
+      mode_(mode),
+      loop_(0u),
+      voutExp_(DefaultVoutExponent),
+      voutModeCalibrated_(false) {}
+
+double R8Vrm152c::decodeLinear16Mv(std::uint16_t raw, int voutExp) {
+    // Full 16-bit unsigned Linear16 (NO & 0x3ff mask!). Default exp=-9 -> 1.953125 mV/LSB.
+    return std::ldexp(static_cast<double>(raw), voutExp) * 1000.0;
+}
+
+int R8Vrm152c::readSmbusBlockHelper(std::uint8_t cmd, std::uint8_t *out, std::size_t len) {
+    if (ecSmbus_) {
+        return ecSmbus_->readSmbusBlock(addr_, cmd, out, len);
+    }
+    return bus_->readBlock(addr_, &cmd, 1u, out, len);
+}
+
+int R8Vrm152c::writeSmbusBlockHelper(std::uint8_t cmd, const std::uint8_t *data, std::size_t len) {
+    if (ecSmbus_) {
+        return ecSmbus_->writeSmbusBlock(addr_, cmd, data, len);
+    }
+    return bus_->writeBlock(addr_, &cmd, 1u, data, len);
+}
+
+void R8Vrm152c::vcoreGridForRail(unsigned rail, int &baseMv, int &stepMv) const {
+    (void)rail;
+    baseMv = 500;
+    stepMv = 10;
+}
+
+const std::uint16_t *R8Vrm152c::loadlineThresholdsForRail(unsigned rail) const {
+    // ELF CSWTCH.1581 @ 0x1648628 (VCore L1..L7 bounds -> write words 0xc88c..0xc815, L8=0xc800)
+    // and FIVRA (page 1) thresholds from w790_vrm152c.h.
+    static const std::uint16_t kVcoreBounds[7] = {
+        0xc88bu, 0xc86bu, 0xc85du, 0xc84cu, 0xc83fu, 0xc829u, 0xc814u
+    };
+    static const std::uint16_t kFivraBounds[7] = {
+        0xc87fu, 0xc858u, 0xc849u, 0xc83au, 0xc82au, 0xc81bu, 0xc80cu
+    };
+    return (rail == 2u) ? kFivraBounds : kVcoreBounds;
+}
+
+const std::uint8_t *R8Vrm152c::f2PatchForRail(unsigned rail) const {
+    static const std::uint8_t kVcoreF2[4] = {0x96u, 0xbdu, 0x5fu, 0x77u};
+    static const std::uint8_t kFivraF2[4] = {0x8cu, 0x6eu, 0x82u, 0x88u};
+    return (rail == 2u) ? kFivraF2 : kVcoreF2;
+}
+
+int R8Vrm152c::ensureVoutModeCalibratedLocked() {
+    if (voutModeCalibrated_) return 0;
+    int rc = bus_->writeByte(addr_, 0x00u, 0x00u);
+    if (rc != 0) return rc;
+    std::uint8_t rawMode = 0;
+    rc = bus_->readByte(addr_, 0x20u, rawMode);
+    if (rc == -ENOTSUP) {
+        voutExp_ = DefaultVoutExponent;
+        voutModeCalibrated_ = true;
+        return 0;
+    }
+    if (rc != 0) return rc;
+    if ((rawMode & 0xe0u) == 0x00u && rawMode != 0x00u) {
+        const int exp = (rawMode & 0x10u)
+                            ? (static_cast<int>(rawMode | 0xe0u) - 256)
+                            : static_cast<int>(rawMode & 0x1fu);
+        voutExp_ = (exp >= -16 && exp <= 0) ? exp : DefaultVoutExponent;
+    } else {
+        voutExp_ = DefaultVoutExponent;
+    }
+    voutModeCalibrated_ = true;
+    return 0;
+}
+
+int R8Vrm152c::calibrateVoutMode() {
+    if (!bus_) return -EINVAL;
+    int resumeErr = 0;
+    R8EcArbitrationGuard guard(ec_, &resumeErr);
+    if (guard.acquireError() != 0) return guard.acquireError();
+    voutModeCalibrated_ = false;
+    const int rc = ensureVoutModeCalibratedLocked();
+    const int relRc = guard.release();
+    return rc != 0 ? rc : relRc;
+}
+
+int R8Vrm152c::selectLoop(std::uint8_t loop) {
+    if (loop > 1u) return -EINVAL;
+    return setLoopOrPage(loop);
+}
+
+int R8Vrm152c::setLoopOrPage(std::uint8_t pageOrLoop) {
+    if (!bus_ || pageOrLoop > 1u) return -EINVAL;
+    int resumeErr = 0;
+    R8EcArbitrationGuard guard(ec_, &resumeErr);
+    if (guard.acquireError() != 0) return guard.acquireError();
+    const int rc = bus_->writeByte(addr_, 0x00u, pageOrLoop);
+    if (rc == 0) loop_ = pageOrLoop;
+    const int relRc = guard.release();
+    return rc != 0 ? rc : relRc;
+}
+
+R8VrmTransferResult R8Vrm152c::readByte(std::uint8_t reg) {
+    R8VrmTransferResult res;
+    if (!bus_) { res.error = -EINVAL; return res; }
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    std::uint8_t val = 0;
+    res.error = bus_->readByte(addr_, reg, val);
+    if (res.error == 0) res.rawValue = val;
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::writeByte(std::uint8_t reg, std::uint8_t value) {
+    R8VrmTransferResult res;
+    if (!bus_) { res.error = -EINVAL; return res; }
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = bus_->writeByte(addr_, reg, value);
+    if (res.error == 0) {
+        res.rawValue = value;
+        if (reg == 0x00u) loop_ = value;
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::readWord(std::uint16_t reg) {
+    R8VrmTransferResult res;
+    if (!bus_ || reg > 0xffu) { res.error = -EINVAL; return res; }
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+
+    const std::uint8_t reg8 = static_cast<std::uint8_t>(reg);
+    std::uint16_t raw = 0;
+
+    switch (reg8) {
+    case 0x8bu: // READ_VOUT: full 16-bit unsigned Linear16 (default exp=-9 -> 1.953125 mV/LSB)
+        res.error = ensureVoutModeCalibratedLocked();
+        if (res.error == 0) res.error = bus_->writeByte(addr_, 0x00u, loop_);
+        if (res.error == 0) res.error = bus_->readWord(addr_, 0x8bu, raw);
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = decodeLinear16Mv(raw, voutExp_);
+        }
+        break;
+    case 0x8cu: // READ_IOUT: Linear11 A
+    case 0x96u: // READ_POUT: Linear11 W
+    case 0x8du: // READ_TEMPERATURE_1: Linear11 C
+    case 0x89u: // READ_IIN: Linear11 A
+    case 0x97u: // READ_PIN: Linear11 W
+        res.error = bus_->writeByte(addr_, 0x00u, loop_);
+        if (res.error == 0) res.error = bus_->readWord(addr_, reg8, raw);
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = r8DecodeLinear11(raw, R8ExecutionMode::SafeHardwareWrite);
+        }
+        break;
+    case 0x88u: // READ_VIN: Linear11 V -> SafeHardwareWrite converts to mV (*1000), Replay keeps V
+        res.error = bus_->writeByte(addr_, 0x00u, loop_);
+        if (res.error == 0) res.error = bus_->readWord(addr_, 0x88u, raw);
+        if (res.error == 0) {
+            res.rawValue = raw;
+            const double volts = r8DecodeLinear11(raw, R8ExecutionMode::SafeHardwareWrite);
+            res.scaledValue = (mode_ == R8ExecutionMode::SafeHardwareWrite)
+                                  ? (volts * 1000.0)
+                                  : volts;
+        }
+        break;
+    default:
+        res.error = bus_->readWord(addr_, reg8, raw);
+        if (res.error == 0) res.rawValue = raw;
+        break;
+    }
+
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::writeWord(std::uint16_t reg, std::uint16_t value) {
+    R8VrmTransferResult res;
+    if (!bus_ || reg > 0xffu) { res.error = -EINVAL; return res; }
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = bus_->writeWord(addr_, static_cast<std::uint8_t>(reg), value);
+    if (res.error == 0) res.rawValue = value;
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::readDword(std::uint16_t reg) {
+    (void)reg;
+    R8VrmTransferResult res;
+    res.error = -ENOTSUP;
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::writeDword(std::uint16_t reg, std::uint32_t value) {
+    (void)reg;
+    (void)value;
+    R8VrmTransferResult res;
+    res.error = -ENOTSUP;
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::disableOcp(unsigned channel) {
+    R8VrmTransferResult res;
+    if (!bus_ || channel > 2u) { res.error = -EINVAL; return res; }
+    const std::uint8_t page = (channel == 2u) ? 1u : 0u;
+    // Exact vrm152c::dis_ocp1 (0x3c2540):
+    // 0x46=0x0bff, 0x4a=0x0bff, 0x47=0x3f, 0x5b=0x0bff, 0x5d=0x0bff, 0x5c=0x3f.
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        res.error = bus_->writeWord(addr_, 0x46u, 0x0bffu);
+    }
+    if (res.error == 0) res.error = bus_->writeWord(addr_, 0x4au, 0x0bffu);
+    if (res.error == 0) res.error = bus_->writeByte(addr_, 0x47u, 0x3fu);
+    if (res.error == 0) res.error = bus_->writeWord(addr_, 0x5bu, 0x0bffu);
+    if (res.error == 0) res.error = bus_->writeWord(addr_, 0x5du, 0x0bffu);
+    if (res.error == 0) res.error = bus_->writeByte(addr_, 0x5cu, 0x3fu);
+    if (res.error == 0) res.rawValue = 0x0bffu;
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::writeSvidCmd(std::uint8_t page, std::uint8_t cmd,
+                                            std::uint32_t data) {
+    (void)page;
+    (void)cmd;
+    (void)data;
+    R8VrmTransferResult res;
+    res.error = -ENOTSUP;
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::getVout(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    loop_ = static_cast<std::uint8_t>(rail - 1u);
+    return readWord(0x8bu);
+}
+
+R8VrmTransferResult R8Vrm152c::getIout(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    loop_ = static_cast<std::uint8_t>(rail - 1u);
+    return readWord(0x8cu);
+}
+
+R8VrmTransferResult R8Vrm152c::getPout(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    loop_ = static_cast<std::uint8_t>(rail - 1u);
+    return readWord(0x96u);
+}
+
+R8VrmTransferResult R8Vrm152c::getTemp(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    loop_ = static_cast<std::uint8_t>(rail - 1u);
+    return readWord(0x8du);
+}
+
+R8VrmTransferResult R8Vrm152c::getVin(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    loop_ = static_cast<std::uint8_t>(rail - 1u);
+    return readWord(0x88u);
+}
+
+R8VrmTransferResult R8Vrm152c::getIin(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    loop_ = static_cast<std::uint8_t>(rail - 1u);
+    return readWord(0x89u);
+}
+
+R8VrmTransferResult R8Vrm152c::getPin(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    loop_ = static_cast<std::uint8_t>(rail - 1u);
+    return readWord(0x97u);
+}
+
+R8VrmTransferResult R8Vrm152c::readVcore(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    int baseMv = 500;
+    int stepMv = 10;
+    vcoreGridForRail(rail, baseMv, stepMv);
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    const std::uint8_t query[4] = {0x00u, 0x00u, 0x00u, 0x20u};
+    std::uint8_t reply[4] = {0x00u, 0x00u, 0x00u, 0x00u};
+
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        res.error = writeSmbusBlockHelper(0xcdu, query, 4u);
+    }
+    if (res.error == 0) {
+        res.error = readSmbusBlockHelper(0xcdu, reply, 4u);
+    }
+    if (res.error == 0) {
+        const unsigned code = static_cast<unsigned>(reply[2]) |
+                              ((static_cast<unsigned>(reply[3]) & 0x0fu) << 8);
+        res.rawValue = code;
+        res.scaledValue = (code == 0u)
+                              ? 0.0
+                              : static_cast<double>(baseMv + static_cast<int>(code - 1u) * stepMv);
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::writeVcore(unsigned rail, int mv) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    int baseMv = 500;
+    int stepMv = 10;
+    vcoreGridForRail(rail, baseMv, stepMv);
+    const int maxMv = baseMv + 254 * stepMv;
+    if (mv != 0 && (mv < baseMv || mv > maxMv)) {
+        res.error = -ERANGE;
+        return res;
+    }
+    const unsigned code = (mv == 0) ? 0u : static_cast<unsigned>((mv - baseMv) / stepMv + 1);
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    const std::uint8_t payload[4] = {
+        0x01u,
+        0x00u,
+        static_cast<std::uint8_t>(code & 0xffu),
+        static_cast<std::uint8_t>(code != 0u ? 0x20u : 0x00u)
+    };
+
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        res.error = writeSmbusBlockHelper(0xcdu, payload, 4u);
+    }
+    if (res.error == 0) {
+        res.rawValue = code;
+        res.scaledValue = (code == 0u)
+                              ? 0.0
+                              : static_cast<double>(baseMv + static_cast<int>(code - 1u) * stepMv);
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::readOffset(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    std::uint16_t raw = 0;
+    res.error = ensureVoutModeCalibratedLocked();
+    if (res.error == 0) res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        res.error = bus_->readWord(addr_, 0x23u, raw);
+    }
+    if (res.error == 0) {
+        res.rawValue = raw;
+        const std::int16_t sraw = static_cast<std::int16_t>(raw);
+        res.scaledValue = std::ldexp(static_cast<double>(sraw), voutExp_) * 1000.0;
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::writeOffset(unsigned rail, int mv) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    if (mv < -1000 || mv > 1000) { res.error = -ERANGE; return res; }
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = ensureVoutModeCalibratedLocked();
+    if (res.error == 0) {
+        const double lsbMv = std::ldexp(1.0, voutExp_) * 1000.0;
+        const double scaled = static_cast<double>(mv) / lsbMv;
+        const int steps = static_cast<int>(mv >= 0 ? std::floor(scaled + 0.5)
+                                                   : std::ceil(scaled - 0.5));
+        const std::uint16_t raw = static_cast<std::uint16_t>(static_cast<std::int16_t>(steps));
+        res.error = bus_->writeByte(addr_, 0x00u, page);
+        if (res.error == 0) {
+            loop_ = page;
+            res.error = bus_->writeWord(addr_, 0x23u, raw);
+        }
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = static_cast<double>(steps) * lsbMv;
+        }
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::readLoadline(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    const std::uint16_t *bounds = loadlineThresholdsForRail(rail);
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    std::uint16_t raw = 0;
+    res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        res.error = bus_->readWord(addr_, 0x28u, raw);
+    }
+    if (res.error == 0) {
+        int level = 1;
+        for (int i = 0; i < 7; ++i) {
+            if (raw > bounds[i]) break;
+            ++level;
+        }
+        res.rawValue = raw;
+        res.scaledValue = static_cast<double>(level);
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::writeLoadline(unsigned rail, int level) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    if (level < 1 || level > 8) { res.error = -ERANGE; return res; }
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    const std::uint16_t *bounds = loadlineThresholdsForRail(rail);
+    const std::uint16_t llWord = (level == 8)
+                                     ? static_cast<std::uint16_t>(0xc800u)
+                                     : static_cast<std::uint16_t>(bounds[level - 1] + 1u);
+    const std::uint8_t *f2Patch = f2PatchForRail(rail);
+
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        if (f2Patch != nullptr) {
+            std::uint8_t f2Buf[20];
+            std::memset(f2Buf, 0, sizeof(f2Buf));
+            const int f2Rd = readSmbusBlockHelper(0xf2u, f2Buf, sizeof(f2Buf));
+            if (f2Rd == 0) {
+                for (std::size_t i = 0; i < 4u; ++i) {
+                    f2Buf[10u + i] = f2Patch[i];
+                }
+                res.error = writeSmbusBlockHelper(0xf2u, f2Buf, sizeof(f2Buf));
+            } else if (f2Rd != -EINVAL && f2Rd != -ENOTSUP) {
+                res.error = f2Rd;
+            }
+        }
+    }
+    if (res.error == 0) {
+        res.error = bus_->writeWord(addr_, 0x28u, llWord);
+    }
+    if (res.error == 0) {
+        res.rawValue = llWord;
+        res.scaledValue = static_cast<double>(level);
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::readOcp(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    std::uint16_t raw = 0;
+    res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        res.error = bus_->readWord(addr_, 0x46u, raw);
+    }
+    if (res.error == 0) {
+        const unsigned val = static_cast<unsigned>(raw & 0x0fffu);
+        res.rawValue = val;
+        res.scaledValue = static_cast<double>(val);
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::writeOcp(unsigned rail, double amps) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    if (!std::isfinite(amps) || amps < 0.0) { res.error = -ERANGE; return res; }
+    int clamped = static_cast<int>(std::floor(amps + 0.5));
+    if (clamped > 3071) clamped = 3071;
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        res.error = bus_->writeWord(addr_, 0x46u, static_cast<std::uint16_t>(clamped));
+    }
+    if (res.error == 0) {
+        res.rawValue = static_cast<std::uint32_t>(clamped);
+        res.scaledValue = static_cast<double>(clamped);
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::readVmin(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    std::uint16_t raw = 0;
+    res.error = ensureVoutModeCalibratedLocked();
+    if (res.error == 0) res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        res.error = bus_->readWord(addr_, 0x2bu, raw);
+    }
+    if (res.error == 0) {
+        res.rawValue = raw;
+        res.scaledValue = decodeLinear16Mv(raw, voutExp_);
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::writeVmin(unsigned rail, int mv) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    if (mv < 0 || mv > 5000) { res.error = -ERANGE; return res; }
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = ensureVoutModeCalibratedLocked();
+    if (res.error == 0) {
+        const double lsbMv = std::ldexp(1.0, voutExp_) * 1000.0;
+        const std::uint16_t raw = static_cast<std::uint16_t>(
+            std::floor(static_cast<double>(mv) / lsbMv + 0.5));
+        res.error = bus_->writeByte(addr_, 0x00u, page);
+        if (res.error == 0) {
+            loop_ = page;
+            res.error = bus_->writeWord(addr_, 0x2bu, raw);
+        }
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = decodeLinear16Mv(raw, voutExp_);
+        }
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::readVmax(unsigned rail) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    std::uint16_t raw = 0;
+    res.error = ensureVoutModeCalibratedLocked();
+    if (res.error == 0) res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        res.error = bus_->readWord(addr_, 0x24u, raw);
+    }
+    if (res.error == 0) {
+        res.rawValue = raw;
+        res.scaledValue = decodeLinear16Mv(raw, voutExp_);
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8VrmTransferResult R8Vrm152c::writeVmax(unsigned rail, int mv) {
+    R8VrmTransferResult res;
+    if (!bus_ || rail < 1u || rail > 2u) { res.error = -EINVAL; return res; }
+    if (mv < 0 || mv > 5000) { res.error = -ERANGE; return res; }
+    const std::uint8_t page = static_cast<std::uint8_t>(rail - 1u);
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = ensureVoutModeCalibratedLocked();
+    if (res.error == 0) {
+        const double lsbMv = std::ldexp(1.0, voutExp_) * 1000.0;
+        const std::uint16_t raw = static_cast<std::uint16_t>(
+            std::floor(static_cast<double>(mv) / lsbMv + 0.5));
+        res.error = bus_->writeByte(addr_, 0x00u, page);
+        if (res.error == 0) {
+            loop_ = page;
+            res.error = bus_->writeWord(addr_, 0x24u, raw);
+        }
+        if (res.error == 0) {
+            res.rawValue = raw;
+            res.scaledValue = decodeLinear16Mv(raw, voutExp_);
+        }
+    }
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
+R8Vrm1528::R8Vrm1528(R8SmbusI2cTransport *bus, R8EcTransport *ec,
+                     std::uint8_t addr, R8ExecutionMode mode,
+                     R8EcSmbusTransport *ecSmbus)
+    : R8Vrm152c(bus, ec, addr, mode, ecSmbus) {}
+
+void R8Vrm1528::vcoreGridForRail(unsigned rail, int &baseMv, int &stepMv) const {
+    if (rail == 1u) {
+        // FAON_1.0v_In (page 0): base 250 mV, 5 mV/step
+        baseMv = 250;
+        stepMv = 5;
+    } else {
+        // EHV_1.8v_In (page 1): base 500 mV, 10 mV/step
+        baseMv = 500;
+        stepMv = 10;
+    }
+}
+
+const std::uint16_t *R8Vrm1528::loadlineThresholdsForRail(unsigned rail) const {
+    (void)rail;
+    // W790 FAON/EHV thresholds from w790_vrm1528.h -> write words 0xc99a..0xc83d, L8=0xc800.
+    static const std::uint16_t kFaonEhvBounds[7] = {
+        0xc999u, 0xc972u, 0xc932u, 0xc8f5u, 0xc8b7u, 0xc87au, 0xc83cu
+    };
+    return kFaonEhvBounds;
+}
+
+const std::uint8_t *R8Vrm1528::f2PatchForRail(unsigned rail) const {
+    static const std::uint8_t kFaonF2[4] = {0x60u, 0x70u, 0x60u, 0xaau};
+    return (rail == 1u) ? kFaonF2 : nullptr;
+}
+
+R8VrmTransferResult R8Vrm1528::disableOcp(unsigned channel) {
+    R8VrmTransferResult res;
+    if (!bus_ || channel > 2u) { res.error = -EINVAL; return res; }
+    const std::uint8_t page = (channel == 2u) ? 1u : 0u;
+    // Exact vrm1528::dis_ocp1 (0x3c3690): writes 0x46 = 0x0bff.
+    R8EcArbitrationGuard guard(ec_, &res.resumeError);
+    if (guard.acquireError() != 0) { res.error = guard.acquireError(); return res; }
+    res.writeAttempted = true;
+    res.error = bus_->writeByte(addr_, 0x00u, page);
+    if (res.error == 0) {
+        loop_ = page;
+        res.error = bus_->writeWord(addr_, 0x46u, 0x0bffu);
+    }
+    if (res.error == 0) res.rawValue = 0x0bffu;
+    (void)guard.release();
+    finalizeTransferError(res);
+    return res;
+}
+
 // --- checkVrm & R8VrmFactory ---
 
 R8VrmCheckResult checkVrm(R8EcTransport &ec, R8SmbusI2cTransport &ecSmbus,
@@ -4180,12 +4942,31 @@ R8VrmCheckResult checkVrm(R8EcTransport &ec, R8SmbusI2cTransport &ecSmbus,
         R8BusProbeStatus st = R8BusProbeStatus::Miss;
         if (!probeWithBusError(0xbe, st)) return out;
         if (st == R8BusProbeStatus::Hit) {
-            std::uint8_t adBuf[1] = {0};
+            R8EcArbitrationGuard guard(&ec, &out.resumeError);
+            if (guard.acquireError() != 0) {
+                out.error = guard.acquireError();
+                return out;
+            }
+            std::uint8_t adBuf[2] = {0u, 0u};
             const std::uint8_t cmdAd = 0xad;
-            if (ecSmbus.writeByte(0xbe, 0x00, 0x00) == 0 &&
-                ecSmbus.readBlock(0xbe, &cmdAd, 1, adBuf, 1) == 0 &&
-                adBuf[0] == 0x8cu) {
+            auto *ecSmbConcrete = dynamic_cast<R8EcSmbusTransport *>(&ecSmbus);
+            int rdRc = ecSmbus.writeByte(0xbe, 0x00, 0x00);
+            if (rdRc == 0) {
+                rdRc = ecSmbConcrete
+                           ? ecSmbConcrete->readSmbusBlock(0xbe, cmdAd, adBuf, 2u)
+                           : ecSmbus.readBlock(0xbe, &cmdAd, 1u, adBuf, 2u);
+            }
+            const int relRc = guard.release();
+            if (relRc != 0) {
+                out.error = relRc;
+                return out;
+            }
+            if (rdRc == 0 &&
+                (adBuf[0] == 0x8cu ||
+                 (adBuf[0] >= 0x01u && adBuf[0] <= 0x04u && adBuf[1] == 0x8cu))) {
                 out.vrmCode = 0x0f;
+                out.typeId = R8VrmFactory::TypeVrm152c;
+                out.family = R8VrmFamily::Vrm152c;
                 return out;
             }
         }
@@ -4232,6 +5013,16 @@ std::unique_ptr<R8VrmController> R8VrmFactory::createByTypeId(
         if (!deps.ecSmbus) return std::unique_ptr<R8VrmController>();
         return std::unique_ptr<R8VrmController>(
             new R8Vrm1356Svid(deps.ecSmbus, deps.ec, 0x40, deps.ecSmbusConcrete));
+    case TypeVrm152c:
+        if (!deps.ecSmbus) return std::unique_ptr<R8VrmController>();
+        return std::unique_ptr<R8VrmController>(
+            new R8Vrm152c(deps.ecSmbus, deps.ec, R8Vrm152c::DefaultAddress,
+                          deps.mode, deps.ecSmbusConcrete));
+    case TypeVrm1528:
+        if (!deps.ecSmbus) return std::unique_ptr<R8VrmController>();
+        return std::unique_ptr<R8VrmController>(
+            new R8Vrm1528(deps.ecSmbus, deps.ec, R8Vrm1528::DefaultAddress,
+                          deps.mode, deps.ecSmbusConcrete));
     case TypeVrm2206:
         if (!deps.ecSmbus) return std::unique_ptr<R8VrmController>();
         return std::unique_ptr<R8VrmController>(
@@ -4245,6 +5036,8 @@ std::unique_ptr<R8VrmController> R8VrmFactory::createByVrmCode(
     std::uint8_t vrmCode, const R8VrmFactoryDeps &deps) {
     switch (vrmCode) {
     case 0x0e: return createByTypeId(TypeVrm2206, deps);
+    case 0x0f: return createByTypeId(TypeVrm152c, deps);
+    case 0x10: return createByTypeId(TypeVrm1528, deps);
     case 0x15: return createByTypeId(TypeVrm1356, deps);
     case 0x17: return createByTypeId(TypeVrm3701Ec, deps);
     case 0x18: return createByTypeId(TypeVrm2825, deps);

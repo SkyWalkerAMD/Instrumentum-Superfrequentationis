@@ -932,7 +932,21 @@ W790RefreshResult executeW790Refresh(R8EcTransport &ec,
             rc = w790ReadVrmBlockVoltage(ec, smbus, rd.addr, rd.pageOrCmd, rd.baseMv, rd.stepMv,
                                          mode, raw[i], res.resumeError, res.ecGateLeaked);
         } else if (rd.kind == 1) {
-            rc = w790ReadVrm1310Voltage(ec, smbus, mode, raw[i], res.resumeError, res.ecGateLeaked);
+            if (mode == R8IntelExecutionMode::SafeHardwareWrite) {
+                R8BusStatus probeDiag;
+                const R8BusProbeStatus pst = smbus.probeAddress(rd.addr, &probeDiag);
+                if (pst == R8BusProbeStatus::Miss) {
+                    res.mcVccdPresent = false;
+                    raw[i] = 0;
+                    rc = 0;
+                } else if (pst == R8BusProbeStatus::BusError) {
+                    rc = (probeDiag.error != 0) ? probeDiag.error : -EIO;
+                } else {
+                    rc = w790ReadVrm1310Voltage(ec, smbus, mode, raw[i], res.resumeError, res.ecGateLeaked);
+                }
+            } else {
+                rc = w790ReadVrm1310Voltage(ec, smbus, mode, raw[i], res.resumeError, res.ecGateLeaked);
+            }
         } else if (rd.kind == 2) {
             rc = w790ReadVrmWordReg(ec, smbus, rd.addr, rd.pageOrCmd, rd.reg, mode,
                                     raw[i], res.resumeError, res.ecGateLeaked);
@@ -979,8 +993,15 @@ W790RefreshResult executeW790Refresh(R8EcTransport &ec,
         W790LabelReading lr;
         lr.control = kReads[idx].labelControl;
         lr.name = kReads[idx].name;
-        lr.value = raw[idx];
-        lr.display = std::to_string(raw[idx]);
+        if (idx == 7u && !res.mcVccdPresent) {
+            lr.available = false;
+            lr.value = 0;
+            lr.display = "N/A";
+        } else {
+            lr.available = true;
+            lr.value = raw[idx];
+            lr.display = std::to_string(raw[idx]);
+        }
         res.labels.push_back(lr);
     }
     res.labelsUpdated = res.labels.size();
@@ -1784,7 +1805,10 @@ Z790TimingsAdlResult executeZ790TimingsAdl(R8LowLevelBus &bus,
     res.savedScrollV = config.initialScrollV;
     res.savedScrollH = config.initialScrollH;
 
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const std::uint32_t allowedGen = config.isArl
+                                         ? static_cast<std::uint32_t>(kIntelGenArl)
+                                         : static_cast<std::uint32_t>(kIntelGenAdlRpl | kIntelGenRkl);
+    const int cpuRc = r8RequireIntelGen(bus, allowedGen);
     if (cpuRc != 0) {
         res.error = cpuRc;
         return res;
@@ -1800,6 +1824,27 @@ Z790TimingsAdlResult executeZ790TimingsAdl(R8LowLevelBus &bus,
         }
         const auto vid = static_cast<std::uint16_t>(vidDid & 0xffffu);
         const auto did = static_cast<std::uint16_t>((vidDid >> 16) & 0xffffu);
+        if (vidDid != 0u) {
+            if (vid != 0x8086u) {
+                res.error = -ENODEV;
+                return res;
+            }
+            if (config.isArl) {
+                if (did < 0x7D00u || did > 0x7FFFu) {
+                    res.error = -ENODEV;
+                    return res;
+                }
+            } else {
+                const bool isAdlRplRkl =
+                    (did >= 0x4600u && did <= 0x467Fu) ||
+                    (did >= 0xA700u && did <= 0xA780u) ||
+                    (did >= 0x4C00u && did <= 0x4C5Fu);
+                if (!isAdlRplRkl) {
+                    res.error = -ENODEV;
+                    return res;
+                }
+            }
+        }
         if (vid == 0x8086u && (did == 0x4660u || did == 0x4668u || did == 0x4648u)) {
             res.pciDeviceMatched = did;
         } else {
@@ -1812,6 +1857,11 @@ Z790TimingsAdlResult executeZ790TimingsAdl(R8LowLevelBus &bus,
                 res.error = rc48;
                 return res;
             }
+        } else if (mode == R8IntelExecutionMode::SafeHardwareWrite &&
+                   vid == 0x8086u && did != 0u &&
+                   (reg48 == 0u || reg48 == 0xffffffffu)) {
+            res.error = -ENODEV;
+            return res;
         } else if (reg48 != 0u) {
             res.mchbar = (mode == R8IntelExecutionMode::SafeHardwareWrite)
                              ? static_cast<std::uint64_t>(reg48 & ~1u)
@@ -2027,6 +2077,7 @@ int adlGetValFromMem2(R8LowLevelBus &bus, std::uint8_t idx, std::uint8_t target,
     std::uint32_t eax = 0, edx = 0;
     const int rc = ocmbTransact(bus, 0u, 0u, edxIn, false, maxPolls, eax, edx);
     if (rc != 0) return rc;
+    if ((edx & 0xffu) != 0u) return -ENODEV;
     outVal = extractBits(eax, lo, hi);
     return 0;
 }
@@ -2044,6 +2095,9 @@ int adlRmwOcmbOne(R8LowLevelBus &bus, std::uint8_t idx, std::uint8_t target,
                                    : maxPolls;
     int rc = ocmbTransact(bus, 0u, 0u, 0x8000001eu | baseParams, false, readPolls, oldEax, oldEdx);
     if (rc != 0) return rc;
+    if (mode == R8IntelExecutionMode::SafeHardwareWrite && (oldEdx & 0xffu) != 0u) {
+        return -ENODEV;
+    }
     const std::uint32_t nextEax = insertBits(oldEax, lo, hi, val);
     if (mode == R8IntelExecutionMode::FaithfulElfReplay) {
         // Raw ELF (0x2422f5/0x2423b7/0x24246c): NEVER polls bit 31 after 0x8000001f writes.
@@ -2051,6 +2105,7 @@ int adlRmwOcmbOne(R8LowLevelBus &bus, std::uint8_t idx, std::uint8_t target,
     } else {
         std::uint32_t wrEax = 0, wrEdx = 0;
         rc = ocmbTransact(bus, 0u, nextEax, 0x8000001fu | baseParams, false, maxPolls, wrEax, wrEdx);
+        if (rc == 0 && (wrEdx & 0xffu) != 0u) return -ENODEV;
     }
     if (rc != 0) return rc;
     if (log) {
@@ -2151,7 +2206,7 @@ Z790AdlTimingsEditResult executeZ790AdlTimingsEdit(R8LowLevelBus &bus,
     }
 
     const auto &desc = descs[ordinal];
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenAdlRpl);
     if (cpuRc != 0) {
         res.error = cpuRc;
         return res;
@@ -2178,7 +2233,7 @@ std::string formatZ790AdlTimingsReport(R8LowLevelBus &bus,
                                        unsigned maxOcmbPolls,
                                        int *errorOut) {
     if (errorOut) *errorOut = 0;
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenAdlRpl);
     if (cpuRc != 0) {
         if (errorOut) *errorOut = cpuRc;
         return {};
@@ -2209,7 +2264,7 @@ std::string saveZ790AdlMemProfileCsv(R8LowLevelBus &bus,
                                      unsigned maxOcmbPolls,
                                      int *errorOut) {
     if (errorOut) *errorOut = 0;
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenAdlRpl);
     if (cpuRc != 0) {
         if (errorOut) *errorOut = cpuRc;
         return {};
@@ -2257,7 +2312,7 @@ int loadZ790AdlMemProfileCsv(R8LowLevelBus &bus,
     }
     if (rows.size() < 1u + activeTargets.size()) return -EINVAL;
 
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenAdlRpl);
     if (cpuRc != 0) return cpuRc;
 
     const auto &descs = z790AdlTimingsDescriptors();

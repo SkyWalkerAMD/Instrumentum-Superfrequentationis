@@ -63,6 +63,9 @@ bool hasIntelOcProfile(const CpuIdentity &id) {
     // Raptor Lake-S client path. Never infer this from the board/product name.
     return !id.error && id.intel && id.family == 6 && id.model == 0xb7;
 }
+bool hasIntelOcReadProfile(const CpuIdentity &id) {
+    return !id.error && id.intel && id.family == 6 && (id.model == 0xb7 || id.model == 0x8f);
+}
 bool hasIntelIccMaxProfile(const CpuIdentity &id) {
     if (id.error || !id.intel || id.family != 6) return false;
     if (id.model == 0x97)
@@ -192,6 +195,27 @@ IntelOcSnapshot readIntelOc(HardwareSession &s, unsigned cpu, IntelOcDomain doma
     out.flexRatio = flex.value; out.locked = (flex.value & ocLock) != 0;
     out.response = exchange(s, cpu, domain, false, 0);
     if ((out.error = out.response.error)) return out;
+    out.valid = true;
+    return out;
+}
+IntelOcSnapshot readIntelOcReadOnly(HardwareSession &s, unsigned cpu, IntelOcDomain domain) {
+    IntelOcSnapshot out; out.cpu = cpu; out.domain = domain;
+    if (!validDomain(domain)) { out.error = -EINVAL; return out; }
+    out.identity = identifyCpu(s, cpu);
+    if ((out.error = out.identity.error)) return out;
+    if (!hasIntelOcReadProfile(out.identity)) { out.error = -ENOTSUP; return out; }
+    const auto features = s.cpuid(cpu, 1);
+    if ((out.error = features.error)) return out;
+    if (features.words[0] != out.identity.signature) { out.error = -ENODEV; return out; }
+    if (!(features.words[3] & (1u << 5)) || (features.words[2] & (1u << 31))) {
+        out.error = -ENOTSUP; return out;
+    }
+    const auto flex = s.execute(msrRequest(cpu, 0x194));
+    if ((out.error = flex.error)) return out;
+    out.flexRatio = flex.value; out.locked = (flex.value & ocLock) != 0;
+    out.response = exchange(s, cpu, domain, false, 0);
+    if ((out.error = out.response.error)) return out;
+    if ((out.error = s.checkpoint())) return out;
     out.valid = true;
     return out;
 }

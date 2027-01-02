@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "r9_d08_cmd.h"
+#include "r9_cli_common.h"
 #include "core/r84_s04b_xoc_pm_tools.h"
 #include "core/r9_parity_catalog.h"
 
@@ -8,6 +9,7 @@
 #endif
 #include <cassert>
 #include <cerrno>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -73,9 +75,12 @@ struct MockDeviceState {
     unsigned openCount = 0u;
     unsigned hwOpCount = 0u;
     CpuIdReply cpuidLeaf0;
+    CpuIdReply cpuidLeaf1;
 
     // MSR state + trace
     std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs;
+    std::vector<std::uint32_t> msrReadRegs;
+    std::uint64_t pm0EnergyStepPerRead = 0ULL;
     std::vector<Request> msrWrites;
     std::vector<std::pair<unsigned, std::uint64_t> > ocmbWrites;
     unsigned ocmbReadCount = 0u;
@@ -83,6 +88,11 @@ struct MockDeviceState {
     std::map<std::uint32_t, OcmbMockReply> ocmbByCmd;
     OcmbMockReply activeOcmb;
     unsigned activeBusyRemaining = 0u;
+
+    // PCI config & MB_SMB I/O trace for ensureMbSmb verification
+    std::map<std::uint32_t, std::uint32_t> pciDwords;
+    unsigned pciReadCount = 0u;
+    std::vector<std::uint16_t> mbSmbIoPortsHit;
 
     // EC port 0x66/0x62 banked RAM + SMBus mailbox emulation
     std::uint8_t ecBank = 0u;
@@ -103,8 +113,17 @@ struct MockDeviceState {
         ecRam[0][0x01] = 0x80u; // mailbox done
     }
 
+    static std::uint32_t pciKey(unsigned bus, unsigned dev, unsigned fn, std::uint16_t off) {
+        return ((bus & 0xffu) << 16) | ((dev & 0x1fu) << 11) | ((fn & 0x7u) << 8) | (off & 0xffu);
+    }
+
+    void setPciDword(unsigned bus, unsigned dev, unsigned fn, std::uint16_t off, std::uint32_t val) {
+        pciDwords[pciKey(bus, dev, fn, off)] = val;
+    }
+
     void setAmdCpuid() {
         cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf1 = CpuIdReply();
         cpuidLeaf0.error = 0;
         cpuidLeaf0.words[0] = 0x10u;
         cpuidLeaf0.words[1] = 0x68747541u; // "Auth"
@@ -114,11 +133,18 @@ struct MockDeviceState {
 
     void setIntelCpuid() {
         cpuidLeaf0 = CpuIdReply();
+        cpuidLeaf1 = CpuIdReply();
         cpuidLeaf0.error = 0;
         cpuidLeaf0.words[0] = 0x20u;
         cpuidLeaf0.words[1] = 0x756e6547u; // "Genu"
         cpuidLeaf0.words[3] = 0x49656e69u; // "ineI"
         cpuidLeaf0.words[2] = 0x6c65746eu; // "ntel"
+    }
+
+    void setIntelCpuidLeaf1(std::uint32_t leaf1Eax) {
+        setIntelCpuid();
+        cpuidLeaf1.error = 0;
+        cpuidLeaf1.words[0] = leaf1Eax;
     }
 
     void setMsr(unsigned cpu, std::uint32_t reg, std::uint64_t val) {
@@ -212,17 +238,35 @@ public:
                           state_.activeOcmb.data;
                 return r;
             }
+            state_.msrReadRegs.push_back(reg);
             const auto it = state_.msrs.find(std::make_pair(req.cpu, reg));
             if (it != state_.msrs.end()) {
                 r.value = it->second;
+                if (reg == kMsrPkgEnergyStatus && state_.pm0EnergyStepPerRead > 0ULL) {
+                    it->second = (it->second + state_.pm0EnergyStepPerRead) & 0xffffffffULL;
+                }
                 return r;
             }
             const auto it0 = state_.msrs.find(std::make_pair(0u, reg));
             if (it0 != state_.msrs.end()) {
                 r.value = it0->second;
+                if (reg == kMsrPkgEnergyStatus && state_.pm0EnergyStepPerRead > 0ULL) {
+                    it0->second = (it0->second + state_.pm0EnergyStepPerRead) & 0xffffffffULL;
+                }
                 return r;
             }
             r.value = 0ULL;
+            return r;
+        }
+
+        if (req.space == Space::Pci) {
+            if (!req.write) {
+                ++state_.pciReadCount;
+                const std::uint32_t key = MockDeviceState::pciKey(
+                    req.bus, req.device, req.function, static_cast<std::uint16_t>(req.address));
+                const auto it = state_.pciDwords.find(key);
+                r.value = (it != state_.pciDwords.end()) ? it->second : 0xffffffffu;
+            }
             return r;
         }
 
@@ -266,6 +310,18 @@ public:
                 }
                 return r;
             }
+            const std::uint16_t port = static_cast<std::uint16_t>(req.address);
+            if ((port >= 0x0780u && port <= 0x078fu) || (port >= 0xefa0u && port <= 0xefafu)) {
+                state_.mbSmbIoPortsHit.push_back(port);
+                const std::uint16_t off = static_cast<std::uint16_t>(port & 0x0fu);
+                if (!req.write) {
+                    if (off == 0x00u) r.value = 0x02u; // INTR=1, BUSY=0, INUSE=0
+                    else if (off == 0x05u) r.value = 0xddu; // VID 221 lo byte (1350 mV on 3701)
+                    else if (off == 0x06u) r.value = 0x00u;
+                    else r.value = 0x00u;
+                }
+                return r;
+            }
             r.value = 0ULL;
             return r;
         }
@@ -276,6 +332,7 @@ public:
 
     CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
         if (leaf == 0u) return state_.cpuidLeaf0;
+        if (leaf == 1u) return state_.cpuidLeaf1;
         return CpuIdReply();
     }
 
@@ -768,8 +825,8 @@ void testPm0Pm2Pm3() {
     out = runCmd(st, {"r9-intel-xoc-pm", "pm3", "--apply"}, 2);
     assert(st.openCount == 0u);
 
-    // Live PM0 without --apply
-    out = runCmd(st, {"r9-intel-xoc-pm", "pm0", "--cpus", "0,1", "--bclk-mhz", "100", "--tcc", "100", "--ticks", "2"}, 0);
+    // Live PM0 without --apply (--interval-ms 0 keeps legacy test instant)
+    out = runCmd(st, {"r9-intel-xoc-pm", "pm0", "--cpus", "0,1", "--bclk-mhz", "100", "--tcc", "100", "--ticks", "2", "--interval-ms", "0"}, 0);
     assertHas(out, "\"read_only\":true");
     assertHas(out, "\"ucode_rev\":\"0x00000123\"");
     assertHas(out, "\"freq_mhz\":5200");
@@ -1287,6 +1344,220 @@ void testAmdHostIntelOnlyGuardsAndArcExempt() {
     }
 }
 
+double extractJsonNumber(const std::string &json, const std::string &key) {
+    const std::string needle = "\"" + key + "\":";
+    const std::size_t pos = json.find(needle);
+    if (pos == std::string::npos) {
+        std::cerr << "Missing JSON numeric key: " << key << "\nIn:\n" << json << "\n";
+        assert(false);
+    }
+    const char *start = json.c_str() + pos + needle.size();
+    char *end = nullptr;
+    const double val = std::strtod(start, &end);
+    assert(end != start);
+    return val;
+}
+
+void testR16Pm0LiveRaplGenGuardsAndEnsureMbSmb() {
+    // 1. Live RAPL pm0: --interval-ms validation, real delta/dtSec, MSR 0x606 ESU, cli_override, default_2e-14
+    {
+        MockDeviceState st;
+        st.setIntelCpuidLeaf1(0x000806F8u); // SPR-WS 06_8F
+        st.setMsr(0u, kMsrUcodeRev, 0x000002B0ULL << 32);
+        st.setMsr(0u, kMsrRaplPowerUnit, 0x00000000000a0e03ULL); // ESU=14 -> 2^-14 J
+        st.setMsr(0u, kMsrPkgEnergyStatus, 0x10000000ULL);
+        st.setMsr(0u, kMsrPerfStatus, (10240ULL << 32) | (48ULL << 8));
+        st.setMsr(1u, kMsrPerfStatus, (10240ULL << 32) | (48ULL << 8));
+        st.setMsr(0u, kMsrThermStatus, 35ULL << 16);
+        st.setMsr(1u, kMsrThermStatus, 35ULL << 16);
+        st.pm0EnergyStepPerRead = 327680ULL; // 20.0 J at 2^-14 J/LSB
+
+        // Invalid --interval-ms rejected BEFORE acquiring hardware
+        std::string out = runCmd(st, {"r9-intel-xoc-pm", "pm0", "--interval-ms", "5001"}, 2);
+        assert(st.openCount == 0u);
+
+        // Real 50 ms RAPL window on default --ticks 1!
+        out = runCmd(st, {"r9-intel-xoc-pm", "pm0", "--cpus", "0,1", "--interval-ms", "50"}, 0);
+        assertHas(out, "\"sample_interval_ms\":50");
+        assertHas(out, "\"energy_unit_source\":\"msr_0x606\"");
+        assertHas(out, "\"rapl_esu\":14");
+        assertHas(out, "\"energy_delta_raw\":327680");
+        const double dtMs = extractJsonNumber(out, "measured_dt_ms");
+        const double powerW = extractJsonNumber(out, "package_power_w");
+        const double unitJ = extractJsonNumber(out, "energy_unit_joules");
+        assert(std::fabs(unitJ - (1.0 / 16384.0)) < 1e-10);
+        assert(dtMs >= 35.0 && dtMs <= 500.0);
+        assert(powerW >= 40.0 && powerW <= 600.0);
+        const double expectedW = (327680.0 / 16384.0) / (dtMs / 1000.0);
+        assert(std::fabs(powerW - expectedW) < 0.5);
+
+        // --interval-ms 0 skips delay and still uses MSR 0x606
+        st.pm0EnergyStepPerRead = 0ULL;
+        out = runCmd(st, {"r9-intel-xoc-pm", "pm0", "--cpus", "0", "--interval-ms", "0"}, 0);
+        assertHas(out, "\"sample_interval_ms\":0");
+        assertHas(out, "\"energy_unit_source\":\"msr_0x606\"");
+        assertHas(out, "\"rapl_esu\":14");
+
+        // Explicit --energy-unit selects cli_override
+        out = runCmd(st, {"r9-intel-xoc-pm", "pm0", "--cpus", "0", "--interval-ms", "0", "--energy-unit", "0.0625"}, 0);
+        assertHas(out, "\"energy_unit_source\":\"cli_override\"");
+        assert(std::fabs(extractJsonNumber(out, "energy_unit_joules") - 0.0625) < 1e-9);
+
+        // Unseeded MSR 0x606 == 0 selects default_2e-14
+        st.setMsr(0u, kMsrRaplPowerUnit, 0ULL);
+        out = runCmd(st, {"r9-intel-xoc-pm", "pm0", "--cpus", "0", "--interval-ms", "0"}, 0);
+        assertHas(out, "\"energy_unit_source\":\"default_2e-14\"");
+        assertHas(out, "\"rapl_esu\":0");
+    }
+
+    // 2. D08 Intel-gen guards on SPR-WS (06_8F = 0x000806F8)
+    {
+        MockDeviceState spr;
+        spr.setIntelCpuidLeaf1(0x000806F8u);
+        spr.setMsr(0u, kMsrSpecCtrl, 0x02ULL);
+        spr.setMsr(0u, kMsrPrefetchCtrl, 0x100ULL);
+        spr.setMsr(0u, kMsrCorePllRatioVolt, (500ULL << 16) | 330ULL); // Canary: MUST NOT be read!
+        spr.setMsr(0u, kMsrPerfStatus, (10240ULL << 32) | (52ULL << 8));
+        spr.setMsr(0u, kMsrThermStatus, 35ULL << 16);
+        spr.ocmbByCmd[0x8000001cu] = OcmbMockReply(0u, 0u, 0x11223344u, false);
+
+        const std::vector<std::vector<std::string> > sprRefusedCmds = {
+            {"r9-intel-xoc-pm", "adl-xoc", "--op", "read"},
+            {"r9-intel-xoc-pm", "adl-xoc", "--op", "step-e", "--delta", "1", "--apply"},
+            {"r9-intel-xoc-pm", "adl-xoc", "--op", "apply-voltages", "--vcore-mv", "1300", "--apply"},
+            {"r9-intel-xoc-pm", "arl-xoc", "--op", "read"},
+            {"r9-intel-xoc-pm", "arl-xoc", "--op", "init", "--apply"},
+            {"r9-intel-xoc-pm", "arl-xoc", "--op", "apply-voltages", "--vcore-mv", "1300", "--apply"},
+            {"r9-intel-xoc-pm", "gnr-xoc", "--op", "read"},
+            {"r9-intel-xoc-pm", "gnr-xoc", "--op", "init", "--apply"},
+            {"r9-intel-xoc-pm", "gnr-xoc", "--op", "apply-r23", "--cpus", "0", "--apply"},
+            {"r9-intel-xoc-pm", "nvl-xoc", "--op", "read"},
+            {"r9-intel-xoc-pm", "nvl-xoc", "--op", "init", "--apply"},
+            {"r9-intel-xoc-pm", "nvl-xoc", "--op", "apply-voltages", "--vcore-mv", "1350", "--apply"},
+            {"r9-intel-xoc-pm", "perfbias", "--family", "gnr-sp", "--op", "read"},
+            {"r9-intel-xoc-pm", "perfbias", "--family", "gnr-sp", "--op", "apply", "--preset", "gb", "--apply"}
+        };
+        for (std::size_t i = 0; i < sprRefusedCmds.size(); ++i) {
+            const std::string out = runCmd(spr, sprRefusedCmds[i], 3);
+            assertHas(out, "\"ok\":false");
+            assertHas(out, "\"error\":-19");
+            assertHas(out, "\"hardware_accessed\":false");
+            assertHas(out, "Intel 06_8Fh (SPR)");
+        }
+        assert(spr.hwOpCount == 0u);
+        assert(spr.msrWrites.empty());
+        assert(spr.ocmbWrites.empty());
+        assert(spr.ecStopCount == 0u && spr.ecStartCount == 0u);
+
+        // Exempt offline & SPR-compatible commands still SUCCEED on SPR-WS!
+        const unsigned opensBeforeOffline = spr.openCount;
+        TempFileGuard profAdl("spr_adl.sav", "1300\n1100\n1150\n1180\n52\n42\n44\n");
+        std::string out = runCmd(spr, {"r9-intel-xoc-pm", "adl-xoc", "--op", "load-profile", "--profile", profAdl.path()}, 0);
+        assertHas(out, "\"offline\":true");
+        out = runCmd(spr, {"r9-intel-xoc-pm", "gnr-xoc", "--op", "predict-r23", "--freq-mhz", "5500"}, 0);
+        assertHas(out, "\"offline\":true");
+        assert(spr.openCount == opensBeforeOffline);
+
+        // perfbias --family intel & --family arl stay exempt on SPR-WS!
+        out = runCmd(spr, {"r9-intel-xoc-pm", "perfbias", "--family", "intel", "--op", "read"}, 0);
+        assertHas(out, "\"enabled\":true");
+        out = runCmd(spr, {"r9-intel-xoc-pm", "perfbias", "--family", "arl", "--op", "read"}, 0);
+        assertHas(out, "\"presets\"");
+
+        // pm3 falls back cleanly to MSR 0x198 on SPR-WS without ever reading MSR 0x196!
+        spr.msrReadRegs.clear();
+        out = runCmd(spr, {"r9-intel-xoc-pm", "pm3", "--cpus", "0"}, 0);
+        assertHas(out, "\"uses_msr196_fast_path\":false");
+        assertHas(out, "\"used_msr196\":false");
+        assertHas(out, "\"freq_mhz\":5200");
+        for (std::size_t i = 0; i < spr.msrReadRegs.size(); ++i) {
+            assert(spr.msrReadRegs[i] != kMsrCorePllRatioVolt);
+        }
+
+        // arc-oc stays exempt on SPR-WS
+        {
+            std::ostringstream oss;
+            const int rc = runR9D08Command({"r9-intel-xoc-pm", "arc-oc", "--op", "status"}, oss, makeFactory(spr));
+            assert(rc == 0 || rc == 3);
+            assert(oss.str().find("unsupported Intel CPU generation") == std::string::npos);
+        }
+    }
+
+    // 3. Positive matching Intel generation checks (ADL, ARL, GNR, NVL)
+    {
+        // ADL/RPL (06_B7)
+        MockDeviceState adl;
+        adl.setIntelCpuidLeaf1(0x000B0671u);
+        adl.smbusWords[std::make_pair(static_cast<std::uint8_t>(0x40u), static_cast<std::uint8_t>(0x21u))] = 221u;
+        std::string out = runCmd(adl, {"r9-intel-xoc-pm", "adl-xoc", "--op", "read"}, 0);
+        assertHas(out, "\"hardware_accessed\":true");
+        out = runCmd(adl, {"r9-intel-xoc-pm", "arl-xoc", "--op", "read"}, 3);
+        assertHas(out, "\"error\":-19");
+
+        // ARL (06_C6)
+        MockDeviceState arl;
+        arl.setIntelCpuidLeaf1(0x000C0662u);
+        out = runCmd(arl, {"r9-intel-xoc-pm", "arl-xoc", "--op", "read"}, 0);
+        assertHas(out, "\"hardware_accessed\":true");
+        out = runCmd(arl, {"r9-intel-xoc-pm", "gnr-xoc", "--op", "read"}, 3);
+        assertHas(out, "\"error\":-19");
+
+        // GNR (06_AD)
+        MockDeviceState gnr;
+        gnr.setIntelCpuidLeaf1(0x000A06D1u);
+        out = runCmd(gnr, {"r9-intel-xoc-pm", "gnr-xoc", "--op", "read"}, 0);
+        assertHas(out, "\"hardware_accessed\":true");
+        out = runCmd(gnr, {"r9-intel-xoc-pm", "perfbias", "--family", "gnr-sp", "--op", "read"}, 0);
+        assertHas(out, "\"preset_msr_table\"");
+        out = runCmd(gnr, {"r9-intel-xoc-pm", "nvl-xoc", "--op", "read"}, 3);
+        assertHas(out, "\"error\":-19");
+
+        // NVL (06_D7)
+        MockDeviceState nvl;
+        nvl.setIntelCpuidLeaf1(0x000D0670u);
+        nvl.setMsr(0u, kMsrCorePllRatioVolt, (500ULL << 16) | 330ULL);
+        out = runCmd(nvl, {"r9-intel-xoc-pm", "nvl-xoc", "--op", "read"}, 0);
+        assertHas(out, "\"msr196_ok\":true");
+        out = runCmd(nvl, {"r9-intel-xoc-pm", "perfbias", "--family", "gnr-sp", "--op", "read"}, 3);
+        assertHas(out, "\"error\":-19");
+    }
+
+    // 4. ensureMbSmb(bundle) wired into makeCliVrmController (--vrm-bus mb-smb)
+    {
+        MockDeviceState mb;
+        mb.setIntelCpuidLeaf1(0x000B0671u); // ADL host
+        // Mock Intel PCH SMBus PCI 00:1f.4 (8086:7aa3, class 0x0c05, IOEN+MEMEN, BAR4=0x0781 -> 0x0780)
+        mb.setPciDword(0u, 0x1fu, 4u, 0x00u, 0x7aa38086u);
+        mb.setPciDword(0u, 0x1fu, 4u, 0x04u, 0x00000003u);
+        mb.setPciDword(0u, 0x1fu, 4u, 0x08u, 0x0c050000u);
+        mb.setPciDword(0u, 0x1fu, 4u, 0x20u, 0x00000781u);
+
+        // Determine expected base from R8MbSmbTransport::discover() so this works both before
+        // and after peer BAR4 discovery lands in r8_bus_vrm.cpp (and proves ensureMbSmb ran!).
+        R9LiveTransportBundle probeBundle;
+        R9CliLazyHardware probeHw(makeFactory(mb));
+        assert(probeHw.acquire(probeBundle, nullptr) == 0);
+        R8MbSmbConfig discCfg;
+        assert(R8MbSmbTransport::discover(*probeBundle.lowLevel, false, false, discCfg) == 0);
+        mb.pciReadCount = 0u;
+        mb.mbSmbIoPortsHit.clear();
+
+        const std::string out = runCmd(mb, {
+            "r9-intel-xoc-pm", "adl-xoc", "--op", "read",
+            "--vrm-bus", "mb-smb", "--vrm-family", "3701", "--vrm2940-family", "3701"
+        }, 0);
+        assertHas(out, "\"hardware_accessed\":true");
+        assert(!mb.mbSmbIoPortsHit.empty());
+        for (std::size_t i = 0; i < mb.mbSmbIoPortsHit.size(); ++i) {
+            const std::uint16_t base = static_cast<std::uint16_t>(mb.mbSmbIoPortsHit[i] & 0xfff0u);
+            assert(base == discCfg.ioBase);
+        }
+        if (discCfg.ioBase == 0x0780u) {
+            assert(mb.pciReadCount > 0u);
+        }
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1302,6 +1573,7 @@ int main() {
     testHedtTools();
     testR10Wave2CliRegressions();
     testAmdHostIntelOnlyGuardsAndArcExempt();
-    std::cout << "r9_d08_cli_test: ALL PASS (12/12 subcommands, live + offline captures + --apply gates + R10-Wave2 + R15 AMD guards verified)\n";
+    testR16Pm0LiveRaplGenGuardsAndEnsureMbSmb();
+    std::cout << "r9_d08_cli_test: ALL PASS (12/12 subcommands, live + offline captures + --apply gates + R10-Wave2 + R15 AMD guards + R16 RAPL/GenGuards/ensureMbSmb verified)\n";
     return 0;
 }

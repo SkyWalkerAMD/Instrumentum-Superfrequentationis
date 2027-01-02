@@ -93,11 +93,13 @@ struct R9LiveTransportBundle {
     std::shared_ptr<R8SmbusI2cTransport> ecSmbus;
     std::shared_ptr<R8MbSmbTransport> mbSmbConcrete;
     std::shared_ptr<R8SmbusI2cTransport> mbSmb;
+    bool mbSmbDiscovered = false;
     std::shared_ptr<R8NvlI2cMaster> nvlI2cConcrete;
     std::shared_ptr<R8SmbusI2cTransport> nvlI2c;
     std::shared_ptr<R8AmdFchSmbTransport> amdFchSmbConcrete;
     std::shared_ptr<R8SmbusI2cTransport> amdFchSmb;
     bool hasAmdFchSmb = false;
+    std::string dmiBoardName;
 
     // Optional OS-device transports (lazily bound on Linux via attachLinuxR9Devices).
     std::shared_ptr<R8SerialTransport> serial;
@@ -139,12 +141,32 @@ R9LiveTransportBundle makeR9LiveTransportBundle(
 // `*errorOut` set to the discovery error, e.g. -ENODEV on non-AMD hosts) otherwise.
 bool ensureAmdFchSmb(R9LiveTransportBundle &bundle, int *errorOut = nullptr);
 
+// Lazily discovers Intel PCH SMBus (BAR4 I/O or BAR0 MMIO on PCI 00:1f.4) on
+// `bundle.lowLevel` and rebinds `bundle.mbSmbConcrete` / `bundle.mbSmb` while
+// preserving existing polling/retry/mode settings. Performs ZERO I/O in constructors.
+bool ensureMbSmb(R9LiveTransportBundle &bundle, int *errorOut = nullptr);
+
 // Upfront CPUID vendor check for Intel-only live commands/panels over a bundle.
 // Protects EC/SMBus/VRM-only Intel paths too while allowing lowLevel==nullptr mocks.
 inline int r9RequireIntelLiveHost(const R9LiveTransportBundle &bundle,
                                   std::string *vendorOut = nullptr) {
     if (vendorOut) vendorOut->clear();
     return bundle.lowLevel ? r8RequireIntelCpu(*bundle.lowLevel, vendorOut) : 0;
+}
+
+// Symmetric upfront CPUID vendor check for AMD-only live commands/panels over a bundle.
+inline int r9RequireAmdLiveHost(const R9LiveTransportBundle &bundle,
+                                std::string *vendorOut = nullptr) {
+    if (vendorOut) vendorOut->clear();
+    return bundle.lowLevel ? r8RequireAmdCpu(*bundle.lowLevel, vendorOut) : 0;
+}
+
+// Upfront Intel generation check over a live transport bundle.
+inline int r9RequireIntelLiveGen(const R9LiveTransportBundle &bundle,
+                                 std::uint32_t allowedMask,
+                                 std::string *detailOut = nullptr) {
+    if (detailOut) detailOut->clear();
+    return bundle.lowLevel ? r8RequireIntelGen(*bundle.lowLevel, allowedMask, detailOut) : 0;
 }
 
 } } // namespace octool::core

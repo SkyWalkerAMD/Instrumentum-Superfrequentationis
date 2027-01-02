@@ -724,7 +724,8 @@ S02aStatus pollAdlVrmEcram(R8EcTransport &ec, VrmTelemetrySample &out) {
 // FaithfulElfReplay always preserves raw BE16 verbatim and records the quirk tag.
 S02aStatus pollVrmEcramRail(R8EcTransport &ec, std::uint8_t railIndex,
                             const std::string &name, VrmTelemetrySample &out,
-                            S02aExecMode mode, bool asp2206PoutQuirk) {
+                            S02aExecMode mode, bool asp2206PoutQuirk,
+                            const W790EcramWrapHint &w790WrapHint) {
     S02aStatus st;
     out = VrmTelemetrySample();
 
@@ -775,6 +776,43 @@ S02aStatus pollVrmEcramRail(R8EcTransport &ec, std::uint8_t railIndex,
                 out.poutW = unwrappedW;
             }
             st.addQuirk("ASP2206-ECRAM-POUT-WRAP");
+        }
+    }
+
+    // ASUS W790 EC firmware truncates BOTH iout (0x19..0x1a) and pout (0x1d..0x1e)
+    // on Bank 4 rail 0 to uint8_t (mod 256). Disambiguate with direct PMBus 0xbe
+    // READ_IOUT / READ_POUT so V = 2.000 V aliasing is eliminated and future BIOSes
+    // reporting full 16-bit values (> 255) bypass unwrap cleanly.
+    if (w790WrapHint.active && railIndex == 0u && rawVout > 0u) {
+        if (rawIout <= 0x00ffu && std::isfinite(w790WrapHint.pmbusIoutA) &&
+            w790WrapHint.pmbusIoutA >= 240.0 &&
+            std::fabs(w790WrapHint.pmbusIoutA - static_cast<double>(rawIout)) > 128.0) {
+            const double kI = std::floor(
+                (w790WrapHint.pmbusIoutA - static_cast<double>(rawIout)) / 256.0 + 0.5);
+            if (kI >= 1.0) {
+                const double unwrappedI = static_cast<double>(rawIout) + 256.0 * kI;
+                if (std::fabs(unwrappedI - w790WrapHint.pmbusIoutA) <= 16.0) {
+                    if (mode == S02aExecMode::SafeHardwareWrite) {
+                        out.ioutA = unwrappedI;
+                    }
+                    st.addQuirk("W790-ECRAM-8BIT-WRAP");
+                }
+            }
+        }
+        if (rawPout <= 0x00ffu && std::isfinite(w790WrapHint.pmbusPoutW) &&
+            w790WrapHint.pmbusPoutW >= 240.0 &&
+            std::fabs(w790WrapHint.pmbusPoutW - static_cast<double>(rawPout)) > 128.0) {
+            const double kP = std::floor(
+                (w790WrapHint.pmbusPoutW - static_cast<double>(rawPout)) / 256.0 + 0.5);
+            if (kP >= 1.0) {
+                const double unwrappedP = static_cast<double>(rawPout) + 256.0 * kP;
+                if (std::fabs(unwrappedP - w790WrapHint.pmbusPoutW) <= 32.0) {
+                    if (mode == S02aExecMode::SafeHardwareWrite) {
+                        out.poutW = unwrappedP;
+                    }
+                    st.addQuirk("W790-ECRAM-8BIT-WRAP");
+                }
+            }
         }
     }
     return st;
@@ -1145,7 +1183,8 @@ VrmReadFreeEcramView::VrmReadFreeEcramView(const std::vector<std::uint8_t> &rail
 S02aStatus VrmReadFreeEcramView::poll(R8EcTransport &ec,
                                       std::vector<VrmTelemetrySample> &out,
                                       S02aExecMode mode,
-                                      bool asp2206PoutQuirk) const {
+                                      bool asp2206PoutQuirk,
+                                      const W790EcramWrapHint &w790WrapHint) const {
     S02aStatus st;
     out.clear();
     const std::size_t n = std::min(rails_.size(), names_.size());
@@ -1153,7 +1192,7 @@ S02aStatus VrmReadFreeEcramView::poll(R8EcTransport &ec,
     for (std::size_t i = 0; i < n; ++i) {
         VrmTelemetrySample sample;
         const S02aStatus s = pollVrmEcramRail(ec, rails_[i], names_[i], sample,
-                                              mode, asp2206PoutQuirk);
+                                              mode, asp2206PoutQuirk, w790WrapHint);
         if (s.error != 0) {
             out.clear();
             return s;

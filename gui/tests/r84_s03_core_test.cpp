@@ -48,6 +48,7 @@ public:
     std::vector<std::pair<unsigned, std::pair<std::uint32_t, std::uint64_t>>> msrWriteLog;
     int failMsrWriteOnCall = -1;
     int msrWriteCalls = 0;
+    int totalBusOps = 0;
     std::uint32_t failMsrReadReg = 0u;
     int failMsrReadErr = -EIO;
     int failMmioReadAtOffset = -1;
@@ -60,11 +61,12 @@ public:
     }
 
     int checkpoint() const override { return 0; }
-    int ioRead(std::uint16_t, int, std::uint32_t &out) override { out = 0; return 0; }
-    int ioWrite(std::uint16_t, int, std::uint32_t) override { return 0; }
-    int ecRead(std::uint8_t, std::uint8_t &out) override { out = 0; return 0; }
-    int ecWrite(std::uint8_t, std::uint8_t) override { return 0; }
+    int ioRead(std::uint16_t, int, std::uint32_t &out) override { ++totalBusOps; out = 0; return 0; }
+    int ioWrite(std::uint16_t, int, std::uint32_t) override { ++totalBusOps; return 0; }
+    int ecRead(std::uint8_t, std::uint8_t &out) override { ++totalBusOps; out = 0; return 0; }
+    int ecWrite(std::uint8_t, std::uint8_t) override { ++totalBusOps; return 0; }
     int memRead(std::uint64_t phys, int, std::uint64_t &out) override {
+        ++totalBusOps;
         if (failMmioReadAtOffset >= 0 && phys == static_cast<std::uint64_t>(failMmioReadAtOffset)) {
             return -EIO;
         }
@@ -73,25 +75,30 @@ public:
         return 0;
     }
     int memWrite(std::uint64_t phys, int, std::uint64_t value) override {
+        ++totalBusOps;
         mmio32[phys] = static_cast<std::uint32_t>(value & UINT64_C(0xffffffff));
         return 0;
     }
     int pciRead(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t &out) override {
+        ++totalBusOps;
         const auto it = pci32.find(pciKey(b, d, f, off));
         out = (it != pci32.end()) ? it->second : 0u;
         return 0;
     }
     int pciWrite(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t val) override {
+        ++totalBusOps;
         pci32[pciKey(b, d, f, off)] = val;
         return 0;
     }
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
+        ++totalBusOps;
         if (failMsrReadReg != 0u && reg == failMsrReadReg) return failMsrReadErr;
         const auto it = msrs.find(msrKey(cpu, reg));
         out = (it != msrs.end()) ? it->second : 0u;
         return 0;
     }
     int msrWrite(unsigned cpu, std::uint32_t reg, std::uint64_t value) override {
+        ++totalBusOps;
         ++msrWriteCalls;
         if (failMsrWriteOnCall == msrWriteCalls) return -EIO;
         msrs[msrKey(cpu, reg)] = value;
@@ -1427,6 +1434,8 @@ public:
     std::vector<std::pair<unsigned, std::pair<std::uint32_t, std::uint64_t>>> msrWrites;
     std::vector<std::string> orderedEvents;
     std::uint32_t lastSmnIdx = 0;
+    CpuIdReply cpuidLeaf0;
+    int totalBusOps = 0;
 
     MockSmnLowLevelBus() {
         smn[0x03b10978u] = 0x01u;
@@ -1449,6 +1458,7 @@ public:
         return 0;
     }
     int pciRead(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t &out) override {
+        ++totalBusOps;
         if (b == 0u && d == 0u && f == 0u && off == 0xfcu) {
             const auto it = smn.find(lastSmnIdx);
             out = (it != smn.end()) ? it->second : 0u;
@@ -1458,6 +1468,7 @@ public:
         return 0;
     }
     int pciWrite(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t val) override {
+        ++totalBusOps;
         if (b == 0u && d == 0u && f == 0u && off == 0xf8u) {
             lastSmnIdx = val;
             return 0;
@@ -1478,19 +1489,23 @@ public:
         return 0;
     }
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
+        ++totalBusOps;
         const std::uint64_t k = (static_cast<std::uint64_t>(cpu) << 32) | reg;
         const auto it = msrs.find(k);
         out = (it != msrs.end()) ? it->second : 0u;
         return 0;
     }
     int msrWrite(unsigned cpu, std::uint32_t reg, std::uint64_t value) override {
+        ++totalBusOps;
         const std::uint64_t k = (static_cast<std::uint64_t>(cpu) << 32) | reg;
         msrs[k] = value;
         msrWrites.push_back(std::make_pair(cpu, std::make_pair(reg, value)));
         orderedEvents.push_back("msr:" + std::to_string(cpu) + ":" + std::to_string(reg));
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply(); }
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        return (leaf == 0x00000000u) ? cpuidLeaf0 : CpuIdReply();
+    }
     R8Clock &clock() override { return clk_; }
 private:
     MockClock clk_;
@@ -1927,7 +1942,7 @@ void testR11Zen5GraniteDetectAndFid12() {
         R8AmdPlatformContext ctx;
         assert(detectAmdPlatformContext(bus, ctx) == 0);
         assert(!ctx.isAmd && !ctx.isGranite && !ctx.isRaphael && !isAmdZen5Bus(bus));
-        assert(ctx.logicalCpus == 16u && ctx.physicalCores == 8u);
+        assert(ctx.logicalCpus == 16u && ctx.physicalCores == 8u && ctx.ccxCount == 0u);
     }
 
     // 4. MSR 0xC0010064 = 0x800000004ab44438 (physical 9950X) on Family 0x1A vs Family 0x19
@@ -2386,6 +2401,165 @@ void testR14PercoreCppcExplicitMaskRegressions() {
     }
 }
 
+// ============================================================================
+// Group 11: R16 Symmetric AMD-Only -ENODEV Guards, Hygon Allow & Intel ccx_count == 0
+// ============================================================================
+CpuIdReply makeCpuVendorLeaf0(const char vendor[12]) {
+    CpuIdReply r;
+    r.words[0] = 0x16u;
+    auto pack4 = [](const char *p) -> std::uint32_t {
+        return static_cast<std::uint32_t>(static_cast<unsigned char>(p[0])) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(p[1])) << 8) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(p[2])) << 16) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(p[3])) << 24);
+    };
+    r.words[1] = pack4(vendor + 0); // EBX
+    r.words[3] = pack4(vendor + 4); // EDX
+    r.words[2] = pack4(vendor + 8); // ECX
+    return r;
+}
+
+void testR16AmdOnlyEnodevGuardsAndIntelCcxZero() {
+    const CpuIdReply kIntelLeaf0 = makeCpuVendorLeaf0("GenuineIntel");
+    const CpuIdReply kHygonLeaf0 = makeCpuVendorLeaf0("HygonGenuine");
+
+    // 1. detectAmdPlatformContext on Intel host: exempt, isAmd=false, ccxCount=0, logical/physical untouched
+    {
+        MockLowLevelBus bus;
+        bus.pci32[MockLowLevelBus::pciKey(0, 0, 0, 0)] = 0x34518086u;
+        bus.cpuidLeaves[0x00000000u] = kIntelLeaf0;
+        R8AmdPlatformContext ctx;
+        assert(detectAmdPlatformContext(bus, ctx) == 0);
+        assert(!ctx.isAmd && ctx.ccxCount == 0u);
+        assert(ctx.logicalCpus == 16u && ctx.physicalCores == 8u);
+    }
+
+    // 2. GenuineIntel refused with -ENODEV and ZERO hardware bus/EC/SMBus/SMU ops across all live core helpers
+    {
+        MockLowLevelBus bus;
+        bus.cpuidLeaves[0x00000000u] = kIntelLeaf0;
+        MockSmnLowLevelBus smnBus;
+        smnBus.cpuidLeaf0 = kIntelLeaf0;
+        MockEc ec;
+        MockSmbus ecSmb;
+        MockSmu mockSmu;
+        R8AmdPlatformContext ctx;
+        ctx.isGranite = true;
+        ctx.logicalCpus = 4u;
+
+        // lockAmdTscAllThreads
+        assert(lockAmdTscAllThreads(bus, 4u) == -ENODEV);
+        assert(bus.totalBusOps == 0);
+
+        // R8LiveAmdSmuTransport: biosSmuCmd, mp1SmuCmd, testSmcCmd, setOcMode, setOcVidMv, setAllCoreFreqMhz
+        R8LiveAmdSmuTransport liveSmu(smnBus, ctx, R84S03Mode::SafeHardwareWrite);
+        assert(liveSmu.biosSmuCmd(0x24u, 1u).transportError == -ENODEV);
+        assert(liveSmu.mp1SmuCmd(0x70u, 200u).transportError == -ENODEV);
+        assert(liveSmu.testSmcCmd(0u, 0x36u, false).transportError == -ENODEV);
+        assert(liveSmu.setOcMode(true) == -ENODEV);
+        assert(liveSmu.setOcVidMv(1250) == -ENODEV);
+        assert(liveSmu.setAllCoreFreqMhz(5200) == -ENODEV);
+        assert(smnBus.totalBusOps == 0 && liveSmu.trace().empty());
+
+        // readStrixHaloPmTable
+        R8StrixHaloPmSnapshot snap;
+        assert(readStrixHaloPmTable(bus, UINT64_C(0x100000), 8u, R84S03Mode::SafeHardwareWrite, snap) == -ENODEV);
+        assert(!snap.same_boot_verified && !snap.physical_unit_verified);
+        assert(bus.totalBusOps == 0);
+
+        // applyPerfBiasPreset (must refuse BEFORE flushCacheX3d and MSR writes)
+        const CpuFunctionsStatus pbSt = applyPerfBiasPreset(
+            ctx, PerfBiasPreset::SevenZip8Dimm, bus, mockSmu, R84S03Mode::SafeHardwareWrite);
+        assert(pbSt.error == -ENODEV && bus.totalBusOps == 0 && mockSmu.flushCalls == 0u);
+
+        // readFchBclk (backends 0, 1, 2)
+        double mhz = 999.0;
+        for (int backend = 0; backend <= 2; ++backend) {
+            assert(readFchBclk(backend, bus, &ecSmb, R84S03Mode::SafeHardwareWrite, mhz, 4u) == -ENODEV);
+            assert(mhz == 0.0);
+        }
+        assert(bus.totalBusOps == 0 && ecSmb.readCount == 0 && ecSmb.writeCount == 0);
+
+        // applyFchBclk (backends 0, 1, 2)
+        for (int backend = 0; backend <= 2; ++backend) {
+            const CpuFunctionsStatus bclkSt = applyFchBclk(
+                backend, 102.0, 100.0, bus, &ec, &ecSmb, R84S03Mode::SafeHardwareWrite, 4u);
+            assert(bclkSt.error == -ENODEV);
+        }
+        assert(bus.totalBusOps == 0 && ec.writeCount == 0 && ecSmb.readCount == 0 && ecSmb.writeCount == 0);
+
+        // applyAmdPState
+        AmdPStateConfig psCfg;
+        psCfg.pstateIndex = 0u;
+        psCfg.enable = true;
+        psCfg.fid = 0x44cu;
+        psCfg.vid = 0x80u;
+        assert(applyAmdPState(ctx, psCfg, bus).error == -ENODEV);
+        assert(bus.totalBusOps == 0);
+
+        // applySmuioField
+        assert(applySmuioField("1", 0u, 0u, 0u, 0x10u, 0u, 4u, bus).error == -ENODEV);
+        assert(bus.totalBusOps == 0);
+
+        // readPercoreCppc & writePercoreCppc
+        PercoreCppcState cppc;
+        assert(readPercoreCppc(0u, bus, R84S03Mode::SafeHardwareWrite, cppc) == -ENODEV);
+        cppc.epp = 1u;
+        cppc.hasEpp = true;
+        assert(writePercoreCppc(0u, cppc, bus, R84S03Mode::SafeHardwareWrite) == -ENODEV);
+        assert(bus.totalBusOps == 0);
+    }
+
+    // 3. HygonGenuine host is ALLOWED across all guarded core helpers
+    {
+        MockLowLevelBus bus;
+        bus.cpuidLeaves[0x00000000u] = kHygonLeaf0;
+        bus.mmio32[UINT64_C(0xfed80e10)] = (4u << 4); // LUT idx 4 -> 100 MHz
+        bus.msrs[MockLowLevelBus::msrKey(0u, 0xc0010064u)] = (8u << 8) | 0xa0u; // 4000 MHz
+        bus.msrs[MockLowLevelBus::msrKey(0u, 0xc00102b3u)] = (166u << 8) | 166u;
+        MockSmnLowLevelBus smnBus;
+        smnBus.cpuidLeaf0 = kHygonLeaf0;
+        MockEc ec;
+        MockSmbus ecSmb;
+        MockSmu mockSmu;
+        R8AmdPlatformContext ctx;
+        ctx.isRaphael = true;
+        ctx.logicalCpus = 1u;
+
+        std::string vendor;
+        assert(r8RequireAmdCpu(bus, &vendor) == 0 && vendor == "HygonGenuine");
+        assert(lockAmdTscAllThreads(bus, 1u) == 0);
+
+        R8LiveAmdSmuTransport liveSmu(smnBus, ctx, R84S03Mode::SafeHardwareWrite);
+        assert(liveSmu.biosSmuCmd(0x24u, 1u).transportError == 0);
+        assert(liveSmu.mp1SmuCmd(0x70u, 100u).transportError == 0);
+        assert(liveSmu.testSmcCmd(0u, 0x36u, false).transportError == 0);
+
+        R8StrixHaloPmSnapshot snap;
+        assert(readStrixHaloPmTable(bus, UINT64_C(0x100000), 1u, R84S03Mode::SafeHardwareWrite, snap) == 0);
+        assert(applyPerfBiasPreset(ctx, PerfBiasPreset::Defaults, bus, mockSmu, R84S03Mode::SafeHardwareWrite).error == 0);
+
+        double mhz = 0.0;
+        assert(readFchBclk(0, bus, &ecSmb, R84S03Mode::SafeHardwareWrite, mhz, 1u) == 0 && mhz > 90.0);
+        assert(applyFchBclk(0, 100.5, 100.0, bus, &ec, &ecSmb, R84S03Mode::SafeHardwareWrite, 1u).error == 0);
+
+        AmdPStateConfig psCfg;
+        psCfg.pstateIndex = 0u;
+        psCfg.enable = true;
+        psCfg.fid = 0xa0u;
+        psCfg.did = 8u;
+        psCfg.vid = 0x40u;
+        assert(applyAmdPState(ctx, psCfg, bus).error == 0);
+        assert(applySmuioField("1", 0u, 0u, 0u, 0x10u, 0u, 4u, bus).error == 0);
+
+        PercoreCppcState cppc;
+        assert(readPercoreCppc(0u, bus, R84S03Mode::SafeHardwareWrite, cppc) == 0);
+        cppc.epp = 1u;
+        cppc.hasEpp = true;
+        assert(writePercoreCppc(0u, cppc, bus, R84S03Mode::SafeHardwareWrite) == 0);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -2399,6 +2573,7 @@ int main() {
     testR11Zen5GraniteDetectAndFid12();
     testR13DualX3dAnd9BitVidRegressions();
     testR14PercoreCppcExplicitMaskRegressions();
-    std::cout << "r84_s03_core_test: 10 scenario groups passed (all 17 S03 classes, Strix Halo PM/AM3, 15 legacy quirks, 11 registry actions, R10/R11/R13/R14 regressions)\n";
+    testR16AmdOnlyEnodevGuardsAndIntelCcxZero();
+    std::cout << "r84_s03_core_test: 11 scenario groups passed (all 17 S03 classes, Strix Halo PM/AM3, 15 legacy quirks, 11 registry actions, R10/R11/R13/R14/R16 regressions)\n";
     return 0;
 }

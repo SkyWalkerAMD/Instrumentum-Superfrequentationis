@@ -1188,6 +1188,14 @@ core::IR84PchSmbusTransport *R9D05BoardEngPanel::activePchSmbus() {
     }
 
     if (!ctx_.transports.mbSmb && !ctx_.transports.lowLevel) return nullptr;
+    const bool hasExplicitMbSmbOverride =
+        ctx_.transports.mbSmbConcrete &&
+        ((ctx_.transports.mbSmbConcrete->config().accessMode == core::R8MbSmbAccessMode::Mmio &&
+          ctx_.transports.mbSmbConcrete->config().mmioBase != 0u) ||
+         ctx_.transports.mbSmbConcrete->config().ioBase != core::R8MbSmbConfig::DefaultIoBase);
+    if (ctx_.transports.lowLevel && !ctx_.transports.mbSmbDiscovered && !hasExplicitMbSmbOverride) {
+        (void)core::ensureMbSmb(ctx_.transports);
+    }
     livePchSmbAdapter_.reset(new LivePchSmbusAdapter(
         ctx_.transports.mbSmb.get(),
         ctx_.transports.mbSmbConcrete.get(),
@@ -2529,7 +2537,17 @@ int R9D05BoardEngPanel::onPeciGetDib() {
     peciReplyLabel_->setText(summary);
     clearResults();
     appendResultRow(QStringLiteral("peci"), QStringLiteral("get_dib"), hexDwordQ(r.eax), summary);
-    setStatus(r.error == 0 ? summary : QStringLiteral("PECI Get DIB failed (%1).").arg(r.error), r.error != 0);
+    if (r.error == 0) {
+        const std::uint8_t dibDomains = static_cast<std::uint8_t>(r.eax & 0xFFu);
+        const std::uint8_t dibRevision = static_cast<std::uint8_t>((r.eax >> 8u) & 0xFFu);
+        appendResultRow(QStringLiteral("peci"), QStringLiteral("dib_domains"), QString::number(dibDomains),
+                        QStringLiteral("dib_revision=%1").arg(hexByteQ(dibRevision)));
+        setStatus(summary, false);
+    } else {
+        setStatus(QStringLiteral("PECI Get DIB failed (%1): CC=%2 (%3) %4")
+                      .arg(r.error).arg(hexByteQ(r.completionCode), ccText, QString::fromStdString(fcs.summary)),
+                  true);
+    }
     return r.error;
 }
 
@@ -2558,11 +2576,18 @@ int R9D05BoardEngPanel::onPeciGetTemp() {
     unsigned shots = 0;
     const int rc = ctrl.getTempC(static_cast<std::uint8_t>(addr), tempC, &shots);
     lastError_ = rc;
-    const QString msg = QStringLiteral("PECI Temp = %1 C (shots=%2)").arg(tempC).arg(shots);
-    peciReplyLabel_->setText(msg);
     clearResults();
-    appendResultRow(QStringLiteral("peci"), QStringLiteral("temp_c"), QString::number(tempC), msg);
-    setStatus(rc == 0 ? msg : QStringLiteral("PECI GetTemp failed (%1).").arg(rc), rc != 0);
+    if (rc == 0) {
+        const QString msg = QStringLiteral("PECI Temp = %1 C (shots=%2)").arg(tempC).arg(shots);
+        peciReplyLabel_->setText(msg);
+        appendResultRow(QStringLiteral("peci"), QStringLiteral("temp_c"), QString::number(tempC), msg);
+        setStatus(msg, false);
+    } else {
+        const QString errMsg = QStringLiteral("PECI GetTemp failed (%1): no response / sensor error").arg(rc);
+        peciReplyLabel_->setText(errMsg);
+        appendResultRow(QStringLiteral("peci"), QStringLiteral("error"), QString::number(rc), errMsg);
+        setStatus(errMsg, true);
+    }
     return rc;
 }
 
@@ -2600,13 +2625,17 @@ int R9D05BoardEngPanel::onPeciCustomRead() {
         wrData, static_cast<std::uint8_t>(peciRdLenSpin_->value()), wrLen);
     lastError_ = r.error;
     const QString ccText = QString::fromLatin1(core::R84PeciController::decodeCompletionCode(r.completionCode));
-    const QString summary = QStringLiteral("Read CC=%1 (%2) EAX=%3 EDX=%4 shots=%5")
-                                .arg(hexByteQ(r.completionCode), ccText, hexDwordQ(r.eax), hexDwordQ(r.edx))
+    const QString summary = QStringLiteral("Read CC=%1 (%2) EAX=%3 EDX=%4 FCS=%5 shots=%6")
+                                .arg(hexByteQ(r.completionCode), ccText, hexDwordQ(r.eax), hexDwordQ(r.edx),
+                                     hexByteQ(r.fcsStatus))
                                 .arg(r.shotsExecuted);
     peciReplyLabel_->setText(summary);
     clearResults();
     appendResultRow(QStringLiteral("peci"), QStringLiteral("custom_read"), hexDwordQ(r.eax), summary);
-    setStatus(r.error == 0 ? summary : QStringLiteral("PECI read failed (%1).").arg(r.error), r.error != 0);
+    setStatus(r.error == 0 ? summary
+                           : QStringLiteral("PECI read failed (%1): CC=%2 (%3) FCS=%4")
+                                 .arg(r.error).arg(hexByteQ(r.completionCode), ccText, hexByteQ(r.fcsStatus)),
+              r.error != 0);
     return r.error;
 }
 
@@ -2658,12 +2687,15 @@ int R9D05BoardEngPanel::onPeciCustomWrite() {
         static_cast<std::uint8_t>(addr), static_cast<std::uint8_t>(cmd), wrData, wrLen, rdLen);
     lastError_ = r.error;
     const QString ccText = QString::fromLatin1(core::R84PeciController::decodeCompletionCode(r.completionCode));
-    const QString summary = QStringLiteral("Write CC=%1 (%2) shots=%3")
-                                .arg(hexByteQ(r.completionCode), ccText).arg(r.shotsExecuted);
+    const QString summary = QStringLiteral("Write CC=%1 (%2) FCS=%3 shots=%4")
+                                .arg(hexByteQ(r.completionCode), ccText, hexByteQ(r.fcsStatus)).arg(r.shotsExecuted);
     peciReplyLabel_->setText(summary);
     clearResults();
     appendResultRow(QStringLiteral("peci"), QStringLiteral("custom_write"), hexByteQ(r.completionCode), summary);
-    setStatus(r.error == 0 ? summary : QStringLiteral("PECI write failed (%1).").arg(r.error), r.error != 0);
+    setStatus(r.error == 0 ? summary
+                           : QStringLiteral("PECI write failed (%1): CC=%2 (%3) FCS=%4")
+                                 .arg(r.error).arg(hexByteQ(r.completionCode), ccText, hexByteQ(r.fcsStatus)),
+              r.error != 0);
     return r.error;
 }
 
@@ -2823,6 +2855,16 @@ int R9D05BoardEngPanel::onSbRmiInit() {
                       QStringLiteral("Write EC[0,0x28]=0 to initialize SB-RMI routing?"))) {
         return -ECANCELED;
     }
+    std::string cpuVendor;
+    const int amdRc = core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor);
+    if (amdRc != 0) {
+        lastError_ = amdRc;
+        const QString msg = QStringLiteral("SB-RMI is AMD-only; refused on non-AMD host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (sbRmiReplyLabel_) sbRmiReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return amdRc;
+    }
     int initRc = 0;
     core::IR84SbRmiTransport *sb = activeSbRmi(&initRc);
     if (!sb) {
@@ -2844,6 +2886,16 @@ int R9D05BoardEngPanel::onSbRmiToggleTsi() {
                       QStringLiteral("Set SB-RMI TSI agent mask to %1?").arg(hexByteQ(mask)))) {
         return -ECANCELED;
     }
+    std::string cpuVendor;
+    const int amdRc = core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor);
+    if (amdRc != 0) {
+        lastError_ = amdRc;
+        const QString msg = QStringLiteral("SB-RMI is AMD-only; refused on non-AMD host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (sbRmiReplyLabel_) sbRmiReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return amdRc;
+    }
     int initRc = 0;
     core::IR84SbRmiTransport *sb = activeSbRmi(&initRc);
     if (!sb) {
@@ -2859,6 +2911,16 @@ int R9D05BoardEngPanel::onSbRmiToggleTsi() {
 }
 
 int R9D05BoardEngPanel::onSbRmiReadByte() {
+    std::string cpuVendor;
+    const int amdRc = core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor);
+    if (amdRc != 0) {
+        lastError_ = amdRc;
+        const QString msg = QStringLiteral("SB-RMI is AMD-only; refused on non-AMD host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (sbRmiReplyLabel_) sbRmiReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return amdRc;
+    }
     int initRc = 0;
     core::IR84SbRmiTransport *sb = activeSbRmi(&initRc);
     if (!sb) {
@@ -2903,6 +2965,16 @@ int R9D05BoardEngPanel::onSbRmiWriteByte() {
                                hexByteQ(static_cast<std::uint8_t>(val))))) {
         return -ECANCELED;
     }
+    std::string cpuVendor;
+    const int amdRc = core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor);
+    if (amdRc != 0) {
+        lastError_ = amdRc;
+        const QString msg = QStringLiteral("SB-RMI is AMD-only; refused on non-AMD host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (sbRmiReplyLabel_) sbRmiReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return amdRc;
+    }
     int initRc = 0;
     core::IR84SbRmiTransport *sb = activeSbRmi(&initRc);
     if (!sb) {
@@ -2939,6 +3011,16 @@ int R9D05BoardEngPanel::onSbRmiSendMailbox() {
                           .arg(hexByteQ(static_cast<std::uint8_t>(cmd)),
                                hexByteQ(static_cast<std::uint8_t>(addr))))) {
         return -ECANCELED;
+    }
+    std::string cpuVendor;
+    const int amdRc = core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor);
+    if (amdRc != 0) {
+        lastError_ = amdRc;
+        const QString msg = QStringLiteral("SB-RMI is AMD-only; refused on non-AMD host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (sbRmiReplyLabel_) sbRmiReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return amdRc;
     }
     int initRc = 0;
     core::IR84SbRmiTransport *sb = activeSbRmi(&initRc);
@@ -2982,6 +3064,16 @@ int R9D05BoardEngPanel::onSbRmiSendProcessCall() {
                           .arg(static_cast<int>(wrData.size())))) {
         return -ECANCELED;
     }
+    std::string cpuVendor;
+    const int amdRc = core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor);
+    if (amdRc != 0) {
+        lastError_ = amdRc;
+        const QString msg = QStringLiteral("SB-RMI is AMD-only; refused on non-AMD host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (sbRmiReplyLabel_) sbRmiReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return amdRc;
+    }
     int initRc = 0;
     core::IR84SbRmiTransport *sb = activeSbRmi(&initRc);
     if (!sb) {
@@ -3006,6 +3098,16 @@ int R9D05BoardEngPanel::onSbRmiSendProcessCall() {
 }
 
 int R9D05BoardEngPanel::onSbRmiScanAddrs() {
+    std::string cpuVendor;
+    const int amdRc = core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor);
+    if (amdRc != 0) {
+        lastError_ = amdRc;
+        const QString msg = QStringLiteral("SB-RMI is AMD-only; refused on non-AMD host (%1).")
+                                .arg(QString::fromStdString(cpuVendor.empty() ? std::string("unknown") : cpuVendor));
+        if (sbRmiReplyLabel_) sbRmiReplyLabel_->setText(msg);
+        setStatus(msg, true);
+        return amdRc;
+    }
     int initRc = 0;
     core::IR84SbRmiTransport *sb = activeSbRmi(&initRc);
     if (!sb) {
@@ -3231,7 +3333,15 @@ int R9D05BoardEngPanel::onFivrRefresh() {
         fivrSummaryLabel_->setText(QStringLiteral("FIVR refreshed: 5 domains + 13 ADC channels."));
         setStatus(QStringLiteral("FIVR targets & ADCs refreshed."), false);
     } else {
-        setStatus(QStringLiteral("FIVR refresh failed (%1).").arg(snap.error), true);
+        if (snap.error == -ENODEV) {
+            stopTelemetryPoll();
+        }
+        const QString errMsg =
+            (snap.error == -ENODEV)
+                ? QStringLiteral("FIVR VTargets EC hardware not populated (all 13 Bank-3 ADC channels read 0xFFFF) (-ENODEV).")
+                : QStringLiteral("FIVR refresh failed (%1).").arg(snap.error);
+        if (fivrSummaryLabel_) fivrSummaryLabel_->setText(errMsg);
+        setStatus(errMsg, true);
     }
     return snap.error;
 }
@@ -3263,8 +3373,18 @@ int R9D05BoardEngPanel::onFivrApplyTarget() {
     core::R84FivrVTargetsController ctrl(*ctx_.transports.ec);
     const int rc = ctrl.applyDomainTarget(dom, mv, isReset);
     lastError_ = rc;
-    setStatus(rc == 0 ? QStringLiteral("FIVR %1 target applied (%2 mV).").arg(fivrDomainCombo_->currentText()).arg(mv, 0, 'f', 3)
-                      : QStringLiteral("FIVR target write failed (%1).").arg(rc), rc != 0);
+    if (rc == 0) {
+        const QString msg = QStringLiteral("FIVR %1 target applied (%2 mV).").arg(fivrDomainCombo_->currentText()).arg(mv, 0, 'f', 3);
+        if (fivrSummaryLabel_) fivrSummaryLabel_->setText(msg);
+        setStatus(msg, false);
+    } else {
+        const QString errMsg =
+            (rc == -ENODEV)
+                ? QStringLiteral("FIVR VTargets EC hardware not populated (all 13 Bank-3 ADC channels read 0xFFFF) (-ENODEV).")
+                : QStringLiteral("FIVR target write failed (%1).").arg(rc);
+        if (fivrSummaryLabel_) fivrSummaryLabel_->setText(errMsg);
+        setStatus(errMsg, true);
+    }
     return rc;
 }
 

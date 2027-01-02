@@ -1047,6 +1047,162 @@ private slots:
         QCOMPARE(panel.lastOcResult().error, 0);
         QCOMPARE(panel.lastOcResult().appliedFreqMhz, 5425);
     }
+
+    void pfMonitorLiveUnprobedManualAndProbeVrm() {
+        class TestPfSmbus final : public R8SmbusI2cTransport {
+        public:
+            bool present2206 = false;
+            std::atomic<int> probeCount{0};
+
+            R8BusProbeStatus probeAddress(std::uint8_t address, R8BusStatus *diag) override {
+                ++probeCount;
+                if (diag) *diag = R8BusStatus{};
+                return (present2206 && address == 0x86u)
+                           ? R8BusProbeStatus::Hit
+                           : R8BusProbeStatus::Miss;
+            }
+            int readByte(std::uint8_t address, std::uint8_t command,
+                         std::uint8_t &out, R8BusStatus *diag) override {
+                if (diag) *diag = R8BusStatus{};
+                out = 0u;
+                if (!present2206 || address != 0x86u) return -ENODEV;
+                if (command == 0x20u) { out = 0x17u; return 0; }
+                return -ENOTSUP;
+            }
+            int writeByte(std::uint8_t address, std::uint8_t, std::uint8_t, R8BusStatus *diag) override {
+                if (diag) *diag = R8BusStatus{};
+                return (present2206 && address == 0x86u) ? 0 : -ENODEV;
+            }
+            int readWord(std::uint8_t address, std::uint8_t command,
+                         std::uint16_t &out, R8BusStatus *diag) override {
+                if (diag) *diag = R8BusStatus{};
+                out = 0u;
+                if (!present2206 || address != 0x86u) return -ENODEV;
+                if (command == 0x8bu) { out = 0x02A0u; return 0; } // 1312.5 mV
+                if (command == 0x96u) { out = 0x1891u; return 0; } // 290.0 W
+                if (command == 0x8du) { out = 0x003Du; return 0; } // 61.0 C
+                return -ENOENT;
+            }
+            int writeWord(std::uint8_t, std::uint8_t, std::uint16_t, R8BusStatus *) override {
+                return -EPERM;
+            }
+            int readBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
+                          std::uint8_t *out, std::size_t outLen, R8BusStatus *diag) override {
+                if (diag) *diag = R8BusStatus{};
+                if (!present2206 || address != 0x86u || !cmd || cmdLen != 1u || !out || outLen == 0u) {
+                    return -ENODEV;
+                }
+                if (cmd[0] == 0x99u) { out[0] = 0x02u; return 0; }
+                return -ENOENT;
+            }
+            int writeBlock(std::uint8_t, const std::uint8_t *, std::size_t,
+                           const std::uint8_t *, std::size_t, R8BusStatus *) override {
+                return -EPERM;
+            }
+            int resetController() override { return 0; }
+        };
+
+        // Offline panel defaults: Manual VRM Input = true, Probe Live VRM = false, ZERO I/O
+        {
+            R9PanelLiveContext offlineCtx;
+            offlineCtx.suppressDialogs = true;
+            R9D11UiUtilPanel offlinePanel(offlineCtx);
+            auto *manualChk = offlinePanel.findChild<QCheckBox *>(QStringLiteral("d11PfManualVrmCheck"));
+            auto *probeChk = offlinePanel.findChild<QCheckBox *>(QStringLiteral("d11PfProbeLiveVrmCheck"));
+            auto *liveChk = offlinePanel.findChild<QCheckBox *>(QStringLiteral("d11PfUseLiveMsrCheck"));
+            QVERIFY(manualChk && probeChk && liveChk);
+            QVERIFY(!liveChk->isChecked());
+            QVERIFY(manualChk->isChecked());
+            QVERIFY(!probeChk->isChecked());
+        }
+
+        auto bus = std::make_shared<TestLowLevelBus>();
+        const unsigned cpus[4] = {0u, 2u, 4u, 6u};
+        for (int i = 0; i < 4; ++i) {
+            bus->setMsr(cpus[i], 0x19Cu, static_cast<std::uint64_t>(25u) << 16u);
+            bus->setMsr(cpus[i], 0x198u, static_cast<std::uint64_t>(50u) << 8u);
+        }
+        auto ec = std::make_shared<TestEcTransport>();
+        auto aff = std::make_shared<TestAffinityBackend>();
+        auto smbus = std::make_shared<TestPfSmbus>();
+
+        R9PanelLiveContext ctx = makeTestContext(bus, ec, aff);
+        ctx.transports.ecSmbus = smbus;
+        R9D11UiUtilPanel panel(ctx);
+
+        // ZERO ctor I/O!
+        QCOMPARE(bus->ioCount.load(), 0);
+        QCOMPARE(ec->readCount.load(), 0);
+        QCOMPARE(smbus->probeCount.load(), 0);
+
+        auto *liveChk = panel.findChild<QCheckBox *>(QStringLiteral("d11PfUseLiveMsrCheck"));
+        auto *manualChk = panel.findChild<QCheckBox *>(QStringLiteral("d11PfManualVrmCheck"));
+        auto *probeChk = panel.findChild<QCheckBox *>(QStringLiteral("d11PfProbeLiveVrmCheck"));
+        auto *vrmCodeSpin = panel.findChild<QSpinBox *>(QStringLiteral("d11PfVrmCodeSpin"));
+        auto *vrmVoltSpin = panel.findChild<QDoubleSpinBox *>(QStringLiteral("d11PfVrmVoltSpin"));
+        auto *vrmPowerSpin = panel.findChild<QDoubleSpinBox *>(QStringLiteral("d11PfVrmPowerSpin"));
+        auto *vrmTempSpin = panel.findChild<QDoubleSpinBox *>(QStringLiteral("d11PfVrmTempSpin"));
+        auto *pfTable = panel.findChild<QTableWidget *>(QStringLiteral("d11PfTable"));
+        auto *pfTooltip = panel.findChild<QLabel *>(QStringLiteral("d11PfTooltipLabel"));
+        QVERIFY(liveChk && manualChk && probeChk && vrmCodeSpin &&
+                vrmVoltSpin && vrmPowerSpin && vrmTempSpin && pfTable && pfTooltip);
+
+        QVERIFY(liveChk->isChecked());
+        QVERIFY(!manualChk->isChecked());
+        QVERIFY(!probeChk->isChecked());
+
+        // 1. Live unprobed: V/P/T table cells MUST show "N/A (VRM unprobed)" (NEVER 1250.0 / 145.0 / 54.0!)
+        QCOMPARE(panel.samplePfMonitorOnce(), 0);
+        QCOMPARE(pfTable->rowCount(), 1);
+        QCOMPARE(smbus->probeCount.load(), 0);
+        QVERIFY(!panel.lastPfVrmReading().vrmAvailable);
+        QCOMPARE(QString::fromStdString(panel.lastPfVrmReading().vrmSource), QStringLiteral("unavailable"));
+        QCOMPARE(pfTable->item(0, 1)->text(), QStringLiteral("unavailable"));
+        QCOMPARE(pfTable->item(0, 2)->text(), QStringLiteral("N/A (VRM unprobed)"));
+        QCOMPARE(pfTable->item(0, 3)->text(), QStringLiteral("N/A (VRM unprobed)"));
+        QCOMPARE(pfTable->item(0, 4)->text(), QStringLiteral("N/A (VRM unprobed)"));
+        QVERIFY(pfTooltip->text().contains(QStringLiteral("N/A (VRM unprobed)")));
+        QCOMPARE(pfTable->item(0, 5)->text(), QStringLiteral("5000.0"));
+
+        // 2. Live + Probe Live VRM (miss -> "N/A (VRM unavailable)", rc == 0)
+        probeChk->setChecked(true);
+        QCOMPARE(panel.samplePfMonitorOnce(), 0);
+        QVERIFY(smbus->probeCount.load() > 0);
+        QVERIFY(!panel.lastPfVrmReading().vrmAvailable);
+        QCOMPARE(QString::fromStdString(panel.lastPfVrmReading().vrmSource), QStringLiteral("probe_unavailable"));
+        QCOMPARE(pfTable->item(1, 2)->text(), QStringLiteral("N/A (VRM unavailable)"));
+
+        // 3. Live + Probe Live VRM (hit -> VRM2206 1312.5 mV / 290.0 W / 61.0 C)
+        smbus->present2206 = true;
+        QCOMPARE(panel.samplePfMonitorOnce(), 0);
+        QVERIFY(panel.lastPfVrmReading().vrmAvailable);
+        QCOMPARE(QString::fromStdString(panel.lastPfVrmReading().vrmSource), QStringLiteral("live_vrm"));
+        QCOMPARE(pfTable->item(2, 1)->text(), QStringLiteral("vrm2206"));
+        QCOMPARE(pfTable->item(2, 2)->text(), QStringLiteral("1312.5"));
+        QCOMPARE(pfTable->item(2, 3)->text(), QStringLiteral("290.0"));
+        QCOMPARE(pfTable->item(2, 4)->text(), QStringLiteral("61.0"));
+
+        // 4. Live + Manual VRM Input -> uses explicit spinbox readings
+        probeChk->setChecked(false);
+        manualChk->setChecked(true);
+        vrmCodeSpin->setValue(4);
+        vrmVoltSpin->setValue(1310.0);
+        vrmPowerSpin->setValue(480.0);
+        vrmTempSpin->setValue(72.0);
+        QCOMPARE(panel.samplePfMonitorOnce(), 0);
+        QVERIFY(panel.lastPfVrmReading().vrmAvailable);
+        QCOMPARE(QString::fromStdString(panel.lastPfVrmReading().vrmSource), QStringLiteral("manual"));
+        QCOMPARE(pfTable->item(3, 1)->text(), QStringLiteral("vrm2971"));
+        QCOMPARE(pfTable->item(3, 2)->text(), QStringLiteral("1310.0"));
+        QCOMPARE(pfTable->item(3, 3)->text(), QStringLiteral("480.0"));
+        QCOMPARE(pfTable->item(3, 4)->text(), QStringLiteral("72.0"));
+
+        // 5. VRM code 0 check remains FIRST (-ENODEV) even when live & unprobed
+        manualChk->setChecked(false);
+        vrmCodeSpin->setValue(0);
+        QCOMPARE(panel.samplePfMonitorOnce(), -ENODEV);
+        QVERIFY(panel.statusText().contains(QStringLiteral("VRM not supported")));
+    }
 };
 
 QTEST_MAIN(R9D11GuiTest)

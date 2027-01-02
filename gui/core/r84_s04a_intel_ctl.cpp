@@ -746,7 +746,7 @@ NovaLakeCpu::NovaLakeCpu(std::uint64_t mchbarBase, std::uint64_t regbar, std::ui
 
 NovaLakeInitResult NovaLakeCpu::init(R8LowLevelBus &bus, R84S04aMode mode, unsigned maxOcmbPolls) {
     NovaLakeInitResult res;
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenNvl);
     if (cpuRc != 0) {
         res.error = cpuRc;
         return res;
@@ -796,7 +796,7 @@ NovaLakeInitResult NovaLakeCpu::init(R8LowLevelBus &bus, R84S04aMode mode, unsig
 }
 
 int NovaLakeCpu::getSaPerfStatus(R8LowLevelBus &bus, std::uint64_t &out) const {
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenNvl);
     if (cpuRc != 0) {
         out = 0u;
         return cpuRc;
@@ -830,7 +830,7 @@ int NovaLakeCpu::getSavVid(R8LowLevelBus &bus, std::uint32_t &outMv) const {
 }
 
 int NovaLakeCpu::getSaPllStatus(R8LowLevelBus &bus, std::uint64_t &out) const {
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenNvl);
     if (cpuRc != 0) {
         out = 0u;
         return cpuRc;
@@ -840,7 +840,7 @@ int NovaLakeCpu::getSaPllStatus(R8LowLevelBus &bus, std::uint64_t &out) const {
 
 int NovaLakeCpu::bandgapBypass(R8LowLevelBus &bus, std::uint32_t &outBit) {
     outBit = 0u;
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenNvl);
     if (cpuRc != 0) return cpuRc;
     const std::uint64_t savedBase = mchbarBase_;
     mchbarBase_ = regbar_;
@@ -855,7 +855,7 @@ int NovaLakeCpu::bandgapBypass(R8LowLevelBus &bus, std::uint32_t &outBit) {
 
 int NovaLakeCpu::getMemssQclkRatio(R8LowLevelBus &bus, std::uint32_t &outRatio) const {
     outRatio = 0u;
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenNvl);
     if (cpuRc != 0) return cpuRc;
     std::uint64_t raw = 0u;
     const int rc = r8MmioRead(bus, mchbarBase_, kMemssQclkOffset, 4, raw);
@@ -866,7 +866,7 @@ int NovaLakeCpu::getMemssQclkRatio(R8LowLevelBus &bus, std::uint32_t &outRatio) 
 
 int NovaLakeCpu::getGeardown(R8LowLevelBus &bus, std::uint32_t &outBit) const {
     outBit = 0u;
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenNvl);
     if (cpuRc != 0) return cpuRc;
     std::uint64_t raw = 0u;
     const int rc = r8MmioRead(bus, mchbarBase_, kGeardownOffset, 4, raw);
@@ -877,7 +877,7 @@ int NovaLakeCpu::getGeardown(R8LowLevelBus &bus, std::uint32_t &outBit) const {
 
 int NovaLakeCpu::getDllBwCb(R8LowLevelBus &bus, NovaLakeDllBwCb &out) const {
     out = NovaLakeDllBwCb{};
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenNvl);
     if (cpuRc != 0) return cpuRc;
     std::uint64_t raw = 0u;
     const int rc = r8MmioRead(bus, mchbarBase_, kDllBwCbOffset, 4, raw);
@@ -928,7 +928,7 @@ int NovaLakeCpu::getLvrRails(R8LowLevelBus &bus,
         0x4930u, 0x4100u, 0x492cu, 0x4928u, 0x4890u
     }};
     outRails.clear();
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenNvl);
     if (cpuRc != 0) return cpuRc;
     outRails.reserve(kOffsets.size());
     for (unsigned i = 0u; i < kOffsets.size(); ++i) {
@@ -957,7 +957,7 @@ int NovaLakeCpu::getLvrRails(R8LowLevelBus &bus,
 int rdCorePllRatioVoltageNew(R8LowLevelBus &bus, unsigned cpu, double &freqMhzOut, int &vidMvOut) {
     freqMhzOut = 0.0;
     vidMvOut = 0;
-    const int cpuRc = r8RequireIntelCpu(bus);
+    const int cpuRc = r8RequireIntelGen(bus, kIntelGenGnr | kIntelGenNvl);
     if (cpuRc != 0) return cpuRc;
     std::uint64_t raw = 0u;
     const int rc = bus.msrRead(cpu, 0x196u, raw);

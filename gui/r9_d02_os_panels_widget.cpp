@@ -1633,9 +1633,38 @@ core::R8WheaReport R9D02WheaMonitorHost::pollLive() {
                           QStringLiteral("WHEA live poll failed (rc=%1)").arg(lastReport_.error),
                           true);
     } else if (lastReport_.linuxMceFallbackUsed) {
-        r9SetStatusBanner(statusBanner_,
-                          QStringLiteral("WHEA live poll: Linux MCE/EDAC fallback active [Read-Only]"),
-                          false);
+        if (lastReport_.linuxRas.populated) {
+            const core::R8LinuxRasSummary &ras = lastReport_.linuxRas;
+            QString msg = QStringLiteral(
+                "WHEA live poll: Linux RAS/EDAC active [Read-Only] | Errors: %1 "
+                "(CE: %2, UE: %3, MCE: %4) | MCs: %5")
+                .arg(static_cast<qulonglong>(lastReport_.totalRecentBootErrors))
+                .arg(static_cast<qulonglong>(ras.totalCeErrors))
+                .arg(static_cast<qulonglong>(ras.totalUeErrors))
+                .arg(static_cast<qulonglong>(ras.kmsgMceEvents))
+                .arg(static_cast<qulonglong>(ras.memoryControllers.size()));
+            if (!ras.dimmLabelsWithErrors.empty()) {
+                QStringList dimms;
+                const std::size_t maxShown = std::min<std::size_t>(ras.dimmLabelsWithErrors.size(), 4u);
+                for (std::size_t i = 0; i < maxShown; ++i) {
+                    dimms << QString::fromStdString(ras.dimmLabelsWithErrors[i]);
+                }
+                if (ras.dimmLabelsWithErrors.size() > maxShown) {
+                    dimms << QStringLiteral("+%1 more")
+                                 .arg(static_cast<qulonglong>(ras.dimmLabelsWithErrors.size() - maxShown));
+                }
+                msg += QStringLiteral(" | Affected DIMMs: %1").arg(dimms.join(QStringLiteral(", ")));
+            }
+            if (!ras.kmsgAccessible) {
+                msg += QStringLiteral(" | kmsg unavailable (rc=%1)").arg(ras.kmsgError);
+            }
+            const bool isAlert = (ras.totalUeErrors > 0u);
+            r9SetStatusBanner(statusBanner_, msg, isAlert);
+        } else {
+            r9SetStatusBanner(statusBanner_,
+                              QStringLiteral("WHEA live poll: Linux MCE/EDAC fallback active [Read-Only]"),
+                              false);
+        }
     } else {
         r9SetStatusBanner(
             statusBanner_,

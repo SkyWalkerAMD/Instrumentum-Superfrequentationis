@@ -19,6 +19,11 @@ struct Test {
         const int error = service.transaction([&](HardwareSession &s) { out = readIntelOc(s, 130, domain); return out.error; });
         assert(error == out.error); return out;
     }
+    IntelOcSnapshot readReadOnly(IntelOcDomain domain = IntelOcDomain::Core) {
+        IntelOcSnapshot out;
+        const int error = service.transaction([&](HardwareSession &s) { out = readIntelOcReadOnly(s, 130, domain); return out.error; });
+        assert(error == out.error); return out;
+    }
     IntelOcUpdate apply(const IntelOcSnapshot &old, double value = -50) {
         IntelOcUpdate out;
         const int error = service.transaction([&](HardwareSession &s) { out = applyIntelOcOffset(s, old, value); return out.error; });
@@ -68,14 +73,67 @@ void readDomains() {
         assert(t.device->requests[0].address == 0x194);
         assert(t.device->requests[2].value == ((UINT64_C(0x80000010) | (std::uint64_t(unsigned(domain)) << 8)) << 32));
     }
+    // Read-only query helper accepts both 06_B7 and SPR-WS 06_8F; 06_8F snapshots stay non-writable.
+    for (unsigned model : {0xb7u, 0x8fu}) {
+        for (const auto domain : {IntelOcDomain::Core, IntelOcDomain::Cache}) {
+            Test t; t.device->model = model; t.device->locked = false;
+            t.device->flexExtra = 0xe0000;
+            t.device->settings[0] = 0x00149730u; // Core 48x, Override 1147.46 mV
+            t.device->settings[2] = 0x00149e20u; // Ring 32x, Override 1154.30 mV
+            const auto out = t.readReadOnly(domain);
+            assert(!out.error && out.valid && !out.locked && out.cpu == 130 && out.domain == domain);
+            assert(hasIntelOcReadProfile(out.identity));
+            assert(hasIntelOcProfile(out.identity) == (model == 0xb7u));
+            assert(out.response.data == t.device->settings[unsigned(domain)] && out.response.completed);
+            assert(t.device->mutationCount == 0 && t.device->commands == std::vector<unsigned>{0x10});
+            assert(t.device->requests.size() == 4 && !t.device->wrongCpu);
+            if (model == 0x8fu) {
+                t.device->clearTrace();
+                assert(t.apply(out, -50).error == -EINVAL && t.device->calls == 0 && !t.device->mutationCount);
+                assert(t.ratio(out, 45).error == -EINVAL && t.device->calls == 0 && !t.device->mutationCount);
+                assert(t.voltage(out, 1100, IntelOcVoltageMode::Override).error == -EINVAL && t.device->calls == 0 && !t.device->mutationCount);
+            }
+        }
+    }
 }
 void identityRejection() {
     for (unsigned model : {0x8fu, 0xadu, 0xcfu, 0x97u, 0xbau, 0u}) {
         Test t; t.device->model = model; assert(t.read().error == -ENOTSUP && t.device->requests.empty());
     }
+    for (unsigned model : {0xadu, 0xcfu, 0x97u, 0xbau, 0u}) {
+        Test t; t.device->model = model; assert(t.readReadOnly().error == -ENOTSUP && t.device->requests.empty());
+    }
     Test amd; amd.device->amd = true; assert(amd.read().error == -ENOTSUP && amd.device->requests.empty());
+    assert(amd.readReadOnly().error == -ENOTSUP && amd.device->requests.empty());
     Test msr; msr.device->msr = false; assert(msr.read().error == -ENOTSUP && msr.device->requests.empty());
+    assert(msr.readReadOnly().error == -ENOTSUP && msr.device->requests.empty());
     Test invalid; assert(invalid.read(IntelOcDomain(1)).error == -EINVAL && invalid.device->calls == 0);
+    assert(invalid.readReadOnly(IntelOcDomain(1)).error == -EINVAL && invalid.device->calls == 0);
+    struct HypervisorIntelOcFixture final : IntelOcFixture {
+        bool inconsistent = false;
+        unsigned leaf1Calls = 0;
+        CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) override {
+            auto r = IntelOcFixture::cpuid(cpu, leaf, subleaf);
+            if (!r.error && leaf == 1) {
+                ++leaf1Calls;
+                if (inconsistent && leaf1Calls == 2) r.words[0] ^= 1u;
+                else if (!inconsistent) r.words[2] |= 1u << 31;
+            }
+            return r;
+        }
+    };
+    for (unsigned model : {0xb7u, 0x8fu}) {
+        auto *hv = new HypervisorIntelOcFixture; hv->model = model;
+        HardwareService hvService{std::unique_ptr<HardwareBackend>(hv)};
+        IntelOcSnapshot out;
+        assert(hvService.transaction([&](HardwareSession &s) { out = readIntelOcReadOnly(s, 130, IntelOcDomain::Core); return out.error; }) == -ENOTSUP);
+        assert(!out.valid && hv->requests.empty());
+        auto *drift = new HypervisorIntelOcFixture; drift->model = model; drift->inconsistent = true;
+        HardwareService driftService{std::unique_ptr<HardwareBackend>(drift)};
+        IntelOcSnapshot drifted;
+        assert(driftService.transaction([&](HardwareSession &s) { drifted = readIntelOcReadOnly(s, 130, IntelOcDomain::Core); return drifted.error; }) == -ENODEV);
+        assert(!drifted.valid && drift->requests.empty());
+    }
 }
 void readFailures() {
     Test baseline; assert(baseline.read().valid); const unsigned count = baseline.device->calls;

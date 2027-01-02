@@ -21,6 +21,10 @@
 #include <string>
 #include <vector>
 
+#ifdef __linux__
+#include <unistd.h>
+#endif
+
 namespace octool { namespace cli {
 
 namespace {
@@ -278,6 +282,41 @@ std::string readCpuidVendorString(R8LowLevelBus &bus) {
     return out;
 }
 
+unsigned detectLiveCoreCount(R8LowLevelBus &bus) {
+    const CpuIdReply r0 = bus.cpuid(0u, 0u, 0u);
+    if (r0.error == 0) {
+        const std::uint32_t maxLeaf = r0.words[0];
+        const std::uint32_t leaves[2] = {0x1Fu, 0x0Bu};
+        for (int li = 0; li < 2; ++li) {
+            const std::uint32_t leaf = leaves[li];
+            if (maxLeaf < leaf) continue;
+            unsigned smtWidth = 0u;
+            unsigned maxLogical = 0u;
+            for (std::uint32_t sub = 0u; sub < 16u; ++sub) {
+                const CpuIdReply r = bus.cpuid(0u, leaf, sub);
+                if (r.error != 0) break;
+                const std::uint32_t levelType = (r.words[2] >> 8) & 0xffu;
+                const std::uint32_t levelCount = r.words[1] & 0xffffu;
+                if (levelType == 0u || levelCount == 0u) break;
+                if (levelType == 1u) smtWidth = levelCount;
+                if (levelCount > maxLogical) maxLogical = levelCount;
+            }
+            if (maxLogical > 0u) {
+                const unsigned div = (smtWidth > 0u) ? smtWidth : 1u;
+                const unsigned phys = maxLogical / div;
+                return (phys > 0u) ? phys : maxLogical;
+            }
+        }
+    }
+#ifdef __linux__
+    const long online = ::sysconf(_SC_NPROCESSORS_ONLN);
+    if (online > 0 && online <= 512) {
+        return static_cast<unsigned>(online);
+    }
+#endif
+    return 0u;
+}
+
 class FileProfileStore final : public R8ProfileStore {
 public:
     int readBytes(const std::string &path, std::vector<std::uint8_t> &out) override {
@@ -395,6 +434,32 @@ int guardIntelLiveHost(const R9LiveTransportBundle &bundle,
     return r9EmitEnvelope(out, kCmdName, 3, -ENODEV, msg, data);
 }
 
+int guardIntelLiveGen(const R9LiveTransportBundle &bundle,
+                      std::uint32_t allowedMask,
+                      std::ostream &out,
+                      const std::string &subcommand,
+                      const std::string &requiredGenLabel,
+                      const Fields &extraFields = Fields()) {
+    const int hostRc = guardIntelLiveHost(bundle, out, subcommand, extraFields);
+    if (hostRc != 0) return hostRc;
+    std::string detail;
+    const int genRc = r9RequireIntelLiveGen(bundle, allowedMask, &detail);
+    if (genRc == 0) return 0;
+    Fields data = {
+        {"subcommand", quote(subcommand)},
+        {"offline", boolean(false)},
+        {"hardware_accessed", boolean(false)},
+        {"host_cpu_gen", quote(detail)},
+        {"required_gen", quote(requiredGenLabel)}
+    };
+    for (std::size_t i = 0; i < extraFields.size(); ++i) {
+        data.push_back(extraFields[i]);
+    }
+    const std::string msg = "Command '" + subcommand + "' requires " + requiredGenLabel +
+                            " (refused on " + (detail.empty() ? std::string("unsupported host") : detail) + ")";
+    return r9EmitEnvelope(out, kCmdName, 3, -ENODEV, msg, data);
+}
+
 // ---------------------------------------------------------------------------
 // 1. launch-audit
 // ---------------------------------------------------------------------------
@@ -458,6 +523,7 @@ int handleLaunchAudit(const std::vector<std::string> &args,
     bool hardwareAccessed = false;
     bool pci461dFound = false;
     std::string cpuidVendor;
+    std::uint32_t leaf1Eax = 0u;
     std::vector<PciIdEntry> pciDevs;
 
     if (opts.hasFlag("--live")) {
@@ -500,12 +566,69 @@ int handleLaunchAudit(const std::vector<std::string> &args,
                 pci461dFound = (v4 == 0x8086u && d4 == 0x461du);
                 pciDevs.push_back(PciIdEntry(v4, d4));
             }
-        }
-        if (!opts.hasFlag("--is-gnr-sp") && !ctx.isAmd && !ctx.isNvl) {
-            if (detectGnrSpR8(static_cast<std::uint16_t>(hostVendor),
-                              static_cast<std::uint16_t>(hostDevice),
-                              pciDevs)) {
-                ctx.isGnrSp = true;
+
+            std::uint32_t cpuFam = 0u;
+            std::uint32_t cpuMod = 0u;
+            const CpuIdReply r1 = bundle.lowLevel->cpuid(0u, 1u, 0u);
+            if (r1.error == 0 && r1.words[0] != 0u) {
+                leaf1Eax = r1.words[0];
+                const std::uint32_t baseFam = (leaf1Eax >> 8) & 0x0Fu;
+                const std::uint32_t extFam  = (leaf1Eax >> 20) & 0xFFu;
+                const std::uint32_t baseMod = (leaf1Eax >> 4) & 0x0Fu;
+                const std::uint32_t extMod  = (leaf1Eax >> 16) & 0x0Fu;
+                cpuFam = (baseFam == 0x0Fu) ? (baseFam + extFam) : baseFam;
+                cpuMod = (baseFam == 0x06u || baseFam == 0x0Fu) ? ((extMod << 4) | baseMod) : baseMod;
+            }
+
+            bool sawHedt3251 = false;
+            if (leaf1Eax != 0u && bundle.pciSysfs) {
+                std::vector<MockPciSysfsDevice> sysDevs;
+                if (bundle.pciSysfs->listPciDevices(sysDevs) == 0) {
+                    for (std::size_t i = 0u; i < sysDevs.size(); ++i) {
+                        if (!sysDevs[i].readable) continue;
+                        if (matchPciSysfsIds(sysDevs[i].vendorText, sysDevs[i].deviceText,
+                                             0x8086u, 0x3251u, R84S04aMode::SafeHardwareWrite)) {
+                            sawHedt3251 = true;
+                        }
+                        if (matchPciSysfsIds(sysDevs[i].vendorText, sysDevs[i].deviceText,
+                                             0x8086u, 0x3258u, R84S04aMode::SafeHardwareWrite)) {
+                            pciDevs.push_back(PciIdEntry(0x8086u, 0x3258u));
+                        }
+                    }
+                }
+            }
+
+            const bool explicitGen = opts.hasFlag("--is-nvl") || opts.hasFlag("--is-gnr-sp") ||
+                                     opts.hasFlag("--is-arl") || opts.hasFlag("--is-adl");
+            const std::uint16_t hv = static_cast<std::uint16_t>(hostVendor);
+            const std::uint16_t hd = static_cast<std::uint16_t>(hostDevice);
+            if (!explicitGen) {
+                if (hv == 0x8086u && hd >= 0xD700u && hd <= 0xD740u) {
+                    ctx.isNvl = true;
+                } else if (detectGnrSpR8(hv, hd, pciDevs, leaf1Eax)) {
+                    ctx.isGnrSp = true;
+                } else if ((hv == 0x8086u && hd >= 0x7D00u && hd <= 0x7FFFu) ||
+                           (cpuFam == 6u && (cpuMod == 0xC5u || cpuMod == 0xC6u || cpuMod == 0xB5u))) {
+                    ctx.isArl = true;
+                } else if ((hv == 0x8086u &&
+                            (hd == 0x4648u || hd == 0x4660u || hd == 0x4668u ||
+                             (hd >= 0xA700u && hd <= 0xA780u))) ||
+                           (cpuFam == 6u &&
+                            (cpuMod == 0x97u || cpuMod == 0x9Au || cpuMod == 0xBEu ||
+                             cpuMod == 0xB7u || cpuMod == 0xBAu || cpuMod == 0xBFu))) {
+                    ctx.isAdl = true;
+                }
+            }
+            if (!opts.hasValue("--hedt-id")) {
+                if ((cpuFam == 6u && (cpuMod == 0x8Fu || cpuMod == 0xCFu)) || sawHedt3251) {
+                    ctx.intelHedtId = 0;
+                }
+            }
+            if (!opts.hasValue("--cores") && leaf1Eax != 0u) {
+                const unsigned liveCores = detectLiveCoreCount(*bundle.lowLevel);
+                if (liveCores > 0u) {
+                    ctx.coreCount = liveCores;
+                }
             }
         }
     } else {
@@ -517,7 +640,8 @@ int handleLaunchAudit(const std::vector<std::string> &args,
 
     const bool gnrSpR8 = detectGnrSpR8(static_cast<std::uint16_t>(hostVendor),
                                        static_cast<std::uint16_t>(hostDevice),
-                                       pciDevs);
+                                       pciDevs,
+                                       leaf1Eax);
     const bool gnrSpLegacy = detectGnrSpLegacy(pciDevs);
     const ControlsLaunchDecision dec = resolveControlsLaunch(ctx);
 
@@ -647,8 +771,8 @@ int handleNvlStatus(const std::vector<std::string> &args,
                                {"hardware_accessed", boolean(false)}});
     }
 
-    const int hostRc = guardIntelLiveHost(bundle, out, "nvl-status");
-    if (hostRc != 0) return hostRc;
+    const int genRc = guardIntelLiveGen(bundle, kIntelGenNvl, out, "nvl-status", "Nova Lake");
+    if (genRc != 0) return genRc;
 
     NovaLakeInitResult initRes;
     bool didInitProbe = false;
@@ -830,15 +954,19 @@ int handleGnrVidTable(const std::vector<std::string> &args,
                                    {"offline", boolean(false)},
                                    {"hardware_accessed", boolean(false)}});
         }
-        const int hostRc = guardIntelLiveHost(bundle, out, "gnr-vidtable");
-        if (hostRc != 0) return hostRc;
+        const bool isNvl = opts.hasFlag("--is-nvl");
+        const std::uint32_t allowedGen = isNvl
+                                             ? static_cast<std::uint32_t>(kIntelGenNvl)
+                                             : static_cast<std::uint32_t>(kIntelGenGnr | kIntelGenNvl);
+        const std::string genLabel = isNvl ? "Nova Lake" : "Granite Rapids / Nova Lake";
+        const int genRc = guardIntelLiveGen(bundle, allowedGen, out, "gnr-vidtable", genLabel);
+        if (genRc != 0) return genRc;
         hardwareAccessed = true;
         R8CoreTopology topo;
         topo.physicalCores = static_cast<unsigned>(coreCount);
         topo.physIds.resize(topo.physicalCores);
         for (unsigned i = 0u; i < topo.physicalCores; ++i) topo.physIds[i] = i;
 
-        const bool isNvl = opts.hasFlag("--is-nvl");
         coreVids.clear();
         coreRatios.clear();
         for (unsigned i = 0u; i < topo.physicalCores; ++i) {
@@ -2742,6 +2870,7 @@ int handleW790W890Z790(const std::vector<std::string> &args,
             labels.push_back(object({
                 {"control", quote(r.labels[i].control)},
                 {"name", quote(r.labels[i].name)},
+                {"available", boolean(r.labels[i].available)},
                 {"value", number(static_cast<double>(r.labels[i].value))},
                 {"display", quote(r.labels[i].display)}
             }));
@@ -2752,6 +2881,7 @@ int handleW790W890Z790(const std::vector<std::string> &args,
             {"offline", boolean(false)},
             {"hardware_accessed", boolean(true)},
             {"ec_gate_leaked", boolean(r.ecGateLeaked)},
+            {"mc_vccd_present", boolean(r.mcVccdPresent)},
             {"labels_updated", number(static_cast<double>(r.labelsUpdated))},
             {"labels", array(labels)}
         };
@@ -2891,7 +3021,7 @@ int handleW790W890Z790(const std::vector<std::string> &args,
             {"subcommand", quote("w790-w890-z790")},
             {"op", quote(op)},
             {"offline", boolean(false)},
-            {"hardware_accessed", boolean(true)},
+            {"hardware_accessed", boolean(r.totalMmioReads > 0u)},
             {"mchbar", quote(r9HexString(r.mchbar, 8u))},
             {"pci_device_matched", quote(r9HexString(r.pciDeviceMatched, 2u))},
             {"selected_bank", number(static_cast<double>(r.selectedBank))},
@@ -2917,7 +3047,7 @@ int handleW790W890Z790(const std::vector<std::string> &args,
             {"subcommand", quote("w790-w890-z790")},
             {"op", quote(op)},
             {"offline", boolean(false)},
-            {"hardware_accessed", boolean(true)},
+            {"hardware_accessed", boolean(repErr != -ENODEV)},
             {"target", number(static_cast<double>(targetVal))},
             {"report", quote(report)}
         };
@@ -2975,7 +3105,7 @@ int handleW790W890Z790(const std::vector<std::string> &args,
         {"subcommand", quote("w790-w890-z790")},
         {"op", quote(op)},
         {"offline", boolean(false)},
-        {"hardware_accessed", boolean(true)},
+        {"hardware_accessed", boolean(r.error != -ENODEV)},
         {"applied", boolean(r.error == 0)},
         {"written_field_value", number(static_cast<double>(r.writtenFieldValue))},
         {"cmd_rate_bug_fixed", boolean(r.cmdRateBugFixed)},

@@ -3022,6 +3022,8 @@ R84PfVrmReading evaluatePfVrmReading(const R84PfVrmInputs &in, R84S07Mode mode) 
     if (in.vrmCode == 0u) {
         // NEVER call std::exit(0)! SafeHardwareMode returns -ENODEV; Replay records wouldExitProcess witness.
         out.error = -ENODEV;
+        out.vrmAvailable = false;
+        out.vrmSource = "unavailable";
         out.driverTag = "unsupported";
         out.warningTitle = "Error";
         out.warningMessage = "VRM not supported!";
@@ -3029,6 +3031,8 @@ R84PfVrmReading evaluatePfVrmReading(const R84PfVrmInputs &in, R84S07Mode mode) 
         return out;
     }
 
+    out.vrmAvailable = true;
+    out.vrmSource = "manual";
     switch (in.vrmCode) {
     case 1u:
         out.driverTag = "vrm1405";
@@ -3073,6 +3077,156 @@ R84PfVrmReading evaluatePfVrmReading(const R84PfVrmInputs &in, R84S07Mode mode) 
         break;
     }
     return out;
+}
+
+R84PfVrmReading makeUnavailablePfVrmReading(const std::string &vrmSource) {
+    R84PfVrmReading out;
+    out.error = 0;
+    out.voltageMv = 0.0;
+    out.powerW = 0.0;
+    out.tempC = 0.0;
+    out.stopBrCalled = false;
+    out.stopEcCalled = false;
+    out.wouldExitProcess = false;
+    out.vrmAvailable = false;
+    out.vrmSource = vrmSource.empty() ? std::string("unavailable") : vrmSource;
+    out.driverTag = "unavailable";
+    return out;
+}
+
+R8VrmProbeContext buildPfVrmProbeContext(R8LowLevelBus *bus,
+                                         R84PfCpuVendor vendor,
+                                         const std::string &motherboardProduct) {
+    R8VrmProbeContext ctx;
+    ctx.isAmd = (vendor == R84PfCpuVendor::Amd);
+    ctx.motherboardProduct = motherboardProduct;
+
+    if (!ctx.isAmd && bus != nullptr) {
+        const CpuIdReply r1 = bus->cpuid(0u, 0x00000001u, 0u);
+        if (r1.error == 0 && r1.words[0] != 0u) {
+            const std::uint32_t eax = r1.words[0];
+            const std::uint32_t baseFam = (eax >> 8u) & 0x0Fu;
+            const std::uint32_t extFam = (eax >> 20u) & 0xFFu;
+            const std::uint32_t baseMod = (eax >> 4u) & 0x0Fu;
+            const std::uint32_t extMod = (eax >> 16u) & 0x0Fu;
+            const std::uint32_t family = (baseFam == 0x0Fu) ? (baseFam + extFam) : baseFam;
+            const std::uint32_t model =
+                (baseFam == 0x06u || baseFam == 0x0Fu) ? ((extMod << 4u) | baseMod) : baseMod;
+            ctx.isGnrSp = (family == 0x06u && (model == 0xADu || model == 0xAEu));
+            ctx.isNvl = (family > 0x06u) ||
+                        (family == 0x06u && model > 0xCFu && model != 0xDDu);
+        } else {
+            std::uint32_t idReg = 0u;
+            if (bus->pciRead(0u, 0u, 0u, 0x00u, 4, idReg) == 0 &&
+                idReg != 0u && idReg != 0xFFFFFFFFu) {
+                const std::uint16_t vid = static_cast<std::uint16_t>(idReg & 0xFFFFu);
+                const std::uint16_t did = static_cast<std::uint16_t>((idReg >> 16u) & 0xFFFFu);
+                if (vid == 0x8086u && did >= 0xD700u && did <= 0xD740u) {
+                    ctx.isNvl = true;
+                }
+            }
+        }
+    }
+    return ctx;
+}
+
+R84PfLiveVrmProbeResult probePfLiveVrm(const R8VrmFactoryDeps &deps,
+                                       const R8VrmProbeContext &probeCtx,
+                                       R84S07Mode mode) {
+    (void)mode;
+    R84PfLiveVrmProbeResult res;
+    res.reading = makeUnavailablePfVrmReading("probe_unavailable");
+
+    if (!deps.ec || !deps.ecSmbus) {
+        res.error = -ENODEV;
+        return res;
+    }
+
+    const R8VrmCheckResult chk = checkVrm(*deps.ec, *deps.ecSmbus, probeCtx, deps.ecPort);
+    if (chk.error != 0 || chk.resumeError != 0 || chk.vrmCode == 0u) {
+        res.error = (chk.error != 0) ? chk.error : ((chk.resumeError != 0) ? chk.resumeError : -ENODEV);
+        return res;
+    }
+
+    std::unique_ptr<R8VrmController> vrm = R8VrmFactory::createByVrmCode(chk.vrmCode, deps);
+    if (!vrm && chk.typeId != 0u) {
+        vrm = R8VrmFactory::createByTypeId(chk.typeId, deps);
+    }
+    if (!vrm) {
+        res.error = -ENOTSUP;
+        return res;
+    }
+
+    R8VrmTransferResult vRes;
+    R8VrmTransferResult pRes;
+    R8VrmTransferResult tRes;
+    std::string driverTag;
+    bool supported = false;
+
+    if (R8Vrm3701 *v3701 = dynamic_cast<R8Vrm3701 *>(vrm.get())) {
+        vRes = v3701->getVout(1u);
+        pRes = v3701->getPout(1u);
+        tRes = v3701->getTemp(1u);
+        driverTag = "vrm3701";
+        supported = true;
+    } else if (R8Vrm2825 *v2825 = dynamic_cast<R8Vrm2825 *>(vrm.get())) {
+        vRes = v2825->getVout(1u);
+        pRes = v2825->getPout(1u);
+        tRes = v2825->getTemp(1u);
+        driverTag = "vrm2825";
+        supported = true;
+    } else if (R8Vrm2206 *v2206 = dynamic_cast<R8Vrm2206 *>(vrm.get())) {
+        vRes = v2206->getVout(1u);
+        pRes = v2206->getPout(1u);
+        tRes = v2206->getTemp(1u);
+        driverTag = "vrm2206";
+        supported = true;
+    } else if (vrm->family() == R8VrmFamily::Vrm152c ||
+               vrm->family() == R8VrmFamily::Vrm1528) {
+        const int pageRc = vrm->setLoopOrPage(0u);
+        if (pageRc != 0) {
+            res.error = pageRc;
+            return res;
+        }
+        vRes = vrm->readWord(0x008bu);
+        pRes = vrm->readWord(0x0096u);
+        tRes = vrm->readWord(0x008du);
+        driverTag = (vrm->family() == R8VrmFamily::Vrm152c) ? "vrm152c" : "vrm1528";
+        supported = true;
+    }
+
+    if (!supported) {
+        res.error = -ENOTSUP;
+        return res;
+    }
+
+    const int firstErr =
+        (vRes.error != 0) ? vRes.error :
+        ((vRes.resumeError != 0) ? vRes.resumeError :
+        ((pRes.error != 0) ? pRes.error :
+        ((pRes.resumeError != 0) ? pRes.resumeError :
+        ((tRes.error != 0) ? tRes.error : tRes.resumeError))));
+    if (firstErr != 0 ||
+        !std::isfinite(vRes.scaledValue) ||
+        !std::isfinite(pRes.scaledValue) ||
+        !std::isfinite(tRes.scaledValue)) {
+        res.error = (firstErr != 0) ? firstErr : -EIO;
+        return res;
+    }
+
+    res.available = true;
+    res.error = 0;
+    res.vrmCode = chk.vrmCode;
+    res.family = vrm->family();
+    res.reading = R84PfVrmReading();
+    res.reading.error = 0;
+    res.reading.vrmAvailable = true;
+    res.reading.vrmSource = "live_vrm";
+    res.reading.driverTag = driverTag;
+    res.reading.voltageMv = vRes.scaledValue;
+    res.reading.powerW = pRes.scaledValue;
+    res.reading.tempC = tRes.scaledValue;
+    return res;
 }
 
 R84DynamicVClampCurves decodeDynamicVClampEcBank3(R8EcTransport &ec,
@@ -3171,6 +3325,8 @@ R84MainWindow2Model::R84MainWindow2Model()
       isAmd_(false),
       initError_(0),
       wouldExitProcess_(false),
+      allowUnavailableVrm_(false),
+      lastVrmReading_(),
       checkboxVisible_{{false, false, false, false, false, false, false, false, false, false, false, false}},
       checkboxChecked_{{false, false, false, false, false, false, false, false, false, false, false, false}},
       seriesToken_(new int(1)) {
@@ -3240,6 +3396,10 @@ R84MainWindow2Model R84MainWindow2Model::createMode1(int ctorModeArg,
             mw.warningTitle_ = "Error";
             mw.warningMessage_ = "VRM not supported!";
             mw.wouldExitProcess_ = (mode == R84S07Mode::FaithfulElfReplay);
+            mw.lastVrmReading_.error = -ENODEV;
+            mw.lastVrmReading_.vrmAvailable = false;
+            mw.lastVrmReading_.vrmSource = "unavailable";
+            mw.lastVrmReading_.driverTag = "unsupported";
         } else {
             mw.initError_ = 0;
             mw.pollingEnabled_ = true;
@@ -3299,6 +3459,14 @@ R84MainWindow2Model R84MainWindow2Model::createMode1(int ctorModeArg,
         mw.chart_.group(5).s1.points.emplace_back(nd, static_cast<double>(y5));
         mw.chart_.group(6).s1.points.emplace_back(nd, static_cast<double>(y6));
     }
+    return mw;
+}
+
+R84MainWindow2Model R84MainWindow2Model::createMode1CpuOnly(R84S07Mode mode) {
+    // Reuse exact PF Monitor axes, series names, checkboxes & 1000 ms timer without requiring VRM.
+    R84MainWindow2Model mw = createMode1(1, 1u, mode);
+    mw.allowUnavailableVrm_ = true;
+    mw.lastVrmReading_ = makeUnavailablePfVrmReading("unavailable");
     return mw;
 }
 
@@ -3406,12 +3574,34 @@ int R84MainWindow2Model::tickPfMonitor(const R84PfVrmInputs &vrmIn,
                                        double fastestFreqMhz,
                                        double avgCoreTempC,
                                        double hottestCoreTempC,
-                                       R84S07Mode mode) {
+                                       R84S07Mode mode,
+                                       bool allowUnavailableVrm) {
     if (windowMode_ != R84MainWindow2Mode::PfMonitor || !pollingEnabled_) {
         return -EINVAL;
     }
-    const R84PfVrmReading vrm = evaluatePfVrmReading(vrmIn, mode);
+    const bool allowCpuOnly = allowUnavailableVrm || allowUnavailableVrm_;
+    R84PfVrmReading vrm;
+    if (allowCpuOnly && vrmIn.vrmCode == 0u) {
+        vrm = makeUnavailablePfVrmReading("unavailable");
+    } else {
+        vrm = evaluatePfVrmReading(vrmIn, mode);
+        if (vrm.error != 0) return vrm.error;
+    }
+    return tickPfMonitorWithReading(
+        vrm, avgFreqMhz, slowestFreqMhz, fastestFreqMhz, avgCoreTempC, hottestCoreTempC);
+}
+
+int R84MainWindow2Model::tickPfMonitorWithReading(const R84PfVrmReading &vrm,
+                                                  double avgFreqMhz,
+                                                  double slowestFreqMhz,
+                                                  double fastestFreqMhz,
+                                                  double avgCoreTempC,
+                                                  double hottestCoreTempC) {
+    if (windowMode_ != R84MainWindow2Mode::PfMonitor || !pollingEnabled_) {
+        return -EINVAL;
+    }
     if (vrm.error != 0) return vrm.error;
+    lastVrmReading_ = vrm;
 
     const double t = chart_.xCursor() + 1.0;
     chart_.setXCursor(t);

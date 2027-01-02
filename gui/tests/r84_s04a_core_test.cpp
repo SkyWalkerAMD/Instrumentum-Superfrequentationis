@@ -78,6 +78,7 @@ public:
     int forceMmioReadError = 0;
     std::uint64_t forceMmioReadErrorAddr = 0u;
     std::string cpuidVendor;
+    std::uint32_t cpuidLeaf1Eax = 0u;
     unsigned ioEcCalls = 0u;
 
     static std::uint32_t pciKey(unsigned bus, unsigned dev, unsigned fn, std::uint16_t off) {
@@ -190,6 +191,8 @@ public:
             r.words[1] = v[0]; // EBX
             r.words[3] = v[1]; // EDX
             r.words[2] = v[2]; // ECX
+        } else if (leaf == 1u && cpuidLeaf1Eax != 0u) {
+            r.words[0] = cpuidLeaf1Eax;
         }
         return r;
     }
@@ -2030,6 +2033,67 @@ void testR10Wave2D0708Fixes() {
         std::uint32_t qclk = 0u;
         assert(intelNvl.getMemssQclkRatio(intelBus, qclk) == 0 && qclk == 0x2au);
         assert(!intelBus.trace.empty());
+
+        // R16 Intel generation guards: SPR-WS (06_8F) refuses ALL NovaLakeCpu live methods & rdCorePllRatioVoltageNew with -ENODEV & 0 HW ops!
+        {
+            MockLowLevelBus sprBus;
+            sprBus.cpuidVendor = "GenuineIntel";
+            sprBus.cpuidLeaf1Eax = 0x000806F8u; // SPR-WS 06_8F
+            NovaLakeCpu sprNvl(0xfed10000ULL);
+
+            assert(sprNvl.init(sprBus).error == -ENODEV);
+            std::uint64_t u64Out = 0u;
+            std::uint32_t u32Out = 0u;
+            NovaLakeDllBwCb dllOut;
+            std::vector<NovaLakeLvrRail> lvrOut;
+            assert(sprNvl.getSaPerfStatus(sprBus, u64Out) == -ENODEV);
+            assert(sprNvl.getIpuRatio(sprBus, u32Out) == -ENODEV);
+            assert(sprNvl.getSavVid(sprBus, u32Out) == -ENODEV);
+            assert(sprNvl.getSaPllStatus(sprBus, u64Out) == -ENODEV);
+            assert(sprNvl.bandgapBypass(sprBus, u32Out) == -ENODEV);
+            assert(sprNvl.getMemssQclkRatio(sprBus, u32Out) == -ENODEV);
+            assert(sprNvl.getGeardown(sprBus, u32Out) == -ENODEV);
+            assert(sprNvl.getDllBwCb(sprBus, dllOut) == -ENODEV);
+            assert(sprNvl.getLvrRails(sprBus, lvrOut) == -ENODEV);
+
+            double freqOut = 0.0;
+            int vidOut = 0;
+            assert(rdCorePllRatioVoltageNew(sprBus, 0u, freqOut, vidOut) == -ENODEV);
+            assert(sprBus.trace.empty()); // ZERO PCI/MMIO/MSR ops on SPR-WS!
+
+            // Offline getLvrTarget stays ungated
+            std::uint32_t mvOut = 0u;
+            assert(sprNvl.getLvrTarget(512u, 1u, mvOut) == 0 && mvOut == 1000u);
+        }
+
+        // GNR-SP (06_AD): rdCorePllRatioVoltageNew allowed, NovaLakeCpu refused
+        {
+            MockLowLevelBus gnrBus;
+            gnrBus.cpuidVendor = "GenuineIntel";
+            gnrBus.cpuidLeaf1Eax = 0x000A06D0u; // GNR-SP 06_AD
+            gnrBus.msrs[{0u, 0x196u}] = (UINT64_C(400) << 16) | 300u;
+            double freqOut = 0.0;
+            int vidOut = 0;
+            assert(rdCorePllRatioVoltageNew(gnrBus, 0u, freqOut, vidOut) == 0 && vidOut == 1000);
+            NovaLakeCpu nvl(0xfed10000ULL);
+            std::uint32_t qclkOut = 0u;
+            assert(nvl.getMemssQclkRatio(gnrBus, qclkOut) == -ENODEV);
+        }
+
+        // Future NVL (06_E0): both NovaLakeCpu and rdCorePllRatioVoltageNew allowed
+        {
+            MockLowLevelBus nvlBus;
+            nvlBus.cpuidVendor = "GenuineIntel";
+            nvlBus.cpuidLeaf1Eax = 0x000E0600u; // Future Intel 06_E0 -> kIntelGenNvl
+            nvlBus.mmio[0xfed10000ULL + 0x12908u] = 0x2cu;
+            nvlBus.msrs[{0u, 0x196u}] = (UINT64_C(440) << 16) | 300u;
+            NovaLakeCpu nvl(0xfed10000ULL);
+            std::uint32_t qclkOut = 0u;
+            assert(nvl.getMemssQclkRatio(nvlBus, qclkOut) == 0 && qclkOut == 0x2cu);
+            double freqOut = 0.0;
+            int vidOut = 0;
+            assert(rdCorePllRatioVoltageNew(nvlBus, 0u, freqOut, vidOut) == 0 && vidOut == 1100);
+        }
     }
 }
 

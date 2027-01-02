@@ -567,6 +567,7 @@ int resolveCpuFuncPrimarySmbus(const core::R8AmdPlatformContext &ctx,
         return (fchErr != 0) ? fchErr : -ENODEV;
     }
 
+    (void)core::ensureMbSmb(bundle);
     if (bundle.mbSmb) {
         smbusOut = bundle.mbSmb.get();
         resolvedBusOut = "mb-smb";
@@ -574,6 +575,36 @@ int resolveCpuFuncPrimarySmbus(const core::R8AmdPlatformContext &ctx,
     }
     errOut = "Motherboard SMBus transport unavailable";
     return -ENODEV;
+}
+
+int checkAmdLiveHostOrEmit(const core::R9LiveTransportBundle &bundle,
+                           std::ostream &out,
+                           const std::string &subcommand,
+                           const std::string &op,
+                           const Fields &extraFields = Fields()) {
+    std::string vendor;
+    const int rc = core::r9RequireAmdLiveHost(bundle, &vendor);
+    if (rc != 0) {
+        const std::string vendorLabel = vendor.empty() ? std::string("unknown") : vendor;
+        Fields data = {
+            {"subcommand", quote(subcommand)},
+            {"offline", boolean(false)},
+            {"hardware_accessed", boolean(false)},
+            {"cpu_vendor", quote(vendorLabel)}
+        };
+        if (!op.empty()) {
+            data.push_back({"op", quote(op)});
+        }
+        for (std::size_t i = 0; i < extraFields.size(); ++i) {
+            data.push_back(extraFields[i]);
+        }
+        return r9EmitEnvelope(
+            out, kCmdName, 3, -ENODEV,
+            "AMD-only " + subcommand + (op.empty() ? std::string() : (" " + op)) +
+                " refused on non-AMD host (" + vendorLabel + ")",
+            data);
+    }
+    return 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -730,12 +761,16 @@ int runDetect(const std::vector<std::string> &args,
             }
             if (src.has("physical_cores")) {
                 ctx.physicalCores = core::capture_json::uint(src.at("physical_cores"), 512u);
-                const bool eightCoreCcx = ctx.isGranite || ctx.isRaphael || ctx.isShimada ||
-                                          ctx.isStrixHalo || ctx.isGpt || ctx.isPhoenix ||
-                                          ctx.familyType >= 0x19u;
-                ctx.ccxCount = eightCoreCcx
-                    ? std::max(1u, (ctx.physicalCores + 7u) / 8u)
-                    : std::max(1u, (ctx.physicalCores + 3u) / 4u);
+                if (ctx.isAmd) {
+                    const bool eightCoreCcx = ctx.isGranite || ctx.isRaphael || ctx.isShimada ||
+                                              ctx.isStrixHalo || ctx.isGpt || ctx.isPhoenix ||
+                                              ctx.familyType >= 0x19u;
+                    ctx.ccxCount = eightCoreCcx
+                        ? std::max(1u, (ctx.physicalCores + 7u) / 8u)
+                        : std::max(1u, (ctx.physicalCores + 3u) / 4u);
+                } else {
+                    ctx.ccxCount = 0u;
+                }
             }
             if (src.has("logical_cpus")) {
                 ctx.logicalCpus = core::capture_json::uint(src.at("logical_cpus"), 1024u);
@@ -797,12 +832,16 @@ int runDetect(const std::vector<std::string> &args,
             osLogical > 0u) {
             ctx.logicalCpus = osLogical;
             ctx.physicalCores = (osPhysical > 0u) ? osPhysical : osLogical;
-            const bool eightCoreCcx = ctx.isGranite || ctx.isRaphael || ctx.isShimada ||
-                                      ctx.isStrixHalo || ctx.isGpt || ctx.isPhoenix ||
-                                      ctx.familyType >= 0x19u;
-            ctx.ccxCount = eightCoreCcx
-                ? std::max(1u, (ctx.physicalCores + 7u) / 8u)
-                : std::max(1u, (ctx.physicalCores + 3u) / 4u);
+            if (ctx.isAmd) {
+                const bool eightCoreCcx = ctx.isGranite || ctx.isRaphael || ctx.isShimada ||
+                                          ctx.isStrixHalo || ctx.isGpt || ctx.isPhoenix ||
+                                          ctx.familyType >= 0x19u;
+                ctx.ccxCount = eightCoreCcx
+                    ? std::max(1u, (ctx.physicalCores + 7u) / 8u)
+                    : std::max(1u, (ctx.physicalCores + 3u) / 4u);
+            } else {
+                ctx.ccxCount = 0u;
+            }
         }
 #endif
     }
@@ -1000,6 +1039,13 @@ int runStrixPm(const std::vector<std::string> &args,
                                       {"physical_unit_verified", boolean(false)}
                                   });
         }
+        const int amdRc = checkAmdLiveHostOrEmit(
+            bundle, out, "strix-pm", std::string(),
+            {
+                {"same_boot_verified", boolean(false)},
+                {"physical_unit_verified", boolean(false)}
+            });
+        if (amdRc != 0) return amdRc;
         hwAccessed = true;
         rc = core::readStrixHaloPmTable(*bundle.lowLevel, pmBase, static_cast<unsigned>(numCores),
                                         mode, snap, static_cast<std::uint32_t>(layoutVer));
@@ -1483,6 +1529,8 @@ int runCpuFunctions(const std::vector<std::string> &args,
                                   {"hardware_accessed", boolean(false)}
                               });
     }
+    const int amdRc = checkAmdLiveHostOrEmit(bundle, out, "cpufunctions", op);
+    if (amdRc != 0) return amdRc;
 
     core::R8AmdPlatformContext ctx;
     (void)core::detectAmdPlatformContext(*bundle.lowLevel, ctx);
@@ -1869,6 +1917,8 @@ int runPercoreCppc(const std::vector<std::string> &args,
                                   {"hardware_accessed", boolean(false)}
                               });
     }
+    const int amdRc = checkAmdLiveHostOrEmit(bundle, out, "percore-cppc", op);
+    if (amdRc != 0) return amdRc;
 
     core::PercoreCppcState st;
     if (op == "write") {
@@ -2089,6 +2139,8 @@ int runClkStretch(const std::vector<std::string> &args,
                                       {"hardware_accessed", boolean(false)}
                                   });
         }
+        const int amdRc = checkAmdLiveHostOrEmit(bundle, out, "clkstretch", std::string());
+        if (amdRc != 0) return amdRc;
         hwAccessed = true;
         const unsigned ucpu = static_cast<unsigned>(cpu);
         const bool isZen5 = core::isAmdZen5Bus(*bundle.lowLevel, ucpu);
@@ -2388,6 +2440,8 @@ int runSlip(const std::vector<std::string> &args,
                                   {"hardware_accessed", boolean(false)}
                               });
     }
+    const int amdRc = checkAmdLiveHostOrEmit(bundle, out, "slip", op);
+    if (amdRc != 0) return amdRc;
 
     core::R8AmdPlatformContext ctx;
     (void)core::detectAmdPlatformContext(*bundle.lowLevel, ctx);
@@ -2611,6 +2665,8 @@ int runByCore(const std::vector<std::string> &args,
                                   {"hardware_accessed", boolean(false)}
                               });
     }
+    const int amdRc = checkAmdLiveHostOrEmit(bundle, out, "bycore", op);
+    if (amdRc != 0) return amdRc;
 
     core::R8AmdPlatformContext ctx;
     (void)core::detectAmdPlatformContext(*bundle.lowLevel, ctx);
@@ -2621,12 +2677,16 @@ int runByCore(const std::vector<std::string> &args,
         osLogical > 0u) {
         ctx.logicalCpus = osLogical;
         ctx.physicalCores = (osPhysical > 0u) ? osPhysical : osLogical;
-        const bool eightCoreCcx = ctx.isGranite || ctx.isRaphael || ctx.isShimada ||
-                                  ctx.isStrixHalo || ctx.isGpt || ctx.isPhoenix ||
-                                  ctx.familyType >= 0x19u;
-        ctx.ccxCount = eightCoreCcx
-            ? std::max(1u, (ctx.physicalCores + 7u) / 8u)
-            : std::max(1u, (ctx.physicalCores + 3u) / 4u);
+        if (ctx.isAmd) {
+            const bool eightCoreCcx = ctx.isGranite || ctx.isRaphael || ctx.isShimada ||
+                                      ctx.isStrixHalo || ctx.isGpt || ctx.isPhoenix ||
+                                      ctx.familyType >= 0x19u;
+            ctx.ccxCount = eightCoreCcx
+                ? std::max(1u, (ctx.physicalCores + 7u) / 8u)
+                : std::max(1u, (ctx.physicalCores + 3u) / 4u);
+        } else {
+            ctx.ccxCount = 0u;
+        }
     }
 #endif
     if (!opts.hasValue("--core-count") && ctx.physicalCores > 0u) {
@@ -2787,6 +2847,8 @@ int runXfrSim(const std::vector<std::string> &args,
                                   {"hardware_accessed", boolean(false)}
                               });
     }
+    const int amdRc = checkAmdLiveHostOrEmit(bundle, out, "xfr-sim", op);
+    if (amdRc != 0) return amdRc;
 
     core::R8AmdPlatformContext ctx;
     (void)core::detectAmdPlatformContext(*bundle.lowLevel, ctx);
@@ -3131,6 +3193,8 @@ int runAmdVf(const std::vector<std::string> &args,
                                       {"hardware_accessed", boolean(false)}
                                   });
         }
+        const int amdRc = checkAmdLiveHostOrEmit(bundle, out, "amdvf", op);
+        if (amdRc != 0) return amdRc;
         std::uint64_t rawMsr = 0;
         const int rrc = bundle.lowLevel->msrRead(static_cast<unsigned>(cpu), 0xc0010293u, rawMsr);
         if (rrc != 0) {
@@ -3204,6 +3268,8 @@ int runAmdVf(const std::vector<std::string> &args,
                                       {"hardware_accessed", boolean(false)}
                                   });
         }
+        const int amdRc = checkAmdLiveHostOrEmit(bundle, out, "amdvf", op);
+        if (amdRc != 0) return amdRc;
         core::R8AmdPlatformContext ctx;
         (void)core::detectAmdPlatformContext(*bundle.lowLevel, ctx);
         core::R8LiveAmdSmuTransport smu(*bundle.lowLevel, ctx, mode);
@@ -3607,6 +3673,8 @@ int runTr5Fallback(const std::vector<std::string> &args,
                                   {"hardware_accessed", boolean(false)}
                               });
     }
+    const int amdRc = checkAmdLiveHostOrEmit(bundle, out, "tr5-fallback", op);
+    if (amdRc != 0) return amdRc;
 
     if (isProbe) {
         core::R8AmdEcSmbusClient smb(*bundle.ec, bundle.lowLevel->clock(), mode);
@@ -3731,9 +3799,12 @@ int runTr5Fallback(const std::vector<std::string> &args,
         const bool isAmdHost =
             (bundle.lowLevel->pciRead(0u, 0u, 0u, 0x00u, 4, hostPciId) == 0 &&
              (hostPciId & 0xffffu) == 0x1022u);
-        if (!isAmdHost && bundle.mbSmb) {
-            fchSmb = bundle.mbSmb.get();
-            resolvedFchBus = "mb-smb";
+        if (!isAmdHost) {
+            (void)core::ensureMbSmb(bundle);
+            if (bundle.mbSmb) {
+                fchSmb = bundle.mbSmb.get();
+                resolvedFchBus = "mb-smb";
+            }
         }
     }
     if (!fchSmb) {

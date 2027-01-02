@@ -527,7 +527,9 @@ struct Ddr5RcdSnapshot {
 std::uint8_t rcdGetBitfield(std::uint8_t byteVal, unsigned loBit, unsigned hiBit);
 std::uint8_t rcdSetBitfield(std::uint8_t byteVal, unsigned loBit, unsigned hiBit, std::uint8_t fieldVal);
 
-std::vector<std::uint8_t> discoverDdr5RcdAddresses(R8SmbusI2cTransport &bus);
+std::vector<std::uint8_t> discoverDdr5RcdAddresses(
+    R8SmbusI2cTransport &bus,
+    S06ExecutionPolicy policy = S06ExecutionPolicy::SafeHardwareWrite);
 
 int readRcdDword(R8SmbusI2cTransport &bus,
                  std::uint8_t addr,
@@ -792,6 +794,46 @@ struct GnrChannelTrainingRegs {
 int readGnrChannelTrainingRegs(R8LowLevelBus &bus,
                                std::uint64_t mcBar,
                                GnrChannelTrainingRegs &out);
+
+// SPR-WS / EMR read-only IMC topology via uncore UBOX 8086:3251 ({0xFE, 0x7E, 0x3E, 0x1E}:00.1).
+// Decodes public MMIO_BASE (0xD0), MEM0..3_BAR (0xD8..0xE4), MCMTR (+0x20EF8),
+// and DIMMMTR (+0x2080C/+0x20810, Ch1 +0x8000). Never touches client MCHBAR or writes hardware.
+struct SprImcDimmSlot {
+    std::uint8_t mc;
+    std::uint8_t channel;
+    std::uint8_t slot;
+    bool populated;
+    std::uint8_t ranks;
+    std::uint32_t dimmmtrRaw;
+    SprImcDimmSlot();
+};
+
+struct SprImcController {
+    std::uint8_t index;
+    bool enabled;
+    bool clockGated;
+    std::uint32_t barRegRaw;
+    std::uint64_t memBar;
+    std::uint32_t mcmtrRaw;
+    bool closePage;
+    bool eccEnabled;
+    bool normalMode;
+    std::array<std::array<SprImcDimmSlot, 2>, 2> dimmSlots;
+    SprImcController();
+};
+
+struct SprImcTopology {
+    std::uint8_t uboxBus;
+    std::uint32_t uboxPciId;
+    std::uint32_t mmioBaseReg;
+    std::uint64_t mmioBase;
+    std::array<SprImcController, 4> mcs;
+    std::vector<SprImcDimmSlot> populatedDimms;
+    bool eccEnabled;
+    SprImcTopology();
+};
+
+int readSprImcTopology(R8LowLevelBus &bus, SprImcTopology &out);
 
 // ============================================================================
 // 6. Subsystem 6: Hidden DRAM Tuners (dram_tuners, gnr_dram_tuners, nvl_dram_tuners)

@@ -99,7 +99,10 @@ bool parseCsvUInt16List(const std::string &text,
 }
 
 bool isValidVrmTypeName(const std::string &t) {
-    return t == "auto" || t == "vrm1356" || t == "vrm2206" || t == "asp2206" ||
+    return t == "auto" || t == "vrm1356" ||
+           t == "vrm152c" || t == "xdpe152c4" ||
+           t == "vrm1528" || t == "xdpe15284" ||
+           t == "vrm2206" || t == "asp2206" ||
            t == "vrm2308" || t == "vrm2825" || t == "vrm2901" ||
            t == "vrm3701" || t == "vrm3701-nvl";
 }
@@ -154,8 +157,57 @@ int checkIntelLiveHostOrEmit(const core::R9LiveTransportBundle &bundle,
     return 0;
 }
 
+int checkAmdLiveHostOrEmit(const core::R9LiveTransportBundle &bundle,
+                           std::ostream &out,
+                           const std::string &cmd,
+                           const std::string &sub,
+                           const std::string &contextLabel) {
+    std::string vendor;
+    const int rc = core::r9RequireAmdLiveHost(bundle, &vendor);
+    if (rc != 0) {
+        const std::string vendorLabel = vendor.empty() ? std::string("unknown") : vendor;
+        return r9EmitEnvelope(
+            out, cmd, 3, -ENODEV,
+            "AMD-only " + contextLabel + " refused on non-AMD host (" + vendorLabel + ")",
+            {
+                {"subcommand", quote(sub)},
+                {"hardware_accessed", boolean(false)},
+                {"cpu_vendor", quote(vendorLabel)}
+            });
+    }
+    return 0;
+}
+
+int checkIntelLiveGenOrEmit(const core::R9LiveTransportBundle &bundle,
+                            std::uint32_t allowedMask,
+                            std::ostream &out,
+                            const std::string &cmd,
+                            const std::string &sub,
+                            const std::string &contextLabel) {
+    const int vendorRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, contextLabel);
+    if (vendorRc != 0) return vendorRc;
+
+    std::string detail;
+    const int rc = core::r9RequireIntelLiveGen(bundle, allowedMask, &detail);
+    if (rc != 0) {
+        const std::string genLabel = detail.empty() ? std::string("unsupported Intel generation") : detail;
+        return r9EmitEnvelope(
+            out, cmd, 3, -ENODEV,
+            "Generation-specific " + contextLabel + " refused on " + genLabel,
+            {
+                {"subcommand", quote(sub)},
+                {"hardware_accessed", boolean(false)},
+                {"cpu_vendor", quote("GenuineIntel")},
+                {"cpu_generation", quote(genLabel)}
+            });
+    }
+    return 0;
+}
+
 std::uint16_t vrmTypeIdFromName(const std::string &name, int fallbackCode) {
     if (name == "vrm1356") return core::R8VrmFactory::TypeVrm1356;
+    if (name == "vrm152c" || name == "xdpe152c4") return core::R8VrmFactory::TypeVrm152c;
+    if (name == "vrm1528" || name == "xdpe15284") return core::R8VrmFactory::TypeVrm1528;
     if (name == "vrm2206" || name == "asp2206") return core::R8VrmFactory::TypeVrm2206;
     if (name == "vrm2308") return core::R8VrmFactory::TypeVrm2308;
     if (name == "vrm2825") return core::R8VrmFactory::TypeVrm2825;
@@ -167,6 +219,12 @@ std::uint16_t vrmTypeIdFromName(const std::string &name, int fallbackCode) {
     case 0x0e:
     case core::R8VrmFactory::TypeVrm2206:
         return core::R8VrmFactory::TypeVrm2206;
+    case 0x0f:
+    case core::R8VrmFactory::TypeVrm152c:
+        return core::R8VrmFactory::TypeVrm152c;
+    case 0x10:
+    case core::R8VrmFactory::TypeVrm1528:
+        return core::R8VrmFactory::TypeVrm1528;
     case 0x15: return core::R8VrmFactory::TypeVrm1356;
     case 0x16: return core::R8VrmFactory::TypeVrm2901;
     case 0x17: return core::R8VrmFactory::TypeVrm3701Ec;
@@ -178,6 +236,8 @@ std::uint16_t vrmTypeIdFromName(const std::string &name, int fallbackCode) {
 
 int defaultVrmCodeForTypeName(const std::string &name) {
     if (name == "vrm2206" || name == "asp2206") return 0x0e;
+    if (name == "vrm152c" || name == "xdpe152c4") return 0x0f;
+    if (name == "vrm1528" || name == "xdpe15284") return 0x10;
     if (name == "vrm1356") return 0x15;
     if (name == "vrm2901") return 0x16;
     if (name == "vrm3701" || name == "vrm3701-nvl") return 0x17;
@@ -222,6 +282,54 @@ bool detectAsp2206ForEcram(const core::R9LiveTransportBundle &bundle,
     if (resumeErr == 0 && relRc != 0) resumeErr = relRc;
     if (resumeErrorOut) *resumeErrorOut = resumeErr;
     return detected;
+}
+
+// Read-only probe for W790 Infineon XDPE152C4 (@ EC-SMBus 0xbe, IC_DEVICE_ID 0xad = [0x03,0x8c]
+// or [0x8c]) on Intel hosts so vrmread-ecram can disambiguate Bank 4 8-bit wrapping on BOTH
+// iout_a and pout_w using direct PMBus Page 0 READ_IOUT (0x8c) & READ_POUT (0x96).
+// Never masks EC arbitration resumeError; returns false cleanly on Miss/BusError.
+bool detectW790Vrm152cForEcram(const core::R9LiveTransportBundle &bundle,
+                               s02a::W790EcramWrapHint &hintOut,
+                               int *resumeErrorOut = nullptr) {
+    hintOut = s02a::W790EcramWrapHint();
+    if (resumeErrorOut) *resumeErrorOut = 0;
+    if (!bundle.ec || !bundle.ecSmbus || isAmdPciHost(bundle.lowLevel.get()) ||
+        core::r9RequireIntelLiveHost(bundle) != 0) {
+        return false;
+    }
+    int resumeErr = 0;
+    core::R8EcArbitrationGuard guard(bundle.ec.get(), &resumeErr);
+    if (guard.acquireError() != 0) {
+        return false;
+    }
+    if (bundle.ecSmbus->probeAddress(0xbeu) == core::R8BusProbeStatus::Hit) {
+        std::uint8_t adBuf[2] = {0u, 0u};
+        const std::uint8_t cmdAd = 0xadu;
+        int rc = bundle.ecSmbus->writeByte(0xbeu, 0x00u, 0x00u);
+        if (rc == 0) {
+            rc = bundle.ecSmbusConcrete
+                     ? bundle.ecSmbusConcrete->readSmbusBlock(0xbeu, cmdAd, adBuf, 2u)
+                     : bundle.ecSmbus->readBlock(0xbeu, &cmdAd, 1u, adBuf, 2u);
+        }
+        if (rc == 0 &&
+            (adBuf[0] == 0x8cu ||
+             (adBuf[0] >= 0x01u && adBuf[0] <= 0x04u && adBuf[1] == 0x8cu))) {
+            std::uint16_t rawIout = 0u;
+            std::uint16_t rawPout = 0u;
+            if (bundle.ecSmbus->readWord(0xbeu, 0x8cu, rawIout) == 0 &&
+                bundle.ecSmbus->readWord(0xbeu, 0x96u, rawPout) == 0) {
+                hintOut.active = true;
+                hintOut.pmbusIoutA = core::r8DecodeLinear11(
+                    rawIout, core::R8ExecutionMode::SafeHardwareWrite);
+                hintOut.pmbusPoutW = core::r8DecodeLinear11(
+                    rawPout, core::R8ExecutionMode::SafeHardwareWrite);
+            }
+        }
+    }
+    const int relRc = guard.release();
+    if (resumeErr == 0 && relRc != 0) resumeErr = relRc;
+    if (resumeErrorOut) *resumeErrorOut = resumeErr;
+    return hintOut.active;
 }
 
 // Selects the AM5 FCH-SMB transport for optional VDDIO 0x60 without ever
@@ -421,6 +529,58 @@ public:
             // Delegate PMBus telemetry & raw words directly to R8Vrm2206 (it
             // already performs EC arbitration and exact PMBus scaling).
             return inner_->readWord(reg);
+        } else if (fam == core::R8VrmFamily::Vrm152c || fam == core::R8VrmFamily::Vrm1528) {
+            auto *v = static_cast<core::R8Vrm152c *>(inner_.get());
+            if (rail >= 1u && rail <= 2u) {
+                switch (reg) {
+                case s02a::VrmReg::kTargetVcore: {
+                    res = v->readVcore(rail);
+                    if (res.error == 0) {
+                        res.rawValue = static_cast<std::uint32_t>(
+                            res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                    }
+                    return res;
+                }
+                case s02a::VrmReg::kVOffset: return v->readOffset(rail);
+                case s02a::VrmReg::kLoadline: {
+                    res = v->readLoadline(rail);
+                    if (res.error == 0) {
+                        res.rawValue = static_cast<std::uint32_t>(
+                            res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                    }
+                    return res;
+                }
+                case s02a::VrmReg::kOcpLimit: {
+                    res = v->readOcp(rail);
+                    if (res.error == 0) {
+                        res.rawValue = static_cast<std::uint32_t>(
+                            res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                    }
+                    return res;
+                }
+                case s02a::VrmReg::kVMin: {
+                    res = v->readVmin(rail);
+                    if (res.error == 0) {
+                        res.rawValue = static_cast<std::uint32_t>(
+                            res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                    }
+                    return res;
+                }
+                case s02a::VrmReg::kVMax: {
+                    res = v->readVmax(rail);
+                    if (res.error == 0) {
+                        res.rawValue = static_cast<std::uint32_t>(
+                            res.scaledValue > 0.0 ? std::floor(res.scaledValue + 0.5) : 0.0);
+                    }
+                    return res;
+                }
+                default:
+                    break;
+                }
+            }
+            // Delegate PMBus telemetry & raw words directly to R8Vrm152c/R8Vrm1528
+            // (already performs EC arbitration and exact Linear16/Linear11 scaling).
+            return inner_->readWord(reg);
         }
 
         core::R8EcArbitrationGuard guard(usesEcArb_ ? ec_ : nullptr, &res.resumeError);
@@ -470,6 +630,20 @@ public:
                 return v->writeVcore(rail, static_cast<int>(value));
             }
         } else if (fam == core::R8VrmFamily::Vrm2206) {
+            return inner_->writeWord(reg, value);
+        } else if (fam == core::R8VrmFamily::Vrm152c || fam == core::R8VrmFamily::Vrm1528) {
+            auto *v = static_cast<core::R8Vrm152c *>(inner_.get());
+            if (rail >= 1u && rail <= 2u) {
+                switch (reg) {
+                case s02a::VrmReg::kTargetVcore: return v->writeVcore(rail, static_cast<int>(value));
+                case s02a::VrmReg::kVOffset:     return v->writeOffset(rail, static_cast<int>(static_cast<std::int16_t>(value)));
+                case s02a::VrmReg::kLoadline:    return v->writeLoadline(rail, static_cast<int>(value));
+                case s02a::VrmReg::kOcpLimit:    return v->writeOcp(rail, static_cast<double>(value));
+                case s02a::VrmReg::kVMin:        return v->writeVmin(rail, static_cast<int>(value));
+                case s02a::VrmReg::kVMax:        return v->writeVmax(rail, static_cast<int>(value));
+                default: break;
+                }
+            }
             return inner_->writeWord(reg, value);
         }
 
@@ -571,13 +745,16 @@ private:
 };
 
 std::unique_ptr<core::R8VrmController> createLiveVrm(
-    const core::R9LiveTransportBundle &bundle,
+    core::R9LiveTransportBundle &bundle,
     std::uint16_t typeId,
     bool hasAddrOverride,
     std::uint8_t addrOverride,
     bool isStrixHalo,
     bool useMbSmb = false,
     core::R8ExecutionMode execMode = core::R8ExecutionMode::SafeHardwareWrite) {
+    if (useMbSmb) {
+        (void)core::ensureMbSmb(bundle);
+    }
     const core::R8VrmFactoryDeps deps =
         bundle.makeVrmFactoryDeps(isStrixHalo, execMode);
 
@@ -618,6 +795,10 @@ std::unique_ptr<core::R8VrmController> createLiveVrm(
                 break;
             case core::R8VrmFamily::Vrm1356:
                 static_cast<core::R8Vrm1356Svid *>(raw.get())->setAddress(addrOverride);
+                break;
+            case core::R8VrmFamily::Vrm152c:
+            case core::R8VrmFamily::Vrm1528:
+                static_cast<core::R8Vrm152c *>(raw.get())->setAddress(addrOverride);
                 break;
             case core::R8VrmFamily::Vrm2206:
                 static_cast<core::R8Vrm2206 *>(raw.get())->setAddress(addrOverride);
@@ -905,6 +1086,10 @@ int runVrmMonitor(const std::vector<std::string> &args,
             const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "--vrm-type " + vrmType);
             if (guardRc != 0) return guardRc;
         }
+        if (opts.hasFlag("--strix-halo")) {
+            const int guardRc = checkAmdLiveHostOrEmit(bundle, out, cmd, sub, "flag '--strix-halo'");
+            if (guardRc != 0) return guardRc;
+        }
 
         bool isAdl = opts.hasFlag("--adl");
         int vrmCode = 0;
@@ -1037,6 +1222,10 @@ int runVrmMonitor(const std::vector<std::string> &args,
                 {"subcommand", quote(sub)},
                 {"hardware_accessed", boolean(false)}
             });
+        }
+        {
+            const int guardRc = checkAmdLiveHostOrEmit(bundle, out, cmd, sub, "command 'vrmread-am5'");
+            if (guardRc != 0) return guardRc;
         }
         if (isIntelOnlyVrmType(vrmType)) {
             const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "--vrm-type " + vrmType);
@@ -1279,6 +1468,10 @@ int runVrmMonitor(const std::vector<std::string> &args,
                 }
             }
         }
+        if (opts.hasFlag("--strix-halo")) {
+            const int guardRc = checkAmdLiveHostOrEmit(bundle, out, cmd, sub, "flag '--strix-halo'");
+            if (guardRc != 0) return guardRc;
+        }
 
         int resolvedVrmCode = 0;
         bool hasResolvedVrmCode = false;
@@ -1326,7 +1519,53 @@ int runVrmMonitor(const std::vector<std::string> &args,
                 }
                 resolvedVrmCode = static_cast<int>(chk.vrmCode);
                 hasResolvedVrmCode = true;
-                if (chk.vrmCode != 0u) {
+                if (chk.vrmCode == 0x0fu &&
+                    !opts.hasValue("--channels") && !opts.hasValue("--loops") &&
+                    !opts.hasValue("--names") && !opts.hasValue("--models") &&
+                    !opts.hasValue("--addrs") && !opts.hasValue("--vrm-addr")) {
+                    // W790 auto-layout: probe secondary XDPE15284 @ 0xbc -> 4-rail
+                    // {0x5f0,0x5f0,0x5f8,0x5f8} skipping absent 0xc4, else 2-rail {0x5f0,0x5f0}.
+                    int bcResumeErr = 0;
+                    core::R8EcArbitrationGuard bcGuard(bundle.ec.get(), &bcResumeErr);
+                    if (bcGuard.acquireError() != 0) {
+                        return r9EmitEnvelope(out, cmd, 3, bcGuard.acquireError(),
+                                              r9ErrnoMessage(bcGuard.acquireError()), {
+                            {"subcommand", quote(sub)},
+                            {"hardware_accessed", boolean(true)}
+                        });
+                    }
+                    core::R8BusStatus bcDiag;
+                    const core::R8BusProbeStatus bcSt =
+                        bundle.ecSmbus->probeAddress(0xbcu, &bcDiag);
+                    const int bcRelRc = bcGuard.release();
+                    if (bcResumeErr == 0 && bcRelRc != 0) bcResumeErr = bcRelRc;
+                    if (bcSt == core::R8BusProbeStatus::BusError || bcResumeErr != 0) {
+                        const int err = (bcSt == core::R8BusProbeStatus::BusError)
+                                            ? (bcDiag.error != 0 ? bcDiag.error : -EIO)
+                                            : bcResumeErr;
+                        return r9EmitEnvelope(out, cmd, 3, err, r9ErrnoMessage(err), {
+                            {"subcommand", quote(sub)},
+                            {"hardware_accessed", boolean(true)}
+                        });
+                    }
+                    if (bcSt == core::R8BusProbeStatus::Hit) {
+                        models = {
+                            core::R8VrmFactory::TypeVrm152c,
+                            core::R8VrmFactory::TypeVrm152c,
+                            core::R8VrmFactory::TypeVrm1528,
+                            core::R8VrmFactory::TypeVrm1528
+                        };
+                        loops = {0u, 1u, 0u, 1u};
+                        names = {"VCore_1.8V", "FIVRA_1.8V", "FAON_1.0v", "EHV_1.8v"};
+                    } else {
+                        models = {
+                            core::R8VrmFactory::TypeVrm152c,
+                            core::R8VrmFactory::TypeVrm152c
+                        };
+                        loops = {0u, 1u};
+                        names = {"VCore_1.8V", "FIVRA_1.8V"};
+                    }
+                } else if (chk.vrmCode != 0u) {
                     const std::uint16_t detectedModel =
                         (chk.typeId == core::R8VrmFactory::TypeVrm2902)
                             ? core::R8VrmFactory::TypeVrm2901
@@ -1512,9 +1751,22 @@ int runVrmMonitor(const std::vector<std::string> &args,
             return emitS02aFailure(out, cmd, sub, resumeFail, true);
         }
 
+        s02a::W790EcramWrapHint w790Hint;
+        if (!asp2206Detected) {
+            int w790ResumeErr = 0;
+            (void)detectW790Vrm152cForEcram(bundle, w790Hint, &w790ResumeErr);
+            if (w790ResumeErr != 0) {
+                s02a::S02aStatus resumeFail;
+                resumeFail.error = w790ResumeErr;
+                resumeFail.resumeError = w790ResumeErr;
+                resumeFail.detail = "EC arbitration resume failed during W790 EC-RAM PMBus probe";
+                return emitS02aFailure(out, cmd, sub, resumeFail, true);
+            }
+        }
+
         s02a::VrmReadFreeEcramView view(rails, names);
         std::vector<s02a::VrmTelemetrySample> samples;
-        const s02a::S02aStatus st = view.poll(*bundle.ec, samples, s02aMode, asp2206Detected);
+        const s02a::S02aStatus st = view.poll(*bundle.ec, samples, s02aMode, asp2206Detected, w790Hint);
         if (st.error != 0) {
             return emitS02aFailure(out, cmd, sub, st, true);
         }
@@ -1534,6 +1786,9 @@ int runVrmMonitor(const std::vector<std::string> &args,
         data.push_back(std::make_pair(
             std::string("asp2206_ecram_pout_unwrap"),
             boolean(asp2206Detected && s02aMode == s02a::S02aExecMode::SafeHardwareWrite)));
+        data.push_back(std::make_pair(
+            std::string("w790_ecram_pmbus_unwrap"),
+            boolean(w790Hint.active && s02aMode == s02a::S02aExecMode::SafeHardwareWrite)));
         if (!st.quirksTriggered.empty()) {
             data.push_back(std::make_pair(std::string("quirks"), jsonStringArray(st.quirksTriggered)));
         }
@@ -1595,6 +1850,10 @@ int runVrmMonitor(const std::vector<std::string> &args,
                 {"subcommand", quote(sub)},
                 {"hardware_accessed", boolean(false)}
             });
+        }
+        {
+            const int guardRc = checkAmdLiveHostOrEmit(bundle, out, cmd, sub, "command 'vrmzenith'");
+            if (guardRc != 0) return guardRc;
         }
         if (isIntelOnlyVrmType(vrmType)) {
             const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "--vrm-type " + vrmType);
@@ -2682,6 +2941,10 @@ int runBoardVrmDynEdc(const std::string &cmd,
             {"hardware_accessed", boolean(false)}
         });
     }
+    {
+        const int guardRc = checkAmdLiveHostOrEmit(bundle, out, cmd, sub, "command 'dyn-edc'");
+        if (guardRc != 0) return guardRc;
+    }
 
     s02a::DynEdcSlotConfig cfg;
     std::string levelLabel;
@@ -3174,7 +3437,8 @@ int runBoardVrmAdlMb(const std::string &cmd,
         });
     }
     {
-        const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "command 'adl-mb'");
+        const int guardRc = checkIntelLiveGenOrEmit(
+            bundle, core::kIntelGenAdlRpl, out, cmd, sub, "command 'adl-mb'");
         if (guardRc != 0) return guardRc;
     }
 
@@ -3354,7 +3618,8 @@ int runBoardVrmArlMb(const std::string &cmd,
         });
     }
     {
-        const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "command 'arl-mb'");
+        const int guardRc = checkIntelLiveGenOrEmit(
+            bundle, core::kIntelGenArl, out, cmd, sub, "command 'arl-mb'");
         if (guardRc != 0) return guardRc;
     }
 
@@ -3621,7 +3886,8 @@ int runBoardVrmNvlMb(const std::string &cmd,
         });
     }
     {
-        const int guardRc = checkIntelLiveHostOrEmit(bundle, out, cmd, sub, "command 'nvl-mb'");
+        const int guardRc = checkIntelLiveGenOrEmit(
+            bundle, core::kIntelGenNvl, out, cmd, sub, "command 'nvl-mb'");
         if (guardRc != 0) return guardRc;
     }
 
@@ -3747,6 +4013,7 @@ int runBoardVrmNvlMb(const std::string &cmd,
 
     // Mode C: --vzedc (nvl_mb2 over MB_SMB)
     if (opts.hasFlag("--vzedc")) {
+        (void)core::ensureMbSmb(bundle);
         if (!hasWrite) {
             int soc1v8Mv = 1800;
             const s02a::S02aStatus st = s02a::readNvlMbCascaded1v8Soc(*bundle.mbSmb, soc1v8Mv);

@@ -177,14 +177,26 @@ std::vector<std::string> formatVrmTelemetryDisplay(
 // Companion helper ADL_VRM_ECRAM (EC[4,0]=(old&0xfc)|2, EC[4,2]=0, BE u16 + u8 Temp + synthetic input).
 S02aStatus pollAdlVrmEcram(R8EcTransport &ec, VrmTelemetrySample &out);
 
+// Read-only PMBus hint from W790 XDPE152C4 (0xbe Page 0 READ_IOUT/READ_POUT) used to
+// disambiguate ASUS W790 EC Bank 4 8-bit truncation on BOTH iout_a and pout_w (mod 256).
+struct W790EcramWrapHint {
+    bool active = false;
+    double pmbusIoutA = 0.0;
+    double pmbusPoutW = 0.0;
+};
+
 // Companion helper VRM_ECRAM (EC[4,2]=railIndex, 4 BE u16 channels incl. 16-bit Temp 0x17..0x18).
 // When asp2206PoutQuirk is true in SafeHardwareWrite, unwraps the 2-stage ASUS AM5 ASP2206 EC
 // firmware bug on Bank 4 0x1d..0x1e ((m << 3) & 0xFF truncation) using V*I disambiguation;
 // FaithfulElfReplay always preserves raw BE16 verbatim and records quirk "ASP2206-ECRAM-POUT-WRAP".
+// When w790WrapHint.active is true on railIndex==0, unwraps ASUS W790 EC Bank 4 8-bit truncation
+// on iout (0x19..0x1a) and pout (0x1d..0x1e) using direct PMBus 0xbe READ_IOUT/READ_POUT,
+// recording quirk "W790-ECRAM-8BIT-WRAP" (SafeHardwareWrite unwraps; FaithfulElfReplay keeps raw BE16).
 S02aStatus pollVrmEcramRail(R8EcTransport &ec, std::uint8_t railIndex,
                             const std::string &name, VrmTelemetrySample &out,
                             S02aExecMode mode = S02aExecMode::SafeHardwareWrite,
-                            bool asp2206PoutQuirk = false);
+                            bool asp2206PoutQuirk = false,
+                            const W790EcramWrapHint &w790WrapHint = W790EcramWrapHint());
 
 // Multi-channel VRM_PARENT telemetry poll (supports 2-loop and 4-loop 0..3 + per-channel 7-metric ratios).
 S02aStatus pollVrmFreeChannels(R8VrmController *const *controllers,
@@ -301,7 +313,8 @@ public:
 
     S02aStatus poll(R8EcTransport &ec, std::vector<VrmTelemetrySample> &out,
                     S02aExecMode mode = S02aExecMode::SafeHardwareWrite,
-                    bool asp2206PoutQuirk = false) const;
+                    bool asp2206PoutQuirk = false,
+                    const W790EcramWrapHint &w790WrapHint = W790EcramWrapHint()) const;
     S02aStatus closeBounded(const std::atomic<bool> &workerFinished, R8Clock &clock,
                             std::uint32_t maxWaitUs = 50000u,
                             std::uint32_t pollStepUs = 1000u) const;

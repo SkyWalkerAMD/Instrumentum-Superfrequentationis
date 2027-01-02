@@ -16,6 +16,11 @@ struct Test {
         const int error = service.transaction([&](HardwareSession &s) { out = readIntelEnergy(s, 130); return out.error; });
         assert(error == out.error); return out;
     }
+    IntelEnergySnapshot readReadOnly() {
+        IntelEnergySnapshot out;
+        const int error = service.transaction([&](HardwareSession &s) { out = readIntelEnergyReadOnly(s, 130); return out.error; });
+        assert(error == out.error); return out;
+    }
     IntelEnergyUpdate apply(const IntelEnergySnapshot &old, IntelEnergyField field, unsigned enabled = 0) {
         IntelEnergyUpdate out;
         const int error = service.transaction([&](HardwareSession &s) { out = applyIntelEnergy(s, old, field, enabled); return out.error; });
@@ -60,6 +65,38 @@ void readsAndGates() {
         if (mode == 4) t.device->inconsistentSignature = true;
         if (mode >= 5) t.device->model = mode == 5 ? 0x8f : mode == 6 ? 0xad : 0xba;
         const auto out = t.read();
+        assert(out.error && !out.valid && !out.raw && t.device->requests.empty());
+    }
+    // Read-only helper accepts both 06_B7 and bare-metal SPR-WS 06_8F; 06_8F remains non-editable.
+    {
+        Test b7; const auto ro = b7.readReadOnly();
+        assert(ro.valid && !ro.error && hasIntelEnergyReadProfile(ro.identity) && hasIntelEnergyProfile(ro.identity));
+        assert(intelEnergyEditable(ro) && !b7.device->writes);
+    }
+    {
+        Test spr; spr.device->model = 0x8f; spr.device->regs[0x1fc] = UINT64_C(0x0000001700ac0059);
+        const auto ro = spr.readReadOnly();
+        assert(ro.valid && !ro.error && ro.cpu == 130 && ro.raw == UINT64_C(0x0000001700ac0059));
+        assert(hasIntelEnergyReadProfile(ro.identity) && !hasIntelEnergyProfile(ro.identity));
+        assert(!intelEnergyEditable(ro));
+        assert(!intelEfficientTurbo(ro.raw) && intelRaceToHalt(ro.raw));
+        assert(spr.device->requests.size() == 1 && !spr.device->wrongCpu && !spr.device->writes);
+        const auto calls = spr.device->cpuCalls, reads = spr.device->reads;
+        for (auto field : {IntelEnergyField::EfficientTurbo, IntelEnergyField::RaceToHalt}) {
+            const auto upd = spr.apply(ro, field, 1);
+            assert(upd.error == -EINVAL && !upd.expectedValid && !spr.device->writes);
+            assert(spr.device->cpuCalls == calls && spr.device->reads == reads);
+        }
+    }
+    for (unsigned mode = 0; mode < 8; ++mode) {
+        Test t; t.device->model = 0x8f;
+        if (mode == 0) t.device->amd = true;
+        if (mode == 1) t.device->hasMsr = false;
+        if (mode == 2) t.device->hypervisor = true;
+        if (mode == 3) t.device->maximumLeaf = 0;
+        if (mode == 4) t.device->inconsistentSignature = true;
+        if (mode >= 5) t.device->model = mode == 5 ? 0xad : mode == 6 ? 0xba : 0xcf;
+        const auto out = t.readReadOnly();
         assert(out.error && !out.valid && !out.raw && t.device->requests.empty());
     }
 }

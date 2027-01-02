@@ -25,6 +25,11 @@ struct R9AmdFchSmbOwner {
     std::unique_ptr<R8AmdFchSmbTransport> transport;
 };
 
+struct R9MbSmbOwner {
+    std::shared_ptr<R8LowLevelBus> lowLevel;
+    std::unique_ptr<R8MbSmbTransport> transport;
+};
+
 } // namespace
 
 R9CallbackLowLevelBus::R9CallbackLowLevelBus(ExecFn execFn,
@@ -316,6 +321,41 @@ bool ensureAmdFchSmb(R9LiveTransportBundle &bundle, int *errorOut) {
     bundle.amdFchSmb =
         std::shared_ptr<R8SmbusI2cTransport>(fchOwner, fchOwner->transport.get());
     bundle.hasAmdFchSmb = true;
+    return true;
+}
+
+bool ensureMbSmb(R9LiveTransportBundle &bundle, int *errorOut) {
+    if (errorOut) *errorOut = 0;
+    if (bundle.mbSmbDiscovered && bundle.mbSmbConcrete && bundle.mbSmb) {
+        return true;
+    }
+    if (!bundle.lowLevel) {
+        if (errorOut) *errorOut = -ENODEV;
+        return false;
+    }
+    R8MbSmbConfig cfg;
+    const int rc = R8MbSmbTransport::discover(*bundle.lowLevel, false, false, cfg);
+    if (rc != 0) {
+        if (errorOut) *errorOut = rc;
+        return false;
+    }
+    if (bundle.mbSmbConcrete) {
+        const R8MbSmbConfig &prev = bundle.mbSmbConcrete->config();
+        cfg.maxBusyPolls = prev.maxBusyPolls;
+        cfg.busyPollDelayUs = prev.busyPollDelayUs;
+        cfg.maxTransferPolls = prev.maxTransferPolls;
+        cfg.transferPollDelayUs = prev.transferPollDelayUs;
+        cfg.maxRetries = prev.maxRetries;
+        cfg.mode = prev.mode;
+    }
+    auto smbOwner = std::make_shared<R9MbSmbOwner>();
+    smbOwner->lowLevel = bundle.lowLevel;
+    smbOwner->transport.reset(new R8MbSmbTransport(*smbOwner->lowLevel, cfg));
+    bundle.mbSmbConcrete =
+        std::shared_ptr<R8MbSmbTransport>(smbOwner, smbOwner->transport.get());
+    bundle.mbSmb =
+        std::shared_ptr<R8SmbusI2cTransport>(smbOwner, smbOwner->transport.get());
+    bundle.mbSmbDiscovered = true;
     return true;
 }
 

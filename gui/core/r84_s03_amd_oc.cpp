@@ -408,6 +408,9 @@ int detectAmdPlatformContext(R8LowLevelBus &bus, R8AmdPlatformContext &out) {
     const std::uint16_t vendor = static_cast<std::uint16_t>(idReg & 0xffffu);
     const std::uint16_t device = static_cast<std::uint16_t>((idReg >> 16) & 0xffffu);
     out.isAmd = (vendor == 0x1022u || vendor == 0x1002u);
+    if (!out.isAmd) {
+        out.ccxCount = 0u;
+    }
 
     // Match is_strix_halo (0x228bf0) & is_gpt (0x228b80) & amdvf ctor (0x73e550)
     if (vendor == 0x1022u && device == 0x1507u) {
@@ -592,6 +595,8 @@ int detectAmdPlatformContext(R8LowLevelBus &bus, R8AmdPlatformContext &out) {
 }
 
 int lockAmdTscAllThreads(R8LowLevelBus &bus, unsigned logicalCpus) {
+    const int amdRc = r8RequireAmdCpu(bus);
+    if (amdRc != 0) return amdRc;
     if (logicalCpus > 512u) return -EINVAL;
     const unsigned count = (logicalCpus == 0u) ? 1u : logicalCpus;
     for (unsigned cpu = 0; cpu < count; ++cpu) {
@@ -648,6 +653,8 @@ int R8LiveAmdSmuTransport::checkReply(const R8AmdSmuReply &rep) {
 
 int R8LiveAmdSmuTransport::smnRead(std::uint32_t addr, std::uint32_t &out) {
     out = 0;
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) return amdRc;
     int rc = bus_.checkpoint();
     if (rc != 0) return rc;
     rc = bus_.pciWrite(0u, 0u, 0u, 0xf8u, 4, addr);
@@ -656,6 +663,8 @@ int R8LiveAmdSmuTransport::smnRead(std::uint32_t addr, std::uint32_t &out) {
 }
 
 int R8LiveAmdSmuTransport::smnWrite(std::uint32_t addr, std::uint32_t val) {
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) return amdRc;
     int rc = bus_.checkpoint();
     if (rc != 0) return rc;
     rc = bus_.pciWrite(0u, 0u, 0u, 0xf8u, 4, addr);
@@ -723,6 +732,12 @@ R8AmdSmuReply R8LiveAmdSmuTransport::sendMailbox(const char *kind,
 }
 
 R8AmdSmuReply R8LiveAmdSmuTransport::biosSmuCmd(std::uint8_t cmd, std::uint64_t arg) {
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) {
+        R8AmdSmuReply rep;
+        rep.transportError = amdRc;
+        return rep;
+    }
     // Exact ELF smu_cmd2 (0x222890): calls lock_tsc(), selects family BIOS-SMU mailbox,
     // zeroes SMU_ARG2..ARG5 via PCI 0:0.0 indirect SMN 0xF8/0xFC (Wr_SMU_arg @ 0x222010).
     // ELF .data (0x1c983a0..0x1c983d8) defaults Granite Ridge / Raphael / desktop to
@@ -756,6 +771,12 @@ R8AmdSmuReply R8LiveAmdSmuTransport::biosSmuCmd(std::uint8_t cmd, std::uint64_t 
 }
 
 R8AmdSmuReply R8LiveAmdSmuTransport::mp1SmuCmd(std::uint8_t cmd, std::uint32_t arg) {
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) {
+        R8AmdSmuReply rep;
+        rep.transportError = amdRc;
+        return rep;
+    }
     // Exact ELF MP1_C2PMSG (0x222c60):
     // - Phoenix/GPT/Strix Halo (and Renoir/Cezanne): 0x03b10a20 / 0x03b10a80 / 0x03b10a88 (+ 0x50200 wake)
     // - Shimada: 0x03b10924 / 0x03b10970 / 0x03b10a40
@@ -784,6 +805,12 @@ R8AmdSmuReply R8LiveAmdSmuTransport::mp1SmuCmd(std::uint8_t cmd, std::uint32_t a
 }
 
 R8AmdSmuReply R8LiveAmdSmuTransport::testSmcCmd(std::uint32_t arg, std::uint32_t cmd, bool flag) {
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) {
+        R8AmdSmuReply rep;
+        rep.transportError = amdRc;
+        return rep;
+    }
     const std::uint32_t msgReg = flag ? 0x03b10924u : 0x03b10530u;
     const std::uint32_t respReg = flag ? 0x03b10970u : 0x03b1057cu;
     const std::uint32_t argReg = flag ? 0x03b10a40u : 0x03b109c4u;
@@ -1079,6 +1106,9 @@ int readStrixHaloPmTable(R8LowLevelBus &bus, std::uint64_t pmPhysBase, unsigned 
     // Non-negotiable integrity flags: never fabricate physical calibration.
     out.same_boot_verified = false;
     out.physical_unit_verified = false;
+
+    const int amdRc = r8RequireAmdCpu(bus);
+    if (amdRc != 0) return amdRc;
 
     if (numCores == 0u || numCores > 256u) {
         return -EINVAL;
@@ -2165,6 +2195,11 @@ static bool isInlineBenchWithShimada102dGuard(PerfBiasPreset preset) {
 CpuFunctionsStatus applyPerfBiasPreset(const R8AmdPlatformContext &ctx, PerfBiasPreset preset,
                                        R8LowLevelBus &bus, R8AmdSmuTransport &smu, R84S03Mode mode) {
     CpuFunctionsStatus st;
+    const int amdRc = r8RequireAmdCpu(bus);
+    if (amdRc != 0) {
+        st.error = amdRc;
+        return st;
+    }
     if (ctx.logicalCpus == 0u || ctx.logicalCpus > 512u) {
         st.error = -EINVAL;
         return st;
@@ -2385,6 +2420,8 @@ int writeEcClkgenN(R8EcTransport &ec, int n, R84S03Mode mode) {
 int readFchBclk(int backendMode, R8LowLevelBus &bus, R8SmbusI2cTransport *ecSmb,
                 R84S03Mode mode, double &mhzOut, unsigned logicalCpus) {
     mhzOut = 0.0;
+    const int amdRc = r8RequireAmdCpu(bus);
+    if (amdRc != 0) return amdRc;
     if (backendMode == 0) {
         // Exact cpufunctions::refresh_bclk (0x7730b0:133): lock_tsc() before FCH MISC BCLK read
         const int lrc = lockAmdTscAllThreads(bus, logicalCpus);
@@ -2460,6 +2497,11 @@ CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double curren
                                 R8LowLevelBus &bus, R8EcTransport *ec, R8SmbusI2cTransport *ecSmb,
                                 R84S03Mode mode, unsigned logicalCpus) {
     CpuFunctionsStatus st;
+    const int amdRc = r8RequireAmdCpu(bus);
+    if (amdRc != 0) {
+        st.error = amdRc;
+        return st;
+    }
     if (mode == R84S03Mode::SafeHardwareWrite) {
         if (!std::isfinite(targetMhz) || !std::isfinite(currentMhz) ||
             targetMhz < 50.0 || targetMhz > 200.0) {
@@ -2602,6 +2644,11 @@ CpuFunctionsStatus applyFchBclk(int backendMode, double targetMhz, double curren
 CpuFunctionsStatus applyAmdPState(const R8AmdPlatformContext &ctx,
                                   const AmdPStateConfig &cfg, R8LowLevelBus &bus) {
     CpuFunctionsStatus st;
+    const int amdRc = r8RequireAmdCpu(bus);
+    if (amdRc != 0) {
+        st.error = amdRc;
+        return st;
+    }
     const bool isZen5PState = ctx.isGranite || ctx.isShimada || ctx.isGpt || ctx.isStrixHalo;
     if (cfg.pstateIndex > 7u || cfg.did > 0x3fu ||
         cfg.iddValue < -1 || cfg.iddValue > 255 ||
@@ -2737,6 +2784,11 @@ CpuFunctionsStatus applySmuioField(const std::string &valueText,
                                    std::uint16_t regOff, unsigned bitPos, unsigned bitWidth,
                                    R8LowLevelBus &bus) {
     CpuFunctionsStatus st;
+    const int amdRc = r8RequireAmdCpu(bus);
+    if (amdRc != 0) {
+        st.error = amdRc;
+        return st;
+    }
     if (trimAscii(valueText).empty()) {
         st.error = -EINVAL;
         st.dialogTitle = "Status";
@@ -2883,6 +2935,8 @@ int decodePState0FreqMhz(std::uint64_t msrC0010064, R84S03Mode mode,
 
 int readPercoreCppc(unsigned cpu, R8LowLevelBus &bus, R84S03Mode mode, PercoreCppcState &out) {
     out = PercoreCppcState();
+    const int amdRc = r8RequireAmdCpu(bus);
+    if (amdRc != 0) return amdRc;
     std::uint64_t pstate0 = 0;
     int rc = bus.msrRead(cpu, 0xc0010064u, pstate0);
     if (rc != 0) return rc;
@@ -2917,6 +2971,8 @@ int readPercoreCppc(unsigned cpu, R8LowLevelBus &bus, R84S03Mode mode, PercoreCp
 }
 
 int writePercoreCppc(unsigned cpu, const PercoreCppcState &in, R8LowLevelBus &bus, R84S03Mode mode) {
+    const int amdRc = r8RequireAmdCpu(bus);
+    if (amdRc != 0) return amdRc;
     std::uint64_t pstate0 = 0;
     int rc = bus.msrRead(cpu, 0xc0010064u, pstate0);
     if (rc != 0) return rc;

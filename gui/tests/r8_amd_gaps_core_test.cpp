@@ -58,6 +58,9 @@ public:
     std::uint32_t lastSmnIndex = 0;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> smnWrites;
     int pciFailCode = 0;
+    CpuIdReply cpuidLeaf0;
+    unsigned memReadOps = 0;
+    unsigned pciReadOps = 0;
 
     int checkpoint() const override { return 0; }
 
@@ -93,6 +96,7 @@ public:
     int ecWrite(std::uint8_t, std::uint8_t) override { return 0; }
 
     int memRead(std::uint64_t phys, int, std::uint64_t &out) override {
+        ++memReadOps;
         out = 0;
         if (memFailCode != 0) return memFailCode;
         const std::map<std::uint64_t, std::uint64_t>::const_iterator it = mem.find(phys);
@@ -108,6 +112,7 @@ public:
     }
 
     int pciRead(unsigned bus, unsigned dev, unsigned fn, std::uint16_t off, int, std::uint32_t &out) override {
+        ++pciReadOps;
         out = 0;
         if (pciFailCode != 0) return pciFailCode;
         if (bus == 0u && dev == 0u && fn == 0u && off == 0xfcu) {
@@ -131,7 +136,9 @@ public:
 
     int msrRead(unsigned, std::uint32_t, std::uint64_t &out) override { out = 0; return 0; }
     int msrWrite(unsigned, std::uint32_t, std::uint64_t) override { return 0; }
-    CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { return CpuIdReply(); }
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        return (leaf == 0x00000000u) ? cpuidLeaf0 : CpuIdReply();
+    }
     R8Clock &clock() override { return clk; }
 };
 
@@ -1484,6 +1491,90 @@ void testRegistryAndOfflineDecoders() {
     }
 }
 
+CpuIdReply makeGapsVendorLeaf0(const char vendor[12]) {
+    CpuIdReply r;
+    r.words[0] = 0x16u;
+    auto pack4 = [](const char *p) -> std::uint32_t {
+        return static_cast<std::uint32_t>(static_cast<unsigned char>(p[0])) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(p[1])) << 8) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(p[2])) << 16) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(p[3])) << 24);
+    };
+    r.words[1] = pack4(vendor + 0);
+    r.words[3] = pack4(vendor + 4);
+    r.words[2] = pack4(vendor + 8);
+    return r;
+}
+
+void testR16Tr5FallbackAmdOnlyEnodevGuards() {
+    // 1. GenuineIntel refused with -ENODEV and ZERO EC/FCH-SMBus/MMIO/PCI ops across applyFirst/applySecond/applyBclk
+    {
+        MockLowLevelBus bus;
+        bus.cpuidLeaf0 = makeGapsVendorLeaf0("GenuineIntel");
+        MockEcTransport ec;
+        MockFchSmbus fchSmb;
+        R8Tr5MbFallbackConfig cfg;
+        cfg.probe6c = true;
+        cfg.probeD2 = false;
+        cfg.mode = R8AmdExecMode::SafeHardwareWrite;
+
+        R8Tr5MbFallbackController ctrl(ec, fchSmb, bus, cfg);
+
+        R8Tr5MbFirstRequest r1;
+        r1.edits["lineEdit"] = "1200";
+        r1.edits["lineEdit_7"] = "1200";
+        r1.enableChecked = true;
+        const R8Tr5MbFirstResult res1 = ctrl.applyFirst(r1);
+        assert(res1.error == -ENODEV && !res1.appliedModalShown && !res1.refreshCalled);
+
+        R8Tr5MbSecondRequest r2;
+        r2.edits["lineEdit_8"] = "4";
+        r2.edits["lineEdit_9"] = "4";
+        const R8Tr5MbSecondResult res2 = ctrl.applySecond(r2);
+        assert(res2.error == -ENODEV && !res2.appliedModalShown && !res2.refreshCalled);
+
+        const R8Tr5MbBclkResult res3 = ctrl.applyBclk("102.5", "");
+        assert(res3.error == -ENODEV && !res3.fchProgrammed);
+
+        cfg.probeD2 = true;
+        R8Tr5MbFallbackController ctrlExt(ec, fchSmb, bus, cfg);
+        const R8Tr5MbBclkResult res4 = ctrlExt.applyBclk("102.5", "101.0");
+        assert(res4.error == -ENODEV && !res4.fd1Written);
+
+        assert(ec.ops.empty() && ec.stopCount == 0 && ec.startCount == 0);
+        assert(fchSmb.writes.empty());
+        assert(bus.ioLog.empty() && bus.memWrites.empty() && bus.smnWrites.empty());
+        assert(bus.memReadOps == 0u && bus.pciReadOps == 0u);
+    }
+
+    // 2. HygonGenuine host is ALLOWED for applyFirst/applySecond/applyBclk
+    {
+        MockLowLevelBus bus;
+        bus.cpuidLeaf0 = makeGapsVendorLeaf0("HygonGenuine");
+        MockEcTransport ec;
+        MockFchSmbus fchSmb;
+        R8Tr5MbFallbackConfig cfg;
+        cfg.probe6c = false;
+        cfg.probeD2 = false;
+        cfg.mode = R8AmdExecMode::SafeHardwareWrite;
+
+        R8Tr5MbFallbackController ctrl(ec, fchSmb, bus, cfg);
+
+        R8Tr5MbFirstRequest r1;
+        r1.edits["lineEdit_7"] = "1200";
+        const R8Tr5MbFirstResult res1 = ctrl.applyFirst(r1);
+        assert(res1.error == 0 && res1.appliedModalShown && !fchSmb.writes.empty());
+
+        R8Tr5MbSecondRequest r2;
+        r2.edits["lineEdit_8"] = "4";
+        const R8Tr5MbSecondResult res2 = ctrl.applySecond(r2);
+        assert(res2.error == 0 && res2.appliedModalShown);
+
+        const R8Tr5MbBclkResult res3 = ctrl.applyBclk("102.5", "");
+        assert(res3.error == 0 && res3.fchProgrammed);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1494,6 +1585,7 @@ int main() {
     testTr5MbFallbackAllPaths();
     testX870eGranitePmRawAudit();
     testRegistryAndOfflineDecoders();
-    std::cout << "r8 amd gaps core: 7 scenario groups passed\n";
+    testR16Tr5FallbackAmdOnlyEnodevGuards();
+    std::cout << "r8 amd gaps core: 8 scenario groups passed\n";
     return 0;
 }

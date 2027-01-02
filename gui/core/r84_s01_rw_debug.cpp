@@ -2,6 +2,7 @@
 #include "r84_s01_rw_debug.h"
 
 #include "bounded_json.h"
+#include "r8_route_actions.h"
 
 #include <cctype>
 #include <cerrno>
@@ -24,6 +25,10 @@ const std::uint32_t R84RwBiosMbController::kMsrBiosMbInterface;
 const std::uint32_t R84RwBiosMbController::kMsrBiosMbData;
 const std::uint16_t R84RwBiosMbController::kPunitRegData;
 const std::uint16_t R84RwBiosMbController::kPunitRegInterface;
+const std::uint16_t R84RwBiosMbController::kSprPcuCr1Vendor;
+const std::uint16_t R84RwBiosMbController::kSprPcuCr1Device;
+const std::uint16_t R84RwBiosMbController::kSprBiosMbData;
+const std::uint16_t R84RwBiosMbController::kSprBiosMbInterface;
 const std::uint32_t R84RwBiosMbController::kRunBusyBit;
 
 namespace {
@@ -95,6 +100,50 @@ std::string formatWordGrid256(std::uint16_t basePort, const std::vector<std::uin
         oss << '\n';
     }
     return oss.str();
+}
+
+bool parsePciBdfText(const std::string &bdfText,
+                     unsigned &busOut,
+                     unsigned &devOut,
+                     unsigned &fnOut) {
+    const std::string trimmed = trimAscii(bdfText);
+    const std::size_t dotPos = trimmed.rfind('.');
+    if (dotPos == std::string::npos || dotPos == 0u || dotPos + 1u >= trimmed.size()) {
+        return false;
+    }
+    const std::string fnStr = trimmed.substr(dotPos + 1u);
+    const std::string left = trimmed.substr(0u, dotPos);
+
+    const std::size_t lastColon = left.rfind(':');
+    if (lastColon == std::string::npos || lastColon == 0u || lastColon + 1u >= left.size()) {
+        return false;
+    }
+    const std::string devStr = left.substr(lastColon + 1u);
+    const std::string beforeDev = left.substr(0u, lastColon);
+
+    std::string busStr;
+    const std::size_t prevColon = beforeDev.rfind(':');
+    if (prevColon != std::string::npos) {
+        if (prevColon == 0u || prevColon + 1u >= beforeDev.size()) return false;
+        const std::string domStr = beforeDev.substr(0u, prevColon);
+        if (domStr.find(':') != std::string::npos) return false;
+        std::uint64_t domVal = 0u;
+        if (r84ParseHexStrict(domStr, domVal, 0xFFFFu, false) != 0) return false;
+        busStr = beforeDev.substr(prevColon + 1u);
+    } else {
+        busStr = beforeDev;
+    }
+
+    std::uint64_t busVal = 0u, devVal = 0u, fnVal = 0u;
+    if (r84ParseHexStrict(busStr, busVal, 0xFFu, false) != 0 ||
+        r84ParseHexStrict(devStr, devVal, 0x1Fu, false) != 0 ||
+        r84ParseHexStrict(fnStr, fnVal, 0x07u, false) != 0) {
+        return false;
+    }
+    busOut = static_cast<unsigned>(busVal);
+    devOut = static_cast<unsigned>(devVal);
+    fnOut = static_cast<unsigned>(fnVal);
+    return true;
 }
 
 void setDialog(R84S01Status &st, const char *title, const char *text) {
@@ -2230,32 +2279,103 @@ R84RwBiosMbController::R84RwBiosMbController(R8LowLevelBus &bus,
     : bus_(bus),
       config_(config) {}
 
-R84RwBiosMbResult R84RwBiosMbController::transactGnrSp(bool isWrite,
-                                                       std::uint32_t iface,
-                                                       std::uint32_t dataIn) {
+int R84RwBiosMbController::discoverSprPcuCr1(R8LowLevelBus &bus,
+                                             R8SysfsTransport *pciSysfs,
+                                             unsigned &busOut,
+                                             unsigned &devOut,
+                                             unsigned &fnOut) {
+    busOut = 0u;
+    devOut = 0u;
+    fnOut = 0u;
+
+    if (pciSysfs != nullptr) {
+        std::vector<MockPciSysfsDevice> devs;
+        if (pciSysfs->listPciDevices(devs) == 0) {
+            for (std::size_t i = 0; i < devs.size(); ++i) {
+                const MockPciSysfsDevice &d = devs[i];
+                if (!d.readable) continue;
+                std::uint64_t vid = 0u, did = 0u;
+                if (r84ParseHexStrict(d.vendorText, vid, 0xFFFFu, true) != 0) continue;
+                if (r84ParseHexStrict(d.deviceText, did, 0xFFFFu, true) != 0) continue;
+                if (vid != kSprPcuCr1Vendor || did != kSprPcuCr1Device) continue;
+                unsigned b = 0u, dev = 0u, fn = 0u;
+                if (parsePciBdfText(d.bdf, b, dev, fn)) {
+                    busOut = b;
+                    devOut = dev;
+                    fnOut = fn;
+                    return 0;
+                }
+            }
+        }
+    }
+
+    const std::uint32_t kExpectedVidDid =
+        static_cast<std::uint32_t>(kSprPcuCr1Vendor) |
+        (static_cast<std::uint32_t>(kSprPcuCr1Device) << 16u);
+    static const unsigned kPriorityBuses[5] = {0xFFu, 0x7Fu, 0x3Fu, 0xFEu, 0xBFu};
+    std::array<bool, 256> scanned{};
+
+    for (std::size_t i = 0; i < 5u; ++i) {
+        const unsigned b = kPriorityBuses[i];
+        scanned[b] = true;
+        std::uint32_t vidDid = 0u;
+        if (bus.pciRead(b, 30u, 1u, 0x00u, 4, vidDid) == 0 && vidDid == kExpectedVidDid) {
+            busOut = b;
+            devOut = 30u;
+            fnOut = 1u;
+            return 0;
+        }
+    }
+
+    for (int b = 255; b >= 0; --b) {
+        const unsigned ub = static_cast<unsigned>(b);
+        if (scanned[ub]) continue;
+        std::uint32_t vidDid = 0u;
+        if (bus.pciRead(ub, 30u, 1u, 0x00u, 4, vidDid) == 0 && vidDid == kExpectedVidDid) {
+            busOut = ub;
+            devOut = 30u;
+            fnOut = 1u;
+            return 0;
+        }
+    }
+
+    return -ENODEV;
+}
+
+R84RwBiosMbResult R84RwBiosMbController::transactPciMailbox(R84BiosMbTransport tr,
+                                                            std::uint16_t regData,
+                                                            std::uint16_t regIface,
+                                                            const char *label,
+                                                            bool isWrite,
+                                                            std::uint32_t iface,
+                                                            std::uint32_t dataIn) {
     R84RwBiosMbResult res;
-    res.transport = R84BiosMbTransport::GnrSpPunitPcie;
+    res.transport = tr;
     res.isWrite = isWrite;
     res.encodedInterface = iface;
     res.requestData = dataIn;
     res.status.writeAttempted = isWrite;
 
+    const std::string regDataHex = "0x" + r84FormatHexUpper(regData, 2u);
+    const std::string regIfaceHex = "0x" + r84FormatHexUpper(regIface, 2u);
+    const std::string prefix = label ? std::string(label) : std::string("PCI Mailbox");
+
     const std::uint64_t t0 = bus_.clock().nowUs();
     if (isWrite) {
         const int rc = bus_.pciWrite(config_.punitBus, config_.punitDevice,
-                                     config_.punitFunction, kPunitRegData, 4, dataIn);
+                                     config_.punitFunction, regData, 4, dataIn);
         if (rc != 0) {
             res.status.error = rc;
-            res.status.detail = "GNR-SP Punit PCI 0x190 DATA write failed";
+            res.status.detail = prefix + " " + regDataHex + " DATA write failed";
             return res;
         }
     }
 
     int rc = bus_.pciWrite(config_.punitBus, config_.punitDevice,
-                           config_.punitFunction, kPunitRegInterface, 4, iface);
+                           config_.punitFunction, regIface, 4, iface);
     if (rc != 0) {
         res.status.error = rc;
-        res.status.detail = "GNR-SP Punit PCI 0x194 INTERFACE write failed";
+        res.status.detail = prefix + " " + regIfaceHex + " INTERFACE write failed";
         return res;
     }
 
@@ -2265,10 +2385,10 @@ R84RwBiosMbResult R84RwBiosMbController::transactGnrSp(bool isWrite,
     for (unsigned p = 0; p < maxPolls; ++p) {
         ++res.busyPolls;
         rc = bus_.pciRead(config_.punitBus, config_.punitDevice,
-                          config_.punitFunction, kPunitRegInterface, 4, statusWord);
+                          config_.punitFunction, regIface, 4, statusWord);
         if (rc != 0) {
             res.status.error = rc;
-            res.status.detail = "GNR-SP Punit PCI 0x194 INTERFACE poll failed";
+            res.status.detail = prefix + " " + regIfaceHex + " INTERFACE poll failed";
             res.elapsedDelayUs = bus_.clock().nowUs() - t0;
             return res;
         }
@@ -2288,14 +2408,19 @@ R84RwBiosMbResult R84RwBiosMbController::transactGnrSp(bool isWrite,
     }
     res.elapsedDelayUs = bus_.clock().nowUs() - t0;
 
-    if (config_.mode == R84S01Mode::SafeHardwareWrite) {
+    // Keep FaithfulElfReplay bool-inversion strictly scoped to GnrSpPunitPcie;
+    // SprPcuCr1Pci always uses clean SafeHardwareWrite RUN_BUSY polling.
+    const bool replayGnrInversion =
+        (tr == R84BiosMbTransport::GnrSpPunitPcie &&
+         config_.mode == R84S01Mode::FaithfulElfReplay);
+    if (!replayGnrInversion) {
         if (!cleared) {
             res.status.error = -ETIMEDOUT;
             res.rawCompletionCode = 0x02u; // TIMEOUT
             res.displayedCompletionCode = 0x02u;
             res.completionName = r84DecodeBiosMbCompletionName(0x02u);
             res.completionLabel = r84FormatBiosMbCompletion(0x02u);
-            res.status.detail = "GNR-SP Punit PCI 0x194 RUN_BUSY poll timed out";
+            res.status.detail = prefix + " " + regIfaceHex + " RUN_BUSY poll timed out";
             return res;
         }
         res.rawCompletionCode = static_cast<std::uint8_t>(statusWord & 0xFFu);
@@ -2305,10 +2430,10 @@ R84RwBiosMbResult R84RwBiosMbController::transactGnrSp(bool isWrite,
         if (!isWrite) {
             std::uint32_t dataOut = 0;
             rc = bus_.pciRead(config_.punitBus, config_.punitDevice,
-                              config_.punitFunction, kPunitRegData, 4, dataOut);
+                              config_.punitFunction, regData, 4, dataOut);
             if (rc != 0) {
                 res.status.error = rc;
-                res.status.detail = "GNR-SP Punit PCI 0x190 DATA read failed";
+                res.status.detail = prefix + " " + regDataHex + " DATA read failed";
                 return res;
             }
             res.responseData = dataOut;
@@ -2317,14 +2442,14 @@ R84RwBiosMbResult R84RwBiosMbController::transactGnrSp(bool isWrite,
         return res;
     }
 
-    // FaithfulElfReplay: reproduces CRITICAL bool-vs-completion-code inversion bug!
+    // FaithfulElfReplay (GNR-SP only): reproduces CRITICAL bool-vs-completion-code inversion bug!
     // gnr_punit_pcie::{read,write}_BIOS_MAILBOX_DATA2 returns bool (1 = success, 0 = fail/timeout),
     // which rw_biosmb fed directly into parse_completion:
     //   success -> 0x1: ILLEGAL_CMD ; failure/timeout -> 0x0: SUCCESS!
     if (cleared && !isWrite) {
         std::uint32_t dataOut = 0;
         (void)bus_.pciRead(config_.punitBus, config_.punitDevice,
-                           config_.punitFunction, kPunitRegData, 4, dataOut);
+                           config_.punitFunction, regData, 4, dataOut);
         res.responseData = dataOut;
         res.dataHex = r84FormatHexUpper(dataOut, 8u);
     }
@@ -2495,9 +2620,17 @@ R84RwBiosMbResult R84RwBiosMbController::read(const std::string &cmdHex,
     }
 
     const std::uint32_t iface = r84EncodeBiosMbInterface(cmd, p1, p2);
-    return (config_.transport == R84BiosMbTransport::GnrSpPunitPcie)
-        ? transactGnrSp(false, iface, 0u)
-        : transactMsr(false, iface, 0u);
+    if (config_.transport == R84BiosMbTransport::GnrSpPunitPcie) {
+        return transactPciMailbox(R84BiosMbTransport::GnrSpPunitPcie,
+                                  kPunitRegData, kPunitRegInterface,
+                                  "GNR-SP Punit PCI", false, iface, 0u);
+    }
+    if (config_.transport == R84BiosMbTransport::SprPcuCr1Pci) {
+        return transactPciMailbox(R84BiosMbTransport::SprPcuCr1Pci,
+                                  kSprBiosMbData, kSprBiosMbInterface,
+                                  "SPR PCU CR1 PCI", false, iface, 0u);
+    }
+    return transactMsr(false, iface, 0u);
 }
 
 R84RwBiosMbResult R84RwBiosMbController::write(const std::string &cmdHex,
@@ -2551,9 +2684,17 @@ R84RwBiosMbResult R84RwBiosMbController::write(const std::string &cmdHex,
     }
 
     const std::uint32_t iface = r84EncodeBiosMbInterface(cmd, p1, p2);
-    return (config_.transport == R84BiosMbTransport::GnrSpPunitPcie)
-        ? transactGnrSp(true, iface, data)
-        : transactMsr(true, iface, data);
+    if (config_.transport == R84BiosMbTransport::GnrSpPunitPcie) {
+        return transactPciMailbox(R84BiosMbTransport::GnrSpPunitPcie,
+                                  kPunitRegData, kPunitRegInterface,
+                                  "GNR-SP Punit PCI", true, iface, data);
+    }
+    if (config_.transport == R84BiosMbTransport::SprPcuCr1Pci) {
+        return transactPciMailbox(R84BiosMbTransport::SprPcuCr1Pci,
+                                  kSprBiosMbData, kSprBiosMbInterface,
+                                  "SPR PCU CR1 PCI", true, iface, data);
+    }
+    return transactMsr(true, iface, data);
 }
 
 // ============================================================================
@@ -3016,7 +3157,15 @@ void decodeR84S01RwBiosMb(const Json &inputs, BoardPanelResult &result,
     R84RwBiosMbConfig cfg;
     cfg.mode = parseCaptureMode(inputs);
     const bool isGnrSp = getOptBool(inputs, "is_gnr_sp", false);
-    cfg.transport = isGnrSp ? R84BiosMbTransport::GnrSpPunitPcie : R84BiosMbTransport::Msr607_608;
+    const bool isSpr = getOptBool(inputs, "is_spr", false);
+    check(!(isGnrSp && isSpr), "Capture inputs cannot set both is_gnr_sp and is_spr");
+    if (isGnrSp) {
+        cfg.transport = R84BiosMbTransport::GnrSpPunitPcie;
+    } else if (isSpr) {
+        cfg.transport = R84BiosMbTransport::SprPcuCr1Pci;
+    } else {
+        cfg.transport = R84BiosMbTransport::Msr607_608;
+    }
     cfg.isNvl = getOptBool(inputs, "is_nvl", false);
     if (inputs.has("max_busy_polls")) {
         const unsigned p = capture_json::uint(inputs.at("max_busy_polls"), 100000u);
@@ -3040,12 +3189,20 @@ void decodeR84S01RwBiosMb(const Json &inputs, BoardPanelResult &result,
     bus.mailboxCompletion = comp;
     bus.mailboxData = respData;
     bus.keepBusy = getOptBool(inputs, "keep_busy", false);
-    if (isGnrSp) {
-        // Override PCI 0x194 status after interface write by pre-seeding completion when !keepBusy.
+    if (isGnrSp || isSpr) {
+        const std::uint16_t ifaceOff = isSpr
+            ? R84RwBiosMbController::kSprBiosMbInterface
+            : R84RwBiosMbController::kPunitRegInterface;
+        const std::uint16_t dataOff = isSpr
+            ? R84RwBiosMbController::kSprBiosMbData
+            : R84RwBiosMbController::kPunitRegData;
+
+        // Override PCI mailbox status after interface write by pre-seeding completion when !keepBusy.
         class BiosMbCaptureBus final : public R8LowLevelBus {
         public:
-            BiosMbCaptureBus(std::uint32_t c, std::uint32_t d, bool busy)
-                : comp_(c), data_(d), busy_(busy) {}
+            BiosMbCaptureBus(std::uint32_t c, std::uint32_t d, bool busy,
+                             std::uint16_t iOff, std::uint16_t dOff)
+                : comp_(c), data_(d), busy_(busy), ifaceOff_(iOff), dataOff_(dOff) {}
             int checkpoint() const override { return 0; }
             int ioRead(std::uint16_t, int, std::uint32_t &out) override { out = 0; return 0; }
             int ioWrite(std::uint16_t, int, std::uint32_t) override { return 0; }
@@ -3054,8 +3211,8 @@ void decodeR84S01RwBiosMb(const Json &inputs, BoardPanelResult &result,
             int memRead(std::uint64_t, int, std::uint64_t &out) override { out = 0; return 0; }
             int memWrite(std::uint64_t, int, std::uint64_t) override { return 0; }
             int pciRead(unsigned, unsigned, unsigned, std::uint16_t off, int, std::uint32_t &out) override {
-                if (off == 0x194u) out = busy_ ? (0x80000000u | comp_) : comp_;
-                else if (off == 0x190u) out = data_;
+                if (off == ifaceOff_) out = busy_ ? (0x80000000u | comp_) : comp_;
+                else if (off == dataOff_) out = data_;
                 else out = 0u;
                 return 0;
             }
@@ -3068,13 +3225,15 @@ void decodeR84S01RwBiosMb(const Json &inputs, BoardPanelResult &result,
             std::uint32_t comp_;
             std::uint32_t data_;
             bool busy_;
+            std::uint16_t ifaceOff_;
+            std::uint16_t dataOff_;
             CaptureVirtualClock clk_;
-        } gnrBus(comp, respData, bus.keepBusy);
+        } pciBus(comp, respData, bus.keepBusy, ifaceOff, dataOff);
 
         const std::string cmdHex = getOptString(inputs, "cmd_hex", edits, "lineEdit", "37");
         const std::string p1Hex = getOptString(inputs, "param1_hex", edits, "lineEdit_2", "0");
         const std::string p2Hex = getOptString(inputs, "param2_hex", edits, "lineEdit_3", "0");
-        R84RwBiosMbController ctl(gnrBus, cfg);
+        R84RwBiosMbController ctl(pciBus, cfg);
         const R84RwBiosMbResult r = (edits && edits->count("lineEdit_5"))
             ? ctl.write(cmdHex, p1Hex, p2Hex, edits->at("lineEdit_5"))
             : ctl.read(cmdHex, p1Hex, p2Hex);

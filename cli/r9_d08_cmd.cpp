@@ -151,6 +151,31 @@ int requireIntelLiveHostOrEmit(const R9LiveTransportBundle &bundle,
     return 0;
 }
 
+int requireIntelLiveGenOrEmit(const R9LiveTransportBundle &bundle,
+                              std::uint32_t allowedMask,
+                              const std::string &subcommand,
+                              const std::string &targetGenLabel,
+                              std::ostream &out) {
+    if (const int hostRc = requireIntelLiveHostOrEmit(bundle, subcommand, out)) {
+        return hostRc;
+    }
+    std::string genDetail;
+    const int rc = r9RequireIntelLiveGen(bundle, allowedMask, &genDetail);
+    if (rc != 0) {
+        const std::string detail = genDetail.empty()
+            ? (targetGenLabel + "-only command refused on unsupported Intel CPU generation")
+            : (targetGenLabel + "-only command refused on unsupported Intel CPU generation (" + genDetail + ")");
+        return emitOpError(out, kD08Command, rc, detail, {
+            {"subcommand", quote(subcommand)},
+            {"offline", boolean(false)},
+            {"hardware_accessed", boolean(false)},
+            {"required_generation", quote(targetGenLabel)},
+            {"detected_generation", quote(genDetail)}
+        });
+    }
+    return 0;
+}
+
 bool parseExecutionModeOpt(const R9CliOptions &opts,
                            ExecutionMode &outMode,
                            std::string &errorOut) {
@@ -565,7 +590,7 @@ private:
     R8ExecutionMode r8Mode_;
 };
 
-std::unique_ptr<R8VrmController> makeCliVrmController(const R9LiveTransportBundle &bundle,
+std::unique_ptr<R8VrmController> makeCliVrmController(R9LiveTransportBundle &bundle,
                                                       const std::string &busName,
                                                       const std::string &vrmFamilyOpt,
                                                       std::uint16_t preferredTypeId,
@@ -581,6 +606,7 @@ std::unique_ptr<R8VrmController> makeCliVrmController(const R9LiveTransportBundl
     bool usesEcArb = false;
 
     if (busName == "mb-smb") {
+        (void)core::ensureMbSmb(bundle);
         activeBus = bundle.mbSmb.get();
         busMode3701 = R8Vrm2308BusMode::MbSmb;
     } else if (busName == "nvl-i2c") {
@@ -1178,7 +1204,7 @@ int runAdlXoc(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
-    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "adl-xoc", out)) return guardRc;
+    if (const int guardRc = requireIntelLiveGenOrEmit(bundle, kIntelGenAdlRpl, "adl-xoc", "ADL/RPL", out)) return guardRc;
 
     std::unique_ptr<R8VrmController> vrm6926 = makeCliVrmController(
         bundle, vrmBus, vrmFamily, R8VrmFactory::TypeVrm3701Ec,
@@ -1416,7 +1442,7 @@ int runArlXoc(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
-    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "arl-xoc", out)) return guardRc;
+    if (const int guardRc = requireIntelLiveGenOrEmit(bundle, kIntelGenArl, "arl-xoc", "ARL", out)) return guardRc;
 
     std::unique_ptr<R8VrmController> vrmParent = makeCliVrmController(
         bundle, vrmBus, vrmFamily, ArlXocController::kArlVrmId,
@@ -1626,7 +1652,7 @@ int runGnrXoc(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
-    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "gnr-xoc", out)) return guardRc;
+    if (const int guardRc = requireIntelLiveGenOrEmit(bundle, kIntelGenGnr, "gnr-xoc", "GNR", out)) return guardRc;
 
     std::unique_ptr<R8VrmController> vrmParent = makeCliVrmController(
         bundle, vrmBus, vrmFamily, GnrXocController::kGnrVrmId,
@@ -1869,7 +1895,7 @@ int runNvlXoc(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
-    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "nvl-xoc", out)) return guardRc;
+    if (const int guardRc = requireIntelLiveGenOrEmit(bundle, kIntelGenNvl, "nvl-xoc", "NVL", out)) return guardRc;
 
     std::uint16_t nvlPreferredVrmId = NvlXocController::selectVrmParentId(static_cast<int>(checkVrmCode));
     if (checkVrmCode == 0x17u) {
@@ -1978,7 +2004,7 @@ int runPm0(const std::vector<std::string> &args,
     const std::vector<std::string> flags = {"--json", "--arl"};
     const std::vector<std::string> keys = {
         "--capture", "--mode", "--cpu", "--cpus", "--fused-ratio", "--fused-vid",
-        "--bclk-mhz", "--tcc", "--energy-unit", "--ticks"
+        "--bclk-mhz", "--tcc", "--energy-unit", "--ticks", "--interval-ms"
     };
     if (opts.parse(args, 2u, flags, keys, err) != 0) return emitUsageError(out, kD08Command, err);
     if (!opts.positionals().empty()) {
@@ -1996,14 +2022,17 @@ int runPm0(const std::vector<std::string> &args,
         return emitUsageError(out, kD08Command, err);
     }
 
+    const bool explicitEnergyUnit = opts.hasValue("--energy-unit");
     double bclkMhz = 100.0;
-    double energyUnit = 0.00006103515625; // 2^-14 J default RAPL unit
+    double energyUnit = 0.0;
     std::int64_t tcc = 100;
     std::uint64_t ticks = 1u;
+    std::uint64_t intervalMs = 200u;
     if (!opts.getDouble("--bclk-mhz", bclkMhz, err, 0.0, 2000.0, false, 100.0) ||
-        !opts.getDouble("--energy-unit", energyUnit, err, 0.0, 1.0, false, 0.00006103515625) ||
+        !opts.getDouble("--energy-unit", energyUnit, err, 0.0, 1.0, false, 0.0) ||
         !opts.getInt64("--tcc", tcc, err, 50, 125, false, 100) ||
-        !opts.getUInt64("--ticks", ticks, err, 16u, false, 1u)) {
+        !opts.getUInt64("--ticks", ticks, err, 16u, false, 1u) ||
+        !opts.getUInt64("--interval-ms", intervalMs, err, 5000u, false, 200u)) {
         return emitUsageError(out, kD08Command, err);
     }
     if (ticks == 0u) return emitUsageError(out, kD08Command, "--ticks must be >= 1");
@@ -2019,10 +2048,21 @@ int runPm0(const std::vector<std::string> &args,
     const ActionStatus initSt = mon.init(*bundle.lowLevel, opts.hasFlag("--arl"), snap);
     if (initSt.error != 0) return emitOpError(out, kD08Command, initSt.error, "PM0 init failed");
 
+    const bool useExplicitUnit = (explicitEnergyUnit && energyUnit > 0.0);
+    const double tickEnergyUnit = useExplicitUnit ? energyUnit : 0.0;
+
     IntelPm0TickOutput lastTick;
     for (std::uint64_t t = 0u; t < ticks; ++t) {
+        if (intervalMs > 0u) {
+            const int drc = bundle.lowLevel->clock().delayUs(
+                static_cast<std::uint32_t>(intervalMs * 1000u));
+            if (drc != 0) {
+                mon.stop();
+                return emitOpError(out, kD08Command, drc, "PM0 sampling delay interrupted");
+            }
+        }
         lastTick = mon.tick(*bundle.lowLevel, cores, bclkMhz, static_cast<int>(tcc),
-                            energyUnit, 0, 0, mode);
+                            tickEnergyUnit, 0, 0, mode);
         if (lastTick.error != 0) {
             mon.stop();
             return emitOpError(out, kD08Command, lastTick.error, "PM0 tick failed");
@@ -2030,12 +2070,23 @@ int runPm0(const std::vector<std::string> &args,
     }
     mon.stop();
 
+    const char *energyUnitSource =
+        useExplicitUnit
+            ? "cli_override"
+            : (snap.hasRaplEnergyUnit ? "msr_0x606" : "default_2e-14");
+
     const Fields data = {
         {"subcommand", quote("pm0")},
         {"offline", boolean(false)},
         {"hardware_accessed", boolean(true)},
         {"read_only", boolean(true)},
         {"poll_interval_ms", number(static_cast<double>(IntelPm0Monitor::kPollIntervalMs))},
+        {"sample_interval_ms", number(static_cast<double>(intervalMs))},
+        {"measured_dt_ms", number(lastTick.measuredDtSec * 1000.0)},
+        {"energy_unit_joules", number(lastTick.energyUnitUsedJoules)},
+        {"energy_unit_source", quote(energyUnitSource)},
+        {"rapl_esu", number(static_cast<double>(snap.raplEnergyStatusUnits))},
+        {"energy_delta_raw", number(static_cast<double>(lastTick.energyDeltaRaw))},
         {"is_arl", boolean(snap.isArl)},
         {"ucode_rev", quote(r9HexString(snap.ucodeRev, 4u))},
         {"fused_1ad", quote(r9HexString(snap.fused1ad, 8u))},
@@ -2353,7 +2404,13 @@ int runPerfBias(const std::vector<std::string> &args,
     R9LiveTransportBundle bundle;
     const int acqRc = lazyHw.acquire(bundle, &err);
     if (acqRc != 0) return emitOpError(out, kD08Command, acqRc, err);
-    if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "perfbias", out)) return guardRc;
+    if (family == "gnr-sp") {
+        if (const int guardRc = requireIntelLiveGenOrEmit(bundle, kIntelGenGnr, "perfbias", "GNR-SP", out)) {
+            return guardRc;
+        }
+    } else {
+        if (const int guardRc = requireIntelLiveHostOrEmit(bundle, "perfbias", out)) return guardRc;
+    }
 
     if (op == "read") {
         if (family == "intel") {
@@ -3239,7 +3296,7 @@ const char *r9D08HelpAppendix() {
            "      arl-xoc       --op read|init|step-p|step-e|step-ring|apply-voltages|save-profile|load-profile\n"
            "      gnr-xoc       --op read|predict-r23|init|step-core|step-ring|apply-voltages|apply-r23\n"
            "      nvl-xoc       --op read|init|step-p|step-e|step-ring|apply-voltages|save-profile|load-profile\n"
-           "      pm0           Read-only PM0 monitor (--cpus LIST --bclk-mhz M --tcc C --arl --ticks N)\n"
+           "      pm0           Read-only PM0 monitor (--cpus LIST --bclk-mhz M --tcc C --arl --ticks N --interval-ms MS)\n"
            "      pm2           Read-only GNR-SP PM2 monitor (--cpus LIST --bclk-mhz M --max-ocmb-polls N)\n"
            "      pm3           Read-only NVL PM3 monitor (--cpus LIST --use-adc --motherboard NAME --ticks N)\n"
            "      perfbias      --family intel|arl|gnr-sp --op read|apply [--preset NAME] [--enable BOOL]\n"

@@ -58,7 +58,12 @@ public:
     std::atomic<unsigned> totalOps{0u};
     std::atomic<unsigned> hwBusOps{0u};
     std::atomic<unsigned> cpuidOps{0u};
+    std::atomic<unsigned> pciOps{0u};
     bool simulateAuthenticAmd = false;
+    std::uint32_t cpuidLeaf1Eax = 0u;
+    std::uint32_t ocmbCaps01 = 0u;
+    std::uint8_t ocmbCaps01Status = 0u;
+    std::uint8_t legacyVfMissStatus = 1u;
     bool octvbSupported = true;
     std::uint32_t ocmbMisc18 = 0u;
     std::uint32_t ocmbPerCore14 = 0u;
@@ -125,6 +130,7 @@ public:
     int pciRead(unsigned, unsigned, unsigned, std::uint16_t off, int, std::uint32_t &out) override {
         totalOps.fetch_add(1u);
         hwBusOps.fetch_add(1u);
+        pciOps.fetch_add(1u);
         const auto it = pciHost.find(off);
         out = (it == pciHost.end()) ? 0u : it->second;
         return 0;
@@ -132,6 +138,7 @@ public:
     int pciWrite(unsigned, unsigned, unsigned, std::uint16_t off, int, std::uint32_t value) override {
         totalOps.fetch_add(1u);
         hwBusOps.fetch_add(1u);
+        pciOps.fetch_add(1u);
         pciHost[off] = value;
         return 0;
     }
@@ -144,6 +151,15 @@ public:
             r.words[1] = 0x68747541u; // "Auth"
             r.words[2] = 0x444d4163u; // "cAMD"
             r.words[3] = 0x69746e65u; // "enti"
+        } else if (!simulateAuthenticAmd && cpuidLeaf1Eax != 0u) {
+            if (leaf == 0u) {
+                r.words[0] = 0x00000020u;
+                r.words[1] = 0x756e6547u; // "Genu"
+                r.words[2] = 0x6c65746eu; // "ntel"
+                r.words[3] = 0x49656e69u; // "ineI"
+            } else if (leaf == 1u) {
+                r.words[0] = cpuidLeaf1Eax;
+            }
         }
         return r;
     }
@@ -210,6 +226,11 @@ private:
         lastOcmbStatus = 0u;
 
         const std::uint8_t op = static_cast<std::uint8_t>(cmdHi & 0xffu);
+        if (op == 0x01u) {
+            lastOcmbStatus = ocmbCaps01Status;
+            lastOcmbDataLo = ocmbCaps01;
+            return;
+        }
         if (op == 0x05u) {
             lastOcmbDataLo = ocmbBclkKhz;
             return;
@@ -304,7 +325,7 @@ private:
             const std::uint32_t pt = (cmdHi >> 16) & 0xffu;
             const std::uint32_t dom = (cmdHi >> 8) & 0xffu;
             const auto it = legacyVfPoints.find((cpu << 16) | (dom << 8) | pt);
-            if (it == legacyVfPoints.end()) { lastOcmbStatus = 1u; return; }
+            if (it == legacyVfPoints.end()) { lastOcmbStatus = legacyVfMissStatus; return; }
             lastOcmbDataLo = it->second;
             return;
         }
@@ -895,6 +916,55 @@ private slots:
 
         QVERIFY(amdBus->cpuidOps.load() > 0u);
         QCOMPARE(amdBus->hwBusOps.load(), 0u);
+    }
+
+    void sprWsAutoDetectOcGateAndVfReadDiag() {
+        auto sprBus = std::make_shared<GuiMockS05Bus>();
+        sprBus->cpuidLeaf1Eax = 0x000806F8u; // SPR-WS 06_8F stepping 8
+        sprBus->pciHost[0xe8u] = 0u;
+        sprBus->msrs[std::make_pair(0u, 0x194u)] = 0x0e0000ULL;
+        sprBus->msrs[std::make_pair(0u, 0x195u)] = 0ULL;
+        sprBus->ocmbCaps01 = 0x000007a0u;
+        sprBus->octvbSupported = false;
+        sprBus->legacyVfMissStatus = 0x05u; // OC_NOT_SUPPORTED on per-point VF curve
+        sprBus->legacyVfPoints[(0u << 16) | (0u << 8) | 0u] = 0x00149730u; // 48x @ 1148 mV
+
+        // 1. ZERO ctor I/O + SprHedt appended at index 4 without shifting 0..3
+        R9D09OctvbVfPanel panel(makeMockContext(sprBus));
+        QCOMPARE(sprBus->totalOps.load(), 0u);
+        auto *genCombo = panel.findChild<QComboBox *>(QStringLiteral("r9D09GenCombo"));
+        QVERIFY(genCombo != nullptr);
+        QCOMPARE(genCombo->count(), 5);
+        QCOMPARE(genCombo->currentIndex(), 1);
+        QCOMPARE(genCombo->itemData(0).toInt(), static_cast<int>(S05IntelGen::LegacyCml));
+        QCOMPARE(genCombo->itemData(1).toInt(), static_cast<int>(S05IntelGen::AdlRplRkl));
+        QCOMPARE(genCombo->itemData(2).toInt(), static_cast<int>(S05IntelGen::ArrowLake));
+        QCOMPARE(genCombo->itemData(3).toInt(), static_cast<int>(S05IntelGen::NovaLake));
+        QCOMPARE(genCombo->itemData(4).toInt(), static_cast<int>(S05IntelGen::SprHedt));
+
+        // 2. readOcGate() on SPR-WS uses OCMB 0x01 with 0 PCI ops & displays OCMB caps + OC_BINS
+        QVERIFY(panel.readOcGate());
+        QVERIFY(!panel.hasError());
+        QVERIFY(panel.lastOcGate().ok);
+        QCOMPARE(QString::fromStdString(panel.lastOcGate().ocEnableSource), QStringLiteral("ocmb_0x01"));
+        QCOMPARE(panel.lastOcGate().ocmbCapsRaw, 0x000007a0u);
+        QCOMPARE(static_cast<int>(panel.lastOcGate().ocBins), 7);
+        QVERIFY(!panel.lastOcGate().capid0bValid);
+        QCOMPARE(sprBus->pciOps.load(), 0u);
+        QVERIFY(panel.statusText().contains(QStringLiteral("OCMB 0x01")));
+        QVERIFY(panel.statusText().contains(QStringLiteral("0x000007a0")));
+        QVERIFY(panel.statusText().contains(QStringLiteral("OC_BINS=7")));
+
+        // 3. readVfPoints() on SPR-WS surfaces 0x05 OC_NOT_SUPPORTED + domain_target (48x @ 1148 mV)
+        QVERIFY(!panel.readVfPoints());
+        QVERIFY(panel.hasError());
+        QCOMPARE(panel.lastErrorCode(), -ENOTSUP);
+        QCOMPARE(panel.vfTable()->rowCount(), 0);
+        QVERIFY(panel.statusText().contains(QStringLiteral("0x05")));
+        QVERIFY(panel.statusText().contains(QStringLiteral("OC_NOT_SUPPORTED")));
+        QVERIFY(panel.statusText().contains(QStringLiteral("48x")));
+        QVERIFY(panel.statusText().contains(QStringLiteral("1148 mV")));
+        QVERIFY(!panel.statusText().contains(QStringLiteral("succeeded")));
     }
 };
 

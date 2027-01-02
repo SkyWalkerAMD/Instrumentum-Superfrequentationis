@@ -729,13 +729,15 @@ std::string pci(unsigned bus, unsigned device, unsigned function) {
     return object({{"domain", "0"}, {"bus", number(bus)}, {"device", number(device)}, {"function", number(function)}});
 }
 std::string ocSnapshot(const IntelOcSnapshot &s) {
-    return object({{"valid", boolean(s.valid && !s.error)}, {"error", number(s.error)}, {"identity", identity(s.identity)},
+    const bool valid = s.valid && !s.error;
+    return object({{"valid", boolean(valid)}, {"error", number(s.error)}, {"identity", identity(s.identity)},
+        {"editable", boolean(valid && hasIntelOcProfile(s.identity) && !s.locked)},
         {"locked", boolean(s.locked)}, {"firmware_status", number(s.response.firmwareStatus)},
-        {"raw", s.valid && !s.error ? hex(s.response.data) : "null"},
-        {"offset_mv", s.valid && !s.error ? number(intelOcOffsetMillivolts(s.response.data)) : "null"},
-        {"target_mv", s.valid && !s.error ? number(intelOcTargetMillivolts(s.response.data)) : "null"},
-        {"target_mode", s.valid && !s.error ? quote(intelOcVoltageMode(s.response.data) == IntelOcVoltageMode::Adaptive ? "adaptive" : "override") : "null"},
-        {"max_ratio", s.valid && !s.error ? number(s.response.data & 255) : "null"}});
+        {"raw", valid ? hex(s.response.data) : "null"},
+        {"offset_mv", valid ? number(intelOcOffsetMillivolts(s.response.data)) : "null"},
+        {"target_mv", valid ? number(intelOcTargetMillivolts(s.response.data)) : "null"},
+        {"target_mode", valid ? quote(intelOcVoltageMode(s.response.data) == IntelOcVoltageMode::Adaptive ? "adaptive" : "override") : "null"},
+        {"max_ratio", valid ? number(s.response.data & 255) : "null"}});
 }
 std::string tvbSnapshot(const IntelTvbSnapshot &s) {
     const bool valid = s.valid && !s.error;
@@ -830,13 +832,14 @@ std::string uncoreSnapshot(const IntelUncoreSnapshot &s) {
 }
 std::string turboSnapshot(const IntelTurboSnapshot &s) {
     const bool valid = s.valid && !s.error;
+    const bool writeSupported = hasIntelTurboProfile(s.identity);
     std::vector<std::string> groups;
     if (valid) for (unsigned i = 0; i < 8; ++i) {
         const unsigned count = intelTurboByte(s.coreCounts, i);
         groups.push_back(object({{"group", number(i)}, {"active_core_threshold", number(count)},
             {"ratio", number(intelTurboByte(s.ratios, i))}, {"active", boolean(count != 0)},
-            {"editable", boolean(count && s.layoutValid && s.programmable && !s.locked)},
-            {"threshold_editable", boolean(s.programmable && !s.locked && intelTurboThresholdEditable(s, i))}}));
+            {"editable", boolean(writeSupported && count && s.layoutValid && s.programmable && !s.locked)},
+            {"threshold_editable", boolean(writeSupported && s.programmable && !s.locked && intelTurboThresholdEditable(s, i))}}));
     }
     return object({{"error", number(s.error)}, {"valid", boolean(valid)}, {"identity", identity(s.identity)},
         {"hybrid", valid ? boolean(s.hybrid) : "null"}, {"programmable", valid ? boolean(s.programmable) : "null"},
@@ -1023,7 +1026,10 @@ Result hardware(const Command &c, HardwareSession &s) {
             out.data.push_back({"hwp_request_snapshot_atomic", "false"});
         }
     } else if (c.name == "intel-oc-read" || c.name == "intel-oc-set") {
-        const auto snapshot = readIntelOc(s, c.cpu, c.domain); out.error = snapshot.error;
+        const auto snapshot = c.name == "intel-oc-read"
+            ? readIntelOcReadOnly(s, c.cpu, c.domain)
+            : readIntelOc(s, c.cpu, c.domain);
+        out.error = snapshot.error;
         out.data.push_back({"domain", quote(c.domain == IntelOcDomain::Core ? "core" : "cache")});
         out.data.push_back({"before", ocSnapshot(snapshot)});
         if (c.name == "intel-oc-set") {
@@ -1182,7 +1188,10 @@ Result hardware(const Command &c, HardwareSession &s) {
             out.data.push_back({"after",iccMaxSnapshot(result.after)});
         }
     } else if (c.name == "intel-energy-read" || c.name == "intel-energy-set") {
-        const auto snapshot = readIntelEnergy(s, c.cpu); out.error = snapshot.error;
+        const auto snapshot = c.name == "intel-energy-read"
+            ? readIntelEnergyReadOnly(s, c.cpu)
+            : readIntelEnergy(s, c.cpu);
+        out.error = snapshot.error;
         out.data.push_back({"msr", hex(0x1fc)});
         out.data.push_back({"scope", quote("energy configuration via selected logical CPU; other CPUs not verified")});
         out.data.push_back({"hardware_effect_measured", "false"});
@@ -1217,7 +1226,10 @@ Result hardware(const Command &c, HardwareSession &s) {
             out.data.push_back({"after", uncoreSnapshot(result.after)});
         }
     } else if (c.name == "intel-turbo-read" || c.name == "intel-turbo-set") {
-        const auto snapshot = readIntelTurbo(s, c.cpu, c.turboKind); out.error = snapshot.error;
+        const auto snapshot = c.name == "intel-turbo-read"
+            ? readIntelTurboReadOnly(s, c.cpu, c.turboKind)
+            : readIntelTurbo(s, c.cpu, c.turboKind);
+        out.error = snapshot.error;
         out.data.push_back({"core_type", quote(c.turboKind == IntelTurboKind::Primary ? "p" : "e")});
         out.data.push_back({"ratio_msr", hex(intelTurboRatioMsr(c.turboKind))});
         out.data.push_back({"core_count_msr", hex(intelTurboCountMsr(c.turboKind))});

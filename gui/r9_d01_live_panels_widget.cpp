@@ -1416,7 +1416,22 @@ void R9D01GptMbHost::syncInnerConfirmPolicy() {
     inner_->setConfirmWrites(true);
     inner_->setShowInfoDialogs(!r9DialogsSuppressed(suppressDialogs_));
     inner_->setConfirmCallback([this](const QString &title, const QString &message) -> bool {
-        return r9ConfirmHardwareWrite(this, title, message, suppressDialogs_, true, confirmHook_);
+        if (!r9ConfirmHardwareWrite(this, title, message, suppressDialogs_, true, confirmHook_)) {
+            return false;
+        }
+        std::string cpuVendor;
+        if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+            const QString vendorText = cpuVendor.empty()
+                ? QStringLiteral("non-AMD")
+                : QString::fromStdString(cpuVendor);
+            r9SetStatusBanner(
+                statusBanner_,
+                QStringLiteral("GPT MB write refused (-19 / -ENODEV): AMD-only live feature on non-AMD host (%1)")
+                    .arg(vendorText),
+                true);
+            return false;
+        }
+        return true;
     });
 }
 
@@ -1431,6 +1446,20 @@ void R9D01GptMbHost::setConfirmHook(R9ConfirmHook hook) {
 }
 
 core::R8BusProbeStatus R9D01GptMbHost::probeVrm1() {
+    std::string cpuVendor;
+    if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-AMD")
+            : QString::fromStdString(cpuVendor);
+        lastProbeStatus_ = core::R8BusProbeStatus::BusError;
+        lastProbeError_ = -ENODEV;
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("GPT MB probe refused (-19 / -ENODEV): AMD-only live feature on non-AMD host (%1)")
+                .arg(vendorText),
+            true);
+        return lastProbeStatus_;
+    }
     core::R8GptMbController ctrl(ecProxy_.get(), ecSmbusProxy_.get(), true,
                                  core::R8PanelPolicy::SafeHardwareWrite);
     core::R8BusStatus diag;
@@ -1454,6 +1483,18 @@ core::R8BusProbeStatus R9D01GptMbHost::probeVrm1() {
 
 bool R9D01GptMbHost::refresh() {
     if (!inner_) return false;
+    std::string cpuVendor;
+    if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const QString vendorText = cpuVendor.empty()
+            ? QStringLiteral("non-AMD")
+            : QString::fromStdString(cpuVendor);
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("GPT MB refresh refused (-19 / -ENODEV): AMD-only live feature on non-AMD host (%1)")
+                .arg(vendorText),
+            true);
+        return false;
+    }
     const bool ok = inner_->refresh();
     if (ok) {
         r9SetStatusBanner(statusBanner_,
@@ -2458,12 +2499,23 @@ void R9D01MountCompassHost::stopInnerStaleTimerIfIdle() {
 
 int R9D01MountCompassHost::pollOnce() {
     if (!inner_) return -ENODEV;
+    if (!ctx_.transports.dmiBoardName.empty() &&
+        !core::r8ForceSensorMenuVisible(core::R8ForceSensorEdition::LinuxElfR8,
+                                        ctx_.transports.dmiBoardName)) {
+        stopLiveMonitoring();
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("Mount Compass refused (-19 / -ENODEV): unsupported motherboard '%1' (requires Z990 APEX/EXTREME)")
+                .arg(QString::fromStdString(ctx_.transports.dmiBoardName)),
+            true);
+        return -ENODEV;
+    }
     if (!ctx_.transports.ec) {
         r9SetStatusBanner(statusBanner_, QStringLiteral("No live EC transport bound for Mount Compass"), true);
         return -ENODEV;
     }
     const auto &offsets = core::r8NvlPressureEcOffsets();
-    int samples[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    std::uint8_t rawBytes[8] = {0, 0, 0, 0, 0, 0, 0, 0};
     for (std::size_t i = 0; i < 8u; ++i) {
         std::uint8_t raw = 0;
         const int rc = ctx_.transports.ec->readEcRamByte(core::R8NvlPressureEngine::kEcBank,
@@ -2481,10 +2533,22 @@ int R9D01MountCompassHost::pollOnce() {
                               true);
             return rc;
         }
-        samples[i] = static_cast<int>(raw);
+        rawBytes[i] = raw;
+    }
+    if (core::r8NvlPressureIsUnpopulatedSentinel(rawBytes)) {
+        const bool invoked = QMetaObject::invokeMethod(
+            inner_, "onReadFailed", Qt::DirectConnection, Q_ARG(int, -ENODEV));
+        stopInnerStaleTimerIfIdle();
+        r9SetStatusBanner(
+            statusBanner_,
+            invoked
+                ? QStringLiteral("Mount Compass EC sensor unpopulated (-19 / -ENODEV: all 8 Bank-2 bytes read 0xFF)")
+                : QStringLiteral("Mount Compass EC sensor unpopulated (-19 / -ENODEV); internal slot dispatch failed"),
+            true);
+        return -ENODEV;
     }
     for (int i = 0; i < 8; ++i) {
-        inner_->pm0_monitor(i, samples[i]);
+        inner_->pm0_monitor(i, static_cast<int>(rawBytes[i]));
     }
     stopInnerStaleTimerIfIdle();
     r9SetStatusBanner(statusBanner_,
@@ -2496,6 +2560,17 @@ int R9D01MountCompassHost::pollOnce() {
 
 void R9D01MountCompassHost::startLiveMonitoring() {
     if (!inner_) return;
+    if (!ctx_.transports.dmiBoardName.empty() &&
+        !core::r8ForceSensorMenuVisible(core::R8ForceSensorEdition::LinuxElfR8,
+                                        ctx_.transports.dmiBoardName)) {
+        stopLiveMonitoring();
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("Cannot start Mount Compass live monitoring (-19 / -ENODEV): unsupported motherboard '%1' (requires Z990 APEX/EXTREME)")
+                .arg(QString::fromStdString(ctx_.transports.dmiBoardName)),
+            true);
+        return;
+    }
     if (!ctx_.transports.ec) {
         r9SetStatusBanner(statusBanner_, QStringLiteral("Cannot start live monitoring: no EC transport"), true);
         return;
@@ -2773,6 +2848,18 @@ core::R8ForceSensorPollResult R9D01ForceSensorHost::pollOnce() {
         res.error = -ENODEV;
         return res;
     }
+    if (!ctx_.transports.dmiBoardName.empty() &&
+        !core::r8ForceSensorMenuVisible(core::R8ForceSensorEdition::LegacyLinuxElf,
+                                        ctx_.transports.dmiBoardName)) {
+        stopLivePolling();
+        res.error = -ENODEV;
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("Force Sensor refused (-19 / -ENODEV): unsupported motherboard '%1' (requires EDITION 20)")
+                .arg(QString::fromStdString(ctx_.transports.dmiBoardName)),
+            true);
+        return res;
+    }
     res = inner_->pollNow();
     if (res.error == 0) {
         lastZones_ = res.zones;
@@ -2790,6 +2877,16 @@ core::R8ForceSensorPollResult R9D01ForceSensorHost::pollOnce() {
 
 int R9D01ForceSensorHost::readLedMode(int &modeOut) {
     modeOut = -1;
+    if (!ctx_.transports.dmiBoardName.empty() &&
+        !core::r8ForceSensorMenuVisible(core::R8ForceSensorEdition::LegacyLinuxElf,
+                                        ctx_.transports.dmiBoardName)) {
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("Force Sensor LED read refused (-19 / -ENODEV): unsupported motherboard '%1' (requires EDITION 20)")
+                .arg(QString::fromStdString(ctx_.transports.dmiBoardName)),
+            true);
+        return -ENODEV;
+    }
     core::R8ForceSensorCompatController ctrl(ctx_.transports.ec.get(),
                                              core::R8ForceSensorEdition::LegacyLinuxElf);
     const int rc = ctrl.readLedMode(modeOut);
@@ -2835,6 +2932,20 @@ int R9D01ForceSensorHost::setLedMode(int mode) {
         r9SetStatusBanner(statusBanner_, QStringLiteral("Force Sensor LED write cancelled"), false);
         return -ECANCELED;
     }
+    if (!ctx_.transports.dmiBoardName.empty() &&
+        !core::r8ForceSensorMenuVisible(core::R8ForceSensorEdition::LegacyLinuxElf,
+                                        ctx_.transports.dmiBoardName)) {
+        if (inner_ && inner_->ledModeCombo() &&
+            lastLedMode_ >= 0 && lastLedMode_ < inner_->ledModeCombo()->count()) {
+            inner_->ledModeCombo()->setCurrentIndex(lastLedMode_);
+        }
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("Force Sensor LED write refused (-19 / -ENODEV): unsupported motherboard '%1' (requires EDITION 20)")
+                .arg(QString::fromStdString(ctx_.transports.dmiBoardName)),
+            true);
+        return -ENODEV;
+    }
     if (!inner_) return -ENODEV;
     const bool invoked = QMetaObject::invokeMethod(
         inner_, "onLedModeActivated", Qt::DirectConnection, Q_ARG(int, mode));
@@ -2861,6 +2972,17 @@ int R9D01ForceSensorHost::setLedMode(int mode) {
 
 void R9D01ForceSensorHost::startLivePolling() {
     if (!inner_) return;
+    if (!ctx_.transports.dmiBoardName.empty() &&
+        !core::r8ForceSensorMenuVisible(core::R8ForceSensorEdition::LegacyLinuxElf,
+                                        ctx_.transports.dmiBoardName)) {
+        stopLivePolling();
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("Cannot start Force Sensor live polling (-19 / -ENODEV): unsupported motherboard '%1' (requires EDITION 20)")
+                .arg(QString::fromStdString(ctx_.transports.dmiBoardName)),
+            true);
+        return;
+    }
     if (!ctx_.transports.ec) {
         r9SetStatusBanner(statusBanner_, QStringLiteral("Cannot start polling: no EC transport"), true);
         return;
@@ -3162,9 +3284,15 @@ std::shared_ptr<core::R8SmbusI2cTransport> resolveDramRgbTransportLive(
             resolvedBusNameOut = QStringLiteral("amd-fch-smb");
             return bundle.amdFchSmb; // NEVER fall back to Intel 0xefa0 on AMD!
         }
-        if (bundle.mbSmb) {
-            resolvedBusNameOut = QStringLiteral("mbsmb");
-            return bundle.mbSmb;
+        if (bundle.mbSmb || bundle.lowLevel) {
+            if (bundle.lowLevel && !bundle.mbSmbDiscovered &&
+                (!bundle.mbSmb || bundle.mbSmbConcrete)) {
+                (void)core::ensureMbSmb(bundle);
+            }
+            if (bundle.mbSmb) {
+                resolvedBusNameOut = QStringLiteral("mbsmb");
+                return bundle.mbSmb;
+            }
         }
         if (bundle.amdFchSmb) {
             resolvedBusNameOut = QStringLiteral("amd-fch-smb");
@@ -3185,6 +3313,10 @@ std::shared_ptr<core::R8SmbusI2cTransport> resolveDramRgbTransportLive(
     }
     if (busIndex == 2) {
         resolvedBusNameOut = QStringLiteral("mbsmb");
+        if (bundle.lowLevel && !bundle.mbSmbDiscovered &&
+            (!bundle.mbSmb || bundle.mbSmbConcrete)) {
+            (void)core::ensureMbSmb(bundle);
+        }
         return bundle.mbSmb;
     }
     if (busIndex == 3) {
@@ -3374,6 +3506,9 @@ bool R9D01DramRgbHost::hasSelectedBusTransport() const {
     if (idx == 1) {
         return static_cast<bool>(ctx_.transports.amdFchSmb) || ctx_.transports.hasLowLevel();
     }
+    if (idx == 2) {
+        return static_cast<bool>(ctx_.transports.mbSmb) || ctx_.transports.hasLowLevel();
+    }
     return busAdapter_ && busAdapter_->hasTarget();
 }
 
@@ -3412,6 +3547,25 @@ core::R8DramRgbProbeResult R9D01DramRgbHost::probe() {
         return res;
     }
     const int idx = busCombo_ ? busCombo_->currentIndex() : 0;
+    if (idx == 1) { // explicit amd-fch-smb (AMD-only)
+        std::string cpuVendor;
+        if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+            res.error = -ENODEV;
+            res.boundary = "amd_only";
+            res.dialogMessage = "AMD-only DRAM RGB bus 'amd-fch-smb' refused on non-AMD host" +
+                                (cpuVendor.empty() ? std::string() : (" (" + cpuVendor + ")"));
+            lastProbe_ = res;
+            const QString vendorText = cpuVendor.empty()
+                ? QStringLiteral("non-AMD")
+                : QString::fromStdString(cpuVendor);
+            r9SetStatusBanner(
+                statusBanner_,
+                QStringLiteral("DRAM RGB probe refused (-19 / -ENODEV): AMD-only bus 'amd-fch-smb' on non-AMD host (%1)")
+                    .arg(vendorText),
+                true);
+            return res;
+        }
+    }
     if (idx == 4) { // explicit nvl-i2c (Intel-only)
         std::string cpuVendor;
         if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
@@ -3471,6 +3625,21 @@ bool R9D01DramRgbHost::runGatedInnerApply(const QString &actionDesc) {
         return false;
     }
     const int idx = busCombo_ ? busCombo_->currentIndex() : 0;
+    if (idx == 1) { // explicit amd-fch-smb (AMD-only)
+        std::string cpuVendor;
+        if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+            lastApplyError_ = -ENODEV;
+            const QString vendorText = cpuVendor.empty()
+                ? QStringLiteral("non-AMD")
+                : QString::fromStdString(cpuVendor);
+            r9SetStatusBanner(
+                statusBanner_,
+                QStringLiteral("DRAM RGB %1 refused (-19 / -ENODEV): AMD-only bus 'amd-fch-smb' on non-AMD host (%2)")
+                    .arg(actionDesc, vendorText),
+                true);
+            return false;
+        }
+    }
     if (idx == 4) { // explicit nvl-i2c (Intel-only)
         std::string cpuVendor;
         if (core::r9RequireIntelLiveHost(ctx_.transports, &cpuVendor) != 0) {
@@ -3487,7 +3656,7 @@ bool R9D01DramRgbHost::runGatedInnerApply(const QString &actionDesc) {
         }
     }
     QString activeBusName = selectedBusName();
-    if (idx == 0 || idx == 1) {
+    if (idx == 0 || idx == 1 || idx == 2) {
         busAdapter_->setTarget(resolveDramRgbTransportLive(ctx_.transports, idx, activeBusName));
     }
     if (!busAdapter_->hasTarget()) {
@@ -3859,6 +4028,18 @@ core::R8Am5TunersOpResult R9D01Am5TunersHost::refresh() {
         res.error = -ENODEV;
         return res;
     }
+    std::string cpuVendor;
+    if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const std::string vendorStr = cpuVendor.empty() ? std::string("non-AMD") : cpuVendor;
+        res.error = -ENODEV;
+        res.detail = "AMD-only live feature refused on non-AMD host (" + vendorStr + ")";
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("AM5 Tuners refresh refused (-19 / -ENODEV): AMD-only live feature on non-AMD host (%1)")
+                .arg(QString::fromStdString(vendorStr)),
+            true);
+        return res;
+    }
     res = inner_->refreshFromHardware();
     if (res.error == 0) {
         r9SetStatusBanner(statusBanner_,
@@ -3886,6 +4067,18 @@ core::R8Am5TunersOpResult R9D01Am5TunersHost::applyToHardware() {
         res.error = -ECANCELED;
         res.detail = "Cancelled by user";
         r9SetStatusBanner(statusBanner_, QStringLiteral("AM5 Tuners write cancelled"), false);
+        return res;
+    }
+    std::string cpuVendor;
+    if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const std::string vendorStr = cpuVendor.empty() ? std::string("non-AMD") : cpuVendor;
+        res.error = -ENODEV;
+        res.detail = "AMD-only live feature refused on non-AMD host (" + vendorStr + ")";
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("AM5 Tuners apply refused (-19 / -ENODEV): AMD-only live feature on non-AMD host (%1)")
+                .arg(QString::fromStdString(vendorStr)),
+            true);
         return res;
     }
     if (!inner_) {
@@ -4208,6 +4401,18 @@ core::R8Am5VrmOpResult R9D01Tr5Vrm0Host::initializeVrm() {
         res.error = -ENODEV;
         return res;
     }
+    std::string cpuVendor;
+    if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const std::string vendorStr = cpuVendor.empty() ? std::string("non-AMD") : cpuVendor;
+        res.error = -ENODEV;
+        res.detail = "AMD-only live feature refused on non-AMD host (" + vendorStr + ")";
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("TR5 VCore0 init refused (-19 / -ENODEV): AMD-only live feature on non-AMD host (%1)")
+                .arg(QString::fromStdString(vendorStr)),
+            true);
+        return res;
+    }
     res = inner_->initializeAndRefresh();
     if (res.error == 0 && res.resumeError == 0) {
         r9SetStatusBanner(statusBanner_,
@@ -4229,6 +4434,18 @@ core::R8Am5VrmOpResult R9D01Tr5Vrm0Host::refresh() {
     core::R8Am5VrmOpResult res;
     if (!inner_) {
         res.error = -ENODEV;
+        return res;
+    }
+    std::string cpuVendor;
+    if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const std::string vendorStr = cpuVendor.empty() ? std::string("non-AMD") : cpuVendor;
+        res.error = -ENODEV;
+        res.detail = "AMD-only live feature refused on non-AMD host (" + vendorStr + ")";
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("TR5 VCore0 refresh refused (-19 / -ENODEV): AMD-only live feature on non-AMD host (%1)")
+                .arg(QString::fromStdString(vendorStr)),
+            true);
         return res;
     }
     res = inner_->refreshFromHardware();
@@ -4265,6 +4482,18 @@ core::R8Am5VrmOpResult R9D01Tr5Vrm0Host::applyRail(int railIndex) {
         res.error = -ECANCELED;
         res.detail = "Cancelled by user";
         r9SetStatusBanner(statusBanner_, QStringLiteral("TR5 VCore0 %1 write cancelled").arg(railName), false);
+        return res;
+    }
+    std::string cpuVendor;
+    if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const std::string vendorStr = cpuVendor.empty() ? std::string("non-AMD") : cpuVendor;
+        res.error = -ENODEV;
+        res.detail = "AMD-only live feature refused on non-AMD host (" + vendorStr + ")";
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("TR5 VCore0 %1 apply refused (-19 / -ENODEV): AMD-only live feature on non-AMD host (%2)")
+                .arg(railName, QString::fromStdString(vendorStr)),
+            true);
         return res;
     }
     if (!inner_) {
@@ -4416,6 +4645,18 @@ core::R8Am5VrmOpResult R9D01Tr5Vrm1Host::initializeVrm() {
         res.error = -ENODEV;
         return res;
     }
+    std::string cpuVendor;
+    if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const std::string vendorStr = cpuVendor.empty() ? std::string("non-AMD") : cpuVendor;
+        res.error = -ENODEV;
+        res.detail = "AMD-only live feature refused on non-AMD host (" + vendorStr + ")";
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("TR5 VCore1 init refused (-19 / -ENODEV): AMD-only live feature on non-AMD host (%1)")
+                .arg(QString::fromStdString(vendorStr)),
+            true);
+        return res;
+    }
     res = inner_->initializeAndRefresh();
     if (res.error == 0 && res.resumeError == 0) {
         r9SetStatusBanner(statusBanner_,
@@ -4437,6 +4678,18 @@ core::R8Am5VrmOpResult R9D01Tr5Vrm1Host::refresh() {
     core::R8Am5VrmOpResult res;
     if (!inner_) {
         res.error = -ENODEV;
+        return res;
+    }
+    std::string cpuVendor;
+    if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const std::string vendorStr = cpuVendor.empty() ? std::string("non-AMD") : cpuVendor;
+        res.error = -ENODEV;
+        res.detail = "AMD-only live feature refused on non-AMD host (" + vendorStr + ")";
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("TR5 VCore1 refresh refused (-19 / -ENODEV): AMD-only live feature on non-AMD host (%1)")
+                .arg(QString::fromStdString(vendorStr)),
+            true);
         return res;
     }
     res = inner_->refreshFromHardware();
@@ -4473,6 +4726,18 @@ core::R8Am5VrmOpResult R9D01Tr5Vrm1Host::applyRail(int railIndex) {
         res.error = -ECANCELED;
         res.detail = "Cancelled by user";
         r9SetStatusBanner(statusBanner_, QStringLiteral("TR5 VCore1 %1 write cancelled").arg(railName), false);
+        return res;
+    }
+    std::string cpuVendor;
+    if (core::r9RequireAmdLiveHost(ctx_.transports, &cpuVendor) != 0) {
+        const std::string vendorStr = cpuVendor.empty() ? std::string("non-AMD") : cpuVendor;
+        res.error = -ENODEV;
+        res.detail = "AMD-only live feature refused on non-AMD host (" + vendorStr + ")";
+        r9SetStatusBanner(
+            statusBanner_,
+            QStringLiteral("TR5 VCore1 %1 apply refused (-19 / -ENODEV): AMD-only live feature on non-AMD host (%2)")
+                .arg(railName, QString::fromStdString(vendorStr)),
+            true);
         return res;
     }
     if (!inner_) {

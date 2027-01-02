@@ -32,6 +32,9 @@ struct IntelOcUpdate {
 };
 // This recovered client profile is deliberately separate from SPR/GNR/NVL.
 bool hasIntelOcProfile(const CpuIdentity &identity);
+// Read-only mailbox query profile: Raptor Lake-S (06_B7) and Sapphire Rapids-WS (06_8F).
+// All write/apply paths strictly require hasIntelOcProfile().
+bool hasIntelOcReadProfile(const CpuIdentity &identity);
 double intelOcOffsetMillivolts(std::uint32_t data);
 double intelOcTargetMillivolts(std::uint32_t data);
 IntelOcVoltageMode intelOcVoltageMode(std::uint32_t data);
@@ -49,6 +52,9 @@ int encodeIntelOcRatio(unsigned ratio, std::uint32_t previous, std::uint32_t &en
 // Queries submit command 0x10 to MSR 0x150 but never a settings-change command.
 // All calls belong inside one HardwareService transaction.
 IntelOcSnapshot readIntelOc(HardwareSession &session, unsigned cpu, IntelOcDomain domain);
+// Read-only query variant accepting hasIntelOcReadProfile() (06_B7 || 06_8F) on bare metal.
+// Snapshots for 06_8F are rejected (-EINVAL) by every applyIntelOc*() writer.
+IntelOcSnapshot readIntelOcReadOnly(HardwareSession &session, unsigned cpu, IntelOcDomain domain);
 struct IntelVfPoint {
     unsigned point = 0;
     IntelOcResponse response;

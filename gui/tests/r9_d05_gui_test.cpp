@@ -1732,6 +1732,226 @@ private slots:
         QCOMPARE(ec->writeCount, 0u);
         QVERIFY(bus->cpuidOps.load() >= 8u);
     }
+
+    void testIntelHostRefusesAmdOnlySbRmi() {
+        class IntelGuardBus final : public R8LowLevelBus {
+        public:
+            TestVirtualClock clk;
+            std::atomic<unsigned> hwOps{0u};
+            std::atomic<unsigned> cpuidOps{0u};
+
+            int checkpoint() const override { return 0; }
+            int ioRead(std::uint16_t, int, std::uint32_t &out) override { hwOps.fetch_add(1u); out = 0u; return 0; }
+            int ioWrite(std::uint16_t, int, std::uint32_t) override { hwOps.fetch_add(1u); return 0; }
+            int ecRead(std::uint8_t, std::uint8_t &out) override { hwOps.fetch_add(1u); out = 0u; return 0; }
+            int ecWrite(std::uint8_t, std::uint8_t) override { hwOps.fetch_add(1u); return 0; }
+            int memRead(std::uint64_t, int, std::uint64_t &out) override { hwOps.fetch_add(1u); out = 0u; return 0; }
+            int memWrite(std::uint64_t, int, std::uint64_t) override { hwOps.fetch_add(1u); return 0; }
+            int pciRead(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t &out) override { hwOps.fetch_add(1u); out = 0u; return 0; }
+            int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override { hwOps.fetch_add(1u); return 0; }
+            int msrRead(unsigned, std::uint32_t, std::uint64_t &out) override { hwOps.fetch_add(1u); out = 0u; return 0; }
+            int msrWrite(unsigned, std::uint32_t, std::uint64_t) override { hwOps.fetch_add(1u); return 0; }
+            CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+                cpuidOps.fetch_add(1u);
+                CpuIdReply r;
+                if (leaf == 0u) {
+                    r.words[0] = 1u;
+                    r.words[1] = 0x756E6547u; // "Genu"
+                    r.words[2] = 0x6C65746Eu; // "ntel"
+                    r.words[3] = 0x49656E69u; // "ineI"
+                }
+                return r;
+            }
+            R8Clock &clock() override { return clk; }
+        };
+
+        auto bus = std::make_shared<IntelGuardBus>();
+        auto ec = std::make_shared<MockEc>();
+        R9PanelLiveContext ctx;
+        ctx.transports = makeR9LiveTransportBundleFromBus(bus);
+        ctx.transports.ec = ec;
+        ctx.suppressDialogs = true;
+
+        R9D05BoardEngPanel panel(ctx);
+        // STRICT INVARIANT: ZERO ctor I/O (including ZERO cpuid calls)!
+        QCOMPARE(bus->hwOps.load(), 0u);
+        QCOMPARE(bus->cpuidOps.load(), 0u);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+
+        // Cancelled write dialogs remain 0-I/O (even 0 cpuid calls)!
+        panel.setConfirmHook([](const QString &, const QString &) -> bool { return false; });
+        QCOMPARE(panel.onSbRmiInit(), -ECANCELED);
+        QCOMPARE(panel.onSbRmiToggleTsi(), -ECANCELED);
+        QCOMPARE(panel.onSbRmiWriteByte(), -ECANCELED);
+        QCOMPARE(panel.onSbRmiSendMailbox(), -ECANCELED);
+        QCOMPARE(panel.onSbRmiSendProcessCall(), -ECANCELED);
+        QCOMPARE(bus->hwOps.load(), 0u);
+        QCOMPARE(bus->cpuidOps.load(), 0u);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+
+        // Confirmed / live SB-RMI actions on GenuineIntel -> -ENODEV, 0 IO/SIO/EC ops!
+        panel.setConfirmHook([](const QString &, const QString &) -> bool { return true; });
+        QCOMPARE(panel.onSbRmiInit(), -ENODEV);
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY(panel.statusText().contains(QStringLiteral("GenuineIntel")));
+        QCOMPARE(panel.onSbRmiToggleTsi(), -ENODEV);
+        QCOMPARE(panel.onSbRmiReadByte(), -ENODEV);
+        QCOMPARE(panel.onSbRmiWriteByte(), -ENODEV);
+        QCOMPARE(panel.onSbRmiSendMailbox(), -ENODEV);
+        QCOMPARE(panel.onSbRmiSendProcessCall(), -ENODEV);
+        QCOMPARE(panel.onSbRmiScanAddrs(), -ENODEV);
+
+        QCOMPARE(bus->hwOps.load(), 0u);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+        QVERIFY(bus->cpuidOps.load() >= 7u);
+    }
+
+    void testPeciErrorsFivrSentinelAndEnsureMbSmb() {
+        // 1. PECI: GetTemp raw16=0x0000 MUST fail closed (-ENODEV) and NEVER display "PECI Temp = 0 C";
+        //    GetDIB SPR Rev 4.1 succeeds with dib_domains/0x41; CC=0x00 customRead fails closed with CC text.
+        {
+            MockSio sio;
+            sio.hwm[MockSio::k(7u, 0x09u)] = 100u;
+            sio.hwm[MockSio::k(7u, 0x25u)] = 0x00u;
+            sio.hwm[MockSio::k(7u, 0x31u)] = 0x00u;
+            sio.hwm[MockSio::k(7u, 0x32u)] = 0x00u;
+
+            R9PanelLiveContext ctx;
+            ctx.suppressDialogs = true;
+            R9D05BoardEngPanel panel(ctx);
+            panel.setSioOverride(&sio);
+
+            QCOMPARE(panel.onPeciGetTemp(), -ENODEV);
+            QVERIFY(!panel.statusText().contains(QStringLiteral("PECI Temp = 0 C")));
+            QVERIFY(!panel.exportResultsJson().contains(QStringLiteral("PECI Temp = 0 C")));
+
+            sio.hwm[MockSio::k(7u, 0x2Au)] = 0x00u;
+            sio.hwm[MockSio::k(7u, 0x2Cu)] = 0x41u;
+            QCOMPARE(panel.onPeciGetDib(), 0);
+            QVERIFY(panel.exportResultsJson().contains(QStringLiteral("dib_domains")));
+            QVERIFY(panel.exportResultsJson().contains(QStringLiteral("0x41")));
+
+            sio.hwm[MockSio::k(7u, 0x2Cu)] = 0x00u;
+            QCOMPARE(panel.onPeciGetDib(), -ENODEV);
+            QVERIFY(panel.statusText().contains(QStringLiteral("No Response")));
+
+            QCOMPARE(panel.onPeciCustomRead(), -ENODEV);
+            QVERIFY(panel.statusText().contains(QStringLiteral("CC=0x00")));
+        }
+
+        // 2. FIVR Bank-3 all-0xFF sentinel: refresh & apply return -ENODEV with ZERO EC writes!
+        {
+            auto ec = std::make_shared<MockEc>();
+            const auto &adcs = R84FivrVTargetsController::adcChannelSpecs();
+            for (std::size_t i = 0; i < adcs.size(); ++i) {
+                ec->setRam(3u, adcs[i].hiReg, 0xFFu);
+                ec->setRam(3u, adcs[i].loReg, 0xFFu);
+            }
+            ec->writeCount = 0u;
+            ec->writeLog.clear();
+
+            R9PanelLiveContext ctx;
+            ctx.transports.ec = ec;
+            ctx.suppressDialogs = true;
+            R9D05BoardEngPanel panel(ctx);
+            panel.setConfirmHook([](const QString &, const QString &) -> bool { return true; });
+
+            panel.subTabs()->setCurrentIndex(6);
+            panel.startTelemetryPoll(500);
+            QVERIFY(panel.isPollingActive());
+            QCOMPARE(panel.onFivrRefresh(), -ENODEV);
+            QVERIFY(!panel.isPollingActive());
+            QCOMPARE(ec->writeCount, 0u);
+            QVERIFY(panel.statusText().contains(QStringLiteral("0xFFFF")));
+
+            QCOMPARE(panel.onFivrApplyTarget(), -ENODEV);
+            QCOMPARE(ec->writeCount, 0u);
+        }
+
+        // 3. PCH SMBus ensureMbSmb lazy BAR4 (0x0780) discovery with ZERO ctor I/O and ZERO 0xEFA0 touches!
+        {
+            class W790PchBar4Bus final : public R8LowLevelBus {
+            public:
+                TestVirtualClock clk;
+                std::atomic<unsigned> totalOps{0u};
+                std::atomic<unsigned> efa0Ops{0u};
+                std::atomic<unsigned> bar4Ops{0u};
+                std::uint8_t sts = 0u;
+                std::uint8_t slva = 0u;
+                std::uint8_t cmd = 0u;
+                std::uint8_t d0 = 0u;
+
+                int checkpoint() const override { return 0; }
+                int ioRead(std::uint16_t port, int, std::uint32_t &out) override {
+                    totalOps.fetch_add(1u);
+                    out = 0u;
+                    if (port >= 0xEFA0u && port <= 0xEFAFu) efa0Ops.fetch_add(1u);
+                    if (port >= 0x0780u && port <= 0x078Fu) {
+                        bar4Ops.fetch_add(1u);
+                        const std::uint8_t off = static_cast<std::uint8_t>(port - 0x0780u);
+                        if (off == 0x00u) out = sts;
+                        else if (off == 0x05u) out = d0;
+                    }
+                    return 0;
+                }
+                int ioWrite(std::uint16_t port, int, std::uint32_t val) override {
+                    totalOps.fetch_add(1u);
+                    const std::uint8_t b = static_cast<std::uint8_t>(val & 0xFFu);
+                    if (port >= 0xEFA0u && port <= 0xEFAFu) efa0Ops.fetch_add(1u);
+                    if (port >= 0x0780u && port <= 0x078Fu) {
+                        bar4Ops.fetch_add(1u);
+                        const std::uint8_t off = static_cast<std::uint8_t>(port - 0x0780u);
+                        if (off == 0x00u) sts = 0u;
+                        else if (off == 0x03u) cmd = b;
+                        else if (off == 0x04u) slva = b;
+                        else if (off == 0x05u) d0 = b;
+                        else if (off == 0x02u && (b & 0x40u) != 0u) {
+                            const std::uint8_t a = static_cast<std::uint8_t>(slva & 0xFEu);
+                            sts = (a == 0x88u) ? 0x02u : 0x04u;
+                            if (a == 0x88u) d0 = 0x5Au;
+                        }
+                    }
+                    return 0;
+                }
+                int ecRead(std::uint8_t, std::uint8_t &out) override { totalOps.fetch_add(1u); out = 0u; return 0; }
+                int ecWrite(std::uint8_t, std::uint8_t) override { totalOps.fetch_add(1u); return 0; }
+                int memRead(std::uint64_t, int, std::uint64_t &out) override { totalOps.fetch_add(1u); out = 0u; return 0; }
+                int memWrite(std::uint64_t, int, std::uint64_t) override { totalOps.fetch_add(1u); return 0; }
+                int pciRead(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t &out) override {
+                    totalOps.fetch_add(1u);
+                    out = 0u;
+                    if (b == 0u && d == 0u && f == 0u && off == 0x00u) out = 0x09A08086u;
+                    else if (b == 0u && d == 0x1Fu && f == 4u) {
+                        if (off == 0x00u) out = 0x7AA38086u;
+                        else if (off == 0x04u) out = 0x0003u;
+                        else if (off == 0x08u) out = 0x0C050011u;
+                        else if (off == 0x20u) out = 0x00000781u;
+                    }
+                    return 0;
+                }
+                int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override { totalOps.fetch_add(1u); return 0; }
+                int msrRead(unsigned, std::uint32_t, std::uint64_t &out) override { totalOps.fetch_add(1u); out = 0u; return 0; }
+                int msrWrite(unsigned, std::uint32_t, std::uint64_t) override { totalOps.fetch_add(1u); return 0; }
+                CpuIdReply cpuid(unsigned, std::uint32_t, std::uint32_t) override { totalOps.fetch_add(1u); return CpuIdReply(); }
+                R8Clock &clock() override { return clk; }
+            };
+
+            auto bus = std::make_shared<W790PchBar4Bus>();
+            R9PanelLiveContext ctx;
+            ctx.transports = makeR9LiveTransportBundleFromBus(bus);
+            ctx.suppressDialogs = true;
+
+            R9D05BoardEngPanel panel(ctx);
+            QCOMPARE(bus->totalOps.load(), 0u); // ZERO ctor I/O!
+            QCOMPARE(panel.onPchSmbScan(), 0);
+            QCOMPARE(bus->efa0Ops.load(), 0u);
+            QVERIFY(bus->bar4Ops.load() > 0u);
+            QVERIFY(panel.exportResultsJson().contains(QStringLiteral("0x88")));
+        }
+    }
 };
 
 QTEST_MAIN(R9D05GuiTest)

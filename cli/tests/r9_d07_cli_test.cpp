@@ -8,6 +8,7 @@
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
+#include <array>
 #include <cassert>
 #include <cerrno>
 #include <cstdint>
@@ -80,6 +81,23 @@ struct MockState {
     std::uint64_t mchbarBase = 0xfed10000ULL;
     std::string cpuidVendor = "GenuineIntel";
     std::string cpuidBrand = "Intel(R) Xeon(R) 6980P";
+    std::uint32_t cpuidMaxLeaf = 0x16u;
+    std::uint32_t cpuidLeaf1Eax = 0u;
+    std::map<std::pair<std::uint32_t, std::uint32_t>, std::array<std::uint32_t, 4>> cpuidExtra;
+    std::uint32_t forceOcmbReadHi = 0u;
+
+    // Optional EC 0x66/0x62 banked RAM & EC-SMBus simulator (for end-to-end w790-refresh tests)
+    bool simulateEcSmbus = false;
+    std::uint8_t ecSmbus0xc4Status = 0x80u; // 0x80 = Hit, 0x84 = Miss/NACK
+    bool ecSmbus0xc4BusError = false;
+    unsigned ec0xc4WriteCount = 0u;
+    std::uint8_t ecCurrentBank = 0u;
+    std::uint8_t ecPendingCmd = 0u;
+    std::uint8_t ecPendingAddr = 0u;
+    bool ecHaveAddr = false;
+    bool ecDataReady = false;
+    std::uint8_t ecReadVal = 0u;
+    std::map<std::pair<std::uint8_t, std::uint8_t>, std::uint8_t> ecRam;
 
     std::map<std::pair<unsigned, std::uint32_t>, std::uint64_t> msrs;
     std::map<std::uint64_t, std::uint64_t> mem;
@@ -210,7 +228,8 @@ public:
                 else if (cmdLow == 0x014u) data = 0x00000000u;  // Override flags GET
                 else if (cmdLow == 0x016u) data = 0x00000100u;  // ICCMAX GET
                 else if (cmdLow == 0x018u) data = 0x00000000u;  // TVB GET
-                rep.value = static_cast<std::uint64_t>(data); // hi=0 -> RUN_BUSY=0, status=0
+                rep.value = (static_cast<std::uint64_t>(state_.forceOcmbReadHi) << 32) |
+                            static_cast<std::uint64_t>(data); // hi=0 -> RUN_BUSY=0, status=0
                 return rep;
             }
 
@@ -278,6 +297,83 @@ public:
 
         if (req.space == Space::Io || req.space == Space::Ec) {
             ++state_.ioEcOpCount;
+            if (state_.simulateEcSmbus && req.space == Space::Io) {
+                const std::uint16_t port = static_cast<std::uint16_t>(req.address);
+                if (!req.write) {
+                    if (port == 0x66u) {
+                        // IBF=0 (bit 1 clear); OBF=1 (bit 0 set) when read data ready
+                        rep.value = state_.ecDataReady ? 0x01u : 0x00u;
+                        return rep;
+                    }
+                    if (port == 0x62u) {
+                        rep.value = state_.ecReadVal;
+                        state_.ecDataReady = false;
+                        return rep;
+                    }
+                } else {
+                    const std::uint8_t val = static_cast<std::uint8_t>(req.value & 0xffu);
+                    if (port == 0x66u) {
+                        state_.ecPendingCmd = val;
+                        state_.ecHaveAddr = false;
+                        state_.ecDataReady = false;
+                        return rep;
+                    }
+                    if (port == 0x62u) {
+                        if (!state_.ecHaveAddr) {
+                            state_.ecPendingAddr = val;
+                            state_.ecHaveAddr = true;
+                            if (state_.ecPendingCmd == 0x80u) {
+                                const auto it = state_.ecRam.find(std::make_pair(state_.ecCurrentBank, val));
+                                state_.ecReadVal = (it != state_.ecRam.end()) ? it->second : 0u;
+                                state_.ecDataReady = true;
+                                state_.ecHaveAddr = false;
+                            }
+                            return rep;
+                        }
+                        if (state_.ecPendingCmd == 0x81u) {
+                            if (state_.ecPendingAddr == 0xffu) {
+                                state_.ecCurrentBank = val;
+                            } else {
+                                state_.ecRam[std::make_pair(state_.ecCurrentBank, state_.ecPendingAddr)] = val;
+                                if (state_.ecCurrentBank == 0u && state_.ecPendingAddr == 0x00u) {
+                                    const std::uint8_t mbAddr = state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x02u))];
+                                    const std::uint8_t mbReg = state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x03u))];
+                                    if (mbAddr == 0xc4u && (val == 0x06u || val == 0x08u || val == 0x0au || val == 0x30u)) {
+                                        ++state_.ec0xc4WriteCount;
+                                    }
+                                    if (mbAddr == 0xc4u && state_.ecSmbus0xc4BusError) {
+                                        // Leave bit 7 clear -> mailbox timeout -> BusError
+                                        state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x01u))] = 0x00u;
+                                    } else if (mbAddr == 0xc4u) {
+                                        state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x01u))] = state_.ecSmbus0xc4Status;
+                                        state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x04u))] = 0x00u;
+                                        state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x05u))] = 0x14u;
+                                    } else {
+                                        state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x01u))] = 0x80u;
+                                        if (mbAddr == 0xd2u && val == 0x31u) {
+                                            // Clockgen 100 MHz divider byte 0 = 100
+                                            state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x04u))] = 100u;
+                                            for (std::uint8_t k = 1u; k < 8u; ++k) {
+                                                state_.ecRam[std::make_pair(std::uint8_t(0u), static_cast<std::uint8_t>(0x04u + k))] = 0u;
+                                            }
+                                        } else if (mbAddr == 0x22u && val == 0x07u) {
+                                            state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x04u))] =
+                                                (mbReg == 0x01u) ? 0x0au : 0x00u;
+                                        } else {
+                                            state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x04u))] = 0x01u;
+                                            state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x05u))] = 0x00u;
+                                            state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x06u))] = 0x10u;
+                                            state_.ecRam[std::make_pair(std::uint8_t(0u), std::uint8_t(0x07u))] = 0x20u;
+                                        }
+                                    }
+                                }
+                            }
+                            state_.ecHaveAddr = false;
+                            return rep;
+                        }
+                    }
+                }
+            }
             rep.value = 0u;
             return rep;
         }
@@ -286,17 +382,26 @@ public:
         return rep;
     }
 
-    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t subleaf) override {
         CpuIdReply r;
         r.error = 0;
+        const auto extIt = state_.cpuidExtra.find(std::make_pair(leaf, subleaf));
+        if (extIt != state_.cpuidExtra.end()) {
+            for (int i = 0; i < 4; ++i) r.words[i] = extIt->second[static_cast<std::size_t>(i)];
+            return r;
+        }
         if (leaf == 0u) {
-            r.words[0] = 0x16u;
+            r.words[0] = state_.cpuidMaxLeaf;
             std::uint32_t v[3] = {0u, 0u, 0u};
             const std::size_t n = state_.cpuidVendor.size() < 12u ? state_.cpuidVendor.size() : 12u;
             std::memcpy(v, state_.cpuidVendor.data(), n);
             r.words[1] = v[0];
             r.words[3] = v[1];
             r.words[2] = v[2];
+            return r;
+        }
+        if (leaf == 1u && state_.cpuidLeaf1Eax != 0u) {
+            r.words[0] = state_.cpuidLeaf1Eax;
             return r;
         }
         if (leaf == 0x80000000u) {
@@ -986,6 +1091,159 @@ void testAmdHostRefusalAndLaunchAuditExempt() {
     std::remove(refusedPro.c_str());
 }
 
+void testR16SprWsRouteGuardsAndW790OptionalMcVccd() {
+    // 1. launch-audit --live on SPR-WS (06_8F, 8086:09a2, 26C/26T via CPUID 0x1F) -> intel_ctl2, core_count=26, gnr_sp_r8=false
+    {
+        MockState st;
+        st.pci0000VidDid = 0x09a28086u;
+        st.cpuidMaxLeaf = 0x20u;
+        st.cpuidLeaf1Eax = 0x000806F8u; // SPR-WS 06_8F
+        st.cpuidExtra[std::make_pair(0x1Fu, 0u)] = {{0u, 1u, (1u << 8), 0u}};   // SMT width = 1
+        st.cpuidExtra[std::make_pair(0x1Fu, 1u)] = {{0u, 26u, (2u << 8), 0u}};  // Core level = 26
+        st.cpuidExtra[std::make_pair(0x1Fu, 2u)] = {{0u, 0u, 0u, 0u}};
+
+        std::string out = runCmd(st, {"r9-intel-ctl", "launch-audit", "--live"}, 0);
+        TEST_CHECK(out.find("\"gnr_sp_r8\":false") != std::string::npos);
+        TEST_CHECK(out.find("\"is_gnr_sp\":false") != std::string::npos);
+        TEST_CHECK(out.find("\"core_count\":26") != std::string::npos);
+        TEST_CHECK(out.find("\"intel_hedt_id\":0") != std::string::npos);
+        TEST_CHECK(out.find("\"target_class\":\"intel_ctl2\"") != std::string::npos);
+
+        // Explicit --cores override MUST be respected even when leaf1Eax != 0!
+        out = runCmd(st, {"r9-intel-ctl", "launch-audit", "--live", "--cores", "12"}, 0);
+        TEST_CHECK(out.find("\"core_count\":12") != std::string::npos);
+        TEST_CHECK(out.find("\"intel_hedt_id\":0") != std::string::npos);
+        TEST_CHECK(out.find("\"target_class\":\"intel_ctl2\"") != std::string::npos);
+
+        // Leaf 0x0B fallback (SMT=2, 52 logical -> 26 physical cores)
+        MockState st0b;
+        st0b.pci0000VidDid = 0x09a28086u;
+        st0b.cpuidMaxLeaf = 0x16u;
+        st0b.cpuidLeaf1Eax = 0x000806F8u;
+        st0b.cpuidExtra[std::make_pair(0x0Bu, 0u)] = {{0u, 2u, (1u << 8), 0u}};
+        st0b.cpuidExtra[std::make_pair(0x0Bu, 1u)] = {{0u, 52u, (2u << 8), 0u}};
+        st0b.cpuidExtra[std::make_pair(0x0Bu, 2u)] = {{0u, 0u, 0u, 0u}};
+        out = runCmd(st0b, {"r9-intel-ctl", "launch-audit", "--live"}, 0);
+        TEST_CHECK(out.find("\"core_count\":26") != std::string::npos);
+        TEST_CHECK(out.find("\"target_class\":\"intel_ctl2\"") != std::string::npos);
+
+        // GNR-SP (06_AD + 0x09a2) -> intel_ctl5, gnr_sp_r8=true
+        MockState stGnr;
+        stGnr.pci0000VidDid = 0x09a28086u;
+        stGnr.cpuidLeaf1Eax = 0x000A06D0u;
+        out = runCmd(stGnr, {"r9-intel-ctl", "launch-audit", "--live"}, 0);
+        TEST_CHECK(out.find("\"gnr_sp_r8\":true") != std::string::npos);
+        TEST_CHECK(out.find("\"is_gnr_sp\":true") != std::string::npos);
+        TEST_CHECK(out.find("\"target_class\":\"intel_ctl5\"") != std::string::npos);
+
+        // ARL (0x7D00) -> intel_ctl3, ADL (0x4660) -> intel_ctl, NVL (0xD700) -> intel_ctl6
+        MockState stArl; stArl.pci0000VidDid = 0x7D008086u; stArl.cpuidLeaf1Eax = 0x000C0660u;
+        out = runCmd(stArl, {"r9-intel-ctl", "launch-audit", "--live"}, 0);
+        TEST_CHECK(out.find("\"is_arl\":true") != std::string::npos);
+        TEST_CHECK(out.find("\"target_class\":\"intel_ctl3\"") != std::string::npos);
+
+        MockState stAdl; stAdl.pci0000VidDid = 0x46608086u; stAdl.cpuidLeaf1Eax = 0x000B0671u;
+        out = runCmd(stAdl, {"r9-intel-ctl", "launch-audit", "--live"}, 0);
+        TEST_CHECK(out.find("\"is_adl\":true") != std::string::npos);
+        TEST_CHECK(out.find("\"target_class\":\"intel_ctl\"") != std::string::npos);
+
+        MockState stNvl; stNvl.pci0000VidDid = 0xD7008086u; stNvl.cpuidLeaf1Eax = 0x000E0600u;
+        out = runCmd(stNvl, {"r9-intel-ctl", "launch-audit", "--live"}, 0);
+        TEST_CHECK(out.find("\"is_nvl\":true") != std::string::npos);
+        TEST_CHECK(out.find("\"target_class\":\"intel_ctl6\"") != std::string::npos);
+    }
+
+    // 2. Non-matching Intel gen guards on SPR-WS (06_8F): nvl-status, gnr-vidtable --live, z790-timings-adl, z790-adl-report/edit
+    {
+        MockState spr;
+        spr.pci0000VidDid = 0x09a28086u;
+        spr.cpuidLeaf1Eax = 0x000806F8u; // SPR-WS 06_8F
+
+        const std::vector<std::vector<std::string>> sprRefused = {
+            {"r9-intel-ctl", "nvl-status"},
+            {"r9-intel-ctl", "nvl-status", "--init-probe"},
+            {"r9-intel-ctl", "gnr-vidtable", "--live", "--cores", "2"},
+            {"r9-intel-ctl", "gnr-vidtable", "--live", "--is-nvl", "--cores", "2"},
+            {"r9-intel-ctl", "w790-w890-z790", "--op", "z790-timings-adl"},
+            {"r9-intel-ctl", "w790-w890-z790", "--op", "z790-adl-report"},
+            {"r9-intel-ctl", "w790-w890-z790", "--op", "z790-adl-edit", "--ordinal", "0", "--value", "32", "--apply"}
+        };
+        for (std::size_t i = 0u; i < sprRefused.size(); ++i) {
+            spr.resetOpCounters();
+            const std::string out = runCmd(spr, sprRefused[i], 3);
+            TEST_CHECK(out.find("\"ok\":false") != std::string::npos);
+            TEST_CHECK(out.find("\"error\":-19") != std::string::npos);
+            TEST_CHECK(out.find("\"hardware_accessed\":false") != std::string::npos);
+            TEST_CHECK(spr.totalNonCpuidOps() == 0u);
+        }
+
+        // Exempt offline paths still succeed on SPR-WS with 0 HW ops!
+        spr.resetOpCounters();
+        std::string out = runCmd(spr, {"r9-intel-ctl", "nvl-status", "--lvr-only", "--lvr-raw", "512", "--lvr-idx", "1"}, 0);
+        TEST_CHECK(out.find("\"lvr_target_mv\":1000") != std::string::npos);
+        out = runCmd(spr, {"r9-intel-ctl", "gnr-vidtable", "--core-vids", "1100", "--core-ratios", "52"}, 0);
+        TEST_CHECK(out.find("\"hardware_accessed\":false") != std::string::npos);
+        TEST_CHECK(spr.totalNonCpuidOps() == 0u);
+
+        // W790 host bridge 0x09a2 blocks z790-timings-adl with 0 MMIO reads even if leaf 1 == 0!
+        MockState w790NoLeaf1;
+        w790NoLeaf1.pci0000VidDid = 0x09a28086u;
+        out = runCmd(w790NoLeaf1, {"r9-intel-ctl", "w790-w890-z790", "--op", "z790-timings-adl"}, 3);
+        TEST_CHECK(out.find("\"error\":-19") != std::string::npos);
+        TEST_CHECK(out.find("\"hardware_accessed\":false") != std::string::npos);
+        TEST_CHECK(w790NoLeaf1.memReadCount == 0u);
+
+        // Non-zero OCMB CC blocks z790-adl-report on ADL (06_B7) with -ENODEV
+        MockState adlBadCc;
+        adlBadCc.cpuidLeaf1Eax = 0x000B0671u;
+        adlBadCc.forceOcmbReadHi = 0x01u;
+        out = runCmd(adlBadCc, {"r9-intel-ctl", "w790-w890-z790", "--op", "z790-adl-report"}, 3);
+        TEST_CHECK(out.find("\"error\":-19") != std::string::npos);
+        TEST_CHECK(out.find("\"hardware_accessed\":false") != std::string::npos);
+
+        // GNR-SP (06_AD): gnr-vidtable --live allowed; gnr-vidtable --live --is-nvl refused (-19)
+        MockState gnr;
+        gnr.cpuidLeaf1Eax = 0x000A06D0u;
+        out = runCmd(gnr, {"r9-intel-ctl", "gnr-vidtable", "--live", "--cores", "2"}, 0);
+        TEST_CHECK(out.find("\"hardware_accessed\":true") != std::string::npos);
+        gnr.resetOpCounters();
+        out = runCmd(gnr, {"r9-intel-ctl", "gnr-vidtable", "--live", "--is-nvl", "--cores", "2"}, 3);
+        TEST_CHECK(out.find("\"error\":-19") != std::string::npos);
+        TEST_CHECK(gnr.totalNonCpuidOps() == 0u);
+    }
+
+    // 3. w790-refresh optional 0xc4 (MC_VCCD): Miss -> mc_vccd_present:false + 16 labels + N/A; Hit -> true; BusError -> -EIO
+    {
+        // Miss (NACK 0x84)
+        MockState stMiss;
+        stMiss.simulateEcSmbus = true;
+        stMiss.ecSmbus0xc4Status = 0x84u;
+        std::string out = runCmd(stMiss, {"r9-intel-ctl", "w790-w890-z790", "--op", "w790-refresh"}, 0);
+        TEST_CHECK(out.find("\"mc_vccd_present\":false") != std::string::npos);
+        TEST_CHECK(out.find("\"labels_updated\":16") != std::string::npos);
+        TEST_CHECK(out.find("\"name\":\"MC_VCCD\",\"available\":false,\"value\":0,\"display\":\"N/A\"") != std::string::npos);
+        TEST_CHECK(stMiss.ec0xc4WriteCount == 0u);
+
+        // Hit (0x80)
+        MockState stHit;
+        stHit.simulateEcSmbus = true;
+        stHit.ecSmbus0xc4Status = 0x80u;
+        out = runCmd(stHit, {"r9-intel-ctl", "w790-w890-z790", "--op", "w790-refresh"}, 0);
+        TEST_CHECK(out.find("\"mc_vccd_present\":true") != std::string::npos);
+        TEST_CHECK(out.find("\"labels_updated\":16") != std::string::npos);
+        TEST_CHECK(out.find("\"name\":\"MC_VCCD\",\"available\":true") != std::string::npos);
+
+        // BusError -> fail closed!
+        MockState stErr;
+        stErr.simulateEcSmbus = true;
+        stErr.ecSmbus0xc4BusError = true;
+        out = runCmd(stErr, {"r9-intel-ctl", "w790-w890-z790", "--op", "w790-refresh"}, 3);
+        TEST_CHECK(out.find("\"ok\":false") != std::string::npos);
+        TEST_CHECK(out.find("\"labels_updated\":0") != std::string::npos);
+        TEST_CHECK(stErr.ec0xc4WriteCount == 0u);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1002,6 +1260,7 @@ int main() {
     testProfileSaveAndLoad();
     testW790W890Z790();
     testAmdHostRefusalAndLaunchAuditExempt();
+    testR16SprWsRouteGuardsAndW790OptionalMcVccd();
     std::cout << "r9_d07_cli_test: ALL 13 SUBCOMMANDS & GATES PASSED" << std::endl;
     return 0;
 }

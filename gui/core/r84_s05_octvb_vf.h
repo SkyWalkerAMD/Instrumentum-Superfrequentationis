@@ -25,8 +25,27 @@ enum class S05IntelGen {
     LegacyCml,          // octvb, vfpoints
     AdlRplRkl,          // octvb3, vfpoints
     ArrowLake,          // octvb4 (OCTVB_ARL), vf_points_arl
-    NovaLake            // octvb5 (OCTVB_NVL), vf_points_nvl, dual-tile vfpoints_ring
+    NovaLake,           // octvb5 (OCTVB_NVL), vf_points_nvl, dual-tile vfpoints_ring
+    SprHedt             // SPR-WS / EMR / GNR-SP Xeon HEDT (OCMB 0x01 / domain 0x10)
 };
+
+// Read-only Intel host/generation detection result (CPUID leaf 1 first; 0 PCI ops
+// on known models or unpopulated mocks; single PCI 00:00.0+0x00 fallback only on
+// unrecognized models).
+struct S05HostInfo {
+    bool detected = false;
+    S05IntelGen detectedGen = S05IntelGen::AdlRplRkl;
+    bool isServerHedt = false;
+    bool hasClientHostBridgeCapid0b = true;
+    std::uint32_t cpuidLeaf1Eax = 0u;
+    std::uint8_t cpuFamily = 0u;
+    std::uint8_t cpuModel = 0u;
+    std::uint8_t cpuStepping = 0u;
+    std::uint16_t hostBridgeDid = 0u;
+    std::string platformTag = "unknown";
+};
+
+int s05DetectIntelHost(R8LowLevelBus &bus, S05HostInfo &out);
 
 // ---------------------------------------------------------------------------
 // 1. Bounded OC Mailbox (MSR 0x150), PCode Mailbox (0x607/0x608) & Telemetry
@@ -245,16 +264,43 @@ struct OcGateStatus {
     bool ocOptIn = true;     // Hardcoded true in ELF get_oc_ok() (0x2578d6)
     bool ok = false;         // !ocLock && ocEnable (Safe also checks ocOptIn)
     std::string warningText; // Concat of "OC Lock! ", "OC Dis! ", "OC OptIn Dis! "
+    // Additive R16 server/HEDT OC capability fields:
+    std::string ocEnableSource = "capid0b"; // "capid0b" | "ocmb_0x01" | "msr_194_bins"
+    std::uint32_t ocmbCapsRaw = 0u;         // Raw lo32 from OCMB 0x80000001 (GET_OC_CAPABILITIES)
+    std::uint8_t ocBins = 0u;               // MSR 0x194 bits [19:17] (7 == unlimited)
+    bool capid0bValid = true;               // false on server/HEDT hosts lacking client 00:00.0+0xE8
 };
+
+struct VfPointsReadDiag {
+    std::uint8_t stopOcmbStatus = 0u;
+    int stopPointIndex = -1;
+    bool vfCurveSupported = true;
+    bool hasDomainTargetFallback = false;
+    int domainTargetRatio = 0;
+    bool domainTargetOverrideMode = false;
+    int domainTargetVoltMv = 0;
+    std::uint32_t domainTargetRawLo32 = 0u;
+};
+
+const char *s05OcmbStatusName(std::uint8_t status);
 
 OcGateStatus s05ReadOcGate(R8LowLevelBus &bus, std::uint32_t capid0B,
                            S05ExecutionMode mode = S05ExecutionMode::SafeHardwareWrite);
+
+OcGateStatus s05ReadOcGateAuto(R8LowLevelBus &bus,
+                               bool hasExplicitCapid0B,
+                               std::uint32_t explicitCapid0B,
+                               S05ExecutionMode mode = S05ExecutionMode::SafeHardwareWrite,
+                               const OcmbLimits &limits = OcmbLimits(),
+                               std::uint32_t *capid0BUsedOut = nullptr,
+                               int *pciReadErrorOut = nullptr);
 
 int s05ReadVfPoints(R8LowLevelBus &bus, S05IntelGen gen, int domain, int coreOrTile,
                     bool perCore, const std::vector<std::uint32_t> &nvlCoreIds,
                     std::vector<VfPointEntry> &out,
                     S05ExecutionMode mode = S05ExecutionMode::SafeHardwareWrite,
-                    const OcmbLimits &limits = OcmbLimits());
+                    const OcmbLimits &limits = OcmbLimits(),
+                    VfPointsReadDiag *diag = nullptr);
 
 int s05WriteVfPointOffset(R8LowLevelBus &bus, S05IntelGen gen, int domain, int coreOrTile,
                           bool perCore, int uiRowIndex, int offsetMv,

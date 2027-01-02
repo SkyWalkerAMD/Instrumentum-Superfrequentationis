@@ -106,6 +106,27 @@ int emitOpError(std::ostream &out,
     return r9EmitEnvelope(out, cmd, 3, codeErr, msg, data);
 }
 
+bool checkAmdLiveHostOrEmit(const core::R9LiveTransportBundle &bundle,
+                            std::ostream &out,
+                            const std::string &cmd,
+                            const Fields &baseData,
+                            int &rcOut,
+                            const std::string &subject = std::string()) {
+    std::string cpuVendor;
+    if (core::r9RequireAmdLiveHost(bundle, &cpuVendor) == 0) {
+        rcOut = 0;
+        return true;
+    }
+    const std::string vendorLabel = cpuVendor.empty() ? std::string("non-AMD") : cpuVendor;
+    const std::string desc = subject.empty()
+        ? ("AMD-only command refused on non-AMD host (" + vendorLabel + ")")
+        : (subject + " refused on non-AMD host (" + vendorLabel + ")");
+    Fields data = baseData;
+    data.push_back(std::make_pair(std::string("cpu_vendor"), quote(cpuVendor)));
+    rcOut = emitOpError(out, cmd, -ENODEV, desc, data);
+    return false;
+}
+
 int parseCommandOptions(const std::vector<std::string> &args,
                         const std::vector<std::string> &allowedFlags,
                         const std::vector<std::string> &allowedKeys,
@@ -248,6 +269,14 @@ int runGptMb(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        int amdGuardRc = 0;
+        if (!checkAmdLiveHostOrEmit(bundle, out, cmd, {
+                {"subcommand", quote(sub)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            }, amdGuardRc)) {
+            return amdGuardRc;
+        }
         core::R8GptMbController ctrl(bundle.ec.get(), bundle.ecSmbus.get(),
                                      strixHalo, core::R8PanelPolicy::SafeHardwareWrite);
 
@@ -360,6 +389,14 @@ int runGptMb(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        int amdGuardRc = 0;
+        if (!checkAmdLiveHostOrEmit(bundle, out, cmd, {
+                {"subcommand", quote(sub)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            }, amdGuardRc)) {
+            return amdGuardRc;
+        }
         core::R8GptMbController ctrl(bundle.ec.get(), bundle.ecSmbus.get(),
                                      strixHalo, core::R8PanelPolicy::SafeHardwareWrite);
         const core::R8GptMbApplyResult ar = ctrl.applyVoltages(edits);
@@ -440,6 +477,14 @@ int runGptMb(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        int amdGuardRc = 0;
+        if (!checkAmdLiveHostOrEmit(bundle, out, cmd, {
+                {"subcommand", quote(sub)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            }, amdGuardRc)) {
+            return amdGuardRc;
+        }
         core::R8GptMbController ctrl(bundle.ec.get(), bundle.ecSmbus.get(),
                                      strixHalo, core::R8PanelPolicy::SafeHardwareWrite);
         const core::R8GptMbApplyResult ar = ctrl.applyOcp(edits);
@@ -519,6 +564,14 @@ int runGptMb(const std::vector<std::string> &args,
                 {"offline", boolean(false)},
                 {"hardware_accessed", boolean(false)}
             });
+        }
+        int amdGuardRc = 0;
+        if (!checkAmdLiveHostOrEmit(bundle, out, cmd, {
+                {"subcommand", quote(sub)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            }, amdGuardRc)) {
+            return amdGuardRc;
         }
         core::R8GptMbController ctrl(bundle.ec.get(), bundle.ecSmbus.get(),
                                      strixHalo, core::R8PanelPolicy::SafeHardwareWrite);
@@ -1178,7 +1231,9 @@ bool parseForceEdition(const std::string &text, core::R8ForceSensorEdition &out)
 
 int runMountCompass(const std::vector<std::string> &args,
                     std::ostream &out,
-                    const BackendFactory &factory) {
+                    const BackendFactory &factory,
+                    bool overrideDmiBoard,
+                    const std::string &dmiBoardOverride) {
     const std::string &cmd = args[0];
     if (args.size() < 2u) {
         return emitUsageError(
@@ -1283,6 +1338,23 @@ int runMountCompass(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        if (overrideDmiBoard) {
+            bundle.dmiBoardName = dmiBoardOverride;
+        }
+        if (!bundle.dmiBoardName.empty() &&
+            !core::r8ForceSensorMenuVisible(core::R8ForceSensorEdition::LinuxElfR8,
+                                            bundle.dmiBoardName)) {
+            return emitOpError(
+                out, cmd, -ENODEV,
+                "Mount Compass hardware is not supported on motherboard '" +
+                bundle.dmiBoardName + "' (requires Z990 APEX/EXTREME)",
+                {
+                    {"subcommand", quote(sub)},
+                    {"offline", boolean(false)},
+                    {"hardware_accessed", boolean(false)},
+                    {"baseboard_product", quote(bundle.dmiBoardName)}
+                });
+        }
         if (!bundle.ec || !bundle.clock) {
             return emitOpError(out, cmd, -ENODEV, "Missing EC transport", {
                 {"subcommand", quote(sub)},
@@ -1353,7 +1425,9 @@ bool parseForceLedMode(const std::string &text, int &modeOut) {
 
 int runForceSensor(const std::vector<std::string> &args,
                    std::ostream &out,
-                   const BackendFactory &factory) {
+                   const BackendFactory &factory,
+                   bool overrideDmiBoard,
+                   const std::string &dmiBoardOverride) {
     const std::string &cmd = args[0];
     if (args.size() < 2u) {
         return emitUsageError(
@@ -1467,6 +1541,24 @@ int runForceSensor(const std::vector<std::string> &args,
                 {"offline", boolean(false)},
                 {"hardware_accessed", boolean(false)}
             });
+        }
+        if (overrideDmiBoard) {
+            bundle.dmiBoardName = dmiBoardOverride;
+        }
+        if (!bundle.dmiBoardName.empty() &&
+            !core::r8ForceSensorMenuVisible(edition, bundle.dmiBoardName)) {
+            return emitOpError(
+                out, cmd, -ENODEV,
+                "Force Sensor hardware is not supported on motherboard '" +
+                bundle.dmiBoardName + "' for edition '" +
+                std::string(forceEditionName(edition)) + "'",
+                {
+                    {"subcommand", quote(sub)},
+                    {"edition", quote(forceEditionName(edition))},
+                    {"offline", boolean(false)},
+                    {"hardware_accessed", boolean(false)},
+                    {"baseboard_product", quote(bundle.dmiBoardName)}
+                });
         }
         core::R8ForceSensorCompatController ctrl(bundle.ec.get(), edition);
         const auto &ledNames = core::r8ForceSensorLegacyLedModeNames();
@@ -1583,6 +1675,24 @@ int runForceSensor(const std::vector<std::string> &args,
                 {"offline", boolean(false)},
                 {"hardware_accessed", boolean(false)}
             });
+        }
+        if (overrideDmiBoard) {
+            bundle.dmiBoardName = dmiBoardOverride;
+        }
+        if (!bundle.dmiBoardName.empty() &&
+            !core::r8ForceSensorMenuVisible(edition, bundle.dmiBoardName)) {
+            return emitOpError(
+                out, cmd, -ENODEV,
+                "Force Sensor hardware is not supported on motherboard '" +
+                bundle.dmiBoardName + "' for edition '" +
+                std::string(forceEditionName(edition)) + "'",
+                {
+                    {"subcommand", quote(sub)},
+                    {"edition", quote(forceEditionName(edition))},
+                    {"offline", boolean(false)},
+                    {"hardware_accessed", boolean(false)},
+                    {"baseboard_product", quote(bundle.dmiBoardName)}
+                });
         }
         core::R8ForceSensorCompatController ctrl(bundle.ec.get(), edition);
         const int rc = ctrl.writeLedMode(mode);
@@ -1870,6 +1980,7 @@ int runDramRgb(const std::vector<std::string> &args,
         return emitUsageError(out, cmd, err);
     }
     const bool explicitSmbusIoBase = opts.hasValue("--smbus-io-base");
+    const bool explicitSmbusBase = explicitSmbusIoBase || opts.hasValue("--smbus-mmio-base");
     if (explicitSmbusIoBase &&
         (busKind == DramRgbBusKind::Auto ||
          busKind == DramRgbBusKind::Amd ||
@@ -2043,10 +2154,27 @@ int runDramRgb(const std::vector<std::string> &args,
                     });
                 }
             } else {
+                if (!explicitSmbusBase) {
+                    (void)core::ensureMbSmb(bundle);
+                }
                 rawBus = bundle.mbSmb.get();
                 resolvedBus = "mbsmb";
             }
         } else if (busKind == DramRgbBusKind::Amd || busKind == DramRgbBusKind::AmdFchSmb) {
+            int amdGuardRc = 0;
+            if (!checkAmdLiveHostOrEmit(
+                    bundle, out, cmd,
+                    {
+                        {"subcommand", quote(sub)},
+                        {"bus", quote(dramRgbBusName(busKind))},
+                        {"requested_bus", quote(dramRgbBusName(busKind))},
+                        {"offline", boolean(false)},
+                        {"hardware_accessed", boolean(false)}
+                    },
+                    amdGuardRc,
+                    "AMD-only DRAM RGB bus '" + std::string(dramRgbBusName(busKind)) + "'")) {
+                return amdGuardRc;
+            }
             std::string amdErr;
             const int amdRc = resolveAmdDramBus(busKind == DramRgbBusKind::Amd, amdErr);
             if (amdRc != 0) {
@@ -2059,6 +2187,9 @@ int runDramRgb(const std::vector<std::string> &args,
                 });
             }
         } else if (busKind == DramRgbBusKind::MbSmb) {
+            if (!explicitSmbusBase) {
+                (void)core::ensureMbSmb(bundle);
+            }
             rawBus = bundle.mbSmb.get();
             resolvedBus = "mbsmb";
         } else if (busKind == DramRgbBusKind::EcSmb) {
@@ -2295,6 +2426,14 @@ int runAm5Tuners(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        int amdGuardRc = 0;
+        if (!checkAmdLiveHostOrEmit(bundle, out, cmd, {
+                {"subcommand", quote(sub)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            }, amdGuardRc)) {
+            return amdGuardRc;
+        }
         core::R8Am5TunersController ctrl(bundle.ec.get(), bundle.clock.get());
         const core::R8Am5TunersOpResult op = ctrl.refresh();
         const Fields data = {
@@ -2436,6 +2575,14 @@ int runAm5Tuners(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        int amdGuardRc = 0;
+        if (!checkAmdLiveHostOrEmit(bundle, out, cmd, {
+                {"subcommand", quote(sub)},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            }, amdGuardRc)) {
+            return amdGuardRc;
+        }
         core::R8Am5TunersController ctrl(bundle.ec.get(), bundle.clock.get());
         core::R8Am5TunersState desired;
         if (!hasFullValues || !hasFullFlags) {
@@ -2548,6 +2695,16 @@ int runTr5Vrm(const core::R8Am5VrmInstanceConfig &vrmCfg,
                 {"offline", boolean(false)},
                 {"hardware_accessed", boolean(false)}
             });
+        }
+        int amdGuardRc = 0;
+        if (!checkAmdLiveHostOrEmit(bundle, out, cmd, {
+                {"subcommand", quote(sub)},
+                {"title", quote(vrmCfg.title)},
+                {"address", quote(formatByteHex2(vrmCfg.address))},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            }, amdGuardRc)) {
+            return amdGuardRc;
         }
         core::R8Am5VrmController ctrl(bundle.ec.get(), bundle.clock.get(), vrmCfg);
         const core::R8Am5VrmOpResult op = (sub == "init") ? ctrl.initialize() : ctrl.refresh();
@@ -2680,6 +2837,16 @@ int runTr5Vrm(const core::R8Am5VrmInstanceConfig &vrmCfg,
                 {"hardware_accessed", boolean(false)}
             });
         }
+        int amdGuardRc = 0;
+        if (!checkAmdLiveHostOrEmit(bundle, out, cmd, {
+                {"subcommand", quote(sub)},
+                {"title", quote(vrmCfg.title)},
+                {"address", quote(formatByteHex2(vrmCfg.address))},
+                {"offline", boolean(false)},
+                {"hardware_accessed", boolean(false)}
+            }, amdGuardRc)) {
+            return amdGuardRc;
+        }
         core::R8Am5VrmController ctrl(bundle.ec.get(), bundle.clock.get(), vrmCfg);
         const core::R8Am5VrmOpResult initOp = ctrl.initialize();
         if (initOp.error != 0) {
@@ -2748,9 +2915,11 @@ bool isR9D01Command(const std::string &name) {
            name == "r9-tr5-vrm1";
 }
 
-int runR9D01Command(const std::vector<std::string> &args,
-                    std::ostream &out,
-                    const BackendFactory &factory) {
+int runR9D01CommandWithDmiBoard(const std::vector<std::string> &args,
+                                std::ostream &out,
+                                const BackendFactory &factory,
+                                bool overrideDmiBoard,
+                                const std::string &dmiBoardOverride) {
     if (args.empty()) {
         return emitUsageError(out, std::string(), "Missing R9 D01 command name");
     }
@@ -2758,13 +2927,23 @@ int runR9D01Command(const std::vector<std::string> &args,
     if (cmd == "r9-gpt-mb") return runGptMb(args, out, factory);
     if (cmd == "r9-nvl-mb3-i2c") return runNvlMb3(3, args, out, factory);
     if (cmd == "r9-nvl-mb3-ecsmb") return runNvlMb3(0, args, out, factory);
-    if (cmd == "r9-mount-compass") return runMountCompass(args, out, factory);
-    if (cmd == "r9-force-sensor") return runForceSensor(args, out, factory);
+    if (cmd == "r9-mount-compass") {
+        return runMountCompass(args, out, factory, overrideDmiBoard, dmiBoardOverride);
+    }
+    if (cmd == "r9-force-sensor") {
+        return runForceSensor(args, out, factory, overrideDmiBoard, dmiBoardOverride);
+    }
     if (cmd == "r9-dram-rgb") return runDramRgb(args, out, factory);
     if (cmd == "r9-am5-tuners") return runAm5Tuners(args, out, factory);
     if (cmd == "r9-tr5-vrm0") return runTr5Vrm(core::r8Am5VrmVCore0Config(), args, out, factory);
     if (cmd == "r9-tr5-vrm1") return runTr5Vrm(core::r8Am5VrmVCore1Config(), args, out, factory);
     return emitUsageError(out, cmd, "Unknown R9 D01 command: " + cmd);
+}
+
+int runR9D01Command(const std::vector<std::string> &args,
+                    std::ostream &out,
+                    const BackendFactory &factory) {
+    return runR9D01CommandWithDmiBoard(args, out, factory, false, std::string());
 }
 
 const char *r9D01HelpAppendix() {

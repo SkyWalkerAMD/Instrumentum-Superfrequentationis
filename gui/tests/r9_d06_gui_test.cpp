@@ -66,6 +66,7 @@ public:
     std::uint32_t smnDefaultArg = 0x1234u;
     int readOps = 0;
     int writeOps = 0;
+    int cpuidCalls = 0;
     int msrWriteOps = 0;
     int pciWriteOps = 0;
     int memWriteOps = 0;
@@ -255,6 +256,7 @@ public:
         return 0;
     }
     CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) override {
+        ++cpuidCalls;
         if (cpuidFn) return cpuidFn(cpu, leaf, subleaf);
         return CpuIdReply();
     }
@@ -1443,6 +1445,253 @@ private slots:
             QCOMPARE(panel.platformContext().logicalCpus, 32u);
             QCOMPARE(panel.platformContext().physicalCores, 16u);
             QCOMPARE(panel.platformContext().ccxCount, 2u);
+        }
+    }
+
+    void r16AmdOnlyEnodevGuardsAndIntelCcxZero() {
+        auto makeVendorLeaf0 = [](const char vendor[12]) -> CpuIdReply {
+            CpuIdReply r;
+            r.words[0] = 0x16u;
+            auto pack4 = [](const char *p) -> std::uint32_t {
+                return static_cast<std::uint32_t>(static_cast<unsigned char>(p[0])) |
+                       (static_cast<std::uint32_t>(static_cast<unsigned char>(p[1])) << 8) |
+                       (static_cast<std::uint32_t>(static_cast<unsigned char>(p[2])) << 16) |
+                       (static_cast<std::uint32_t>(static_cast<unsigned char>(p[3])) << 24);
+            };
+            r.words[1] = pack4(vendor + 0);
+            r.words[3] = pack4(vendor + 4);
+            r.words[2] = pack4(vendor + 8);
+            return r;
+        };
+
+        // --- 1. Intel 26C host: ZERO ctor I/O, detectCcxCountSpin range [0,16] init 2, probe sets ccx_count == 0 ---
+        {
+            TestHarness h;
+            h.bus->pci[MockGuiLowLevelBus::pciKey(0u, 0u, 0u, 0x00u)] = 0x34518086u; // Intel host bridge
+            const CpuIdReply intelLeaf0 = makeVendorLeaf0("GenuineIntel");
+            h.bus->cpuidFn = [intelLeaf0](unsigned, std::uint32_t leaf, std::uint32_t) -> CpuIdReply {
+                if (leaf == 0x00000000u) return intelLeaf0;
+                if (leaf == 0x00000001u) {
+                    CpuIdReply r;
+                    r.words[0] = 0x000806f8u;
+                    return r;
+                }
+                return CpuIdReply();
+            };
+
+            QTemporaryDir sysCpuDir;
+            QVERIFY(sysCpuDir.isValid());
+            {
+                QFile fOnline(sysCpuDir.filePath(QStringLiteral("online")));
+                QVERIFY(fOnline.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                fOnline.write("0-51\n");
+                fOnline.close();
+                for (int cpu = 0; cpu < 52; ++cpu) {
+                    const QString topoDir = sysCpuDir.filePath(QStringLiteral("cpu%1/topology").arg(cpu));
+                    QVERIFY(QDir().mkpath(topoDir));
+                    QFile fPkg(topoDir + QStringLiteral("/physical_package_id"));
+                    QVERIFY(fPkg.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                    fPkg.write("0\n");
+                    QFile fCore(topoDir + QStringLiteral("/core_id"));
+                    QVERIFY(fCore.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                    fCore.write(QByteArray::number(cpu % 26) + "\n");
+                }
+            }
+
+            R9D06AmdOcPanel panel(h.ctx);
+            panel.setSmuTransport(h.smu);
+
+            // ZERO constructor I/O (not even cpuid!)
+            QCOMPARE(h.bus->cpuidCalls, 0);
+            QCOMPARE(h.bus->readOps, 0);
+            QCOMPARE(h.bus->writeOps, 0);
+            QCOMPARE(h.ec->readOps, 0);
+            QCOMPARE(h.ec->writeOps, 0);
+            QCOMPARE(h.smb0->readOps, 0);
+            QCOMPARE(h.smb0->writeOps, 0);
+            QCOMPARE(h.smb1->readOps, 0);
+            QCOMPARE(h.smb1->writeOps, 0);
+            QCOMPARE(h.smu->totalWrites, 0);
+
+            auto *ccxSpin = panel.findChild<QSpinBox *>(QStringLiteral("r9D06DetectCcxCountSpin"));
+            QVERIFY(ccxSpin != nullptr);
+            QCOMPARE(ccxSpin->minimum(), 0);
+            QCOMPARE(ccxSpin->maximum(), 16);
+            QCOMPARE(ccxSpin->value(), 2);
+
+            // probePlatformLive is EXEMPT and sets ccxCount == 0 on 26C Intel (not 7!)
+            panel.setLinuxSysCpuRoot(sysCpuDir.path());
+            QVERIFY(panel.probePlatformLive());
+            QCOMPARE(panel.platformContext().isAmd, false);
+            QCOMPARE(panel.platformContext().logicalCpus, 52u);
+            QCOMPARE(panel.platformContext().physicalCores, 26u);
+            QCOMPARE(panel.platformContext().ccxCount, 0u);
+            QCOMPARE(ccxSpin->value(), 0);
+
+            // Cancelled write confirmation runs BEFORE r9RequireAmdLiveHost -> 0 CPUID & 0 bus ops!
+            panel.setConfirmHook([](const QString &, const QString &) { return false; });
+            const int cpuidBeforeCancel = h.bus->cpuidCalls;
+            const int busReadBeforeCancel = h.bus->readOps;
+            const int busWriteBeforeCancel = h.bus->writeOps;
+            QVERIFY(!panel.applyCpuFuncLimits());
+            QCOMPARE(panel.lastError(), -ECANCELED);
+            QVERIFY(!panel.applyCpuFuncPerfBias());
+            QCOMPARE(panel.lastError(), -ECANCELED);
+            QVERIFY(!panel.writePercoreCppcLive());
+            QCOMPARE(panel.lastError(), -ECANCELED);
+            QVERIFY(!panel.applyTr5FirstLive());
+            QCOMPARE(panel.lastError(), -ECANCELED);
+            QVERIFY(!panel.applyRwEcramWriteLive());
+            QCOMPARE(panel.lastError(), -ECANCELED);
+            QCOMPARE(h.bus->cpuidCalls, cpuidBeforeCancel);
+            QCOMPARE(h.bus->readOps, busReadBeforeCancel);
+            QCOMPARE(h.bus->writeOps, busWriteBeforeCancel);
+            QCOMPARE(h.smu->totalWrites, 0);
+
+            // --- 2. Confirmed writes & live reads: ALL 32 live slots refused with -ENODEV & 0 HW ops ---
+            panel.setConfirmHook([](const QString &, const QString &) { return true; });
+            // Ensure valid non-empty inputs for slots that validate inputs before confirmWrite
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06Tr5_lineEdit"))->setText(QStringLiteral("1200"));
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06Tr5_lineEdit_8"))->setText(QStringLiteral("4"));
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06Tr5BclkClk1Edit"))->setText(QStringLiteral("101.0"));
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06Tr5EcramOffEdit"))->setText(QStringLiteral("0x21"));
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06Tr5EcramValEdit"))->setText(QStringLiteral("0x3c"));
+            panel.findChild<QLineEdit *>(QStringLiteral("r9D06Tr5EcramBankEdit"))->setText(QStringLiteral("0x02"));
+            panel.findChild<QSpinBox *>(QStringLiteral("r9D06StretchLiveIntervalSpin"))->setValue(0);
+
+            const int rBefore = h.bus->readOps;
+            const int wBefore = h.bus->writeOps;
+
+            auto assertRefused = [&](bool ok) {
+                QVERIFY(!ok);
+                QCOMPARE(panel.lastError(), -ENODEV);
+                QVERIFY(panel.statusText().contains(QStringLiteral("-ENODEV")));
+                QVERIFY(panel.statusText().contains(QStringLiteral("GenuineIntel")));
+            };
+
+            assertRefused(panel.readStrixHaloPmLive());          // 1
+            assertRefused(panel.applyCpuFuncLimits());           // 2
+            assertRefused(panel.applyCpuFuncOcEnable3());        // 3
+            assertRefused(panel.readCpuFuncImaxWarn());          // 4
+            assertRefused(panel.applyCpuFuncTdcThm());           // 5
+            assertRefused(panel.applyCpuFuncCurveOpt());         // 6
+            assertRefused(panel.applyCpuFuncFmax());             // 7
+            assertRefused(panel.toggleCpuFuncDynamicMem());      // 8
+            assertRefused(panel.applyCpuFuncOneCoreValid());     // 9
+            assertRefused(panel.sendCpuFuncSmnMailbox());        // 10
+            assertRefused(panel.triggerCpuFuncHotkey());         // 11
+            assertRefused(panel.applyCpuFuncPerfBias());         // 12
+            assertRefused(panel.applyCpuFuncSkewRatios());       // 13
+            assertRefused(panel.applyCpuFuncCcxProfile());       // 14
+            assertRefused(panel.readCpuFuncFchBclk());           // 15
+            assertRefused(panel.applyCpuFuncFchBclk());          // 16
+            assertRefused(panel.applyCpuFuncPState());           // 17
+            assertRefused(panel.applyCpuFuncSmuio());            // 18
+            panel.findChild<QCheckBox *>(QStringLiteral("r9D06CfSmbWriteCheck"))->setChecked(false);
+            assertRefused(panel.runCpuFuncSmbusOp());            // 19 (read)
+            panel.findChild<QCheckBox *>(QStringLiteral("r9D06CfSmbWriteCheck"))->setChecked(true);
+            assertRefused(panel.runCpuFuncSmbusOp());            // 19 (write)
+            assertRefused(panel.applyCpuFuncAsusDram());         // 20
+            assertRefused(panel.readPercoreCppcLive());          // 21
+            assertRefused(panel.writePercoreCppcLive());         // 22
+            panel.startClkStretch();
+            QCOMPARE(panel.clkStretchDetector().state(), ClkStretchDetector::State::Sampling);
+            assertRefused(panel.sampleClkStretchLive());         // 23
+            QCOMPARE(panel.clkStretchDetector().state(), ClkStretchDetector::State::Stopped);
+            assertRefused(panel.stepSlipGovernorLive());         // 24
+            assertRefused(panel.evaluateByCoreLive());           // 25
+            assertRefused(panel.stepXfrTempGuardLive());         // 26
+            // 27: closeXfrSimAction allowed offline when ocEnabled==false, refused when ocEnabled==true
+            QVERIFY(!panel.xfrSimState().ocEnabled);
+            QVERIFY(panel.closeXfrSimAction());
+            QCOMPARE(panel.lastError(), 0);
+            assertRefused(panel.sampleAmdVfMsrLive());           // 28
+            assertRefused(panel.applyTr5FirstLive());            // 29
+            assertRefused(panel.applyTr5SecondLive());           // 30
+            assertRefused(panel.applyTr5BclkLive());             // 31
+            assertRefused(panel.applyRwEcramWriteLive());        // 32
+
+            // Literally ZERO non-CPUID hardware ops across all 32 live slots!
+            QCOMPARE(h.bus->readOps, rBefore);
+            QCOMPARE(h.bus->writeOps, wBefore);
+            QCOMPARE(h.ec->readOps, 0);
+            QCOMPARE(h.ec->writeOps, 0);
+            QCOMPARE(h.smb0->readOps, 0);
+            QCOMPARE(h.smb0->writeOps, 0);
+            QCOMPARE(h.smb1->readOps, 0);
+            QCOMPARE(h.smb1->writeOps, 0);
+            QCOMPARE(h.smu->totalWrites, 0);
+
+            // --- 3. Exempt offline slots stay allowed on GenuineIntel ---
+            panel.auditLaunchSlots();
+            QCOMPARE(panel.lastError(), 0);
+            panel.previewCpuFuncPerfBias();
+            QCOMPARE(panel.lastError(), 0);
+            panel.findChild<QSpinBox *>(QStringLiteral("r9D06CfFlushX3dWordsSpin"))->setValue(1024);
+            QVERIFY(panel.flushCpuFuncX3dCache());
+            QCOMPARE(panel.lastError(), 0);
+            QVERIFY(panel.decodePercoreCppcOffline());
+            QVERIFY(panel.decodeAndPlotAmdVfMsrOffline());
+            panel.evaluateXfrModelsOffline();
+            QCOMPARE(panel.lastError(), 0);
+            panel.loadSyntheticGraniteZeroTable();
+            QCOMPARE(panel.lastError(), 0);
+            panel.showMbec1405Boundaries();
+            QCOMPARE(panel.lastError(), 0);
+        }
+
+        // --- 4. HygonGenuine host is ALLOWED for live GUI slots ---
+        {
+            TestHarness h;
+            const CpuIdReply hygonLeaf0 = makeVendorLeaf0("HygonGenuine");
+            h.bus->cpuidFn = [hygonLeaf0](unsigned, std::uint32_t leaf, std::uint32_t) -> CpuIdReply {
+                if (leaf == 0x00000000u) return hygonLeaf0;
+                if (leaf == 0x00000001u) {
+                    CpuIdReply r;
+                    r.words[0] = 0x00900f00u;
+                    return r;
+                }
+                return CpuIdReply();
+            };
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc0010064u)] = (8u << 8) | 0xa0u; // 4000 MHz
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc00102b3u)] = (166u << 8) | 166u;
+            h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc0010293u)] = (0x40u << 14) | (8u << 8) | 0xa0u;
+
+            R9D06AmdOcPanel panel(h.ctx);
+            panel.setSmuTransport(h.smu);
+            panel.setConfirmHook([](const QString &, const QString &) { return true; });
+
+            QVERIFY(panel.readStrixHaloPmLive());
+            QCOMPARE(panel.lastError(), 0);
+            QVERIFY(panel.readPercoreCppcLive());
+            QCOMPARE(panel.lastError(), 0);
+            QVERIFY(panel.sampleAmdVfMsrLive());
+            QCOMPARE(panel.lastError(), 0);
+            QVERIFY(panel.applyCpuFuncLimits());
+            QCOMPARE(panel.lastError(), 0);
+            QVERIFY(h.smu->totalWrites > 0);
+
+            // Also verify closeXfrSimAction() when ocEnabled==true: enable on Hygon, then refuse on Intel!
+            panel.findChild<QDoubleSpinBox *>(QStringLiteral("r9D06XfrTempSpin"))->setValue(75.0);
+            QVERIFY(panel.stepXfrTempGuardLive());
+            QVERIFY(panel.xfrSimState().ocEnabled);
+            const CpuIdReply intelLeaf0 = makeVendorLeaf0("GenuineIntel");
+            h.bus->cpuidFn = [intelLeaf0](unsigned, std::uint32_t leaf, std::uint32_t) -> CpuIdReply {
+                return (leaf == 0x00000000u) ? intelLeaf0 : CpuIdReply();
+            };
+            const int smuWritesBeforeClose = h.smu->totalWrites;
+            const int cpuidBeforeCloseCancel = h.bus->cpuidCalls;
+            panel.setConfirmHook([](const QString &, const QString &) { return false; });
+            QVERIFY(!panel.closeXfrSimAction());
+            QCOMPARE(panel.lastError(), -ECANCELED);
+            QCOMPARE(h.bus->cpuidCalls, cpuidBeforeCloseCancel);
+            QCOMPARE(h.smu->totalWrites, smuWritesBeforeClose);
+            panel.setConfirmHook([](const QString &, const QString &) { return true; });
+            QVERIFY(!panel.closeXfrSimAction());
+            QCOMPARE(panel.lastError(), -ENODEV);
+            QVERIFY(panel.statusText().contains(QStringLiteral("-ENODEV")));
+            QVERIFY(panel.statusText().contains(QStringLiteral("GenuineIntel")));
+            QCOMPARE(h.smu->totalWrites, smuWritesBeforeClose);
         }
     }
 };

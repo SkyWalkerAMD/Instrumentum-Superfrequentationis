@@ -3,6 +3,7 @@
 #include "board_panel_registry.h"
 #include "bounded_json.h"
 #include "r84_s01_rw_debug.h"
+#include "r8_route_actions.h"
 
 #ifdef NDEBUG
 #undef NDEBUG
@@ -311,6 +312,25 @@ public:
         return r;
     }
     R8Clock &clock() override { return clk; }
+};
+
+class MockPciSysfsTransport final : public R8SysfsTransport {
+public:
+    std::vector<MockPciSysfsDevice> devices;
+    int listErr = 0;
+    unsigned listCalls = 0u;
+
+    int listPciDevices(std::vector<MockPciSysfsDevice> &out) override {
+        ++listCalls;
+        out.clear();
+        if (listErr != 0) return listErr;
+        out = devices;
+        return 0;
+    }
+
+    int writeSysfs(const std::string &, const std::string &) override {
+        return -EPERM;
+    }
 };
 
 class MockEcTransport final : public R8EcTransport {
@@ -1125,6 +1145,132 @@ void testRwBiosMb() {
     assert(repBlind.legacyBlindSleepBusyWitnessed);
     assert(repBlind.displayedCompletionCode == 0x37u); // Echoed cmd byte!
     assert(repBlind.responseData == 0x57A1E000u);      // Stale data leaked!
+
+    // ---- Branch C: SPR PCU CR1 PCI (8086:3259, 0x90 interface / 0x8C data) ----
+    assert(R84RwBiosMbController::kSprPcuCr1Vendor == 0x8086u);
+    assert(R84RwBiosMbController::kSprPcuCr1Device == 0x3259u);
+    assert(R84RwBiosMbController::kSprBiosMbData == 0x8Cu);
+    assert(R84RwBiosMbController::kSprBiosMbInterface == 0x90u);
+
+    // C1. Discovery via pciSysfs on non-hardcoded bus 0x7F (zero PCI config scan!)
+    {
+        MockLowLevelBus sprBus;
+        MockPciSysfsTransport sysfs;
+        sysfs.devices.push_back(MockPciSysfsDevice("0000:00:00.0", "0x8086", "0x09a2"));
+        sysfs.devices.push_back(MockPciSysfsDevice("0000:7e:1e.1", "0x8086", "0x3259", true, true, false)); // unreadable
+        sysfs.devices.push_back(MockPciSysfsDevice("0000:7f:1e.1", "0x8086", "0x3259"));
+
+        unsigned dBus = 0u, dDev = 0u, dFn = 0u;
+        const int rc = R84RwBiosMbController::discoverSprPcuCr1(sprBus, &sysfs, dBus, dDev, dFn);
+        assert(rc == 0);
+        assert(dBus == 0x7Fu && dDev == 30u && dFn == 1u);
+        assert(sysfs.listCalls == 1u);
+        assert(sprBus.pciLog.empty());
+    }
+
+    // C2. Discovery fallback via PCI config scan (bus 0xFF priority hit + non-priority bus 0x1E + -ENODEV)
+    {
+        MockLowLevelBus sprBus;
+        sprBus.pciRegs[MockLowLevelBus::pciKey(0xFFu, 30u, 1u, 0x00u)] = 0x32598086u;
+        unsigned dBus = 0u, dDev = 0u, dFn = 0u;
+        assert(R84RwBiosMbController::discoverSprPcuCr1(sprBus, nullptr, dBus, dDev, dFn) == 0);
+        assert(dBus == 0xFFu && dDev == 30u && dFn == 1u);
+        assert(sprBus.pciLog.size() == 1u); // Priority bus 0xFF matched on first probe!
+
+        // Fallback when pciSysfs has no 8086:3259 and device sits on non-priority bus 0x1E
+        MockLowLevelBus scanBus;
+        MockPciSysfsTransport emptySysfs;
+        emptySysfs.devices.push_back(MockPciSysfsDevice("0000:00:00.0", "0x8086", "0x09a2"));
+        scanBus.pciRegs[MockLowLevelBus::pciKey(0x1Eu, 30u, 1u, 0x00u)] = 0x32598086u;
+        assert(R84RwBiosMbController::discoverSprPcuCr1(scanBus, &emptySysfs, dBus, dDev, dFn) == 0);
+        assert(dBus == 0x1Eu && dDev == 30u && dFn == 1u);
+        assert(emptySysfs.listCalls == 1u);
+
+        // Absent everywhere -> -ENODEV
+        MockLowLevelBus absentBus;
+        assert(R84RwBiosMbController::discoverSprPcuCr1(absentBus, &emptySysfs, dBus, dDev, dFn) == -ENODEV);
+        assert(R84RwBiosMbController::discoverSprPcuCr1(absentBus, nullptr, dBus, dDev, dFn) == -ENODEV);
+    }
+
+    // C3. SPR PCU CR1 PCI read / write / RUN_BUSY polling / timeout / clean FaithfulElfReplay
+    {
+        MockLowLevelBus sprBus;
+        const std::uint64_t kSprIface = MockLowLevelBus::pciKey(0x7Fu, 30u, 1u, 0x90u);
+        const std::uint64_t kSprData  = MockLowLevelBus::pciKey(0x7Fu, 30u, 1u, 0x8Cu);
+
+        R84RwBiosMbConfig sprCfg;
+        sprCfg.transport = R84BiosMbTransport::SprPcuCr1Pci;
+        sprCfg.mode = R84S01Mode::SafeHardwareWrite;
+        sprCfg.punitBus = 0x7Fu;
+        sprCfg.punitDevice = 30u;
+        sprCfg.punitFunction = 1u;
+        sprCfg.maxGnrBusyPolls = 8u;
+        sprCfg.pollDelayUs = 10u;
+        R84RwBiosMbController sprCtl(sprBus, sprCfg);
+
+        sprBus.pciReadSeq[kSprIface] = {0x80000001u, 0x80000001u, 0x00000000u};
+        sprBus.pciRegs[kSprData] = 0x11223344u;
+        const R84RwBiosMbResult sprRd = sprCtl.read("01", "02", "03");
+        assert(sprRd.status.error == 0);
+        assert(sprRd.transport == R84BiosMbTransport::SprPcuCr1Pci);
+        assert(sprRd.busyPolls == 3u && sprRd.elapsedDelayUs == 20u);
+        assert(sprRd.encodedInterface == 0x80030201u);
+        assert(sprRd.rawCompletionCode == 0x00u && sprRd.displayedCompletionCode == 0x00u);
+        assert(sprRd.completionLabel == "Completion Code 0x0: SUCCESS");
+        assert(sprRd.responseData == 0x11223344u && sprRd.dataHex == "11223344");
+        assert(!sprRd.legacyBoolInversionWitnessed);
+
+        // Verify exact 0x90 interface write and 0x8C data read on bus 0x7F
+        bool sawIfaceWr = false, sawDataRd = false;
+        for (std::size_t i = 0; i < sprBus.pciLog.size(); ++i) {
+            const PciLogEntry &e = sprBus.pciLog[i];
+            assert(e.bus == 0x7Fu && e.dev == 30u && e.fn == 1u);
+            assert(e.off == 0x90u || e.off == 0x8Cu);
+            if (e.write && e.off == 0x90u && e.value == 0x80030201u) sawIfaceWr = true;
+            if (!e.write && e.off == 0x8Cu) sawDataRd = true;
+        }
+        assert(sawIfaceWr && sawDataRd);
+
+        // SPR Write: writes 0x8C DATA first, then 0x90 INTERFACE, returns LOCKED (0x06) cleanly
+        sprBus.pciLog.clear();
+        sprBus.pciReadSeq.clear();
+        sprBus.pciReadSeqIdx.clear();
+        sprBus.pciReadSeq[kSprIface] = {0x00000006u};
+        const R84RwBiosMbResult sprWr = sprCtl.write("37", "01", "00", "A5A55A5A");
+        assert(sprWr.status.error == 0);
+        assert(sprWr.displayedCompletionCode == 0x06u);
+        assert(sprWr.completionLabel == "Completion Code 0x6: LOCKED");
+        assert(!sprWr.legacyBoolInversionWitnessed);
+        assert(sprBus.pciLog.size() >= 3u);
+        assert(sprBus.pciLog[0].write && sprBus.pciLog[0].off == 0x8Cu && sprBus.pciLog[0].value == 0xA5A55A5Au);
+        assert(sprBus.pciLog[1].write && sprBus.pciLog[1].off == 0x90u && sprBus.pciLog[1].value == 0x80000137u);
+
+        // SPR stuck RUN_BUSY -> -ETIMEDOUT and ZERO stale 0x8C data reads!
+        sprBus.pciLog.clear();
+        sprBus.pciReadSeq.clear();
+        sprBus.pciReadSeqIdx.clear();
+        sprBus.pciReadSeq[kSprIface] = {0x80000001u};
+        const R84RwBiosMbResult sprTo = sprCtl.read("01", "00", "00");
+        assert(sprTo.status.error == -ETIMEDOUT && sprTo.busyPolls == 8u);
+        assert(sprTo.completionLabel == "Completion Code 0x2: TIMEOUT");
+        for (std::size_t i = 0; i < sprBus.pciLog.size(); ++i) {
+            assert(sprBus.pciLog[i].off != 0x8Cu);
+        }
+
+        // SPR NEVER triggers GNR-SP bool-inversion even under FaithfulElfReplay!
+        sprCfg.mode = R84S01Mode::FaithfulElfReplay;
+        R84RwBiosMbController sprReplay(sprBus, sprCfg);
+        sprBus.pciReadSeq.clear();
+        sprBus.pciReadSeqIdx.clear();
+        sprBus.pciReadSeq[kSprIface] = {0x00000000u};
+        sprBus.pciRegs[kSprData] = 0xCAFE0011u;
+        const R84RwBiosMbResult sprRepOk = sprReplay.read("01", "00", "00");
+        assert(sprRepOk.status.error == 0);
+        assert(!sprRepOk.legacyBoolInversionWitnessed);
+        assert(sprRepOk.displayedCompletionCode == 0x00u);
+        assert(sprRepOk.completionLabel == "Completion Code 0x0: SUCCESS");
+        assert(sprRepOk.dataHex == "CAFE0011");
+    }
     ++gTestsPassed;
 }
 
@@ -1244,6 +1390,37 @@ void testRegistryActions() {
         assert(rReplay.error == 0);
         assert(rReplay.fields[0].raw == "Completion Code 0x1: ILLEGAL_CMD");
         assert(rReplay.fields[2].raw == "true");
+
+        // SPR PCU CR1 offline capture replay (is_spr: true -> PCI 0x8C/0x90, clean RUN_BUSY, no bool inversion)
+        const BoardPanelResult rSprSafe = runDecode(
+            "r84-s01-rw-biosmb",
+            "{\"is_spr\":true,\"cmd_hex\":\"01\",\"param1_hex\":\"0\",\"param2_hex\":\"0\","
+            "\"completion_code\":0,\"response_data_hex\":\"13572468\"}");
+        assert(rSprSafe.error == 0 && rSprSafe.panel == "rw_biosmb");
+        assert(rSprSafe.fields[0].raw == "Completion Code 0x0: SUCCESS");
+        assert(rSprSafe.fields[1].raw == "13572468");
+        assert(rSprSafe.fields[2].raw == "false");
+
+        const BoardPanelResult rSprReplay = runDecode(
+            "r84-s01-rw-biosmb",
+            "{\"mode\":\"faithful_elf_replay\",\"is_spr\":true,\"cmd_hex\":\"01\","
+            "\"param1_hex\":\"0\",\"param2_hex\":\"0\",\"completion_code\":0,"
+            "\"response_data_hex\":\"AABBCCDD\"}");
+        assert(rSprReplay.error == 0);
+        assert(rSprReplay.fields[0].raw == "Completion Code 0x0: SUCCESS");
+        assert(rSprReplay.fields[1].raw == "AABBCCDD");
+        assert(rSprReplay.fields[2].raw == "false");
+
+        const BoardPanelResult rSprBusy = runDecode(
+            "r84-s01-rw-biosmb",
+            "{\"is_spr\":true,\"cmd_hex\":\"01\",\"param1_hex\":\"0\",\"param2_hex\":\"0\","
+            "\"keep_busy\":true,\"max_busy_polls\":3}");
+        assert(rSprBusy.error == -ETIMEDOUT);
+
+        const BoardPanelResult rConflict = decodeBoardPanelCapture(
+            "{\"schema\":1,\"board\":\"global\",\"action\":\"r84-s01-rw-biosmb\",\"pci_vendor\":32902,"
+            "\"inputs\":{\"is_gnr_sp\":true,\"is_spr\":true,\"cmd_hex\":\"01\"}}");
+        assert(rConflict.error != 0);
     }
 
     // 9. F-05 regression: JSON Number-as-Hex type confusion MUST be rejected across all 5 S01 sites!
@@ -1316,12 +1493,13 @@ void testIntelOnlyAmdGuards() {
             assert(wr.status.error == -ENODEV);
         }
 
-        // BIOSMB MSR 0x607/0x608 + GNR-SP Punit PCIe (read & write)
-        const R84BiosMbTransport transports[2] = {
+        // BIOSMB MSR 0x607/0x608 + GNR-SP Punit PCIe + SPR PCU CR1 PCI (all 3 transports, read & write)
+        const R84BiosMbTransport transports[3] = {
             R84BiosMbTransport::Msr607_608,
-            R84BiosMbTransport::GnrSpPunitPcie
+            R84BiosMbTransport::GnrSpPunitPcie,
+            R84BiosMbTransport::SprPcuCr1Pci
         };
-        for (std::size_t i = 0; i < 2u; ++i) {
+        for (std::size_t i = 0; i < 3u; ++i) {
             R84RwBiosMbConfig bcfg;
             bcfg.transport = transports[i];
             bcfg.mode = R84S01Mode::SafeHardwareWrite;
@@ -1386,6 +1564,18 @@ void testIntelOnlyAmdGuards() {
         R84RwBiosMbController bios(bus);
         const R84RwBiosMbResult brd = bios.read("37", "0", "0");
         assert(brd.status.error == 0 && brd.dataHex == "ABCD0001");
+
+        // GenuineIntel succeeds on SPR PCU CR1 PCI transport too
+        R84RwBiosMbConfig sprCfg;
+        sprCfg.transport = R84BiosMbTransport::SprPcuCr1Pci;
+        sprCfg.punitBus = 0x7Fu;
+        sprCfg.punitDevice = 30u;
+        sprCfg.punitFunction = 1u;
+        bus.pciReadSeq[MockLowLevelBus::pciKey(0x7Fu, 30u, 1u, 0x90u)] = {0x00000000u};
+        bus.pciRegs[MockLowLevelBus::pciKey(0x7Fu, 30u, 1u, 0x8Cu)] = 0x55667788u;
+        R84RwBiosMbController sprBios(bus, sprCfg);
+        const R84RwBiosMbResult sbrd = sprBios.read("01", "0", "0");
+        assert(sbrd.status.error == 0 && sbrd.dataHex == "55667788");
     }
 
     ++gTestsPassed;

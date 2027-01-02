@@ -114,6 +114,10 @@ public:
     std::size_t nvlTurboSetCount = 0u;
     std::size_t nvlTurboCommitSeen = 0u;
     CpuIdReply cpuidLeaf0;
+    CpuIdReply cpuidLeaf1;
+    std::uint32_t ocmbCaps01 = 0u;
+    std::uint8_t ocmbCaps01Status = 0u;
+    std::uint8_t legacyVfMissStatus = 1u;
 
     void setAuthenticAmd() {
         cpuidLeaf0 = CpuIdReply();
@@ -131,11 +135,18 @@ public:
         cpuidLeaf0.words[3] = 0x49656e69u; // "ineI"
     }
 
+    void setIntelSprWs() {
+        setGenuineIntel();
+        cpuidLeaf1 = CpuIdReply();
+        cpuidLeaf1.words[0] = 0x000806F8u; // Family 6 Model 0x8F Stepping 8 (SPR-WS)
+    }
+
     Backend backend(Space) const override { return Backend::Module; }
 
     CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
         ++cpuidCount;
         if (leaf == 0u) return cpuidLeaf0;
+        if (leaf == 1u) return cpuidLeaf1;
         return CpuIdReply();
     }
 
@@ -232,6 +243,11 @@ private:
         lastOcmbStatus = 0u;
         const std::uint8_t op = static_cast<std::uint8_t>(cmdHi & 0xffu);
 
+        if (op == 0x01u) {
+            lastOcmbStatus = ocmbCaps01Status;
+            lastOcmbDataLo = ocmbCaps01;
+            return;
+        }
         if (op == 0x05u) {
             lastOcmbDataLo = ocmbBclkKhz;
             return;
@@ -382,7 +398,7 @@ private:
             const std::uint32_t pt = (cmdHi >> 16) & 0xffu;
             const std::uint32_t dom = (cmdHi >> 8) & 0xffu;
             const auto it = legacyVfPoints.find((cpu << 16) | (dom << 8) | pt);
-            if (it == legacyVfPoints.end()) { lastOcmbStatus = 1u; return; }
+            if (it == legacyVfPoints.end()) { lastOcmbStatus = legacyVfMissStatus; return; }
             lastOcmbDataLo = it->second;
             return;
         }
@@ -1103,6 +1119,107 @@ void testAuthenticAmdEnodevGuards() {
     assert(okTrace.code == 0 && okTrace.json.at("data").at("samples").items[0].at("volt_mv").text == "1200");
 }
 
+// ---------------------------------------------------------------------------
+// Test 7: SPR-WS (06_8F) Auto-Detection, oc-gate OCMB 0x01 & vf-read -ENOTSUP
+// ---------------------------------------------------------------------------
+void testSprWsOcGateAndVfRead() {
+    MockD09Hardware sprHw;
+    sprHw.setIntelSprWs();
+    sprHw.pciHost[0xe8u] = 0u; // Non-client VT-d 00:00.0 (NOT CAPID0_B!)
+    sprHw.msrs[std::make_pair(0u, 0x194u)] = 0x00000000000e0000ULL; // OC_LOCK=0, OC_BINS=7
+    sprHw.msrs[std::make_pair(0u, 0x195u)] = 0ULL;
+    sprHw.ocmbCaps01 = 0x000007a0u; // Ratio OC enabled (bit 8=1), max ratio=0xA0
+    sprHw.legacyVfMissStatus = 0x05u; // OC_NOT_SUPPORTED on per-point VF curve
+    sprHw.legacyVfPoints[(0u << 16) | (0u << 8) | 0u] = 0x00149730u; // 48x, override, 1148 mV
+    sprHw.legacyVfPoints[(0u << 16) | (2u << 8) | 0u] = 0x00149e20u; // 32x, override, 1154 mV
+
+    // 1. Bare oc-gate auto-detects SPR-WS -> uses OCMB 0x01 (ZERO PCI ops!), ok=true
+    {
+        const RunOut g = runCmd(sprHw, {"r9-octvb-vf", "oc-gate"});
+        assert(g.code == 0 && g.factoryCalls == 1u);
+        const Json &d = g.json.at("data");
+        assert(d.at("gen").text == "spr");
+        assert(d.at("gen_auto_detected").text == "true");
+        assert(d.at("platform").text == "spr-ws");
+        assert(d.at("oc_lock").text == "false");
+        assert(d.at("oc_enable").text == "true");
+        assert(d.at("oc_enable_source").text == "ocmb_0x01");
+        assert(d.at("capid0b_valid").text == "false");
+        assert(d.at("oc_bins").text == "7");
+        assert(d.at("ocmb_caps").text == "0x000007a0");
+        assert(d.at("oc_optin").text == "true");
+        assert(d.at("ok").text == "true");
+        assert(d.at("warning_text").text.empty());
+        assert(sprHw.pciOpCount == 0u);
+    }
+
+    // 2. Explicit --gen aliases ("spr", "spr-ws", "hedt") accepted
+    {
+        const RunOut g1 = runCmd(sprHw, {"r9-octvb-vf", "oc-gate", "--gen", "spr"});
+        assert(g1.code == 0 && g1.json.at("data").at("gen").text == "spr" &&
+               g1.json.at("data").at("gen_auto_detected").text == "false");
+        const RunOut g2 = runCmd(sprHw, {"r9-octvb-vf", "oc-gate", "--gen", "spr-ws"});
+        assert(g2.code == 0 && g2.json.at("data").at("gen").text == "spr");
+        const RunOut g3 = runCmd(sprHw, {"r9-octvb-vf", "oc-gate", "--gen", "hedt"});
+        assert(g3.code == 0 && g3.json.at("data").at("gen").text == "spr");
+    }
+
+    // 3. Locked MSR 0x194 = 0x1e0000 -> ok=false, oc_lock=true
+    {
+        sprHw.msrs[std::make_pair(0u, 0x194u)] = 0x00000000001e0000ULL;
+        const RunOut gLock = runCmd(sprHw, {"r9-octvb-vf", "oc-gate"});
+        assert(gLock.code == 0);
+        assert(gLock.json.at("data").at("ok").text == "false");
+        assert(gLock.json.at("data").at("oc_lock").text == "true");
+        sprHw.msrs[std::make_pair(0u, 0x194u)] = 0x00000000000e0000ULL;
+    }
+
+    // 4. OCMB 0x01 = 0x0 -> ok=false, oc_enable=false
+    {
+        sprHw.ocmbCaps01 = 0u;
+        const RunOut gDis = runCmd(sprHw, {"r9-octvb-vf", "oc-gate"});
+        assert(gDis.code == 0);
+        assert(gDis.json.at("data").at("ok").text == "false");
+        assert(gDis.json.at("data").at("oc_enable").text == "false");
+        assert(gDis.json.at("data").at("oc_enable_source").text == "ocmb_0x01");
+        // OCMB 0x01 error -> falls back to msr_194_bins (oc_bins=7 -> ok=true)
+        sprHw.ocmbCaps01Status = 0x1fu;
+        const RunOut gFb = runCmd(sprHw, {"r9-octvb-vf", "oc-gate"});
+        assert(gFb.code == 0);
+        assert(gFb.json.at("data").at("ok").text == "true");
+        assert(gFb.json.at("data").at("oc_enable_source").text == "msr_194_bins");
+        sprHw.ocmbCaps01Status = 0u;
+        sprHw.ocmbCaps01 = 0x000007a0u;
+    }
+
+    // 5. Bare vf-read on SPR-WS -> exit 3 / -ENOTSUP with full diagnostic JSON & domain_target!
+    {
+        const RunOut vf0 = runCmd(sprHw, {"r9-octvb-vf", "vf-read"});
+        assert(vf0.code == 3 && vf0.factoryCalls == 1u);
+        assert(vf0.json.at("ok").text == "false");
+        assert(vf0.json.at("error").text == std::to_string(-ENOTSUP));
+        const Json &d = vf0.json.at("data");
+        assert(d.at("gen").text == "spr");
+        assert(d.at("gen_auto_detected").text == "true");
+        assert(d.at("platform").text == "spr-ws");
+        assert(d.at("points").items.empty());
+        assert(d.at("vf_points_supported").text == "false");
+        assert(d.at("stop_ocmb_status").text == "0x05");
+        assert(d.at("stop_ocmb_status_name").text == "OC_NOT_SUPPORTED");
+        assert(d.at("domain_target").at("ratio").text == "48");
+        assert(d.at("domain_target").at("override_mode").text == "true");
+        assert(d.at("domain_target").at("volt_mv").text == "1148");
+        assert(d.at("domain_target").at("raw_lo32").text == "0x00149730");
+        assert(!d.at("note").text.empty());
+
+        // Domain 2 Ring target fallback
+        const RunOut vf2 = runCmd(sprHw, {"r9-octvb-vf", "vf-read", "--domain", "2"});
+        assert(vf2.code == 3 && vf2.json.at("error").text == std::to_string(-ENOTSUP));
+        assert(vf2.json.at("data").at("domain_target").at("ratio").text == "32");
+        assert(vf2.json.at("data").at("domain_target").at("volt_mv").text == "1154");
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1112,6 +1229,7 @@ int main() {
     testVfAndDieSense();
     testVfCurveTraceAndOcGate();
     testAuthenticAmdEnodevGuards();
-    std::cout << "r9_d09_cli_test: all 9 subcommands, --apply gates, live mock, offline captures & AMD -ENODEV guards passed\n";
+    testSprWsOcGateAndVfRead();
+    std::cout << "r9_d09_cli_test: all 9 subcommands, --apply gates, live mock, offline captures, AMD -ENODEV guards & SPR-WS oc-gate/vf-read passed\n";
     return 0;
 }

@@ -73,11 +73,15 @@ public:
     unsigned pci48ReadCount = 0u;
     unsigned msrWriteCount = 0u;
 
-    // AMD UMC SMN (0xe0/0xe4) simulator & CPUID vendor control
+    // AMD UMC SMN (0xe0/0xe4) simulator & CPUID vendor/leaf-1 control
     bool amdCpuid = false;
+    bool intelCpuid = false;
+    std::uint32_t cpuidLeaf1Eax = 0u;
     std::uint32_t smnIndex = 0u;
     std::map<std::uint32_t, std::uint32_t> smnRegs;
     unsigned smnE4Writes = 0u;
+    unsigned intelEfa0Touches = 0u;
+    unsigned w790Smb0780Touches = 0u;
 
     // Intel PCH SMBus + SPD5118 simulator @ 0xEFA0
     bool simPchSpd = false;
@@ -108,6 +112,8 @@ public:
     int ioRead(std::uint16_t port, int width, std::uint32_t &out) override {
         (void)width;
         ++totalOps;
+        if (port >= 0xEFA0u && port < 0xEFB0u) ++intelEfa0Touches;
+        if (port >= 0x0780u && port < 0x0790u) ++w790Smb0780Touches;
         if (simPchSpd && port >= pchBase && port < pchBase + 0x10u) {
             out = handlePchRead(static_cast<std::uint8_t>(port - pchBase));
             return 0;
@@ -119,6 +125,8 @@ public:
 
     int ioWrite(std::uint16_t port, int width, std::uint32_t value) override {
         ++totalOps;
+        if (port >= 0xEFA0u && port < 0xEFB0u) ++intelEfa0Touches;
+        if (port >= 0x0780u && port < 0x0790u) ++w790Smb0780Touches;
         IoWriteRec rec;
         rec.port = port;
         rec.width = width;
@@ -252,6 +260,13 @@ public:
             r.words[1] = 0x68747541u; // "Auth"
             r.words[3] = 0x69746e65u; // "enti"
             r.words[2] = 0x444d4163u; // "cAMD"
+        } else if (intelCpuid && leaf == 0x00000000u) {
+            r.words[0] = 0x00000020u;
+            r.words[1] = 0x756e6547u; // "Genu"
+            r.words[3] = 0x49656e69u; // "ineI"
+            r.words[2] = 0x6c65746eu; // "ntel"
+        } else if (leaf == 0x00000001u && cpuidLeaf1Eax != 0u) {
+            r.words[0] = cpuidLeaf1Eax;
         }
         return r;
     }
@@ -1645,6 +1660,240 @@ private slots:
         QCOMPARE(panel.lastError(), 0);
         QCOMPARE(ec->readCount, 0u);
         QCOMPARE(ec->writeCount, 0u);
+    }
+
+    void rcdZeroWriteAndEcSmbusRefusal() {
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto mbSmb = std::make_shared<MockSmbus>();
+        auto ecSmb = std::make_shared<MockSmbus>();
+
+        mbSmb->simRcd = true;
+        mbSmb->presentAddrs.insert(0xB0u);
+        mbSmb->rcdAddrs.insert(0xB0u);
+        // Simulate live W790 CPU VRMs at 0xBC/0xBE on EC SMBus Port 1
+        ecSmb->presentAddrs.insert(0xBCu);
+        ecSmb->presentAddrs.insert(0xBEu);
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, mbSmb, ecSmb));
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+
+        // 1. P0 Zero-Write RCD discovery on MB_SMB emits ZERO SMBus writes
+        mbSmb->writeCount = 0u;
+        QVERIFY(panel.discoverRcdLive());
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(mbSmb->writeCount, 0u);
+
+        // 2. Selecting EC_SMBUS (index 2) MUST refuse ALL 7 RCD operations with -ENODEV & 0 EC-SMBus ops
+        auto *trCombo = panel.findChild<QComboBox *>(QStringLiteral("d10TransportCombo"));
+        trCombo->setCurrentIndex(2); // EC_SMBUS
+        ecSmb->probeCount = 0u;
+        ecSmb->readCount = 0u;
+        ecSmb->writeCount = 0u;
+
+        QVERIFY(!panel.discoverRcdLive());
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY(panel.statusText().contains(QStringLiteral("0xBC/0xBE are motherboard VRMs")));
+
+        QVERIFY(!panel.readRcdLive());
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY(!panel.writeRcdLive());
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY(!panel.readRcdDwordLive());
+        QCOMPARE(panel.lastError(), -ENODEV);
+        panel.findChild<QLineEdit *>(QStringLiteral("d10RcdDwordEdit"))->setText(QStringLiteral("11 22 33 44"));
+        QVERIFY(!panel.writeRcdDwordLive());
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY(!panel.executeRcdCommandLive());
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QVERIFY(!panel.pollRcdErrorsLive());
+        QCOMPARE(panel.lastError(), -ENODEV);
+
+        QCOMPARE(ecSmb->probeCount, 0u);
+        QCOMPARE(ecSmb->readCount, 0u);
+        QCOMPARE(ecSmb->writeCount, 0u);
+    }
+
+    void sprWsImcTopologyAndDimmFlexGuard() {
+        auto pciKey = [](unsigned bus, unsigned dev, unsigned fn, std::uint16_t off) -> std::uint64_t {
+            return (static_cast<std::uint64_t>(bus) << 24u) |
+                   (static_cast<std::uint64_t>(dev) << 19u) |
+                   (static_cast<std::uint64_t>(fn) << 16u) | off;
+        };
+
+        auto ll = std::make_shared<MockLowLevel>();
+        auto ec = std::make_shared<MockEc>();
+        auto smb = std::make_shared<MockSmbus>();
+
+        // Live SPR-WS (06_8F) + W790 PCI 00:00.0 (8086:09a2) + fe:00.1 (8086:3251) + bogus 147C sentinel
+        ll->intelCpuid = true;
+        ll->cpuidLeaf1Eax = 0x000806F8u; // Family 6, Model 0x8F (SPR)
+        ll->pci[pciKey(0u, 0u, 0u, 0x00u)] = 0x09A28086u;
+        ll->pci[pciKey(0xFEu, 0u, 1u, 0x00u)] = 0x32518086u;
+        ll->pci[pciKey(0xFEu, 0u, 1u, 0xD0u)] = 0x000001BFu;
+        ll->pci[pciKey(0xFEu, 0u, 1u, 0xD8u)] = 0x805FE280u;
+        ll->pci[pciKey(0xFEu, 0u, 1u, 0xDCu)] = 0x806FE300u;
+        ll->pci[pciKey(0xFEu, 0u, 1u, 0xE0u)] = 0x807FE380u;
+        ll->pci[pciKey(0xFEu, 0u, 1u, 0xE4u)] = 0x808FE400u;
+        ll->mem[0xDFA80000ULL + 0x2080Cu] = 0x00028091u; // MC0 1R
+        ll->mem[0xDFA80000ULL + 0x20EF8u] = 0x00300F0Du; // ECC enabled
+        ll->mem[0xDFB00000ULL + 0x20EF8u] = 0xFFFFFFFFu; // MC1 clock-gated
+        ll->mem[0xDFB80000ULL + 0x2080Cu] = 0x00009190u; // MC2 2R
+        ll->mem[0xDFB80000ULL + 0x20EF8u] = 0x00300F0Du;
+        ll->mem[0xDFC00000ULL + 0x20EF8u] = 0xFFFFFFFFu; // MC3 clock-gated
+        ec->ram[MockEc::key(1u, 0x0Du)] = 0x93u;         // W790 unpopulated sentinel = 147 C
+
+        R9D10Ddr5MemPanel panel(makeMockContext(ll, ec, smb));
+        panel.setConfirmHook([](const QString &, const QString &) { return true; });
+
+        // 1. memtime Auto (index 0) routes to SPR IMC Topology with ZERO PCI 0x48 reads & ZERO memWrites
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadFreqBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(static_cast<int>(panel.lastSprImcTopology().populatedDimms.size()), 2);
+        QCOMPARE(panel.lastSprImcTopology().populatedDimms[0].ranks, static_cast<std::uint8_t>(1u));
+        QCOMPARE(panel.lastSprImcTopology().populatedDimms[1].ranks, static_cast<std::uint8_t>(2u));
+        QVERIFY(panel.lastSprImcTopology().eccEnabled);
+        QVERIFY(panel.statusText().contains(QStringLiteral("timings unsupported")));
+        QCOMPARE(ll->pci48ReadCount, 0u);
+        QCOMPARE(static_cast<int>(ll->memWrites.size()), 0);
+
+        // Explicit SPR (index 5) read succeeds; writes return -EOPNOTSUPP with 0 bus ops
+        auto *genCombo = panel.findChild<QComboBox *>(QStringLiteral("d10MemtimeGenCombo"));
+        genCombo->setCurrentIndex(5);
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadFreqBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        const unsigned opsBeforeSprWrite = ll->totalOps;
+        panel.findChild<QPushButton *>(QStringLiteral("d10SagvWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EOPNOTSUPP);
+        panel.findChild<QPushButton *>(QStringLiteral("d10TimingWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EOPNOTSUPP);
+        panel.findChild<QPushButton *>(QStringLiteral("d10TrdpdenWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), -EOPNOTSUPP);
+        QCOMPARE(ll->totalOps, opsBeforeSprWrite);
+
+        // Explicit NVL/ARL/GNR & MCHBAR/SAGV/Timing ops refused on SPR-WS with -ENODEV & 0 PCI 0x48 / MMIO ops
+        const unsigned memReadsBeforeRefusal = ll->memReadCount;
+        genCombo->setCurrentIndex(3); // NVL
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadFreqBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        genCombo->setCurrentIndex(1); // ARL
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadFreqBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        genCombo->setCurrentIndex(2); // GNR-SP
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeReadFreqBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        genCombo->setCurrentIndex(0); // Auto
+        panel.findChild<QPushButton *>(QStringLiteral("d10MemtimeResolveBarBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        panel.findChild<QPushButton *>(QStringLiteral("d10SagvReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        panel.findChild<QPushButton *>(QStringLiteral("d10TimingReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        panel.findChild<QPushButton *>(QStringLiteral("d10GnrTrainReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QCOMPARE(ll->pci48ReadCount, 0u);
+        QCOMPARE(ll->memReadCount, memReadsBeforeRefusal);
+
+        // 2. DIMM Flex read & apply refused on SPR-WS with -ENODEV and ZERO EC ops (no bogus 147 C!)
+        ec->readCount = 0u;
+        ec->writeCount = 0u;
+        panel.findChild<QPushButton *>(QStringLiteral("d10FlexReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        panel.findChild<QPushButton *>(QStringLiteral("d10FlexApplyBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+
+        // Defense-in-depth Layer A: CPUID leaf 1 SPR (06_8F) guard blocks DIMM Flex even with non-0x09A0..0x09B0 PCI ID!
+        ll->pci[pciKey(0u, 0u, 0u, 0x00u)] = 0x4C438086u;
+        panel.findChild<QPushButton *>(QStringLiteral("d10FlexReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        panel.findChild<QPushButton *>(QStringLiteral("d10FlexApplyBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+
+        // Defense-in-depth Layer B: even with cpuid leaf 1 == 0, PCI 00:00.0 0x09A28086 blocks DIMM Flex!
+        ll->pci[pciKey(0u, 0u, 0u, 0x00u)] = 0x09A28086u;
+        ll->cpuidLeaf1Eax = 0u;
+        panel.findChild<QPushButton *>(QStringLiteral("d10FlexReadBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        panel.findChild<QPushButton *>(QStringLiteral("d10FlexApplyBtn"))->click();
+        QCOMPARE(panel.lastError(), -ENODEV);
+        QCOMPARE(ec->readCount, 0u);
+        QCOMPARE(ec->writeCount, 0u);
+
+        // Offline CSV stays usable on SPR-WS
+        QVERIFY(panel.decodeDimmFlexCsvText(QStringLiteral("30,36,36,76")));
+        QCOMPARE(panel.lastError(), 0);
+    }
+
+    void w790EnsureMbSmbAndSprI3cDiagnostic() {
+        auto pciKey = [](unsigned bus, unsigned dev, unsigned fn, std::uint16_t off) -> std::uint64_t {
+            return (static_cast<std::uint64_t>(bus) << 24u) |
+                   (static_cast<std::uint64_t>(dev) << 19u) |
+                   (static_cast<std::uint64_t>(fn) << 16u) | off;
+        };
+
+        // 1. Real live bundle with PCI 00:1f.4 8086:7aa3 class 0x0c05 BAR4 0x0781:
+        //    untouched default "0xEFA0" in d10SpdBaseEdit auto-discovers 0x0780 with 0 touches to 0xEFA0!
+        auto ll = std::make_shared<MockLowLevel>();
+        const Ddr5SpdImage synth = makeSyntheticDdr5Spd();
+        ll->simPchSpd = true;
+        ll->pchBase = 0x0780u;
+        ll->spdMr = synth.mrRegs;
+        ll->spdNvm = synth.eeprom;
+        ll->pci[pciKey(0u, 0x1Fu, 4u, 0x00u)] = 0x7AA38086u;
+        ll->pci[pciKey(0u, 0x1Fu, 4u, 0x04u)] = 0x00000003u;
+        ll->pci[pciKey(0u, 0x1Fu, 4u, 0x08u)] = 0x0C050011u;
+        ll->pci[pciKey(0u, 0x1Fu, 4u, 0x20u)] = 0x00000781u;
+
+        R9PanelLiveContext liveCtx;
+        liveCtx.suppressDialogs = true;
+        liveCtx.transports = makeR9LiveTransportBundleFromBus(ll);
+        R9D10Ddr5MemPanel livePanel(liveCtx);
+        QCOMPARE(ll->totalOps, 0u); // Zero ctor I/O!
+        QCOMPARE(livePanel.findChild<QLineEdit *>(QStringLiteral("d10SpdBaseEdit"))->text(),
+                 QStringLiteral("0xEFA0"));
+
+        livePanel.findChild<QPushButton *>(QStringLiteral("d10SpdReadBtn"))->click();
+        QCOMPARE(livePanel.lastError(), 0);
+        QVERIFY(livePanel.spdSession().isLoaded());
+        QVERIFY(ll->w790Smb0780Touches > 0u);
+        QCOMPARE(ll->intelEfa0Touches, 0u);
+
+        // 2. SPR-WS I3C SAI-locked diagnostic on 0 devices found across SPD/PMIC/PMIC-raw/CKD/RCD
+        auto sprLl = std::make_shared<MockLowLevel>();
+        auto sprEc = std::make_shared<MockEc>();
+        auto emptySmb = std::make_shared<MockSmbus>();
+        sprLl->intelCpuid = true;
+        sprLl->cpuidLeaf1Eax = 0x000806F8u;
+        sprLl->pci[pciKey(0u, 0u, 0u, 0x00u)] = 0x09A28086u;
+
+        R9D10Ddr5MemPanel sprPanel(makeMockContext(sprLl, sprEc, emptySmb));
+        auto *spdCombo = sprPanel.findChild<QComboBox *>(QStringLiteral("d10SpdAddrCombo"));
+        spdCombo->setCurrentIndex(spdCombo->count() - 1); // Auto
+        sprPanel.findChild<QPushButton *>(QStringLiteral("d10SpdReadBtn"))->click();
+        QCOMPARE(sprPanel.lastError(), -ENXIO);
+        QVERIFY(sprPanel.statusText().contains(QStringLiteral("BIOS SAI-locked")));
+
+        auto *pmicCombo = sprPanel.findChild<QComboBox *>(QStringLiteral("d10PmicAddrCombo"));
+        pmicCombo->setCurrentIndex(pmicCombo->count() - 1); // Auto
+        sprPanel.findChild<QPushButton *>(QStringLiteral("d10PmicReadBtn"))->click();
+        QCOMPARE(sprPanel.lastError(), -ENXIO);
+        QVERIFY(sprPanel.statusText().contains(QStringLiteral("BIOS SAI-locked")));
+
+        auto *rawCombo = sprPanel.findChild<QComboBox *>(QStringLiteral("d10PmicRawAddrCombo"));
+        rawCombo->setCurrentIndex(rawCombo->count() - 1); // Auto
+        sprPanel.findChild<QPushButton *>(QStringLiteral("d10PmicRawReadBtn"))->click();
+        QCOMPARE(sprPanel.lastError(), -ENXIO);
+        QVERIFY(sprPanel.statusText().contains(QStringLiteral("BIOS SAI-locked")));
+
+        QVERIFY(sprPanel.discoverCkdLive());
+        QVERIFY(sprPanel.statusText().contains(QStringLiteral("BIOS SAI-locked")));
+
+        QVERIFY(sprPanel.discoverRcdLive());
+        QVERIFY(sprPanel.statusText().contains(QStringLiteral("BIOS SAI-locked")));
     }
 };
 

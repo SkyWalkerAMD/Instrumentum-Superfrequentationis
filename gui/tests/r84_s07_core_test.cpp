@@ -1743,6 +1743,209 @@ void testIntelOnlyLiveGuards() {
     ++gGroupsPassed;
 }
 
+// ============================================================================
+// Test Group 11: R16 PF Monitor Live CPU-Only Mode & Opt-In Live VRM Probe
+// ============================================================================
+void testPfMonitorCpuOnlyAndLiveVrmProbe() {
+    class MockPfSmbus final : public R8SmbusI2cTransport {
+    public:
+        bool present2206 = false;
+        bool present152c = false;
+        std::uint16_t rawVout = 0x02A0u; // 672 / 512 * 1000 = 1312.5 mV
+        std::uint16_t rawPout = 0x1891u; // (0x1891 & 0x3ff) * 2 = 290.0 W
+        std::uint16_t rawTemp = 0x003Du; // 61.0 C
+        bool failTelemetry = false;
+
+        R8BusProbeStatus probeAddress(std::uint8_t address, R8BusStatus *diag) override {
+            if (diag) *diag = R8BusStatus{};
+            if (present2206 && address == 0x86u) return R8BusProbeStatus::Hit;
+            if (present152c && address == 0xbeu) return R8BusProbeStatus::Hit;
+            return R8BusProbeStatus::Miss;
+        }
+        int readByte(std::uint8_t address, std::uint8_t command,
+                     std::uint8_t &out, R8BusStatus *diag) override {
+            if (diag) *diag = R8BusStatus{};
+            out = 0u;
+            if (!((present2206 && address == 0x86u) || (present152c && address == 0xbeu))) {
+                return -ENODEV;
+            }
+            if (command == 0x20u) {
+                out = 0x17u; // PMBus VOUT_MODE Linear16 exponent -9
+                return 0;
+            }
+            return -ENOTSUP;
+        }
+        int writeByte(std::uint8_t address, std::uint8_t,
+                      std::uint8_t, R8BusStatus *diag) override {
+            if (diag) *diag = R8BusStatus{};
+            return ((present2206 && address == 0x86u) || (present152c && address == 0xbeu))
+                       ? 0
+                       : -ENODEV;
+        }
+        int readWord(std::uint8_t address, std::uint8_t command,
+                     std::uint16_t &out, R8BusStatus *diag) override {
+            if (diag) *diag = R8BusStatus{};
+            out = 0u;
+            if (!((present2206 && address == 0x86u) || (present152c && address == 0xbeu))) {
+                return -ENODEV;
+            }
+            if (failTelemetry) return -EIO;
+            if (command == 0x8bu) { out = rawVout; return 0; }
+            if (command == 0x96u) { out = rawPout; return 0; }
+            if (command == 0x8du) { out = rawTemp; return 0; }
+            return -ENOENT;
+        }
+        int writeWord(std::uint8_t, std::uint8_t, std::uint16_t, R8BusStatus *) override {
+            return -EPERM;
+        }
+        int readBlock(std::uint8_t address, const std::uint8_t *cmd, std::size_t cmdLen,
+                      std::uint8_t *out, std::size_t outLen, R8BusStatus *diag) override {
+            if (diag) *diag = R8BusStatus{};
+            if (!cmd || cmdLen != 1u || !out || outLen == 0u) return -EINVAL;
+            if (present2206 && address == 0x86u && cmd[0] == 0x99u) {
+                out[0] = 0x02u; // ASP2206 / vrm2206 identification byte
+                return 0;
+            }
+            if (present152c && address == 0xbeu && cmd[0] == 0xadu && outLen >= 2u) {
+                out[0] = 0x03u; // SMBus block count
+                out[1] = 0x8cu; // Infineon XDPE152C4 IC_DEVICE_ID
+                return 0;
+            }
+            return -ENODEV;
+        }
+        int writeBlock(std::uint8_t, const std::uint8_t *, std::size_t,
+                       const std::uint8_t *, std::size_t, R8BusStatus *) override {
+            return -EPERM;
+        }
+        int resetController() override { return 0; }
+    };
+
+    // 1. Additive fields on R84PfVrmReading & makeUnavailablePfVrmReading
+    R84PfVrmInputs vIn;
+    vIn.vrmCode = 4u;
+    vIn.vrmVoltageMv = 1310.0;
+    vIn.vrmPowerW = 480.0;
+    vIn.vrmTempC = 72.0;
+    const R84PfVrmReading rValid = evaluatePfVrmReading(vIn);
+    checkTrue(rValid.error == 0 && rValid.vrmAvailable && rValid.vrmSource == "manual");
+
+    const R84PfVrmReading rCode0 = evaluatePfVrmReading(R84PfVrmInputs());
+    checkTrue(rCode0.error == -ENODEV && !rCode0.vrmAvailable && rCode0.vrmSource == "unavailable");
+
+    const R84PfVrmReading rUnavail = makeUnavailablePfVrmReading("unavailable");
+    checkTrue(rUnavail.error == 0 && !rUnavail.vrmAvailable &&
+              rUnavail.vrmSource == "unavailable" && rUnavail.driverTag == "unavailable" &&
+              nearEqual(rUnavail.voltageMv, 0.0) &&
+              nearEqual(rUnavail.powerW, 0.0) &&
+              nearEqual(rUnavail.tempC, 0.0));
+
+    // 2. createMode1CpuOnly allows CPU-only ticks (vrmCode=0, 0/0/0) while createMode1(1, 0) stays -ENODEV!
+    const R84MainWindow2Model legacyUnsupported =
+        R84MainWindow2Model::createMode1(1, 0u, R84S07Mode::SafeHardwareMode);
+    checkTrue(legacyUnsupported.initError() == -ENODEV && !legacyUnsupported.pollingEnabled());
+
+    R84MainWindow2Model cpuOnly = R84MainWindow2Model::createMode1CpuOnly(R84S07Mode::SafeHardwareMode);
+    checkTrue(cpuOnly.initError() == 0 && cpuOnly.pollingEnabled() && cpuOnly.allowUnavailableVrm());
+    checkTrue(cpuOnly.timerIntervalMs() == R84MainWindow2Model::kPfMonitorTimerMs);
+    checkTrue(!cpuOnly.lastVrmReading().vrmAvailable && cpuOnly.lastVrmReading().driverTag == "unavailable");
+
+    const R84PfVrmInputs zeroVrm;
+    checkTrue(cpuOnly.tickPfMonitor(zeroVrm, 5200.0, 5000.0, 5400.0, 68.0, 76.0) == 0);
+    checkTrue(!cpuOnly.lastVrmReading().vrmAvailable);
+    checkTrue(cpuOnly.lastVrmReading().driverTag == "unavailable");
+    checkTrue(nearEqual(cpuOnly.chart().group(0).s1.points.back().y, 0.0));
+    checkTrue(nearEqual(cpuOnly.chart().group(1).s1.points.back().y, 0.0));
+    checkTrue(nearEqual(cpuOnly.chart().group(2).s1.points.back().y, 0.0));
+    checkTrue(nearEqual(cpuOnly.chart().group(3).s1.points.back().y, 5200.0));
+    checkTrue(nearEqual(cpuOnly.chart().group(7).s1.points.back().y, 76.0));
+
+    // Regular createMode1(1, 4) still rejects vrmCode=0 unless allowUnavailableVrm=true
+    R84MainWindow2Model standardPf = R84MainWindow2Model::createMode1(1, 4u);
+    checkTrue(standardPf.tickPfMonitor(zeroVrm, 5000.0, 4900.0, 5100.0, 60.0, 65.0) == -ENODEV);
+    checkTrue(standardPf.tickPfMonitor(zeroVrm, 5000.0, 4900.0, 5100.0, 60.0, 65.0,
+                                       R84S07Mode::SafeHardwareMode, true) == 0);
+
+    // 3. buildPfVrmProbeContext distinguishes SPR-WS, GNR-SP, NVL, AMD
+    {
+        MockLowLevelBus bus;
+        bus.setCpuId(0u, 1u, 0x000806F8u, 0u, 0u, 0u); // SPR-WS 06_8F
+        const R8VrmProbeContext cSpr = buildPfVrmProbeContext(&bus, R84PfCpuVendor::Intel, "Pro WS W790-ACE");
+        checkTrue(!cSpr.isAmd && !cSpr.isNvl && !cSpr.isGnrSp);
+
+        bus.setCpuId(0u, 1u, 0x000A06D0u, 0u, 0u, 0u); // GNR-SP 06_AD
+        const R8VrmProbeContext cGnr = buildPfVrmProbeContext(&bus, R84PfCpuVendor::Intel);
+        checkTrue(!cGnr.isAmd && !cGnr.isNvl && cGnr.isGnrSp);
+
+        bus.setCpuId(0u, 1u, 0x000D0670u, 0u, 0u, 0u); // NVL 06_D7
+        const R8VrmProbeContext cNvl = buildPfVrmProbeContext(&bus, R84PfCpuVendor::Intel);
+        checkTrue(!cNvl.isAmd && cNvl.isNvl && !cNvl.isGnrSp);
+
+        const R8VrmProbeContext cAmd = buildPfVrmProbeContext(&bus, R84PfCpuVendor::Amd);
+        checkTrue(cAmd.isAmd && !cAmd.isNvl && !cAmd.isGnrSp);
+    }
+
+    // 4. probePfLiveVrm: live VRM2206 hit vs miss vs telemetry error vs null deps
+    MockEc ec;
+    MockPfSmbus smbus;
+    R8VrmFactoryDeps deps;
+    deps.ec = &ec;
+    deps.ecSmbus = &smbus;
+    R8VrmProbeContext pctx;
+    pctx.isAmd = true;
+
+    // Miss -> graceful probe_unavailable
+    const R84PfLiveVrmProbeResult missRes = probePfLiveVrm(deps, pctx);
+    checkTrue(!missRes.available && missRes.vrmCode == 0u);
+    checkTrue(!missRes.reading.vrmAvailable && missRes.reading.vrmSource == "probe_unavailable");
+    checkTrue(missRes.reading.driverTag == "unavailable" &&
+              nearEqual(missRes.reading.voltageMv, 0.0) &&
+              nearEqual(missRes.reading.powerW, 0.0) &&
+              nearEqual(missRes.reading.tempC, 0.0));
+
+    // Hit -> real VRM2206 readings (1312.5 mV / 290.0 W / 61.0 C)
+    smbus.present2206 = true;
+    const R84PfLiveVrmProbeResult hitRes = probePfLiveVrm(deps, pctx);
+    checkTrue(hitRes.available && hitRes.error == 0 && hitRes.vrmCode == 0x0eu);
+    checkTrue(hitRes.family == R8VrmFamily::Vrm2206);
+    checkTrue(hitRes.reading.vrmAvailable && hitRes.reading.vrmSource == "live_vrm");
+    checkTrue(hitRes.reading.driverTag == "vrm2206");
+    checkTrue(nearEqual(hitRes.reading.voltageMv, 1312.5));
+    checkTrue(nearEqual(hitRes.reading.powerW, 290.0));
+    checkTrue(nearEqual(hitRes.reading.tempC, 61.0));
+
+    // Telemetry read error -> graceful fallback (never claims vrmAvailable=true with zeros!)
+    smbus.failTelemetry = true;
+    const R84PfLiveVrmProbeResult errRes = probePfLiveVrm(deps, pctx);
+    checkTrue(!errRes.available && !errRes.reading.vrmAvailable);
+    checkTrue(errRes.reading.vrmSource == "probe_unavailable" &&
+              nearEqual(errRes.reading.voltageMv, 0.0));
+
+    // Hit -> real VRM152c (W790 0xbe XDPE152C4, vrmCode=0x0f: 2136.71875 mV / 553.0 W / 51.0 C)
+    smbus.present2206 = false;
+    smbus.present152c = true;
+    smbus.failTelemetry = false;
+    smbus.rawVout = 0x0446u; // 1094 / 512 * 1000 = 2136.71875 mV
+    smbus.rawPout = 0x0229u; // Linear11 = 553.0 W
+    smbus.rawTemp = 0x0033u; // Linear11 = 51.0 C
+    R8VrmProbeContext w790Ctx;
+    w790Ctx.isAmd = false;
+    w790Ctx.isNvl = false;
+    const R84PfLiveVrmProbeResult w790Res = probePfLiveVrm(deps, w790Ctx);
+    checkTrue(w790Res.available && w790Res.error == 0 && w790Res.vrmCode == 0x0fu);
+    checkTrue(w790Res.family == R8VrmFamily::Vrm152c);
+    checkTrue(w790Res.reading.vrmAvailable && w790Res.reading.vrmSource == "live_vrm");
+    checkTrue(w790Res.reading.driverTag == "vrm152c");
+    checkTrue(nearEqual(w790Res.reading.voltageMv, 2136.71875, 1e-4));
+    checkTrue(nearEqual(w790Res.reading.powerW, 553.0));
+    checkTrue(nearEqual(w790Res.reading.tempC, 51.0));
+
+    // Null deps -> graceful fallback
+    const R84PfLiveVrmProbeResult nullRes = probePfLiveVrm(R8VrmFactoryDeps(), pctx);
+    checkTrue(!nullRes.available && nullRes.reading.vrmSource == "probe_unavailable");
+
+    ++gGroupsPassed;
+}
+
 } // anonymous namespace
 
 int main() {
@@ -1756,6 +1959,7 @@ int main() {
     testCaptureDecoders();
     testCrossVendorPfLiveTelemetry();
     testIntelOnlyLiveGuards();
+    testPfMonitorCpuOnlyAndLiveVrmProbe();
 
     std::cout << "r84_s07_core_test: PASSED (" << gGroupsPassed
               << " test groups, " << gAssertions << " assertions)" << std::endl;

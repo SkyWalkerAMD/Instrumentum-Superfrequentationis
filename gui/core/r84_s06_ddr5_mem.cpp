@@ -1840,11 +1840,22 @@ std::uint8_t rcdSetBitfield(std::uint8_t byteVal, unsigned loBit, unsigned hiBit
     return static_cast<std::uint8_t>((cleared | inserted) & 0xFFu);
 }
 
-std::vector<std::uint8_t> discoverDdr5RcdAddresses(R8SmbusI2cTransport &bus) {
+std::vector<std::uint8_t> discoverDdr5RcdAddresses(R8SmbusI2cTransport &bus,
+                                                   S06ExecutionPolicy policy) {
     std::vector<std::uint8_t> found;
     for (unsigned addr = 0xB0u; addr <= 0xBEu; addr += 2u) {
-        if (bus.writeByte(static_cast<std::uint8_t>(addr), 0x80u, 0x00u) == 0) {
-            found.push_back(static_cast<std::uint8_t>(addr));
+        const std::uint8_t devAddr = static_cast<std::uint8_t>(addr);
+        if (policy == S06ExecutionPolicy::FaithfulElfReplay) {
+            // Legacy ELF RCDRW::find_rcds writes 0x80=0x00 to every even 0xB0..0xBE address.
+            // Unsafe on live EC SMBus where 0xBC/0xBE are CPU VRMs!
+            if (bus.writeByte(devAddr, 0x80u, 0x00u) == 0) {
+                found.push_back(devAddr);
+            }
+        } else {
+            // SafeHardwareWrite: strictly read-only address probe (zero SMBus writes).
+            if (bus.probeAddress(devAddr) == R8BusProbeStatus::Hit) {
+                found.push_back(devAddr);
+            }
         }
     }
     return found;
@@ -2644,6 +2655,132 @@ int readGnrChannelTrainingRegs(R8LowLevelBus &bus,
         rc = r8MmioRead(bus, mcBar, 0x3F40u + 4u * i, 4, v);
         if (rc != 0) return rc;
         out.iocomp[i] = static_cast<std::uint32_t>(v & 0xFFFFFFFFULL);
+    }
+    return 0;
+}
+
+SprImcDimmSlot::SprImcDimmSlot()
+    : mc(0u), channel(0u), slot(0u), populated(false), ranks(0u), dimmmtrRaw(0u) {}
+
+SprImcController::SprImcController()
+    : index(0u),
+      enabled(false),
+      clockGated(false),
+      barRegRaw(0u),
+      memBar(0u),
+      mcmtrRaw(0u),
+      closePage(false),
+      eccEnabled(false),
+      normalMode(false),
+      dimmSlots() {}
+
+SprImcTopology::SprImcTopology()
+    : uboxBus(0u),
+      uboxPciId(0u),
+      mmioBaseReg(0u),
+      mmioBase(0u),
+      mcs(),
+      populatedDimms(),
+      eccEnabled(false) {}
+
+int readSprImcTopology(R8LowLevelBus &bus, SprImcTopology &out) {
+    out = SprImcTopology();
+    const int chk = bus.checkpoint();
+    if (chk != 0) return chk;
+
+    static const unsigned kUncoreBuses[4] = {0xFEu, 0x7Eu, 0x3Eu, 0x1Eu};
+    bool foundUbox = false;
+    unsigned uboxBus = 0u;
+    std::uint32_t uboxPciId = 0u;
+    for (std::size_t i = 0; i < 4u; ++i) {
+        std::uint32_t id = 0u;
+        const int rc = bus.pciRead(kUncoreBuses[i], 0u, 1u, 0x00u, 4, id);
+        if (rc == 0 && id == 0x32518086u) {
+            foundUbox = true;
+            uboxBus = kUncoreBuses[i];
+            uboxPciId = id;
+            break;
+        }
+    }
+    if (!foundUbox) return -ENODEV;
+
+    std::uint32_t d0 = 0u;
+    int rc = bus.pciRead(uboxBus, 0u, 1u, 0xD0u, 4, d0);
+    if (rc != 0) return rc;
+    if (d0 == 0xFFFFFFFFu) return -ENODEV;
+    const std::uint64_t mmioBase = static_cast<std::uint64_t>(d0 & 0x1FFFFFFFu) << 23u;
+    if (mmioBase == 0u) return -ENODEV;
+
+    out.uboxBus = static_cast<std::uint8_t>(uboxBus);
+    out.uboxPciId = uboxPciId;
+    out.mmioBaseReg = d0;
+    out.mmioBase = mmioBase;
+
+    for (std::uint8_t mc = 0u; mc < 4u; ++mc) {
+        SprImcController &ctrl = out.mcs[mc];
+        ctrl.index = mc;
+
+        std::uint32_t barReg = 0u;
+        rc = bus.pciRead(uboxBus, 0u, 1u, static_cast<std::uint16_t>(0xD8u + mc * 4u), 4, barReg);
+        if (rc != 0) return rc;
+        ctrl.barRegRaw = barReg;
+        if (barReg == 0xFFFFFFFFu || (barReg & 0x80000000u) == 0u) {
+            ctrl.enabled = false;
+            continue;
+        }
+        ctrl.enabled = true;
+        ctrl.memBar = mmioBase | (static_cast<std::uint64_t>(barReg & 0x7FFu) << 12u);
+
+        std::uint64_t mcmtr64 = 0u;
+        rc = r8MmioRead(bus, ctrl.memBar, 0x20EF8u, 4, mcmtr64);
+        if (rc != 0) return rc;
+        const std::uint32_t mcmtr = static_cast<std::uint32_t>(mcmtr64 & 0xFFFFFFFFULL);
+        ctrl.mcmtrRaw = mcmtr;
+        if (mcmtr == 0xFFFFFFFFu) {
+            ctrl.clockGated = true;
+            continue;
+        }
+        if (mcmtr != 0u) {
+            ctrl.closePage = (mcmtr & 0x01u) != 0u;
+            ctrl.eccEnabled = (mcmtr & 0x04u) != 0u;
+            ctrl.normalMode = (mcmtr & 0x08u) != 0u;
+        }
+
+        bool gated = false;
+        for (std::uint8_t ch = 0u; ch < 2u && !gated; ++ch) {
+            for (std::uint8_t slot = 0u; slot < 2u; ++slot) {
+                const std::uint64_t off =
+                    0x2080Cu + static_cast<std::uint64_t>(ch) * 0x8000u +
+                    static_cast<std::uint64_t>(slot) * 4u;
+                std::uint64_t dimm64 = 0u;
+                rc = r8MmioRead(bus, ctrl.memBar, off, 4, dimm64);
+                if (rc != 0) return rc;
+                const std::uint32_t raw = static_cast<std::uint32_t>(dimm64 & 0xFFFFFFFFULL);
+
+                SprImcDimmSlot &ds = ctrl.dimmSlots[ch][slot];
+                ds.mc = mc;
+                ds.channel = ch;
+                ds.slot = slot;
+                ds.dimmmtrRaw = raw;
+
+                if (raw == 0xFFFFFFFFu) {
+                    if (ch == 0u && slot == 0u && mcmtr == 0u) {
+                        ctrl.clockGated = true;
+                        gated = true;
+                        break;
+                    }
+                    ds.populated = false;
+                    ds.ranks = 0u;
+                } else if ((raw & 0x8000u) != 0u) {
+                    ds.populated = true;
+                    ds.ranks = static_cast<std::uint8_t>(((raw >> 12u) & 0x03u) + 1u);
+                    out.populatedDimms.push_back(ds);
+                }
+            }
+        }
+        if (!ctrl.clockGated && ctrl.eccEnabled) {
+            out.eccEnabled = true;
+        }
     }
     return 0;
 }

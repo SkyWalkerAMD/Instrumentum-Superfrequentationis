@@ -285,8 +285,10 @@ public:
     explicit R8MbSmbTransport(R8LowLevelBus &bus,
                               const R8MbSmbConfig &config = R8MbSmbConfig());
 
-    // Discovers 8086:6e23 (NVL) or 8086:7f23 (ARL) BAR0 on PCI bus (default 0:1f.4),
-    // falling back to Port I/O 0xefa0 when neither MMIO controller is selected/found.
+    // Discovers 8086:6e23 (NVL) or 8086:7f23 (ARL) BAR0 when isNvl/isArl is set,
+    // or dynamically probes Intel class 0x0c05 PCH SMBus on PCI (default 0:1f.4)
+    // preferring BAR4 I/O (e.g. W790 8086:7aa3 -> 0x0780) or 64-bit BAR0 MMIO,
+    // falling back to Port I/O 0xefa0 when no matching controller is found.
     static int discover(R8LowLevelBus &bus, bool isNvl, bool isArl,
                         R8MbSmbConfig &outConfig,
                         unsigned pciBus = 0, unsigned pciDev = 0x1f, unsigned pciFn = 4);
@@ -657,6 +659,104 @@ private:
     bool voutModeCalibrated_;
 };
 
+// Infineon XDPE152C4 PMBus controller (TypeVrm152c = 0x05f0, vrmCode = 0x0f, default addr 0xbe).
+// Mirrors original ELF vrm152c (0x3c1db0) with safe EC arbitration and full 16-bit Linear16 VOUT.
+class R8Vrm152c : public R8VrmController {
+public:
+    static constexpr std::uint8_t DefaultAddress = 0xbeu;
+    static constexpr int DefaultVoutExponent = -9;
+
+    R8Vrm152c(R8SmbusI2cTransport *bus, R8EcTransport *ec,
+              std::uint8_t addr = DefaultAddress,
+              R8ExecutionMode mode = R8ExecutionMode::SafeHardwareWrite,
+              R8EcSmbusTransport *ecSmbus = nullptr);
+
+    R8VrmFamily family() const override { return R8VrmFamily::Vrm152c; }
+    std::uint8_t address() const override { return addr_; }
+    void setAddress(std::uint8_t addr) { addr_ = addr; }
+    R8ExecutionMode executionMode() const { return mode_; }
+    std::uint8_t currentLoop() const { return loop_; }
+    int voutExponent() const { return voutExp_; }
+    bool isVoutModeCalibrated() const { return voutModeCalibrated_; }
+
+    int initialize() { return calibrateVoutMode(); }
+    int calibrateVoutMode();
+    int selectLoop(std::uint8_t loop);
+
+    int setLoopOrPage(std::uint8_t pageOrLoop) override;
+    R8VrmTransferResult readByte(std::uint8_t reg);
+    R8VrmTransferResult writeByte(std::uint8_t reg, std::uint8_t value);
+    R8VrmTransferResult readWord(std::uint16_t reg) override;
+    R8VrmTransferResult writeWord(std::uint16_t reg, std::uint16_t value) override;
+    R8VrmTransferResult readDword(std::uint16_t reg) override;
+    R8VrmTransferResult writeDword(std::uint16_t reg, std::uint32_t value) override;
+    R8VrmTransferResult disableOcp(unsigned channel) override;
+    R8VrmTransferResult writeSvidCmd(std::uint8_t page, std::uint8_t cmd,
+                                     std::uint32_t data) override;
+
+    // Telemetry (1-based rails 1..2 -> pages 0..1).
+    R8VrmTransferResult getVout(unsigned rail = 1u);
+    R8VrmTransferResult getIout(unsigned rail = 1u);
+    R8VrmTransferResult getPout(unsigned rail = 1u);
+    R8VrmTransferResult getTemp(unsigned rail = 1u);
+    R8VrmTransferResult getVin(unsigned rail = 1u);
+    R8VrmTransferResult getIin(unsigned rail = 1u);
+    R8VrmTransferResult getPin(unsigned rail = 1u);
+
+    // Control methods (asusvrm / W790 parity, 1-based rails 1..2 -> pages 0..1).
+    R8VrmTransferResult readVcore(unsigned rail = 1u);
+    R8VrmTransferResult writeVcore(unsigned rail, int mv);
+    R8VrmTransferResult readOffset(unsigned rail = 1u);
+    R8VrmTransferResult writeOffset(unsigned rail, int mv);
+    R8VrmTransferResult readLoadline(unsigned rail = 1u);
+    R8VrmTransferResult writeLoadline(unsigned rail, int level);
+    R8VrmTransferResult readOcp(unsigned rail = 1u);
+    R8VrmTransferResult writeOcp(unsigned rail, double amps);
+    R8VrmTransferResult readVmin(unsigned rail = 1u);
+    R8VrmTransferResult writeVmin(unsigned rail, int mv);
+    R8VrmTransferResult readVmax(unsigned rail = 1u);
+    R8VrmTransferResult writeVmax(unsigned rail, int mv);
+
+protected:
+    int ensureVoutModeCalibratedLocked();
+    int readSmbusBlockHelper(std::uint8_t cmd, std::uint8_t *out, std::size_t len);
+    int writeSmbusBlockHelper(std::uint8_t cmd, const std::uint8_t *data, std::size_t len);
+    static double decodeLinear16Mv(std::uint16_t raw, int voutExp);
+
+    virtual void vcoreGridForRail(unsigned rail, int &baseMv, int &stepMv) const;
+    virtual const std::uint16_t *loadlineThresholdsForRail(unsigned rail) const;
+    virtual const std::uint8_t *f2PatchForRail(unsigned rail) const;
+
+    R8SmbusI2cTransport *bus_;
+    R8EcTransport *ec_;
+    R8EcSmbusTransport *ecSmbus_;
+    std::uint8_t addr_;
+    R8ExecutionMode mode_;
+    std::uint8_t loop_;
+    int voutExp_;
+    bool voutModeCalibrated_;
+};
+
+// Infineon XDPE15284 PMBus controller (TypeVrm1528 = 0x05f8, vrmCode = 0x10, default addr 0xbc).
+// Mirrors original ELF vrm1528 (0x3c2e90) with W790 FAON/EHV loadline/voltage grids & dis_ocp1.
+class R8Vrm1528 final : public R8Vrm152c {
+public:
+    static constexpr std::uint8_t DefaultAddress = 0xbcu;
+
+    R8Vrm1528(R8SmbusI2cTransport *bus, R8EcTransport *ec,
+              std::uint8_t addr = DefaultAddress,
+              R8ExecutionMode mode = R8ExecutionMode::SafeHardwareWrite,
+              R8EcSmbusTransport *ecSmbus = nullptr);
+
+    R8VrmFamily family() const override { return R8VrmFamily::Vrm1528; }
+    R8VrmTransferResult disableOcp(unsigned channel) override;
+
+protected:
+    void vcoreGridForRail(unsigned rail, int &baseMv, int &stepMv) const override;
+    const std::uint16_t *loadlineThresholdsForRail(unsigned rail) const override;
+    const std::uint8_t *f2PatchForRail(unsigned rail) const override;
+};
+
 // checkvrm() & VRM_PARENT factory (Spec Section 5.4).
 struct R8VrmProbeContext {
     bool isStrixHalo = false;
@@ -669,8 +769,8 @@ struct R8VrmProbeContext {
 struct R8VrmCheckResult {
     int error = 0;
     int resumeError = 0;
-    std::uint8_t vrmCode = 0;  // 0x0e=vrm2206, 0x15=vrm1356, 0x16=vrm2902, 0x17=vrm3701, 0x18=vrm2825
-    std::uint16_t typeId = 0;  // 0x54c, 0x89e, 0xb56, 0xe76 (EC vrm3701; 0xe75 is NVL-I2C), 0xb09
+    std::uint8_t vrmCode = 0;  // 0x0e=vrm2206, 0x0f=vrm152c, 0x10=vrm1528, 0x15=vrm1356, 0x16=vrm2902, 0x17=vrm3701, 0x18=vrm2825
+    std::uint16_t typeId = 0;  // 0x54c, 0x5f0, 0x5f8, 0x89e, 0xb56, 0xe76 (EC vrm3701; 0xe75 is NVL-I2C), 0xb09
     std::uint16_t mfrId = 0;
     R8VrmFamily family = R8VrmFamily::Unknown;
     R8BusProbeStatus probeStatus = R8BusProbeStatus::Miss;
@@ -694,6 +794,8 @@ struct R8VrmFactoryDeps {
 class R8VrmFactory {
 public:
     static constexpr std::uint16_t TypeVrm1356 = 0x054c;
+    static constexpr std::uint16_t TypeVrm152c = 0x05f0;
+    static constexpr std::uint16_t TypeVrm1528 = 0x05f8;
     static constexpr std::uint16_t TypeVrm2206 = 0x089e;
     static constexpr std::uint16_t TypeVrm2308 = 0x0904;
     static constexpr std::uint16_t TypeVrm2825 = 0x0b09;

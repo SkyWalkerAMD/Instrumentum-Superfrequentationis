@@ -270,6 +270,8 @@ R9D11UiUtilPanel::R9D11UiUtilPanel(const R9PanelLiveContext &ctx, QWidget *paren
       lastOcResult_(),
       pfModel_(core::R84MainWindow2Model::createMode1(1, 5u, core::R84S07Mode::SafeHardwareMode)),
       lastPfVrmCode_(5u),
+      lastPfCpuOnlyMode_(false),
+      lastPfVrmReading_(),
       lastPfTelemetryResult_(),
       dmiSysRoot_("/sys"),
       vclampAmdUserSet_(false),
@@ -348,6 +350,8 @@ R9D11UiUtilPanel::R9D11UiUtilPanel(const R9PanelLiveContext &ctx, QWidget *paren
       pfSioFlag23bCheck_(nullptr),
       pfSioFlag23cCheck_(nullptr),
       pfUseLiveMsrCheck_(nullptr),
+      pfManualVrmCheck_(nullptr),
+      pfProbeLiveVrmCheck_(nullptr),
       pfCoresEdit_(nullptr),
       pfTjMaxSpin_(nullptr),
       pfBclkSpin_(nullptr),
@@ -963,6 +967,16 @@ QWidget *R9D11UiUtilPanel::buildPfMonitorTab() {
     pfBclkSpin_->setDecimals(2);
     pfBclkSpin_->setValue(100.0);
     cfgGrid->addWidget(pfBclkSpin_, 2, 7);
+
+    pfManualVrmCheck_ = new QCheckBox(QStringLiteral("Manual VRM Input"), page);
+    pfManualVrmCheck_->setObjectName(QStringLiteral("d11PfManualVrmCheck"));
+    pfManualVrmCheck_->setChecked(!ctx_.transports.hasLowLevel());
+    cfgGrid->addWidget(pfManualVrmCheck_, 3, 0, 1, 3);
+
+    pfProbeLiveVrmCheck_ = new QCheckBox(QStringLiteral("Probe Live VRM"), page);
+    pfProbeLiveVrmCheck_->setObjectName(QStringLiteral("d11PfProbeLiveVrmCheck"));
+    pfProbeLiveVrmCheck_->setChecked(false);
+    cfgGrid->addWidget(pfProbeLiveVrmCheck_, 3, 3, 1, 3);
     layout->addLayout(cfgGrid);
 
     // 8 PF Monitor channel checkboxes (matching mainwindow2 checkBox..checkBox_8)
@@ -2111,18 +2125,15 @@ void R9D11UiUtilPanel::onOcApplyClicked() {
 
 int R9D11UiUtilPanel::samplePfMonitorOnce() {
     const std::uint32_t vrmCode = static_cast<std::uint32_t>(pfVrmCodeSpin_->value());
-    if (vrmCode != lastPfVrmCode_ || !pfModel_.pollingEnabled()) {
-        pfModel_ = core::R84MainWindow2Model::createMode1(
-            1, vrmCode, core::R84S07Mode::SafeHardwareMode);
-        lastPfVrmCode_ = vrmCode;
-        for (std::size_t i = 0; i < 8u; ++i) {
-            if (pfChannelChecks_[i]) {
-                pfModel_.setCheckboxChecked(i, pfChannelChecks_[i]->isChecked());
-            }
-        }
-    }
 
-    if (pfModel_.initError() != 0) {
+    // Keep explicit VRM code 0 -> -ENODEV ("VRM not supported!") guard FIRST (zero exit(0)).
+    if (vrmCode == 0u) {
+        pfModel_ = core::R84MainWindow2Model::createMode1(
+            1, 0u, core::R84S07Mode::SafeHardwareMode);
+        lastPfVrmCode_ = 0u;
+        lastPfCpuOnlyMode_ = false;
+        lastPfVrmReading_ = core::evaluatePfVrmReading(
+            core::R84PfVrmInputs(), core::R84S07Mode::SafeHardwareMode);
         stopPfPolling();
         const QString warn = QStringLiteral("PF Monitor non-fatal stop (err=%1, exit(0) avoided): %2")
                                  .arg(pfModel_.initError())
@@ -2131,15 +2142,6 @@ int R9D11UiUtilPanel::samplePfMonitorOnce() {
         setStatus(warn, true);
         return pfModel_.initError();
     }
-
-    core::R84PfVrmInputs vrmIn;
-    vrmIn.vrmCode = vrmCode;
-    vrmIn.boardUseSioVcoreFlag23b = pfSioFlag23bCheck_->isChecked();
-    vrmIn.boardUseSioVcoreFlag23c = pfSioFlag23cCheck_->isChecked();
-    vrmIn.vrmVoltageMv = pfVrmVoltSpin_->value();
-    vrmIn.vrmPowerW = pfVrmPowerSpin_->value();
-    vrmIn.vrmTempC = pfVrmTempSpin_->value();
-    vrmIn.sioVcoreMv = pfSioVcoreSpin_->value();
 
     double avgFreq = 4800.0;
     double minFreq = 4600.0;
@@ -2187,10 +2189,90 @@ int R9D11UiUtilPanel::samplePfMonitorOnce() {
         usedLiveTelemetry = true;
     }
 
-    const core::R84PfVrmReading vrmReading =
-        core::evaluatePfVrmReading(vrmIn, core::R84S07Mode::SafeHardwareMode);
-    const int rc = pfModel_.tickPfMonitor(
-        vrmIn, avgFreq, minFreq, maxFreq, avgTemp, maxTemp, core::R84S07Mode::SafeHardwareMode);
+    const bool liveNonManualVrm =
+        pfUseLiveMsrCheck_->isChecked() &&
+        (!pfManualVrmCheck_ || !pfManualVrmCheck_->isChecked());
+
+    core::R84PfVrmReading vrmReading;
+    std::uint32_t effectiveVrmCode = vrmCode;
+    bool cpuOnlyMode = false;
+
+    if (liveNonManualVrm) {
+        if (pfProbeLiveVrmCheck_ && pfProbeLiveVrmCheck_->isChecked()) {
+            const std::string boardName = !ctx_.transports.dmiBoardName.empty()
+                ? ctx_.transports.dmiBoardName
+                : platform::readLinuxDmiBoardName(dmiSysRoot_);
+            const core::R8VrmProbeContext probeCtx = core::buildPfVrmProbeContext(
+                ctx_.transports.lowLevel.get(), lastPfTelemetryResult_.vendor, boardName);
+            const core::R84PfLiveVrmProbeResult probeRes = core::probePfLiveVrm(
+                ctx_.transports.makeVrmFactoryDeps(false, core::R8ExecutionMode::SafeHardwareWrite),
+                probeCtx,
+                core::R84S07Mode::SafeHardwareMode);
+            if (probeRes.available) {
+                vrmReading = probeRes.reading;
+                effectiveVrmCode = probeRes.vrmCode;
+                cpuOnlyMode = false;
+            } else {
+                vrmReading = core::makeUnavailablePfVrmReading("probe_unavailable");
+                effectiveVrmCode = 0u;
+                cpuOnlyMode = true;
+            }
+        } else {
+            // Do NOT inject hardcoded placeholder 1250 mV / 145 W / 54 C in live mode!
+            vrmReading = core::makeUnavailablePfVrmReading("unavailable");
+            effectiveVrmCode = 0u;
+            cpuOnlyMode = true;
+        }
+    } else {
+        core::R84PfVrmInputs vrmIn;
+        vrmIn.vrmCode = vrmCode;
+        vrmIn.boardUseSioVcoreFlag23b = pfSioFlag23bCheck_->isChecked();
+        vrmIn.boardUseSioVcoreFlag23c = pfSioFlag23cCheck_->isChecked();
+        vrmIn.vrmVoltageMv = pfVrmVoltSpin_->value();
+        vrmIn.vrmPowerW = pfVrmPowerSpin_->value();
+        vrmIn.vrmTempC = pfVrmTempSpin_->value();
+        vrmIn.sioVcoreMv = pfSioVcoreSpin_->value();
+        vrmReading = core::evaluatePfVrmReading(vrmIn, core::R84S07Mode::SafeHardwareMode);
+        if (vrmReading.error == 0) {
+            vrmReading.vrmAvailable = true;
+            vrmReading.vrmSource = usedLiveTelemetry ? "manual" : "offline_input";
+        }
+        effectiveVrmCode = vrmCode;
+        cpuOnlyMode = false;
+    }
+
+    if (cpuOnlyMode != lastPfCpuOnlyMode_ ||
+        (!cpuOnlyMode && effectiveVrmCode != lastPfVrmCode_) ||
+        !pfModel_.pollingEnabled()) {
+        pfModel_ = cpuOnlyMode
+            ? core::R84MainWindow2Model::createMode1CpuOnly(core::R84S07Mode::SafeHardwareMode)
+            : core::R84MainWindow2Model::createMode1(
+                  1, effectiveVrmCode, core::R84S07Mode::SafeHardwareMode);
+        lastPfCpuOnlyMode_ = cpuOnlyMode;
+        lastPfVrmCode_ = effectiveVrmCode;
+        for (std::size_t i = 0; i < 8u; ++i) {
+            if (pfChannelChecks_[i]) {
+                pfModel_.setCheckboxChecked(i, pfChannelChecks_[i]->isChecked());
+            }
+        }
+    }
+
+    if (pfModel_.initError() != 0 || vrmReading.error != 0) {
+        stopPfPolling();
+        const int err = (pfModel_.initError() != 0) ? pfModel_.initError() : vrmReading.error;
+        const std::string &wmsg =
+            !pfModel_.warningMessage().empty() ? pfModel_.warningMessage() : vrmReading.warningMessage;
+        const QString warn = QStringLiteral("PF Monitor non-fatal stop (err=%1, exit(0) avoided): %2")
+                                 .arg(err)
+                                 .arg(QString::fromStdString(wmsg));
+        pfTooltipLabel_->setText(warn);
+        setStatus(warn, true);
+        return err;
+    }
+
+    lastPfVrmReading_ = vrmReading;
+    const int rc = pfModel_.tickPfMonitorWithReading(
+        vrmReading, avgFreq, minFreq, maxFreq, avgTemp, maxTemp);
     if (rc != 0) {
         stopPfPolling();
         setStatus(QStringLiteral("PF Monitor tick failed (err=%1)").arg(rc), true);
@@ -2198,12 +2280,15 @@ int R9D11UiUtilPanel::samplePfMonitorOnce() {
     }
 
     const double sampleX = pfModel_.chart().xCursor();
+    const QString naVrmText = (vrmReading.vrmSource == "probe_unavailable")
+        ? QStringLiteral("N/A (VRM unavailable)")
+        : QStringLiteral("N/A (VRM unprobed)");
     QStringList row;
     row << QString::number(sampleX, 'f', 0)
         << QString::fromStdString(vrmReading.driverTag)
-        << QString::number(vrmReading.voltageMv, 'f', 1)
-        << QString::number(vrmReading.powerW, 'f', 1)
-        << QString::number(vrmReading.tempC, 'f', 1)
+        << (vrmReading.vrmAvailable ? QString::number(vrmReading.voltageMv, 'f', 1) : naVrmText)
+        << (vrmReading.vrmAvailable ? QString::number(vrmReading.powerW, 'f', 1) : naVrmText)
+        << (vrmReading.vrmAvailable ? QString::number(vrmReading.tempC, 'f', 1) : naVrmText)
         << QString::number(avgFreq, 'f', 1)
         << QString::number(minFreq, 'f', 1)
         << QString::number(maxFreq, 'f', 1)
@@ -2211,31 +2296,39 @@ int R9D11UiUtilPanel::samplePfMonitorOnce() {
         << QString::number(maxTemp, 'f', 1);
     appendBoundedRow(pfTable_, row);
 
-    const std::string tipV = core::formatMainWindow2Tooltip(core::R84TooltipKind::Voltage, sampleX, vrmReading.voltageMv);
-    const std::string tipP = core::formatMainWindow2Tooltip(core::R84TooltipKind::Power, sampleX, vrmReading.powerW);
+    const QString tipV = vrmReading.vrmAvailable
+        ? QString::fromStdString(
+              core::formatMainWindow2Tooltip(core::R84TooltipKind::Voltage, sampleX, vrmReading.voltageMv))
+        : (QStringLiteral("Voltage: ") + naVrmText);
+    const QString tipP = vrmReading.vrmAvailable
+        ? QString::fromStdString(
+              core::formatMainWindow2Tooltip(core::R84TooltipKind::Power, sampleX, vrmReading.powerW))
+        : (QStringLiteral("Power: ") + naVrmText);
     const std::string tipF = core::formatMainWindow2Tooltip(core::R84TooltipKind::AvgFreq, sampleX, avgFreq);
     const std::string tipT = core::formatMainWindow2Tooltip(core::R84TooltipKind::HottestCoreTemp, sampleX, maxTemp);
     pfTooltipLabel_->setText(
         QStringLiteral("[%1] %2 | %3 | %4 | %5")
             .arg(QString::fromStdString(vrmReading.driverTag),
-                 QString::fromStdString(tipV),
-                 QString::fromStdString(tipP),
+                 tipV,
+                 tipP,
                  QString::fromStdString(tipF),
                  QString::fromStdString(tipT)));
 
     rebuildPfPlot();
     if (usedLiveTelemetry) {
-        setStatus(QStringLiteral("PF Monitor sample #%1 captured (%2 | cpu=%3 | freq=%4 | temp=%5).")
+        setStatus(QStringLiteral("PF Monitor sample #%1 captured (%2 | vrm=%3 | cpu=%4 | freq=%5 | temp=%6).")
                       .arg(QString::number(sampleX, 'f', 0),
                            QString::fromStdString(vrmReading.driverTag),
+                           QString::fromStdString(vrmReading.vrmSource),
                            QString::fromLatin1(core::pfCpuVendorName(lastPfTelemetryResult_.vendor)),
                            QString::fromStdString(lastPfTelemetryResult_.freqSource),
                            QString::fromStdString(lastPfTelemetryResult_.tempSource)),
                   false);
     } else {
-        setStatus(QStringLiteral("PF Monitor sample #%1 captured (%2).")
+        setStatus(QStringLiteral("PF Monitor sample #%1 captured (%2 | vrm=%3).")
                       .arg(QString::number(sampleX, 'f', 0),
-                           QString::fromStdString(vrmReading.driverTag)),
+                           QString::fromStdString(vrmReading.driverTag),
+                           QString::fromStdString(vrmReading.vrmSource)),
                   false);
     }
     return 0;
@@ -2285,9 +2378,23 @@ void R9D11UiUtilPanel::stopPfPolling() {
 void R9D11UiUtilPanel::clearPfMonitor() {
     stopPfPolling();
     const std::uint32_t vrmCode = static_cast<std::uint32_t>(pfVrmCodeSpin_->value());
-    pfModel_ = core::R84MainWindow2Model::createMode1(
-        1, vrmCode, core::R84S07Mode::SafeHardwareMode);
-    lastPfVrmCode_ = vrmCode;
+    const bool cpuOnly =
+        pfUseLiveMsrCheck_->isChecked() &&
+        (!pfManualVrmCheck_ || !pfManualVrmCheck_->isChecked()) &&
+        (!pfProbeLiveVrmCheck_ || !pfProbeLiveVrmCheck_->isChecked());
+    if (cpuOnly) {
+        pfModel_ = core::R84MainWindow2Model::createMode1CpuOnly(
+            core::R84S07Mode::SafeHardwareMode);
+        lastPfCpuOnlyMode_ = true;
+        lastPfVrmCode_ = 0u;
+        lastPfVrmReading_ = core::makeUnavailablePfVrmReading("unavailable");
+    } else {
+        pfModel_ = core::R84MainWindow2Model::createMode1(
+            1, vrmCode, core::R84S07Mode::SafeHardwareMode);
+        lastPfCpuOnlyMode_ = false;
+        lastPfVrmCode_ = vrmCode;
+        lastPfVrmReading_ = core::R84PfVrmReading();
+    }
     pfTable_->setRowCount(0);
     pfCurveWidget_->clearSeries();
     pfTooltipLabel_->setText(QStringLiteral("Latest tooltip: (cleared)"));

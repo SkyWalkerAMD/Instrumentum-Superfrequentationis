@@ -15,6 +15,9 @@ bool sameContext(const IntelTurboSnapshot &a, const IntelTurboSnapshot &b) {
 bool hasIntelTurboProfile(const CpuIdentity &id) {
     return !id.error && id.intel && id.family == 6 && id.model == 0xb7;
 }
+bool hasIntelTurboReadProfile(const CpuIdentity &id) {
+    return !id.error && id.intel && id.family == 6 && (id.model == 0xb7 || id.model == 0x8f);
+}
 std::uint32_t intelTurboRatioMsr(IntelTurboKind kind) {
     return kind == IntelTurboKind::Primary ? 0x1ad : kind == IntelTurboKind::Secondary ? 0x650 : 0;
 }
@@ -65,6 +68,35 @@ IntelTurboSnapshot readIntelTurbo(HardwareSession &s, unsigned cpu, IntelTurboKi
     const auto features = s.cpuid(cpu, 1);
     if ((out.error = features.error)) return out;
     if (!(features.words[3] & (1u << 5))) { out.error = -ENOTSUP; return out; }
+    const auto extended = s.cpuid(cpu, 7, 0);
+    if ((out.error = extended.error)) return out;
+    out.hybrid = (extended.words[3] & (1u << 15)) != 0;
+    if (kind == IntelTurboKind::Secondary && !out.hybrid) { out.error = -ENOTSUP; return out; }
+    const std::uint32_t addresses[] = {0xce, 0x194, intelTurboRatioMsr(kind), intelTurboCountMsr(kind)};
+    std::uint64_t *values[] = {&out.platformInfo, &out.flexRatio, &out.ratios, &out.coreCounts};
+    for (unsigned i = 0; i < 4; ++i) {
+        const auto r = s.execute(msrRequest(cpu, addresses[i]));
+        if ((out.error = r.error)) return out;
+        *values[i] = r.value;
+    }
+    if ((out.error = s.checkpoint())) return out;
+    out.programmable = (out.platformInfo & (UINT64_C(1) << 28)) != 0;
+    out.locked = (out.flexRatio & (UINT64_C(1) << 20)) != 0;
+    out.layoutValid = validIntelTurboLayout(out.ratios, out.coreCounts);
+    out.valid = true; return out;
+}
+IntelTurboSnapshot readIntelTurboReadOnly(HardwareSession &s, unsigned cpu, IntelTurboKind kind) {
+    IntelTurboSnapshot out; out.cpu = cpu; out.kind = kind;
+    if (!validKind(kind)) { out.error = -EINVAL; return out; }
+    out.identity = identifyCpu(s, cpu);
+    if ((out.error = out.identity.error)) return out;
+    if (!hasIntelTurboReadProfile(out.identity) || out.identity.maximum < 7) { out.error = -ENOTSUP; return out; }
+    const auto features = s.cpuid(cpu, 1);
+    if ((out.error = features.error)) return out;
+    if (features.words[0] != out.identity.signature) { out.error = -ENODEV; return out; }
+    if (!(features.words[3] & (1u << 5)) || (features.words[2] & (1u << 31))) {
+        out.error = -ENOTSUP; return out;
+    }
     const auto extended = s.cpuid(cpu, 7, 0);
     if ((out.error = extended.error)) return out;
     out.hybrid = (extended.words[3] & (1u << 15)) != 0;

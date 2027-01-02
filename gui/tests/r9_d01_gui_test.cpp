@@ -418,6 +418,8 @@ private slots:
     void testAm5TunersHostRefreshMetaApplyAndOffline();
     void testTr5Vrm0AndVrm1HostsInitRefreshApplyAndOffline();
     void testIntelOnlyAmdGuards();
+    void testMountCompassAndForceSensorSentinelsAndDmiGate();
+    void testAmdOnlyIntelGuardsAndEnsureMbSmb();
 };
 
 void R9D01GuiTest::testCatalogParityAndZeroIoInCtors() {
@@ -1309,6 +1311,318 @@ void R9D01GuiTest::testIntelOnlyAmdGuards() {
     QCOMPARE(mcHost.pollOnce(), 0);
     QCOMPARE(fsHost.pollOnce().error, 0);
     QVERIFY(gptHost.refresh());
+}
+
+void R9D01GuiTest::testMountCompassAndForceSensorSentinelsAndDmiGate() {
+    // 1. Mount Compass: DMI gate ("Pro WS W790-ACE" refused with 0 EC I/O, "ROG MAXIMUS Z990 APEX" allowed)
+    //    + all-0xFF Bank-2 unpopulated sentinel -> onReadFailed(-ENODEV) while value 120 passes!
+    {
+        auto ec = std::make_shared<D01MockEc>();
+        for (std::uint8_t i = 0; i < 8u; ++i) {
+            ec->setByte(2u, static_cast<std::uint8_t>(0x0bu + i), static_cast<std::uint8_t>(15u + i * 15u));
+        }
+
+        R9PanelLiveContext w790Ctx;
+        w790Ctx.suppressDialogs = true;
+        w790Ctx.transports.ec = ec;
+        w790Ctx.transports.dmiBoardName = "Pro WS W790-ACE";
+
+        R9D01MountCompassHost w790Host(w790Ctx);
+        QCOMPARE(ec->totalIoCount(), 0u); // ZERO ctor I/O!
+        QCOMPARE(w790Host.pollOnce(), -ENODEV);
+        QCOMPARE(ec->totalIoCount(), 0u); // ZERO EC I/O on unsupported board!
+        QVERIFY(w790Host.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+        QVERIFY(w790Host.statusBanner()->text().contains(QStringLiteral("Pro WS W790-ACE")));
+
+        w790Host.startLiveMonitoring();
+        QVERIFY(!w790Host.isLiveMonitoring());
+        QCOMPARE(ec->totalIoCount(), 0u);
+        QVERIFY(w790Host.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+
+        // Supported Z990 APEX board succeeds (incl. value 120!), then rejects all-0xFF sentinel!
+        R9PanelLiveContext z990Ctx;
+        z990Ctx.suppressDialogs = true;
+        z990Ctx.transports.ec = ec;
+        z990Ctx.transports.dmiBoardName = "ROG MAXIMUS Z990 APEX";
+
+        R9D01MountCompassHost z990Host(z990Ctx);
+        QCOMPARE(ec->totalIoCount(), 0u);
+        QCOMPARE(z990Host.pollOnce(), 0);
+        QCOMPARE(z990Host.innerPanel()->valueLabel(7)->text(), QStringLiteral("120"));
+
+        for (std::uint8_t i = 0; i < 8u; ++i) {
+            ec->setByte(2u, static_cast<std::uint8_t>(0x0bu + i), 0xFFu);
+        }
+        QCOMPARE(z990Host.pollOnce(), -ENODEV);
+        QVERIFY(z990Host.innerPanel()->frame().stale);
+        QCOMPARE(z990Host.innerPanel()->frame().lastError, -ENODEV);
+        QVERIFY(!z990Host.innerPanel()->frame().valid[0]);
+        QVERIFY(z990Host.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+
+        // 7x 0xFF + 1x 120 MUST pass!
+        ec->setByte(2u, 0x12u, 120u);
+        QCOMPARE(z990Host.pollOnce(), 0);
+        QVERIFY(!z990Host.innerPanel()->frame().stale);
+        QCOMPARE(z990Host.innerPanel()->valueLabel(7)->text(), QStringLiteral("120"));
+    }
+
+    // 2. Force Sensor: DMI gate ("Pro WS W790-ACE" refused with 0 EC I/O across poll/readLed/setLed/startLivePolling;
+    //    "ROG EDITION 20" allowed!)
+    {
+        auto ec = std::make_shared<D01MockEc>();
+        ec->setByte(3u, 0x00u, 0x03u); ec->setByte(3u, 0x01u, 0x20u);
+        ec->setByte(3u, 0x02u, 0x03u); ec->setByte(3u, 0x03u, 0x30u);
+        ec->setByte(3u, 0x0cu, 0x03u); ec->setByte(3u, 0x0du, 0x40u);
+        ec->setByte(3u, 0x26u, 0x03u); ec->setByte(3u, 0x27u, 0x50u);
+        ec->setByte(1u, 0xa0u, 1u);
+
+        R9PanelLiveContext w790Ctx;
+        w790Ctx.suppressDialogs = true;
+        w790Ctx.transports.ec = ec;
+        w790Ctx.transports.dmiBoardName = "Pro WS W790-ACE";
+
+        R9D01ForceSensorHost w790Fs(w790Ctx);
+        QCOMPARE(ec->totalIoCount(), 0u); // ZERO ctor I/O!
+        QCOMPARE(w790Fs.pollOnce().error, -ENODEV);
+        int ledOut = 99;
+        QCOMPARE(w790Fs.readLedMode(ledOut), -ENODEV);
+        QCOMPARE(ledOut, -1);
+
+        w790Fs.setConfirmHook([](const QString &, const QString &) { return false; });
+        QCOMPARE(w790Fs.setLedMode(2), -ECANCELED);
+        w790Fs.setConfirmHook([](const QString &, const QString &) { return true; });
+        QCOMPARE(w790Fs.setLedMode(2), -ENODEV);
+        QCOMPARE(ec->getByte(1u, 0xa0u), static_cast<std::uint8_t>(1u));
+
+        w790Fs.startLivePolling();
+        QVERIFY(!w790Fs.innerPanel()->pollTimer()->isActive());
+        QCOMPARE(ec->totalIoCount(), 0u); // ZERO EC I/O across ALL refused ops!
+        QVERIFY(w790Fs.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+
+        // Supported EDITION 20 board succeeds
+        R9PanelLiveContext ed20Ctx;
+        ed20Ctx.suppressDialogs = true;
+        ed20Ctx.transports.ec = ec;
+        ed20Ctx.transports.dmiBoardName = "ROG EDITION 20";
+
+        R9D01ForceSensorHost ed20Fs(ed20Ctx);
+        QCOMPARE(ec->totalIoCount(), 0u);
+        QCOMPARE(ed20Fs.pollOnce().error, 0);
+        QCOMPARE(ed20Fs.readLedMode(ledOut), 0);
+        QCOMPARE(ledOut, 1);
+        ed20Fs.setConfirmHook([](const QString &, const QString &) { return true; });
+        QCOMPARE(ed20Fs.setLedMode(2), 0);
+        QCOMPARE(ec->getByte(1u, 0xa0u), static_cast<std::uint8_t>(2u));
+    }
+}
+
+void R9D01GuiTest::testAmdOnlyIntelGuardsAndEnsureMbSmb() {
+    class IntelGuardAndW790SmbBus final : public R8LowLevelBus {
+    public:
+        explicit IntelGuardAndW790SmbBus(std::shared_ptr<R8Clock> c) : clock_(std::move(c)) {}
+        std::atomic<unsigned> hwOpCount{0};
+        std::atomic<unsigned> cpuidCount{0};
+        std::atomic<unsigned> legacyEfa0Ops{0};
+        std::atomic<unsigned> w790Bar4Ops{0};
+        std::atomic<unsigned> pchSmbPciReads{0};
+        std::uint8_t sts = 0;
+        std::uint8_t cmd = 0;
+        std::uint8_t slva = 0;
+        std::uint8_t d0 = 0;
+
+        int checkpoint() const override { return 0; }
+        int ioRead(std::uint16_t port, int, std::uint32_t &out) override {
+            ++hwOpCount;
+            out = 0;
+            if (port >= 0xefa0u && port <= 0xefafu) ++legacyEfa0Ops;
+            if (port >= 0x0780u && port <= 0x078fu) {
+                ++w790Bar4Ops;
+                const std::uint8_t reg = static_cast<std::uint8_t>(port - 0x0780u);
+                if (reg == 0x00u) out = sts;
+                else if (reg == 0x05u) out = d0;
+            }
+            return 0;
+        }
+        int ioWrite(std::uint16_t port, int, std::uint32_t val) override {
+            ++hwOpCount;
+            if (port >= 0xefa0u && port <= 0xefafu) ++legacyEfa0Ops;
+            if (port >= 0x0780u && port <= 0x078fu) {
+                ++w790Bar4Ops;
+                const std::uint8_t reg = static_cast<std::uint8_t>(port - 0x0780u);
+                const std::uint8_t b = static_cast<std::uint8_t>(val & 0xffu);
+                if (reg == 0x00u) sts = static_cast<std::uint8_t>(sts & ~b);
+                else if (reg == 0x03u) cmd = b;
+                else if (reg == 0x04u) slva = b;
+                else if (reg == 0x05u) d0 = b;
+                else if (reg == 0x02u && (b & 0x40u) != 0u) {
+                    const std::uint8_t a = static_cast<std::uint8_t>(slva & 0xfeu);
+                    if (a == 0xa0u || a == 0xe0u) {
+                        d0 = 0x5au;
+                        sts = 0x02u;
+                    } else {
+                        sts = 0x04u;
+                    }
+                }
+            }
+            return 0;
+        }
+        int ecRead(std::uint8_t, std::uint8_t &out) override { ++hwOpCount; out = 0; return 0; }
+        int ecWrite(std::uint8_t, std::uint8_t) override { ++hwOpCount; return 0; }
+        int memRead(std::uint64_t, int, std::uint64_t &out) override { ++hwOpCount; out = 0; return 0; }
+        int memWrite(std::uint64_t, int, std::uint64_t) override { ++hwOpCount; return 0; }
+        int pciRead(unsigned b, unsigned d, unsigned f, std::uint16_t off, int, std::uint32_t &out) override {
+            ++hwOpCount;
+            if (b == 0u && d == 0u && f == 0u && off == 0x00u) {
+                out = 0x09a28086u;
+                return 0;
+            }
+            if (b == 0u && d == 0x1fu && f == 4u) {
+                ++pchSmbPciReads;
+                if (off == 0x00u) out = 0x7aa38086u;
+                else if (off == 0x04u) out = 0x00000003u;
+                else if (off == 0x08u) out = 0x0c050011u;
+                else if (off == 0x20u) out = 0x00000781u;
+                else out = 0u;
+                return 0;
+            }
+            out = 0xffffffffu;
+            return 0;
+        }
+        int pciWrite(unsigned, unsigned, unsigned, std::uint16_t, int, std::uint32_t) override {
+            ++hwOpCount;
+            return 0;
+        }
+        int msrRead(unsigned, std::uint32_t, std::uint64_t &out) override { ++hwOpCount; out = 0; return 0; }
+        int msrWrite(unsigned, std::uint32_t, std::uint64_t) override { ++hwOpCount; return 0; }
+        CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+            ++cpuidCount;
+            CpuIdReply r;
+            r.error = 0;
+            if (leaf == 0u) {
+                r.words[0] = 0x20u;
+                r.words[1] = 0x756e6547u; // "Genu"
+                r.words[3] = 0x49656e69u; // "ineI"
+                r.words[2] = 0x6c65746eu; // "ntel"
+            }
+            return r;
+        }
+        R8Clock &clock() override { return *clock_; }
+    private:
+        std::shared_ptr<R8Clock> clock_;
+    };
+
+    auto clk = std::make_shared<VirtualTestClock>();
+    auto intelBus = std::make_shared<IntelGuardAndW790SmbBus>(clk);
+    auto ec = std::make_shared<D01MockEc>();
+    auto ecSmb = std::make_shared<D01MockSmbus>();
+    seedGptBus(*ecSmb);
+    ec->setRegByte(0u, 0x84u, 0x20u, 0x17u);
+    ec->setRegByte(0u, 0x90u, 0x20u, 0x17u);
+
+    R9PanelLiveContext ctx;
+    ctx.suppressDialogs = true;
+    ctx.transports.clock = clk;
+    ctx.transports.lowLevel = intelBus;
+    ctx.transports.ec = ec;
+    ctx.transports.ecSmbus = ecSmb;
+
+    R9D01GptMbHost gptHost(ctx);
+    R9D01Am5TunersHost tunersHost(ctx);
+    R9D01Tr5Vrm0Host vrm0Host(ctx);
+    R9D01Tr5Vrm1Host vrm1Host(ctx);
+
+    // STRICT: ZERO ctor I/O (not even cpuid!) across all hosts
+    QCOMPARE(intelBus->hwOpCount.load(), 0u);
+    QCOMPARE(intelBus->cpuidCount.load(), 0u);
+    QCOMPARE(ec->totalIoCount(), 0u);
+    QCOMPARE(ecSmb->totalIoCount(), 0u);
+
+    // 1. R9D01GptMbHost refused on GenuineIntel with 0 HW ops
+    QCOMPARE(gptHost.probeVrm1(), R8BusProbeStatus::BusError);
+    QVERIFY(gptHost.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+    QVERIFY(gptHost.statusBanner()->text().contains(QStringLiteral("GenuineIntel")));
+    QVERIFY(!gptHost.refresh());
+    const unsigned cpuidBeforeGptCancel = intelBus->cpuidCount.load();
+    gptHost.setConfirmHook([](const QString &, const QString &) { return false; });
+    gptHost.innerPanel()->findChild<QLineEdit *>(QStringLiteral("lineEdit"))->setText(QStringLiteral("1250"));
+    gptHost.innerPanel()->findChild<QPushButton *>(QStringLiteral("pushButton"))->click();
+    QCOMPARE(intelBus->cpuidCount.load(), cpuidBeforeGptCancel); // cancel keeps 0 extra CPUID ops!
+    gptHost.setConfirmHook([](const QString &, const QString &) { return true; });
+    gptHost.innerPanel()->findChild<QPushButton *>(QStringLiteral("pushButton"))->click();
+    QVERIFY(gptHost.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+
+    // 2. R9D01Am5TunersHost refused on GenuineIntel (offline meta still allowed!)
+    QCOMPARE(tunersHost.refresh().error, -ENODEV);
+    QVERIFY(tunersHost.statusBanner()->text().contains(QStringLiteral("GenuineIntel")));
+    const unsigned cpuidBeforeTunerCancel = intelBus->cpuidCount.load();
+    tunersHost.setConfirmHook([](const QString &, const QString &) { return false; });
+    QCOMPARE(tunersHost.applyToHardware().error, -ECANCELED);
+    QCOMPARE(intelBus->cpuidCount.load(), cpuidBeforeTunerCancel);
+    tunersHost.setConfirmHook([](const QString &, const QString &) { return true; });
+    QCOMPARE(tunersHost.applyToHardware().error, -ENODEV);
+    tunersHost.showMetadata();
+    QVERIFY(tunersHost.statusBanner()->text().contains(QStringLiteral("11")));
+
+    // 3. R9D01Tr5Vrm0Host & R9D01Tr5Vrm1Host refused on GenuineIntel
+    QCOMPARE(vrm0Host.initializeVrm().error, -ENODEV);
+    QCOMPARE(vrm0Host.refresh().error, -ENODEV);
+    vrm0Host.setConfirmHook([](const QString &, const QString &) { return false; });
+    QCOMPARE(vrm0Host.applyRail(0).error, -ECANCELED);
+    vrm0Host.setConfirmHook([](const QString &, const QString &) { return true; });
+    QCOMPARE(vrm0Host.applyRail(0).error, -ENODEV);
+
+    QCOMPARE(vrm1Host.initializeVrm().error, -ENODEV);
+    QCOMPARE(vrm1Host.refresh().error, -ENODEV);
+    vrm1Host.setConfirmHook([](const QString &, const QString &) { return false; });
+    QCOMPARE(vrm1Host.applyRail(1).error, -ECANCELED);
+    vrm1Host.setConfirmHook([](const QString &, const QString &) { return true; });
+    QCOMPARE(vrm1Host.applyRail(1).error, -ENODEV);
+
+    QCOMPARE(intelBus->hwOpCount.load(), 0u);
+    QCOMPARE(ec->totalIoCount(), 0u);
+    QCOMPARE(ecSmb->totalIoCount(), 0u);
+
+    // 4. R9D01DramRgbHost: explicit amd-fch-smb (idx==1) refused on GenuineIntel (0 HW ops),
+    //    while auto (idx==0) & mbsmb (idx==2) discover W790 BAR4 0x0780 via ensureMbSmb()!
+    R9PanelLiveContext dramCtx;
+    dramCtx.suppressDialogs = true;
+    dramCtx.transports = makeR9LiveTransportBundleFromBus(intelBus, R9LiveTransportConfig(), clk);
+    R9D01DramRgbHost dramHost(dramCtx);
+    QCOMPARE(intelBus->hwOpCount.load(), 0u); // ZERO ctor I/O!
+
+    QVERIFY(dramHost.selectBus(QStringLiteral("amd-fch-smb")));
+    QCOMPARE(intelBus->hwOpCount.load(), 0u);
+    const auto amdPr = dramHost.probe();
+    QCOMPARE(amdPr.error, -ENODEV);
+    QCOMPARE(amdPr.boundary, std::string("amd_only"));
+    QVERIFY(dramHost.statusBanner()->text().contains(QStringLiteral("ENODEV")));
+    QVERIFY(dramHost.statusBanner()->text().contains(QStringLiteral("GenuineIntel")));
+    QCOMPARE(intelBus->hwOpCount.load(), 0u);
+
+    // Auto & mbsmb on GenuineIntel W790 discover BAR4 0x0780 via ensureMbSmb() (0 touches to 0xefa0!)
+    QVERIFY(dramHost.selectBus(QStringLiteral("auto")));
+    const auto intelPr = dramHost.probe();
+    QCOMPARE(intelPr.error, 0);
+    QCOMPARE(intelPr.dimmSlots.size(), static_cast<std::size_t>(1u));
+    QCOMPARE(intelPr.dimmSlots[0].rgbAddr, static_cast<std::uint8_t>(0xe0u));
+    QVERIFY(intelBus->pchSmbPciReads.load() >= 1u);
+    QVERIFY(intelBus->w790Bar4Ops.load() > 0u);
+    QCOMPARE(intelBus->legacyEfa0Ops.load(), 0u);
+
+    // Switching back to amd-fch-smb after probing slots: apply & dark refuse cleanly with -ENODEV and 0 new HW ops!
+    QVERIFY(dramHost.selectBus(QStringLiteral("amd-fch-smb")));
+    const unsigned hwBeforeAmdApply = intelBus->hwOpCount.load();
+    dramHost.setConfirmHook([](const QString &, const QString &) { return false; });
+    QVERIFY(!dramHost.applyCurrentSelection());
+    QCOMPARE(dramHost.lastApplyError(), -ECANCELED);
+    QCOMPARE(intelBus->hwOpCount.load(), hwBeforeAmdApply);
+
+    dramHost.setConfirmHook([](const QString &, const QString &) { return true; });
+    QVERIFY(!dramHost.applyCurrentSelection());
+    QCOMPARE(dramHost.lastApplyError(), -ENODEV);
+    QVERIFY(!dramHost.applyDarkAll());
+    QCOMPARE(dramHost.lastApplyError(), -ENODEV);
+    QCOMPARE(intelBus->hwOpCount.load(), hwBeforeAmdApply);
 }
 
 QTEST_MAIN(R9D01GuiTest)

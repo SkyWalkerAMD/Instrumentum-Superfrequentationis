@@ -96,6 +96,7 @@ public:
     const core::R84AffinityApplyResult &lastAffinityResult() const { return lastAffinityResult_; }
     const core::R84OcProfileResult &lastOcResult() const { return lastOcResult_; }
     const core::R84MainWindow2Model &pfModel() const { return pfModel_; }
+    const core::R84PfVrmReading &lastPfVrmReading() const { return lastPfVrmReading_; }
     const core::R84PfLiveCpuTelemetryResult &lastPfTelemetryResult() const {
         return lastPfTelemetryResult_;
     }
@@ -241,6 +242,8 @@ private:
     core::R84OcProfileResult lastOcResult_;
     core::R84MainWindow2Model pfModel_;
     std::uint32_t lastPfVrmCode_;
+    bool lastPfCpuOnlyMode_;
+    core::R84PfVrmReading lastPfVrmReading_;
     core::R84PfLiveCpuTelemetryResult lastPfTelemetryResult_;
     std::string dmiSysRoot_;
     bool vclampAmdUserSet_;
@@ -331,6 +334,8 @@ private:
     QCheckBox *pfSioFlag23bCheck_;
     QCheckBox *pfSioFlag23cCheck_;
     QCheckBox *pfUseLiveMsrCheck_;
+    QCheckBox *pfManualVrmCheck_;
+    QCheckBox *pfProbeLiveVrmCheck_;
     QLineEdit *pfCoresEdit_;
     QSpinBox *pfTjMaxSpin_;
     QDoubleSpinBox *pfBclkSpin_;

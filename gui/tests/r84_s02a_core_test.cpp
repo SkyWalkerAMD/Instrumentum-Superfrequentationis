@@ -930,6 +930,79 @@ void testCluster1RawVrm() {
         seedBank4Tuple(2u, 35u, 41u, 1257u, 208u);  // Rail 2 (not Rail 0/1)
         stW = pollVrmEcramRail(railEc, 2u, "VDDIO", sWrap, S02aExecMode::SafeHardwareWrite, true);
         assert(stW.error == 0 && near(sWrap.poutW, 208.0) && !hasQuirk(stW, "ASP2206-ECRAM-POUT-WRAP"));
+
+        // R16: ASUS W790 EC Bank 4 8-bit wrap on BOTH iout_a & pout_w with PMBus 0xbe hint:
+        //   1. Live Pro WS W790-ACE tuple: 2136 mV / 4 A / 42 W / 51 C + PMBus (258.5 A, 553 W)
+        //      -> SafeHardwareWrite recovers 260 A / 554 W + "W790-ECRAM-8BIT-WRAP";
+        //      -> FaithfulElfReplay preserves raw BE16 (4 A / 42 W) + "W790-ECRAM-8BIT-WRAP".
+        W790EcramWrapHint w790Live;
+        w790Live.active = true;
+        w790Live.pmbusIoutA = 258.5;
+        w790Live.pmbusPoutW = 553.0;
+        seedBank4Tuple(0u, 51u, 4u, 2136u, 42u);
+        stW = pollVrmEcramRail(railEc, 0u, "Rail0", sWrap, S02aExecMode::SafeHardwareWrite, false, w790Live);
+        assert(stW.error == 0 && near(sWrap.voutMv, 2136.0) && near(sWrap.tempC, 51.0) &&
+               near(sWrap.ioutA, 260.0) && near(sWrap.poutW, 554.0) &&
+               hasQuirk(stW, "W790-ECRAM-8BIT-WRAP"));
+        stW = pollVrmEcramRail(railEc, 0u, "Rail0", sWrap, S02aExecMode::FaithfulElfReplay, false, w790Live);
+        assert(stW.error == 0 && near(sWrap.ioutA, 4.0) && near(sWrap.poutW, 42.0) &&
+               hasQuirk(stW, "W790-ECRAM-8BIT-WRAP"));
+
+        // Live variant: rawIout=3 -> 259 A.
+        seedBank4Tuple(0u, 51u, 3u, 2136u, 42u);
+        stW = pollVrmEcramRail(railEc, 0u, "Rail0", sWrap, S02aExecMode::SafeHardwareWrite, false, w790Live);
+        assert(stW.error == 0 && near(sWrap.ioutA, 259.0) && near(sWrap.poutW, 554.0) &&
+               hasQuirk(stW, "W790-ECRAM-8BIT-WRAP"));
+
+        // V = 2.000 V mathematical aliasing disambiguation:
+        //   (4 A, 8 W) at real low load (PMBus 4 A / 8 W) stays 4 A / 8 W (no quirk);
+        //   (4 A, 8 W) at real high load (PMBus 260 A / 520 W) unwraps to 260 A / 520 W!
+        seedBank4Tuple(0u, 45u, 4u, 2000u, 8u);
+        W790EcramWrapHint w790AliasLow;
+        w790AliasLow.active = true;
+        w790AliasLow.pmbusIoutA = 4.0;
+        w790AliasLow.pmbusPoutW = 8.0;
+        stW = pollVrmEcramRail(railEc, 0u, "Rail0", sWrap, S02aExecMode::SafeHardwareWrite, false, w790AliasLow);
+        assert(stW.error == 0 && near(sWrap.ioutA, 4.0) && near(sWrap.poutW, 8.0) &&
+               !hasQuirk(stW, "W790-ECRAM-8BIT-WRAP"));
+        W790EcramWrapHint w790AliasHigh;
+        w790AliasHigh.active = true;
+        w790AliasHigh.pmbusIoutA = 260.0;
+        w790AliasHigh.pmbusPoutW = 520.0;
+        stW = pollVrmEcramRail(railEc, 0u, "Rail0", sWrap, S02aExecMode::SafeHardwareWrite, false, w790AliasHigh);
+        assert(stW.error == 0 && near(sWrap.ioutA, 260.0) && near(sWrap.poutW, 520.0) &&
+               hasQuirk(stW, "W790-ECRAM-8BIT-WRAP"));
+
+        // Future-BIOS full 16-bit (> 255) bypass, low-load (< 240) bypass, non-rail-0 bypass!
+        seedBank4Tuple(0u, 51u, 260u, 2136u, 554u);
+        stW = pollVrmEcramRail(railEc, 0u, "Rail0", sWrap, S02aExecMode::SafeHardwareWrite, false, w790Live);
+        assert(stW.error == 0 && near(sWrap.ioutA, 260.0) && near(sWrap.poutW, 554.0) &&
+               !hasQuirk(stW, "W790-ECRAM-8BIT-WRAP"));
+
+        seedBank4Tuple(0u, 40u, 120u, 1800u, 220u);
+        W790EcramWrapHint w790LowLoad;
+        w790LowLoad.active = true;
+        w790LowLoad.pmbusIoutA = 120.0;
+        w790LowLoad.pmbusPoutW = 220.0;
+        stW = pollVrmEcramRail(railEc, 0u, "Rail0", sWrap, S02aExecMode::SafeHardwareWrite, false, w790LowLoad);
+        assert(stW.error == 0 && near(sWrap.ioutA, 120.0) && near(sWrap.poutW, 220.0) &&
+               !hasQuirk(stW, "W790-ECRAM-8BIT-WRAP"));
+
+        seedBank4Tuple(1u, 40u, 4u, 1800u, 42u);
+        stW = pollVrmEcramRail(railEc, 1u, "Rail1", sWrap, S02aExecMode::SafeHardwareWrite, false, w790Live);
+        assert(stW.error == 0 && near(sWrap.ioutA, 4.0) && near(sWrap.poutW, 42.0) &&
+               !hasQuirk(stW, "W790-ECRAM-8BIT-WRAP"));
+
+        // VrmReadFreeEcramView::poll propagates W790EcramWrapHint & quirk cleanly.
+        seedBank4Tuple(0u, 51u, 4u, 2136u, 42u);
+        seedBank4Tuple(1u, 36u, 1u, 1800u, 2u);
+        VrmReadFreeEcramView w790View({0u, 1u}, {"Rail0", "Rail1"});
+        S02aStatus w790ViewSt = w790View.poll(
+            railEc, wrapSamples, S02aExecMode::SafeHardwareWrite, false, w790Live);
+        assert(w790ViewSt.error == 0 && wrapSamples.size() == 2u &&
+               near(wrapSamples[0].ioutA, 260.0) && near(wrapSamples[0].poutW, 554.0) &&
+               near(wrapSamples[1].ioutA, 1.0) && near(wrapSamples[1].poutW, 2.0) &&
+               hasQuirk(w790ViewSt, "W790-ECRAM-8BIT-WRAP"));
     }
     std::atomic<bool> stuck(false);
     MockClock clk2;

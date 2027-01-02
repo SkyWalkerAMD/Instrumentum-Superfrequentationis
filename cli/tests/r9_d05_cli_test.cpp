@@ -131,8 +131,15 @@ struct D05MockState {
     // EC-I2C devices (e.g. ADL ClockGen @ 0xD2)
     std::map<std::uint16_t, std::vector<std::uint8_t>> ecI2cRegs; // (addr << 8) | reg
 
-    // PCH SMBus at 0xEFA0
+    // PCH SMBus at pchIoBase (default 0xEFA0) + optional PCI 0:1f.4 BAR4/BAR0 discovery config
     std::uint16_t pchIoBase = 0xEFA0u;
+    std::uint32_t pciPchSmbId = 0x00000000u;       // PCI 0:1f.4 +0x00
+    std::uint32_t pciPchSmbCmd = 0x00000000u;      // PCI 0:1f.4 +0x04
+    std::uint32_t pciPchSmbClassRev = 0x00000000u; // PCI 0:1f.4 +0x08
+    std::uint32_t pciPchSmbBar0Lo = 0x00000000u;   // PCI 0:1f.4 +0x10
+    std::uint32_t pciPchSmbBar0Hi = 0x00000000u;   // PCI 0:1f.4 +0x14
+    std::uint32_t pciPchSmbBar4 = 0x00000000u;     // PCI 0:1f.4 +0x20
+    unsigned pchDefaultEfa0IoOps = 0u;
     std::uint8_t pchHstSts = 0u;
     std::uint8_t pchHstCmd = 0u;
     std::uint8_t pchXmitSlva = 0u;
@@ -145,6 +152,11 @@ struct D05MockState {
     std::map<std::uint16_t, std::uint16_t> pchWord; // (addr << 8) | cmd
     std::vector<std::uint8_t> pchPresentAddrs;
     unsigned pchIntelIoOps = 0u;
+
+    // EC Bank-1 write counter (for verifying zero EC[1,0x37] writes on unpopulated FIVR)
+    unsigned ecWriteCount = 0u;
+    bool peciLiveSelfClear = false;
+    unsigned peciBusyReadsLeft = 0u;
 
     // Optional PCI host + AMD FCH SMBus mock (disabled by default for legacy Intel test preservation)
     bool amdCpu = false;
@@ -334,6 +346,7 @@ struct D05MockState {
     }
 
     void writeEcRam(std::uint8_t bank, std::uint8_t offset, std::uint8_t val) {
+        ++ecWriteCount;
         const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(bank) << 8u) | offset);
         ecRam[k] = val;
         if (bank == 1u && (offset == 0x28u || offset == 0x29u || offset == 0x2Cu || offset == 0x2Du)) {
@@ -446,6 +459,14 @@ public:
                 r.value = s_.pciHostId;
             } else if (!req.write && req.bus == 0u && req.device == 0x14u && req.function == 0u && req.address == 0x00u) {
                 r.value = s_.pciFchSmbId;
+            } else if (!req.write && req.bus == 0u && req.device == 0x1Fu && req.function == 4u) {
+                if (req.address == 0x00u) r.value = s_.pciPchSmbId;
+                else if (req.address == 0x04u) r.value = s_.pciPchSmbCmd;
+                else if (req.address == 0x08u) r.value = s_.pciPchSmbClassRev;
+                else if (req.address == 0x10u) r.value = s_.pciPchSmbBar0Lo;
+                else if (req.address == 0x14u) r.value = s_.pciPchSmbBar0Hi;
+                else if (req.address == 0x20u) r.value = s_.pciPchSmbBar4;
+                else r.value = 0u;
             } else {
                 r.value = 0u;
             }
@@ -467,6 +488,9 @@ public:
         }
         const std::uint16_t port = static_cast<std::uint16_t>(req.address);
         ++s_.totalIoOps;
+        if (port >= 0xEFA0u && port <= 0xEFAFu) {
+            ++s_.pchDefaultEfa0IoOps;
+        }
         if (!req.write) {
             r.value = handleIoRead(port);
         } else {
@@ -515,6 +539,16 @@ private:
         // HWM 0x295/0x296
         if (port == 0x296u) {
             const std::uint16_t k = static_cast<std::uint16_t>((static_cast<unsigned>(s_.hwmBank) << 8u) | s_.hwmIdx);
+            if (s_.peciLiveSelfClear && s_.hwmBank == 7u && s_.hwmIdx == 0x01u) {
+                auto it = s_.hwmReg.find(k);
+                if (it != s_.hwmReg.end() && (it->second & 0x02u) != 0u) {
+                    if (s_.peciBusyReadsLeft > 0u) {
+                        --s_.peciBusyReadsLeft;
+                    } else {
+                        it->second = 0x84u;
+                    }
+                }
+            }
             auto it = s_.hwmReg.find(k);
             return (it != s_.hwmReg.end()) ? it->second : 0u;
         }
@@ -628,6 +662,9 @@ private:
                 s_.hwmReg[static_cast<std::uint16_t>((static_cast<unsigned>(s_.hwmBank) << 8u) | s_.hwmIdx)] = val;
                 if (s_.hwmBank == 7u && s_.hwmIdx == 0x01u && val == 0x86u) {
                     ++s_.peciTriggerCount;
+                    if (s_.peciLiveSelfClear) {
+                        s_.peciBusyReadsLeft = 1u;
+                    }
                 }
             }
             return;
@@ -1244,6 +1281,7 @@ void testPeciSubcommand() {
 
 void testSbRmiSubcommand() {
     D05MockState st;
+    st.amdCpu = true; // R16: SB-RMI is AMD-only; live tests run on AuthenticAMD!
     unsigned opens = 0u;
 
     TempFileGuard cap("d05_sbrmi_cap.json");
@@ -1748,6 +1786,155 @@ void testAmdHostRefusesIntelOnlyPeciAndFivr() {
     assert(hasSubstr(out, "\"hard_blocked\":true"));
 }
 
+void testIntelHostRefusesAmdOnlySbRmi() {
+    D05MockState st;
+    st.amdCpu = false; // GenuineIntel
+    unsigned opens = 0u;
+
+    // 1. Offline sbrmi ops still succeed with ZERO factory calls on Intel
+    std::string out = invoke(st, opens, {"r9-board-eng", "sbrmi", "--op", "decode", "--status", "0x41"}, 0);
+    assert(hasSubstr(out, "\"offline\":true") && opens == 0u && st.totalIoOps == 0u);
+    out = invoke(st, opens, {"r9-board-eng", "sbrmi", "--op", "presets"}, 0);
+    assert(hasSubstr(out, "\"offline\":true") && opens == 0u && st.totalIoOps == 0u);
+
+    // 2. Missing --apply still rejected at CLI parse stage with ZERO factory calls
+    (void)invoke(st, opens, {"r9-board-eng", "sbrmi", "--op", "init"}, 2);
+    (void)invoke(st, opens, {"r9-board-eng", "sbrmi", "--op", "write", "--addr", "0x78", "--reg", "0x01", "--value", "0x55"}, 2);
+    assert(opens == 0u && st.totalIoOps == 0u);
+
+    // 3. ALL 7 live SB-RMI ops refused on GenuineIntel with -ENODEV and ZERO IO/SIO/EC ops!
+    const std::vector<std::vector<std::string>> sbRmiLiveCmds = {
+        {"r9-board-eng", "sbrmi", "--op", "init", "--apply"},
+        {"r9-board-eng", "sbrmi", "--op", "toggle-tsi", "--mask", "1", "--apply"},
+        {"r9-board-eng", "sbrmi", "--op", "read", "--addr", "0x78", "--reg", "0x01"},
+        {"r9-board-eng", "sbrmi", "--op", "write", "--addr", "0x78", "--reg", "0x01", "--value", "0x55", "--apply"},
+        {"r9-board-eng", "sbrmi", "--op", "mailbox", "--addr", "0x78", "--cmd", "0x31", "--data", "0x01,0x02,0x03,0x04", "--apply"},
+        {"r9-board-eng", "sbrmi", "--op", "process-call", "--addr", "0x78", "--cmd", "0x73", "--data", "0x86,0x00,0x00,0x00,0x00,0x00,0x00", "--apply"},
+        {"r9-board-eng", "sbrmi", "--op", "scan-addrs"}
+    };
+    for (std::size_t i = 0; i < sbRmiLiveCmds.size(); ++i) {
+        out = invoke(st, opens, sbRmiLiveCmds[i], 3);
+        assert(hasSubstr(out, errnoJsonField(-ENODEV)));
+        assert(hasSubstr(out, "\"hardware_accessed\":false"));
+        assert(hasSubstr(out, "\"cpu_vendor\":\"GenuineIntel\""));
+        assert(st.totalIoOps == 0u);
+        assert(st.ecWriteCount == 0u);
+        assert(!st.sbrmiMailboxTriggered);
+    }
+}
+
+void testPchSmbAndIr3520EnsureMbSmbDiscovery() {
+    D05MockState st;
+    st.pciHostId = 0x09A08086u;
+    st.pciPchSmbId = 0x7AA38086u;      // W790 Intel PCH SMBus 8086:7aa3
+    st.pciPchSmbCmd = 0x0003u;         // IO + MEM enabled
+    st.pciPchSmbClassRev = 0x0C050011u; // Class 0x0C05 (SMBus)
+    st.pciPchSmbBar4 = 0x00000781u;    // BAR4 Port I/O -> 0x0780
+    st.pchIoBase = 0x0780u;
+    st.pchPresentAddrs = {0x88u, 0x76u};
+    st.pchByte[(0x88u << 8u) | 0x00u] = 0x5Au;
+    st.pchByte[(0x76u << 8u) | 0xFCu] = 0x49u; // IR3520 ID
+    for (unsigned i = 0; i < 84u; ++i) {
+        st.pchByte[(0x76u << 8u) | i] = static_cast<std::uint8_t>((i + 3u) & 0xFFu);
+    }
+
+    unsigned opens = 0u;
+    // 1. pchsmb scan without --io-base MUST discover 0x0780 with ZERO touches to 0xEFA0!
+    std::string out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan", "--json"}, 0);
+    assert(hasSubstr(out, "\"bus\":\"pch\""));
+    assert(hasSubstr(out, "\"io_base\":\"0x0780\""));
+    assert(hasSubstr(out, "\"0x88\""));
+    assert(st.pchDefaultEfa0IoOps == 0u);
+    assert(st.pchIntelIoOps > 0u);
+
+    // 2. pchsmb read without --io-base also discovers 0x0780!
+    out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "read", "--protocol", "byte", "--addr", "0x88", "--cmd", "0x00", "--hex"}, 0);
+    assert(hasSubstr(out, "\"io_base\":\"0x0780\"") && hasSubstr(out, "\"formatted_value\":\"0x5a\""));
+    assert(st.pchDefaultEfa0IoOps == 0u);
+
+    // 3. legacy-vrm ir3520-pch read without --io-base discovers 0x0780 with ZERO touches to 0xEFA0!
+    out = invoke(st, opens, {"r9-board-eng", "legacy-vrm", "--mode", "ir3520-pch", "--op", "read"}, 0);
+    assert(hasSubstr(out, "\"count\":84"));
+    assert(st.pchDefaultEfa0IoOps == 0u);
+
+    // 4. Explicit --io-base override bypasses discovery and uses the requested I/O port!
+    out = invoke(st, opens, {"r9-board-eng", "pchsmb", "--op", "scan", "--io-base", "0xefa0"}, 0);
+    assert(hasSubstr(out, "\"io_base\":\"0xefa0\""));
+    assert(st.pchDefaultEfa0IoOps > 0u);
+}
+
+void testPeciValidationAndFivrSentinel() {
+    // 1. PECI live-style busy-poll + W790 golden vectors + fail-closed diagnostics
+    {
+        D05MockState st;
+        st.peciLiveSelfClear = true;
+        st.hwmReg[(7u << 8u) | 0x01u] = 0x84u; // PECI enabled, GO clear
+        st.hwmReg[(7u << 8u) | 0x09u] = 100u;  // TjMax = 100 C
+        st.hwmReg[(7u << 8u) | 0x25u] = 0x00u; // Zero FCS errors
+        st.hwmReg[(7u << 8u) | 0x31u] = 0x92u; // 0xF592 -> 58 C
+        st.hwmReg[(7u << 8u) | 0x32u] = 0xF5u;
+        unsigned opens = 0u;
+
+        std::string out = invoke(st, opens, {"r9-board-eng", "peci", "--op", "get-temp", "--addr", "0x30"}, 0);
+        assert(hasSubstr(out, "\"temp_c\":58"));
+
+        // raw16 == 0x0000 -> -ENODEV (NEVER bogus temp_c: 100!)
+        st.hwmReg[(7u << 8u) | 0x31u] = 0x00u;
+        st.hwmReg[(7u << 8u) | 0x32u] = 0x00u;
+        out = invoke(st, opens, {"r9-board-eng", "peci", "--op", "get-temp", "--addr", "0x30"}, 3);
+        assert(hasSubstr(out, errnoJsonField(-ENODEV)) && !hasSubstr(out, "\"temp_c\""));
+
+        // get-dib SPR Rev 4.1 (CC=0x00, eax=0x00004100) -> rc=0 with dib_domains & dib_revision!
+        st.hwmReg[(7u << 8u) | 0x2Au] = 0x00u;
+        for (std::uint8_t r = 0x2Bu; r <= 0x32u; ++r) st.hwmReg[(7u << 8u) | r] = 0x00u;
+        st.hwmReg[(7u << 8u) | 0x2Cu] = 0x41u;
+        out = invoke(st, opens, {"r9-board-eng", "peci", "--op", "get-dib", "--addr", "0x30"}, 0);
+        assert(hasSubstr(out, "\"eax\":\"0x00004100\"") &&
+               hasSubstr(out, "\"dib_domains\":0") &&
+               hasSubstr(out, "\"dib_revision\":\"0x41\""));
+
+        // get-dib all-zero -> -ENODEV with completion_code/completion_text diagnostics!
+        st.hwmReg[(7u << 8u) | 0x2Cu] = 0x00u;
+        out = invoke(st, opens, {"r9-board-eng", "peci", "--op", "get-dib", "--addr", "0x30"}, 3);
+        assert(hasSubstr(out, errnoJsonField(-ENODEV)) &&
+               hasSubstr(out, "\"completion_code\":\"0x00\"") &&
+               hasSubstr(out, "No Response / Unimplemented"));
+
+        // custom read with CC=0x00 -> -ENODEV retaining diagnostic fields!
+        st.hwmReg[(7u << 8u) | 0x2Au] = 0x00u;
+        st.hwmReg[(7u << 8u) | 0x2Bu] = 0xAAu;
+        out = invoke(st, opens, {"r9-board-eng", "peci", "--op", "read", "--addr", "0x30", "--cmd", "0xA1", "--wr-data", "0x00,0x01"}, 3);
+        assert(hasSubstr(out, errnoJsonField(-ENODEV)) &&
+               hasSubstr(out, "\"completion_code\":\"0x00\"") &&
+               hasSubstr(out, "\"completion_text\":\"No Response / Unimplemented\"") &&
+               hasSubstr(out, "\"eax\":\"0x000000aa\"") &&
+               hasSubstr(out, "\"fcs_status\":\"0x00\""));
+    }
+
+    // 2. FIVR Bank-3 all-0xFF sentinel -> -ENODEV with ZERO EC[1,0x37] writes on refresh & apply!
+    {
+        D05MockState st;
+        const auto &adcs = R84FivrVTargetsController::adcChannelSpecs();
+        for (std::size_t i = 0; i < adcs.size(); ++i) {
+            st.ecRam[(3u << 8u) | adcs[i].hiReg] = 0xFFu;
+            st.ecRam[(3u << 8u) | adcs[i].loReg] = 0xFFu;
+        }
+        st.ecRam[(1u << 8u) | 0x37u] = 0x00u;
+        st.ecWriteCount = 0u;
+        unsigned opens = 0u;
+
+        std::string out = invoke(st, opens, {"r9-board-eng", "fivr", "--op", "refresh"}, 3);
+        assert(hasSubstr(out, errnoJsonField(-ENODEV)) && hasSubstr(out, "0xFFFF"));
+        assert(st.ecWriteCount == 0u);
+        assert(st.ecRam[(1u << 8u) | 0x37u] == 0x00u);
+
+        out = invoke(st, opens, {"r9-board-eng", "fivr", "--op", "apply", "--domain", "core", "--mv", "1100", "--apply"}, 3);
+        assert(hasSubstr(out, errnoJsonField(-ENODEV)) && hasSubstr(out, "0xFFFF"));
+        assert(st.ecWriteCount == 0u);
+        assert(st.ecRam[(1u << 8u) | 0x37u] == 0x00u);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -1765,6 +1952,9 @@ int main() {
     testUsbOscOscClampGetAcLlSlipstream();
     testFlashEcHardBlockAndOfflinePatch();
     testAmdHostRefusesIntelOnlyPeciAndFivr();
+    testIntelHostRefusesAmdOnlySbRmi();
+    testPchSmbAndIr3520EnsureMbSmbDiscovery();
+    testPeciValidationAndFivrSentinel();
 
     std::cout << "r9_d05_cli_test: PASS (" << gChecksPassed << " CLI invocations verified)\n";
     return 0;

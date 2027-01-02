@@ -3,6 +3,7 @@
 
 #include "board_panel.h"
 #include "board_panel_registry.h"
+#include "r8_bus_vrm.h"
 #include "r8_hw_transport.h"
 
 #include <array>
@@ -1481,6 +1482,8 @@ struct R84PfVrmReading {
     bool stopBrCalled;
     bool stopEcCalled;
     bool wouldExitProcess;          // Replay witness for exit(0) at 0x92335b (NEVER calls std::exit!)
+    bool vrmAvailable;              // false when live CPU-only / unprobed / code-only without readings
+    std::string vrmSource;          // "manual", "unavailable", "live_vrm", "probe_unavailable", "code_only_no_reading", "cli_override", "capture", "offline_input"
     std::string driverTag;
     std::string warningTitle;
     std::string warningMessage;
@@ -1492,11 +1495,44 @@ struct R84PfVrmReading {
           tempC(0.0),
           stopBrCalled(false),
           stopEcCalled(false),
-          wouldExitProcess(false) {}
+          wouldExitProcess(false),
+          vrmAvailable(true),
+          vrmSource("manual") {}
 };
 
 R84PfVrmReading evaluatePfVrmReading(const R84PfVrmInputs &in,
                                      R84S07Mode mode = R84S07Mode::SafeHardwareMode);
+
+// Constructs a non-error CPU-only PF Monitor VRM placeholder with zeroed readings
+// and vrmAvailable == false (eliminating fabricated 1250 mV / 150 W / 50 C values).
+R84PfVrmReading makeUnavailablePfVrmReading(const std::string &vrmSource = "unavailable");
+
+struct R84PfLiveVrmProbeResult {
+    bool available;
+    int error;
+    std::uint32_t vrmCode;
+    R8VrmFamily family;
+    R84PfVrmReading reading;
+
+    R84PfLiveVrmProbeResult()
+        : available(false),
+          error(0),
+          vrmCode(0u),
+          family(R8VrmFamily::Unknown) {}
+};
+
+// Builds a read-only R8VrmProbeContext from CPUID / PCI host identity (mock-safe).
+R8VrmProbeContext buildPfVrmProbeContext(R8LowLevelBus *bus,
+                                         R84PfCpuVendor vendor,
+                                         const std::string &motherboardProduct = std::string());
+
+// Opt-in read-only live VRM probe for PF Monitor (--probe-vrm / GUI "Probe Live VRM").
+// Probes EC SMBus via checkVrm() + R8VrmFactory::createByVrmCode() and reads Rail 1 / Page 0
+// Vout (mV), Pout (W), and Temp (C). Gracefully falls back to available == false with
+// reading.vrmAvailable == false, reading.vrmSource == "probe_unavailable", zeroed V/P/T.
+R84PfLiveVrmProbeResult probePfLiveVrm(const R8VrmFactoryDeps &deps,
+                                       const R8VrmProbeContext &probeCtx,
+                                       R84S07Mode mode = R84S07Mode::SafeHardwareMode);
 
 // Dynamic VClamp EC bank 3 decoder (0x926690 / 0x925f50).
 struct R84DynamicVClampCurves {
@@ -1576,6 +1612,12 @@ public:
                                            std::uint32_t vrmCode,
                                            R84S07Mode mode = R84S07Mode::SafeHardwareMode);
 
+    // Live CPU-only PF Monitor factory: allows real live CPU MSR telemetry ticks with
+    // vrmAvailable == false (vrmCode == 0, driverTag == "unavailable", 0 mV / 0 W / 0 C)
+    // without triggering -ENODEV, while keeping createMode1(1, 0, mode) -> -ENODEV intact.
+    static R84MainWindow2Model createMode1CpuOnly(
+        R84S07Mode mode = R84S07Mode::SafeHardwareMode);
+
     // Ctor 2 (Live VF Curve: checkboxes 9..12, 1000 ms handleTimeout2).
     static R84MainWindow2Model createLiveVfCurve(const std::vector<R84Point2D> &settingCurve,
                                                  const std::vector<R84Point2D> &voutCurve,
@@ -1613,6 +1655,8 @@ public:
     bool pollingEnabled() const { return pollingEnabled_; }
     int initError() const { return initError_; }
     bool wouldExitProcess() const { return wouldExitProcess_; }
+    bool allowUnavailableVrm() const { return allowUnavailableVrm_; }
+    const R84PfVrmReading &lastVrmReading() const { return lastVrmReading_; }
     const std::string &warningTitle() const { return warningTitle_; }
     const std::string &warningMessage() const { return warningMessage_; }
 
@@ -1633,7 +1677,16 @@ public:
                       double fastestFreqMhz,
                       double avgCoreTempC,
                       double hottestCoreTempC,
-                      R84S07Mode mode = R84S07Mode::SafeHardwareMode);
+                      R84S07Mode mode = R84S07Mode::SafeHardwareMode,
+                      bool allowUnavailableVrm = false);
+
+    // PF Monitor tick accepting a pre-evaluated / live-probed R84PfVrmReading directly.
+    int tickPfMonitorWithReading(const R84PfVrmReading &vrm,
+                                 double avgFreqMhz,
+                                 double slowestFreqMhz,
+                                 double fastestFreqMhz,
+                                 double avgCoreTempC,
+                                 double hottestCoreTempC);
 
     // Live VF Curve tick (handleTimeout2): updates actual Vout & VID live points.
     void tickLiveVfCurve(double actualVoutMv, double vidMv, double freqMhz);
@@ -1660,6 +1713,8 @@ private:
     bool isAmd_;
     int initError_;
     bool wouldExitProcess_;
+    bool allowUnavailableVrm_;
+    R84PfVrmReading lastVrmReading_;
     std::string warningTitle_;
     std::string warningMessage_;
     std::array<bool, kCheckboxCount> checkboxVisible_;

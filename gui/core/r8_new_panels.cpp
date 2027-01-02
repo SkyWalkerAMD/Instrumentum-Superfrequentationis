@@ -2437,11 +2437,20 @@ bool R8NvlPressureEngine::checkStale(std::uint64_t nowUs) {
     return frame_.stale;
 }
 
+bool r8NvlPressureIsUnpopulatedSentinel(const std::uint8_t raw[8]) {
+    if (!raw) return false;
+    for (std::size_t i = 0; i < 8; ++i) {
+        if (raw[i] != 0xFFu) return false;
+    }
+    return true;
+}
+
 int R8NvlPressureEngine::pollOnce(R8EcTransport &ec,
                                   R8Clock &clock,
                                   const std::atomic<bool> *cancel,
                                   const std::function<void(int, int)> &onDone) {
     const auto &offsets = r8NvlPressureEcOffsets();
+    std::uint8_t rawBytes[8] = {0, 0, 0, 0, 0, 0, 0, 0};
     for (std::size_t i = 0; i < 8; ++i) {
         if (cancel && cancel->load()) return -ECANCELED;
         std::uint8_t raw = 0;
@@ -2451,7 +2460,15 @@ int R8NvlPressureEngine::pollOnce(R8EcTransport &ec,
             clearStaleValues(rc);
             return rc;
         }
-        const int val = static_cast<int>(raw);
+        rawBytes[i] = raw;
+    }
+    if (r8NvlPressureIsUnpopulatedSentinel(rawBytes)) {
+        ++consecutiveErrors_;
+        clearStaleValues(-ENODEV);
+        return -ENODEV;
+    }
+    for (std::size_t i = 0; i < 8; ++i) {
+        const int val = static_cast<int>(rawBytes[i]);
         if (onDone) onDone(static_cast<int>(i), val);
         onSample(static_cast<int>(i), val, clock.nowUs());
     }
@@ -2529,6 +2546,8 @@ R8OldForceSensorSnapshot r8OldForceReadSnapshot(R8EcTransport &ec, R8PanelPolicy
     R8OldForceSensorSnapshot snap;
     // Exact bank 3 big-endian register pairs: {0x00/01, 0x02/03, 0x0c/0d, 0x26/27}
     static const std::array<std::uint8_t, 4> kHiOffsets{{0x00, 0x02, 0x0c, 0x26}};
+    std::array<std::uint16_t, 4> rawWords{{0, 0, 0, 0}};
+    bool allFloating = true;
     for (std::size_t i = 0; i < 4; ++i) {
         std::uint8_t hi = 0;
         std::uint8_t lo = 0;
@@ -2539,7 +2558,15 @@ R8OldForceSensorSnapshot r8OldForceReadSnapshot(R8EcTransport &ec, R8PanelPolicy
             return snap;
         }
         const std::uint16_t raw16 = static_cast<std::uint16_t>((static_cast<std::uint16_t>(hi) << 8) | lo);
-        snap.corners[i] = r8OldForceDecodeRaw16(i, raw16, policy);
+        rawWords[i] = raw16;
+        if (raw16 != 0xFFFFu) allFloating = false;
+    }
+    if (policy == R8PanelPolicy::SafeHardwareWrite && allFloating) {
+        snap.error = -ENODEV;
+        return snap;
+    }
+    for (std::size_t i = 0; i < 4; ++i) {
+        snap.corners[i] = r8OldForceDecodeRaw16(i, rawWords[i], policy);
     }
 
     std::uint8_t rawMode = 0;

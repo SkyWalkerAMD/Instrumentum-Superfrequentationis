@@ -243,6 +243,14 @@ public:
         if (cmd[0] == 0xceu) {
             ++mfrBlockWriteCount;
             mfrDwords[mfrKey(addr, mfrSel[addr])] = v;
+        } else if (cmd[0] == 0xcdu && data[0] == 0x00u && data[1] == 0x00u &&
+                   data[2] == 0x00u && data[3] == 0x20u) {
+            // Infineon MFR 0xcd query: preserve stored reply
+        } else if (cmd[0] == 0xcdu && data[0] == 0x01u) {
+            const std::uint32_t stored =
+                (static_cast<std::uint32_t>(data[2]) << 16) |
+                (static_cast<std::uint32_t>(data[3]) << 24);
+            pagedBlocks[pkey(addr, curPage(addr), cmd[0])] = stored;
         } else {
             pagedBlocks[pkey(addr, curPage(addr), cmd[0])] = v;
         }
@@ -349,6 +357,8 @@ public:
     std::uint16_t hwmBasePort = 0x0295u;
     std::uint32_t pci000Id = 0x80861234u;
     std::string cpuidVendor;
+    std::uint32_t cpuidLeaf1Eax = 0u;
+    int cpuidCallCount = 0;
     int efEnterCount = 0;
     int efExitCount = 0;
     int ioReadCount = 0;
@@ -439,6 +449,7 @@ public:
     }
     int msrWrite(unsigned, std::uint32_t, std::uint64_t) override { return 0; }
     CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+        ++cpuidCallCount;
         CpuIdReply r;
         if (leaf == 0u && cpuidVendor.size() == 12u) {
             auto pack4 = [&](std::size_t off) -> std::uint32_t {
@@ -451,6 +462,8 @@ public:
             r.words[1] = pack4(0u);
             r.words[3] = pack4(4u);
             r.words[2] = pack4(8u);
+        } else if (leaf == 1u) {
+            r.words[0] = cpuidLeaf1Eax;
         }
         return r;
     }
@@ -1489,6 +1502,162 @@ private slots:
         QVERIFY(!tunePanel.loadOfflineCaptureFile(QString()));
         if (hadEnv) qputenv("OCTOOL_SUPPRESS_DIALOGS", prevEnv);
         else qunsetenv("OCTOOL_SUPPRESS_DIALOGS");
+    }
+
+    void w790Vrm152cEcramWrapAndR16Guards() {
+        auto ec = std::make_shared<MockEc>();
+        auto smbus = std::make_shared<MockSmbus>();
+        auto bus = std::make_shared<MockSioAndMsrBus>();
+        bus->pci000Id = 0x09a28086u;
+        bus->cpuidVendor = "GenuineIntel";
+        bus->cpuidLeaf1Eax = 0x000806f8u; // SPR-WS 06_8F
+
+        // Seed live Pro WS W790-ACE 0xbe (vrm152c) + 0xbc (vrm1528), 0xc4 absent!
+        smbus->probes[0xbeu] = R8BusProbeStatus::Hit;
+        smbus->probes[0xbcu] = R8BusProbeStatus::Hit;
+        smbus->pagedBlocks[MockSmbus::pkey(0xbeu, 0u, 0xadu)] = 0x00008c03u; // [0x03, 0x8c]
+        smbus->pagedBytes[MockSmbus::pkey(0xbeu, 0u, 0x20u)] = 0x17u;
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 0u, 0x8bu)] = 0x0446u; // 2136.71875 mV
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 0u, 0x8cu)] = 0xfa05u; // 258.5 A
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 0u, 0x96u)] = 0x0229u; // 553 W
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 0u, 0x8du)] = 0x0033u; // 51 C
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 0u, 0x88u)] = 0xd306u; // 12093.75 mV (Safe)
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 0u, 0x89u)] = 0xe2fcu; // 47.75 A
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 0u, 0x97u)] = 0x023bu; // 571 W
+        smbus->pagedBlocks[MockSmbus::pkey(0xbeu, 0u, 0xcdu)] = 0x20830000u; // 131 -> 1800 mV
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 1u, 0x8bu)] = 0x039au; // 1800.78125 mV
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 1u, 0x8cu)] = 0x000au;
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 1u, 0x96u)] = 0x0012u;
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 1u, 0x8du)] = 0x002bu;
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 1u, 0x88u)] = 0xd306u;
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 1u, 0x89u)] = 0x0002u;
+        smbus->pagedWords[MockSmbus::pkey(0xbeu, 1u, 0x97u)] = 0x0014u;
+
+        smbus->pagedBytes[MockSmbus::pkey(0xbcu, 0u, 0x20u)] = 0x17u;
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 0u, 0x8bu)] = 0x0200u; // 1000 mV
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 0u, 0x8cu)] = 0x0005u;
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 0u, 0x96u)] = 0x0005u;
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 0u, 0x8du)] = 0x0023u;
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 0u, 0x88u)] = 0xd30au;
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 0u, 0x89u)] = 0xa200u;
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 0u, 0x97u)] = 0xb380u;
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 1u, 0x8bu)] = 0x039au; // 1800.78125 mV
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 1u, 0x8cu)] = 0xba00u; // 1 A
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 1u, 0x96u)] = 0xbb80u; // 1.75 W
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 1u, 0x8du)] = 0x0024u; // 36 C
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 1u, 0x88u)] = 0xd30au;
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 1u, 0x89u)] = 0xa200u;
+        smbus->pagedWords[MockSmbus::pkey(0xbcu, 1u, 0x97u)] = 0xb380u;
+
+        const R9PanelLiveContext ctx = makeMockContext(ec, smbus, bus);
+        R9D04VrmMonitorPanel monPanel(ctx);
+        R9D04BoardVrmTuningPanel tunePanel(ctx);
+
+        // ZERO ctor I/O (not even cpuid!) on GenuineIntel 06_8F!
+        QCOMPARE(bus->cpuidCallCount, 0);
+        QCOMPARE(ec->readCount, 0);
+        QCOMPARE(smbus->probeCount, 0);
+        QCOMPARE(smbus->readCount, 0);
+
+        // 1. W790 vrmread-free auto-probes 0x0f + 0xbc -> 4-rail W790 layout!
+        monPanel.setCurrentMode(R9D04VrmMonitorPanel::ModeVrmReadFree);
+        QVERIFY(monPanel.pollOnce());
+        QCOMPARE(monPanel.findChild<QSpinBox *>(QStringLiteral("vrmCodeSpin"))->value(), 0x0f);
+        QCOMPARE(monPanel.findChild<QComboBox *>(QStringLiteral("vrmTypeCombo"))->currentData().toInt(),
+                 static_cast<int>(R8VrmFactory::TypeVrm152c));
+        QCOMPARE(monPanel.resultsTable()->rowCount(), 4);
+        QCOMPARE(monPanel.resultsTable()->item(0, 0)->text(), QStringLiteral("VCore_1.8V"));
+        QCOMPARE(monPanel.resultsTable()->item(0, 2)->text(), QStringLiteral("258.5A"));
+        QCOMPARE(monPanel.resultsTable()->item(0, 3)->text(), QStringLiteral("553w"));
+        QCOMPARE(monPanel.resultsTable()->item(3, 0)->text(), QStringLiteral("EHV_1.8v"));
+        QCOMPARE(monPanel.resultsTable()->item(3, 3)->text(), QStringLiteral("1.75w"));
+        QCOMPARE(ec->stopCount, ec->startCount);
+
+        // 2. W790 vrmread-ecram Safe (260 A / 554 W) vs Replay (4 A / 42 W)
+        ec->setBank4Rail(0u, 51u, 4u, 2136u, 42u);
+        ec->setBank4Rail(1u, 36u, 1u, 1800u, 2u);
+        R9D04VrmMonitorPanel ecramMon(ctx);
+        ecramMon.setCurrentMode(R9D04VrmMonitorPanel::ModeVrmReadEcram);
+        ecramMon.findChild<QLineEdit *>(QStringLiteral("vrmEcramRailsEdit"))->setText(QStringLiteral("0,1"));
+        QVERIFY(ecramMon.pollOnce());
+        QCOMPARE(ecramMon.resultsTable()->item(0, 2)->text(), QStringLiteral("260A"));
+        QCOMPARE(ecramMon.resultsTable()->item(0, 3)->text(), QStringLiteral("554w"));
+        ecramMon.findChild<QComboBox *>(QStringLiteral("vrmExecModeCombo"))->setCurrentIndex(1);
+        QVERIFY(ecramMon.pollOnce());
+        QVERIFY(ecramMon.resultsTable()->item(0, 2)->text().startsWith(QStringLiteral("4")));
+        QVERIFY(ecramMon.resultsTable()->item(0, 3)->text().startsWith(QStringLiteral("42")));
+
+        // 3. W790 asusvrm (auto-probe 0x0f -> R8Vrm152c read/write VCore, LL, OCP)
+        tunePanel.setConfirmHook([](const QString &, const QString &) { return true; });
+        QVERIFY(tunePanel.initAndReadAsusVrm());
+        QCOMPARE(tunePanel.findChild<QSpinBox *>(QStringLiteral("asusVrmCodeSpin"))->value(), 0x0f);
+        QCOMPARE(tunePanel.findChild<QLabel *>(QStringLiteral("asusVcoreReadout"))->text(), QStringLiteral("1800 mV"));
+        tunePanel.findChild<QLineEdit *>(QStringLiteral("asusLoadlineEdit"))->setText(QStringLiteral("4"));
+        QVERIFY(tunePanel.applyAsusVrmLoadline());
+        QCOMPARE(smbus->pagedWords[MockSmbus::pkey(0xbeu, 0u, 0x28u)], static_cast<std::uint16_t>(0xc84du));
+        QVERIFY(tunePanel.disableAsusVrmOcp());
+        QCOMPARE(smbus->pagedWords[MockSmbus::pkey(0xbeu, 0u, 0x46u)], static_cast<std::uint16_t>(0x0bffu));
+
+        // 4. Symmetric AMD-only GUI guards on GenuineIntel 06_8F -> -ENODEV & ZERO EC/SMBus ops!
+        const int ecR0 = ec->readCount;
+        const int ecW0 = ec->writeCount;
+        const int smbP0 = smbus->probeCount;
+        const int smbR0 = smbus->readCount;
+        const int smbW0 = smbus->writeCount;
+
+        R9D04VrmMonitorPanel guardMon(ctx);
+        guardMon.setCurrentMode(R9D04VrmMonitorPanel::ModeVrmReadAm5);
+        QVERIFY(!guardMon.probeVrmCode());
+        QVERIFY(guardMon.statusText().contains(QStringLiteral("-ENODEV")));
+        QVERIFY(!guardMon.pollOnce());
+        QVERIFY(guardMon.statusText().contains(QStringLiteral("-ENODEV")));
+        guardMon.setCurrentMode(R9D04VrmMonitorPanel::ModeVrmZenith);
+        QVERIFY(!guardMon.probeVrmCode());
+        QVERIFY(!guardMon.pollOnce());
+        guardMon.setCurrentMode(R9D04VrmMonitorPanel::ModeVrmRead);
+        guardMon.findChild<QCheckBox *>(QStringLiteral("vrmProbeStrixHaloCheck"))->setChecked(true);
+        QVERIFY(!guardMon.probeVrmCode());
+        QVERIFY(!guardMon.pollOnce());
+
+        QVERIFY(!tunePanel.readDynEdcAction());
+        QVERIFY(tunePanel.statusText().contains(QStringLiteral("-ENODEV")));
+        // Cancelled write runs confirmWrite BEFORE CPUID guard -> 0 CPUID & 0 EC ops!
+        const int cpuidBeforeCancel = bus->cpuidCallCount;
+        tunePanel.setConfirmHook([](const QString &, const QString &) { return false; });
+        QVERIFY(!tunePanel.applyDynEdcAction());
+        QCOMPARE(bus->cpuidCallCount, cpuidBeforeCancel);
+        tunePanel.setConfirmHook([](const QString &, const QString &) { return true; });
+        QVERIFY(!tunePanel.applyDynEdcAction());
+        QVERIFY(tunePanel.statusText().contains(QStringLiteral("-ENODEV")));
+
+        // 5. Intel-gen GUI guards on SPR-WS (06_8F): adl-mb, arl-mb, nvl-mb all refused (-ENODEV, 0 ops)!
+        QVERIFY(!tunePanel.readAdlMbAction());
+        QVERIFY(tunePanel.statusText().contains(QStringLiteral("-ENODEV")));
+        tunePanel.findChild<QLineEdit *>(QStringLiteral("adlRailEdit_0"))->setText(QStringLiteral("1300"));
+        QVERIFY(!tunePanel.applyAdlMbVoltagesAction());
+        QVERIFY(tunePanel.statusText().contains(QStringLiteral("-ENODEV")));
+        QVERIFY(!tunePanel.readArlMbAction());
+        QVERIFY(tunePanel.statusText().contains(QStringLiteral("-ENODEV")));
+        tunePanel.findChild<QLineEdit *>(QStringLiteral("arlRailEdit_4"))->setText(QStringLiteral("1850"));
+        QVERIFY(!tunePanel.applyArlMbVoltagesAction());
+        QVERIFY(tunePanel.statusText().contains(QStringLiteral("-ENODEV")));
+        QVERIFY(!tunePanel.probeNvlMbAction());
+        QVERIFY(tunePanel.statusText().contains(QStringLiteral("-ENODEV")));
+        QVERIFY(!tunePanel.readNvlCascaded1v8SocAction());
+        QVERIFY(tunePanel.statusText().contains(QStringLiteral("-ENODEV")));
+        tunePanel.findChild<QLineEdit *>(QStringLiteral("nvlRailEdit_0"))->setText(QStringLiteral("1320"));
+        QVERIFY(!tunePanel.applyNvlMbVoltagesAction());
+        QVERIFY(tunePanel.statusText().contains(QStringLiteral("-ENODEV")));
+        QVERIFY(!tunePanel.readNvlTunersAction());
+        QVERIFY(tunePanel.statusText().contains(QStringLiteral("-ENODEV")));
+        QVERIFY(!tunePanel.readNvlVrmModuleAction());
+        QVERIFY(tunePanel.statusText().contains(QStringLiteral("-ENODEV")));
+
+        QCOMPARE(ec->readCount, ecR0);
+        QCOMPARE(ec->writeCount, ecW0);
+        QCOMPARE(smbus->probeCount, smbP0);
+        QCOMPARE(smbus->readCount, smbR0);
+        QCOMPARE(smbus->writeCount, smbW0);
     }
 };
 

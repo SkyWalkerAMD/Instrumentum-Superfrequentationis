@@ -4,6 +4,7 @@
 #include "core/bounded_json.h"
 #include "core/r8_unported_panels.h"
 #include "core/r9_parity_catalog.h"
+#include "platform/linux_r9_devices.h"
 
 #ifdef NDEBUG
 #undef NDEBUG
@@ -22,6 +23,13 @@
 #include <string>
 #include <utility>
 #include <vector>
+#ifdef _WIN32
+#include <direct.h>
+#include <process.h>
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 using namespace octool::cli;
 using namespace octool::core;
@@ -73,6 +81,100 @@ private:
     }
 
     std::string path_;
+};
+
+class TempDirTree {
+public:
+    explicit TempDirTree(const std::string &tag) : root_(makeRoot(tag)) {
+        makeDirRecursive(root_);
+    }
+
+    ~TempDirTree() {
+        for (std::size_t i = files_.size(); i > 0u; --i) {
+            std::remove(files_[i - 1u].c_str());
+        }
+        for (std::size_t i = dirs_.size(); i > 0u; --i) {
+            removeDir(dirs_[i - 1u]);
+        }
+    }
+
+    const std::string &root() const { return root_; }
+
+    void writeFile(const std::string &relPath, const std::string &content) {
+        const std::string full = root_ + "/" + relPath;
+        const std::size_t slash = full.find_last_of('/');
+        if (slash != std::string::npos) {
+            makeDirRecursive(full.substr(0u, slash));
+        }
+        std::ofstream ofs(full.c_str(), std::ios::binary | std::ios::trunc);
+        assert(static_cast<bool>(ofs));
+        ofs.write(content.data(), static_cast<std::streamsize>(content.size()));
+        assert(static_cast<bool>(ofs));
+        files_.push_back(full);
+    }
+
+    void trackFile(const std::string &fullPath) {
+        files_.push_back(fullPath);
+    }
+
+private:
+    static std::string makeRoot(const std::string &tag) {
+        static unsigned seq = 0u;
+        ++seq;
+        const char *dir = std::getenv("TMPDIR");
+        if (!dir || !*dir) dir = std::getenv("TEMP");
+        if (!dir || !*dir) dir = std::getenv("TMP");
+        std::string base = (dir && *dir) ? std::string(dir) : std::string("/tmp");
+        while (!base.empty() && (base.back() == '/' || base.back() == '\\')) {
+            base.pop_back();
+        }
+        for (std::size_t i = 0; i < base.size(); ++i) {
+            if (base[i] == '\\') base[i] = '/';
+        }
+#ifdef _WIN32
+        const int pid = _getpid();
+#else
+        const int pid = static_cast<int>(::getpid());
+#endif
+        return base + "/octool-r9-d02-tree-" + tag + "-" +
+               std::to_string(pid) + "-" + std::to_string(seq);
+    }
+
+    static bool createSingleDir(const std::string &path) {
+#ifdef _WIN32
+        return _mkdir(path.c_str()) == 0;
+#else
+        return ::mkdir(path.c_str(), 0700) == 0;
+#endif
+    }
+
+    static void removeDir(const std::string &path) {
+#ifdef _WIN32
+        (void)_rmdir(path.c_str());
+#else
+        (void)::rmdir(path.c_str());
+#endif
+    }
+
+    void makeDirRecursive(const std::string &path) {
+        if (path.empty()) return;
+        std::size_t pos = 0u;
+        if (path.size() >= 2u && path[1] == ':') pos = 2u;
+        while (pos < path.size()) {
+            const std::size_t next = path.find('/', pos + 1u);
+            const std::string sub =
+                (next == std::string::npos) ? path : path.substr(0u, next);
+            if (!sub.empty() && createSingleDir(sub)) {
+                dirs_.push_back(sub);
+            }
+            if (next == std::string::npos) break;
+            pos = next;
+        }
+    }
+
+    std::string root_;
+    std::vector<std::string> dirs_;
+    std::vector<std::string> files_;
 };
 
 // ===========================================================================
@@ -230,6 +332,8 @@ public:
     int fetchErr = 0;
     std::vector<std::string> xmlLines;
     std::vector<std::string> mceLines;
+    R8LinuxRasSummary rasSummary;
+    bool enableRasSummary = false;
     std::map<std::uint32_t, int> apicMap;
     std::map<std::uint32_t, std::string> pidMap;
     std::shared_ptr<R8LowLevelBus> observedBus;
@@ -263,6 +367,14 @@ public:
         }
         if (mceLines.empty()) return -ENOENT;
         mceLinesOut = mceLines;
+        return 0;
+    }
+    int fetchLinuxRasSummary(R8LinuxRasSummary &summaryOut) override {
+        if (!enableRasSummary) {
+            summaryOut = R8LinuxRasSummary();
+            return -ENOENT;
+        }
+        summaryOut = rasSummary;
         return 0;
     }
 };
@@ -964,14 +1076,143 @@ void testWheaMonitor() {
         assert(j.at("data").at("formatted_text").text.find("msr_mcg_cap banks=8") != std::string::npos);
     }
 
-    // Live poll: Linux sysfs MCE fallback
+    // Live poll: Linux sysfs MCE fallback (legacy mock without RAS -> linux_ras == null)
     mockWhea->mceLines = {"mce: [Hardware Error]: CPU 4: Bank 5"};
     {
         const auto j = runAndParse({"r9-whea-monitor", "poll"}, 0, BackendFactory(), ov);
         assert(j.at("data").at("status").text == "linux_mce_fallback");
+        assert(j.at("data").at("linux_ras").kind == capture_json::Json::Null);
         assert(j.at("data").at("formatted_text").text.find("Bank 5") != std::string::npos);
     }
     mockWhea->mceLines.clear();
+
+    // R16 Live poll: Hermetic populated EDAC sysfs temp tree + EL8 skx_edac "0 CE" + APEI /dev/kmsg
+    {
+        TempDirTree tree("edac-kmsg");
+        tree.writeFile("devices/system/machinecheck/machinecheck0/check_interval", "300\n");
+        tree.writeFile("devices/system/machinecheck/machinecheck0/tolerant", "1\n");
+        tree.writeFile("devices/system/edac/mc/mc0/mc_name", "Intel_10nm Socket#0 IMC#0\n");
+        tree.writeFile("devices/system/edac/mc/mc0/ce_count", "0\n");
+        tree.writeFile("devices/system/edac/mc/mc0/ue_count", "0\n");
+        tree.writeFile("devices/system/edac/mc/mc0/ce_noinfo_count", "0\n");
+        tree.writeFile("devices/system/edac/mc/mc0/ue_noinfo_count", "0\n");
+        tree.writeFile("devices/system/edac/mc/mc0/seconds_since_reset", "11400\n");
+        tree.writeFile("devices/system/edac/mc/mc0/size_mb", "32768\n");
+        tree.writeFile("devices/system/edac/mc/mc0/dimm0/dimm_label", "CPU_SrcID#0_MC#0_Chan#0_DIMM#0\n");
+        tree.writeFile("devices/system/edac/mc/mc0/dimm0/dimm_location", "channel 0 slot 0\n");
+        tree.writeFile("devices/system/edac/mc/mc0/dimm0/dimm_mem_type", "Unbuffered-DDR5\n");
+        tree.writeFile("devices/system/edac/mc/mc0/dimm0/dimm_edac_mode", "SECDED\n");
+        tree.writeFile("devices/system/edac/mc/mc0/dimm0/size", "32768\n");
+        tree.writeFile("devices/system/edac/mc/mc0/dimm0/dimm_ce_count", "0\n");
+        tree.writeFile("devices/system/edac/mc/mc0/dimm0/dimm_ue_count", "0\n");
+
+        // Also test rank* and csrow* fallback paths on mc1 and mc2
+        tree.writeFile("devices/system/edac/mc/mc1/mc_name", "Intel_10nm Socket#0 IMC#1\n");
+        tree.writeFile("devices/system/edac/mc/mc1/ce_count", "0\n");
+        tree.writeFile("devices/system/edac/mc/mc1/ue_count", "0\n");
+        tree.writeFile("devices/system/edac/mc/mc1/rank0/dimm_label", "RANK_B0\n");
+        tree.writeFile("devices/system/edac/mc/mc1/rank0/size", "16384\n");
+
+        tree.writeFile("devices/system/edac/mc/mc2/mc_name", "amd64_edac\n");
+        tree.writeFile("devices/system/edac/mc/mc2/ce_count", "0\n");
+        tree.writeFile("devices/system/edac/mc/mc2/ue_count", "0\n");
+        tree.writeFile("devices/system/edac/mc/mc2/csrow0/ch0_dimm_label", "CSROW_C0\n");
+        tree.writeFile("devices/system/edac/mc/mc2/csrow0/mem_type", "Unbuffered-DDR5\n");
+        tree.writeFile("devices/system/edac/mc/mc2/csrow0/edac_mode", "SECDED\n");
+        tree.writeFile("devices/system/edac/mc/mc2/csrow0/size_mb", "32768\n");
+
+        const std::string kmsgContent =
+            "7,46360,643060638,-;EDAC skx MC0: HANDLING MCE MEMORY ERROR\n"
+            " SUBSYSTEM=edac\n"
+            "7,46361,643060638,-;EDAC skx MC0: CPU 0: Machine Check Event: 0x0 Bank 255: 0x940000000000009f\n"
+            "7,46362,643060639,-;EDAC skx MC0: TSC 0x0 \n"
+            "7,46363,643060639,-;EDAC skx MC0: ADDR 0x349fe9a80 \n"
+            "7,46364,643060639,-;EDAC skx MC0: MISC 0x0 \n"
+            "7,46365,643060640,-;EDAC skx MC0: PROCESSOR 0:0x806f8 TIME 1798868177 SOCKET 0 APIC 0x0\n"
+            "4,46366,643060641,-;EDAC MC0: 0 CE memory read error on CPU_SrcID#0_MC#0_Chan#0_DIMM#0 "
+            "(channel:0 slot:0 page:0x349fe9 offset:0xa80 grain:32 syndrome:0x0 -  err_code:0x0000:0x009f  SystemAddress:0x349fe9a80)\n"
+            "6,46370,643098000,-;{129}[Hardware Error]: Hardware error from APEI Generic Hardware Error Source: 0\n"
+            "6,46371,643098001,-;{129}[Hardware Error]: event severity: corrected\n"
+            "6,46372,643098002,-;{129}[Hardware Error]:   physical_address: 0x0000000300d1cf80\n"
+            "6,46373,643098003,-;{129}[Hardware Error]:   error_type: 13, scrub corrected error\n"
+            "6,46374,643098004,-;{129}[Hardware Error]:   DIMM location: NODE 0 CPU0_DIMM_A1 \n"
+            "4,46375,643098010,-;core: [Hardware Error]: Machine check events logged\n"
+            "4,46376,643098100,-;EDAC MC0: 0 CE memory read error on CPU_SrcID#0_MC#0_Chan#0_DIMM#0 "
+            "(channel:0 slot:0 page:0x300d1c offset:0xf80 grain:32 syndrome:0x0 -  SystemAddress:0x300d1cf80)\n";
+        TempFile kmsgFile("kmsg-el8", kmsgContent);
+
+        R9D02DeviceOverrides rasOv;
+        rasOv.makeWhea = [&](std::shared_ptr<R8LowLevelBus> bus) {
+            return octool::platform::makeLinuxSysfsWheaSource(std::move(bus), tree.root(), kmsgFile.path());
+        };
+        const auto j = runAndParse({"r9-whea-monitor", "poll"}, 0, BackendFactory(), rasOv);
+        assert(j.at("data").at("status").text == "linux_mce_fallback");
+        assert(j.at("data").at("linux_mce_fallback_used").text == "true");
+        assert(j.at("data").at("total_recent_boot_errors").text == "2");
+
+        const auto &ras = j.at("data").at("linux_ras");
+        assert(ras.kind == capture_json::Json::Object);
+        assert(ras.at("populated").text == "true");
+        assert(ras.at("kmsg_accessible").text == "true");
+        assert(ras.at("kmsg_error").text == "0");
+        assert(ras.at("kmsg_records_scanned").text == "14");
+        assert(ras.at("edac_sysfs_ce_total").text == "0");
+        assert(ras.at("kmsg_apei_corrected_count").text == "1");
+        assert(ras.at("kmsg_edac_ce_events").text == "2");
+        assert(ras.at("kmsg_edac_ce_count_sum").text == "2");
+        assert(ras.at("kmsg_mce_events").text == "1");
+        assert(ras.at("total_ce_errors").text == "2");
+        assert(ras.at("total_ue_errors").text == "0");
+        assert(ras.at("memory_controller_count").text == "3");
+        assert(ras.at("memory_controllers").items[0].at("id").text == "mc0");
+        assert(ras.at("memory_controllers").items[0].at("seconds_since_reset").text == "11400");
+        assert(ras.at("memory_controllers").items[0].at("dimms").items[0].at("label").text ==
+               "CPU_SrcID#0_MC#0_Chan#0_DIMM#0");
+        assert(ras.at("memory_controllers").items[1].at("dimms").items[0].at("id").text == "rank0");
+        assert(ras.at("memory_controllers").items[2].at("dimms").items[0].at("id").text == "csrow0");
+        assert(ras.at("dimm_labels_with_errors").items.size() == 2u);
+        assert(ras.at("recent_event_count").text == "4");
+        assert(ras.at("recent_events").items[0].at("source").text == "edac");
+        assert(ras.at("recent_events").items[0].at("phys_addr").text == "0x300d1cf80");
+        assert(j.at("data").at("formatted_text").text.find("Linux RAS / EDAC / kmsg Summary:") !=
+               std::string::npos);
+        assert(j.at("data").at("formatted_text").text.find("edac/mc0") != std::string::npos);
+
+        // Missing/inaccessible kmsg still returns EDAC sysfs counters!
+        tree.writeFile("devices/system/edac/mc/mc0/ce_count", "7\n");
+        tree.writeFile("devices/system/edac/mc/mc0/dimm0/dimm_ce_count", "7\n");
+        R9D02DeviceOverrides noKmsgOv;
+        noKmsgOv.makeWhea = [&](std::shared_ptr<R8LowLevelBus> bus) {
+            return octool::platform::makeLinuxSysfsWheaSource(
+                std::move(bus), tree.root(), kmsgFile.path() + ".missing");
+        };
+        const auto jNoKmsg = runAndParse({"r9-whea-monitor", "poll"}, 0, BackendFactory(), noKmsgOv);
+        assert(jNoKmsg.at("data").at("total_recent_boot_errors").text == "7");
+        const auto &rasNoKmsg = jNoKmsg.at("data").at("linux_ras");
+        assert(rasNoKmsg.at("populated").text == "true");
+        assert(rasNoKmsg.at("kmsg_accessible").text == "false");
+        assert(rasNoKmsg.at("kmsg_error").text != "0");
+        assert(rasNoKmsg.at("edac_sysfs_ce_total").text == "7");
+        assert(rasNoKmsg.at("total_ce_errors").text == "7");
+        assert(rasNoKmsg.at("dimm_labels_with_errors").items.size() == 1u);
+        assert(rasNoKmsg.at("dimm_labels_with_errors").items[0].text == "CPU_SrcID#0_MC#0_Chan#0_DIMM#0");
+
+#ifdef __linux__
+        // Linux-only: FIFO rejection with -EINVAL (ZERO blocking!)
+        const std::string fifoPath = tree.root() + "/fake_kmsg.fifo";
+        if (::mkfifo(fifoPath.c_str(), 0600) == 0) {
+            tree.trackFile(fifoPath);
+            R9D02DeviceOverrides fifoOv;
+            fifoOv.makeWhea = [&](std::shared_ptr<R8LowLevelBus> bus) {
+                return octool::platform::makeLinuxSysfsWheaSource(std::move(bus), tree.root(), fifoPath);
+            };
+            const auto jFifo = runAndParse({"r9-whea-monitor", "poll"}, 0, BackendFactory(), fifoOv);
+            assert(jFifo.at("data").at("linux_ras").at("kmsg_accessible").text == "false");
+            assert(jFifo.at("data").at("linux_ras").at("kmsg_error").text == std::to_string(-EINVAL));
+            assert(jFifo.at("data").at("total_recent_boot_errors").text == "7");
+        }
+#endif
+    }
 
     // Live poll: full EVTX XML with APIC/PID resolution, caps & dedup
     mockWhea->apicMap[8u] = 4;

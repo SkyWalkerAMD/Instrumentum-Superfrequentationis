@@ -17,11 +17,13 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <array>
 #include <cerrno>
 #include <cstdint>
 #include <cstring>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -68,6 +70,9 @@ public:
     unsigned nonCpuidReadCount = 0u;
     unsigned writeCount = 0u;
     std::string cpuidVendor;
+    std::uint32_t cpuidMaxLeaf = 0x16u;
+    std::uint32_t cpuidLeaf1Eax = 0u;
+    std::map<std::pair<std::uint32_t, std::uint32_t>, std::array<std::uint32_t, 4>> cpuidExtra;
     std::map<std::uint32_t, std::uint64_t> msrMap;
     std::map<std::uint64_t, std::uint64_t> memMap;
     std::map<std::uint64_t, std::uint32_t> pciMap;
@@ -165,17 +170,24 @@ public:
         msrMap[reg] = value;
         return 0;
     }
-    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
+    CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t subleaf) override {
         ++readCount;
         CpuIdReply r;
+        const auto extIt = cpuidExtra.find(std::make_pair(leaf, subleaf));
+        if (extIt != cpuidExtra.end()) {
+            for (int i = 0; i < 4; ++i) r.words[i] = extIt->second[static_cast<std::size_t>(i)];
+            return r;
+        }
         if (!cpuidVendor.empty() && leaf == 0u) {
-            r.words[0] = 0x16u;
+            r.words[0] = cpuidMaxLeaf;
             std::uint32_t v[3] = {0u, 0u, 0u};
             const std::size_t n = cpuidVendor.size() < 12u ? cpuidVendor.size() : 12u;
             std::memcpy(v, cpuidVendor.data(), n);
             r.words[1] = v[0]; // EBX
             r.words[3] = v[1]; // EDX
             r.words[2] = v[2]; // ECX
+        } else if (leaf == 1u && cpuidLeaf1Eax != 0u) {
+            r.words[0] = cpuidLeaf1Eax;
         }
         return r;
     }
@@ -265,6 +277,8 @@ class MockD07Smbus final : public R8SmbusI2cTransport {
 public:
     unsigned readCount = 0u;
     unsigned writeCount = 0u;
+    std::map<std::uint8_t, R8BusProbeStatus> probeOverrides;
+    std::set<std::uint8_t> writtenAddrs;
     std::map<std::uint8_t, std::uint8_t> pages;
     std::map<std::uint32_t, std::uint8_t> bytes;
     std::map<std::uint32_t, std::uint16_t> words;
@@ -281,10 +295,11 @@ public:
         return (it != pages.end()) ? it->second : 0u;
     }
 
-    R8BusProbeStatus probeAddress(std::uint8_t, R8BusStatus *diag) override {
+    R8BusProbeStatus probeAddress(std::uint8_t addr, R8BusStatus *diag) override {
         ++readCount;
         if (diag) *diag = R8BusStatus();
-        return R8BusProbeStatus::Hit;
+        const auto it = probeOverrides.find(addr);
+        return (it != probeOverrides.end()) ? it->second : R8BusProbeStatus::Hit;
     }
     int readByte(std::uint8_t addr, std::uint8_t cmd, std::uint8_t &out, R8BusStatus *diag) override {
         ++readCount;
@@ -300,6 +315,7 @@ public:
     }
     int writeByte(std::uint8_t addr, std::uint8_t cmd, std::uint8_t val, R8BusStatus *diag) override {
         ++writeCount;
+        writtenAddrs.insert(addr);
         if (diag) *diag = R8BusStatus();
         if (cmd == 0x00u) {
             pages[addr] = val;
@@ -399,6 +415,7 @@ private slots:
     void profileSaveLoadFormatsAndQ18Guard();
     void w790W890Z790GapsOfflineCaptureAndExport();
     void amdHostRefusalGuardsAllLiveActions();
+    void sprWsGuardsAndW790OptionalMcVccd();
 };
 
 void R9D07GuiTest::constructorZeroIoAndCatalogParity() {
@@ -1049,6 +1066,80 @@ void R9D07GuiTest::amdHostRefusalGuardsAllLiveActions() {
     QCOMPARE(smbus->writeCount, 0u);
     QCOMPARE(sysfs->listCount, 0u);
     QCOMPARE(sysfs->writeCount, 0u);
+}
+
+void R9D07GuiTest::sprWsGuardsAndW790OptionalMcVccd() {
+    auto bus = std::make_shared<MockD07Bus>();
+    auto ec = std::make_shared<MockD07Ec>();
+    auto smbus = std::make_shared<MockD07Smbus>();
+    auto sysfs = std::make_shared<MockD07Sysfs>();
+
+    bus->cpuidVendor = "GenuineIntel";
+    bus->cpuidMaxLeaf = 0x20u;
+    bus->cpuidLeaf1Eax = 0x000806F8u; // SPR-WS 06_8F
+    bus->cpuidExtra[std::make_pair(0x1Fu, 0u)] = {{0u, 1u, (1u << 8), 0u}};
+    bus->cpuidExtra[std::make_pair(0x1Fu, 1u)] = {{0u, 26u, (2u << 8), 0u}};
+    bus->cpuidExtra[std::make_pair(0x1Fu, 2u)] = {{0u, 0u, 0u, 0u}};
+    bus->pciMap[MockD07Bus::pciKey(0u, 0u, 0u, 0x00u)] = 0x09a28086u;
+    sysfs->devices.push_back(MockPciSysfsDevice("0000:fe:00.1", "0x8086", "0x3251", false, false, true));
+    sysfs->devices.push_back(MockPciSysfsDevice("0000:ff:1e.0", "0x8086", "0x3258", false, false, true));
+
+    // 1. ZERO constructor I/O on SPR-WS
+    R9D07IntelCtlPanel panel(makeMockContext(bus, ec, smbus, sysfs));
+    QCOMPARE(bus->readCount, 0u);
+    QCOMPARE(bus->writeCount, 0u);
+
+    // 2. Live host probe button disambiguates SPR-WS (06_8F + 0x09a2) -> intel_ctl2, 26 cores, hedt_id=0
+    auto *probeBtn = panel.findChild<QPushButton *>(QStringLiteral("d07ProbeLiveAuditBtn"));
+    auto *gnrCheck = panel.findChild<QCheckBox *>(QStringLiteral("d07AuditGnrCheck"));
+    auto *coresSpin = panel.findChild<QSpinBox *>(QStringLiteral("d07AuditCoreCountSpin"));
+    auto *hedtSpin = panel.findChild<QSpinBox *>(QStringLiteral("d07AuditHedtIdSpin"));
+    QVERIFY(probeBtn && gnrCheck && coresSpin && hedtSpin);
+    probeBtn->click();
+    QVERIFY(!gnrCheck->isChecked());
+    QCOMPARE(coresSpin->value(), 26);
+    QCOMPARE(hedtSpin->value(), 0);
+    QCOMPARE(QString::fromStdString(panel.lastLaunchDecision().targetClass), QStringLiteral("intel_ctl2"));
+
+    // 3. Intel gen guards block refreshNvlStatus, live VID table, and readZ790TimingsLive with -ENODEV & 0 non-CPUID ops!
+    bus->nonCpuidReadCount = 0u;
+    bus->writeCount = 0u;
+    QVERIFY(!panel.refreshNvlStatus());
+    QCOMPARE(panel.lastError(), -ENODEV);
+    QCOMPARE(bus->nonCpuidReadCount, 0u);
+    QCOMPARE(bus->writeCount, 0u);
+
+    auto *liveVidBtn = panel.findChild<QPushButton *>(QStringLiteral("d07LiveVidTableBtn"));
+    QVERIFY(liveVidBtn != nullptr);
+    liveVidBtn->click();
+    QVERIFY(panel.lastStatusWasError());
+    QCOMPARE(panel.lastError(), -ENODEV);
+    QCOMPARE(bus->nonCpuidReadCount, 0u);
+
+    QVERIFY(!panel.readZ790TimingsLive());
+    QCOMPARE(panel.lastError(), -ENODEV);
+    QCOMPARE(bus->nonCpuidReadCount, 0u);
+
+    // Offline LVR target and offline VID table remain ungated on SPR-WS
+    QVERIFY(panel.computeNvlLvrTarget());
+    QVERIFY(panel.rebuildGnrVidTable());
+
+    // 4. W790 refresh with optional 0xc4 == Miss succeeds with 16 rows, row 4 == N/A, 0 writes to 0xc4!
+    auto *gapsTable = panel.findChild<QTableWidget *>(QStringLiteral("d07GapsTable"));
+    QVERIFY(gapsTable != nullptr);
+    smbus->probeOverrides[0xc4u] = R8BusProbeStatus::Miss;
+    QVERIFY(panel.refreshW790Live());
+    QCOMPARE(gapsTable->rowCount(), 16);
+    QCOMPARE(gapsTable->item(4, 1)->text(), QStringLiteral("MC_VCCD"));
+    QCOMPARE(gapsTable->item(4, 2)->text(), QStringLiteral("N/A"));
+    QVERIFY(panel.statusText().contains(QStringLiteral("MC_VCCD N/A")));
+    QCOMPARE(smbus->writtenAddrs.count(0xc4u), static_cast<std::size_t>(0u));
+    QCOMPARE(ec->stopCount, ec->startCount);
+
+    // 5. W790 refresh with 0xc4 == BusError fails closed with -EIO
+    smbus->probeOverrides[0xc4u] = R8BusProbeStatus::BusError;
+    QVERIFY(!panel.refreshW790Live());
+    QCOMPARE(panel.lastError(), -EIO);
 }
 
 QTEST_MAIN(R9D07GuiTest)

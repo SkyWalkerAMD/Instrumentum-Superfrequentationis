@@ -114,6 +114,12 @@ public:
     MockD11Backend()
         : sprMailboxReadback_(UINT64_C(0x0000000055A00032)),
           sprAlwaysBusy_(false),
+          ecIoOps_(0u),
+          ecSmbusEnabled_(false),
+          mockVrm2206Present_(false),
+          mockVrm2206RawVout_(0x02A0u),
+          mockVrm2206RawPout_(0x1891u),
+          mockVrm2206RawTemp_(0x003Du),
           ecState_(EcIdle),
           ecBank_(0u),
           ecAddr_(0u),
@@ -121,6 +127,17 @@ public:
           ecObfVal_(0u),
           hasLastSmnE0_(false),
           lastSmnE0_(0u) {}
+
+    void enableEcSmbusVrm2206(bool present,
+                              std::uint16_t rawVout = 0x02A0u,
+                              std::uint16_t rawPout = 0x1891u,
+                              std::uint16_t rawTemp = 0x003Du) {
+        ecSmbusEnabled_ = true;
+        mockVrm2206Present_ = present;
+        mockVrm2206RawVout_ = rawVout;
+        mockVrm2206RawPout_ = rawPout;
+        mockVrm2206RawTemp_ = rawTemp;
+    }
 
     void setEcByte(std::uint8_t bank, std::uint8_t offset, std::uint8_t val) {
         ecRam_[std::make_pair(bank, offset)] = val;
@@ -198,12 +215,54 @@ public:
 
     std::uint64_t sprMailboxReadback_;
     bool sprAlwaysBusy_;
+    unsigned ecIoOps_;
     std::vector<MsrWriteLog> msrWrites_;
     std::vector<PciWriteLog> pciWrites_;
     std::vector<std::pair<unsigned, std::uint32_t>> msrReads_;
 
 private:
     enum EcState { EcIdle, EcExpectWriteAddr, EcExpectWriteVal, EcExpectReadAddr };
+
+    void dispatchMockEcSmbusCmd(std::uint8_t opcode) {
+        const std::uint8_t addr = ecRam_[std::make_pair(static_cast<std::uint8_t>(0u), static_cast<std::uint8_t>(0x02u))];
+        const std::uint8_t reg = ecRam_[std::make_pair(static_cast<std::uint8_t>(0u), static_cast<std::uint8_t>(0x03u))];
+        const auto setB0 = [this](std::uint8_t off, std::uint8_t v) {
+            ecRam_[std::make_pair(static_cast<std::uint8_t>(0u), off)] = v;
+        };
+        if (!mockVrm2206Present_ || addr != 0x86u) {
+            setB0(0x01u, 0x81u); // Done + NACK/error -> Miss
+            return;
+        }
+        if (opcode == 0x06u) {
+            setB0(0x01u, 0x80u);
+            return;
+        }
+        if (opcode == 0x07u) {
+            setB0(0x04u, (reg == 0x20u) ? 0x17u : 0x00u);
+            setB0(0x01u, 0x80u);
+            return;
+        }
+        if ((opcode == 0x31u || opcode == 0x0bu) && reg == 0x99u) {
+            setB0(0x04u, 0x02u); // ASP2206 / vrm2206 ID
+            setB0(0x01u, 0x80u);
+            return;
+        }
+        if (opcode == 0x09u) {
+            std::uint16_t word = 0u;
+            if (reg == 0x8bu) word = mockVrm2206RawVout_;
+            else if (reg == 0x96u) word = mockVrm2206RawPout_;
+            else if (reg == 0x8du) word = mockVrm2206RawTemp_;
+            else {
+                setB0(0x01u, 0x81u);
+                return;
+            }
+            setB0(0x04u, static_cast<std::uint8_t>(word & 0xffu));
+            setB0(0x05u, static_cast<std::uint8_t>((word >> 8u) & 0xffu));
+            setB0(0x01u, 0x80u);
+            return;
+        }
+        setB0(0x01u, 0x81u);
+    }
 
     static std::uint64_t pciKey(unsigned b, unsigned d, unsigned f, std::uint16_t off) {
         return (static_cast<std::uint64_t>(b) << 32u) |
@@ -216,6 +275,7 @@ private:
         Reply r;
         const std::uint16_t port = static_cast<std::uint16_t>(req.address);
         if (port == 0x66u) {
+            ++ecIoOps_;
             if (!req.write) {
                 // Bit 1 (IBF) = 0 always ready; Bit 0 (OBF) = ecObfReady_
                 r.value = ecObfReady_ ? 0x01u : 0x00u;
@@ -230,6 +290,7 @@ private:
             return r;
         }
         if (port == 0x62u) {
+            ++ecIoOps_;
             if (!req.write) {
                 r.value = ecObfVal_;
                 ecObfReady_ = false;
@@ -244,6 +305,9 @@ private:
                     ecBank_ = val;
                 } else {
                     ecRam_[std::make_pair(ecBank_, ecAddr_)] = val;
+                    if (ecSmbusEnabled_ && ecBank_ == 0u && ecAddr_ == 0x00u) {
+                        dispatchMockEcSmbusCmd(val);
+                    }
                 }
                 ecState_ = EcIdle;
             } else if (ecState_ == EcExpectReadAddr) {
@@ -326,6 +390,11 @@ private:
         return r;
     }
 
+    bool ecSmbusEnabled_;
+    bool mockVrm2206Present_;
+    std::uint16_t mockVrm2206RawVout_;
+    std::uint16_t mockVrm2206RawPout_;
+    std::uint16_t mockVrm2206RawTemp_;
     EcState ecState_;
     std::uint8_t ecBank_;
     std::uint8_t ecAddr_;
@@ -935,6 +1004,8 @@ void testPfMonitor() {
         assert(calls == 0u);
         const Json &d = env.at("data");
         assert(d.at("driver_tag").text == "vrm6926");
+        assert(d.at("vrm_available").text == "true");
+        assert(d.at("vrm_source").text == "offline_input");
         assert(nearEq(jsonDoubleVal(d.at("voltage_mv")), 1332.0));
         assert(d.at("polling_enabled").text == "true");
         assert(d.at("timer_interval_ms").text == "1000");
@@ -975,7 +1046,7 @@ void testPfMonitor() {
         assert(env.at("data").at("capture_action").text == "r84-s07-pf-monitor");
     }
 
-    // LIVE MSR sampling + VRM code 4 (vrm2971)
+    // LIVE MSR sampling + VRM code 4 (vrm2971): code-only without readings zeroes fake 1250/150/50
     {
         MockD11Backend hw;
         // CPU 0: Tj delta 30 -> 70C, ratio 50 -> 5025 MHz @ 100.5 BCLK
@@ -995,11 +1066,131 @@ void testPfMonitor() {
         assert(d.at("driver_tag").text == "vrm2971");
         assert(d.at("stop_ec_called").text == "true");
         assert(d.at("stop_br_called").text == "true");
+        assert(d.at("vrm_available").text == "false");
+        assert(d.at("vrm_source").text == "code_only_no_reading");
+        assert(nearEq(jsonDoubleVal(d.at("voltage_mv")), 0.0));
+        assert(nearEq(jsonDoubleVal(d.at("power_w")), 0.0));
+        assert(nearEq(jsonDoubleVal(d.at("vrm_temp_c")), 0.0));
         assert(nearEq(jsonDoubleVal(d.at("avg_freq_mhz")), 5226.0));
         assert(nearEq(jsonDoubleVal(d.at("slowest_freq_mhz")), 5025.0));
         assert(nearEq(jsonDoubleVal(d.at("fastest_freq_mhz")), 5427.0));
         assert(nearEq(jsonDoubleVal(d.at("avg_core_temp_c")), 75.0));
         assert(nearEq(jsonDoubleVal(d.at("hottest_core_temp_c")), 80.0));
+        assert(hw.ecIoOps_ == 0u);
+    }
+
+    // R16: Bare --live-msr (NO --vrm-*) MUST NOT emit fake 1250 mV / 150 W / 50 C placeholders!
+    {
+        MockD11Backend hw;
+        hw.setMsr(0u, 0x19Cu, static_cast<std::uint64_t>(30u) << 16u);
+        hw.setMsr(2u, 0x19Cu, static_cast<std::uint64_t>(20u) << 16u);
+        hw.setMsr(0u, 0x198u, static_cast<std::uint64_t>(50u) << 8u);
+        hw.setMsr(2u, 0x198u, static_cast<std::uint64_t>(54u) << 8u);
+
+        const Json env = runCmd({
+            "r9-ui-util", "pf-monitor", "--live-msr", "--cpus", "0,2",
+            "--tjmax", "100", "--bclk-mhz", "100.5"
+        }, 0, &hw, calls);
+        assert(calls == 1u);
+        const Json &d = env.at("data");
+        assert(d.at("hardware_accessed").text == "true");
+        assert(d.at("vrm_available").text == "false");
+        assert(d.at("vrm_source").text == "unavailable");
+        assert(d.at("vrm_code").text == "0");
+        assert(d.at("driver_tag").text == "unavailable");
+        assert(nearEq(jsonDoubleVal(d.at("voltage_mv")), 0.0));
+        assert(nearEq(jsonDoubleVal(d.at("power_w")), 0.0));
+        assert(nearEq(jsonDoubleVal(d.at("vrm_temp_c")), 0.0));
+        assert(!nearEq(jsonDoubleVal(d.at("voltage_mv")), 1250.0));
+        assert(!nearEq(jsonDoubleVal(d.at("power_w")), 150.0));
+        assert(!nearEq(jsonDoubleVal(d.at("vrm_temp_c")), 50.0));
+        assert(nearEq(jsonDoubleVal(d.at("avg_freq_mhz")), 5226.0));
+        assert(nearEq(jsonDoubleVal(d.at("avg_core_temp_c")), 75.0));
+        assert(hw.ecIoOps_ == 0u);
+
+        // Explicit --live-msr --vrm-code 0 still fails with -ENODEV
+        const Json eZero = runCmd({
+            "r9-ui-util", "pf-monitor", "--live-msr", "--cpus", "0,2", "--vrm-code", "0"
+        }, 3, &hw, calls);
+        assert(calls == 1u);
+        assert(std::strtol(eZero.at("error").text.c_str(), nullptr, 10) == -ENODEV);
+        assert(eZero.at("data").at("vrm_available").text == "false");
+
+        // Explicit live CLI override echoes caller values cleanly (vrm_source: "cli_override")
+        const Json eOv = runCmd({
+            "r9-ui-util", "pf-monitor", "--live-msr", "--cpus", "0,2",
+            "--vrm-code", "4", "--vrm-voltage-mv", "1310", "--vrm-power", "480", "--vrm-temp", "72"
+        }, 0, &hw, calls);
+        assert(calls == 1u);
+        const Json &dov = eOv.at("data");
+        assert(dov.at("vrm_available").text == "true");
+        assert(dov.at("vrm_source").text == "cli_override");
+        assert(dov.at("driver_tag").text == "vrm2971");
+        assert(nearEq(jsonDoubleVal(dov.at("voltage_mv")), 1310.0));
+        assert(nearEq(jsonDoubleVal(dov.at("power_w")), 480.0));
+        assert(nearEq(jsonDoubleVal(dov.at("vrm_temp_c")), 72.0));
+
+        // Partial live override zeroes unprovided fields instead of leaking 150 W / 50 C
+        const Json ePartial = runCmd({
+            "r9-ui-util", "pf-monitor", "--live-msr", "--cpus", "0,2",
+            "--vrm-code", "4", "--vrm-voltage-mv", "1310"
+        }, 0, &hw, calls);
+        assert(calls == 1u);
+        assert(ePartial.at("data").at("vrm_available").text == "true");
+        assert(ePartial.at("data").at("vrm_source").text == "cli_override");
+        assert(nearEq(jsonDoubleVal(ePartial.at("data").at("voltage_mv")), 1310.0));
+        assert(nearEq(jsonDoubleVal(ePartial.at("data").at("power_w")), 0.0));
+        assert(nearEq(jsonDoubleVal(ePartial.at("data").at("vrm_temp_c")), 0.0));
+    }
+
+    // R16: Opt-in --live-msr --probe-vrm (live EC-SMBus VRM2206 hit + unavailable fallback + capture conflict)
+    {
+        MockD11Backend hwHit;
+        hwHit.setMsr(0u, 0x19Cu, static_cast<std::uint64_t>(25u) << 16u);
+        hwHit.setMsr(0u, 0x198u, static_cast<std::uint64_t>(52u) << 8u);
+        hwHit.enableEcSmbusVrm2206(true, 0x02A0u, 0x1891u, 0x003Du); // 1312.5 mV / 290.0 W / 61.0 C
+
+        const Json eHit = runCmd({
+            "r9-ui-util", "pf-monitor", "--live-msr", "--probe-vrm", "--cpus", "0"
+        }, 0, &hwHit, calls);
+        assert(calls == 1u);
+        const Json &dh = eHit.at("data");
+        assert(dh.at("vrm_available").text == "true");
+        assert(dh.at("vrm_source").text == "live_vrm");
+        assert(dh.at("vrm_code").text == "14");
+        assert(dh.at("driver_tag").text == "vrm2206");
+        assert(nearEq(jsonDoubleVal(dh.at("voltage_mv")), 1312.5));
+        assert(nearEq(jsonDoubleVal(dh.at("power_w")), 290.0));
+        assert(nearEq(jsonDoubleVal(dh.at("vrm_temp_c")), 61.0));
+        assert(nearEq(jsonDoubleVal(dh.at("avg_freq_mhz")), 5200.0));
+        assert(nearEq(jsonDoubleVal(dh.at("avg_core_temp_c")), 75.0));
+        assert(hwHit.ecIoOps_ > 0u);
+
+        MockD11Backend hwMiss;
+        hwMiss.setMsr(0u, 0x19Cu, static_cast<std::uint64_t>(25u) << 16u);
+        hwMiss.setMsr(0u, 0x198u, static_cast<std::uint64_t>(52u) << 8u);
+        hwMiss.enableEcSmbusVrm2206(false);
+
+        const Json eMiss = runCmd({
+            "r9-ui-util", "pf-monitor", "--live-msr", "--probe-vrm", "--cpus", "0"
+        }, 0, &hwMiss, calls);
+        assert(calls == 1u);
+        const Json &dm = eMiss.at("data");
+        assert(dm.at("vrm_available").text == "false");
+        assert(dm.at("vrm_source").text == "probe_unavailable");
+        assert(dm.at("vrm_code").text == "0");
+        assert(dm.at("driver_tag").text == "unavailable");
+        assert(nearEq(jsonDoubleVal(dm.at("voltage_mv")), 0.0));
+        assert(nearEq(jsonDoubleVal(dm.at("power_w")), 0.0));
+        assert(nearEq(jsonDoubleVal(dm.at("vrm_temp_c")), 0.0));
+        assert(nearEq(jsonDoubleVal(dm.at("avg_freq_mhz")), 5200.0));
+
+        // --probe-vrm combined with --capture is rejected with exit 2 (0 backend opens)
+        runCmd({"r9-ui-util", "pf-monitor", "--probe-vrm", "--capture", "dummy.json"},
+               2, &hwHit, calls);
+        assert(calls == 0u);
+
+        assert(std::string(r9D11HelpAppendix()).find("--probe-vrm") != std::string::npos);
     }
 
     ++gTestsPassed;

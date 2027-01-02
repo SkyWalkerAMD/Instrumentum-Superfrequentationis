@@ -2269,6 +2269,13 @@ R8Tr5MbFirstResult R8Tr5MbFallbackController::applyFirst(const R8Tr5MbFirstReque
     result.primaryAddr = primaryAddress();
     result.secondaryAddr = secondaryAddress();
 
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) {
+        result.error = amdRc;
+        result.detail = "AMD-only tr5_mb first Apply refused on non-AMD host";
+        return result;
+    }
+
     enum class RailKind {
         Vcore0, Vsoc, Vddio, Vcore1, McVolt, Pll18, C1v0, Tmc,
         OffCore0, OffSoc, OffMisc, OffCore1
@@ -2545,6 +2552,13 @@ R8Tr5MbSecondResult R8Tr5MbFallbackController::applySecond(const R8Tr5MbSecondRe
     result.v0AddrUsed = safe ? primaryAddress() : 0x88u;
     result.v1AddrUsed = safe ? secondaryAddress() : 0xa0u;
 
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) {
+        result.error = amdRc;
+        result.detail = "AMD-only tr5_mb second Apply refused on non-AMD host";
+        return result;
+    }
+
     struct Spec {
         const char *control;
         const char *label;
@@ -2700,6 +2714,13 @@ R8Tr5MbBclkResult R8Tr5MbFallbackController::applyBclk(const std::string &d1_5Te
     result.usedExternalClockGen = config_.probeD2;
     result.appliedModalShown = false; // pushButton_7 NEVER shows QMessageBox
     result.refreshCalled = false;     // pushButton_7 NEVER calls refresh()
+
+    const int amdRc = r8RequireAmdCpu(bus_);
+    if (amdRc != 0) {
+        result.error = amdRc;
+        result.detail = "AMD-only tr5_mb BCLK Apply refused on non-AMD host";
+        return result;
+    }
 
     const bool safe = (config_.mode == R8AmdExecMode::SafeHardwareWrite);
     double clk1 = 0.0;

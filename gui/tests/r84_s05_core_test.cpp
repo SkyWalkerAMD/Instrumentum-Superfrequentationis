@@ -141,10 +141,20 @@ public:
     std::map<std::uint64_t, std::uint64_t> mmio;
     std::map<std::uint16_t, std::uint32_t> pciHost;
 
-    // Optional CPUID leaf 0 override (all-zero = unpopulated offline mock)
+    // Optional CPUID leaf 0 & leaf 1 override (all-zero = unpopulated offline mock)
     CpuIdReply cpuidLeaf0;
+    CpuIdReply cpuidLeaf1;
+    std::uint32_t ocmbCaps01 = 0u;
+    std::uint8_t ocmbCaps01Status = 0u;
+    std::uint8_t legacyVfMissStatus = 1u;
     std::size_t cpuidCalls = 0u;
+    std::size_t pciReadCount = 0u;
     std::size_t nonCpuidHwOps = 0u;
+
+    void setCpuidLeaf1Eax(std::uint32_t eax) {
+        cpuidLeaf1 = CpuIdReply{};
+        cpuidLeaf1.words[0] = eax;
+    }
 
     void setCpuidVendor(std::uint32_t ebx, std::uint32_t edx, std::uint32_t ecx) {
         cpuidLeaf0 = CpuIdReply{};
@@ -190,6 +200,7 @@ public:
     }
     int pciRead(unsigned, unsigned, unsigned, std::uint16_t off, int, std::uint32_t &out) override {
         ++nonCpuidHwOps;
+        ++pciReadCount;
         const auto it = pciHost.find(off);
         out = (it == pciHost.end()) ? 0u : it->second;
         return 0;
@@ -202,6 +213,7 @@ public:
     CpuIdReply cpuid(unsigned, std::uint32_t leaf, std::uint32_t) override {
         ++cpuidCalls;
         if (leaf == 0u) return cpuidLeaf0;
+        if (leaf == 1u) return cpuidLeaf1;
         return CpuIdReply{};
     }
 
@@ -284,6 +296,11 @@ private:
         pendingBusyPolls = busyPollsBeforeClear;
 
         const std::uint8_t op = static_cast<std::uint8_t>(cmdHi & 0xffu);
+        if (op == 0x01u) { // GET_OC_CAPABILITIES
+            lastOcmbStatus = ocmbCaps01Status;
+            lastOcmbDataLo = ocmbCaps01;
+            return;
+        }
         if (op == 0x05u) { // Rd_intel_bclk_ocmb
             lastOcmbDataLo = ocmbBclkKhz;
             return;
@@ -440,7 +457,7 @@ private:
             const std::uint32_t dom = (cmdHi >> 8) & 0xffu;
             const std::uint32_t key = (cpu << 16) | (dom << 8) | pt;
             const auto it = legacyVfPoints.find(key);
-            if (it == legacyVfPoints.end()) { lastOcmbStatus = 1u; return; }
+            if (it == legacyVfPoints.end()) { lastOcmbStatus = legacyVfMissStatus; return; }
             lastOcmbDataLo = it->second;
             return;
         }
@@ -1998,6 +2015,222 @@ void testNonIntelHostEnodevGuards() {
     assert(trSample.voltMv == 1200 && intel.nonCpuidHwOps > 0u);
 }
 
+void testSprWsAutoDetectOcGateAndVfDiag() {
+    // 1. Enum stability: existing 0..3 never shift, SprHedt appended at index 4
+    assert(static_cast<int>(S05IntelGen::LegacyCml) == 0);
+    assert(static_cast<int>(S05IntelGen::AdlRplRkl) == 1);
+    assert(static_cast<int>(S05IntelGen::ArrowLake) == 2);
+    assert(static_cast<int>(S05IntelGen::NovaLake) == 3);
+    assert(static_cast<int>(S05IntelGen::SprHedt) == 4);
+
+    // 2. s05DetectIntelHost: CPUID leaf 1 first (0 PCI ops on known models & unpopulated mocks!)
+    {
+        MockS05Bus bus;
+        bus.setGenuineIntel();
+        S05HostInfo info;
+        assert(s05DetectIntelHost(bus, info) == 0);
+        assert(!info.detected && info.hasClientHostBridgeCapid0b && info.platformTag == "unknown");
+        assert(bus.pciReadCount == 0u);
+
+        // SPR-WS 06_8F (Xeon w7-2595X stepping 8 = 0x000806F8)
+        bus.setCpuidLeaf1Eax(0x000806F8u);
+        assert(s05DetectIntelHost(bus, info) == 0);
+        assert(info.detected && info.detectedGen == S05IntelGen::SprHedt);
+        assert(info.isServerHedt && !info.hasClientHostBridgeCapid0b && info.platformTag == "spr-ws");
+        assert(info.cpuFamily == 0x06u && info.cpuModel == 0x8Fu && info.cpuStepping == 0x8u);
+        assert(bus.pciReadCount == 0u);
+
+        // EMR 06_CF & GNR-SP 06_AD/06_AE
+        bus.setCpuidLeaf1Eax(0x000C06F1u);
+        assert(s05DetectIntelHost(bus, info) == 0 && info.detectedGen == S05IntelGen::SprHedt &&
+               !info.hasClientHostBridgeCapid0b && info.platformTag == "emr" && bus.pciReadCount == 0u);
+        bus.setCpuidLeaf1Eax(0x000A06D1u);
+        assert(s05DetectIntelHost(bus, info) == 0 && info.detectedGen == S05IntelGen::SprHedt &&
+               !info.hasClientHostBridgeCapid0b && info.platformTag == "gnr-sp" && bus.pciReadCount == 0u);
+        bus.setCpuidLeaf1Eax(0x000A06E0u);
+        assert(s05DetectIntelHost(bus, info) == 0 && info.detectedGen == S05IntelGen::SprHedt &&
+               !info.hasClientHostBridgeCapid0b && info.platformTag == "gnr-sp" && bus.pciReadCount == 0u);
+
+        // Client generations (0 PCI ops)
+        bus.setCpuidLeaf1Eax(0x000C0660u); // ARL 06_C6
+        assert(s05DetectIntelHost(bus, info) == 0 && info.detectedGen == S05IntelGen::ArrowLake &&
+               info.hasClientHostBridgeCapid0b && !info.isServerHedt && bus.pciReadCount == 0u);
+        bus.setCpuidLeaf1Eax(0x000B0671u); // RPL 06_B7
+        assert(s05DetectIntelHost(bus, info) == 0 && info.detectedGen == S05IntelGen::AdlRplRkl &&
+               info.hasClientHostBridgeCapid0b && bus.pciReadCount == 0u);
+        bus.setCpuidLeaf1Eax(0x000A0655u); // CML 06_A5
+        assert(s05DetectIntelHost(bus, info) == 0 && info.detectedGen == S05IntelGen::LegacyCml &&
+               info.hasClientHostBridgeCapid0b && bus.pciReadCount == 0u);
+        bus.setCpuidLeaf1Eax(0x000D0670u); // NVL 06_D7
+        assert(s05DetectIntelHost(bus, info) == 0 && info.detectedGen == S05IntelGen::NovaLake &&
+               info.hasClientHostBridgeCapid0b && bus.pciReadCount == 0u);
+
+        // Unrecognized Family 6 model (06_6A) falls back to single PCI 00:00.0+0x00 check
+        bus.setCpuidLeaf1Eax(0x000606A6u);
+        bus.pciHost[0x00u] = (0x09a2u << 16) | 0x8086u;
+        assert(s05DetectIntelHost(bus, info) == 0 && info.detected && info.detectedGen == S05IntelGen::SprHedt &&
+               !info.hasClientHostBridgeCapid0b && bus.pciReadCount == 1u);
+
+        bus.pciHost[0x00u] = (0xD710u << 16) | 0x8086u;
+        assert(s05DetectIntelHost(bus, info) == 0 && info.detected && info.detectedGen == S05IntelGen::NovaLake &&
+               info.hasClientHostBridgeCapid0b && bus.pciReadCount == 2u);
+
+        bus.pciHost[0x00u] = (0x7D14u << 16) | 0x8086u;
+        assert(s05DetectIntelHost(bus, info) == 0 && info.detected && info.detectedGen == S05IntelGen::ArrowLake &&
+               info.hasClientHostBridgeCapid0b && bus.pciReadCount == 3u);
+
+        // AuthenticAMD returns -ENODEV with 0 PCI ops
+        MockS05Bus amd;
+        amd.setAuthenticAmd();
+        assert(s05DetectIntelHost(amd, info) == -ENODEV);
+        assert(amd.pciReadCount == 0u && amd.nonCpuidHwOps == 0u);
+    }
+
+    // 3. s05ReadOcGateAuto: SPR-WS OCMB 0x01, MSR 0x194 lock/bins fallback, explicit capid0b, client & AMD
+    {
+        MockS05Bus spr;
+        spr.setGenuineIntel();
+        spr.setCpuidLeaf1Eax(0x000806F8u);
+        spr.pciHost[0xe8u] = 0u;           // 00:00.0 is 8086:09a2 VT-d, NOT Client CAPID0_B
+        spr.msrs[{0u, 0x194u}] = 0x0e0000ULL; // OC_LOCK=0, OC_BINS=7 (unlimited)
+        spr.msrs[{0u, 0x195u}] = 0u;          // optInSupported=false -> ocOptIn=true
+        spr.ocmbCaps01 = 0x000007a0u;         // bit 8=1 (Ratio OC), bit 9/10=1, max ratio=0xA0
+
+        std::uint32_t capUsed = 0xdeadbeefu;
+        int pciErr = -1;
+        const OcGateStatus gOk = s05ReadOcGateAuto(
+            spr, false, 0u, S05ExecutionMode::SafeHardwareWrite, OcmbLimits(), &capUsed, &pciErr);
+        assert(pciErr == 0 && capUsed == 0u && spr.pciReadCount == 0u);
+        assert(gOk.ok && !gOk.ocLock && gOk.ocEnable && gOk.ocOptIn);
+        assert(gOk.ocEnableSource == "ocmb_0x01" && gOk.ocmbCapsRaw == 0x000007a0u);
+        assert(gOk.ocBins == 7u && !gOk.capid0bValid && gOk.warningText.empty());
+
+        // Locked MSR 0x194 bit 20 -> ok=false, ocLock=true
+        spr.msrs[{0u, 0x194u}] = 0x1e0000ULL;
+        const OcGateStatus gLock = s05ReadOcGateAuto(spr, false, 0u, S05ExecutionMode::SafeHardwareWrite);
+        assert(!gLock.ok && gLock.ocLock && gLock.ocEnable && gLock.ocBins == 7u);
+        assert(gLock.warningText.find("OC Lock!") != std::string::npos);
+
+        // Unlocked, OCMB 0x01 succeeds with 0x0 -> ok=false, ocEnable=false (does NOT fall back!)
+        spr.msrs[{0u, 0x194u}] = 0x0e0000ULL;
+        spr.ocmbCaps01 = 0x00000000u;
+        const OcGateStatus gDis = s05ReadOcGateAuto(spr, false, 0u, S05ExecutionMode::SafeHardwareWrite);
+        assert(!gDis.ok && !gDis.ocEnable && gDis.ocEnableSource == "ocmb_0x01");
+        assert(gDis.warningText.find("OC Dis!") != std::string::npos);
+
+        // OCMB 0x01 fails (cc=0x1f) -> falls back to MSR 0x194 OC_BINS > 0
+        spr.ocmbCaps01Status = 0x1fu;
+        const OcGateStatus gBins = s05ReadOcGateAuto(spr, false, 0u, S05ExecutionMode::SafeHardwareWrite);
+        assert(gBins.ok && gBins.ocEnable && gBins.ocEnableSource == "msr_194_bins" && gBins.ocBins == 7u);
+        spr.msrs[{0u, 0x194u}] = 0ULL;
+        const OcGateStatus gNoBins = s05ReadOcGateAuto(spr, false, 0u, S05ExecutionMode::SafeHardwareWrite);
+        assert(!gNoBins.ok && !gNoBins.ocEnable && gNoBins.ocEnableSource == "msr_194_bins" && gNoBins.ocBins == 0u);
+
+        // Explicit CAPID0_B overrides auto-detect on SPR-WS
+        spr.msrs[{0u, 0x194u}] = 0x0e0000ULL;
+        const OcGateStatus gExp = s05ReadOcGateAuto(spr, true, (1u << 29), S05ExecutionMode::SafeHardwareWrite);
+        assert(gExp.ok && gExp.ocEnable && gExp.ocEnableSource == "capid0b" && gExp.capid0bValid);
+        assert(spr.pciReadCount == 0u);
+
+        // FaithfulElfReplay on SPR-WS reads PCI 0:0.0+0xE8 bit 29 (0 -> OC Dis!)
+        const OcGateStatus gFaith = s05ReadOcGateAuto(spr, false, 0u, S05ExecutionMode::FaithfulElfReplay);
+        assert(!gFaith.ok && !gFaith.ocEnable && gFaith.ocEnableSource == "capid0b" && !gFaith.capid0bValid);
+        assert(spr.pciReadCount == 1u);
+
+        // Client host (RPL 06_B7): reads PCI 0:0.0+0xE8 exactly once
+        MockS05Bus rpl;
+        rpl.setGenuineIntel();
+        rpl.setCpuidLeaf1Eax(0x000B0671u);
+        rpl.pciHost[0xe8u] = (1u << 29);
+        rpl.msrs[{0u, 0x194u}] = 0x0e0000ULL;
+        rpl.msrs[{0u, 0x195u}] = 0x18ULL;
+        const OcGateStatus gClient = s05ReadOcGateAuto(rpl, false, 0u, S05ExecutionMode::SafeHardwareWrite);
+        assert(gClient.ok && gClient.ocEnable && gClient.ocEnableSource == "capid0b" && gClient.capid0bValid);
+        assert(gClient.ocBins == 7u && rpl.pciReadCount == 1u);
+
+        // AuthenticAMD refused with 0 HW ops
+        MockS05Bus amd;
+        amd.setAuthenticAmd();
+        const OcGateStatus gAmd = s05ReadOcGateAuto(amd, false, 0u, S05ExecutionMode::SafeHardwareWrite);
+        assert(!gAmd.ok && gAmd.warningText.find("-ENODEV") != std::string::npos);
+        assert(amd.nonCpuidHwOps == 0u);
+    }
+
+    // 4. s05ReadVfPoints with VfPointsReadDiag on SPR-WS + zero extra OCMB ops guardrail
+    {
+        MockS05Bus spr;
+        spr.setGenuineIntel();
+        spr.setCpuidLeaf1Eax(0x000806F8u);
+        spr.legacyVfMissStatus = 0x05u; // OC_NOT_SUPPORTED on param2 >= 1
+        // Live SPR-WS param2=0 domain targets:
+        // Domain 0: 0x00149730 (48x, override=1, VID 0x497 -> 1148 mV)
+        // Domain 2: 0x00149e20 (32x, override=1, VID 0x49e -> 1154 mV)
+        spr.legacyVfPoints[(0u << 16) | (0u << 8) | 0u] = 0x00149730u;
+        spr.legacyVfPoints[(0u << 16) | (2u << 8) | 0u] = 0x00149e20u;
+
+        // With diag == nullptr: ZERO extra OCMB domain-target ops (only 1 OCMB write for pt=1)
+        std::vector<VfPointEntry> pts;
+        assert(s05ReadVfPoints(spr, S05IntelGen::SprHedt, 0, 0, false, {}, pts) == 0);
+        assert(pts.empty() && spr.ocmbWrites.size() == 1u);
+        assert(spr.ocmbWrites[0].cmdHi == 0x80010010u);
+
+        // With diag != nullptr on Domain 0: 2 OCMB writes (0x80010010 -> cc=0x05, then 0x80000010 -> 0x00149730)
+        spr.ocmbWrites.clear();
+        VfPointsReadDiag diag0;
+        assert(s05ReadVfPoints(spr, S05IntelGen::SprHedt, 0, 0, false, {}, pts,
+                               S05ExecutionMode::SafeHardwareWrite, OcmbLimits(), &diag0) == 0);
+        assert(pts.empty() && spr.ocmbWrites.size() == 2u);
+        assert(spr.ocmbWrites[0].cmdHi == 0x80010010u);
+        assert(spr.ocmbWrites[1].cmdHi == 0x80000010u);
+        assert(!diag0.vfCurveSupported && diag0.stopOcmbStatus == 0x05u && diag0.stopPointIndex == 1);
+        assert(std::string(s05OcmbStatusName(diag0.stopOcmbStatus)) == "OC_NOT_SUPPORTED");
+        assert(diag0.hasDomainTargetFallback && diag0.domainTargetRatio == 48);
+        assert(diag0.domainTargetOverrideMode && diag0.domainTargetVoltMv == 1148);
+        assert(diag0.domainTargetRawLo32 == 0x00149730u);
+
+        // Domain 2 Ring target
+        spr.ocmbWrites.clear();
+        VfPointsReadDiag diag2;
+        assert(s05ReadVfPoints(spr, S05IntelGen::SprHedt, 2, 0, false, {}, pts,
+                               S05ExecutionMode::SafeHardwareWrite, OcmbLimits(), &diag2) == 0);
+        assert(!diag2.vfCurveSupported && diag2.hasDomainTargetFallback);
+        assert(diag2.domainTargetRatio == 32 && diag2.domainTargetOverrideMode);
+        assert(diag2.domainTargetVoltMv == 1154 && diag2.domainTargetRawLo32 == 0x00149e20u);
+
+        // Non-empty points: vfCurveSupported == true and ZERO domain-target fallback ops!
+        spr.legacyVfPoints[(0u << 16) | (0u << 8) | 1u] = 48u;
+        spr.ocmbWrites.clear();
+        VfPointsReadDiag diagOk;
+        assert(s05ReadVfPoints(spr, S05IntelGen::AdlRplRkl, 0, 0, false, {}, pts,
+                               S05ExecutionMode::SafeHardwareWrite, OcmbLimits(), &diagOk) == 0);
+        assert(pts.size() == 1u && diagOk.vfCurveSupported && !diagOk.hasDomainTargetFallback);
+        assert(spr.ocmbWrites.size() == 2u); // pt=1 (ok) + pt=2 (stop), no pt=0 probe!
+
+        // NovaLake empty points (pt=0 returns non-zero OCMB status): vfCurveSupported == false,
+        // stopPointIndex == 0, zero domain_target fallback ops (non-NVL only).
+        MockS05Bus nvlEmpty;
+        nvlEmpty.setGenuineIntel();
+        VfPointsReadDiag diagNvl;
+        assert(s05ReadVfPoints(nvlEmpty, S05IntelGen::NovaLake, 0, 0, false, {0x04u}, pts,
+                               S05ExecutionMode::SafeHardwareWrite, OcmbLimits(), &diagNvl) == 0);
+        assert(pts.empty() && !diagNvl.vfCurveSupported && diagNvl.stopOcmbStatus == 1u);
+        assert(diagNvl.stopPointIndex == 0 && !diagNvl.hasDomainTargetFallback);
+        assert(nvlEmpty.ocmbWrites.size() == 1u);
+
+        // SprHedt OCTVB paths return -ENOTSUP cleanly (never fall into NVL 0x84000024/25!)
+        spr.ocmbWrites.clear();
+        std::vector<OctvbEntry> octRows;
+        assert(s05ReadOctvb(spr, S05IntelGen::SprHedt, 0, 0, {}, octRows) == -ENOTSUP);
+        OctvbEntry row;
+        row.index = 1; row.tempA = 70; row.binsA = 1; row.tempB = 90; row.binsB = 1;
+        assert(s05WriteOctvb(spr, S05IntelGen::SprHedt, 0, 0, {}, {row}) == -ENOTSUP);
+        assert(spr.ocmbWrites.empty());
+        OctvbBoostRequest breq;
+        breq.kind = OctvbBoostRequest::Kind::Plus1;
+        assert(s05ComputeOctvbBoost(S05IntelGen::SprHedt, {48}, {48}, {}, breq).error == -ENOTSUP);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -2009,6 +2242,7 @@ int main() {
     testVfCurveSweepAndTrace();
     testAll11PanelActions();
     testNonIntelHostEnodevGuards();
-    std::cout << "r84_s05_core_test: 8 scenario groups passed (35 VF codec vectors, 3 R8 deltas, 22 hazards, 11 panel actions, AMD -ENODEV guards)\n";
+    testSprWsAutoDetectOcGateAndVfDiag();
+    std::cout << "r84_s05_core_test: 9 scenario groups passed (35 VF codec vectors, 3 R8 deltas, 22 hazards, 11 panel actions, AMD -ENODEV guards, SPR-WS auto-detect/OC-gate/VF-diag)\n";
     return 0;
 }

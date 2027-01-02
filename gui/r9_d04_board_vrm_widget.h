@@ -110,6 +110,7 @@ private:
     core::R8ExecutionMode selectedExecMode() const;
     core::s02a::S02aExecMode selectedS02aExecMode() const;
     bool requireIntelLiveHostForVrm3701(std::uint16_t typeId);
+    bool requireAmdLiveHost(const QString &actionLabel);
     void applySamples(const std::vector<core::s02a::VrmTelemetrySample> &samples,
                       const QString &modeTag,
                       const QString &statusDetail);
@@ -304,6 +305,8 @@ private:
     bool confirmWrite(const QString &title, const QString &details);
     bool isAmdHostFromContext() const;
     bool requireIntelLiveHost(const QString &actionLabel);
+    bool requireIntelLiveGen(std::uint32_t allowedMask, const QString &actionLabel);
+    bool requireAmdLiveHost(const QString &actionLabel);
     void autoDetectVClampHostIfNeeded();
     void setStatus(const QString &text, bool isError);
     void updateVClampCurvePlot();
