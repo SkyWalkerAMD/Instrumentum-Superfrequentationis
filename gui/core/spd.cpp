@@ -214,7 +214,7 @@ SpdExpo decodeExpo(const std::vector<std::uint8_t> &b) {
     out.revision = b[836]; out.configurationRaw = b[837]; out.featuresRaw = b[838];
     out.crc = blockCrc(b, 832, 126);
     if (!out.crc.valid) { out.error = -EILSEQ; return out; }
-    if (out.revision != 0x10) { out.error = -ENOTSUP; return out; }
+    if (out.revision != 0x10 && out.revision != 0x11) { out.error = -ENOTSUP; return out; }
     for (unsigned i = 0; i < 2; ++i) {
         SpdExpoProfile p;
         p.index = i + 1; p.offset = 842 + 40 * i;

@@ -1876,7 +1876,7 @@ MemoryBoardPanel::MemoryBoardPanel(QWidget *parent) : QWidget(parent) {
     auto *layout = new QVBoxLayout(inventory);
     description("Memory and motherboard · BIOS identity, kernel sensors and DDR4 / DDR5 SPD\n"
         "SPD describes the module, not the currently trained timings. Sensors depend on the installed kernel driver. "
-        "DDR4 XMP 2.0, DDR5 XMP 3.0 and EXPO 1.0 basic profiles show stored voltages and timings. "
+        "DDR4 XMP 2.0, DDR5 XMP 3.0 and EXPO 1.0 / 1.1 basic profiles show stored voltages and timings. "
         "XMP 3.0 secondary timings include separate ps and nCK lower limits. "
         "CAS support lists and XMP command rates describe stored requirements. "
         "Base SPD also includes write delays and revision-specific secondary timings. "
@@ -2314,8 +2314,12 @@ void MemoryBoardPanel::showSpd(const QString &path,const QByteArray &bytes,const
     const auto &expo = decoded.expo;
     const QString expoState = !expo.inspected ? "Block not captured" : !expo.present ? "Not present" :
         !expo.crc.checked ? "Block truncated" : !expo.crc.valid ? "Block CRC mismatch" :
-        expo.revision != 0x10 ? "Unsupported revision" : "Block CRC valid";
-    append(table_,{"EXPO", "Header", expo.crc.checked ? QString("Revision 0x%1").arg(expo.revision,2,16,QChar('0')) : QString(), "", expoState, path});
+        (expo.revision != 0x10 && expo.revision != 0x11) ? "Unsupported revision" : "Block CRC valid";
+    const QString expoRevisionText = !expo.crc.checked ? QString() :
+        expo.revision == 0x10 ? QString("Revision 0x10 (1.0)") :
+        expo.revision == 0x11 ? QString("Revision 0x11 (1.1)") :
+        QString("Revision 0x%1").arg(expo.revision,2,16,QChar('0'));
+    append(table_,{"EXPO", "Header", expoRevisionText, "", expoState, path});
     if (expo.crc.checked) {
         append(table_,{"EXPO","CRC stored / computed",QString("%1 / %2").arg(expo.crc.stored,4,16,QChar('0')).arg(expo.crc.computed,4,16,QChar('0')), "", expoState, path});
         append(table_,{"EXPO","Configuration / feature bytes",QString("%1 / %2").arg(expo.configurationRaw,2,16,QChar('0')).arg(expo.featuresRaw,2,16,QChar('0')), "hex", expoState, path});

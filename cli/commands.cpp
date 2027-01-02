@@ -406,7 +406,7 @@ Command parse(const std::vector<std::string> &args) {
     }
     if (smu) {
         const auto profile = get(options, "--profile");
-        const bool graniteAllowed = c.name == "amd-smu-probe";
+        const bool graniteAllowed = c.name == "amd-smu-probe" || c.name == "amd-smu-read";
         require(profile == "shimada" || profile == "phoenix" || profile == "gpt" ||
                 (graniteAllowed && profile == "granite-ridge"),
                 graniteAllowed ? "--profile must be shimada, phoenix, gpt or granite-ridge"
@@ -415,14 +415,17 @@ Command parse(const std::vector<std::string> &args) {
                         profile == "phoenix" ? SmuProfile::Phoenix :
                         profile == "granite-ridge" ? SmuProfile::GraniteRidge : SmuProfile::Gpt;
     }
-    if (c.name == "amd-smu-read" || c.name == "amd-smu-send") {
+    if (c.name == "amd-smu-read") {
+        c.message.message = uintOption(options, "--message", UINT32_MAX);
+        require(allowedSmuReadMessage(c.smu.profile, c.message.message),
+                c.smu.profile == SmuProfile::GraniteRidge
+                    ? "Granite Ridge read-only query message must be 1, 2 or 5"
+                    : "Query message must be 1 or 2");
+    } else if (c.name == "amd-smu-send") {
         c.message.message = uintOption(options, "--message", UINT32_MAX);
         require(allowedSmuMessage(c.smu.profile, c.message.message), "Message is not in the recovered profile allowlist");
-        if (c.name == "amd-smu-read") require(c.message.message == 1 || c.message.message == 2, "Query message must be 1 or 2");
-        else {
-            c.message.args[0] = uintOption(options, "--arg0", UINT32_MAX);
-            for (unsigned i = 1; i < 6; ++i) c.message.args[i] = optional(options, "--arg" + std::to_string(i), UINT32_MAX);
-        }
+        c.message.args[0] = uintOption(options, "--arg0", UINT32_MAX);
+        for (unsigned i = 1; i < 6; ++i) c.message.args[i] = optional(options, "--arg" + std::to_string(i), UINT32_MAX);
     }
     if (c.name == "amd-curve-read" || c.name == "amd-curve-set") {
         c.ccd = c.curve.ccd = uintOption(options, "--ccd", 15);
@@ -1273,7 +1276,10 @@ Result hardware(const Command &c, HardwareSession &s) {
             const auto p = probeSmu(s, c.smu); out.error = p.error;
             out.data.push_back({"identity", identity(p.identity)}); out.data.push_back({"pci_identity", p.error ? "null" : hex(p.pciIdentity)});
         } else {
-            const auto r = sendSmu(s, c.smu, c.message); out.error = r.error;
+            const auto r = c.name == "amd-smu-read"
+                ? readSmu(s, c.smu, c.message.message)
+                : sendSmu(s, c.smu, c.message);
+            out.error = r.error;
             out.data.push_back({"message", hex(c.message.message)}); out.data.push_back({"message_attempted", boolean(r.messageAttempted)});
             out.data.push_back({"response", hex(r.response)}); out.data.push_back({"completed_commands", number(r.completedCommands)});
             out.data.push_back({"hardware_effect_measured", "false"});
@@ -2243,9 +2249,10 @@ Usage: octool-cli COMMAND [OPTIONS]
   intel-turbo-set --cpu N --core-type p|e --group 0..7 --field active-cores --value COUNT --apply
   intel-oc-set --cpu N --domain core|cache --field offset-mv|max-ratio --value V --apply
   intel-oc-set --cpu N --domain core|cache --field target-mv --value INTEGER_MV --mode adaptive|override --apply
-  amd-smu-probe --cpu N --profile shimada|phoenix|gpt [PCI]
-  amd-smu-read --cpu N --profile P --message 1|2 [PCI]
-  amd-smu-send --cpu N --profile P --message M --arg0 A [--arg1 A ... --arg5 A] [PCI] --apply
+  amd-smu-probe --cpu N --profile shimada|phoenix|gpt|granite-ridge [PCI]
+  amd-smu-read --cpu N --profile shimada|phoenix|gpt|granite-ridge --message 1|2|5 [PCI]
+    Read-only SMU queries: 1|2 for all profiles; 5 (PM table version/size) for granite-ridge.
+  amd-smu-send --cpu N --profile shimada|phoenix|gpt --message M --arg0 A [--arg1 A ... --arg5 A] [PCI] --apply
   amd-pbo-scalar-read --cpu N [--platform shimada|granite-ridge]
   amd-pbo-scalar-set --cpu N [--platform shimada|granite-ridge] --scalar 1..10 --expect-raw RAW --apply
     Granite SMU 98.84.0 also requires --expect-caps RAW from a fresh scalar read.

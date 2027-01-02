@@ -48,6 +48,8 @@ public:
     std::vector<std::pair<unsigned, std::pair<std::uint32_t, std::uint64_t>>> msrWriteLog;
     int failMsrWriteOnCall = -1;
     int msrWriteCalls = 0;
+    std::uint32_t failMsrReadReg = 0u;
+    int failMsrReadErr = -EIO;
     int failMmioReadAtOffset = -1;
 
     static std::uint64_t msrKey(unsigned cpu, std::uint32_t reg) {
@@ -84,6 +86,7 @@ public:
         return 0;
     }
     int msrRead(unsigned cpu, std::uint32_t reg, std::uint64_t &out) override {
+        if (failMsrReadReg != 0u && reg == failMsrReadReg) return failMsrReadErr;
         const auto it = msrs.find(msrKey(cpu, reg));
         out = (it != msrs.end()) ? it->second : 0u;
         return 0;
@@ -2254,6 +2257,135 @@ void testR13DualX3dAnd9BitVidRegressions() {
     }
 }
 
+// ============================================================================
+// Group 10: R14 writePercoreCppc Explicit Presence Mask & Zero-Restore Guard
+// ============================================================================
+void testR14PercoreCppcExplicitMaskRegressions() {
+    MockLowLevelBus bus;
+    // Family 0x1A Zen 5 PState0 = 5500 MHz (fid12 = 0x44c -> 1100 * 5 = 5500 MHz)
+    bus.cpuidLeaves[0x00000001u].words[0] = 0x00b40f40u;
+    bus.msrs[MockLowLevelBus::msrKey(15u, 0xc0010064u)] = UINT64_C(0x800000004ab3444c);
+    // Upper 32 bits sentinel + maxPerf=171 (0xab), nomPerf=171 (0xab), desPerf=0, epp=0
+    const std::uint64_t hiBits = UINT64_C(0x1234567800000000);
+    bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] = hiBits | UINT64_C(0x0000abab);
+
+    PercoreCppcState rd;
+    assert(readPercoreCppc(15u, bus, R84S03Mode::SafeHardwareWrite, rd) == 0);
+    assert(rd.p0FreqMhz == 5500u && rd.maxPerf == 171u && rd.nomPerf == 171u &&
+           rd.desPerf == 0u && rd.epp == 0u && rd.freqMhz == 5475u);
+    assert(!rd.hasMaxPerf && !rd.hasNomPerf && !rd.hasDesPerf && !rd.hasEpp);
+
+    // 1. Explicit epp=1 ONLY MUST preserve existing maxPerf=171 (NEVER clobber to 0!)
+    {
+        PercoreCppcState req;
+        req.epp = 1u;
+        req.hasEpp = true;
+        assert(writePercoreCppc(15u, req, bus, R84S03Mode::SafeHardwareWrite) == 0);
+        assert(bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] == (hiBits | UINT64_C(0x0100abab)));
+        assert(readPercoreCppc(15u, bus, R84S03Mode::SafeHardwareWrite, rd) == 0);
+        assert(rd.maxPerf == 171u && rd.nomPerf == 171u && rd.desPerf == 0u && rd.epp == 1u && rd.freqMhz == 5475u);
+    }
+
+    // 2. Explicit epp=0 ONLY MUST clear epp 1 -> 0 while preserving maxPerf=171 (ignoring unmasked fields!)
+    {
+        PercoreCppcState req;
+        req.freqMhz = 4200u; // unmasked: MUST be ignored because hasMaxPerf == false
+        req.maxPerf = 55u;   // unmasked: MUST be ignored
+        req.nomPerf = 66u;   // unmasked: MUST be ignored
+        req.desPerf = 77u;   // unmasked: MUST be ignored
+        req.epp = 0u;
+        req.hasEpp = true;
+        assert(writePercoreCppc(15u, req, bus, R84S03Mode::SafeHardwareWrite) == 0);
+        assert(bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] == (hiBits | UINT64_C(0x0000abab)));
+        assert(readPercoreCppc(15u, bus, R84S03Mode::SafeHardwareWrite, rd) == 0);
+        assert(rd.maxPerf == 171u && rd.nomPerf == 171u && rd.desPerf == 0u && rd.epp == 0u && rd.freqMhz == 5475u);
+    }
+
+    // 3. Explicit desPerf=0 and nomPerf=0 MUST write 0 cleanly while preserving maxPerf & epp
+    {
+        bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] = hiBits | UINT64_C(0x0764abab);
+        PercoreCppcState req;
+        req.desPerf = 0u;
+        req.nomPerf = 0u;
+        req.hasDesPerf = true;
+        req.hasNomPerf = true;
+        assert(writePercoreCppc(15u, req, bus, R84S03Mode::SafeHardwareWrite) == 0);
+        assert(bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] == (hiBits | UINT64_C(0x070000ab)));
+
+        // readPercoreCppc still guards nomPerf==0 with -EINVAL while populating raw fields
+        PercoreCppcState zeroNomRd;
+        assert(readPercoreCppc(15u, bus, R84S03Mode::SafeHardwareWrite, zeroNomRd) == -EINVAL);
+        assert(zeroNomRd.p0FreqMhz == 5500u && zeroNomRd.freqMhz == 0u &&
+               zeroNomRd.maxPerf == 171u && zeroNomRd.nomPerf == 0u &&
+               zeroNomRd.desPerf == 0u && zeroNomRd.epp == 7u);
+    }
+
+    // 4. Explicit freqMhz > 0 with explicit nomPerf=0 MUST reject with -EINVAL without modifying MSR
+    {
+        bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] = hiBits | UINT64_C(0x0764abab);
+        PercoreCppcState req;
+        req.freqMhz = 4500u;
+        req.nomPerf = 0u;
+        req.hasMaxPerf = true;
+        req.hasNomPerf = true;
+        assert(writePercoreCppc(15u, req, bus, R84S03Mode::SafeHardwareWrite) == -EINVAL);
+        assert(bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] == (hiBits | UINT64_C(0x0764abab)));
+    }
+
+    // 5. Explicit maxPerf=170 (and maxPerf=0) updates ONLY bits [7:0]
+    {
+        bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] = hiBits | UINT64_C(0x0564abab);
+        PercoreCppcState req;
+        req.maxPerf = 170u;
+        req.hasMaxPerf = true;
+        assert(writePercoreCppc(15u, req, bus, R84S03Mode::SafeHardwareWrite) == 0);
+        assert(bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] == (hiBits | UINT64_C(0x0564abaa)));
+        assert(readPercoreCppc(15u, bus, R84S03Mode::SafeHardwareWrite, rd) == 0);
+        assert(rd.maxPerf == 170u && rd.freqMhz == 5425u && rd.nomPerf == 171u && rd.desPerf == 100u && rd.epp == 5u);
+
+        req.maxPerf = 0u;
+        assert(writePercoreCppc(15u, req, bus, R84S03Mode::SafeHardwareWrite) == 0);
+        assert(bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] == (hiBits | UINT64_C(0x0564ab00)));
+    }
+
+    // 6. GUI all-4-flags-set write clears desPerf and epp back to 0 while keeping raw maxPerf & nomPerf
+    {
+        bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] = hiBits | UINT64_C(0x2233abab);
+        PercoreCppcState guiReq;
+        guiReq.freqMhz = 0u;
+        guiReq.maxPerf = 171u;
+        guiReq.nomPerf = 171u;
+        guiReq.desPerf = 0u;
+        guiReq.epp = 0u;
+        guiReq.hasMaxPerf = true;
+        guiReq.hasNomPerf = true;
+        guiReq.hasDesPerf = true;
+        guiReq.hasEpp = true;
+        assert(writePercoreCppc(15u, guiReq, bus, R84S03Mode::SafeHardwareWrite) == 0);
+        assert(bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] == (hiBits | UINT64_C(0x0000abab)));
+    }
+
+    // 7. Legacy caller (explicitMask == false) retains backward compatibility
+    {
+        bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] = hiBits | UINT64_C(0x0564abab);
+        PercoreCppcState legacyReq;
+        legacyReq.maxPerf = 170u;
+        assert(writePercoreCppc(15u, legacyReq, bus, R84S03Mode::SafeHardwareWrite) == 0);
+        assert(bus.msrs[MockLowLevelBus::msrKey(15u, 0xc00102b3u)] == (hiBits | UINT64_C(0x0564abaa)));
+    }
+
+    // 8. readPercoreCppc resets out cleanly when second MSR read (0xC00102B3) fails
+    {
+        bus.failMsrReadReg = 0xc00102b3u;
+        bus.failMsrReadErr = -EINVAL;
+        PercoreCppcState failRd;
+        failRd.p0FreqMhz = 9999u;
+        assert(readPercoreCppc(15u, bus, R84S03Mode::SafeHardwareWrite, failRd) == -EINVAL);
+        assert(failRd.p0FreqMhz == 0u && failRd.maxPerf == 0u && failRd.nomPerf == 0u);
+        bus.failMsrReadReg = 0u;
+    }
+}
+
 } // namespace
 
 int main() {
@@ -2266,6 +2398,7 @@ int main() {
     testR10Wave2D06Regressions();
     testR11Zen5GraniteDetectAndFid12();
     testR13DualX3dAnd9BitVidRegressions();
-    std::cout << "r84_s03_core_test: 9 scenario groups passed (all 17 S03 classes, Strix Halo PM/AM3, 15 legacy quirks, 11 registry actions, R10/R11/R13 regressions)\n";
+    testR14PercoreCppcExplicitMaskRegressions();
+    std::cout << "r84_s03_core_test: 10 scenario groups passed (all 17 S03 classes, Strix Halo PM/AM3, 15 legacy quirks, 11 registry actions, R10/R11/R13/R14 regressions)\n";
     return 0;
 }

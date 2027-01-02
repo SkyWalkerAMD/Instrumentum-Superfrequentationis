@@ -589,6 +589,27 @@ private slots:
         panel.findChild<QPushButton *>(QStringLiteral("r9D06CppcWriteBtn"))->click();
         QCOMPARE(panel.lastError(), 0);
         QCOMPARE(h.bus->msrWriteOps, 1);
+
+        // R14: GUI form sets all 4 has* flags so 0 can be written back cleanly to epp, desPerf, nomPerf
+        h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc00102b3u)] = UINT64_C(0x0564abab);
+        panel.findChild<QPushButton *>(QStringLiteral("r9D06CppcReadBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcMaxPerfSpin"))->value(), 171);
+        QCOMPARE(panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcNomPerfSpin"))->value(), 171);
+        QCOMPARE(panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcDesPerfSpin"))->value(), 100);
+        QCOMPARE(panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcEppSpin"))->value(), 5);
+
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcTargetMhzSpin"))->setValue(0);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcDesPerfSpin"))->setValue(0);
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcEppSpin"))->setValue(0);
+        panel.findChild<QPushButton *>(QStringLiteral("r9D06CppcWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc00102b3u)], UINT64_C(0x0000abab));
+
+        panel.findChild<QSpinBox *>(QStringLiteral("r9D06CppcNomPerfSpin"))->setValue(0);
+        panel.findChild<QPushButton *>(QStringLiteral("r9D06CppcWriteBtn"))->click();
+        QCOMPARE(panel.lastError(), 0);
+        QCOMPARE(h.bus->msrs[MockGuiLowLevelBus::msrKey(0u, 0xc00102b3u)], UINT64_C(0x000000ab));
     }
 
     void clkStretchAndGovernors() {

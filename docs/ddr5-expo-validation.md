@@ -2,7 +2,9 @@
 
 生产提交 `e4cb81bb71f2d5c871ab160317d8ed91effbd9a7`，研究分支 `refactor/platform-recovery`。
 [证据清单](validation/ddr5-expo-ci-e4cb81b.json)绑定同一提交的运行、日志、安装包、源码和 SHA256。
-[实现与边界](ddr5-expo-recovery.md)记录 EXPO 1.0 字节布局、来源及错误隔离。
+[实现与边界](ddr5-expo-recovery.md)记录 EXPO 1.0 / 1.1（`0x10` / `0x11`）字节布局、来源及错误隔离。
+
+> **2027-01-02（R14）补充**：下文保留原 `e4cb81b`（EXPO 1.0 首发）CI 证据表不改；R14 已在核心 `decodeSpd`、旧版 GUI `MemoryBoardPanel`、CLI 与 `r84_s06` 夹具同步解锁 EXPO 1.1（`0x11`）解码，并将不支持版本的 `-ENOTSUP` 负向回归从 `0x11` 迁移至 `0x12`（`spd_core_test` 新增 `expoRevision11` 与全 256 版本号门控检查，`r84_s06_core_test` / `cli/tests.cpp` / `cli/test_process.py` / `gui/tests/regression.cpp` 同步覆盖 `0x11` 正向与 `0x12` 负向）。
 
 两端同步读取两组基础档案，各含三项电压与十项存储时序。
 EXPO 使用整块 CRC，与 XMP 各区分别报告；不依赖 XMP 存在或 XMP 头正确。
@@ -61,7 +63,7 @@ CLI 包在无显示服务、无 Qt、无构建工具的新环境中完成安装�
 | debian12 | 14,261,178 | 233,102 | 10,670 |
 | debian13 | 14,261,178 | 242,934 | 10,670 |
 
-EXPO 增强时序、1.1 版、用户档案和 DDR4 XMP 仍未完成；内存训练、SPD/PMIC/VRM 写入尚未恢复。
+本 `e4cb81b` 里程碑时 EXPO 增强时序、1.1 版、用户档案和 DDR4 XMP 仍未完成（后续轮次已补齐 DDR4 XMP 2.0、XMP 用户槽/EXPO 增强时序存储字以及 R14 EXPO 1.1 `0x11` 解码）；内存训练与真机写回验收仍需遵循安全写入门控。
 AMD PStates 写入、曲线/PBO 高层设置及其它 Intel/主板缺口见[还原状态](recovery-status.md)。
 目标真机调参/稳定性、Secure Boot 实机登记和跨版本升级未验收。
 跨平台核心测试不等于 Windows/macOS 硬件后端完成。

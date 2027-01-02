@@ -1764,9 +1764,11 @@ int runPercoreCppc(const std::vector<std::string> &args,
                                      edits.empty() ? nullptr : &edits);
     }
 
-    const bool hasWriteParam = opts.hasValue("--freq-mhz") || opts.hasValue("--max-perf") ||
-                               opts.hasValue("--nom-perf") || opts.hasValue("--des-perf") ||
-                               opts.hasValue("--epp");
+    const bool hasMaxPerf = opts.hasValue("--max-perf") || opts.hasValue("--freq-mhz");
+    const bool hasNomPerf = opts.hasValue("--nom-perf");
+    const bool hasDesPerf = opts.hasValue("--des-perf");
+    const bool hasEpp = opts.hasValue("--epp");
+    const bool hasWriteParam = hasMaxPerf || hasNomPerf || hasDesPerf || hasEpp;
     const std::string defaultOp = opts.hasValue("--msr-p0") ? "decode-p0"
                                 : (hasWriteParam ? "write" : "read");
     const std::string op = toLowerAscii(trimAscii(opts.getString("--op", defaultOp)));
@@ -1835,9 +1837,17 @@ int runPercoreCppc(const std::vector<std::string> &args,
                 {"hardware_accessed", boolean(false)}
             });
         }
-        if (!hasWriteParam) {
+        if (!hasMaxPerf && !hasNomPerf && !hasDesPerf && !hasEpp) {
             return r9EmitEnvelope(out, kCmdName, 2, -EINVAL,
                                   "percore-cppc write requires at least one of --freq-mhz, --max-perf, --nom-perf, --des-perf, --epp", {
+                                      {"subcommand", quote("percore-cppc")},
+                                      {"op", quote(op)},
+                                      {"hardware_accessed", boolean(false)}
+                                  });
+        }
+        if (opts.hasValue("--freq-mhz") && freqMhz == 0u && !opts.hasValue("--max-perf")) {
+            return r9EmitEnvelope(out, kCmdName, 2, -EINVAL,
+                                  "percore-cppc --freq-mhz must be > 0 (use --max-perf 0 to write raw maxPerf=0)", {
                                       {"subcommand", quote("percore-cppc")},
                                       {"op", quote(op)},
                                       {"hardware_accessed", boolean(false)}
@@ -1868,6 +1878,10 @@ int runPercoreCppc(const std::vector<std::string> &args,
         req.nomPerf = static_cast<std::uint8_t>(nomPerf);
         req.desPerf = static_cast<std::uint8_t>(desPerf);
         req.epp = static_cast<std::uint8_t>(epp);
+        req.hasMaxPerf = hasMaxPerf;
+        req.hasNomPerf = hasNomPerf;
+        req.hasDesPerf = hasDesPerf;
+        req.hasEpp = hasEpp;
         const int wrc = core::writePercoreCppc(static_cast<unsigned>(cpu), req, *bundle.lowLevel, mode);
         if (wrc != 0) {
             return r9EmitEnvelope(out, kCmdName, 3, wrc, r9ErrnoMessage(wrc), {
@@ -1881,7 +1895,9 @@ int runPercoreCppc(const std::vector<std::string> &args,
     }
 
     const int rrc = core::readPercoreCppc(static_cast<unsigned>(cpu), *bundle.lowLevel, mode, st);
-    if (rrc != 0) {
+    const bool allowZeroNomReadback =
+        (op == "write" && rrc == -EINVAL && st.nomPerf == 0u && st.p0FreqMhz >= 25u);
+    if (rrc != 0 && !allowZeroNomReadback) {
         return r9EmitEnvelope(out, kCmdName, 3, rrc, r9ErrnoMessage(rrc), {
             {"subcommand", quote("percore-cppc")},
             {"op", quote(op)},

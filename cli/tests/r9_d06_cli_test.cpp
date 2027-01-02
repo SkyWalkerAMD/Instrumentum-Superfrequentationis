@@ -862,6 +862,79 @@ void testPercoreCppcSubcommand() {
     assert(calls == 0u);
     assert(jCap.find("\"offline\":true") != std::string::npos);
     assert(jCap.find("\"p0_mhz\"") != std::string::npos);
+
+    // 6. R14 explicit write mask & zero-restore regressions (9950X3D2-like Zen 5 MSRs)
+    {
+        hw.cpuidLeaves[0x00000001u].words[0] = 0x00b40f40u; // Family 0x1A
+        const std::uint64_t hiBits = UINT64_C(0x1234567800000000);
+        hw.msrs[MockAmdHardware::msrKey(15u, 0xc0010064u)] = UINT64_C(0x800000004ab3444c); // 5500 MHz
+        hw.msrs[MockAmdHardware::msrKey(15u, 0xc00102b3u)] = hiBits | UINT64_C(0x0000abab); // max=171, nom=171, des=0, epp=0
+
+        // (a) --op write --epp 1 --apply preserves existing max_perf=171 (does NOT clobber to 0!)
+        const unsigned wBeforeA = hw.msrWrites;
+        const std::string jEpp1 = invokeD06(
+            hw, {"r9-amd-oc", "percore-cppc", "--cpu", "15", "--op", "write", "--epp", "1", "--apply"}, 0, &calls);
+        assert(calls == 1u);
+        assert(hw.msrWrites == wBeforeA + 1u);
+        assert(hw.msrs[MockAmdHardware::msrKey(15u, 0xc00102b3u)] == (hiBits | UINT64_C(0x0100abab)));
+        assert(jEpp1.find("\"write_applied\":true") != std::string::npos);
+        assert(jEpp1.find("\"max_perf\":171") != std::string::npos);
+        assert(jEpp1.find("\"nom_perf\":171") != std::string::npos);
+        assert(jEpp1.find("\"des_perf\":0") != std::string::npos);
+        assert(jEpp1.find("\"epp\":1") != std::string::npos);
+        assert(jEpp1.find("\"freq_mhz\":5475") != std::string::npos);
+
+        // (b) --op write --epp 0 --apply ACTUALLY clears epp from 1 back to 0 while preserving max_perf=171!
+        const unsigned wBeforeB = hw.msrWrites;
+        const std::string jEpp0 = invokeD06(
+            hw, {"r9-amd-oc", "percore-cppc", "--cpu", "15", "--op", "write", "--epp", "0", "--apply"}, 0, &calls);
+        assert(calls == 1u);
+        assert(hw.msrWrites == wBeforeB + 1u);
+        assert(hw.msrs[MockAmdHardware::msrKey(15u, 0xc00102b3u)] == (hiBits | UINT64_C(0x0000abab)));
+        assert(jEpp0.find("\"max_perf\":171") != std::string::npos);
+        assert(jEpp0.find("\"nom_perf\":171") != std::string::npos);
+        assert(jEpp0.find("\"des_perf\":0") != std::string::npos);
+        assert(jEpp0.find("\"epp\":0") != std::string::npos);
+        assert(jEpp0.find("\"freq_mhz\":5475") != std::string::npos);
+
+        // (c) --op write --des-perf 0 --nom-perf 0 --apply writes 0 cleanly while preserving max_perf & epp!
+        hw.msrs[MockAmdHardware::msrKey(15u, 0xc00102b3u)] = hiBits | UINT64_C(0x0564abab); // epp=5, des=100, nom=171, max=171
+        const unsigned wBeforeC = hw.msrWrites;
+        const std::string jZeroNomDes = invokeD06(
+            hw, {"r9-amd-oc", "percore-cppc", "--cpu", "15", "--op", "write",
+                 "--des-perf", "0", "--nom-perf", "0", "--apply"}, 0, &calls);
+        assert(calls == 1u);
+        assert(hw.msrWrites == wBeforeC + 1u);
+        assert(hw.msrs[MockAmdHardware::msrKey(15u, 0xc00102b3u)] == (hiBits | UINT64_C(0x050000ab)));
+        assert(jZeroNomDes.find("\"write_applied\":true") != std::string::npos);
+        assert(jZeroNomDes.find("\"max_perf\":171") != std::string::npos);
+        assert(jZeroNomDes.find("\"nom_perf\":0") != std::string::npos);
+        assert(jZeroNomDes.find("\"des_perf\":0") != std::string::npos);
+        assert(jZeroNomDes.find("\"epp\":5") != std::string::npos);
+        assert(jZeroNomDes.find("\"freq_mhz\":0") != std::string::npos);
+
+        // Readback of nom_perf==0 via --op read still fails with rc=3 (-EINVAL div-by-zero guard)
+        const std::string jReadZeroNom = invokeD06(
+            hw, {"r9-amd-oc", "percore-cppc", "--cpu", "15", "--op", "read"}, 3, &calls);
+        assert(calls == 1u);
+        assert(jReadZeroNom.find("\"error\":-22") != std::string::npos);
+
+        // (d) --op write --apply with zero field flags -> -EINVAL (rc=2, 0 HW calls!)
+        const unsigned wBeforeD = hw.msrWrites;
+        const std::string jEmpty = invokeD06(
+            hw, {"r9-amd-oc", "percore-cppc", "--cpu", "15", "--op", "write", "--apply"}, 2, &calls);
+        assert(calls == 0u);
+        assert(hw.msrWrites == wBeforeD);
+        assert(jEmpty.find("\"error\":-22") != std::string::npos);
+        assert(jEmpty.find("\"hardware_accessed\":false") != std::string::npos);
+
+        // --op write --freq-mhz 0 --apply without --max-perf -> -EINVAL (rc=2, 0 HW calls!)
+        const std::string jFreqZero = invokeD06(
+            hw, {"r9-amd-oc", "percore-cppc", "--cpu", "15", "--op", "write", "--freq-mhz", "0", "--apply"}, 2, &calls);
+        assert(calls == 0u);
+        assert(hw.msrWrites == wBeforeD);
+        assert(jFreqZero.find("\"error\":-22") != std::string::npos);
+    }
 }
 
 void testClkStretchSubcommand() {

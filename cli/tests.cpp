@@ -647,6 +647,21 @@ void electricalPstateCommands() {
         assert(report.find("\"voltage_status\":\"unsupported_model\"") != std::string::npos);
         assert(d.reads == 2 && !d.writes);
     }
+    {
+        // Silent Granite Ridge (1Ah/44h) SVI3 9-bit VID verification (preserves --emit count).
+        LegacyPstates d; d.signature = 0x00b40f40u; d.expectedCpu = 642;
+        d.values[0xc0010061] = 0;
+        d.values[0xc0010064] = UINT64_C(0x800000004ab3444c);
+        const auto report = runSilent(d, {"amd-pstates","--cpu","642"}, 0);
+        assert(report.find("\"electrical_encoding\":\"svi3\"") != std::string::npos);
+        assert(report.find("\"vid_bit_positions\":\"32,21:14\"") != std::string::npos);
+        assert(report.find("\"vid_bits\":205") != std::string::npos);
+        assert(report.find("\"voltage_mv\":1270") != std::string::npos);
+        assert(report.find("\"voltage_status\":\"valid\"") != std::string::npos);
+        assert(report.find("\"expected_core_current_a\":4.2") != std::string::npos);
+        assert(report.find("\"current_status\":\"valid\"") != std::string::npos);
+        assert(d.reads == 2 && !d.writes);
+    }
 }
 void ocAndCurveCommands() {
     IntelOcFixture intel;
@@ -1484,7 +1499,7 @@ void offlineSpdDoesNotCreateBackend() {
         if (scenario == 9) bytes[640] = 0;
         if (scenario == 10) { bytes[852] ^= 1; expected = 3; }
         if (scenario == 11) { bytes.resize(959); expected = 3; }
-        if (scenario == 12) { bytes[836] = 0x11; octool::test::spdSeal(bytes,832,126); expected = 3; }
+        if (scenario == 12) { bytes[836] = 0x12; octool::test::spdSeal(bytes,832,126); expected = 3; }
         if (scenario == 13) { bytes[837] = 0x10; octool::test::spdWord(bytes,846,0); octool::test::spdSeal(bytes,832,126); }
         if (scenario == 14) { octool::test::spdWord(bytes,846,0); octool::test::spdSeal(bytes,832,126); expected = 3; }
         if (scenario == 15) {
@@ -1580,7 +1595,7 @@ void offlineSpdDoesNotCreateBackend() {
             bytes = octool::test::spdUserFixture(true);
             for (unsigned i = 0; i < 16; ++i) octool::test::spdWord(bytes,866+40*(i/8)+2*(i%8),1000+17*i);
             if (scenario == 81) bytes[837] = 0x10;
-            if (scenario == 82) { bytes[836] = 0x11; expected = 3; }
+            if (scenario == 82) { bytes[836] = 0x12; expected = 3; }
             octool::test::spdSeal(bytes,832,126);
         }
         if (scenario >= 83) {
@@ -1612,6 +1627,26 @@ void offlineSpdDoesNotCreateBackend() {
         std::ostringstream out; assert(run({"spd-decode", "--file", path},out,factory) == expected);
         if (emit) std::cout << out.str();
         if (!scenario) assert(out.str().find("\"name\":\"Performance\"") != std::string::npos);
+    }
+    {
+        // Silent EXPO 1.1 (revision 0x11) positive decode verification (preserves --emit count for test_process.py).
+        auto bytes = octool::test::spdUserFixture(true);
+        bytes[836] = 0x11;
+        for (unsigned i = 0; i < 16; ++i) octool::test::spdWord(bytes, 866 + 40 * (i / 8) + 2 * (i % 8), 1000 + 17 * i);
+        octool::test::spdSeal(bytes, 832, 126);
+        std::ofstream file(path, std::ios::binary);
+        writeFixtureBytes(file, bytes); file.close(); assert(file);
+        std::ostringstream out;
+        assert(run({"spd-decode", "--file", path}, out, factory) == 0);
+        const auto json = out.str();
+        assert(json.find("\"ok\":true") != std::string::npos);
+        assert(json.find("\"expo\":{\"inspected\":true,\"present\":true,\"revision\":17,\"error\":0,") != std::string::npos);
+        assert(json.find("\"enhanced_timings_decoded\":true") != std::string::npos);
+        assert(json.find("\"name\":\"VDD\",\"value\":1250,\"unit\":\"mV\"") != std::string::npos);
+        assert(json.find("\"name\":\"tCK minimum\",\"value\":333,\"unit\":\"ps\"") != std::string::npos);
+        assert(json.find("\"name\":\"tCK minimum\",\"value\":357,\"unit\":\"ps\"") != std::string::npos);
+        assert(json.find("\"name\":\"tRRD_L minimum\",\"value\":1000,\"unit\":\"ps\"") != std::string::npos);
+        assert(json.find("\"name\":\"tRTP minimum\",\"value\":1255,\"unit\":\"ps\"") != std::string::npos);
     }
     assert(!opens);
 }
@@ -3182,11 +3217,77 @@ void granite9887AndSmuProbeCommands() {
         assert(text.find("\"error\":" + std::to_string(-ENODEV)) != std::string::npos && !wrongPci.settings);
     }
     for (const auto &args : std::vector<std::vector<std::string>>{
-        {"amd-smu-read", "--cpu", "0", "--profile", "granite-ridge", "--message", "2"},
+        {"amd-smu-read", "--cpu", "0", "--profile", "granite-ridge", "--message", "3"},
+        {"amd-smu-read", "--cpu", "0", "--profile", "granite-ridge", "--message", "0x56"},
+        {"amd-smu-read", "--cpu", "0", "--profile", "shimada", "--message", "5"},
         {"amd-smu-send", "--cpu", "0", "--profile", "granite-ridge", "--message", "2", "--arg0", "0", "--apply"},
         {"amd-smu-probe", "--cpu", "0", "--profile", "granite-ridge", "--device", "32"}}) {
         unsigned opened = 0; std::ostringstream out;
         assert(run(args, out, [&] { ++opened; return std::unique_ptr<HardwareBackend>(new AmdPboFixture); }) == 2 && !opened);
+    }
+    {
+        // Silent read-only amd-smu-read --profile granite-ridge --message 1|2|5 verification (preserves --emit count).
+        struct GraniteSmuReadDevice final : HardwareBackend {
+            std::uint32_t index = 0, response = 1;
+            std::array<std::uint32_t, 6> args{{0, 0, 0, 0, 0, 0}};
+            std::vector<std::uint32_t> messages;
+            Reply execute(const Request &r) override {
+                Reply out;
+                if (r.space != Space::Pci || r.width != 4 || r.bus || r.device || r.function) {
+                    out.error = -EINVAL; return out;
+                }
+                if (!r.write && r.address == 0) { out.value = 0x14d81022u; return out; }
+                if (r.write && r.address == 0xb8) {
+                    if (r.value != 0x3b10524u && r.value != 0x3b10570u &&
+                        (r.value < 0x3b10a40u || r.value > 0x3b10a54u || (r.value & 3u))) {
+                        out.error = -EINVAL; return out;
+                    }
+                    index = std::uint32_t(r.value);
+                    return out;
+                }
+                if (r.address != 0xbc) { out.error = -EINVAL; return out; }
+                if (r.write) {
+                    if (index == 0x3b10570u && !r.value) response = 0;
+                    else if (index >= 0x3b10a40u && index <= 0x3b10a54u) args[(index - 0x3b10a40u) / 4u] = std::uint32_t(r.value);
+                    else if (index == 0x3b10524u && (r.value == 1u || r.value == 2u || r.value == 5u)) {
+                        for (auto v : args) if (v != 0u) { out.error = -EINVAL; return out; }
+                        messages.push_back(std::uint32_t(r.value));
+                        response = 1;
+                        args[0] = r.value == 1u ? 0x00000001u : r.value == 2u ? 0x00625700u : 0x00620205u;
+                    } else out.error = -EINVAL;
+                } else {
+                    if (index == 0x3b10570u) out.value = response;
+                    else if (index >= 0x3b10a40u && index <= 0x3b10a54u) out.value = args[(index - 0x3b10a40u) / 4u];
+                    else out.error = -EINVAL;
+                }
+                return out;
+            }
+            CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t) override {
+                CpuIdReply out;
+                if (cpu != 130u) { out.error = -EINVAL; return out; }
+                if (leaf == 0u) {
+                    out.words[0] = 1u; out.words[1] = 0x68747541u;
+                    out.words[2] = 0x444d4163u; out.words[3] = 0x69746e65u;
+                } else if (leaf == 1u) {
+                    out.words[0] = 0x00b40f40u;
+                } else out.error = -EINVAL;
+                return out;
+            }
+            Backend backend(Space) const override { return Backend::Module; }
+        };
+        const std::pair<const char *, const char *> cases[] = {
+            {"1", "0x00000001"}, {"2", "0x00625700"}, {"5", "0x00620205"}};
+        for (const auto &item : cases) {
+            GraniteSmuReadDevice d;
+            const auto text = runSilent(d, {"amd-smu-read", "--cpu", "130", "--profile", "granite-ridge", "--message", item.first}, 0);
+            assert(text.find("\"ok\":true") != std::string::npos);
+            assert(text.find("\"profile\":\"granite-ridge\"") != std::string::npos);
+            assert(text.find("\"response\":\"0x00000001\"") != std::string::npos);
+            assert(text.find("\"completed_commands\":1") != std::string::npos);
+            assert(text.find("\"requested_args\":[\"0x00000000\",\"0x00000000\",\"0x00000000\",\"0x00000000\",\"0x00000000\",\"0x00000000\"]") != std::string::npos);
+            assert(text.find(std::string("\"args\":[\"") + item.second + "\",\"0x00000000\",\"0x00000000\",\"0x00000000\",\"0x00000000\",\"0x00000000\"]") != std::string::npos);
+            assert(d.messages.size() == 1u && d.messages[0] == std::stoul(item.first));
+        }
     }
     // 2. Granite Ridge SMU 98.87.0 (0x00625700) read-only unlock for all 4 query commands.
     {

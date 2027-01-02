@@ -298,15 +298,22 @@ static void electricalExactModelGates()
     unsigned supported = 0;
     for (unsigned family = 0; family < 256; ++family) for (unsigned model = 0; model < 256; ++model) {
         const bool known = (family == 0x17 && (model == 0x11 || model == 0x18 || model == 0x20 || model == 0xa0)) ||
-            (family == 0x19 && model == 0x50);
+            (family == 0x19 && model == 0x50) ||
+            (family == 0x1a && model == 0x44);
         const auto e = decodeAmdPstateElectrical(family, model, false, pstateElectricalFixture(false, 1));
         assert(e.hasVoltage == known && e.hasCurrent == known && e.hasVid == known);
         if (known) ++supported;
         else assert(e.encoding == PstateElectricalEncoding::Unavailable && e.voltageStatus == PstateElectricalStatus::UnsupportedModel);
     }
-    assert(supported == 5);
+    assert(supported == 6);
+    assert(amdPstateElectricalEncoding(0x1a, 0x44) == PstateElectricalEncoding::Svi3);
+    for (unsigned otherModel : {0x00u, 0x02u, 0x08u, 0x43u, 0x45u, 0x60u}) {
+        assert(amdPstateElectricalEncoding(0x1a, otherModel) == PstateElectricalEncoding::Unavailable);
+    }
     assert(amdPstateElectricalEncoding(0x117, 0x18) == PstateElectricalEncoding::Unavailable);
     assert(amdPstateElectricalEncoding(0x17, 0x118) == PstateElectricalEncoding::Unavailable);
+    assert(amdPstateElectricalEncoding(0x11a, 0x44) == PstateElectricalEncoding::Unavailable);
+    assert(amdPstateElectricalEncoding(0x1a, 0x144) == PstateElectricalEncoding::Unavailable);
 }
 
 static void electricalVoltageBoundaries()
@@ -373,6 +380,101 @@ static void electricalIdentityAndVirtualization()
     assert(!p.hasIdentity && !p.hypervisor && r.msrs.empty());
 }
 
+static void electricalGraniteRidgeSvi3()
+{
+    // Verified Granite Ridge (1Ah/44h) P-state MSR captures:
+    // - 9950X P0: 0x800000004ab44438 -> FID 1080 (5400 MHz), VID 209 (1290 mV), Idd 42 / 10 (4.2 A)
+    // - 9950X/9950X3D2 P1: 0x80000000479e4258 -> FID 600 (3000 MHz), VID 121 (850 mV), Idd 30 / 10 (3.0 A)
+    // - 9950X3D2 P0: 0x800000004ab3444c -> FID 1100 (5500 MHz), VID 205 (1270 mV), Idd 42 / 10 (4.2 A)
+    struct Vector {
+        std::uint64_t raw;
+        double mhz;
+        unsigned vid;
+        double mv;
+        double currentA;
+    };
+    const Vector captures[] = {
+        {UINT64_C(0x800000004ab44438), 5400.0, 209u, 1290.0, 4.2},
+        {UINT64_C(0x80000000479e4258), 3000.0, 121u,  850.0, 3.0},
+        {UINT64_C(0x800000004ab3444c), 5500.0, 205u, 1270.0, 4.2},
+    };
+    for (const auto &v : captures) {
+        const auto f = decodeAmdPstate(0x1a, v.raw);
+        assert(f.enabled && f.validFrequency && !f.hasDivider && !f.rawBit32);
+        assert(std::abs(f.frequencyMHz - v.mhz) < 1e-9 && f.vidBits == v.vid);
+        const auto e = decodeAmdPstateElectrical(0x1a, 0x44, false, v.raw);
+        assert(e.encoding == PstateElectricalEncoding::Svi3);
+        assert(e.hasVid && e.hasVoltage && e.hasCurrent);
+        assert(e.vid == v.vid && std::abs(e.voltageMv - v.mv) < 1e-9);
+        assert(e.voltageStatus == PstateElectricalStatus::Valid);
+        assert(std::abs(e.expectedCoreCurrentA - v.currentA) < 1e-9);
+        assert(e.currentStatus == PstateElectricalStatus::Valid);
+    }
+
+    // Exhaustive 9-bit SVI3 VID space (bit 32 + bits 21:14 -> 0..511) on 1Ah/44h.
+    for (unsigned vid = 0; vid < 512; ++vid) {
+        const std::uint64_t raw = UINT64_C(0x800000004000044c) |
+            (std::uint64_t(vid & 255u) << 14) | (std::uint64_t(vid >> 8) << 32);
+        const auto f = decodeAmdPstate(0x1a, raw);
+        const auto e = decodeAmdPstateElectrical(0x1a, 0x44, false, raw);
+        assert(f.vidBits == vid && f.rawBit32 == (vid >= 256u));
+        assert(e.encoding == PstateElectricalEncoding::Svi3 && e.hasVid && e.hasVoltage);
+        assert(e.vid == vid);
+        assert(e.voltageMv == (vid ? 245.0 + 5.0 * vid : 0.0));
+        assert(e.voltageStatus == (vid ? PstateElectricalStatus::Valid : PstateElectricalStatus::VoltageOff));
+        assert(e.hasCurrent && e.currentStatus == PstateElectricalStatus::Valid);
+    }
+
+    // Reserved bits 33..62 reject voltage/current; bit 32 is CpuVid[8]; disabled & IddDiv=3 handled cleanly.
+    const std::uint64_t base = UINT64_C(0x800000004ab3444c);
+    for (unsigned bit = 32; bit < 63; ++bit) {
+        const auto e = decodeAmdPstateElectrical(0x1a, 0x44, false, base | (UINT64_C(1) << bit));
+        if (bit == 32) {
+            assert(e.hasVid && e.hasVoltage && e.vid == (205u | 256u));
+            assert(e.voltageMv == 245.0 + 5.0 * (205u | 256u));
+            assert(e.voltageStatus == PstateElectricalStatus::Valid && e.hasCurrent);
+        } else {
+            assert(!e.hasVid && !e.hasVoltage && !e.hasCurrent);
+            assert(e.voltageStatus == PstateElectricalStatus::ReservedBits);
+            assert(e.currentStatus == PstateElectricalStatus::ReservedBits);
+        }
+    }
+    {
+        const auto disabled = decodeAmdPstateElectrical(0x1a, 0x44, false, base & ~(UINT64_C(1) << 63));
+        assert(disabled.encoding == PstateElectricalEncoding::Svi3 && !disabled.hasVid && !disabled.hasVoltage && !disabled.hasCurrent);
+        assert(disabled.voltageStatus == PstateElectricalStatus::Disabled && disabled.currentStatus == PstateElectricalStatus::Disabled);
+    }
+    {
+        const auto badDiv = decodeAmdPstateElectrical(0x1a, 0x44, false, base | (UINT64_C(3) << 30));
+        assert(badDiv.hasVid && badDiv.hasVoltage && badDiv.vid == 205u && badDiv.voltageMv == 1270.0);
+        assert(badDiv.voltageStatus == PstateElectricalStatus::Valid);
+        assert(!badDiv.hasCurrent && badDiv.expectedCoreCurrentA == 0.0);
+        assert(badDiv.currentStatus == PstateElectricalStatus::ReservedDivisor);
+    }
+
+    // End-to-end readAmdPstates across all 16 steppings of 0x00b40f4x, bare-metal vs hypervisor.
+    for (unsigned stepping = 0; stepping < 16; ++stepping) {
+        for (bool hypervisor : {false, true}) {
+            Reader r;
+            r.signature = 0x00b40f40u | stepping;
+            r.hypervisor = hypervisor;
+            const auto p = readAmdPstates(r, r.expectedCpu);
+            assert(p.status == PstateStatus::Complete && p.hasIdentity);
+            assert(p.family == 0x1a && p.model == 0x44 && p.stepping == stepping && p.hypervisor == hypervisor);
+            const auto e = decodeAmdPstateElectrical(p.family, p.model, p.hypervisor, base);
+            assert(e.encoding == PstateElectricalEncoding::Svi3);
+            assert(e.hasVid == !hypervisor && e.hasVoltage == !hypervisor && e.hasCurrent == !hypervisor);
+            if (hypervisor) {
+                assert(e.voltageStatus == PstateElectricalStatus::Virtualized);
+                assert(e.currentStatus == PstateElectricalStatus::Virtualized);
+            } else {
+                assert(e.vid == 205u && e.voltageMv == 1270.0);
+                assert(std::abs(e.expectedCoreCurrentA - 4.2) < 1e-9);
+            }
+        }
+    }
+}
+
 int main()
 {
     decodeVectors();
@@ -386,5 +488,6 @@ int main()
     allLimitPairsAndFamilies(); legacyReadFailuresAndCapabilities();
     electricalGoldenDescriptors(); electricalExactModelGates(); electricalVoltageBoundaries();
     electricalCurrentBoundaries(); electricalReservedBitsAndDisabled(); electricalIdentityAndVirtualization();
-    std::cout << "amd_pstates core: 18 scenario groups passed\n";
+    electricalGraniteRidgeSvi3();
+    std::cout << "amd_pstates core: 19 scenario groups passed\n";
 }

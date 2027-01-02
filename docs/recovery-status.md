@@ -1,5 +1,15 @@
 # 功能还原状态
 
+## R14 物理机 9950X3D2 桌面 GUI 验收、PM 表交叉标定、安全可逆写入验证与收口修复（2027-01-02）
+
+在 `v2.0.1-r13` 于 **物理 AMD Ryzen 9 9950X3D2（Granite Ridge 双 3D V-Cache `1Ah/44h`，`96 MiB × 2 = 192 MiB L3`）+ ASUS ProArt X870E-CREATOR WIFI（BIOS `2604`，Rocky Linux 8.10 `4.18.0-553.el8_10`）** 实机验证闭环后，R14 完成了桌面 GUI 安装渲染验收、Granite Ridge `0x00620205` 三状态 PM 表物理交叉标定、`W1–W5` 严格安全可逆写入验证（全程 `dmesg` 增量 = `0`）以及四项代码与 CI 收口修复，详见 **[R14 物理机 9950X3D2 桌面 GUI 验收、PM 标定与收口记录](r14-live-9950x3d2-gui-writes-polish.md)** 与 **[Granite Ridge PM 文档（2027-01-02 实机标定附录）](amd-granite-pm.md)**：
+
+- **桌面 GUI 实机验收（PASS）**：`octool-2.0.1-1.el8.x86_64.rpm` 校验与安装通过、`ldd` `0` 缺失库、Polkit 策略就位、`--diagnose` 返回 `0`；`QT_QPA_PLATFORM=offscreen` + `OCTOOL_SMOKE_SCREENSHOT` 完整产出 **22 张实机 PNG 截图**（覆盖全部 11 个顶层标签页 + 10 个 Intel 子页 + AMD PM 子页），视觉核验清晰且启动期零硬件访问，`dmesg` 增量 = `0`。
+- **Granite Ridge `0x00620205` 三状态 PM 表交叉标定（PASS）**：通过 `Idle` / `1C (CPU 0)` / `4C (CPUs 0,1,8,9)` 同步采集与 `ASP2206`/`nct-sio`/`MSR 0xC0010293`/`amd-pbo-fmax-read` 交叉印证，标定 `W20..W26` 功耗块（`W20..W22` 逐比特等于 `SVI ch0..2`、`W26` Socket PPT `80.45 -> 90.84 -> 100.31 W`）、`W113..W115`/`W125..W127`（FCLK/UCLK/MCLK）、`W27..W38`（`5.650 GHz` Fmax）与 `W265`（`5.500 GHz` 手动 OC）、1:1 OS CPU -> PM Core 槽位映射（`CCD0 = 0..7`、`CCD1 = 8..15`）、Core Row 0/2/4/12、Core Row 1 `1.60..2.04` 非实测伏特确认及 CCD Row 0/1/2/3/4/6/8（静态解码器元数据与写保护标志不变）。
+- **安全可逆写-回读-恢复验证（`W1–W5` 全通，`dmesg` Δ = `0`）**：空闲风扇 `ch0 CHA_FAN1P`（`0 RPM`，`ch6 W_PUMP+2` 未触碰）、ENE Aura DRAM RGB `0xe2`/`0xe6`、CPU 15 Per-Core CPPC `171 -> 170 -> 171`、进程亲和性 `0,8 -> 0-15` 及 SMU `0x00625700` 双层写门禁硬拦截（`-22` / `-95 -ENOTSUP`、`write_attempted: false`）全部 PASS。
+- **R14 四项收口代码与门禁修复**：解锁 AMD EXPO 1.1（`0x11`）解码（`spd_core_test` 62 组、`r84_s06_core_test` 752 断言，负向门控迁至 `0x12`）；启用 Zen 5 `1Ah/44h` P-state 9-bit SVI3 电压解码（`245 + 5*vid mV`、`1270`/`1290`/`850 mV`，`pstates_core_test` 19 组）与只读 `amd-smu-read --profile granite-ridge --message 1|2|5`（`amd-smu-send` 保持关闭，`amd_granite_controls_core_test` 14 组）；引入 `PercoreCppcState` 显式 `has*` 掩码根治 W3 预检发现的 `!= 0u` 无法清零与 `maxPerf` 误清零缺陷并同步 `port/tests/test_*.py` 场景组计数断言。
+- **验证边界**：`port/abi/*`、`port/hal/*`、`port/kmod/*` 零改动；本地静态 Clang、变异验证、Zig Linux x86_64 交叉编译、`port/ci/validate-local.py` 与 `check-r7-coverage.py --check` 均通过；Linux 原生 `cli_test` / `cli/test_process.py`、Qt5 GUI 测试、11 发行版打包矩阵及 `v2.0.1-r14` 实机复测均为**未运行，等 CI**。
+
 ## R13 物理机 9950X3D2 + X870E 实测诊断与六主线闭环修复（2027-01-02）
 
 在 `v2.0.1-r12` 于 **物理 AMD Ryzen 9 9950X3D2（Granite Ridge 双 3D V-Cache `1Ah/44h`，96 MiB × 2 = 192 MiB L3）+ ASUS ProArt X870E-CREATOR WIFI（BIOS 2604，Rocky Linux 8.10 `4.18.0-553.el8_10`）** 纯只读实测验证 R12 `amd-pm-native-read` 双路径（`octool_hwio` + 直连 `/dev/mem`）`2452 B` `0x620205` 全通、Richtek PMIC `Vin=5040 mV / SWA/SWB=1455 mV / SWC=1800 mV` ADC 稳定延迟全通及双 3D V-Cache `192 MiB L3` 验真后，R13 结合实机发现与原版 ELF 深度审计完成了 6 条独立主线修复，详见 **[R13 物理机 9950X3D2 + X870E 实测诊断与六主线修复记录](r13-live-9950x3d2-fixes.md)**：

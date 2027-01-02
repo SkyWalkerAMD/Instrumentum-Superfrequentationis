@@ -177,3 +177,86 @@ sanitizer suite includes Granite decoding. Distribution packaging and portable
 core builds are cloud checks; neither those nor VM tests replace a test on the
 user's 9950X3D and installed BIOS. See the accompanying validation report for run
 IDs and actual outcomes.
+
+## Live 9950X3D2 `0x00620205` PM calibration addendum (2027-01-02 JST)
+
+On **2027-01-02 (JST)**, live read-only 3-state cross-calibration of PM table
+`0x00620205` (`2452` bytes / `613` dwords) was performed on a physical AMD Ryzen
+9 9950X3D2 (Granite Ridge dual 3D V-Cache `1Ah/44h`, `96 MiB × 2 = 192 MiB L3`)
++ ASUS ProArt X870E-CREATOR WIFI (BIOS `2604`, SMU `0x00625700` / `98.87.0`,
+Rocky Linux 8.10 `4.18.0-553.el8_10`, `octool_hwio` loaded, `dmesg` delta = `0`).
+Full capture methodology and cross-checks are recorded in
+[R14 live 9950X3D2 acceptance, PM calibration & polish](r14-live-9950x3d2-gui-writes-polish.md).
+
+Operating state during the three synchronized ~`0.63 s` captures (`Idle`, `1C`
+pinned to OS CPU `0`, and `4C` pinned to OS CPUs `0,1,8,9`): fixed manual OC
+`5500 MHz` all-core, SMT off (`16` online CPUs, `C0 ~100% / CC6 = 0%`), and
+DDR5-6400 (`FCLK 2100 / UCLK 1600 / MCLK 3200 MHz`). Independent live
+references were `ASP2206` (`vrmread-am5`), `nct-sio` (`TSI0_TEMP`),
+`MSR 0xC0010293` (`amdvf --op live-msr` / `clkstretch`), and `amd-pbo-fmax-read`.
+
+### Empirical common-region correlations (`0x0000..0x04b0`)
+
+| Word(s) | Byte offset | Live `Idle -> 1C -> 4C` | Empirical cross-calibration |
+| --- | --- | --- | --- |
+| `W20` | `0x0050` | `50.42 -> 60.65 -> 70.08 W` | Bit-for-bit identical (`u32`) to mapped `W51` (`SVI ch0 power` = CPU / `VDDCR_VDD` Power); `-0x10` counterpart to Shimada `0x60..0x78` |
+| `W21` | `0x0054` | `16.70 -> 16.73 -> 16.73 W` | Bit-for-bit identical (`u32`) to mapped `W56` (`SVI ch1 power` = SoC / `VDDCR_SOC` Power; matches `ASP2206` VSOC `17 W`) |
+| `W22` | `0x0058` | `7.17 -> 7.21 -> 7.26 W` | Bit-for-bit identical (`u32`) to mapped `W61` (`SVI ch2 power` = Misc / `VDD_MISC` Power) |
+| `W23..W25` | `0x005c..0x0064` | `4.25 W` / `1.0 W` / `1.0 W` | Mem/VDDIO (`W23`), 1.8V (`W24`), ROC (`W25`) power terms |
+| `W26` | `0x0068` | `80.45 -> 90.84 -> 100.31 W` | Socket PPT / Package Power: matches `sum(W20..W25)` (`80.54 / 90.84 / 100.32 W`, `< 0.08 W`) and mapped `W3 (0x000c)` PPT consumer mean (`80.41 -> 90.82 -> 100.28 W`, `< 0.05 W`) |
+| `W277` | `0x0454` | `80.38 -> 90.25 -> 99.51 W` | Smoothed/filtered Socket PPT (~`0.6–0.8 W` ramp lag behind `W26`) |
+| `W27..W38` | `0x006c..0x0098` | `5.650 GHz` | Fmax ceiling (matches `amd-pbo-fmax-read 5650 MHz`) |
+| `W265` | `0x0424` | `5.500 GHz` | Manual OC target frequency (`5500 MHz`) |
+| `W113`/`W125`, `W114`/`W126`, `W115`/`W127` | `0x01c4`/`0x01f4` .. `0x01cc`/`0x01fc` | `2100.0` / `1600.0` / `3200.0 MHz` | FCLK (`2100`), UCLK (`1600`), MCLK (`3200` = DDR5-6400) |
+| `W106` / `W278` | `0x01a8` / `0x0458` | `32.47->32.76->33.09 °C` / `36.00->36.30->36.66 °C` | IOD/SoC thermal sensors (constant `+3.54 °C` offset) |
+| `W212` | `0x0350` | `1213 -> 15964 -> 13450` | Package activity counter |
+
+Because the PM table averages across the SMU interval since the prior transfer
+(`cmd 3`), instantaneous burst currents can exceed interval means; during the
+`4C` burst, mapped `W64` (`SVI ch0 peak current`) captured `83.5 A`, matching
+simultaneous `ASP2206` VCore telemetry (`81.5 A / 100 W`).
+
+### Core (`18 × 16 @ 0x04b4`) and CCD (`12 × 2 @ 0x0934`) live observations
+
+- **1:1 OS CPU -> PM core-slot association (16C SMT-off)**: `1C` pinned to OS
+  CPU `0` illuminated **only slot `0`**; `4C` pinned to OS CPUs `0,1,8,9`
+  illuminated **only slots `0,1,8,9`** (`CCD0 = slots 0..7`, `CCD1 = slots 8..15`).
+- **Core Row 0 (`0x04b4`, Core Power W)**: 16-slot sum (`51.99 -> 61.79 -> 70.17 W`)
+  tracks `SVI0` VCore power (`50.42 -> 60.65 -> 70.08 W`, within `0.09 W` /
+  `0.13%` at `4C`); `1C` slot `0` rises `3.05 -> 12.53 W`; `4C` slots `0,1,8,9`
+  read `[8.62, 7.08, 7.31, 7.30] W`.
+- **Core Row 1 (`0x04f4`, non-Volts confirmation)**: Reads `1.60..2.04` live
+  (not physical VCore `~1.25 V`) and inversely correlates with Row 10 (`Core
+  request policy B`) and `lscpu MAXMHZ`, confirming that the static `V`
+  voltage-model label in [field-unit semantics](amd-granite-semantics.md) is not
+  measured rail voltage.
+- **Core Row 2 (`0x0534`, Core Temp °C)**: `1C` slot `0` rises `27.99 -> 51.61 °C`
+  (`+23.6 °C`); `4C` slots `0,1,8,9` read `[41.84, 37.70, 40.50, 38.82] °C`,
+  tracking `W11` (`36.07 -> 53.30 -> 46.19 °C`) and `nct-sio` `TSI0_TEMP`
+  (`36 -> 57 -> 57 °C`).
+- **Core Row 4 (`0x05b4`, Core Effective Freq GHz)**: `5.5004 -> 5.5075 GHz`
+  across all 16 cores, matching `MSR 0xC0010293` (`5500 MHz`) and `clkstretch`
+  (`5499.835 MHz`) under fixed manual OC (`C0 ~100% / CC6 = 0%`).
+- **Core Row 12 (`0x07b4`, Core Counter Rate B / activity)**: Idle `~1089`
+  across all cores -> `1C` slot `0` spikes ~20× to `21987` -> `4C` slots
+  `0,1,8,9` spike ~10× to `[13022, 10657, 10683, 10350]` while idle cores remain
+  `~1089`.
+- **CCD Rows 0, 1, 2, 3/4, 6, 8 (`0x0934..0x0978`)**:
+  - Row 0 (`[3.05, 3.35] -> [3.10, 3.34] -> [3.04, 3.31] W`): CCD Logic/L3 Power.
+  - Row 1 (`[0.265, 0.288] -> [0.276, 0.291] -> [0.274, 0.298] W`): CCD VDDM Power.
+  - Row 2 (`[0.945, 0.945] -> [0.950, 0.950] V`): CCD VDDM Voltage.
+  - Rows 3 & 4 (CCD Sensor Max °C): `1C` (CCD0) warms only CCD0
+    (`24.87 -> 26.93 °C`, `+2.06 °C`; CCD1 `+0.25 °C`); `4C` warms both
+    (`CCD0 26.52 °C`, `CCD1 29.45 °C`).
+  - Row 6 (`0x0964`, `[5.5004, 5.5004] -> [5.5075, 5.5073] -> [5.5075, 5.5075] GHz`):
+    CCD Effective Frequency, matching Core Row 4 to 4 decimal places.
+  - Row 8 (`0x0974`, CCD Scaled Counter Rate B): isolates per-CCD compute load —
+    idle `[2654.5, 2799.6]` -> `1C` `[4044.1 (+52.3%), 2718.9 (-2.9%)]` -> `4C`
+    `[4098.5 (+54.4%), 3917.7 (+39.9%)]`.
+
+These observations apply to the tested `9950X3D2` + BIOS `2604` (`98.87.0` /
+`0x00620205`) platform; static decoder metadata (`granite-smu-98.84.0-static` /
+`granite-mp5-98.84.0-static`) and write-path safety flags
+(`same_boot_verified=false`, `mp5_commit_verified=false`,
+`runtime_write_enabled=false`) remain unchanged until verified by firmware proof
+and live write acceptance.

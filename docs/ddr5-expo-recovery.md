@@ -1,11 +1,18 @@
-# DDR5 EXPO 1.0 基础档案读取
+# DDR5 EXPO 1.0 / 1.1 基础档案读取
+
+2027-01-02（R14）：解锁 AMD EXPO 1.1（`revision == 0x11`）解码。AM5 实测市售 DDR5-6000 EXPO
+模组采用 `0x11` 版本，其 128 字节块（`832..959`，档案 1 @ `842` 40 字节、档案 2 @ `882`
+40 字节、共享 CRC-16 @ `958..959`）与 EXPO 1.0（`0x10`）完全同布局；原版 ELF
+`ddr5_spd::refresh`（`0x7dced0..0x7dd0a7`）读取字节 `0x344` 仅用于版本显示，不拒绝非 `0x10`
+版本。`decodeSpd` 与旧版 GUI（`MemoryBoardPanel`）现统一接受 `0x10`（1.0）与 `0x11`（1.1），
+其它版本（`0x00`、`0x12`、`0x20`、`0xff` 等）仍严格以 `-ENOTSUP` 拒绝。
 
 2026-10-11：新增 [XMP 用户槽检查与 EXPO 增强时序存储值](spd-user-enhanced.md)。
 GUI / CLI 同步读取；用户槽及增强功能的启用状态保持未知，未新增档案写入。
 下文为原基础档案实现记录；新增存储字段与 JSON 变化以上述说明为准。
 
 GUI 的 Memory / Motherboard、CLI `spd-decode --file module.spd` 和 `inventory`
-共用 `decodeSpd`，读取两组 EXPO 1.0 基础档案。每组包含 VDD/VDDQ/VPP（mV），
+共用 `decodeSpd`，读取两组 EXPO 1.0 / 1.1（`0x10` / `0x11`）基础档案。每组包含 VDD/VDDQ/VPP（mV），
 tCK/tAA/tRCD/tRP/tRAS/tRC/tWR（ps），tRFC1/tRFC2/tRFCsb（ns）。
 这些是 SPD 存储要求，不表示 BIOS 当前启用状态、训练值、额定频率档位或稳定性结果。
 零电压编码保留为零，不猜测 Auto 含义；没有 SPD 写入或套用档案操作。
@@ -15,7 +22,7 @@ tCK/tAA/tRCD/tRP/tRAS/tRC/tWR（ps），tRFC1/tRFC2/tRFCsb（ns）。
 | 区域 | 绝对偏移 | 规则 |
 |---|---:|---|
 | EXPO 标志 | 832..835 | ASCII `EXPO`，不足 836 字节时存在性未知 |
-| 版本 | 836 | 仅 `10h`，包括 `11h` 在内的其它版本暂不解码 |
+| 版本 | 836 | 接受 `10h`（EXPO 1.0）与 `11h`（EXPO 1.1），同为 128 字节布局；其它版本（如 `00h`、`12h`、`20h`、`ffh`）以 `-ENOTSUP` 拒绝 |
 | 配置 / 特性原始字节 | 837 / 838 | byte 837 bits 0/4 分别启用两组档案，其余位保留原值 |
 | 档案 1 / 2 | 842 / 882 | 各 40 字节，小端字段；界面编号 1/2 对应认证表编号 0/1 |
 | 共享 CRC | 958..959 | CRC-16/XMODEM，初值 0，覆盖 832..957 |
@@ -59,8 +66,8 @@ CLI 在 `data.spd` 新增 `expo`，保留原有 `xmp.expo_present` 兼容字段�
 [固定来源和本地样本检查](validation/ddr5-expo-sources.json)记录内容哈希、原始标志与 CRC；
 增强块公开样本与之前的混合 SPD 来自同一上游，不算独立真机验收。
 
-[增强时序存储字与 XMP 用户槽读取](spd-user-enhanced.md)现已实现。增强时序和 XMP 用户槽的启用语义、
-每通道 DIMM 数、EXPO 用户档案、EXPO 1.1 及写入流程仍待还原；[DDR4 XMP 2.0 读取](ddr4-xmp-recovery.md)已另行实现。原版 ELF 上一轮已定位 XMP 读取函数；本轮 EXPO 是对内存功能的扩展，
+[增强时序存储字与 XMP 用户槽读取](spd-user-enhanced.md)及 EXPO 1.1（`11h`）解码现已实现。增强时序和 XMP 用户槽的启用语义、
+每通道 DIMM 数、EXPO 用户档案及写入流程仍待还原；[DDR4 XMP 2.0 读取](ddr4-xmp-recovery.md)已另行实现。原版 ELF 上一轮已定位 XMP 读取函数；本轮 EXPO 是对内存功能的扩展，
 不宣称已模拟或恢复原版 EXPO 函数。校验通过仅说明字节一致，不认证超频设置适用性。
 
 新增回归覆盖两组数值及单位、全部捕获长度、EXPO 区域逐位损坏、全部配置字节、禁用残留、

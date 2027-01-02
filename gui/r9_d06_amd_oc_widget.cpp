@@ -2109,6 +2109,10 @@ bool R9D06AmdOcPanel::writePercoreCppcLive() {
     req.nomPerf = static_cast<std::uint8_t>(cppcNomPerfSpin_->value());
     req.desPerf = static_cast<std::uint8_t>(cppcDesPerfSpin_->value());
     req.epp = static_cast<std::uint8_t>(cppcEppSpin_->value());
+    req.hasMaxPerf = true;
+    req.hasNomPerf = true;
+    req.hasDesPerf = true;
+    req.hasEpp = true;
     if (!confirmWrite(QStringLiteral("Write Per-Core CPPC MSR"),
                       QStringLiteral("Write MSR 0xC00102B3 on CPU %1 (target=%2 MHz, max=%3, nom=%4, des=%5, epp=%6)?")
                           .arg(cpu).arg(req.freqMhz).arg(req.maxPerf).arg(req.nomPerf).arg(req.desPerf).arg(req.epp))) {

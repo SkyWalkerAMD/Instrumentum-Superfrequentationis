@@ -68,10 +68,13 @@ PstateValue decodeFamily1aPstate(std::uint64_t raw)
 PstateElectricalEncoding amdPstateElectricalEncoding(unsigned family, unsigned model)
 {
     // Pinned coreboot CPU tables, platform Kconfig, MSR layout and SVI paths:
-    // docs/amd-pstates-electrical.md. Do not select by family or brand name.
+    // docs/amd-pstates-electrical.md; Zen 5 Granite Ridge (1Ah/44h) SVI3 9-bit
+    // VID encoding (docs/amd-granite-svi3-vid.md, verified against live 9950X /
+    // 9950X3D2 captures). Do not select by family or brand name.
     if ((family == 0x17 && (model == 0x11 || model == 0x18 || model == 0x20)) ||
         (family == 0x19 && model == 0x50)) return PstateElectricalEncoding::Svi2;
-    if (family == 0x17 && model == 0xa0) return PstateElectricalEncoding::Svi3;
+    if ((family == 0x17 && model == 0xa0) ||
+        (family == 0x1a && model == 0x44)) return PstateElectricalEncoding::Svi3;
     return PstateElectricalEncoding::Unavailable;
 }
 

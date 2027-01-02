@@ -7644,6 +7644,8 @@ private slots:
             QCOMPARE(table->item(refresh,2)->text(),QString("295")); QCOMPARE(table->item(refresh,3)->text(),QString("ns"));
         }
         const int header = row("EXPO","Header"); QVERIFY(header >= 0);
+        QCOMPARE(table->item(header,2)->text(),QString("Revision 0x10 (1.0)"));
+        QCOMPARE(table->item(header,4)->text(),QString("Block CRC valid"));
         QTest::qWait(50); table->scrollToItem(table->item(header,0),QAbstractItemView::PositionAtTop);
         QTRY_VERIFY(table->visualItemRect(table->item(header,0)).top() >= 0 && table->visualItemRect(table->item(header,0)).top() < 20);
         const auto screenshot = qEnvironmentVariable("OCTOOL_EXPO_TEST_SCREENSHOT");
@@ -7659,6 +7661,17 @@ private slots:
         QCOMPARE(table->item(row("EXPO 1","Stored profile"),4)->text(),QString("Disabled"));
         bytes.resize(959); QVERIFY(save()); QVERIFY(panel.loadSpdFile(path));
         QCOMPARE(row("EXPO 2","VDD"),-1); QCOMPARE(table->item(row("EXPO","Header"),4)->text(),QString("Block truncated"));
+        bytes = octool::test::spdExpoFixture(); bytes[836] = 0x11; octool::test::spdSeal(bytes,832,126);
+        QVERIFY(save()); QVERIFY(panel.loadSpdFile(path));
+        QCOMPARE(table->item(row("EXPO","Header"),2)->text(),QString("Revision 0x11 (1.1)"));
+        QCOMPARE(table->item(row("EXPO","Header"),4)->text(),QString("Block CRC valid"));
+        QCOMPARE(table->item(row("EXPO 1","VDD"),2)->text(),QString("1250"));
+        QCOMPARE(table->item(row("EXPO 2","tCK minimum"),2)->text(),QString("357"));
+        bytes[836] = 0x12; octool::test::spdSeal(bytes,832,126);
+        QVERIFY(save()); QVERIFY(panel.loadSpdFile(path));
+        QCOMPARE(row("EXPO 1","VDD"),-1); QCOMPARE(row("EXPO 2","VDD"),-1);
+        QCOMPARE(table->item(row("EXPO","Header"),2)->text(),QString("Revision 0x12"));
+        QCOMPARE(table->item(row("EXPO","Header"),4)->text(),QString("Unsupported revision"));
     }
     void spdDdr4XmpProfilesAndUnverifiedIntegrity() {
         QTemporaryDir dir; QVERIFY(dir.isValid()); const auto path = dir.filePath("ddr4-xmp.spd");

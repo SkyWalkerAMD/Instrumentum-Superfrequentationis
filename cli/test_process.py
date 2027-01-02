@@ -1635,6 +1635,8 @@ for i, r in enumerate(spd_reports):
     if i in (10, 11, 12):
         assert expo["profiles"] == [] and expo["error"] == {10: -84, 11: -90, 12: -95}[i]
         assert len(r["data"]["spd"]["xmp"]["profiles"][0]["values"]) == 30
+        if i == 12:
+            assert expo["revision"] == 18
     if i == 11:
         assert expo["raw_hex"] is None and expo["crc"]["valid"] is None and expo["configuration_raw"] is None
     if i in (6, 9, 13, 14, 15, 16, 17, 18):
@@ -1861,6 +1863,10 @@ for i in range(68, 83):
         for slot, p in enumerate(spd_reports[i]["data"]["spd"]["expo"]["profiles"]):
             expected = [] if i == 81 and slot == 0 else [1000+17*(8*slot+t) for t in range(8)]
             assert [v["value"] for v in p["stored_enhanced_timings"]] == expected
+    if i == 82:
+        expo82 = spd_reports[i]["data"]["spd"]["expo"]
+        assert expo82["present"] and expo82["crc"]["valid"] and expo82["revision"] == 18
+        assert expo82["error"] == -95 and expo82["profiles"] == []
 assert len([r for r in reports if r["error"] == -22]) >= 132
 uncore = [r for r in reports if r["command"] in ("intel-uncore-read", "intel-uncore-set") and "before" in r["data"]]
 assert len(uncore) == 16
@@ -2244,4 +2250,30 @@ with tempfile.TemporaryDirectory(prefix="octool-cli-") as directory:
     path.write_bytes(spd)
     result = run("spd-decode", "--file", str(path), code=3)["data"]["spd"]
     assert result["crc_checked"] and not result["crc_valid"]
+    expo11 = bytearray(1024)
+    expo11[1:7] = bytes([0x10, 0x12, 2, 4, 0, 0x20])
+    expo11[192] = 0x10
+    expo11[235] = 0x22
+    expo11[510:512] = binascii.crc_hqx(expo11[:510], 0).to_bytes(2, "little")
+    expo11[832:836] = b"EXPO"
+    expo11[836:839] = bytes([0x11, 0x11, 0x00])
+    expo11[842:845] = bytes([0x27, 0x27, 0x30])
+    expo11[846:848] = (333).to_bytes(2, "little")
+    expo11[882:885] = bytes([0x25, 0x25, 0x30])
+    expo11[886:888] = (357).to_bytes(2, "little")
+    expo11[958:960] = binascii.crc_hqx(expo11[832:958], 0).to_bytes(2, "little")
+    expo11_path = put("expo11.spd", bytes(expo11))
+    expo11_res = run("spd-decode", "--file", str(expo11_path))["data"]["spd"]["expo"]
+    assert expo11_res["present"] and expo11_res["crc"]["valid"] and expo11_res["error"] == 0
+    assert expo11_res["revision"] == 17 and len(expo11_res["profiles"]) == 2
+    assert expo11_res["profiles"][0]["values"][0] == {"name": "VDD", "value": 1350, "unit": "mV"}
+    assert expo11_res["profiles"][0]["values"][3] == {"name": "tCK minimum", "value": 333, "unit": "ps"}
+    assert expo11_res["profiles"][1]["values"][3] == {"name": "tCK minimum", "value": 357, "unit": "ps"}
+    assert len(expo11_res["profiles"][0]["stored_enhanced_timings"]) == 8
+    expo11[836] = 0x12
+    expo11[958:960] = binascii.crc_hqx(expo11[832:958], 0).to_bytes(2, "little")
+    expo11_path.write_bytes(expo11)
+    expo12_res = run("spd-decode", "--file", str(expo11_path), code=3)["data"]["spd"]["expo"]
+    assert expo12_res["present"] and expo12_res["crc"]["valid"] and expo12_res["revision"] == 18
+    assert expo12_res["error"] == -95 and expo12_res["profiles"] == []
 print(f"CLI process checks passed: no display, sparse affinity, {len(reports)} JSON reports, exact 64-bit registers, RAPL/HWP readback and activity window, voltage preservation and VF query/edit errors, turbo groups and full readback, inventory limits, SPD CRC/errors")

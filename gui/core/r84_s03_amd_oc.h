@@ -436,6 +436,10 @@ struct PercoreCppcState {
     std::uint8_t desPerf = 0;     // 0xC00102B3[23:16]
     std::uint8_t epp = 0;         // 0xC00102B3[31:24]
     bool dfsEq9BugWitnessed = false;
+    bool hasMaxPerf = false;      // Explicit write mask: update 0xC00102B3[7:0] (via freqMhz or maxPerf)
+    bool hasNomPerf = false;      // Explicit write mask: update 0xC00102B3[15:8] (allows writing 0)
+    bool hasDesPerf = false;      // Explicit write mask: update 0xC00102B3[23:16] (allows writing 0)
+    bool hasEpp = false;          // Explicit write mask: update 0xC00102B3[31:24] (allows writing 0)
 };
 
 int decodePState0FreqMhz(std::uint64_t msrC0010064, R84S03Mode mode,

@@ -2893,7 +2893,10 @@ int readPercoreCppc(unsigned cpu, R8LowLevelBus &bus, R84S03Mode mode, PercoreCp
 
     std::uint64_t cppc = 0;
     rc = bus.msrRead(cpu, 0xc00102b3u, cppc);
-    if (rc != 0) return rc;
+    if (rc != 0) {
+        out = PercoreCppcState();
+        return rc;
+    }
 
     const std::uint32_t lo = static_cast<std::uint32_t>(cppc & UINT64_C(0xffffffff));
     out.maxPerf = static_cast<std::uint8_t>(lo & 0xffu);
@@ -2930,9 +2933,17 @@ int writePercoreCppc(unsigned cpu, const PercoreCppcState &in, R8LowLevelBus &bu
     std::uint32_t lo = static_cast<std::uint32_t>(cppc & UINT64_C(0xffffffff));
     const std::uint64_t hi = cppc & UINT64_C(0xffffffff00000000);
 
+    const bool explicitMask = in.hasMaxPerf || in.hasNomPerf || in.hasDesPerf || in.hasEpp;
+    const bool updateMaxPerf = explicitMask ? in.hasMaxPerf : true;
+    const bool updateNomPerf = explicitMask ? in.hasNomPerf : (in.nomPerf != 0u);
+    const bool updateDesPerf = explicitMask ? in.hasDesPerf : (in.desPerf != 0u);
+    const bool updateEpp = explicitMask ? in.hasEpp : (in.epp != 0u);
+
     std::uint8_t newMaxPerf = in.maxPerf;
-    if (in.freqMhz > 0u) {
-        const std::uint32_t nomPerf = (in.nomPerf != 0u) ? in.nomPerf : ((lo >> 8) & 0xffu);
+    if (updateMaxPerf && in.freqMhz > 0u) {
+        const std::uint32_t nomPerf = updateNomPerf
+            ? static_cast<std::uint32_t>(in.nomPerf)
+            : ((lo >> 8) & 0xffu);
         if (nomPerf == 0u || p0Mhz <= 25u) {
             return -EINVAL;
         }
@@ -2947,10 +2958,10 @@ int writePercoreCppc(unsigned cpu, const PercoreCppcState &in, R8LowLevelBus &bu
         newMaxPerf = static_cast<std::uint8_t>(rounded & 0xffu);
     }
 
-    if (in.nomPerf != 0u) lo = (lo & 0xffff00ffu) | (static_cast<std::uint32_t>(in.nomPerf) << 8);
-    if (in.desPerf != 0u) lo = (lo & 0xff00ffffu) | (static_cast<std::uint32_t>(in.desPerf) << 16);
-    if (in.epp != 0u)     lo = (lo & 0x00ffffffu) | (static_cast<std::uint32_t>(in.epp) << 24);
-    lo = (lo & 0xffffff00u) | static_cast<std::uint32_t>(newMaxPerf);
+    if (updateMaxPerf) lo = (lo & 0xffffff00u) | static_cast<std::uint32_t>(newMaxPerf);
+    if (updateNomPerf) lo = (lo & 0xffff00ffu) | (static_cast<std::uint32_t>(in.nomPerf) << 8);
+    if (updateDesPerf) lo = (lo & 0xff00ffffu) | (static_cast<std::uint32_t>(in.desPerf) << 16);
+    if (updateEpp)     lo = (lo & 0x00ffffffu) | (static_cast<std::uint32_t>(in.epp) << 24);
 
     return bus.msrWrite(cpu, 0xc00102b3u, hi | static_cast<std::uint64_t>(lo));
 }
@@ -4324,6 +4335,7 @@ void decodeR84S03PercoreCppc(const Json &inputs, BoardPanelResult &result,
         int target = 0;
         check(parseStrictSignedInt(edits->at("target_mhz"), target) && target > 0, "Invalid target_mhz");
         st.freqMhz = static_cast<std::uint32_t>(target);
+        st.hasMaxPerf = true;
         check(writePercoreCppc(0u, st, bus, mode) == 0, "Failed to write percore_cppc");
         check(readPercoreCppc(0u, bus, mode, st) == 0, "Failed to re-read percore_cppc");
     }

@@ -99,7 +99,7 @@ std::uint16_t spdCrc16(const std::uint8_t *bytes, std::size_t length);
 // Their per-profile time bases must encode 125 ps MTB / signed 1 ps FTB.
 // Timings are stored requirements, never measured or currently trained values.
 // XMP 3.0 user slots are inspected separately from manufacturer enable bits.
-// EXPO 1.0 includes stored enhanced timing words under the shared bundle CRC;
+// EXPO 1.0/1.1 (0x10/0x11) includes stored enhanced timing words under the shared bundle CRC;
 // their enable semantics, XMP 3.0 DIMMs-per-channel and other flags are unknown.
 SpdSnapshot decodeSpd(const std::vector<std::uint8_t> &bytes);
 } }

@@ -393,10 +393,153 @@ void graniteSmuProbeReadOnly() {
         for(const auto &req:t.fake->requests) assert(!req.write);
     }
     // sendSmu must remain strictly closed for GraniteRidge on every opcode.
-    for(unsigned msg:{0u,1u,2u,0x24u,0x56u,0x6fu,0x70u,0x84u,0xa6u}) {
+    for(unsigned msg:{0u,1u,2u,5u,0x24u,0x56u,0x6fu,0x70u,0x84u,0xa6u}) {
         Test t;SmuCommand cmd;cmd.message=msg;SmuReply reply;
         assert(t.service.transaction([&](HardwareSession &s) { reply=sendSmu(s,t.target,cmd); return reply.error; })==-EINVAL);
         assert(reply.error==-EINVAL && !reply.messageAttempted && !t.fake->calls && !t.fake->settings);
+    }
+}
+struct GraniteSmuReadFake final : HardwareBackend {
+    bool amd = true;
+    unsigned family = 0x1a, model = 0x44, expectedCpu = 130;
+    std::uint32_t pciId = 0x14d81022u;
+    std::uint32_t index = 0, response = 1, completion = 1;
+    std::uint32_t firmwareVersion = 0x00625700u;
+    std::uint32_t pmVersion = 0x00620205u, pmBytes = 2452u;
+    std::array<std::uint32_t, 6> args{{11,22,33,44,55,66}};
+    unsigned calls = 0, messageWrites = 0;
+    bool sawWrongIndirect = false, sawNonZeroInputArg = false;
+    std::vector<std::uint32_t> messages;
+
+    Backend backend(Space) const override { return Backend::Module; }
+    CpuIdReply cpuid(unsigned cpu, std::uint32_t leaf, std::uint32_t subleaf) override {
+        ++calls;
+        assert(cpu == expectedCpu && subleaf == 0);
+        CpuIdReply out;
+        if (leaf == 0) {
+            out.words[0] = 1;
+            out.words[1] = amd ? 0x68747541u : 0x756e6547u;
+            out.words[3] = amd ? 0x69746e65u : 0x49656e69u;
+            out.words[2] = amd ? 0x444d4163u : 0x6c65746eu;
+        } else if (leaf == 1) {
+            out.words[0] = ((family - 15u) << 20) | ((model & 0xf0u) << 12) | 0xf00u | (model & 0xfu) << 4;
+        } else out.error = -EINVAL;
+        return out;
+    }
+    Reply execute(const Request &r) override {
+        ++calls;
+        Reply out;
+        if (r.space != Space::Pci || r.width != 4 || r.bus || r.device || r.function) {
+            out.error = -EINVAL; return out;
+        }
+        if (!r.write && r.address == 0) { out.value = pciId; return out; }
+        if (r.address == 0xf8 || r.address == 0xfc) { sawWrongIndirect = true; out.error = -EINVAL; return out; }
+        if (r.write && r.address == 0xb8) {
+            if (r.value != 0x3b10570u && r.value != 0x3b10524u &&
+                (r.value < 0x3b10a40u || r.value > 0x3b10a54u || (r.value & 3u))) {
+                out.error = -EINVAL; return out;
+            }
+            index = std::uint32_t(r.value);
+            return out;
+        }
+        if (r.address != 0xbc) { out.error = -EINVAL; return out; }
+        if (r.write) {
+            if (index == 0x3b10570u) {
+                if (r.value != 0) { out.error = -EINVAL; return out; }
+                response = 0;
+                return out;
+            }
+            if (index >= 0x3b10a40u && index <= 0x3b10a54u) {
+                args[(index - 0x3b10a40u) / 4u] = std::uint32_t(r.value);
+                return out;
+            }
+            if (index == 0x3b10524u) {
+                ++messageWrites;
+                for (auto a : args) if (a != 0) sawNonZeroInputArg = true;
+                const auto msg = std::uint32_t(r.value);
+                messages.push_back(msg);
+                response = completion;
+                if (completion == 1) {
+                    args.fill(0);
+                    if (msg == 1u) args[0] = 1u;
+                    else if (msg == 2u) args[0] = firmwareVersion;
+                    else if (msg == 5u) { args[0] = pmVersion; args[1] = pmBytes; }
+                    else response = 0xfeu;
+                }
+                return out;
+            }
+            out.error = -EINVAL;
+            return out;
+        }
+        if (index == 0x3b10570u) { out.value = response; return out; }
+        if (index >= 0x3b10a40u && index <= 0x3b10a54u) {
+            out.value = args[(index - 0x3b10a40u) / 4u];
+            return out;
+        }
+        out.error = -EINVAL;
+        return out;
+    }
+};
+void graniteSmuReadOnlyMessages() {
+    // Allowlist separation: read-only queries allow 1/2/5 on GraniteRidge and 1/2 on BIOS profiles;
+    // allowedSmuMessage() stays strictly false for every GraniteRidge opcode.
+    for (unsigned cmd = 0; cmd < 256; ++cmd) {
+        assert(!allowedSmuMessage(SmuProfile::GraniteRidge, cmd));
+        assert(allowedSmuReadMessage(SmuProfile::GraniteRidge, cmd) == (cmd == 1u || cmd == 2u || cmd == 5u));
+        assert(allowedSmuReadMessage(SmuProfile::Shimada, cmd) == (cmd == 1u || cmd == 2u));
+        assert(allowedSmuReadMessage(SmuProfile::Phoenix, cmd) == (cmd == 1u || cmd == 2u));
+        assert(allowedSmuReadMessage(SmuProfile::Gpt, cmd) == (cmd == 1u || cmd == 2u));
+        assert(!allowedSmuReadMessage(SmuProfile::None, cmd));
+    }
+    assert(!allowedSmuReadMessage(SmuProfile::GraniteRidge, UINT32_MAX));
+
+    // Read-only opcodes 1 (TestMessage), 2 (GetSmuVersion), 5 (GetTableVersion) pass via RSMU 0xb8/0xbc.
+    for (unsigned msg : {1u, 2u, 5u}) {
+        auto *fake = new GraniteSmuReadFake;
+        HardwareService service{std::unique_ptr<HardwareBackend>(fake)};
+        SmuTarget target; target.cpu = 130; target.profile = SmuProfile::GraniteRidge;
+        SmuReply reply;
+        const int err = service.transaction([&](HardwareSession &s) {
+            reply = readSmu(s, target, msg); return reply.error;
+        });
+        assert(err == 0 && !reply.error && reply.response == 1 && reply.messageAttempted && reply.completedCommands == 1);
+        assert(!fake->sawWrongIndirect && !fake->sawNonZeroInputArg);
+        assert(fake->messageWrites == 1 && fake->messages == std::vector<std::uint32_t>{msg});
+        if (msg == 1u) assert(reply.args[0] == 1u && reply.args[1] == 0u);
+        if (msg == 2u) assert(reply.args[0] == 0x00625700u && reply.args[1] == 0u);
+        if (msg == 5u) assert(reply.args[0] == 0x00620205u && reply.args[1] == 2452u && reply.args[2] == 0u);
+    }
+
+    // Disallowed / write / DMA opcodes are rejected before any hardware call.
+    for (unsigned bad : {0u, 3u, 4u, 6u, 7u, 0x24u, 0x56u, 0x57u, 0x5du, 0x5eu, 0x6du, 0x6eu, 0x6fu, 0x70u, 0x84u, 0xa6u, 0xffu, UINT32_MAX}) {
+        auto *fake = new GraniteSmuReadFake;
+        HardwareService service{std::unique_ptr<HardwareBackend>(fake)};
+        SmuTarget target; target.cpu = 130; target.profile = SmuProfile::GraniteRidge;
+        SmuReply reply;
+        assert(service.transaction([&](HardwareSession &s) { reply = readSmu(s, target, bad); return reply.error; }) == -EINVAL);
+        assert(reply.error == -EINVAL && !reply.messageAttempted && !reply.completedCommands && !fake->calls);
+    }
+
+    // Identity, PCI, response error and timeout guards on GraniteRidge readSmu.
+    for (unsigned scenario = 0; scenario < 6; ++scenario) {
+        auto *fake = new GraniteSmuReadFake;
+        if (scenario == 0) fake->amd = false;
+        if (scenario == 1) fake->family = 0x19;
+        if (scenario == 2) fake->model = 0x08;
+        if (scenario == 3) fake->pciId = 0x153a1022u;
+        if (scenario == 4) fake->completion = 0xfeu;
+        if (scenario == 5) fake->response = 0;
+        HardwareService service{std::unique_ptr<HardwareBackend>(fake)};
+        SmuTarget target; target.cpu = 130; target.profile = SmuProfile::GraniteRidge;
+        SmuReply reply;
+        const int err = service.transaction([&](HardwareSession &s) {
+            reply = readSmu(s, target, 2u); return reply.error;
+        }, scenario == 5 ? 10 : 10000);
+        const int expected = scenario < 3 ? -ENOTSUP : scenario == 3 ? -ENODEV : scenario == 4 ? -EIO : -ETIMEDOUT;
+        assert(err == expected && reply.error == expected && !reply.completedCommands);
+        assert(reply.messageAttempted == (scenario == 4));
+        assert(fake->messageWrites == (scenario == 4 ? 1u : 0u));
+        for (auto v : reply.args) assert(v == 0);
     }
 }
 }
@@ -404,6 +547,6 @@ int main() {
     identitiesAndVersions();capabilityReads();limitInputGuards();limitsAcknowledgedOnly();
     changesBeforeWrite();modeTransitions();modeNoopAndPermission();modeReadbackAndIdentity();
     rejectionsAndTimeouts();faultsAndCancellation();closedTransportsAndOldApis();
-    granite9887ReadOnlyAndWriteReject();graniteSmuProbeReadOnly();
-    std::cout << "13 Granite controls scenario groups passed\n";
+    granite9887ReadOnlyAndWriteReject();graniteSmuProbeReadOnly();graniteSmuReadOnlyMessages();
+    std::cout << "14 Granite controls scenario groups passed\n";
 }

@@ -462,10 +462,51 @@ void expoFlagsAndRevision() {
     auto b = spdExpoFixture(); b[837] = 0;
     std::fill(b.begin()+842,b.begin()+922,std::uint8_t(0xff)); spdSeal(b,832,126);
     auto r = decodeSpd(b); assert(!r.expo.error && r.expo.profiles[0].values.empty() && r.expo.profiles[1].values.empty());
-    for (unsigned revision : {0u, 0x11u, 0x20u, 0xffu}) {
+    for (unsigned revision : {0u, 0x12u, 0x20u, 0xffu}) {
         b[836] = std::uint8_t(revision); spdSeal(b,832,126); r = decodeSpd(b);
         assert(r.expo.error == -ENOTSUP && r.expo.crc.valid && r.expo.profiles.empty() && r.expo.raw.size() == 128);
     }
+    for (unsigned revision = 0; revision < 256; ++revision) {
+        auto revBytes = spdExpoFixture(); revBytes[836] = std::uint8_t(revision); spdSeal(revBytes,832,126);
+        const auto revRes = decodeSpd(revBytes);
+        const bool supported = revision == 0x10u || revision == 0x11u;
+        assert(revRes.expo.present && revRes.expo.crc.valid && revRes.expo.revision == revision && revRes.expo.raw.size() == 128);
+        assert(revRes.expo.error == (supported ? 0 : -ENOTSUP));
+        assert(revRes.expo.profiles.size() == (supported ? 2u : 0u));
+    }
+}
+void expoRevision11() {
+    auto b10 = spdExpoFixture();
+    for (unsigned i = 0; i < 2; ++i) for (unsigned t = 0; t < 8; ++t) spdWord(b10,866+40*i+2*t,5000+137*(8*i+t));
+    spdSeal(b10,832,126);
+    auto b11 = b10; b11[836] = 0x11; spdSeal(b11,832,126);
+    const auto r10 = decodeSpd(b10), r11 = decodeSpd(b11);
+    assert(!r11.error && !r11.xmp.error && !r11.expo.error && r11.expo.present && r11.expo.crc.valid);
+    assert(r11.expo.revision == 0x11 && r11.expo.raw.size() == 128);
+    assert(r11.expo.configurationRaw == r10.expo.configurationRaw && r11.expo.featuresRaw == r10.expo.featuresRaw);
+    assert(r11.expo.profiles.size() == 2);
+    for (unsigned i = 0; i < 2; ++i) {
+        const auto &p10 = r10.expo.profiles[i], &p11 = r11.expo.profiles[i];
+        assert(p11.index == p10.index && p11.offset == p10.offset && p11.enabled == p10.enabled && !p11.error);
+        assert(p11.raw == p10.raw && p11.values.size() == 13 && p11.storedEnhancedTimings.size() == 8);
+        for (unsigned v = 0; v < 13; ++v) {
+            assert(p11.values[v].name == p10.values[v].name && p11.values[v].unit == p10.values[v].unit &&
+                   p11.values[v].value == p10.values[v].value);
+        }
+        for (unsigned t = 0; t < 8; ++t) {
+            assert(p11.storedEnhancedTimings[t].name == p10.storedEnhancedTimings[t].name &&
+                   p11.storedEnhancedTimings[t].unit == p10.storedEnhancedTimings[t].unit &&
+                   p11.storedEnhancedTimings[t].value == p10.storedEnhancedTimings[t].value);
+        }
+    }
+    auto badCrc = b11; badCrc[836] ^= 1;
+    const auto rBadCrc = decodeSpd(badCrc);
+    assert(!rBadCrc.error && rBadCrc.expo.error == -EILSEQ && !rBadCrc.expo.crc.valid && rBadCrc.expo.profiles.empty());
+    auto zeroTck = b11; spdWord(zeroTck,846,0); spdSeal(zeroTck,832,126);
+    const auto rZero = decodeSpd(zeroTck);
+    assert(rZero.expo.error == -EINVAL && rZero.expo.revision == 0x11 && rZero.expo.profiles[0].values.empty());
+    assert(!rZero.expo.profiles[1].error && rZero.expo.profiles[1].values.size() == 13 &&
+           rZero.expo.profiles[1].storedEnhancedTimings.size() == 8);
 }
 void expoNumericBoundaries() {
     for (unsigned encoded = 0; encoded < 256; ++encoded) {
@@ -977,14 +1018,17 @@ void userEnableAndRevisionGates() {
     assert(decodeSpd(spdDdr4XmpFixture()).xmp.userProfiles.empty());
 }
 void userExpoOverlap() {
-    for (unsigned mode = 0; mode < 4; ++mode) {
+    for (unsigned mode = 0; mode < 5; ++mode) {
         auto b = spdUserFixture(true);
         if (mode == 1) b[958] ^= 1;
-        if (mode == 2) { b[836] = 0x11; spdSeal(b,832,126); }
+        if (mode == 2) { b[836] = 0x12; spdSeal(b,832,126); }
         if (mode == 3) b.resize(920);
+        if (mode == 4) { b[836] = 0x11; spdSeal(b,832,126); }
         const auto r = decodeSpd(b); const auto &p = r.xmp.userProfiles[0];
         assert(!r.xmp.error && p.blockedByExpo && p.storageState == "overlap_expo" && !p.crc.checked && p.values.empty());
         assert(r.xmp.userProfiles[1].values.size() == (mode == 3 ? 0u : 30u));
+        if (mode == 2) assert(r.expo.error == -ENOTSUP && r.expo.profiles.empty());
+        if (mode == 4) assert(!r.expo.error && r.expo.revision == 0x11 && r.expo.profiles.size() == 2);
     }
 }
 void expoStoredEnhancedWords() {
@@ -1018,12 +1062,16 @@ void expoEnhancedEnableAndIntegrity() {
     auto b = spdExpoFixture(); b[866] ^= 1; assert(decodeSpd(b).expo.profiles.empty());
     b = spdExpoFixture(); spdWord(b,846,0); spdSeal(b,832,126); auto r = decodeSpd(b);
     assert(r.expo.profiles[0].storedEnhancedTimings.empty() && r.expo.profiles[1].storedEnhancedTimings.size() == 8);
-    b = spdExpoFixture(); b[836] = 0x11; spdSeal(b,832,126); assert(decodeSpd(b).expo.profiles.empty());
+    b = spdExpoFixture(); b[836] = 0x11; spdSeal(b,832,126); r = decodeSpd(b);
+    assert(!r.expo.error && r.expo.revision == 0x11 && r.expo.profiles.size() == 2 &&
+           r.expo.profiles[0].storedEnhancedTimings.size() == 8 && r.expo.profiles[1].storedEnhancedTimings.size() == 8);
+    b = spdExpoFixture(); b[836] = 0x12; spdSeal(b,832,126); r = decodeSpd(b);
+    assert(r.expo.error == -ENOTSUP && r.expo.profiles.empty());
 }
 }
 int main() {
     threeProfiles(); truncation(); corruptedSections(); gatesAndOverlap(); boundedNames(); numericBoundaries();
-    expoProfiles(); expoTruncation(); expoCorruptionAndIsolation(); expoFlagsAndRevision(); expoNumericBoundaries();
+    expoProfiles(); expoRevision11(); expoTruncation(); expoCorruptionAndIsolation(); expoFlagsAndRevision(); expoNumericBoundaries();
     ddr4Profiles(); ddr4Truncation(); ddr4FlagsAndRevision(); ddr4Timebases(); ddr4SignedTimingsAndBounds(); ddr4IntegrityAndTypeIsolation();
     xmpSecondaryValues(); xmpSecondaryByteBoundaries(); xmpSecondaryZerosAndMaximums(); xmpSecondaryIndependentRequirements();
     baseCasBitmaps(); xmpCasBitmaps(); casCombinedBitsAndTimingIndependence(); xmpCommandRateCodes(); casAndCommandCaptureGates();
@@ -1038,5 +1086,5 @@ int main() {
     asymmetricGatesAndInactiveBytes(); asymmetricCaptureAndIntegrity(); asymmetricSecondary3dsRefresh();
     ddr4AsymmetricKnownExamples(); ddr4AsymmetricDensitySteps(); ddr4AsymmetricPackageAndRankGates();
     ddr4AsymmetricWidthsAndEcc(); ddr4AsymmetricRevisionAndInactiveBytes(); ddr4AsymmetricCaptureAndIntegrity();
-    std::cout << "61 SPD XMP/EXPO scenario groups passed (capture lengths, CRC, timings, revision gates, CAS, user slots and geometry)\n";
+    std::cout << "62 SPD XMP/EXPO scenario groups passed (capture lengths, CRC, timings, revision gates, EXPO 1.1, CAS, user slots and geometry)\n";
 }

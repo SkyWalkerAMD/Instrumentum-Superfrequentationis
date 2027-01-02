@@ -889,6 +889,30 @@ void testGroup2Ddr5Spd() {
         const std::vector<std::uint8_t> expoVec(expoImg.eeprom.begin(), expoImg.eeprom.end());
         const SpdSnapshot expoSnap = decodeSpd(expoVec);
         CHECK(expoSnap.error == 0 && expoSnap.crcValid && expoSnap.expo.present && expoSnap.expo.crc.valid);
+
+        // EXPO 1.1 (revision 0x11) DIMM CRC recomputation & decode parity
+        Ddr5SpdImage expo11Img = makeValidDdr5SpdFixture(false, true);
+        expo11Img.eeprom[0x344u] = 0x11u; // EXPO 1.1
+        updateDdr5SpdCrcs(expo11Img, S06ExecutionPolicy::SafeHardwareWrite, /*forWrite=*/false);
+        const std::vector<std::uint8_t> expo11Vec(expo11Img.eeprom.begin(), expo11Img.eeprom.end());
+        const SpdSnapshot expo11Snap = decodeSpd(expo11Vec);
+        CHECK(expo11Snap.error == 0 && expo11Snap.crcValid);
+        CHECK(expo11Snap.expo.present && expo11Snap.expo.crc.valid && expo11Snap.expo.error == 0);
+        CHECK(expo11Snap.expo.revision == 0x11u && expo11Snap.expo.profiles.size() == 2u);
+        CHECK(expo11Snap.expo.profiles[0].enabled && expo11Snap.expo.profiles[0].values.size() == 13u);
+        CHECK(expo11Snap.expo.profiles[0].values[0].value == expoSnap.expo.profiles[0].values[0].value);
+        CHECK(expo11Snap.expo.profiles[0].values[3].value == expoSnap.expo.profiles[0].values[3].value);
+        CHECK(expo11Snap.expo.profiles[0].storedEnhancedTimings.size() == 8u);
+
+        // Unsupported EXPO revision (0x12) remains strictly rejected with -ENOTSUP
+        Ddr5SpdImage expoBadRev = makeValidDdr5SpdFixture(false, true);
+        expoBadRev.eeprom[0x344u] = 0x12u;
+        updateDdr5SpdCrcs(expoBadRev, S06ExecutionPolicy::SafeHardwareWrite, /*forWrite=*/false);
+        const std::vector<std::uint8_t> expoBadVec(expoBadRev.eeprom.begin(), expoBadRev.eeprom.end());
+        const SpdSnapshot expoBadSnap = decodeSpd(expoBadVec);
+        CHECK(expoBadSnap.error == 0 && expoBadSnap.crcValid);
+        CHECK(expoBadSnap.expo.present && expoBadSnap.expo.crc.valid && expoBadSnap.expo.error == -ENOTSUP);
+        CHECK(expoBadSnap.expo.profiles.empty());
     }
 
     // H18: XMP profile name ';'->'j' and '`'->'\'' quirk
