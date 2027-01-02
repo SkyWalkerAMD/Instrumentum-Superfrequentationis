@@ -2619,7 +2619,7 @@ void testVrm152cAndVrm1528() {
         assert(approxEqual(v1528.getIin(2u).scaledValue, 0.125));
         assert(approxEqual(v1528.getPin(2u).scaledValue, 0.875));
 
-        R8Vrm1528 v1528Rep(&env, &env, R8Vrm1528::DefaultAddress, R8ExecutionMode::FaithfulElfReplay);
+        R8Vrm1528 v1528Rep(&env, &env, R8Vrm1528::DefaultAddress1528, R8ExecutionMode::FaithfulElfReplay);
         assert(approxEqual(v1528Rep.getVin(2u).scaledValue, 12.15625));
 
         for (bool stopped : env.ecStoppedAtOp) assert(stopped);

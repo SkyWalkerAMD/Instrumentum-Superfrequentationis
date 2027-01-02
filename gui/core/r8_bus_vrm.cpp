@@ -5021,7 +5021,7 @@ std::unique_ptr<R8VrmController> R8VrmFactory::createByTypeId(
     case TypeVrm1528:
         if (!deps.ecSmbus) return std::unique_ptr<R8VrmController>();
         return std::unique_ptr<R8VrmController>(
-            new R8Vrm1528(deps.ecSmbus, deps.ec, R8Vrm1528::DefaultAddress,
+            new R8Vrm1528(deps.ecSmbus, deps.ec, R8Vrm1528::DefaultAddress1528,
                           deps.mode, deps.ecSmbusConcrete));
     case TypeVrm2206:
         if (!deps.ecSmbus) return std::unique_ptr<R8VrmController>();

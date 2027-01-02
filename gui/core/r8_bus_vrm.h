@@ -741,10 +741,10 @@ protected:
 // Mirrors original ELF vrm1528 (0x3c2e90) with W790 FAON/EHV loadline/voltage grids & dis_ocp1.
 class R8Vrm1528 final : public R8Vrm152c {
 public:
-    static constexpr std::uint8_t DefaultAddress = 0xbcu;
+    static constexpr std::uint8_t DefaultAddress1528 = 0xbcu;
 
     R8Vrm1528(R8SmbusI2cTransport *bus, R8EcTransport *ec,
-              std::uint8_t addr = DefaultAddress,
+              std::uint8_t addr = DefaultAddress1528,
               R8ExecutionMode mode = R8ExecutionMode::SafeHardwareWrite,
               R8EcSmbusTransport *ecSmbus = nullptr);
 

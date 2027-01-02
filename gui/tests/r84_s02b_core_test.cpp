@@ -1738,17 +1738,25 @@ void testGroupANctSioPeciSbRmi() {
 
             // customRead / customWrite CC error mapping (retains completionCode/eax/edx/fcsStatus!).
             liveSio.hwm[0x072Bu] = 0x11u; liveSio.hwm[0x072Cu] = 0x22u;
-            const std::pair<std::uint8_t, int> ccCases[] = {
-                {0x00u, -ENODEV}, {0x80u, -ETIMEDOUT}, {0x81u, -ETIMEDOUT},
-                {0x82u, -EAGAIN}, {0x90u, -EINVAL}, {0x91u, -EIO}
+            struct PeciCcCase {
+                std::uint8_t cc;
+                int expectedError;
+            };
+            const PeciCcCase ccCases[] = {
+                {static_cast<std::uint8_t>(0x00u), -ENODEV},
+                {static_cast<std::uint8_t>(0x80u), -ETIMEDOUT},
+                {static_cast<std::uint8_t>(0x81u), -ETIMEDOUT},
+                {static_cast<std::uint8_t>(0x82u), -EAGAIN},
+                {static_cast<std::uint8_t>(0x90u), -EINVAL},
+                {static_cast<std::uint8_t>(0x91u), -EIO}
             };
             for (std::size_t i = 0; i < sizeof(ccCases) / sizeof(ccCases[0]); ++i) {
-                liveSio.hwm[0x072Au] = ccCases[i].first;
+                liveSio.hwm[0x072Au] = ccCases[i].cc;
                 const R84PeciReply rdFail = liveCtrl.customRead(0x30u, 0xA1u, {0x00u, 0x01u}, 5u);
-                assert(rdFail.error == ccCases[i].second && rdFail.completionCode == ccCases[i].first &&
+                assert(rdFail.error == ccCases[i].expectedError && rdFail.completionCode == ccCases[i].cc &&
                        rdFail.eax == 0x00002211u && rdFail.shotsExecuted == 1u);
                 const R84PeciReply wrFail = liveCtrl.customWrite(0x30u, 0xA5u, {0x00u, 0x01u});
-                assert(wrFail.error == ccCases[i].second && wrFail.completionCode == ccCases[i].first &&
+                assert(wrFail.error == ccCases[i].expectedError && wrFail.completionCode == ccCases[i].cc &&
                        wrFail.shotsExecuted == 1u);
             }
             liveSio.hwm[0x072Au] = 0x40u;
